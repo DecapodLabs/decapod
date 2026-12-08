@@ -596,6 +596,7 @@ fn pending_spec_decision_blocks_execution_before_missing_task_lookup() {
         disposition: SpecReviewDisposition::RequiresDecision,
         reason: "Human choice needed for compatibility".into(),
         decision_ref: None,
+        reviewed_diff_fingerprint: None,
     });
     save_plan(dir.path(), &plan).unwrap();
     let blocked = execute_check(dir.path(), &store, None)
@@ -1294,6 +1295,7 @@ fn contract_revision_preserves_pending_spec_decisions() {
         disposition: SpecReviewDisposition::RequiresDecision,
         reason: "Unresolved external authority question".into(),
         decision_ref: None,
+        reviewed_diff_fingerprint: None,
     });
     save_plan(dir.path(), &plan).unwrap();
     let updated = patch_plan(

@@ -1,6 +1,6 @@
-## Governed Local-to-Cloud Cutover Custody and Historical SQLite Preservation (#2176)
+## Automatic daemonless post-merge workspace reclamation, Dactyl 0.25.0 cleanup drivers, Propodus #299 retirement, and N-agent capacity budgets (#2034, #2035, #2072, #2161)
 
-An existing Local repository can transition `.decapod/config.toml` from `backend = "local"` to `backend = "cloud"` on a governed PR worktree branch while the protected main root checkout still remains on `backend = "local"`. Decapod resolves the checkout-scoped Cloud backend and binds hosted custody without `CLOUD_CUSTODY_UNBOUND` or local-route refusal, inherits Cloud backend and custody for newly created worktrees off a committed Cloud branch, preserves any pre-existing historical `.decapod/data/decapod.db` untouched without silent SQLite fallback, keeps non-cutover Local repositories fail-closed on remote datastore routes, and accurately attributes `decapod cloud orgs` paid seats from enriched server payloads and owner-prefixed project IDs.
+Decapod bounds disk amplification across concurrent multi-agent workspaces without introducing a background daemon, wildcard `/tmp` sweeps, or hard SQLite datastore caps. Every managed execution resource (`LinkedWorktree`, `StandaloneClone`, `BuildScratch(ToolKind)`, `Container`, `ContainerImage`, `ContainerVolume`, `VmDisk`) is tracked in a durable generation-fenced ownership ledger (`src/decapod/core/workspace_ledger.rs`) backed by `events::WORKSPACE_LIFECYCLE` in Local mode and private machine-local JSON files under `<machine_config_dir>/cloud-workspaces/<repo_hash>/ledger/` in Cloud mode (zero shadow `.decapod/data/decapod.db`). A unified GC controller (`src/decapod/core/workspace_gc.rs`, integrating PR #2072's normalized worktree path index) integrates `dactyl-db = "=0.25.0"` (`forge_observation`, `cleanup_receipt`, and `runner_cleanup` drivers: `LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, `AppleContainerDriver`) plus Propodus `#299` Cloud custody retirement reconciliation (`propodus_workspace_retirement_v1` / `propodus_workspace_retirement_get_v1`). Physical byte accounting (`src/decapod/core/workspace_storage.rs`) deduplicates hardlinks by `(st_dev, st_ino)` via `blocks * 512`, cross-references `git ls-files -z` so tracked files (`dist/`, etc.) are never misclassified as reproducible cache, protects signing keys/models/evidence/`.decapod/data/`, and feeds committed-base disk floors (`workspace.min_free_bytes`, preserving PR #2161 across both worktrees and container clones) and N-agent admission budgets (`src/decapod/core/workspace_capacity.rs`).
 
 ## Nested checkout admission (#2122)
 
@@ -1586,6 +1586,13 @@ Keep the original request and ordered clarification history available across a c
 
 A strict `decapod.pr-readiness.v1` source publication can use GitHub Actions (`[proof].validation_github_actions_preflights = true`) only when the accepted target independently selects that carrier and retains the reviewed dual-root executor. The carrier enforces the same complete finite source-CI and candidate-build graph (`readiness_profile::required_source_catalog_for_provider` with `evidence::Provider::GithubActions`) and source/target freshness checks, while CI-local `validate` remains diagnostic (`scope=ci_local`, `publication_ready=false`). Candidate configuration changes cannot opt a branch into a different strict source-CI carrier (`GITHUB_SOURCE_CI_POLICY_NOT_ACCEPTED`, `SOURCE_CI_PROVIDER_NOT_ACCEPTED`); live strict-carrier activation awaits separate maintainer target-policy acceptance.
 
+## GitHub preflight timing (#1400)
+
+Operators need to distinguish time waiting for GitHub Actions from time
+collecting custody and checking terminal run identity. The validator records
+those measurements for the exact candidate and accepted target. Comparable
+queue, build, and end-to-end performance measurements remain separate work.
+
 ## Version-only release proof
 
 Decapod release metadata must remain independently distinguishable from source, policy, dependency and authored-spec changes. Its existing immutable classifier and exact projection verifier own this boundary. A canonical Decapod source checkout may retain version-bound agent entrypoints under its already accepted source-development policy. Release proof must preserve those exact committed bytes when that policy verifies origin, immutable source ancestry, canonical template payload and each version-bound fingerprint. This does not permit a caller-selected header or a source/configuration change to masquerade as release metadata. Required Actions will exercise this correction; implementation and registered test locations alone are not passing evidence.
@@ -1624,6 +1631,7 @@ Decapod's local-first governance kernel now exposes decoupled Houseboat primitiv
 - **Content-bumping `specs.refresh` (`#1122`)**: `project_specs::refresh_specs_from_codebase` deterministically updates a bounded source-derived `codebase-contract` marker block in each living spec (modules, CLI/RPC surfaces, workflows, integration test targets, state/ops/security surfaces) while preserving 100% of authored semantic prose and keeping generated blocks excluded from `material_spec_body()` so `#1183` still requires authored prose.
 - **Fast pre-build CI gate (`#1047`, `#1134`)**: `.github/workflows/ci.yml` executes `pre-build-validate` (`assets/tools/source_ci/pre-build-validate.sh`) immediately after `release-metadata` and before heavy build/test/lint jobs, failing fast when `.decapod/config.toml`, `.decapod/governance.json`, `.decapod/managed/.manifest.json`, living-spec hashes, or 64-hex `decapod-fingerprint` entrypoint SHAs are missing or stale; `src/decapod/core/pre_build_validate.rs` enforces the same structural and SHA-256 checks locally.
 - **Parallel core/CLI CI sharding & release-cut ruleset alignment (`#1672`, `#1879`)**: `Tests (core)` and `Tests (cli)` split into three parallel shards each (`test-core` `1/3..3/3`, `test-cli` `1/3..3/3`) with fail-closed aggregator jobs retaining the exact `Tests (core)` and `Tests (cli)` check names; `test-core`, `test-core-status`, and `supabase-consumer` remain scheduled on version-only release cuts so ruleset `12701816` receives both required named checks.
+- **Independent Cloud consumer fixture proof** (#2084) preserves the full feature-enabled Rust library suite as a prerequisite of the required Core result. The offline consumer result covers its exact recovery unit fixture and eight named integration targets on both ordinary work and version-only release cuts. An independently released executor and an exact reviewed carrier are prerequisites for the change in proof ownership.
 - **Governed scheduled docs auto-sync (`#1388`) & Nix tag publication (`#1626`)**: `.github/workflows/docs_autosync.yml` replaces raw `create-pull-request` with `assets/tools/docs_autosync_governed.sh` (`begin-pr`, trajectory init/record, `specs.refresh`, exact-material `checkpoint`, `verify-checkpoints --publication-material`, non-force push, fail-closed drift report); `.github/workflows/nix-flake.yml` covers squash-merged commits and SemVer `v*` release tags under native-only publication ownership.
 - **Non-Buildkite GitHub Actions preflight activation (`#1890`) & ETag conditional polling (`#1573`)**: `.decapod/config.toml` transitions from Buildkite (`validation_buildkite_preflights = false`, `[proof.ci_attested]` retired) to the independently reviewed GitHub Actions carrier (`validation_github_actions_preflights = true`); `PublicGithubReads` (`src/decapod/core/snapshot_provider/mod.rs`) and `github_quota.rs` support bounded in-process `If-None-Match` ETag revalidation so HTTP 304 polls preserve anonymous rate-limit quota without caching across runs.
 
@@ -1658,16 +1666,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 677 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (308)
-- Core modules: 160 | Workflows: 9 | Integration targets: 191
+- Tracked significant codebase files: 691 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (302), `tests/` (316)
+- Core modules: 165 | Workflows: 9 | Integration targets: 199
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `db36131157326afb5f73792c5905b1cfa9475d5db16197d5beaf284964e0f531`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (316 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1701,7 +1709,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd`
+- Repository signal fingerprint: `generated`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1737,3 +1745,40 @@ Decapod commits a local task and its original commitment together. Recovery esta
 
 A task can keep its canonical branch subject while using an ordinary
 hyphenated topic. Readiness still verifies the actual task and custody.
+
+### Local session lease reconciliation
+
+A Local task released by session expiry or explicit revocation loses its exclusive lease. Checkout-scoped expiry preserves the live claims of peer checkouts.
+
+## Local advisory context freshness (#2051)
+
+Local context expires at the next effective boundary of an in-scope
+decision, preference, or lesson when that boundary comes before its
+existing expiry. A calendar boundary preserves advisory status.
+
+## Exclusive claim recovery through RPC (#2048)
+
+An authenticated RPC caller can attempt an exclusive TODO claim and receive
+the existing custody outcome. A denied claimant can use the scoped recovery
+guidance to pursue complementary work under its own claim.
+
+## Report verified draft publication (#1989)
+
+A successful GitHub publication tells the caller when the verified pull request
+is still a draft, so the caller can identify the next delivery step from the
+publication result.
+
+## Preserve governed work through temporary Cloud unavailability and recovery (#2163)
+
+An already authorized Cloud repository preserves its committed Cloud backend,
+repository identity, and valid session state across temporary service
+unavailability, maintenance windows, and recovery. Temporary Cloud failure
+never forces new enrollment, repeat purchase, project re-selection, silent
+local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
+distinguish resource limits, authorization/authentication denials, temporary
+service unavailability and maintenance, retryable reads, state conflicts, and
+unknown mutation outcomes requiring authoritative readback.
+
+### Cloud account commands
+
+Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.

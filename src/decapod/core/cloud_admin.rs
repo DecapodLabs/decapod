@@ -1,6 +1,6 @@
 //! First-class Decapod Cloud onboarding, organization, member, invitation,
 //! identity, billing, repository enrollment, admin custody, recovery, policy
-//! template, and tenant upgrade administration over Dactyl `0.19.0`.
+//! template, and tenant upgrade administration over Dactyl `0.23.0`.
 //!
 //! All control-plane calls route strictly through
 //! `dactyl_db::AccountOperation::{Register, Status, Manage, Portal, RepositoryEnroll, ResourceLimits, OrgAdmins, OrgRecovery, PolicyTemplates, OrgUpgrades}`
@@ -8,14 +8,14 @@
 //! Local SQLite stores (`decapod.db` / `todo.db`) are never opened or created.
 
 use crate::core::error::DecapodError;
-#[cfg(feature = "supabase-cloud")]
+#[cfg(any(feature = "supabase-cloud", test))]
 use crate::core::error::{CloudAuthDiagnostic, CloudAuthStatus};
 #[cfg(feature = "supabase-cloud")]
 use crate::core::propodus::CloudMetadataWarning;
 use crate::core::repo_identity::RepositoryIdentity;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
-#[cfg(feature = "supabase-cloud")]
+#[cfg(any(feature = "supabase-cloud", test))]
 use serde_json::json;
 use std::fmt;
 use std::io::{self, Read};
@@ -247,15 +247,22 @@ pub enum CloudIdentityOp {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CloudBillingOp {
-    Portal { organization_id: Option<String> },
-    Limits { project_id: Option<String> },
+    Portal {
+        organization_id: Option<String>,
+    },
+    Limits {
+        organization_id: Option<String>,
+        project_id: Option<String>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CloudRepositoryEnrollOp {
     pub organization_id: Option<String>,
-    pub project_id: Option<String>,
-    pub plan_tier: Option<String>,
+    pub repository: Option<String>,
+    pub provider: Option<String>,
+    pub provider_token: Option<RedactedSecret>,
+    pub request_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1580,82 +1587,119 @@ pub fn billing(
                             "portal_url": portal_url,
                         })
                     }
-                    CloudBillingOp::Limits { project_id } => {
-                        let target_project_id = match project_id {
-                            Some(pid) => validate_project_id_str(&pid)?,
-                            None => {
-                                crate::core::cloud_project::route(
-                                    connector, guard, bearer, identity,
-                                )?
-                                .canonical_name
-                            }
-                        };
+                    CloudBillingOp::Limits {
+                        organization_id,
+                        project_id,
+                    } => {
                         let mut provenance: Option<Value> = None;
-                        let response = match account_call_with_provenance(
-                            connector,
-                            bearer,
-                            dactyl_db::AccountOperation::ResourceLimits,
-                            &json!({
-                                "version": 1,
-                                "project_id": target_project_id,
-                            }),
-                            repo,
-                            false,
-                            false,
-                            &mut warnings,
-                            &mut provenance,
-                        ) {
-                            Ok(resp) => resp,
-                            Err(DecapodError::CloudAuth(ref diag))
-                                if diag.error_code_str() == Some("not_found") =>
-                            {
-                                account_call_with_provenance(
-                                    connector,
-                                    bearer,
-                                    dactyl_db::AccountOperation::Status,
-                                    &json!({
-                                        "version": 1,
-                                        "project_id": target_project_id,
-                                        "operation": "resource_limits",
-                                    }),
-                                    repo,
-                                    false,
-                                    false,
-                                    &mut warnings,
-                                    &mut provenance,
-                                )?
-                            }
-                            Err(err) => return Err(err),
+                        let validated_project_id = project_id
+                            .as_deref()
+                            .map(validate_project_id_str)
+                            .transpose()?;
+
+                        let (resolved_org_id, target_project_id, response) = if organization_id
+                            .is_none()
+                            && let Some(pid) = validated_project_id.clone()
+                        {
+                            // Querying by project_id directly (without organization_id):
+                            // call AccountOperation::Status with operation="resource_limits"
+                            // (matching working `decapod cloud status --live`).
+                            let resp = account_call_with_provenance(
+                                connector,
+                                bearer,
+                                dactyl_db::AccountOperation::Status,
+                                &json!({
+                                    "version": 1,
+                                    "project_id": pid,
+                                    "operation": "resource_limits",
+                                }),
+                                repo,
+                                false,
+                                false,
+                                &mut warnings,
+                                &mut provenance,
+                            )?;
+                            (None, Some(pid), resp)
+                        } else {
+                            // An organization_id was explicitly provided, or neither org nor
+                            // project was given: resolve organization_id from account-status
+                            // and call AccountOperation::ResourceLimits with the Propodus
+                            // `{ version: 1, action: "status", organization_id }` contract.
+                            let org_id = resolve_org_id(
+                                connector,
+                                bearer,
+                                organization_id.as_deref(),
+                                validated_project_id
+                                    .as_deref()
+                                    .or(Some(identity.canonical_name.as_str())),
+                                repo,
+                                &mut warnings,
+                            )?;
+                            let resp = match account_call_with_provenance(
+                                connector,
+                                bearer,
+                                dactyl_db::AccountOperation::ResourceLimits,
+                                &json!({
+                                    "version": 1,
+                                    "action": "status",
+                                    "organization_id": org_id,
+                                }),
+                                repo,
+                                false,
+                                false,
+                                &mut warnings,
+                                &mut provenance,
+                            ) {
+                                Ok(resp) => resp,
+                                Err(DecapodError::CloudAuth(ref diag))
+                                    if diag.error_code_str() == Some("not_found") =>
+                                {
+                                    let fallback_project_id = match validated_project_id.clone() {
+                                        Some(pid) => pid,
+                                        None => {
+                                            crate::core::cloud_project::route(
+                                                connector, guard, bearer, identity,
+                                            )?
+                                            .canonical_name
+                                        }
+                                    };
+                                    account_call_with_provenance(
+                                        connector,
+                                        bearer,
+                                        dactyl_db::AccountOperation::Status,
+                                        &json!({
+                                            "version": 1,
+                                            "project_id": fallback_project_id,
+                                            "operation": "resource_limits",
+                                        }),
+                                        repo,
+                                        false,
+                                        false,
+                                        &mut warnings,
+                                        &mut provenance,
+                                    )?
+                                }
+                                Err(err) => return Err(err),
+                            };
+                            (Some(org_id), validated_project_id, resp)
                         };
-                        let resources = response
-                            .get("resource_limits")
-                            .filter(|v| v.is_object())
-                            .ok_or_else(|| {
-                                DecapodError::CloudAuth(CloudAuthDiagnostic::new(
-                                    CloudAuthStatus::ProviderUnavailable,
-                                    "Cloud billing limits response did not contain a `resource_limits` object.",
-                                    "Check project selection and billing status in Cloud Admin.",
-                                ))
-                            })?;
-                        let spend_cap_status = resources
-                            .pointer("/paid_overages/status")
-                            .and_then(Value::as_str)
-                            .map(str::to_owned);
-                        let spend_cap_warning = spend_cap_status.as_deref().is_some_and(|status| {
-                            matches!(
-                                status,
-                                "warning" | "overage_cap_exhausted" | "exhausted" | "cap_reached"
-                            )
-                        });
+
+                        let (resources, spend_cap_status, spend_cap_warning) =
+                            parse_resource_limits_response(&response)?;
                         let mut out = json!({
                             "schema_version": CLOUD_BILLING_SCHEMA_VERSION,
                             "operation": "limits",
-                            "project_id": target_project_id,
                             "backend_authorized": response.get("backend_authorized").cloned().unwrap_or(Value::Null),
                             "resource_limits": resources,
                             "spend_cap_status": spend_cap_status,
                             "spend_cap_warning": spend_cap_warning,
                         });
+                        if let Some(org_id) = resolved_org_id {
+                            out["organization_id"] = json!(org_id);
+                        }
+                        if let Some(pid) = target_project_id {
+                            out["project_id"] = json!(pid);
+                        }
                         attach_provenance(&mut out, provenance);
                         out
                     }
@@ -1680,25 +1724,13 @@ pub fn enroll_repository(
     }
     #[cfg(feature = "supabase-cloud")]
     {
+        let (body, request_id, repository_slug, provider) =
+            build_repository_enroll_payload(identity, &op)?;
         crate::core::cloud_client::with_admin_session(
             project_root,
             identity,
             |connector, _guard, bearer, mut warnings| {
                 let repo = Some(identity.canonical_name.as_str());
-                let target_project = match op.project_id {
-                    Some(pid) => validate_project_id_str(&pid)?,
-                    None => identity.canonical_name.clone(),
-                };
-                let mut body = json!({
-                    "version": 1,
-                    "project_id": target_project,
-                });
-                if let Some(org_id) = op.organization_id {
-                    body["organization_id"] = json!(validate_org_id_str(&org_id)?);
-                }
-                if let Some(tier) = op.plan_tier {
-                    body["plan_tier"] = json!(validate_bounded_id(&tier, "plan_tier")?);
-                }
                 let mut provenance: Option<Value> = None;
                 let response = account_call_with_provenance(
                     connector,
@@ -1720,7 +1752,13 @@ pub fn enroll_repository(
                 let mut result = json!({
                     "schema_version": CLOUD_ENROLL_SCHEMA_VERSION,
                     "operation": "repository_enroll",
-                    "project_id": target_project,
+                    "request_id": request_id,
+                    "repository": repository_slug,
+                    "provider": provider,
+                    "project_id": safe
+                        .get("project_id")
+                        .cloned()
+                        .unwrap_or_else(|| json!(repository_slug)),
                     "organization_id": safe.get("organization_id").cloned().unwrap_or(Value::Null),
                     "status": safe.get("status").cloned().unwrap_or_else(|| json!("enrolled")),
                     "response": safe,
@@ -2501,12 +2539,13 @@ fn account_call_with_provenance(
     let response = connector
         .account_request_with_metadata(operation, body, bearer, None, None, &mut req_meta)
         .map_err(|err| {
-            crate::core::cloud_client::admin_transport_error(
+            crate::core::cloud_client::admin_transport_error_with_metadata(
                 err,
                 repo_slug,
                 mutating,
                 aal2_gated,
                 Some(bearer),
+                Some(&req_meta),
             )
         })?;
     warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
@@ -2747,15 +2786,159 @@ fn extract_paid_repo_count(billing: &Value) -> Option<u64> {
         })
 }
 
-#[cfg(feature = "supabase-cloud")]
+#[cfg(any(feature = "supabase-cloud", test))]
+pub(crate) fn parse_resource_limits_response(
+    response: &Value,
+) -> Result<(Value, Option<String>, bool), DecapodError> {
+    let resources = if let Some(wrapped) = response.get("resource_limits").filter(|v| v.is_object())
+    {
+        wrapped.clone()
+    } else if response.get("paid_overages").is_some_and(Value::is_object) {
+        response.clone()
+    } else {
+        return Err(DecapodError::CloudAuth(CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "Cloud billing limits response did not contain a `resource_limits` or `paid_overages` object.",
+            "Check project/organization selection and billing status in Cloud Admin.",
+        )));
+    };
+    let spend_cap_status = resources
+        .pointer("/paid_overages/spend_cap_status")
+        .or_else(|| resources.pointer("/paid_overages/status"))
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    let spend_cap_warning = spend_cap_status.as_deref().is_some_and(|status| {
+        matches!(
+            status,
+            "warning" | "overage_cap_exhausted" | "exhausted" | "cap_reached"
+        )
+    });
+    Ok((resources, spend_cap_status, spend_cap_warning))
+}
+
+#[cfg(any(feature = "supabase-cloud", test))]
+fn validate_enroll_repo_slug(raw: &str) -> Result<String, DecapodError> {
+    let trimmed = raw.trim();
+    let Some((owner, repo)) = trimmed.split_once('/') else {
+        return Err(DecapodError::ValidationError(
+            "Parameter `repository` must be a `<owner>/<repo>` slug.".into(),
+        ));
+    };
+    let valid_part = |part: &str| {
+        !part.is_empty()
+            && part.len() <= 100
+            && part != "."
+            && part != ".."
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+    };
+    if !valid_part(owner) || !valid_part(repo) {
+        return Err(DecapodError::ValidationError(
+            "Parameter `repository` must match `<owner>/<repo>` with valid GitHub/GitLab segments (1-100 chars, no `.` or `..`).".into(),
+        ));
+    }
+    Ok(trimmed.to_owned())
+}
+
+#[cfg(any(feature = "supabase-cloud", test))]
+fn validate_enroll_provider(raw: &str) -> Result<&'static str, DecapodError> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "github" => Ok("github"),
+        "gitlab" => Ok("gitlab"),
+        _ => Err(DecapodError::ValidationError(
+            "Parameter `provider` for repository enrollment must be `github` or `gitlab`.".into(),
+        )),
+    }
+}
+
+#[cfg(any(feature = "supabase-cloud", test))]
+fn infer_scm_provider(remote_url: &str) -> &'static str {
+    let lower = remote_url.to_ascii_lowercase();
+    if lower.contains("gitlab.") || lower.contains("gitlab:") {
+        "gitlab"
+    } else {
+        "github"
+    }
+}
+
+#[cfg(any(feature = "supabase-cloud", test))]
+fn validate_provider_token(token: &RedactedSecret) -> Result<&str, DecapodError> {
+    let raw = token.expose();
+    if raw.is_empty()
+        || raw.len() > 4096
+        || !raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'~' | b'-'))
+    {
+        return Err(DecapodError::ValidationError(
+            "SCM `provider_token` must be 1-4096 characters matching `[A-Za-z0-9_.~-]+`.".into(),
+        ));
+    }
+    Ok(raw)
+}
+
+#[cfg(any(feature = "supabase-cloud", test))]
+fn build_repository_enroll_payload(
+    identity: &RepositoryIdentity,
+    op: &CloudRepositoryEnrollOp,
+) -> Result<(Value, String, String, &'static str), DecapodError> {
+    let repository_slug = match op.repository.as_deref() {
+        Some(raw) => validate_enroll_repo_slug(raw)?,
+        None => validate_enroll_repo_slug(&identity.canonical_name)?,
+    };
+    let provider = match op.provider.as_deref() {
+        Some(raw) => validate_enroll_provider(raw)?,
+        None => infer_scm_provider(&identity.remote_url),
+    };
+    let Some(token_secret) = op.provider_token.as_ref() else {
+        let signup_url = crate::core::cloud_client::signup_enrollment_url(Some(&repository_slug));
+        return Err(DecapodError::CloudAuth(
+            CloudAuthDiagnostic::new(
+                CloudAuthStatus::ActionRequired,
+                "Repository enrollment requires a verified GitHub/GitLab SCM provider token or browser enrollment.",
+                format!(
+                    "Enroll `{repository_slug}` in the browser at {signup_url}, or rerun with `--provider {provider} --provider-token-stdin` piping a verified SCM token via stdin."
+                ),
+            )
+            .with_enrollment_url(signup_url),
+        ));
+    };
+    let token = validate_provider_token(token_secret)?;
+    let request_id = match op.request_id.as_deref() {
+        Some(rid) => validate_uuid(rid, "request_id")?,
+        None => crate::core::cloud_proof::new_uuid_v4()?,
+    };
+    let mut body = json!({
+        "version": 1,
+        "request_id": request_id,
+        "repository": repository_slug,
+        "provider": provider,
+        "provider_token": token,
+    });
+    if let Some(org_id) = op.organization_id.as_deref() {
+        body["organization_id"] = json!(validate_org_id_str(org_id)?);
+    }
+    Ok((body, request_id, repository_slug, provider))
+}
+
+#[cfg(any(feature = "supabase-cloud", test))]
 fn is_benign_billing_probe_error(err: &DecapodError) -> bool {
     let DecapodError::CloudAuth(diag) = err else {
         return false;
     };
     matches!(
         diag.error_code_str(),
-        Some("billing_not_configured" | "billing_unavailable" | "admin_required" | "not_found")
-    )
+        Some(
+            "billing_not_configured"
+                | "billing_unavailable"
+                | "billing_binding_required"
+                | "live_sale_disabled"
+                | "mfa_step_up_required"
+                | "admin_required"
+                | "not_found"
+        )
+    ) || (diag.status == CloudAuthStatus::ProviderUnavailable && diag.error_code.is_none())
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -2896,5 +3079,160 @@ mod tests {
             CloudQuarantineDecision::Confirm
         );
         assert!("ignore".parse::<CloudQuarantineDecision>().is_err());
+    }
+
+    #[test]
+    fn resource_limits_parser_handles_direct_and_wrapped_propodus_envelopes() {
+        // Direct Propodus `/resource-limits` (`action: "status"`) envelope:
+        let direct = serde_json::json!({
+            "status": "ok",
+            "window_month": "2026-12",
+            "paid_overages": {
+                "opted_in": true,
+                "monthly_spend_cap_cents": 500,
+                "spent_cents": 450,
+                "remaining_spend_cents": 50,
+                "spend_cap_status": "warning",
+                "spend_utilization_pct": 90,
+                "warning_threshold_cents": 400
+            },
+            "metrics": []
+        });
+        let (res_direct, status_direct, warn_direct) =
+            parse_resource_limits_response(&direct).expect("direct response should parse");
+        assert_eq!(status_direct.as_deref(), Some("warning"));
+        assert!(warn_direct);
+        assert_eq!(res_direct["window_month"], "2026-12");
+
+        // Wrapped `/account-status` (`operation: "resource_limits"`) envelope:
+        let wrapped = serde_json::json!({
+            "version": 1,
+            "status": "active",
+            "backend_authorized": true,
+            "resource_limits": {
+                "window_month": "2026-12",
+                "paid_overages": {
+                    "opted_in": false,
+                    "monthly_spend_cap_cents": null,
+                    "spent_cents": 0,
+                    "remaining_spend_cents": 0,
+                    "status": "disabled"
+                },
+                "metrics": []
+            }
+        });
+        let (res_wrapped, status_wrapped, warn_wrapped) =
+            parse_resource_limits_response(&wrapped).expect("wrapped response should parse");
+        assert_eq!(status_wrapped.as_deref(), Some("disabled"));
+        assert!(!warn_wrapped);
+        assert_eq!(res_wrapped["window_month"], "2026-12");
+
+        // Missing both shapes fails closed:
+        let malformed = serde_json::json!({ "version": 1, "status": "ok" });
+        assert!(parse_resource_limits_response(&malformed).is_err());
+    }
+
+    #[test]
+    fn repository_enroll_payload_enforces_propodus_allowlist_and_browser_fallback() {
+        let identity = RepositoryIdentity {
+            owner: "DecapodLabs".into(),
+            repository: "decapod".into(),
+            canonical_name: "DecapodLabs/decapod".into(),
+            remote_url: "https://github.com/DecapodLabs/decapod.git".into(),
+        };
+
+        // Without a verified SCM provider token, fails cleanly with browser signup URL.
+        let missing_tok = CloudRepositoryEnrollOp {
+            organization_id: Some("org-uuid-1".into()),
+            repository: None,
+            provider: None,
+            provider_token: None,
+            request_id: None,
+        };
+        let err = build_repository_enroll_payload(&identity, &missing_tok).unwrap_err();
+        match err {
+            DecapodError::CloudAuth(diag) => {
+                assert_eq!(diag.status, CloudAuthStatus::ActionRequired);
+                assert_eq!(
+                    diag.enrollment_url.as_deref(),
+                    Some("https://decapodlabs.ai/signup/?repo=DecapodLabs%2Fdecapod")
+                );
+                assert!(
+                    diag.next_action
+                        .contains("https://decapodlabs.ai/signup/?repo=")
+                );
+            }
+            other => panic!("expected CloudAuth ActionRequired, got {other:?}"),
+        }
+
+        // With a verified SCM token, sends ONLY the exact Propodus allowlisted keys.
+        let with_tok = CloudRepositoryEnrollOp {
+            organization_id: Some("org-uuid-1".into()),
+            repository: Some("DecapodLabs/decapod".into()),
+            provider: None,
+            provider_token: Some(RedactedSecret::new("gho_validToken_12345").unwrap()),
+            request_id: Some("11111111-1111-4111-8111-111111111111".into()),
+        };
+        let (body, req_id, slug, provider) =
+            build_repository_enroll_payload(&identity, &with_tok).expect("valid payload");
+        assert_eq!(req_id, "11111111-1111-4111-8111-111111111111");
+        assert_eq!(slug, "DecapodLabs/decapod");
+        assert_eq!(provider, "github");
+
+        let obj = body.as_object().expect("JSON object");
+        let allowed = [
+            "version",
+            "request_id",
+            "organization_id",
+            "repository",
+            "provider",
+            "provider_token",
+        ];
+        for key in obj.keys() {
+            assert!(
+                allowed.contains(&key.as_str()),
+                "unexpected key `{key}` in /repository-enroll payload"
+            );
+        }
+        assert!(obj.get("project_id").is_none());
+        assert!(obj.get("plan_tier").is_none());
+        assert_eq!(obj["version"], 1);
+        assert_eq!(obj["request_id"], "11111111-1111-4111-8111-111111111111");
+        assert_eq!(obj["organization_id"], "org-uuid-1");
+        assert_eq!(obj["repository"], "DecapodLabs/decapod");
+        assert_eq!(obj["provider"], "github");
+        assert_eq!(obj["provider_token"], "gho_validToken_12345");
+    }
+
+    #[test]
+    fn benign_billing_probe_errors_include_mfa_binding_and_live_sale_disabled() {
+        for benign_code in [
+            "billing_not_configured",
+            "billing_unavailable",
+            "billing_binding_required",
+            "live_sale_disabled",
+            "mfa_step_up_required",
+            "admin_required",
+        ] {
+            let diag = crate::core::cloud_client::diagnostic_for_status_code(
+                benign_code,
+                Some("DecapodLabs/decapod"),
+            )
+            .unwrap_or_else(|| panic!("missing diagnostic for `{benign_code}`"));
+            let err = DecapodError::CloudAuth(diag);
+            assert!(
+                is_benign_billing_probe_error(&err),
+                "orgs billing probe must treat `{benign_code}` as benign"
+            );
+        }
+
+        let fatal = DecapodError::CloudAuth(
+            crate::core::cloud_client::diagnostic_for_status_code(
+                "tenant_suspended",
+                Some("DecapodLabs/decapod"),
+            )
+            .unwrap(),
+        );
+        assert!(!is_benign_billing_probe_error(&fatal));
     }
 }

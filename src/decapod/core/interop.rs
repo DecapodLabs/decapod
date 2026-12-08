@@ -191,6 +191,18 @@ rpc_catalog![
         description: "Agent bootstrap and source-inventory reconciliation",
     },
     OpMeta {
+        op: "session.acquire",
+        read_only: false,
+        session_required: false,
+        description: "Acquire a bounded agent session token without plaintext stdout/JSON leakage (#2216)",
+    },
+    OpMeta {
+        op: "session.renew",
+        read_only: false,
+        session_required: true,
+        description: "Renew an active authenticated agent session TTL and optionally rotate secret atomically (#2216)",
+    },
+    OpMeta {
         op: "workspace.status",
         read_only: true,
         session_required: false,
@@ -207,6 +219,42 @@ rpc_catalog![
         read_only: false,
         session_required: true,
         description: "Publish workspace branch (gated by validation and awareness)",
+    },
+    OpMeta {
+        op: "workspace.gc",
+        read_only: false,
+        session_required: false,
+        description: "Inspect or reclaim verified merged workspaces and expired build scratch",
+    },
+    OpMeta {
+        op: "workspace.storage",
+        read_only: true,
+        session_required: false,
+        description: "Measure physical byte accounting, storage amplification, and category breakdown",
+    },
+    OpMeta {
+        op: "todo.add",
+        read_only: false,
+        session_required: true,
+        description: "Create a TODO task as the authenticated agent",
+    },
+    OpMeta {
+        op: "todo.claim",
+        read_only: false,
+        session_required: true,
+        description: "Claim a TODO exclusively as the authenticated agent",
+    },
+    OpMeta {
+        op: "todo.done",
+        read_only: false,
+        session_required: true,
+        description: "Complete a TODO task as the authenticated agent",
+    },
+    OpMeta {
+        op: "todo.list",
+        read_only: true,
+        session_required: false,
+        description: "List TODO tasks read-only",
     },
     OpMeta {
         op: "context.resolve",

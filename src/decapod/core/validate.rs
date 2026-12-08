@@ -16,8 +16,7 @@ use crate::core::project_specs::{
     LOCAL_PROJECT_SPECS_INTENT, LOCAL_PROJECT_SPECS_INTERFACES, LOCAL_PROJECT_SPECS_MANIFEST,
     LOCAL_PROJECT_SPECS_MANIFEST_SCHEMA, LOCAL_PROJECT_SPECS_OPERATIONS,
     LOCAL_PROJECT_SPECS_SECURITY, LOCAL_PROJECT_SPECS_SEMANTICS, LOCAL_PROJECT_SPECS_VALIDATION,
-    config_input_hash, hash_text, material_specs_change_between_refs,
-    material_specs_change_vs_base, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
+    config_input_hash, hash_text, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
     read_specs_manifest, repo_signal_fingerprint, spec_input_hash,
 };
 use crate::core::research_claims;
@@ -229,10 +228,13 @@ impl DriftFinding {
 }
 
 fn is_decapod_isolated_worktree(_main_root: &Path, repo_root: &Path) -> bool {
+    if crate::core::workspace::has_symlink_alias(repo_root) {
+        return false;
+    }
     let Ok(Some(toplevel)) = crate::core::workspace::git_toplevel(repo_root) else {
         return false;
     };
-    if !crate::core::workspace::is_canonical_decapod_workspace_path(&toplevel) {
+    if !crate::core::workspace::is_admitted_isolated_workspace(&toplevel) {
         return false;
     }
     match crate::core::workspace::get_workspace_status(&toplevel) {
@@ -590,6 +592,10 @@ fn validation_task_id(workspace_root: &Path) -> String {
             .next()
     {
         return sanitize_validation_task_id(&task_id);
+    }
+
+    if let Some(binding) = workspace::verified_external_authoring_binding(workspace_root) {
+        return sanitize_validation_task_id(&binding.task_id);
     }
 
     "todo-unassigned".to_string()
@@ -3042,7 +3048,7 @@ fn validate_material_specs_mutation_with_release_evidence(
         return Ok(());
     };
 
-    let report = if let Some((event, base, head)) = immutable {
+    let (comparison_base, head_ref_opt) = if let Some((event, base, head)) = immutable {
         let comparison_base = match crate::core::release_metadata::validation_change_base(
             repo_root, event, base, head, &base_ref,
         ) {
@@ -3052,7 +3058,7 @@ fn validate_material_specs_mutation_with_release_evidence(
                 return Ok(());
             }
         };
-        material_specs_change_between_refs(repo_root, &comparison_base, head)?
+        (comparison_base, Some(head))
     } else {
         if git_same_commit(repo_root, &base_ref, "HEAD") {
             skip(
@@ -3065,45 +3071,64 @@ fn validate_material_specs_mutation_with_release_evidence(
             );
             return Ok(());
         }
-        material_specs_change_vs_base(repo_root, &base_ref)?
+        (base_ref.clone(), None)
     };
-    if report.has_material_change {
-        note("material_specs: outcome=passed proof=authored_change", ctx);
-        pass(
-            &format!(
-                "Living specs include material authored changes versus {}: {}",
-                report.base_ref,
-                report.material_changed_paths.join(", ")
-            ),
-            ctx,
-        );
-    } else if crate::core::release_projection_drift::verify_for_validation(
-        repo_root, &base_ref, evidence,
-    )
-    .is_ok()
-    {
-        note(
-            "material_specs: outcome=passed proof=version_only_exact_projections",
-            ctx,
-        );
-        pass(
-            "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
-            ctx,
-        );
-    } else {
-        let fingerprint_only = if report.fingerprint_only_changed_paths.is_empty() {
-            "none".to_string()
-        } else {
-            report.fingerprint_only_changed_paths.join(", ")
-        };
-        fail(
-            &format!(
-                "FINGERPRINT_ONLY_SPECS: no material authored-content change under .decapod/managed/specs/*.md versus '{base_ref}'. \
-Fingerprint/attestation-only refresh is insufficient (fingerprint-only paths: {fingerprint_only}). \
-Rewrite at least one living spec to reflect this change (INTENT/ARCHITECTURE/INTERFACES/VALIDATION/SEMANTICS/OPERATIONS/SECURITY/README), then run `decapod rpc --op specs.refresh`."
-            ),
-            ctx,
-        );
+    match crate::core::project_specs::verify_spec_materiality_or_reviewed_attestation(
+        repo_root,
+        &comparison_base,
+        head_ref_opt,
+    ) {
+        Ok(verdict) => match verdict.outcome {
+            crate::core::project_specs::SpecMaterialityOutcome::MaterialAuthoredChange {
+                material_changed_paths,
+            } => {
+                note("material_specs: outcome=passed proof=authored_change", ctx);
+                pass(
+                    &format!(
+                        "Living specs include material authored changes versus {}: {}",
+                        verdict.base_ref,
+                        material_changed_paths.join(", ")
+                    ),
+                    ctx,
+                );
+            }
+            crate::core::project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested {
+                attested_paths,
+                reviewed_diff_fingerprint,
+            } => {
+                note(
+                    "material_specs: outcome=passed proof=reviewed_unchanged_attestation",
+                    ctx,
+                );
+                pass(
+                    &format!(
+                        "Living specs verified unchanged via fresh attributed reviews versus {} ({}; diff_fingerprint={})",
+                        verdict.base_ref,
+                        attested_paths.join(", "),
+                        reviewed_diff_fingerprint
+                    ),
+                    ctx,
+                );
+            }
+        },
+        Err(err) => {
+            if crate::core::release_projection_drift::verify_for_validation(
+                repo_root, &base_ref, evidence,
+            )
+            .is_ok()
+            {
+                note(
+                    "material_specs: outcome=passed proof=version_only_exact_projections",
+                    ctx,
+                );
+                pass(
+                    "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
+                    ctx,
+                );
+            } else {
+                fail(&err.to_string(), ctx);
+            }
+        }
     }
     Ok(())
 }
@@ -4207,11 +4232,18 @@ fn collect_changed_paths(
 
 /// Get current task type from workspace.
 fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::DecapodError> {
-    // Try to get from workspace status
-    if let Ok(status) = crate::core::workspace::get_workspace_status(working_root)
-        && let Some(task_id) =
-            crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch).first()
-    {
+    let resolved_task_id = crate::core::workspace::get_workspace_status(working_root)
+        .ok()
+        .and_then(|status| {
+            crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch)
+                .into_iter()
+                .next()
+        })
+        .or_else(|| {
+            crate::core::workspace::verified_external_authoring_binding(working_root)
+                .map(|binding| binding.task_id)
+        });
+    if let Some(task_id) = resolved_task_id {
         // Try to get task details from store without creating or mutating DB state
         let category = crate::core::workspace::get_main_repo_root(working_root)
             .ok()
@@ -4222,7 +4254,7 @@ fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::D
                     && store_root.join("decapod.db").is_file()
                     && !store_root.join("todo.db").exists()
                 {
-                    crate::core::todo::get_task(&store_root, task_id)
+                    crate::core::todo::get_task(&store_root, &task_id)
                         .ok()
                         .flatten()
                         .map(|task| task.category)
@@ -4232,7 +4264,7 @@ fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::D
             });
         return Ok(crate::core::validation_rules::normalize_rule_task_type(
             category.as_deref(),
-            Some(task_id),
+            Some(&task_id),
         ));
     }
     Ok(None)
@@ -6170,15 +6202,18 @@ fn validate_git_workspace_context(
     let is_isolated = is_decapod_isolated_worktree(main_root, repo_root);
 
     if is_isolated {
-        pass("Running in isolated workspace (.decapod/workspaces/)", ctx);
+        if workspace::is_canonical_decapod_workspace_path(repo_root) {
+            pass("Running in isolated workspace (.decapod/workspaces/)", ctx);
+        } else {
+            pass("Running in admitted externally provisioned workspace", ctx);
+        }
     } else if let Ok(status) = workspace::get_workspace_status(repo_root)
         && status.git.in_worktree
     {
-        if workspace::is_canonical_decapod_workspace_path(repo_root) && !status.blockers.is_empty()
-        {
-            // A canonical checkout may have lost lease or binding authority.
+        if workspace::is_admitted_isolated_workspace(repo_root) && !status.blockers.is_empty() {
+            // An admitted checkout may have lost lease or binding authority.
             // Preserve the existing owner's exact refusal and recovery instead
-            // of misclassifying an authority failure as an external directory.
+            // of misclassifying an authority failure as an unattached directory.
             for blocker in &status.blockers {
                 fail(
                     &format!("{} Recovery: {}", blocker.message, blocker.resolve_hint),
@@ -6191,10 +6226,10 @@ fn validate_git_workspace_context(
                 &auto_remediable_validation_message(
                     "workspace_context_mismatch",
                     format!(
-                        "Git reports an isolated worktree at '{}' but it is not Decapod-owned under '.decapod/workspaces/'. The host worktree detector and validation context disagree about custody.",
+                        "Git reports an isolated worktree at '{}' but it is not Decapod-owned under '.decapod/workspaces/' and is not explicitly attached via `decapod workspace attach`. The host worktree detector and validation context disagree about custody.",
                         path.display()
                     ),
-                    "Agent: run `decapod workspace status`; enter the Decapod-reported worktree or run `decapod workspace ensure`, then rerun validation.",
+                    "Agent: run `decapod workspace status`; attach this worktree with `decapod workspace attach --task-id <task-id>` or enter a Decapod-managed worktree via `decapod workspace ensure`, then rerun validation.",
                 ),
                 ctx,
             );
@@ -7037,6 +7072,7 @@ fn validate_security_admission_gate(
             "SECURITY_POLICY_DOWNGRADE"
                 | "SECURITY_CONFIG_INVALID"
                 | "MANDATORY_DOWNGRADE_FLAG_REJECTED"
+                | "SECURITY_CLOUD_EVIDENCE_UNAVAILABLE"
         );
         if always_enforced || !ci_git_skipped {
             enforced_failures += 1;
@@ -7058,6 +7094,14 @@ fn validate_security_admission_gate(
                     report.enforcement_profile,
                     report.witnessed_files.len(),
                     report.reconciled_receipt_digests.len()
+                ),
+                ctx,
+            );
+        } else if report.cloud_evidence_unavailable {
+            pass(
+                &format!(
+                    "Security policy passed under '{}' compatibility profile. Cloud action evidence is unavailable.",
+                    report.enforcement_profile
                 ),
                 ctx,
             );
@@ -7465,7 +7509,159 @@ fn validate_git_push_pr_gate(
         }
     };
 
-    // Check remote tracking branch or origin/<branch> commit hash
+    let origin_url = std::process::Command::new("git")
+        .args(["remote", "get-url", "origin"])
+        .current_dir(repo_root)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|u| !u.is_empty());
+
+    let canonical_local_target = crate::cli::DecapodProjectConfig::load(repo_root)
+        .ok()
+        .and_then(|c| c.proof.repository_contract)
+        .is_some_and(|c| c.canonical_local_target);
+
+    let Some(origin_url) = origin_url else {
+        if canonical_local_target {
+            pass(
+                "Repository-local candidate target (delivery_tier=local_verified; git_published=false, forge_admitted=false; no remote push or forge PR admission).",
+                ctx,
+            );
+        } else {
+            warn(
+                &format!(
+                    "Workspace branch '{}' has unpushed commits or does not exist on origin. Branch pushes and iteration are allowed before preflight; hold PR creation until intent is converged, the branch is mergeable, and full `decapod validate` succeeds against the exact current candidate and accepted target.",
+                    current_branch
+                ),
+                ctx,
+            );
+        }
+        return Ok(());
+    };
+
+    if !workspace::is_github_remote_url(&origin_url) {
+        // Non-GitHub or bare Git remote: never invoke `gh`; verify exact remote
+        // ref readback against HEAD and enforce trajectory custody (#2216).
+        let remote_ref_name = format!("refs/heads/{current_branch}");
+        let ls_remote = std::process::Command::new("git")
+            .args(["ls-remote", "--refs", "--", &origin_url, &remote_ref_name])
+            .current_dir(repo_root)
+            .output();
+        let live_remote_commit = match ls_remote {
+            Ok(o) if o.status.success() => {
+                String::from_utf8_lossy(&o.stdout).lines().find_map(|line| {
+                    let (sha, r) = line.split_once('\t')?;
+                    (r == remote_ref_name).then(|| sha.trim().to_string())
+                })
+            }
+            Ok(_) | Err(_) => {
+                fail(
+                    &format!(
+                        "REMOTE_READBACK_UNAVAILABLE: failed to read exact remote ref '{}' from non-GitHub origin for branch '{}'",
+                        remote_ref_name, current_branch
+                    ),
+                    ctx,
+                );
+                return Ok(());
+            }
+        };
+
+        let tracking_ref = format!("origin/{current_branch}");
+        let tracking_commit = std::process::Command::new("git")
+            .args(["rev-parse", &tracking_ref])
+            .current_dir(repo_root)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+
+        match live_remote_commit {
+            None => {
+                if tracking_commit.as_deref() == Some(local_commit.as_str()) {
+                    fail(
+                        &format!(
+                            "REMOTE_REF_MISMATCH: local tracking ref '{}' claims HEAD {}, but live remote readback has no '{}'.",
+                            tracking_ref, local_commit, remote_ref_name
+                        ),
+                        ctx,
+                    );
+                } else {
+                    warn(
+                        &format!(
+                            "Workspace branch '{}' has unpushed commits or does not exist on origin (delivery_tier=local_verified until published; forge PR admission N/A (non-GitHub remote)). Branch pushes and iteration are allowed before preflight; hold publication until intent is converged, the branch is mergeable, and full `decapod validate` succeeds against the exact current candidate and accepted target.",
+                            current_branch
+                        ),
+                        ctx,
+                    );
+                }
+                return Ok(());
+            }
+            Some(remote_sha) if remote_sha != local_commit => {
+                let is_ancestor = std::process::Command::new("git")
+                    .args(["merge-base", "--is-ancestor", &remote_sha, &local_commit])
+                    .current_dir(repo_root)
+                    .output()
+                    .map(|o| o.status.success())
+                    .unwrap_or(false);
+                if !is_ancestor || tracking_commit.as_deref() == Some(local_commit.as_str()) {
+                    fail(
+                        &format!(
+                            "REMOTE_REF_MISMATCH: non-GitHub remote ref '{}' is at {} which diverges from or contradicts local HEAD {} (reconcile without force-pushing).",
+                            remote_ref_name, remote_sha, local_commit
+                        ),
+                        ctx,
+                    );
+                } else {
+                    warn(
+                        &format!(
+                            "Workspace branch '{}' has unpushed commits on non-GitHub remote (remote ref {} is behind local HEAD {}; forge PR admission N/A (non-GitHub remote)).",
+                            current_branch, remote_sha, local_commit
+                        ),
+                        ctx,
+                    );
+                }
+                return Ok(());
+            }
+            Some(_) => {
+                info(
+                    &format!(
+                        "delivery_tier=git_published; forge PR admission N/A (non-GitHub remote) for branch '{}'",
+                        current_branch
+                    ),
+                    ctx,
+                );
+                pass(
+                    &format!(
+                        "Workspace branch '{}' is verified on remote via exact ref readback (delivery_tier=git_published; forge PR admission N/A (non-GitHub remote)).",
+                        current_branch
+                    ),
+                    ctx,
+                );
+                match workspace::verify_trajectory_binding_for_readiness(repo_root, &current_branch)
+                {
+                    Ok(()) => pass(
+                        &format!(
+                            "Workspace branch '{}' has a verified trajectory cookie for remote publication.",
+                            current_branch
+                        ),
+                        ctx,
+                    ),
+                    Err(err) => fail(
+                        &format!(
+                            "PR_TRAJECTORY_MISSING: branch '{}' is published on remote but has no verified trajectory cookie: {}",
+                            current_branch, err
+                        ),
+                        ctx,
+                    ),
+                }
+                return Ok(());
+            }
+        }
+    }
+
+    // GitHub remote: check remote tracking branch or origin/<branch> commit hash
     let remote_ref = format!("origin/{}", current_branch);
     let remote_commit = {
         let output = std::process::Command::new("git")
@@ -7509,7 +7705,7 @@ fn validate_git_push_pr_gate(
     } else {
         pass(
             &format!(
-                "Workspace branch '{}' is pushed and matching PR exists on GitHub.",
+                "Workspace branch '{}' is pushed and matching PR exists on GitHub (delivery_tier=forge_admitted).",
                 current_branch
             ),
             ctx,
@@ -8342,6 +8538,18 @@ pub fn evaluate_mandates(
     store: &Store,
     mandates: &[crate::core::docs::Mandate],
 ) -> Vec<crate::core::rpc::Blocker> {
+    let agent_id = std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    evaluate_mandates_for_agent(project_root, store, mandates, &agent_id)
+}
+
+/// Evaluates a set of mandates for an explicit caller `agent_id` without
+/// consulting process-global environment variables.
+pub fn evaluate_mandates_for_agent(
+    project_root: &Path,
+    store: &Store,
+    mandates: &[crate::core::docs::Mandate],
+    agent_id: &str,
+) -> Vec<crate::core::rpc::Blocker> {
     use crate::core::rpc::{Blocker, BlockerKind};
     let mut blockers = Vec::new();
 
@@ -8379,8 +8587,6 @@ pub fn evaluate_mandates(
                 // but we can add a blocker if we want more detail.
             }
             "gate.todo.active_task" => {
-                let agent_id =
-                    std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
                 if agent_id != "unknown" {
                     let active_assignees: Result<Vec<String>, error::DecapodError> =
                         if DbBroker::new(&store.root).is_cloud()
@@ -8437,7 +8643,7 @@ pub fn evaluate_mandates(
                             )
                         };
 
-                        assignees.retain(|a| a == &agent_id);
+                        assignees.retain(|a| a == agent_id);
                         if assignees.is_empty() {
                             blockers.push(Blocker {
                                 kind: BlockerKind::MissingProof,
@@ -9301,11 +9507,38 @@ fn validate_stale_workspaces(
         return Ok(());
     }
 
-    use crate::core::{container_runtime, workspace};
-    match workspace::prune_workspaces_report(working_root, false) {
-        Ok(report) => {
+    use crate::core::{container_runtime, workspace_gc};
+    let gc_opts = workspace_gc::GcOptions {
+        dry_run: false,
+        force: false,
+
+        include_scratch: true,
+        legacy_plan: false,
+        before_date: None,
+        max_wall_clock: Some(std::time::Duration::from_millis(
+            workspace_gc::DEFAULT_BOUNDED_GC_BUDGET_MS,
+        )),
+        max_candidates: Some(64),
+        process_dir: std::env::current_dir().ok(),
+        trigger: "validate.stale_workspaces".to_string(),
+        cloud_custody_store: None,
+    };
+    match workspace_gc::run_gc(working_root, &gc_opts) {
+        Ok(gc_report) => {
+            let budget_note = if gc_report.budget_exhausted {
+                format!(
+                    " (bounded scan stopped at budget with {} remaining candidate(s); run `decapod workspace gc --apply` to process the rest)",
+                    gc_report.remaining_candidates
+                )
+            } else {
+                String::new()
+            };
+            let report = gc_report.into_prune_report();
             if report.pruned.is_empty() && report.skipped.is_empty() {
-                pass("No stale workspaces found to clean up", ctx);
+                pass(
+                    &format!("No stale workspaces found to clean up{budget_note}"),
+                    ctx,
+                );
             } else if !report.pruned.is_empty() {
                 let list: Vec<String> = report
                     .pruned
@@ -9313,7 +9546,10 @@ fn validate_stale_workspaces(
                     .map(|pw| format!("{} ({})", pw.path, pw.reason))
                     .collect();
                 pass(
-                    &format!("Successfully pruned stale workspaces: {}", list.join(", ")),
+                    &format!(
+                        "Successfully pruned stale workspaces: {}{budget_note}",
+                        list.join(", ")
+                    ),
                     ctx,
                 );
             }
@@ -9330,7 +9566,7 @@ fn validate_stale_workspaces(
                     .collect();
                 warn(
                     &format!(
-                        "Stale workspaces preserved for explicit review: {}",
+                        "Stale workspaces preserved for explicit review: {}{budget_note}",
                         list.join(", ")
                     ),
                     ctx,

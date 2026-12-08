@@ -45,15 +45,31 @@ pub struct DecapodProjectConfig {
 }
 ```
 
-## Minimum disk space for new linked worktrees
+## Minimum disk space and capacity budgets for managed workspaces (#2035)
 
 Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
-that holds the managed worktree directory. Decapod reads the value from the
-exact committed base selected for the new worktree. An absent or zero value
-leaves the check disabled. A configured floor denies new allocation when the
-available bytes fall below it or the filesystem measurement is unavailable.
-Reusing an existing registered worktree does not allocate another checkout.
-The measurement is a point-in-time check. It does not reserve filesystem space.
+that holds the managed worktree or container clone directory. Decapod reads the
+value from the exact committed base selected for the new workspace. An absent or
+zero value leaves the check disabled. A configured floor denies new allocation
+when the available bytes fall below it or the filesystem measurement is
+unavailable. Reusing an existing registered worktree does not allocate another
+checkout. The measurement is a point-in-time check. It does not reserve
+filesystem space.
+
+Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
+budgets and N-agent admission:
+- `workspace.soft_free_bytes`: soft free-space threshold that triggers bounded automatic GC before admission.
+- `workspace.repo_budget_bytes`: physical byte budget across the repository and managed workspaces.
+- `workspace.workstream_budget_bytes`: physical byte budget per workstream.
+- `workspace.max_concurrent_workspaces`: concurrent active workspace cap.
+- `workspace.isolation_mode`: `auto | linked_worktree | standalone_clone | reflink_clone | trusted_alternates | sparse_worktree`.
+- `workspace.gc_debounce_seconds`: minimum interval between opportunistic bounded GC passes (bypassed under capacity pressure).
+- `workspace.override_authority`: explicit authority label required to override soft/budget capacity denials.
+
+When pressure exceeds a configured budget or floor, admission runs bounded #2034
+GC once before denying with `WORKSPACE_CAPACITY_EXCEEDED` or
+`WORKSPACE_DISK_SPACE_LOW` diagnostics carrying `reclaimable_bytes`, `live_bytes`,
+and `uncertain_bytes`.
 
 ## Invalid configuration and repair (#1771)
 
@@ -402,7 +418,7 @@ acceptance, `decapod validate` fails closed before execution selection with
 exact deterministic transition command:
 
 ```console
-decapod govern policy approve --id <transition-id> --scope repo.pr-readiness.v1
+DECAPOD_AGENT_ID=operator decapod govern policy approve --id <transition-id> --scope repo.pr-readiness.v1 --actor <maintainer>
 ```
 
 `<transition-id>` (`repository_profile::repo_policy_transition_id`) is a
@@ -419,9 +435,13 @@ tuple under scope `repo.pr-readiness.v1`.
    or `STALE_COMMAND_CONTRACT`.
 2. **Privilege-gated local maintainer approval:** `decapod govern policy approve` is
    gated on `"policy.control"` (core trust) in the canonical main `.decapod/data`
-   policy ledger (`decapod.db`). Ordinary agents and `"unknown"` callers are
-   rejected fail-closed, and candidate `.decapod/config.toml` or `governance.json`
-   plan prose can never authorize a transition.
+   policy ledger (`decapod.db`). The executing operator identity (for example
+   `DECAPOD_AGENT_ID=operator` or another core-trust principal) authorizes and
+   audits the broker write, while `--actor <maintainer>` records human approval
+   attribution on the persisted approval entry without ever elevating executing
+   authority. Ordinary agents and `"unknown"` callers are rejected fail-closed,
+   and candidate `.decapod/config.toml` or `governance.json` plan prose can
+   never authorize a transition.
 3. **Bounded, exact-subject validity:** Approvals carry a bounded lifetime
    (`--expires-in-seconds`, default 900) and can be revoked at any time via
    `decapod govern policy revoke --id <approval-id>`. Any change to the accepted

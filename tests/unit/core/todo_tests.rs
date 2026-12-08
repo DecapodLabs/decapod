@@ -597,6 +597,7 @@ fn cloud_proof_capture_request_requires_bound_custody_and_binds_real_record() {
         version: 1,
         origin: "https://api.dactyl.example".into(),
         project_id: "DecapodLabs/decapod".into(),
+        repository: None,
         task_id: "feat_1809_test".into(),
         task_title: "Test bound custody".into(),
         native_task_version: 3,

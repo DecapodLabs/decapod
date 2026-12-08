@@ -118,6 +118,9 @@ pub fn resolve_scoped_context(
     limit: usize,
     scope: Option<&str>,
 ) -> ScopedContext {
+    if let Some(spec_scope @ ("specs" | "operations" | "runbooks")) = scope {
+        return resolve_authored_spec_scoped_context(repo_root, query, limit, spec_scope);
+    }
     let bindings = get_bindings(repo_root);
     let mut reasons: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut preferred_anchors = BTreeMap::new();
@@ -353,6 +356,157 @@ pub fn resolve_scoped_context(
         selection.selected.push(evidence);
         fragments.push(fragment);
     }
+    selection.advisory_status = if fragments.is_empty() {
+        "no_relevant_advisory_fragment"
+    } else {
+        "selected"
+    }
+    .into();
+    ScopedContext {
+        fragments,
+        selection,
+    }
+}
+
+const MAX_SPEC_SECTION_EXCERPT_CHARS: usize = 2000;
+
+fn resolve_authored_spec_scoped_context(
+    repo_root: &Path,
+    query: Option<&str>,
+    limit: usize,
+    scope: &str,
+) -> ScopedContext {
+    let mut selection = ContextSelection::default();
+    if let Err(err) = crate::core::org_overlay::resolve_authority_chain(repo_root) {
+        let reason = err.to_string();
+        let surface = if reason.contains("ORG_OVERLAY_") {
+            "organization_overlay"
+        } else {
+            ".decapod/OVERRIDE.md"
+        };
+        selection.excluded.insert(surface.into(), reason);
+        selection.advisory_status = "invalid_authority".into();
+        return ScopedContext {
+            fragments: vec![],
+            selection,
+        };
+    }
+
+    let terms = query
+        .map(tokenize)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|term| term.len() <= 64)
+        .take(32)
+        .collect::<Vec<_>>();
+
+    let sections =
+        crate::core::project_specs::load_authored_spec_sections_for_scope(repo_root, scope);
+    let spec_input = crate::core::project_specs::spec_input_hash(repo_root).unwrap_or_default();
+    let repo_fp =
+        crate::core::project_specs::repo_signal_fingerprint(repo_root).unwrap_or_default();
+
+    let mut ranked = Vec::new();
+    for section in sections {
+        let heading_terms: BTreeSet<_> = tokenize(&format!(
+            "{} {} {}",
+            section.heading, section.anchor, section.spec_path
+        ))
+        .into_iter()
+        .collect();
+        let body_terms: BTreeSet<_> = tokenize(&section.content).into_iter().collect();
+
+        let matched: Vec<_> = terms
+            .iter()
+            .filter(|term| heading_terms.contains(*term) || body_terms.contains(*term))
+            .collect();
+        let score = matched
+            .iter()
+            .map(|term| if heading_terms.contains(*term) { 4 } else { 1 })
+            .sum::<usize>();
+        if !terms.is_empty() && score == 0 {
+            *selection
+                .excluded_counts
+                .entry("no_relevant_spec_section".into())
+                .or_default() += 1;
+            continue;
+        }
+
+        let excerpt = if section.content.chars().count() > MAX_SPEC_SECTION_EXCERPT_CHARS {
+            truncate_chars(&section.content, MAX_SPEC_SECTION_EXCERPT_CHARS - 3)
+        } else {
+            section.content.clone()
+        };
+        let fragment_ref = format!("{}#{}", section.spec_path, section.anchor);
+        let fragment = DocFragment {
+            kind: section.context_kind.clone(),
+            r#ref: fragment_ref.clone(),
+            title: section.heading.clone(),
+            excerpt,
+            hash: section.section_hash.clone(),
+        };
+
+        let mut reasons = BTreeSet::new();
+        reasons.insert(format!("scope:{scope}"));
+        reasons.insert(format!("section:{}", section.anchor));
+        reasons.insert(format!("material_hash:{}", section.material_body_hash));
+        if !spec_input.is_empty() {
+            reasons.insert(format!("spec_input_hash:{spec_input}"));
+        }
+        if !repo_fp.is_empty() {
+            reasons.insert(format!("repo_signal_fingerprint:{repo_fp}"));
+        }
+        if !matched.is_empty() {
+            reasons.insert(format!(
+                "unique_terms:{}",
+                matched
+                    .iter()
+                    .map(|s| s.as_str())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ));
+        }
+
+        let evidence = FragmentSelection {
+            fragment_ref: fragment_ref.clone(),
+            node_id: section.spec_path.clone(),
+            authority: "authored_repository_context".to_string(),
+            binding: "advisory".to_string(),
+            status: "active".to_string(),
+            source_layer: section.context_kind,
+            source_hash: section.material_body_hash,
+            fragment_hash: section.section_hash,
+            resolver_version: RESOLVER_VERSION.into(),
+            reasons: reasons.into_iter().collect(),
+        };
+        ranked.push((score, section.spec_path, section.anchor, fragment, evidence));
+    }
+
+    ranked.sort_by(|(sa, pa, aa, _, _), (sb, pb, ab, _, _)| {
+        sb.cmp(sa).then_with(|| pa.cmp(pb)).then_with(|| aa.cmp(ab))
+    });
+
+    let mut fragments = Vec::new();
+    for (_, _, _, fragment, evidence) in ranked {
+        if fragments.len() >= limit.clamp(1, MAX_CONTEXT_FRAGMENTS)
+            || selection.context_bytes + fragment.excerpt.len() > MAX_CONTEXT_BYTES
+        {
+            *selection
+                .excluded_counts
+                .entry("context_budget".into())
+                .or_default() += 1;
+            if selection.excluded.len() < MAX_CONTEXT_FRAGMENTS {
+                selection
+                    .excluded
+                    .insert(evidence.fragment_ref, "context_budget".into());
+            }
+            continue;
+        }
+        selection.context_bytes += fragment.excerpt.len();
+        selection.selected.push(evidence);
+        fragments.push(fragment);
+    }
+
     selection.advisory_status = if fragments.is_empty() {
         "no_relevant_advisory_fragment"
     } else {

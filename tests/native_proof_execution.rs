@@ -116,7 +116,10 @@ mod supported {
         fn new() -> Self {
             let compiled = compiled_fixture();
             let repo = tempfile::tempdir().unwrap();
-            let scratch = tempfile::tempdir().unwrap();
+            let canonical_temp = std::env::temp_dir()
+                .canonicalize()
+                .expect("canonical system temporary directory");
+            let scratch = tempfile::tempdir_in(&canonical_temp).unwrap();
             for (name, content) in [
                 ("config", "policy"),
                 ("workflow", "source definition"),
@@ -128,7 +131,7 @@ mod supported {
             git(repo.path(), &["add", "."]);
             git(repo.path(), &["commit", "-m", "base fixture"]);
             git(repo.path(), &["checkout", "-b", "work"]);
-            let owned = tempfile::tempdir().unwrap();
+            let owned = tempfile::tempdir_in(&canonical_temp).unwrap();
             let checkout = owned.path().join("checkout");
             git(
                 owned.path(),
@@ -1424,5 +1427,198 @@ mod supported {
         )
         .unwrap();
         assert!(run.failure.is_none(), "{:?}", run.failure);
+    }
+
+    #[test]
+    fn preparer_streams_large_tracked_and_staged_blobs_above_git_output_limit() {
+        use decapod::core::native_proof::snapshot::prepare_snapshot;
+        let f = Fixture::new();
+        // Both blobs exceed git_output_limit (64 KiB) by >6x while staying well
+        // within max_snapshot_bytes and max_io_bytes.
+        let committed = vec![b'a'; 512 * 1024];
+        fs::write(f.repo.path().join("corpus.json"), &committed).unwrap();
+        git(f.repo.path(), &["add", "corpus.json"]);
+        git(f.repo.path(), &["commit", "-m", "add large tracked blob"]);
+
+        // Also stage an uncommitted blob > git_output_limit so the staged-import
+        // streaming path (unreachable from HEAD) is exercised too.
+        let staged = vec![b'b'; 384 * 1024];
+        fs::write(f.repo.path().join("staged-corpus.json"), &staged).unwrap();
+        git(f.repo.path(), &["add", "staged-corpus.json"]);
+
+        let review = freeze(&f);
+        let mut limits = snapshot_limits();
+        limits.git_output_limit = 64 * 1024;
+        limits.max_snapshot_bytes = 32 * 1024 * 1024;
+        limits.max_io_bytes = 64 * 1024 * 1024;
+        let snapshot = prepare_snapshot(
+            &f.inputs,
+            &review,
+            limits,
+            f.scratch.path(),
+            &Cancellation::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(snapshot.root().join("corpus.json")).unwrap(),
+            committed
+        );
+        assert_eq!(
+            fs::read(snapshot.root().join("staged-corpus.json")).unwrap(),
+            staged
+        );
+        let run = run_native(
+            &f.plan,
+            &f.invocations,
+            &f.inputs,
+            &f.facts,
+            Fixture::limits(),
+            &snapshot,
+            &Cancellation::default(),
+        )
+        .unwrap();
+        assert!(run.failure.is_none(), "{:?}", run.failure);
+    }
+
+    #[test]
+    fn preparer_streaming_catches_secret_split_across_chunk_boundary() {
+        use decapod::core::native_proof::snapshot::prepare_snapshot;
+        for (name, payload) in [
+            ("pem-boundary.txt", {
+                let mut data = vec![b'x'; 65520];
+                data.push(b'\n');
+                data.extend_from_slice(b"-----BEGIN PRIVATE KEY-----\nabc\n");
+                data.extend_from_slice(&vec![b'y'; 128 * 1024]);
+                data
+            }),
+            ("token-boundary.txt", {
+                let mut data = vec![b'z'; 65530];
+                data.extend_from_slice(b"ghp_0123456789abcdefghijklmnopqrstuvwxyzABCD");
+                data.extend_from_slice(&vec![b'w'; 128 * 1024]);
+                data
+            }),
+        ] {
+            let f = Fixture::new();
+            fs::write(f.repo.path().join(name), &payload).unwrap();
+            git(f.repo.path(), &["add", name]);
+            git(f.repo.path(), &["commit", "-m", "add secret across chunk"]);
+            let review = freeze(&f);
+            let mut limits = snapshot_limits();
+            limits.git_output_limit = 64 * 1024;
+            limits.max_snapshot_bytes = 32 * 1024 * 1024;
+            limits.max_io_bytes = 64 * 1024 * 1024;
+            let error = prepare_snapshot(
+                &f.inputs,
+                &review,
+                limits,
+                f.scratch.path(),
+                &Cancellation::default(),
+            )
+            .unwrap_err();
+            assert!(
+                error.to_string().contains("credential-like"),
+                "{name}: unexpected error: {error}"
+            );
+            assert_eq!(fs::read_dir(f.scratch.path()).unwrap().count(), 0);
+        }
+    }
+
+    #[test]
+    fn preparer_streaming_enforces_io_byte_budget_on_large_blobs() {
+        use decapod::core::native_proof::snapshot::prepare_snapshot;
+        let f = Fixture::new();
+        fs::write(f.repo.path().join("big.bin"), vec![b'q'; 256 * 1024]).unwrap();
+        git(f.repo.path(), &["add", "big.bin"]);
+        git(f.repo.path(), &["commit", "-m", "add 256 KiB blob"]);
+        let review = freeze(&f);
+        let mut limits = snapshot_limits();
+        limits.git_output_limit = 64 * 1024;
+        limits.max_snapshot_bytes = 32 * 1024 * 1024;
+        // Budget covers initial metadata + working hash (256 KiB) but is too
+        // small for the subsequent staged-blob streaming scan.
+        limits.max_io_bytes = 400 * 1024;
+        let error = prepare_snapshot(
+            &f.inputs,
+            &review,
+            limits,
+            f.scratch.path(),
+            &Cancellation::default(),
+        )
+        .unwrap_err();
+        assert!(
+            error.to_string().contains("budget exceeded"),
+            "unexpected error: {error}"
+        );
+        assert_eq!(fs::read_dir(f.scratch.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn preparer_streaming_fails_closed_on_truncated_or_failing_blob_read() {
+        use decapod::core::native_proof::snapshot::prepare_snapshot;
+
+        let f = Fixture::new();
+        // Use deterministic incompressible bytes so the loose zlib object is
+        // large enough that truncating it streams partial chunks before failing.
+        let mut state: u64 = 0x517c_c1b7_2722_0a95;
+        let mut staged = Vec::with_capacity(256 * 1024);
+        for _ in 0..(256 * 1024) {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+            staged.push((state >> 56) as u8);
+        }
+        fs::write(f.repo.path().join("staged-partial.bin"), &staged).unwrap();
+        git(f.repo.path(), &["add", "staged-partial.bin"]);
+        let review = freeze(&f);
+
+        let oid_out = std::process::Command::new(&f.inputs.git_program)
+            .current_dir(f.repo.path())
+            .args(["rev-parse", ":staged-partial.bin"])
+            .output()
+            .unwrap();
+        assert!(oid_out.status.success());
+        let oid = String::from_utf8(oid_out.stdout).unwrap();
+        let oid = oid.trim();
+        let object_path = f
+            .repo
+            .path()
+            .join(".git")
+            .join("objects")
+            .join(&oid[..2])
+            .join(&oid[2..]);
+        let compressed = fs::read(&object_path).unwrap();
+        assert!(
+            compressed.len() > 128 * 1024,
+            "expected incompressible loose object, got {} bytes",
+            compressed.len()
+        );
+        let mut perms = fs::metadata(&object_path).unwrap().permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        perms.set_readonly(false);
+        fs::set_permissions(&object_path, perms).unwrap();
+        fs::write(&object_path, &compressed[..compressed.len() / 2]).unwrap();
+
+        let mut limits = snapshot_limits();
+        limits.git_output_limit = 64 * 1024;
+        limits.max_snapshot_bytes = 32 * 1024 * 1024;
+        limits.max_io_bytes = 64 * 1024 * 1024;
+
+        let error = prepare_snapshot(
+            &f.inputs,
+            &review,
+            limits,
+            f.scratch.path(),
+            &Cancellation::default(),
+        )
+        .unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("bounded material Git query failed"),
+            "unexpected error on truncated blob stream: {error}"
+        );
+        assert_eq!(
+            fs::read_dir(f.scratch.path()).unwrap().count(),
+            0,
+            "failed streaming snapshot must not leave any partial files in scratch"
+        );
     }
 }

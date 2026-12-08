@@ -573,11 +573,49 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
         "the peer checkout must retain custody"
     );
 
+    let claim = |id| {
+        let observed: serde_json::Value = serde_json::from_slice(&invoke(
+            &repo,
+            &["todo", "work-claim", "--id", id, "--format", "json"],
+        ))
+        .unwrap();
+        observed["item"].clone()
+    };
+    let db = decapod::core::db::Connection::open(repo.join(".decapod/data/decapod.db")).unwrap();
+    let persisted_lease = |id: &str| -> (Option<String>, String) {
+        db.query_row(
+            "SELECT lease_expires_at, lease_lifecycle FROM tasks WHERE id = ?1",
+            [id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap()
+    };
+    assert_eq!(persisted_lease(&expired_id), (None, "expired".into()));
+    let (peer_deadline, peer_lifecycle) = persisted_lease(&peer_id);
+    assert!(peer_deadline.is_some());
+    assert_eq!(peer_lifecycle, "claimed");
+
+    let released = claim(&expired_id);
+    assert!(released["agent"].is_null());
+    assert!(released["lease_expires_at"].is_null());
+    assert_eq!(released["lease_state"], "unspecified");
+    let peer = claim(&peer_id);
+    assert_eq!(peer["agent"], actor);
+    assert!(!peer["lease_expires_at"].is_null());
+    assert_eq!(peer["lease_state"], "active");
+
     invoke(&repo, &["todo", "claim", "--id", &expired_id]);
     assert_eq!(owner(&expired_id), actor);
     invoke(&peer_checkout, &["session", "release"]);
     assert_eq!(owner(&expired_id), "");
     assert_eq!(owner(&peer_id), "");
+    for id in [&expired_id, &peer_id] {
+        assert_eq!(persisted_lease(id), (None, "released".into()));
+        let revoked = claim(id);
+        assert!(revoked["agent"].is_null());
+        assert!(revoked["lease_expires_at"].is_null());
+        assert_eq!(revoked["lease_state"], "unspecified");
+    }
 }
 
 #[test]
@@ -776,8 +814,12 @@ fn test_generated_agents_contract_stays_within_validation_line_budget() {
         content.lines().count() <= 120,
         "the release-bound contract must fit the existing validation line budget"
     );
-    assert!(content.contains("Living specs describe the configured project"));
-    assert!(content.contains("A narrow task updates the relevant part"));
+    assert!(content.contains(
+        "Living specs carry your understanding forward: purpose, architecture and implementation."
+    ));
+    assert!(
+        content.contains("Update relevant portions for narrow tasks, preserving project identity.")
+    );
 }
 
 #[test]

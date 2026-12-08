@@ -147,12 +147,23 @@ pub struct SpecReview {
     pub reason: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision_ref: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reviewed_diff_fingerprint: Option<String>,
 }
 
 pub const PUBLICATION_REVIEW_SPECS: &[&str] = &[
     ".decapod/managed/specs/INTERFACES.md",
     ".decapod/managed/specs/ARCHITECTURE.md",
     ".decapod/managed/specs/SECURITY.md",
+];
+
+pub const OPERATIONAL_REVIEW_SPEC: &str = ".decapod/managed/specs/OPERATIONS.md";
+
+pub const REVIEWABLE_LIVING_SPECS: &[&str] = &[
+    ".decapod/managed/specs/INTERFACES.md",
+    ".decapod/managed/specs/ARCHITECTURE.md",
+    ".decapod/managed/specs/SECURITY.md",
+    ".decapod/managed/specs/OPERATIONS.md",
 ];
 
 /// Record the agent's review against bytes actually present in this workspace.
@@ -164,8 +175,13 @@ pub fn review_spec(
     reason: &str,
 ) -> Result<GovernedPlan, error::DecapodError> {
     crate::core::governance_document::with_lock(project_root, || {
-        if !PUBLICATION_REVIEW_SPECS.contains(&path) || reason.trim().is_empty() {
-            return Err(error::DecapodError::ValidationError("Review requires a canonical INTERFACES, ARCHITECTURE, or SECURITY spec path and a non-empty substantive reason.".into()));
+        if !REVIEWABLE_LIVING_SPECS.contains(&path) || reason.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError("Review requires a canonical INTERFACES, ARCHITECTURE, SECURITY, or OPERATIONS spec path and a non-empty substantive reason.".into()));
+        }
+        if disposition == SpecReviewDisposition::UnchangedWithReason
+            && !crate::core::project_specs::is_substantive_spec_review_reason(reason)
+        {
+            return Err(error::DecapodError::ValidationError("SPEC_REVIEW_REASON_INSUFFICIENT: unchanged-with-reason requires substantive review findings (not trivial or boilerplate text).".into()));
         }
         let mut plan = load_plan(project_root)?.ok_or_else(|| {
             error::DecapodError::ValidationError(
@@ -176,6 +192,8 @@ pub fn review_spec(
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
         let hash = crate::core::project_specs::material_spec_body_hash(&body);
         let fingerprint = crate::core::project_specs::repo_signal_fingerprint(project_root)?;
+        let reviewed_diff_fingerprint =
+            crate::core::project_specs::current_workspace_diff_fingerprint(project_root)?;
         // A generic new review cannot silently turn an unresolved human decision
         // into an approval, even after a code change. Refresh a pending request
         // against current bytes, then resolve it through the deliberate command.
@@ -194,6 +212,7 @@ pub fn review_spec(
             disposition,
             reason: reason.trim().to_string(),
             decision_ref: None,
+            reviewed_diff_fingerprint,
         });
         plan.spec_reviews.sort_by(|a, b| a.path.cmp(&b.path));
         if requires_decision {
@@ -215,7 +234,7 @@ pub fn resolve_spec_review(
     reason: &str,
 ) -> Result<GovernedPlan, error::DecapodError> {
     crate::core::governance_document::with_lock(project_root, || {
-        if !PUBLICATION_REVIEW_SPECS.contains(&path)
+        if !REVIEWABLE_LIVING_SPECS.contains(&path)
             || decision_ref.trim().is_empty()
             || reason.trim().is_empty()
         {
@@ -236,9 +255,20 @@ pub fn resolve_spec_review(
             })?;
         let body =
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
+        let current_diff_fp =
+            crate::core::project_specs::current_workspace_diff_fingerprint(project_root)?;
+        let diff_stale = match (
+            review.reviewed_diff_fingerprint.as_deref(),
+            current_diff_fp.as_deref(),
+        ) {
+            (Some(recorded), Some(current)) => recorded != current,
+            (None, Some(_)) => true,
+            _ => false,
+        };
         if review.spec_material_hash != crate::core::project_specs::material_spec_body_hash(&body)
             || review.reviewed_code_fingerprint
                 != crate::core::project_specs::repo_signal_fingerprint(project_root)?
+            || diff_stale
         {
             return Err(error::DecapodError::ValidationError("STALE_SPEC_REVIEW: code/spec changed after the decision request; present current content to the human and record a new decision request first.".into()));
         }
@@ -249,6 +279,7 @@ pub fn resolve_spec_review(
             reason.trim()
         );
         review.decision_ref = Some(decision_ref.trim().to_string());
+        review.reviewed_diff_fingerprint = current_diff_fp;
         invalidate_plan_acceptance(&mut plan);
         plan.schema_version = PLAN_SCHEMA_VERSION.to_string();
         plan.updated_at = crate::core::time::now_epoch_z();

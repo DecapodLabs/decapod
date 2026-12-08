@@ -234,7 +234,7 @@ acceptance, `decapod validate` fails closed before execution selection with
 exact deterministic transition command:
 
 ```console
-decapod govern policy approve --id <transition-id> --scope repo.pr-readiness.v1
+DECAPOD_AGENT_ID=operator decapod govern policy approve --id <transition-id> --scope repo.pr-readiness.v1 --actor <maintainer>
 ```
 
 `<transition-id>` (`repository_profile::repo_policy_transition_id`) is a
@@ -251,9 +251,13 @@ tuple under scope `repo.pr-readiness.v1`.
    or `STALE_COMMAND_CONTRACT`.
 2. **Privilege-gated local maintainer approval:** `decapod govern policy approve` is
    gated on `"policy.control"` (core trust) in the canonical main `.decapod/data`
-   policy ledger (`decapod.db`). Ordinary agents and `"unknown"` callers are
-   rejected fail-closed, and candidate `.decapod/config.toml` or `governance.json`
-   plan prose can never authorize a transition.
+   policy ledger (`decapod.db`). The executing operator identity (for example
+   `DECAPOD_AGENT_ID=operator` or another core-trust principal) authorizes and
+   audits the broker write, while `--actor <maintainer>` records human approval
+   attribution on the persisted approval entry without ever elevating executing
+   authority. Ordinary agents and `"unknown"` callers are rejected fail-closed,
+   and candidate `.decapod/config.toml` or `governance.json` plan prose can
+   never authorize a transition.
 3. **Bounded, exact-subject validity:** Approvals carry a bounded lifetime
    (`--expires-in-seconds`, default 900) and can be revoked at any time via
    `decapod govern policy revoke --id <approval-id>`. Any change to the accepted

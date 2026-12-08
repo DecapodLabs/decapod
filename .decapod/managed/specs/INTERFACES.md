@@ -1,7 +1,54 @@
-## Governed Local-to-Cloud Cutover and Cloud Orgs Seat Attribution Contracts (#2176)
+## Workspace GC, physical storage accounting, Dactyl 0.25.0 drivers, Propodus #299 retirement, and capacity policy contracts (#2034, #2035, #2072, #2161)
 
-- **Checkout-scoped Cloud cutover (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/workspace_lifecycle.rs`, `src/decapod/core/todo.rs`)**: `resolve_cloud_config_root(main_root, checkout_root)` selects the worktree checkout when it declares `backend = "cloud"` while `main_root` remains `backend = "local"`. `committed_ref_is_cloud_project(main_root, base_ref)` detects committed Cloud base branches via `git show <base_ref>:.decapod/config.toml` so `decapod workspace ensure --branch ... --base <cloud-branch>` reserves machine-private Cloud lifecycle state (`workspace_lifecycle::reserve_with_backend(..., true)`), lists hosted tasks via `list_hosted_open_tasks_for_cloud_ref_blocking`, and binds hosted custody without opening `main_root/.decapod/data/decapod.db`.
-- **Hosted `decapod cloud orgs` attribution (`src/decapod/core/cloud_admin.rs`)**: `cloud_orgs_payload` honors server-provided `paid_repo_seat_assigned` and `authorized_project_count` fields and attributes per-project authorization via `project_belongs_to_org` (`organization_id`, `cloud_org_id`, or `<org_id>/` / `<slug>/` owner-prefixed `project_id`) and `project_is_backend_authorized`, preventing false `org_admin_without_paid_seat: true` flags.
+- **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]` (defaulting to dry-run unless `--apply` is set). The command preserves the existing `decapod workspace prune` ownership checks and `decapod workspace storage [--json]`.
+- **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Adds `workspace.gc` (`rpc_handlers::handle_workspace_gc`) and `workspace.storage` (`rpc_handlers::handle_workspace_storage`) to `RPC_OPS`, RPC dispatch, worktree/mandate/Cloud allowlists, and `static_capabilities()`.
+- **Dactyl `0.25.0` & Propodus `#299` interfaces (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_ledger.rs`)**: Exposes `ForgeMergeObservation`, `DactylForgeMergeProvider`, `validate_forge_observation`, `verify_merge_with_forge_observation`, `retire_scratch_via_dactyl_driver`, `retire_container_via_dactyl_driver`, `build_sanitized_cleanup_receipt`, `sanitized_reclaim_summary`, `PropodusWorkspaceRetirementResolver`, and `submit_cloud_reclaim_receipt` targeting `propodus_workspace_retirement_get_v1` and `propodus_workspace_retirement_v1`.
+- **Committed-base `[workspace]` config schema (`src/decapod/cli.rs::WorkspaceConfigSection`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**: Exposes `min_free_bytes`, `soft_free_bytes`, `repo_budget_bytes`, `workstream_budget_bytes`, `max_concurrent_workspaces`, `isolation_mode` (`auto|linked_worktree|standalone_clone|reflink_clone|trusted_alternates|sparse_worktree`), `gc_debounce_seconds`, and `override_authority`, preserved across `decapod init` and enforced from `{base_commit}:.decapod/config.toml` with structured `WORKSPACE_DISK_POLICY_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_LOW`, and `WORKSPACE_CAPACITY_EXCEEDED` diagnostics (`reclaimable_bytes`, `live_bytes`, `uncertain_bytes`).
+
+## Cloud custody drift diagnostics & counter regression contract (#2235, Darkmatter #54)
+
+- **Diagnostic contract (`src/decapod/core/cloud_workspace.rs`)**: `CLOUD_CUSTODY_DRIFT` errors emitted by `custody_bind_or_reconcile` and `verify_live_cloud_authoring_binding` report the observed hosted `version` alongside both bound `native_task_version` and `task_revision`, and report live vs bound `(task_revision, fencing_generation)` on fence mismatch. No CLI flags, RPC schemas, or wire payload shapes change.
+- **Regression coverage (`tests/unit/core/cloud_workspace_tests.rs`)**: `cloud_custody_keeps_native_task_version_distinct_from_task_revision` exercises first-bind (`native_task_version = 2`, `task_revision = 1`, `fencing_generation = 1`) across initial bind, Case 2 re-bind, and `verify_live_cloud_authoring_binding`, plus negative controls for native version drift (`hosted.version = 3`), server-rejected stale fences, and mismatched `custody_get` receipt counters.
+
+## Legacy `repo.pr-readiness.v1` bootstrap diagnostics & Cloud device status interfaces (#2231, #2037)
+
+- **Policy transition diagnostics (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Exposes `legacy_accepted_commands_digest(accepted_commands)` and surfaces the concrete `transition_id` in `decapod.policy.accepted_repository_contract` diagnostics when an accepted `repo.pr-readiness.v1` base lacks `proof.repository_contract`. Approval continues to flow exclusively through `DECAPOD_REPO_TRANSITION_APPROVAL`, `DECAPOD_REPO_TRANSITION_DECISION_ID`, or non-CI local `policy.db` approval for scope `repo.pr-readiness.v1`.
+- **Cloud status, devices & container handoff interfaces (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_workspace.rs`, `src/decapod/core/container_signer.rs`)**: `decapod cloud status`, `decapod cloud status --live`, `decapod cloud devices`, and `decapod cloud devices --live` preserve their existing JSON schemas (`decapod.cloud.session.v1`, `decapod.cloud.devices.v1`) while resolving strictly the single active routed `<org-uuid>/<project-uuid>` or slug scope. Container handoff adds optional `DECAPOD_CLOUD_REPOSITORY` (`CLOUD_REPOSITORY_ENV`) alongside `DECAPOD_CLOUD_PROJECT_ID` and carries `repository: Option<String>` on `CloudCustodyRecord` and `ContainerRelayRequest` (backwards-compatible `#[serde(default)]`); `verify_live_cloud_authoring_binding` and `verify_container_relay_authoring` expose the exact authoring verification boundaries.
+
+## Headless session CLI/RPC and forge-independent delivery interfaces (#2216)
+
+- **Session CLI (`src/decapod/cli.rs::SessionCommand`, `src/decapod/lib.rs`)**:
+  - `decapod session acquire [--password-stdin | --password-file <PATH>] [--format text|json]`: emits structured JSON `{ status, agent_id, token, issued_at, expires_at, password_delivery }` (`"stdout" | "file" | "stdin"`) with zero plaintext password bytes in JSON output or `--password-file`/`--password-stdin` stdout.
+  - `decapod session renew [--password-stdin] [--rotate [--password-file <PATH>]] [--format text|json]`: extends TTL (and optionally rotates token and secret atomically) for an already authenticated caller; rejects missing (`SESSION_REQUIRED`), expired (`SESSION_EXPIRED`), revoked (`SESSION_REVOKED`), or mismatched (`INVALID_SESSION`) credentials.
+  - `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1`: disables silent `auto_acquire_session_with_cache` across CLI and RPC entrypoints.
+- **Session RPC (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - Registers `session.acquire` (`session_required = false`) and `session.renew` (`session_required = true`) with two-way `interop.drift.check` parity; rejects secret keys (`password`, `new_password`, `current_password`, `secret`) in CLI `--params` argv (requiring `decapod rpc --stdin`, `DECAPOD_SESSION_PASSWORD`, or `password_file`).
+- **Delivery tier config & output schema (`src/decapod/cli.rs::RepoContext`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**:
+  - `[repo]` adds optional `delivery_remote_url: Option<String>` and `allow_local_git_delivery_remote: bool` (default `false`), both validated against accepted base `.decapod/config.toml`.
+  - `PublishResult`, `WorkspacePublishResult`, and `decapod validate --format json` expose `delivery_tier` (`"local_verified" | "git_published" | "forge_admitted"`), `git_published`, and `forge_admitted` (never setting `forge_admitted = true` or `pr_verified = true` for non-GitHub or bare Git remotes).
+- **Conformance coverage (`tests/headless_forge_interop_2216.rs`)**: Black-box real-binary suite covering non-TTY `Stdio::null()` acquisition/renewal/rotation, `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1`, argv secret refusal, `interop.drift.check`, Tier 1 `local_verified`, Tier 2 `git_published` failed-check -> repair -> pure-Git `workspace publish` without `gh` on `PATH`, and negative controls (unconfigured bare remote, candidate-only opt-in, diverged remote ref, stale accepted base).
+
+## Managed resource claim diagnostics
+
+A confirmed preflight blocker returns `SHARED_RESOURCE_OCCUPIED` through
+the ordinary Cloud task claim. The diagnostic identifies the named resource
+and current blocking task. Typed transport and authorization failures
+follow their existing recovery paths.
+
+## Test-only concurrency qualification interface (#2174)
+
+- **Verification entrypoint**: `cargo test --test concurrency_state_machine_2174` runs both the pure-Rust bounded BFS/seeded-schedule state-machine qualification tests (`model_2174_clean_bounded_bfs_and_seeded_schedules_satisfy_all_five_invariants`, `model_2174_negative_controls_independently_catch_all_four_composed_races`) and the three deterministic Rust/SQLite production regressions (`prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`, `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`, `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`).
+- **No runtime surface expansion**: Introduces no new CLI commands, RPC operations, configuration keys, background daemons, or external dependencies; exercises existing `decapod` CLI (`DECAPOD_GROUP_BROKER_REQUEST_ID`), `todo`, `workspace_lifecycle`, and `workspace::prune_workspaces_report` contracts directly.
+
+## Bounded process streaming interfaces (`native_proof`)
+
+`src/decapod/core/bounded_process.rs` adds `StreamLimits`, `StreamCapture`, and
+`BoundedCommand::bounded_stream_stdout` for chunked stdout consumption with
+bounded stderr capture and cancellation/timeout enforcement.
+`src/decapod/core/native_proof.rs` exposes `Budget::git_stream_stdout` so
+`prepare_snapshot()` streams Git blob payloads against `max_io_bytes` and
+`max_snapshot_bytes` rather than failing on the 16 MiB `git_output_limit`. No
+CLI, RPC, or external wire contract changes are introduced.
 
 ## Nested checkout admission (#2122)
 
@@ -69,6 +116,12 @@ the incumbent's work and reuse a relevant unclaimed TODO when possible. A new li
 TODO should describe useful independent work within the same intent, with its scope,
 dependencies, and proof requirements. Its claim goes through the normal custody check.
 Advisory overlaps and shared resource conflicts retain their existing behavior.
+
+`decapod rpc --op todo.claim --params '{"id":"<task-id>"}'` uses the authenticated
+session actor and the exclusive claim path before workspace creation. Optional
+fields are `lease_seconds` and `intent_anchor`. An exclusive or shared-resource claim conflict returns
+`TASK_CLAIM_CONFLICT` with the canonical outcome at `error.details.claim`.
+A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
 
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
@@ -361,6 +414,7 @@ publication readiness; the configured exact-candidate checks still govern releas
   - `todo::{capture_validation_binding_at, check_validation_binding_at_on_conn, heartbeat_claim_lease_at}` accept explicit injected RFC3339 timestamps for deterministic lease expiry and heartbeat boundary testing without mutating wall clocks.
   - `validation_history::ValidationBinding::matches_custody_authority(&self, current: &Self, include_workunit: bool) -> bool` and `verify_task_binding_current` align `finish_archive`, `PublicationReadiness::verify_current`, `lookup_current_workunit`, and `current_workunit_proof` with active same-generation renewals while continuing to reject custody rotation, expiry, release, or contract drift.
   - Expired Local session files are removed. A current session for the same checkout, actor, and backend preserves task custody. When the last session expires in a registered managed linked checkout, cleanup releases only task custody bound to that checkout, actor, repository, and lease generation. Main-checkout expiry and explicit session release apply repository-wide custody cleanup.
+  - Local task-bound validation emits `VALIDATION_SESSION_TTL_LOW` on stderr when the session for the current checkout ends before the validation budget. The advisory reports remaining session time separately from the task lease and preserves the existing custody checks.
 - **Durability & fencing reference and integration modules (`docs/durability-and-fencing.md`, `tests/lease_fencing_consistency_1935.rs`, `tests/crash_durability_1934.rs`)**:
   - Exposed in `tests/core/core.rs` (`core_tests`) and standalone integration test targets in `.config/build/decapod.BUILD.bzl`.
 
@@ -575,6 +629,14 @@ publication readiness; the configured exact-candidate checks still govern releas
 ## Bounded context and host observations
 
 `context.resolve` retains its fragment contract and adds selection reasons, stable source identities, a scoped advisory knowledge projection, and current governed-plan context with explicit task binding. It returns an explicit no-match result for advisory queries and retains mandatory obligations. New capsule and bundle fields are versioned. Legacy hashes stay stable when the optional fields are absent. The complete context envelope is capped at 262,144 bytes, with at most twelve fragments and 8,192 excerpt bytes.
+
+On Local, an explicit knowledge query without eligible lexical terms selects
+zero advisory records. Omitting the query still admits scope-based advisory
+selection. The RPC continues to return its mandatory context.
+
+For Local advisory knowledge, `valid_until` includes the earliest future
+effective start or end of an in-scope federation record as well as record
+expiry (#2051). The existing epoch-seconds value bounds temporal freshness.
 
 `infer boundary --input` accepts a bounded `decapod.native-boundary.v1` request with a host agent ID. `trace flight-recorder compare --input` reads compact outcome observations and preserves missing metrics and incomplete runs. `trace flight-recorder acceptance --capture` continues to correlate the independently captured observer inputs.
 
@@ -2853,6 +2915,16 @@ digests before revalidation; no override or second policy store is added.
 forge. The default publication diagnosis lists blockers and sends agents
 to the live publisher for exact validation and readback.
 
+## GitHub Actions preflight timing record (#1400)
+
+A remote GitHub Actions validation reports elapsed stage times on standard
+error. After the initial terminal recheck it can retain
+`github-stage-timing.json` under the reported evidence path with
+`provider_terminal_wait_ms`, `custody_collection_ms`, `terminal_recheck_ms`,
+the candidate and accepted base revisions, and `measurement_only: true`.
+The wait can include provider queueing, execution, and polling. The record
+does not authorize publication.
+
 ## Independent review reporting (#2054)
 
 `workspace diagnose --pr <N> --json` can expose
@@ -2926,6 +2998,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Canonical manifest path**: `.decapod/managed/.manifest.json` (`LOCAL_PROJECT_SPECS_MANIFEST`); legacy `.decapod/managed/specs/.manifest.json` remains readable via `project_specs::resolve_specs_manifest_path` until refreshed (`#1079`).
 - **Pre-build validation surface (`decapod validate --pre-build` & CI `pre-build-validate`)**: Validates `.decapod/config.toml`, `.decapod/governance.json` (`claims`, `sections.plan`, `sections.trajectory`), `.decapod/managed/.manifest.json` JSON + 64-hex SHA-256 `repo_signal_fingerprint`/`config_input_hash`/`spec_input_hash`/file `content_hash`, and configured agent entrypoint `decapod-release` + 64-hex `decapod-fingerprint` markers (`#1047`, `#1134`).
 - **Source-CI check IDs**: `pre-build-validate`, `selective-core-1`, `selective-core-2`, `selective-core-3`, `selective-core-status` (`Tests (core)`), `selective-cli-1`, `selective-cli-2`, `selective-cli-3`, `selective-cli-status` (`Tests (cli)`), and `selective-plugins` (`Tests (plugins)`).
+- **Offline consumer and Rust library receipt scopes** (#2084). The reviewed next-hop carrier uses `supabase-consumer-fixtures` in the existing `Supabase consumer (offline fixtures)` job and `core-library` in `Tests (Rust library)`. Both use locked Cargo with the Supabase feature, isolated Git settings, and a private umask. The exact workflow digest selects these two receipt keys. The currently accepted carrier uses its combined `supabase-consumer` receipt.
 - **Configured strict preflight carrier (`.decapod/config.toml`)**: `[proof].validation_buildkite_preflights = false` and `[proof].validation_github_actions_preflights = true` with `[proof.required_profile].id = "decapod.pr-readiness.v1"` and reconciled `reviewed_sources_digest` (`#1890`).
 
 ## Hardening & Security Boundary Interface Updates (#1936, #1964)
@@ -2952,8 +3025,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `db36131157326afb5f73792c5905b1cfa9475d5db16197d5beaf284964e0f531`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (316 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2994,6 +3067,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **MCP `initialize` negotiation (#2074).** The response echoes `2025-03-26` and `2024-11-05` when offered. Other offers return `2025-03-26`. The schema exports the same two implemented revisions.
 
 - **Read-only RPC `counterexample.evaluate` (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Evaluates candidate counterexample JSON in both Local and Cloud modes without session mutation, returning `{ evaluation, blockers, authorizes_publication: false, sarif? }`.
+- **Verified draft warning (`workspace publish` and `workspace.publish`)**: The existing `warnings` list includes a review reminder when the final verified pull request readback reports a draft. `pr_verified` continues to describe publication admission for the observed head and base.
 - **Read-only CLI `decapod govern plan delivery-handoff` (`src/decapod/cli.rs`, `src/decapod/plan_governance.rs`)**: Emits `decapod.outcome-handoff.v1` with `OutcomeHandoffState`, `EvidenceApplicability`, `grants_new_authority: false`, and at most one `actionable_human_request` when human authority is required, usable by cold observers without a worktree.
 - **Grok Build trust-scoped audit (`src/decapod/core/agent_interop/registry.rs`)**: Adds `ensure_non_symlink_executable` and `evaluate_grok_trust_scoped_config_collision` (`GrokTrustScopedAuditReport`) preserving user and project `.grok/config.toml` while keeping advisory hooks separate from kernel authority.
 - **Compositional authority, confinement & retrieval APIs (`src/decapod/core/{compositional_authority,confinement_assurance,retrieval_attribution}.rs`)**: Exposes `recompute_effective_scope`, `evaluate_cloud_reference_parity`, `IncrementalProjectionState`, 6-layer confinement verification, and 4-arm host-compaction retrieval attribution.
@@ -3013,7 +3087,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd`
+- Repository signal fingerprint: `generated`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -3056,3 +3130,86 @@ still participates in the existing task-binding checks.
 - `action.execute_confined` (`ActionExecuteConfinedParams`: `request`, `execution_spec: ConfinedExecutionSpec`, optional `task_id`, optional `oci_image`): verifies active custody, persisted `Allow` admission, action-class and boundary-qualification consistency, exact `compute_execution_spec_digest` TOCTOU parity, and unchanged pre-launch workspace hashes before atomically claiming the single-use execution slot in `decapod.db::request_dedupe`; executes strictly through a kernel-launched rootless OCI container (`podman`/`docker` with live `inspect` verification of `--network=none`, `--cap-drop=ALL`, `--read-only`, canonical mounts, and admission labels) or atomic canonical workspace write (`host_mediated_workspace_wrapper`); and persists a tamper-evident `KernelExecutionWitness` (`decapod.kernel-execution-witness.v1`).
 - `action.reconcile` (`ActionReconcileParams`: `request`, `observation`, optional `task_id`, optional `oci_boundary_evidence`, and optional simulated `policy`): authoritative mode (`policy` omitted) runs inside a single atomic `DbBroker::with_transaction` that verifies live custody in `decapod.db::tasks`, enforces single-winner duplicate/concurrent serialization in `decapod.db::request_dedupe`, performs independent kernel filesystem/Git SHA-256 readback, requires a matching kernel-persisted `KernelExecutionWitness` via `require_causal_execution_witness` (cross-checking optional `oci_boundary_evidence` runtime and `container_id`), and commits the single-use reconciliation marker. Caller-supplied `policy`, missing witnesses, unmediated writes, or mismatched decoy container IDs always fail closed (`governed_ready = false`).
 - `action.matrix`: returns `decapod.host-enforcement-matrix.v1` separating `enforced`, `cooperative`, `unsupported`, and `not_run` across `oci_container_mediated_wrapper`, `host_mediated_workspace_wrapper`, `host_cli_hook_adapter`, `direct_unmediated_host_tool`, and `simulated_fixture_profile`.
+
+### Local session lease reconciliation
+
+For an unassigned task, `todo work-claim` omits an orphaned lease deadline and reports an unspecified lease state. It preserves active and expired deadline observations on tasks with an assignee.
+
+## Managed `AGENTS.md` shared-substrate contract surface (#2191)
+
+The managed `AGENTS.md` entrypoint generated by `src/decapod/core/assets.rs::template_agents()` and rendered with release-bound headers by `src/decapod/core/entrypoint_integrity.rs::render_entrypoint()` preserves every mandatory command block, gate (`decapod eval --stdin --format json`, `decapod docs ingest`, `decapod todo claim`, `decapod workspace ensure`, `decapod infer orientation`, `decapod validate`), twelve Golden Rules, request-context vs todo-coordination boundaries (`TODO_PROJECTION_MISSING`), normative invariants, operating notes, and validator anchors while staying within the accepted baseline size budget (16,160 UTF-8 bytes vs 16,164 baseline; 2,054 whitespace-delimited words vs 2,073 baseline; 118 body lines / 120 rendered lines). Harness entrypoints (`CLAUDE.md`, `GEMINI.md`, `CODEX.md`) preserve parity via `agent_entrypoint_body()` and their 70-line ceiling by delegating directly to `AGENTS.md`, and all four release-bound entrypoints plus `.decapod/managed/Dockerfile.decapod` regenerate through the supported `decapod init` lifecycle rather than hand-edited fingerprints.
+
+## Cloud resilience CLI and RPC diagnostic parity (#2163)
+
+When a mutation outcome is uncertain, the response retains the authoritative readback requirement even when its service status reports temporary unavailability or maintenance. This applies to both ordinary and administrative Cloud operations.
+
+`CloudAuthDiagnostic` (`src/decapod/core/error.rs`),
+`cloud_todo_operation::Diagnostic` (`src/decapod/core/cloud_todo_operation.rs`),
+`rpc::derive_failure_recovery` (`src/decapod/core/rpc.rs`), and
+`classify_decapod_error_for_rpc` / `print_cloud_auth_json_if_needed`
+(`src/decapod/lib.rs`) expose a portable, machine-readable `CloudFailureClass`
+(`failure_class`) alongside optional bounded `retry_after_seconds`,
+`request_id`, and `readback_required` across both CLI `--format json` and RPC
+error `details`:
+
+- `resource_limit`: usage or capacity limit reached; no blind retry and no
+  internal provider disclosure.
+- `authorization_denied` / `authentication_required`: revoked, expired, or
+  unauthorized authority fails closed immediately with no automatic authority
+  renewal.
+- `service_unavailable` / `maintenance`: temporary service interruption before
+  mutation commit; preserves committed Cloud backend and existing session,
+  surfaces bounded `retry_after_seconds`, and omits enrollment or purchase
+  prompts.
+- `retryable_read`: provably read-only transient fault eligible for bounded
+  jittered retry under `ReadRetryPolicy::bounded()`.
+- `state_conflict`: optimistic or claim conflict failing closed with fresh-read
+  guidance.
+- `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
+  failure with `readback_required: true` and preserved `request_id` or
+  `operation_id` requiring authoritative Cloud readback before any retry.
+
+## Externally provisioned workspace CLI and status contracts (#2215)
+
+- **`decapod workspace attach --task-id <id> [--external-ref <ref>]` (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`)**: Explicitly adopts the current externally provisioned Git worktree into Decapod authoring custody for the caller's already-claimed task without requiring `.decapod/workspaces/*` paths or embedding a task ID in the branch name. Records `ownership_kind = "externally_provisioned"` and optional non-authoritative `external_ref` correlation metadata, initializes workbranch governance for the bound task, refreshes release surfaces, and returns structured JSON (`status`, `ownership_kind`, `task_id`, `agent_id`, `lease_generation`, `branch`, `repository_id`, `worktree_id`, `external_ref`, `worktree_path`, `can_work`, `blockers`, `required_actions`).
+- **`decapod workspace detach` (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`)**: Releases only the `externally_provisioned` custody binding (`detached`, `worktree_preserved: true`) without modifying or deleting the worktree directory, Git worktree registration, branch, or uncommitted files. Refuses `decapod_managed` worktrees (`WORKSPACE_DETACH_MANAGED_REFUSED`) and refuses detaching another actor's active exclusive lease (`AUTHORING_CHECKOUT_OCCUPIED`).
+- **`WorkspaceStatus.ownership_kind` & supported vs. unsupported modes**: `decapod workspace status` reports `ownership_kind` (`"decapod_managed"` or `"externally_provisioned"`) for admitted checkouts and fails closed (`can_work: false`) for unattached external worktrees, symlink-aliased paths, detached HEAD, protected branches, and drifted branches. Supported modes: local-backend registered Git worktrees (worktree isolation, and container isolation when running inside a verified container meeting accepted `[custody].isolation`). Unsupported combinations: Cloud backend (`AUTHORING_PROFILE_UNSUPPORTED`), main repository checkout, protected refs, unregistered directories, symlink aliases, and unattached external worktrees.
+- A delegated refusal from workspace attach leaves the binding and workspace lifecycle stream unchanged. The external adoption path in workspace ensure checks the grant for workspace ensure.
+
+### Cloud enrollment and billing outcomes
+
+Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
+
+## Preserve Local authoring custody during writer contention
+
+Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+## Expose bounded read-only claim health inspection
+
+Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod govern health list --kind <kind> --limit <count> --after <id>` for a bounded ID-ordered page. Exact IDs take precedence over aliases. The response reports exact applicable proof references, freshness and typed missingness.
+
+## Publication grant readiness
+
+Full workbranch validation reports the denied candidate path through PUBLICATION_GRANT_BLOCKED and retains the observed test result. Workspace publication checks the current grant against the exact candidate before delivery.
+
+## Materiality-driven spec review & scoped runbook capsule interfaces (#2217)
+
+- **`SpecReview` & `decapod govern plan review-spec` (`src/decapod/plan_governance.rs`)**: Extends `REVIEWABLE_LIVING_SPECS` with `.decapod/managed/specs/OPERATIONS.md` (`OPERATIONAL_REVIEW_SPEC`), adds backward-compatible `#[serde(default, skip_serializing_if = "Option::is_none")] reviewed_diff_fingerprint: Option<String>` to `SpecReview`, enforces `is_substantive_spec_review_reason` on `unchanged-with-reason` (`SPEC_REVIEW_REASON_INSUFFICIENT`), and validates diff-fingerprint currency on `resolve-spec-review`.
+- **Unified materiality evaluator & typed errors (`src/decapod/core/project_specs.rs`)**: Exposes `verify_spec_materiality_or_reviewed_attestation(repo_root, base_ref, head_ref)`, `verify_publication_spec_reviews`, `compute_diff_fingerprint`, `detect_materiality_contradictions`, `required_review_specs_for_paths`, and `is_substantive_spec_review_reason`. Emits `FINGERPRINT_ONLY_SPECS` / `REMOTE_FINGERPRINT_ONLY_SPECS` on unreviewed/cosmetic edits, `STALE_SPEC_REVIEW` on post-review code edits or base movement, `SPEC_MATERIALITY_CONTRADICTION` on falsified `unchanged-with-reason` over contract-bearing diffs without resolved human `decision_ref`, and `authored_spec_review_attested` in `intent_reconcile::ChangeImpactReport` when fresh valid reviews exist.
+- **Scoped runbook & living-spec capsule queries (`context.capsule.query`, `decapod govern capsule query`)**: Extends `context_capsule::validate_scope` and `capsule_policy::resolve_capsule_policy` (admitted in `medium`, `high`, and `critical` default tiers; denied in `low` and custom overrides that omit them) to accept `operations`, `runbooks` (mapped to `.decapod/managed/specs/OPERATIONS.md`), and `specs` (all canonical living specs). Returned capsules bind `spec_input_hash`, `repo_signal_fingerprint`, `sources[].{path, section}`, bounded generated-block-free `snippets[]`, and `selection.selected[]` provenance (`authority: "authored_repository_context"`, `binding: "advisory"`, `source_layer: "authored_repository_operational_context" | "authored_repository_spec_context"`, `source_hash` = `material_body_hash`, `fragment_hash` = `section_hash`) within `MAX_CONTEXT_BYTES` / `MAX_CONTEXT_ENVELOPE_BYTES` without altering `core|interfaces|plugins` canonical hashes.
+
+## Qualified native Rust library embedding contract (#2214)
+
+- **Additive Rust crate API (`src/decapod/core/library_seam.rs`, re-exported at crate root `src/decapod/lib.rs`)**:
+  - Preserves existing `LibraryRpcRequest`, `execute_library_rpc`, `evaluate_prompt_library`, `library_version`, and `validate_darkmatter_snapshot_library` with full backward compatibility.
+  - `discover_project_library(cwd: &Path) -> Result<LibraryProjectDiscovery, DecapodError>`: strictly read-only repository-bounded discovery writing zero bytes and classifying `LibraryProjectState::{Uninitialized, ManagedCompatible, StaleOrIncompatible, Untrusted, ReadOnly, CloudAuthRequired}` alongside detected version, backend, generated entrypoints, writability, trust reasons, and actionable recovery.
+  - `initialize_project_library(req: LibraryInitRequest, cancelled: Option<&AtomicBool>) -> Result<LibraryInitReport, DecapodError>`: delegates to canonical `init` with quiet library verbosity, explicit Local-only default (`allow_cloud_backend: false`), `opt_out` (`INIT_OPT_OUT`) / `dry_run` / read-only (`INIT_READ_ONLY_REFUSED`) / untrusted (`INIT_UNTRUSTED_TARGET`) refusal, authored instruction/config preservation, database schema bootstrap (`subsystems::initialize_all_dbs`), and concurrent first-use serialization.
+  - `acquire_session_library(cwd: &Path, agent_id: &str, supplied_password: Option<&str>, cancelled: Option<&AtomicBool>) -> Result<LibrarySessionReceipt, DecapodError>`: acquires or validates a caller-scoped Local session without touching `SESSION_P_VAL` or process env, redacting `session_password` in `Debug` output and failing closed (`INVALID_SESSION`, `CLOUD_AUTH_REQUIRED`, `READ_ONLY_PROJECT`, `UNTRUSTED_PROJECT`).
+  - `negotiate_library_compatibility(host_contract: &LibraryHostContract) -> LibraryCompatibilityVerdict`: deterministic, read-only semver range + `interop_profile_version` + operation-level (`LibraryOperationSupport`) and profile-level (`LibraryProfileSupport`) qualification matrix with migration and rollback guidance; descriptive only and never grants authority.
+- **Complete `Intent, Custody, Trajectory, Proof` RPC catalog (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers `todo.add` (`TodoAddParams`, mutating, session-required), `todo.done` (`TodoDoneParams`, mutating, session-required), and `todo.list` (`TodoListParams`, read-only, session-optional) in `rpc_catalog!` / `RPC_OPS` / `static_capabilities()` alongside `todo.claim`, `agent.init`, `workspace.{status,ensure,publish}`, `context.resolve`, `validate.run`, `interop.{manifest,negotiate,drift.check}`, and `observe.{specs,workspace,timeline}` while maintaining zero dispatcher-vs-manifest-vs-session-guard drift.
+- **Standalone Rust host reference (`examples/embedded_host.rs`)**: Compiles via `cargo build --example embedded_host` and demonstrates discovery, one-time Local initialization, caller-isolated session acquisition, task custody, isolated worktree creation, context resolution, observation, validation, and cold continuation by a second caller with zero `decapod` binary on `PATH` and zero daemon.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.

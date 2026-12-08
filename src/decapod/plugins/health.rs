@@ -5,6 +5,7 @@ use crate::core::store::Store;
 use crate::core::{error, events};
 use crate::plugins::policy;
 use clap::{Parser, Subcommand};
+use dactyl_db::{AccessMode, DactylError, Parameter, Row, SnapshotLimits, SnapshotReader};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -61,6 +62,20 @@ pub enum HealthCommand {
         #[clap(long)]
         id: String,
     },
+    /// Inspect current proof-derived health as JSON without updating the cache.
+    Inspect {
+        #[clap(long)]
+        id: String,
+    },
+    /// List a bounded, sorted page of current claim health as JSON.
+    List {
+        #[clap(long)]
+        after: Option<String>,
+        #[clap(long)]
+        kind: Option<String>,
+        #[clap(long, default_value_t = 16)]
+        limit: usize,
+    },
     /// Show system health summary (aggregates health, policy, watcher status).
     Summary,
     /// Show agent autonomy status based on proof history.
@@ -70,7 +85,18 @@ pub enum HealthCommand {
     },
 }
 
+impl HealthCommand {
+    pub(crate) fn is_read_only_inspection(&self) -> bool {
+        matches!(self, Self::Inspect { .. } | Self::List { .. })
+    }
+}
+
 pub fn run_health_cli(store: &Store, cli: HealthCli) -> Result<(), error::DecapodError> {
+    if cli.command.is_read_only_inspection() {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_INSPECTION_DISPATCH_REQUIRED".into(),
+        ));
+    }
     initialize_health_db(&store.root)?;
     match cli.command {
         HealthCommand::Claim {
@@ -94,6 +120,11 @@ pub fn run_health_cli(store: &Store, cli: HealthCli) -> Result<(), error::Decapo
         HealthCommand::Get { id } => {
             let (state, reason) = get_health(store, &id)?;
             println!("Claim: {id}\nHealth: {state:?}\nReason: {reason}");
+        }
+        HealthCommand::Inspect { .. } | HealthCommand::List { .. } => {
+            return Err(error::DecapodError::ValidationError(
+                "HEALTH_INSPECTION_DISPATCH_REQUIRED".into(),
+            ));
         }
         HealthCommand::Summary => {
             let summary = get_summary(store)?;
@@ -183,39 +214,65 @@ pub fn compute_health(
     events: &[ProofEvent],
     now_secs: i64,
 ) -> (HealthState, String) {
-    if events.is_empty() {
-        return (
-            HealthState::ASSERTED,
-            "No proof events recorded".to_string(),
-        );
-    }
+    let result = evaluate_health(&claim.id, events, now_secs);
+    (result.state, result.reason)
+}
 
-    // An invalid timestamp cannot be placed before or after another event.
-    // Fail closed rather than discarding it and reviving an older pass.
-    if events.iter().any(|event| event.claim_id != claim.id) {
-        return (
-            HealthState::ASSERTED,
-            "Proof event belongs to a different claim".to_string(),
+#[derive(Serialize)]
+struct HealthEvaluation {
+    state: HealthState,
+    reason_code: &'static str,
+    reason: String,
+    applicable_proof_at: Option<i64>,
+    freshness_until: Option<i64>,
+}
+
+impl HealthEvaluation {
+    fn asserted(reason_code: &'static str, reason: &'static str) -> Self {
+        Self {
+            state: HealthState::ASSERTED,
+            reason_code,
+            reason: reason.into(),
+            applicable_proof_at: None,
+            freshness_until: None,
+        }
+    }
+}
+
+fn proof_timestamp(ts: &str) -> Option<i64> {
+    let value = ts.strip_suffix('Z').unwrap_or(ts);
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    value.parse().ok()
+}
+
+fn evaluate_health(claim_id: &str, events: &[ProofEvent], now_secs: i64) -> HealthEvaluation {
+    if events.is_empty() {
+        return HealthEvaluation::asserted("NO_PROOF_EVENTS", "No proof events recorded");
+    }
+    // Refuse malformed evidence rather than discarding it and reviving an older pass.
+    if events.iter().any(|event| event.claim_id != claim_id) {
+        return HealthEvaluation::asserted(
+            "PROOF_CLAIM_MISMATCH",
+            "Proof event belongs to a different claim",
         );
     }
     let mut timed_events = Vec::with_capacity(events.len());
     for event in events {
-        let timestamp = event.ts.strip_suffix('Z').unwrap_or(&event.ts);
-        let parsed = if !timestamp.is_empty() && timestamp.bytes().all(|c| c.is_ascii_digit()) {
-            timestamp.parse::<i64>().ok()
-        } else {
-            None
-        };
-        let Some(timestamp) = parsed else {
-            return (HealthState::ASSERTED, "Invalid proof timestamp".to_string());
+        let Some(timestamp) = proof_timestamp(&event.ts) else {
+            return HealthEvaluation::asserted(
+                "INVALID_PROOF_TIMESTAMP",
+                "Invalid proof timestamp",
+            );
         };
         timed_events.push((timestamp, event));
     }
     let latest_ts = timed_events.iter().map(|(ts, _)| *ts).max().unwrap();
     if latest_ts > now_secs {
-        return (
-            HealthState::ASSERTED,
-            "Latest proof timestamp is in the future".to_string(),
+        return HealthEvaluation::asserted(
+            "PROOF_IN_FUTURE",
+            "Latest proof timestamp is in the future",
         );
     }
     let latest: Vec<&ProofEvent> = timed_events
@@ -224,18 +281,20 @@ pub fn compute_health(
         .map(|(_, event)| *event)
         .collect();
 
-    // Epoch timestamps have second resolution; event IDs do not establish
-    // insertion order. Any tied failure dominates, independent of row order.
+    // Epoch timestamps have second resolution, and a tied failure dominates.
     if latest.iter().any(|event| event.result == "fail") {
-        return (
-            HealthState::CONTRADICTED,
-            format!("Latest proof failed at {latest_ts}Z"),
-        );
+        return HealthEvaluation {
+            state: HealthState::CONTRADICTED,
+            reason_code: "LATEST_PROOF_FAILED",
+            reason: format!("Latest proof failed at {latest_ts}Z"),
+            applicable_proof_at: Some(latest_ts),
+            freshness_until: None,
+        };
     }
     if latest.iter().any(|event| event.result != "pass") {
-        return (
-            HealthState::ASSERTED,
-            "Latest proof has an unknown result".to_string(),
+        return HealthEvaluation::asserted(
+            "UNKNOWN_PROOF_RESULT",
+            "Latest proof has an unknown result",
         );
     }
 
@@ -245,25 +304,33 @@ pub fn compute_health(
             .checked_add(pass.sla_seconds)
             .filter(|_| pass.sla_seconds >= 0)
         else {
-            return (
-                HealthState::ASSERTED,
-                "Latest proof has an invalid SLA".to_string(),
+            return HealthEvaluation::asserted(
+                "INVALID_PROOF_SLA",
+                "Latest proof has an invalid SLA",
             );
         };
         earliest_expiry = earliest_expiry.min(expiry);
     }
-    // All equally recent passes must still be valid. Preserve the inclusive
-    // SLA boundary: a proof expires only after its expiry second.
-    if now_secs > earliest_expiry {
-        return (
+    let (state, reason_code, reason) = if now_secs > earliest_expiry {
+        (
             HealthState::STALE,
+            "PROOF_EXPIRED",
             format!("Last passing proof ({latest_ts}Z) expired SLA"),
-        );
+        )
+    } else {
+        (
+            HealthState::VERIFIED,
+            "PROOF_VERIFIED",
+            format!("Valid proof recorded at {latest_ts}Z"),
+        )
+    };
+    HealthEvaluation {
+        state,
+        reason_code,
+        reason,
+        applicable_proof_at: Some(latest_ts),
+        freshness_until: Some(earliest_expiry),
     }
-    (
-        HealthState::VERIFIED,
-        format!("Valid proof recorded at {latest_ts}Z"),
-    )
 }
 
 fn claim_from_row(row: &db::Row<'_>) -> db::Result<Claim> {
@@ -305,6 +372,185 @@ fn derive_claim_health_from_connection(
     Ok(compute_health(claim, &events, now_secs))
 }
 
+const INSPECTION_MAX_CLAIMS: usize = 64;
+const INSPECTION_MAX_PROOFS: i64 = 4096;
+const INSPECTION_MAX_REFERENCES: usize = 8;
+
+#[derive(Serialize)]
+struct ClaimInspection {
+    claim_id: String,
+    #[serde(flatten)]
+    health: HealthEvaluation,
+    applicable_proof_count: usize,
+    proof_event_ids: Vec<String>,
+}
+
+fn snapshot_text(row: &Row, index: usize) -> Result<String, DactylError> {
+    row.values
+        .get(index)
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| DactylError::Conversion("Invalid canonical health evidence text".into()))
+}
+
+fn inspect_claim(
+    reader: &mut dyn SnapshotReader,
+    claim_id: String,
+    now: i64,
+) -> Result<ClaimInspection, DactylError> {
+    let rows = reader.read(
+        "SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events
+         WHERE claim_id = ?1 ORDER BY event_id LIMIT ?2",
+        &[
+            Parameter::Text(claim_id.clone()),
+            Parameter::Integer(INSPECTION_MAX_PROOFS + 1),
+        ],
+    )?;
+    let events = rows
+        .as_slice()
+        .iter()
+        .map(|row| {
+            Ok(ProofEvent {
+                event_id: snapshot_text(row, 0)?,
+                claim_id: snapshot_text(row, 1)?,
+                ts: snapshot_text(row, 2)?,
+                surface: snapshot_text(row, 3)?,
+                result: snapshot_text(row, 4)?,
+                sla_seconds: row.values[5].as_i64().ok_or_else(|| {
+                    DactylError::Conversion("Invalid canonical health evidence SLA".into())
+                })?,
+            })
+        })
+        .collect::<Result<Vec<_>, DactylError>>()?;
+    let health = if events.len() > INSPECTION_MAX_PROOFS as usize {
+        HealthEvaluation::asserted(
+            "PROOF_HISTORY_LIMIT",
+            "Proof history exceeds the bounded inspection limit",
+        )
+    } else {
+        evaluate_health(&claim_id, &events, now)
+    };
+    let applicable = events.iter().filter(|event| {
+        health.applicable_proof_at.is_some()
+            && proof_timestamp(&event.ts) == health.applicable_proof_at
+    });
+    let applicable_proof_count = applicable.clone().count();
+    let proof_event_ids = applicable
+        .take(INSPECTION_MAX_REFERENCES)
+        .map(|event| event.event_id.clone())
+        .collect();
+    Ok(ClaimInspection {
+        claim_id,
+        health,
+        applicable_proof_count,
+        proof_event_ids,
+    })
+}
+
+pub(crate) fn run_health_inspection(
+    command: HealthCommand,
+    project_root: &Path,
+    store_root: &Path,
+) -> Result<(), error::DecapodError> {
+    use crate::core::dactyl::DactylBridge;
+    use serde_json::json;
+
+    if crate::core::cloud_workspace::is_cloud_project(project_root)
+        || DbBroker::new(store_root).is_cloud()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_INSPECTION_CLOUD_UNSUPPORTED: authoritative Cloud claim inspection is unavailable".into(),
+        ));
+    }
+    if let HealthCommand::List { limit, .. } = &command
+        && !(1..=INSPECTION_MAX_CLAIMS).contains(limit)
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "HEALTH_INSPECTION_INVALID_LIMIT: limit must be 1 through {INSPECTION_MAX_CLAIMS}"
+        )));
+    }
+    if !health_db_path(store_root).is_file() {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_STORE_UNAVAILABLE: the Local evidence store does not exist".into(),
+        ));
+    }
+    let bridge = DactylBridge::open_canonical(store_root, AccessMode::ReadOnly)?;
+    let limits = SnapshotLimits {
+        queries: (INSPECTION_MAX_CLAIMS + 3) as u64,
+        rows: (INSPECTION_MAX_PROOFS as u64 + 2) * INSPECTION_MAX_CLAIMS as u64 + 4,
+        result_bytes: 16 * 1024 * 1024,
+        ..SnapshotLimits::default()
+    };
+    let now = crate::now_epoch_secs() as i64;
+    let mut report = serde_json::Value::Null;
+    bridge.inspect_snapshot(limits, &mut |reader| {
+        let catalog = reader.read(
+            "SELECT name FROM sqlite_schema WHERE type = 'table'
+             AND name IN ('claims','proof_events')",
+            &[],
+        )?;
+        if catalog.as_slice().len() != 2 {
+            return Err(DactylError::Conversion(
+                "HEALTH_STORE_UNINITIALIZED: canonical health tables are unavailable".into(),
+            ));
+        }
+        report = match &command {
+            HealthCommand::Inspect { id } => {
+                let candidates = reader.read(
+                    "SELECT id FROM claims WHERE id = ?1 OR subject = ?1
+                     ORDER BY CASE WHEN id = ?1 THEN 0 ELSE 1 END, id LIMIT 2",
+                    &[Parameter::Text(id.clone())],
+                )?;
+                let Some(first) = candidates.as_slice().first() else {
+                    return Err(DactylError::Conversion(format!("HEALTH_CLAIM_NOT_FOUND: no claim matches '{id}'")));
+                };
+                let resolved = snapshot_text(first, 0)?;
+                if &resolved != id && candidates.as_slice().len() > 1 {
+                    return Err(DactylError::Conversion(format!(
+                        "HEALTH_CLAIM_AMBIGUOUS: subject '{id}' identifies multiple claims; use an exact claim ID"
+                    )));
+                }
+                json!({
+                    "schema":"decapod.health.inspection.v1",
+                    "evaluated_at_epoch_s":now,
+                    "claim":inspect_claim(reader, resolved, now)?,
+                })
+            }
+            HealthCommand::List { after, kind, limit } => {
+                let claims = reader.read(
+                    "SELECT id FROM claims WHERE (?1 IS NULL OR id > ?1)
+                     AND (?2 IS NULL OR kind = ?2) ORDER BY id LIMIT ?3",
+                    &[
+                        after.as_ref().map_or(Parameter::Null, |value| Parameter::Text(value.clone())),
+                        kind.as_ref().map_or(Parameter::Null, |value| Parameter::Text(value.clone())),
+                        Parameter::Integer((*limit + 1) as i64),
+                    ],
+                )?;
+                let truncated = claims.as_slice().len() > *limit;
+                let observations = claims.as_slice().iter().take(*limit)
+                    .map(|row| inspect_claim(reader, snapshot_text(row, 0)?, now))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let next_after = if truncated {
+                    observations.last().map(|value| &value.claim_id)
+                } else {
+                    None
+                };
+                json!({
+                    "schema":"decapod.health.inspection.v1",
+                    "evaluated_at_epoch_s":now,
+                    "claims":observations,
+                    "truncated":truncated,
+                    "next_after":next_after,
+                })
+            }
+            _ => return Err(DactylError::Conversion("HEALTH_INSPECTION_DISPATCH_REQUIRED".into())),
+        };
+        Ok(())
+    })?;
+    println!("{report}");
+    Ok(())
+}
+
 /// Derive current proof authority on the caller's connection and clock.
 /// Never reads or writes the advisory cache, opens another connection, or
 /// initializes missing tables. Storage errors remain errors, not missing proof.
@@ -314,6 +560,17 @@ pub(crate) fn derive_health_from_connection(
     claim_ref: &str,
     now_secs: i64,
 ) -> Result<Option<(String, HealthState, String)>, error::DecapodError> {
+    let Some(claim) = resolve_health_claim(conn, claim_ref)? else {
+        return Ok(None);
+    };
+    let (state, reason) = derive_claim_health_from_connection(conn, &claim, now_secs)?;
+    Ok(Some((claim.id, state, reason)))
+}
+
+fn resolve_health_claim(
+    conn: &db::Connection,
+    claim_ref: &str,
+) -> Result<Option<Claim>, error::DecapodError> {
     if !conn.has_table("claims")? {
         return Ok(None);
     }
@@ -343,8 +600,7 @@ pub(crate) fn derive_health_from_connection(
         };
         claim
     };
-    let (state, reason) = derive_claim_health_from_connection(conn, &claim, now_secs)?;
-    Ok(Some((claim.id, state, reason)))
+    Ok(Some(claim))
 }
 
 pub fn add_claim(

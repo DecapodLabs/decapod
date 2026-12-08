@@ -162,9 +162,38 @@ fn cloud_project() -> TempDir {
 #[test]
 fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
     let machine = tempfile::tempdir().unwrap();
-    // This integration binary has one test; set before any worker threads.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(machine.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    let prev_config = std::env::var_os("XDG_CONFIG_HOME");
+    let prev_data = std::env::var_os("XDG_DATA_HOME");
+    struct RestoreXdg {
+        prev_config: Option<std::ffi::OsString>,
+        prev_data: Option<std::ffi::OsString>,
+    }
+    impl Drop for RestoreXdg {
+        fn drop(&mut self) {
+            unsafe {
+                match &self.prev_config {
+                    Some(v) => std::env::set_var("XDG_CONFIG_HOME", v),
+                    None => std::env::remove_var("XDG_CONFIG_HOME"),
+                }
+                match &self.prev_data {
+                    Some(v) => std::env::set_var("XDG_DATA_HOME", v),
+                    None => std::env::remove_var("XDG_DATA_HOME"),
+                }
+            }
+        }
+    }
+    let _restore_xdg = RestoreXdg {
+        prev_config,
+        prev_data,
+    };
     unsafe {
         std::env::set_var("XDG_CONFIG_HOME", machine.path());
+        std::env::set_var("XDG_DATA_HOME", machine.path());
     }
     let project = cloud_project();
     let data_root = project.path().join(".decapod/data");
@@ -518,6 +547,8 @@ fn cloud_non_todo_stores_and_rpc_stdin_fail_closed_without_sqlite_fallback() {
         let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
             .args(&args)
             .env("HOME", home.path())
+            .env_remove("XDG_CONFIG_HOME")
+            .env_remove("XDG_DATA_HOME")
             .env("DECAPOD_AGENT_ID", "cloud-boundary-test")
             .current_dir(project.path())
             .output()
@@ -544,6 +575,8 @@ fn cloud_non_todo_stores_and_rpc_stdin_fail_closed_without_sqlite_fallback() {
         let mut child = Command::new(env!("CARGO_BIN_EXE_decapod"))
             .args(["rpc", "--stdin"])
             .env("HOME", home.path())
+            .env_remove("XDG_CONFIG_HOME")
+            .env_remove("XDG_DATA_HOME")
             .env("DECAPOD_AGENT_ID", "cloud-boundary-test")
             .current_dir(project.path())
             .stdin(Stdio::piped())
@@ -605,6 +638,8 @@ fn cloud_expired_session_renewal_never_creates_local_sqlite_database() {
     let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
         .args(["workspace", "status"])
         .env("HOME", home.path())
+        .env_remove("XDG_CONFIG_HOME")
+        .env_remove("XDG_DATA_HOME")
         .env("DECAPOD_AGENT_ID", "cloud-expired-agent")
         .current_dir(project.path())
         .output()
@@ -648,6 +683,8 @@ fn cloud_mcp_and_integration_preserve_zero_sqlite_and_fail_closed_store_mutation
         let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
             .args(args)
             .env("HOME", home.path())
+            .env_remove("XDG_CONFIG_HOME")
+            .env_remove("XDG_DATA_HOME")
             .env("DECAPOD_AGENT_ID", "cloud-interop-agent")
             .current_dir(project.path())
             .output()
@@ -715,6 +752,8 @@ fn cloud_mcp_and_integration_preserve_zero_sqlite_and_fail_closed_store_mutation
     let mut mcp_child = Command::new(env!("CARGO_BIN_EXE_decapod"))
         .args(["mcp", "serve", "--framing", "jsonl", "--allow-mutations"])
         .env("HOME", home.path())
+        .env_remove("XDG_CONFIG_HOME")
+        .env_remove("XDG_DATA_HOME")
         .env("DECAPOD_AGENT_ID", "cloud-interop-agent")
         .env("DECAPOD_SESSION_PASSWORD", sess_pw)
         .current_dir(&wt_dir)

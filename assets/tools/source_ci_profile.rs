@@ -27,6 +27,36 @@ pub mod workflow_owned;
 
 pub const SCHEMA: &str = "decapod.source-ci.v1";
 
+/// The reviewed next-hop carrier keeps consumer fixtures and the full library
+/// suite under separate required GitHub jobs. Other carriers use the combined
+/// recipe until their own exact bytes are independently reviewed.
+pub const SEPARATE_CONSUMER_WORKFLOW_DIGEST: &str =
+    "sha256:2e17cec180a85dfb24dbbb571851eba5e450bf1a9a4c9e6054c73c9403f522cd";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConsumerProof {
+    Combined,
+    Separate,
+}
+
+impl ConsumerProof {
+    pub fn for_workflow(digest: Option<&str>) -> Self {
+        if digest == Some(SEPARATE_CONSUMER_WORKFLOW_DIGEST) {
+            Self::Separate
+        } else {
+            Self::Combined
+        }
+    }
+
+    pub fn includes(self, check: &Check) -> bool {
+        match check.id {
+            "supabase-consumer" => self == Self::Combined,
+            "supabase-consumer-fixtures" | "core-library" => self == Self::Separate,
+            _ => true,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Platform {
     LinuxX86_64,
@@ -162,6 +192,22 @@ pub const CHECKS: &[Check] = &[
         ..check!(
             "supabase-consumer",
             "supabase-consumer",
+            &["cargo", "rustc:1.96.1"]
+        )
+    },
+    Check {
+        skipped_for_release_only: false,
+        ..check!(
+            "supabase-consumer-fixtures",
+            "supabase-consumer",
+            &["cargo", "rustc:1.96.1"]
+        )
+    },
+    Check {
+        skipped_for_release_only: false,
+        ..check!(
+            "core-library",
+            "test-core-library",
             &["cargo", "rustc:1.96.1"]
         )
     },
@@ -811,9 +857,30 @@ pub fn commands(check: &Check, paths: &[String]) -> io::Result<Vec<Invocation>> 
             "//:consumer_readiness",
             "//:sqlite_maintenance",
         ])],
-        "supabase-consumer" => vec![
-            cargo(&["test", "--locked", "--features", "supabase-cloud", "--lib", "core::fs_permissions::tests::recovery_fixture_selection_rejects_incompatible_candidates", "--", "--exact", "--nocapture"]),
-            cargo(&["test", "--locked", "--features", "supabase-cloud", "--lib", "--test", "cloud_supabase_boundary", "--test", "cloud_dactyl_boundary", "--test", "release_dependency_policy", "--test", "cloud_cli_boundary", "--test", "cloud_command_path", "--test", "cloud_todo_resume_wire", "--test", "propodus_contract", "--test", "supabase_service"]),
+        "supabase-consumer" | "supabase-consumer-fixtures" => {
+            let mut suite = vec!["test", "--locked", "--features", "supabase-cloud"];
+            if check.id == "supabase-consumer" {
+                suite.push("--lib");
+            }
+            for target in [
+                "cloud_supabase_boundary",
+                "cloud_dactyl_boundary",
+                "release_dependency_policy",
+                "cloud_cli_boundary",
+                "cloud_command_path",
+                "cloud_todo_resume_wire",
+                "propodus_contract",
+                "supabase_service",
+            ] {
+                suite.extend(["--test", target]);
+            }
+            vec![
+                cargo(&["test", "--locked", "--features", "supabase-cloud", "--lib", "core::fs_permissions::tests::recovery_fixture_selection_rejects_incompatible_candidates", "--", "--exact", "--nocapture"]),
+                cargo(&suite),
+            ]
+        },
+        "core-library" => vec![
+            cargo(&["test", "--locked", "--features", "supabase-cloud", "--lib"]),
         ],
         "workspace-lifecycle-docker" => vec![
             Invocation::new("docker", &["pull", "busybox:1.37"]),
@@ -863,7 +930,7 @@ pub fn commands(check: &Check, paths: &[String]) -> io::Result<Vec<Invocation>> 
         if check.workflow == "ci.yml" {
             command.env.push(("RUST_BACKTRACE", Some("1")));
         }
-        if check.id == "supabase-consumer" {
+        if uses_cloud_test_environment(check) {
             command.env.extend([
                 ("GIT_CONFIG", None),
                 ("GIT_CONFIG_PARAMETERS", None),
@@ -964,8 +1031,15 @@ fn preflight(check: &Check) -> io::Result<()> {
     Ok(())
 }
 
+fn uses_cloud_test_environment(check: &Check) -> bool {
+    matches!(
+        check.id,
+        "supabase-consumer" | "supabase-consumer-fixtures" | "core-library"
+    )
+}
+
 pub fn requires_private_umask(check: &Check) -> bool {
-    matches!(check.id, "supabase-consumer" | "workspace-lifecycle-docker")
+    uses_cloud_test_environment(check) || check.id == "workspace-lifecycle-docker"
 }
 
 // Restrict fixture permissions exactly like the existing shell steps. Applied
@@ -1197,6 +1271,14 @@ pub struct JobInstance {
 }
 
 pub fn inventory(paths: &[String], release_only: bool) -> Vec<JobInstance> {
+    inventory_with_consumer_proof(paths, release_only, ConsumerProof::Combined)
+}
+
+pub fn inventory_with_consumer_proof(
+    paths: &[String],
+    release_only: bool,
+    consumer_proof: ConsumerProof,
+) -> Vec<JobInstance> {
     let mut result = Vec::new();
     let integrations = integration_shards::plan(paths).shards();
     let mut add = |workflow: &'static str,
@@ -1205,7 +1287,12 @@ pub fn inventory(paths: &[String], release_only: bool) -> Vec<JobInstance> {
                    applicable: bool| {
         let checks: Vec<_> = CHECKS
             .iter()
-            .filter(|c| c.workflow == workflow && c.job == job && c.matrix == matrix)
+            .filter(|c| {
+                c.workflow == workflow
+                    && c.job == job
+                    && c.matrix == matrix
+                    && consumer_proof.includes(c)
+            })
             .map(|c| c.id)
             .collect();
         let workflow_owned = checks.is_empty();
@@ -1218,6 +1305,9 @@ pub fn inventory(paths: &[String], release_only: bool) -> Vec<JobInstance> {
             workflow_owned,
         });
     };
+    if consumer_proof == ConsumerProof::Separate {
+        add("ci.yml", "test-core-library", None, true);
+    }
     for job in [
         "release-metadata",
         "pre-build-validate",
@@ -1414,8 +1504,18 @@ fn main_result() -> io::Result<bool> {
             Ok(true)
         }
         "plan" => {
+            let workflow_path = format!("{}:.github/workflows/ci.yml", head.as_deref().unwrap());
+            let workflow = immutable_git(&repo, &["cat-file", "blob", &workflow_path])?;
+            let digest = workflow
+                .status
+                .success()
+                .then(|| custody::integration_custody::sha256(workflow.stdout.as_slice()))
+                .transpose()
+                .map_err(io::Error::other)?
+                .map(|hash| format!("sha256:{hash}"));
+            let consumer_proof = ConsumerProof::for_workflow(digest.as_deref());
             let mut entries = Vec::new();
-            for check in CHECKS {
+            for check in CHECKS.iter().filter(|check| consumer_proof.includes(check)) {
                 entries.push(format!("{{\"id\":{},\"workflow\":{},\"job\":{},\"matrix\":{},\"platform\":{},\"capabilities\":{},\"applicable\":{},\"skipped_for_release_only\":{},\"commands\":[{}],\"invocation_digest\":{}}}", json_string(check.id), json_string(check.workflow), json_string(check.job), check.matrix.map_or_else(|| "null".into(), json_string), json_string(check.platform.name()), json_strings(check.capabilities.iter().copied()), selected(check, &paths, false), check.skipped_for_release_only, commands(check, &paths)?.iter().map(invocation_json).collect::<Vec<_>>().join(","), json_string(&custody::invocation_digest(&commands(check, &paths)?)?)));
             }
             println!(
@@ -1425,7 +1525,7 @@ fn main_result() -> io::Result<bool> {
                 json_string(head.as_deref().unwrap()),
                 json_string(&custody::profile_digest()?),
                 entries.join(","),
-                inventory(&paths, false).iter().map(|job| format!("{{\"workflow\":{},\"job\":{},\"matrix\":{},\"applicable\":{},\"checks\":{},\"workflow_owned\":{}}}", json_string(job.workflow), json_string(job.job), job.matrix.map_or_else(|| "null".into(), json_string), job.applicable, json_strings(job.checks.iter().copied()), job.workflow_owned)).collect::<Vec<_>>().join(","),
+                inventory_with_consumer_proof(&paths, false, consumer_proof).iter().map(|job| format!("{{\"workflow\":{},\"job\":{},\"matrix\":{},\"applicable\":{},\"checks\":{},\"workflow_owned\":{}}}", json_string(job.workflow), json_string(job.job), job.matrix.map_or_else(|| "null".into(), json_string), job.applicable, json_strings(job.checks.iter().copied()), job.workflow_owned)).collect::<Vec<_>>().join(","),
                 WORKFLOW_OWNED_OBLIGATIONS
                     .iter()
                     .map(|(workflow, job, purpose)| format!(

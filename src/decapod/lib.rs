@@ -230,6 +230,15 @@ fn write_project_config(
     config: &DecapodProjectConfig,
     dry_run: bool,
 ) -> Result<(), error::DecapodError> {
+    write_project_config_with_verbosity(target_dir, config, dry_run, false)
+}
+
+fn write_project_config_with_verbosity(
+    target_dir: &Path,
+    config: &DecapodProjectConfig,
+    dry_run: bool,
+    quiet: bool,
+) -> Result<(), error::DecapodError> {
     let config_path = decapod_config_path(target_dir);
     let desired = toml::Value::try_from(config).map_err(|error| {
         error::DecapodError::ValidationError(format!("CONFIG_SERIALIZE_FAILED: {error}"))
@@ -256,15 +265,19 @@ fn write_project_config(
         }
         merge_init_config_values(&mut merged, Some(&previous), desired);
         if merged == authored {
-            println!("  config.toml: unchanged");
+            if !quiet {
+                println!("  config.toml: unchanged");
+            }
             return Ok(());
         }
     }
-    println!(
-        "  config.toml: {}{}",
-        if dry_run { "would " } else { "" },
-        if exists { "update" } else { "create" },
-    );
+    if !quiet {
+        println!(
+            "  config.toml: {}{}",
+            if dry_run { "would " } else { "" },
+            if exists { "update" } else { "create" },
+        );
+    }
     if dry_run {
         return Ok(());
     }
@@ -442,7 +455,7 @@ fn bootstrap_cloud_session_interactive(
         return Ok(false);
     }
 
-    let Some(auth_url) = diag.authorization_url.clone() else {
+    let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
         onboarding::note(&diag.message);
         onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
         return Ok(false);
@@ -540,7 +553,8 @@ fn print_cloud_auth_json_if_needed(
         || std::env::var_os("DECAPOD_HEADLESS").is_some()
         || std::env::var_os("GITHUB_ACTIONS").is_some()
     {
-        println!("{}", serde_json::to_string_pretty(diagnostic).unwrap());
+        let resolved = diagnostic.clone().with_resolved_failure_class();
+        println!("{}", serde_json::to_string_pretty(&resolved).unwrap());
     }
 }
 
@@ -577,15 +591,25 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
         CloudCommand::Project {
             command:
                 CloudProjectCommand::Enroll {
-                    project_id,
+                    repository,
                     organization_id,
-                    plan_tier,
+                    provider,
+                    provider_token_stdin,
+                    request_id,
+                    plan_tier: _ignored_plan_tier,
                 },
         } => {
+            let provider_token = if provider_token_stdin {
+                Some(core::cloud_admin::read_secret_from_stdin("provider_token")?)
+            } else {
+                None
+            };
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id,
-                project_id,
-                plan_tier,
+                repository,
+                provider,
+                provider_token,
+                request_id,
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::enroll_repository(root, identity, op)
@@ -1045,9 +1069,13 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 CloudBillingCommand::Portal { organization_id } => {
                     core::cloud_admin::CloudBillingOp::Portal { organization_id }
                 }
-                CloudBillingCommand::Limits { project_id } => {
-                    core::cloud_admin::CloudBillingOp::Limits { project_id }
-                }
+                CloudBillingCommand::Limits {
+                    organization_id,
+                    project_id,
+                } => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id,
+                    project_id,
+                },
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::billing(root, identity, op)
@@ -1061,6 +1089,12 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 if let Some(project_id) = report["project_id"].as_str() {
                     println!(
                         "  project_id={project_id} spend_cap_status={} spend_cap_warning={}",
+                        report["spend_cap_status"].as_str().unwrap_or("unknown"),
+                        report["spend_cap_warning"].as_bool().unwrap_or(false),
+                    );
+                } else if let Some(org_id) = report["organization_id"].as_str() {
+                    println!(
+                        "  organization_id={org_id} spend_cap_status={} spend_cap_warning={}",
                         report["spend_cap_status"].as_str().unwrap_or("unknown"),
                         report["spend_cap_warning"].as_bool().unwrap_or(false),
                     );
@@ -1486,11 +1520,20 @@ fn seed_init_generated_state(
     dry_run: bool,
     interactive: bool,
 ) -> Result<(), error::DecapodError> {
+    seed_init_generated_state_with_verbosity(target_dir, dry_run, interactive, false)
+}
+
+fn seed_init_generated_state_with_verbosity(
+    target_dir: &Path,
+    dry_run: bool,
+    interactive: bool,
+    quiet: bool,
+) -> Result<(), error::DecapodError> {
     if dry_run {
         return Ok(());
     }
 
-    if core::research_claims::ensure_template(target_dir, false)? && !interactive {
+    if core::research_claims::ensure_template(target_dir, false)? && !interactive && !quiet {
         println!(
             "Governance: created {} (replace the template claim through issue-scoped review)",
             core::research_claims::CLAIMS_PATH
@@ -3526,6 +3569,16 @@ fn run_init_apply(
     repo_ctx: &RepoContext,
     interactive: bool,
 ) -> Result<PathBuf, error::DecapodError> {
+    run_init_apply_with_verbosity(init_with, current_dir, repo_ctx, interactive, false)
+}
+
+fn run_init_apply_with_verbosity(
+    init_with: &InitWithCli,
+    current_dir: &Path,
+    repo_ctx: &RepoContext,
+    interactive: bool,
+    quiet: bool,
+) -> Result<PathBuf, error::DecapodError> {
     let target_dir = match &init_with.dir {
         Some(d) => d.clone(),
         None => current_dir.to_path_buf(),
@@ -3539,10 +3592,12 @@ fn run_init_apply(
     let setup_decapod_root = target_dir.join(".decapod");
     if setup_decapod_root.exists() && !init_with.force {
         use crate::core::ansi::AnsiExt;
-        println!(
-            "{} Existing Decapod project detected. Refreshing environment...",
-            "init:".bright_yellow()
-        );
+        if !quiet {
+            println!(
+                "{} Existing Decapod project detected. Refreshing environment...",
+                "init:".bright_yellow()
+            );
+        }
         // Blend OVERRIDE.md additions
         let _ = scaffold::blend_overrides(&target_dir, init_with.dry_run)?;
         // Sync override checksums
@@ -3560,7 +3615,9 @@ fn run_init_apply(
                 &setup_decapod_root,
                 subsystems::initialize_all_dbs,
             )?;
-            announce_migration_notice(&migration_report);
+            if !quiet {
+                announce_migration_notice(&migration_report);
+            }
         }
     }
 
@@ -3663,6 +3720,9 @@ fn run_init_apply(
         capabilities: repo_ctx.capabilities.clone(),
     })?;
 
+    if quiet {
+        return Ok(target_dir);
+    }
     let target_display = setup_decapod_root
         .parent()
         .unwrap_or(current_dir)
@@ -3970,6 +4030,13 @@ pub fn run() -> Result<(), error::DecapodError> {
     // worktree maintenance. Decode stdin RPC before that path as well, so HTTP
     // RPC (which uses the stdin carrier) has the same read-only guarantee.
     let command = match command {
+        Command::Govern(GovernCli {
+            command: GovernCommand::Health(health_cli),
+        }) if health_cli.command.is_read_only_inspection() => {
+            let workspace = find_decapod_project_root(&std::env::current_dir()?)?;
+            let canonical_store = find_governance_root(&workspace).join(".decapod/data");
+            return health::run_health_inspection(health_cli.command, &workspace, &canonical_store);
+        }
         Command::Todo(todo_cli) if todo_cli.legacy_reconciliation_request().is_some() => {
             let request = todo_cli.legacy_reconciliation_request().ok_or_else(|| {
                 error::DecapodError::ValidationError("LEGACY_TODO_DISPATCH_INVALID".into())
@@ -4314,7 +4381,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut config = config_from_init_with(&init_with, repo_ctx);
             if let Some(existing) = existing_config.as_ref() {
                 config.laya = existing.laya.clone();
-                config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
+                config.workspace = existing.workspace.clone();
             }
             if let Some(enabled) = init_with.laya_decisions {
                 config.laya.mode = if enabled {
@@ -4737,11 +4804,20 @@ pub fn run() -> Result<(), error::DecapodError> {
                 }
             }
 
-            // Check for version/schema changes and run protected migrations if needed.
-            // Backups are auto-created in .decapod/data only when schema upgrades are pending.
-            if local_storage_startup
-                && !is_validate_cmd
+            let workspace_file_operation =
+                is_workspace_file_operation(&cli.command, predecoded_rpc_request.as_ref());
+            if local_storage_startup && workspace_file_operation {
+                migration::guard_legacy_todo_before_checkpointing(&store_root)?;
+            }
+            // Workspace inspection and file-backed governance use read-only custody
+            // verification. Schema maintenance and presence would make these
+            // operations wait for unrelated SQLite writers.
+            let startup_writes = local_storage_startup
                 && !is_storage_independent_command(&cli.command)
+                && !workspace_file_operation;
+            // Backups are auto-created in .decapod/data only when schema upgrades are pending.
+            if startup_writes
+                && !is_validate_cmd
                 && !core::group_broker::has_initialized_owner(&store_root)
             {
                 let migration_result = migration::check_and_migrate_with_backup_report(
@@ -4764,8 +4840,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                 eprintln!("warn: worktree maintenance skipped: {e}");
             }
 
-            if local_storage_startup
-                && !is_storage_independent_command(&cli.command)
+            if startup_writes
                 && should_auto_clock_in(&cli.command)
                 && let Err(e) =
                     retry_transient_storage(|| todo::clock_in_agent_presence(&project_store), 4)
@@ -4962,6 +5037,25 @@ fn should_auto_clock_in(command: &Command) -> bool {
     }
 }
 
+fn is_workspace_file_operation(
+    command: &Command,
+    rpc_request: Option<&core::rpc::RpcRequest>,
+) -> bool {
+    matches!(
+        command,
+        Command::Workspace(WorkspaceCli {
+            command: WorkspaceCommand::Status,
+        }) | Command::Govern(GovernCli {
+            command: GovernCommand::Artifacts(ArtifactsCli {
+                command: ArtifactsCommand::Checkpoint { .. },
+            }) | GovernCommand::Plan(PlanCli {
+                command: PlanCommand::ReviewSpec { .. },
+            }),
+        })
+    ) || matches!(command, Command::Rpc(_))
+        && rpc_request.is_some_and(|request| request.op == "workspace.status")
+}
+
 fn is_storage_independent_command(command: &Command) -> bool {
     match command {
         Command::Rpc(rpc_cli) => matches!(
@@ -5009,6 +5103,10 @@ fn is_cloud_file_only_command(
                 | WorkspaceCommand::Diagnose { .. }
                 | WorkspaceCommand::Publish { .. }
                 | WorkspaceCommand::Prune { .. }
+                | WorkspaceCommand::Attach { .. }
+                | WorkspaceCommand::Detach
+                | WorkspaceCommand::Gc { .. }
+                | WorkspaceCommand::Storage { .. }
         ),
         Command::Infer(infer_cli) => matches!(
             infer_cli.command,
@@ -5029,9 +5127,17 @@ fn is_cloud_file_only_command(
                 .or_else(|| predecoded_rpc.map(|req| req.op.as_str())),
             Some(
                 "agent.init"
+                    | "session.acquire"
+                    | "session.renew"
                     | "workspace.status"
                     | "workspace.ensure"
                     | "workspace.publish"
+                    | "todo.add"
+                    | "todo.claim"
+                    | "workspace.gc"
+                    | "workspace.storage"
+                    | "todo.done"
+                    | "todo.list"
                     | "validate.run"
                     | "specs.refresh"
                     | "intent.reconcile"
@@ -5273,24 +5379,28 @@ fn enforce_worktree_requirement(
     }
 
     let current_dir = std::env::current_dir()?;
-    let status = crate::core::workspace::get_workspace_status(&current_dir)?;
-    if status.git.in_worktree {
-        let worktree_path = status.git.worktree_path.as_deref().unwrap_or(&current_dir);
+    let git = crate::core::workspace::check_git_status(&current_dir)?;
+    if git.in_worktree {
+        let worktree_path = git.worktree_path.as_deref().unwrap_or(&current_dir);
+        let is_external_admitted =
+            crate::core::workspace::has_verified_external_authoring_binding(worktree_path);
         if command_requires_canonical_worktree_path(command)
             && !is_canonical_decapod_worktree_path(worktree_path)
+            && !is_external_admitted
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "SCOPE_VIOLATION: non-canonical worktree path '{}'. Decapod-managed work must run from '.decapod/workspaces/*'. Run `decapod workspace ensure --branch agent/<id>/<topic>` and execute from the returned path.",
+                "SCOPE_VIOLATION: non-canonical worktree path '{}'. Decapod-managed work must run from '.decapod/workspaces/*' or an explicitly attached externally provisioned worktree (`decapod workspace attach --task-id <task-id>`). Run `decapod workspace ensure --branch agent/<id>/<topic>` or attach this worktree and retry.",
                 worktree_path.display()
             )));
         }
 
         if command_requires_todo_scoped_worktree(command)
-            && !branch_contains_todo_ticket_id(&status.git.current_branch)
+            && !is_external_admitted
+            && !branch_contains_todo_ticket_id(&git.current_branch)
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "SCOPE_VIOLATION: branch '{}' is not todo-scoped. Run `decapod todo add \"<task>\"`, `decapod todo claim --id <task-id>`, then `decapod workspace ensure`.",
-                status.git.current_branch
+                "SCOPE_VIOLATION: branch '{}' is not todo-scoped. Run `decapod todo add \"<task>\"`, `decapod todo claim --id <task-id>`, then `decapod workspace ensure` (or `decapod workspace attach --task-id <task-id>` for an externally provisioned worktree).",
+                git.current_branch
             )));
         }
         let main = crate::core::workspace::get_main_repo_root(worktree_path)?;
@@ -5305,7 +5415,7 @@ fn enforce_worktree_requirement(
 
     Err(error::DecapodError::ValidationError(format!(
         "Command requires isolated git worktree under '.decapod/workspaces'; current checkout is not a worktree (branch='{}'). Run `decapod workspace ensure --branch agent/<id>/<topic>` and execute from the reported worktree path.",
-        status.git.current_branch
+        git.current_branch
     )))
 }
 
@@ -5313,8 +5423,16 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
     !matches!(
         op,
         "agent.init"
+            | "session.acquire"
+            | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
+            | "todo.add"
+            | "todo.claim"
+            | "workspace.gc"
+            | "workspace.storage"
+            | "todo.done"
+            | "todo.list"
             | "assurance.evaluate"
             | "mentor.obligations"
             | "context.resolve"
@@ -5384,9 +5502,11 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
         return Ok(());
     }
 
-    let status = crate::core::workspace::get_workspace_status(current_dir)?;
-    if status.git.in_worktree {
-        let worktree_path = status.git.worktree_path.as_deref().unwrap_or(current_dir);
+    let git = crate::core::workspace::check_git_status(current_dir)?;
+    if git.in_worktree {
+        let worktree_path = git.worktree_path.as_deref().unwrap_or(current_dir);
+        let is_external_admitted =
+            crate::core::workspace::has_verified_external_authoring_binding(worktree_path);
         if !matches!(
             op,
             "validate.run"
@@ -5396,9 +5516,10 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
                 | "context.bindings"
                 | "schema.get"
         ) && !is_canonical_decapod_worktree_path(worktree_path)
+            && !is_external_admitted
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "SCOPE_VIOLATION: RPC op '{}' must execute from a Decapod-managed worktree under '.decapod/workspaces/*' (current '{}'). Run `decapod workspace ensure` and retry.",
+                "SCOPE_VIOLATION: RPC op '{}' must execute from a Decapod-managed worktree under '.decapod/workspaces/*' or an explicitly attached externally provisioned worktree (current '{}'). Run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>` and retry.",
                 op,
                 worktree_path.display()
             )));
@@ -5415,7 +5536,7 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
 
     Err(error::DecapodError::ValidationError(format!(
         "RPC op '{}' requires isolated git worktree under '.decapod/workspaces'; current checkout is not a worktree (branch='{}'). Run `decapod workspace ensure --branch agent/<id>/<topic>` and execute from the reported worktree path.",
-        op, status.git.current_branch
+        op, git.current_branch
     )))
 }
 
@@ -5423,6 +5544,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
     matches!(
         op,
         "agent.init"
+            | "session.acquire"
             | "context.resolve"
             | "context.scope"
             | "context.capsule.query"
@@ -5437,6 +5559,9 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "validate.run"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.gc"
+            | "workspace.storage"
+            | "todo.list"
             | "standards.resolve"
             | "interop.manifest"
             | "interop.negotiate"
@@ -6234,7 +6359,7 @@ fn cleanup_expired_session_assignments(
     }
 
     let checkout = core::workspace::observe_checkout(project_root);
-    if checkout.registered && core::workspace::is_canonical_decapod_workspace_path(project_root) {
+    if checkout.registered && core::workspace::is_admitted_isolated_workspace(project_root) {
         todo::cleanup_expired_checkout_assignments(store_root, expired_agents, &checkout)?;
     }
     Ok(())
@@ -6319,29 +6444,237 @@ fn ensure_session_valid() -> Result<(), error::DecapodError> {
     ensure_session_valid_in_dir(&project_root, &agent_id, supplied_p.as_deref(), true)
 }
 
+const MAX_SESSION_PASSWORD_BYTES: usize = 4096;
+
+fn session_no_auto_acquire() -> bool {
+    std::env::var("DECAPOD_SESSION_NO_AUTO_ACQUIRE")
+        .ok()
+        .map(|v| matches!(v.trim(), "1" | "true" | "TRUE" | "yes" | "YES"))
+        .unwrap_or(false)
+}
+
+fn validate_supplied_session_password(raw: &str) -> Result<String, error::DecapodError> {
+    let trimmed = raw
+        .strip_suffix('\n')
+        .unwrap_or(raw)
+        .strip_suffix('\r')
+        .unwrap_or_else(|| raw.strip_suffix('\n').unwrap_or(raw));
+    if trimmed.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_SESSION_PASSWORD: session password must not be empty".into(),
+        ));
+    }
+    if trimmed.len() > MAX_SESSION_PASSWORD_BYTES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION_PASSWORD: session password exceeds maximum length of {MAX_SESSION_PASSWORD_BYTES} bytes"
+        )));
+    }
+    if trimmed.bytes().any(|b| b == 0) {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_SESSION_PASSWORD: session password must not contain NUL bytes".into(),
+        ));
+    }
+    Ok(trimmed.to_string())
+}
+
+fn read_session_password_from_stdin() -> Result<String, error::DecapodError> {
+    use std::io::Read;
+    let mut buf = Vec::new();
+    let limit = (MAX_SESSION_PASSWORD_BYTES + 4) as u64;
+    std::io::stdin()
+        .take(limit)
+        .read_to_end(&mut buf)
+        .map_err(error::DecapodError::IoError)?;
+    let raw = String::from_utf8(buf).map_err(|_| {
+        error::DecapodError::ValidationError(
+            "INVALID_SESSION_PASSWORD: session password from stdin must be valid UTF-8".into(),
+        )
+    })?;
+    validate_supplied_session_password(&raw)
+}
+
+fn write_secret_file_atomic(path: &Path, secret: &str) -> Result<(), error::DecapodError> {
+    use std::io::Write;
+    if path.as_os_str().is_empty() || path.is_dir() {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_PASSWORD_FILE: --password-file must point to a writable file path".into(),
+        ));
+    }
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    fs::create_dir_all(parent).map_err(error::DecapodError::IoError)?;
+    let nonce = generate_ephemeral_password()?;
+    let tmp_name = format!(
+        ".decapod-secret-{}-{}.tmp",
+        std::process::id(),
+        &nonce[..16]
+    );
+    let tmp_path = parent.join(tmp_name);
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let write_res = (|| -> std::io::Result<()> {
+        let mut file = opts.open(&tmp_path)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            file.set_permissions(fs::Permissions::from_mode(0o600))?;
+        }
+        file.write_all(secret.as_bytes())?;
+        file.sync_all()?;
+        Ok(())
+    })();
+    if let Err(err) = write_res {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(error::DecapodError::IoError(err));
+    }
+    if let Err(err) = fs::rename(&tmp_path, path) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(error::DecapodError::IoError(err));
+    }
+    Ok(())
+}
+
+fn read_agent_session_with_governance_fallback(
+    project_root: &Path,
+    agent_id: &str,
+) -> Result<Option<(AgentSessionRecord, PathBuf)>, error::DecapodError> {
+    if let Some(rec) = read_agent_session(project_root, agent_id)? {
+        return Ok(Some((rec, project_root.to_path_buf())));
+    }
+    let gov_root = find_governance_root(project_root);
+    if gov_root != project_root
+        && let Some(rec) = read_agent_session(&gov_root, agent_id)?
+    {
+        return Ok(Some((rec, gov_root)));
+    }
+    Ok(None)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn renew_agent_session_core(
+    project_root: &Path,
+    store_root: Option<&Path>,
+    agent_id: &str,
+    session_backend: crate::cli::BackendType,
+    current_password: Option<&str>,
+    rotate: bool,
+    password_file: Option<&Path>,
+    rotated_stdin_password: Option<String>,
+    pre_generated_stdout_password: &Option<String>,
+) -> Result<(AgentSessionRecord, &'static str), error::DecapodError> {
+    let (existing, session_root) =
+        read_agent_session_with_governance_fallback(project_root, agent_id)?.ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: SESSION_REVOKED: no active session found for agent '{agent_id}' (missing or revoked)"
+            ))
+        })?;
+    if !session_token_matches_backend(&existing.token, session_backend) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
+        )));
+    }
+    let now = now_epoch_secs();
+    if existing.expires_at_epoch_secs <= now {
+        let _ = remove_agent_session_files(&session_root, agent_id);
+        if let Some(store) = store_root {
+            let _ =
+                cleanup_expired_session_assignments(&session_root, store, &[agent_id.to_string()]);
+        }
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: SESSION_EXPIRED: session expired for agent '{agent_id}'; re-acquire explicitly"
+        )));
+    }
+    let Some(supplied_p) = current_password else {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: SESSION_REQUIRED: explicit session password required to renew session for agent '{agent_id}'"
+        )));
+    };
+    if hash_password(supplied_p, &existing.token) != existing.password_hash {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: invalid session password for agent '{agent_id}'"
+        )));
+    }
+
+    let new_expires = now
+        .saturating_add(session_ttl_secs())
+        .max(existing.expires_at_epoch_secs.saturating_add(1));
+
+    if !rotate {
+        let updated = AgentSessionRecord {
+            expires_at_epoch_secs: new_expires,
+            ..existing
+        };
+        write_agent_session(&session_root, &updated)?;
+        return Ok((updated, "unchanged"));
+    }
+
+    let (new_p, password_delivery) = if let Some(pf) = password_file {
+        let generated = crate::generate_ephemeral_password()?;
+        write_secret_file_atomic(pf, &generated)?;
+        (generated, "file")
+    } else if let Some(p) = rotated_stdin_password {
+        (p, "stdin")
+    } else if let Some(p) = pre_generated_stdout_password.as_deref() {
+        (p.to_string(), "stdout")
+    } else {
+        let generated = crate::generate_ephemeral_password()?;
+        (generated, "stdout")
+    };
+
+    let new_token = new_session_token(session_backend);
+    let updated = AgentSessionRecord {
+        agent_id: existing.agent_id,
+        token: new_token.clone(),
+        password_hash: hash_password(&new_p, &new_token),
+        issued_at_epoch_secs: now,
+        expires_at_epoch_secs: new_expires,
+    };
+    write_agent_session(&session_root, &updated)?;
+    // Preserve constitutional awareness binding across authorized renewal/rotation
+    // if an awareness record already existed for this agent.
+    if let Ok(Some(mut awareness)) = read_awareness_record(&session_root, agent_id) {
+        awareness.session_token = Some(updated.token.clone());
+        let _ = write_awareness_record(&session_root, &awareness);
+    }
+    Ok((updated, password_delivery))
+}
+
 fn ensure_session_valid_in_dir(
     project_root: &Path,
     agent_id: &str,
     supplied_password: Option<&str>,
     allow_process_cache: bool,
 ) -> Result<(), error::DecapodError> {
+    let no_auto_acquire = session_no_auto_acquire();
+    let strict_no_auto = !allow_process_cache || no_auto_acquire;
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
     let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
-    if is_cloud {
-        let _ = cleanup_expired_sessions(project_root, None)?;
+    let expired_local_agents = if is_cloud {
+        cleanup_expired_sessions(project_root, None)?
     } else {
         core::fs_permissions::ensure_storage_dir(&store_root)
             .map_err(error::DecapodError::IoError)?;
-        let _ = cleanup_expired_sessions(project_root, Some(&store_root))?;
-    }
+        cleanup_expired_sessions(project_root, Some(&store_root))?
+    };
 
-    let session = read_agent_session(project_root, agent_id)?;
-    let Some(session) = session else {
-        if !allow_process_cache && agent_id != "unknown" {
+    let session_lookup = if expired_local_agents.iter().any(|id| id == agent_id) {
+        None
+    } else {
+        read_agent_session_with_governance_fallback(project_root, agent_id)?
+    };
+    let Some((session, session_root)) = session_lookup else {
+        if no_auto_acquire || (!allow_process_cache && agent_id != "unknown") {
             return Err(error::DecapodError::ValidationError(format!(
-                "INVALID_SESSION: no active session found for agent '{agent_id}'"
+                "INVALID_SESSION: SESSION_REQUIRED: no active session found for agent '{agent_id}'"
             )));
         }
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
@@ -6349,7 +6682,12 @@ fn ensure_session_valid_in_dir(
 
     let backend = configured_session_backend(project_root);
     if !session_token_matches_backend(&session.token, backend) {
-        let _ = remove_agent_session_files(project_root, agent_id);
+        if no_auto_acquire {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
+            )));
+        }
+        let _ = remove_agent_session_files(&session_root, agent_id);
         if !allow_process_cache && agent_id != "unknown" {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
@@ -6359,37 +6697,37 @@ fn ensure_session_valid_in_dir(
     }
 
     if session.expires_at_epoch_secs <= now_epoch_secs() {
-        let _ = remove_agent_session_files(project_root, agent_id);
+        let _ = remove_agent_session_files(&session_root, agent_id);
         if !is_cloud {
             let _ = cleanup_expired_session_assignments(
-                project_root,
+                &session_root,
                 &store_root,
                 &[agent_id.to_string()],
             );
         }
-        if !allow_process_cache && agent_id != "unknown" {
+        if no_auto_acquire || (!allow_process_cache && agent_id != "unknown") {
             return Err(error::DecapodError::ValidationError(format!(
-                "INVALID_SESSION: session expired for agent '{agent_id}'"
+                "INVALID_SESSION: SESSION_EXPIRED: session expired for agent '{agent_id}'"
             )));
         }
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
     }
 
-    if agent_id == "unknown" {
+    if agent_id == "unknown" && !strict_no_auto {
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
     }
 
     let Some(supplied_p) = supplied_password else {
-        if !allow_process_cache {
+        if strict_no_auto {
             return Err(error::DecapodError::ValidationError(format!(
-                "INVALID_SESSION: explicit session password required for library invocation by '{agent_id}'"
+                "INVALID_SESSION: SESSION_REQUIRED: explicit session password required for agent '{agent_id}'"
             )));
         }
         return auto_acquire_session_with_cache(project_root, agent_id, true);
     };
     let supplied_hash = hash_password(supplied_p, &session.token);
     if supplied_hash != session.password_hash {
-        if !allow_process_cache {
+        if strict_no_auto {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: invalid session password for agent '{agent_id}'"
             )));
@@ -6706,13 +7044,16 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
         core::fs_permissions::ensure_storage_dir(&store_root)
             .map_err(error::DecapodError::IoError)?;
     }
-    let _ = cleanup_expired_sessions(
-        &project_root,
-        (!cloud_backend).then_some(store_root.as_path()),
-    )?;
+    let is_renew = matches!(session_cli.command, SessionCommand::Renew { .. });
+    if !is_renew {
+        let _ = cleanup_expired_sessions(
+            &project_root,
+            (!cloud_backend).then_some(store_root.as_path()),
+        )?;
+    }
 
     // Check and update version on session acquire only when explicitly opted in (#1944).
-    if matches!(session_cli.command, SessionCommand::Acquire)
+    if matches!(session_cli.command, SessionCommand::Acquire { .. })
         && project_config.repo.session_auto_update
         && let Ok(true) = check_and_update_version(true)
     {
@@ -6723,18 +7064,136 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
     }
 
     match session_cli.command {
-        SessionCommand::Acquire => {
+        SessionCommand::Acquire {
+            password_stdin,
+            password_file,
+            format,
+        } => {
             let agent_id = current_agent_id();
             let session_backend = if cloud_backend {
                 crate::cli::BackendType::Cloud
             } else {
                 crate::cli::BackendType::Local
             };
-            let newly_acquired = if let Some(existing) =
-                read_agent_session(&project_root, &agent_id)?
-                && session_token_matches_backend(&existing.token, session_backend)
-                && existing.expires_at_epoch_secs > now_epoch_secs()
-            {
+            if password_stdin || password_file.is_some() {
+                let password_delivery = if password_file.is_some() {
+                    "file"
+                } else {
+                    "stdin"
+                };
+                let stdin_password = if password_stdin {
+                    Some(read_session_password_from_stdin()?)
+                } else {
+                    None
+                };
+                let existing_active =
+                    read_agent_session(&project_root, &agent_id)?.filter(|existing| {
+                        session_token_matches_backend(&existing.token, session_backend)
+                            && existing.expires_at_epoch_secs > now_epoch_secs()
+                    });
+                let acquire_outcome = if let Some(existing) = existing_active {
+                    Err(existing)
+                } else {
+                    let issued = now_epoch_secs();
+                    let expires = issued.saturating_add(session_ttl_secs());
+                    let token = new_session_token(session_backend);
+                    let chosen_p = match stdin_password {
+                        Some(p) => p,
+                        None => crate::generate_ephemeral_password()?,
+                    };
+                    let rec = AgentSessionRecord {
+                        agent_id: agent_id.clone(),
+                        token: token.clone(),
+                        password_hash: hash_password(&chosen_p, &token),
+                        issued_at_epoch_secs: issued,
+                        expires_at_epoch_secs: expires,
+                    };
+                    if let Some(ref pf) = password_file {
+                        write_secret_file_atomic(pf, &chosen_p)?;
+                    }
+                    write_agent_session(&project_root, &rec)?;
+                    clear_agent_awareness(&project_root, &agent_id)?;
+                    Ok(rec)
+                };
+
+                if cloud_backend {
+                    match ensure_project_cloud_session(&project_root) {
+                        Ok(_) => {}
+                        Err(error @ error::DecapodError::CloudAuth(_)) => {
+                            if let error::DecapodError::CloudAuth(diagnostic) = &error {
+                                print_cloud_auth_json_if_needed(diagnostic, None);
+                            }
+                            return Err(error);
+                        }
+                        Err(error) => return Err(error),
+                    }
+                }
+
+                match acquire_outcome {
+                    Ok(rec) => {
+                        if format == "json" {
+                            // NEVER include plaintext password in JSON output (#2216).
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "acquired",
+                                    "agent_id": rec.agent_id,
+                                    "token": rec.token,
+                                    "issued_at": rec.issued_at_epoch_secs,
+                                    "expires_at": rec.expires_at_epoch_secs,
+                                    "password_delivery": password_delivery,
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!("Session acquired successfully.");
+                            ::std::println!("Agent: {}", rec.agent_id);
+                            ::std::println!("Token: {}", rec.token);
+                            ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
+                            if password_file.is_some() {
+                                ::std::println!(
+                                    "Export DECAPOD_AGENT_ID='{}' before running other commands; load DECAPOD_SESSION_PASSWORD from the configured password file.",
+                                    rec.agent_id
+                                );
+                            } else {
+                                ::std::println!(
+                                    "Export DECAPOD_AGENT_ID='{}' before running other commands; use the caller-supplied DECAPOD_SESSION_PASSWORD.",
+                                    rec.agent_id
+                                );
+                            }
+                            ::std::println!("\nYou may now use other decapod commands.");
+                        }
+                    }
+                    Err(existing) => {
+                        if format == "json" {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "already_active",
+                                    "agent_id": existing.agent_id,
+                                    "token": existing.token,
+                                    "issued_at": existing.issued_at_epoch_secs,
+                                    "expires_at": existing.expires_at_epoch_secs,
+                                    "password_delivery": password_delivery,
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!(
+                                "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
+                            );
+                        }
+                    }
+                }
+                return Ok(());
+            }
+
+            let existing_active =
+                read_agent_session(&project_root, &agent_id)?.filter(|existing| {
+                    session_token_matches_backend(&existing.token, session_backend)
+                        && existing.expires_at_epoch_secs > now_epoch_secs()
+                });
+            let newly_acquired = if existing_active.is_some() {
                 ::std::option::Option::Some(::std::option::Option::None)
             } else {
                 let issued = now_epoch_secs();
@@ -6771,24 +7230,135 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
 
             match newly_acquired {
                 ::std::option::Option::Some(::std::option::Option::Some((rec, password))) => {
-                    ::std::println!("Session acquired successfully.");
+                    match format.as_str() {
+                        "json" => {
+                            // NEVER include plaintext password in JSON output (#2216).
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "acquired",
+                                    "agent_id": rec.agent_id,
+                                    "token": rec.token,
+                                    "issued_at": rec.issued_at_epoch_secs,
+                                    "expires_at": rec.expires_at_epoch_secs,
+                                    "password_delivery": "stdout",
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        }
+                        _ => {
+                            ::std::println!("Session acquired successfully.");
+                            ::std::println!("Agent: {}", rec.agent_id);
+                            ::std::println!("Token: {}", rec.token);
+                            // The local session password is intentionally printed only
+                            // after cloud preflight succeeds; cloud diagnostics remain
+                            // stable JSON without mixing in custody secrets.
+                            ::std::println!("Password: {password}");
+                            ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
+                            ::std::println!(
+                                "Export DECAPOD_AGENT_ID='{}' before running other commands; set and export DECAPOD_SESSION_PASSWORD to the password printed above",
+                                rec.agent_id
+                            );
+                            ::std::println!("\nYou may now use other decapod commands.");
+                        }
+                    }
+                }
+                ::std::option::Option::Some(::std::option::Option::None) => {
+                    if format == "json" {
+                        let existing = existing_active.expect("checked active session");
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&serde_json::json!({
+                                "status": "already_active",
+                                "agent_id": existing.agent_id,
+                                "token": existing.token,
+                                "issued_at": existing.issued_at_epoch_secs,
+                                "expires_at": existing.expires_at_epoch_secs,
+                                "password_delivery": "stdout",
+                            }))
+                            .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                        );
+                    } else {
+                        ::std::println!(
+                            "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
+                        );
+                    }
+                }
+                ::std::option::Option::None => {}
+            }
+            Ok(())
+        }
+        SessionCommand::Renew {
+            password_stdin,
+            rotate,
+            password_file,
+            format,
+        } => {
+            let agent_id = current_agent_id();
+            let session_backend = if cloud_backend {
+                crate::cli::BackendType::Cloud
+            } else {
+                crate::cli::BackendType::Local
+            };
+            let env_password = std::env::var("DECAPOD_SESSION_PASSWORD").ok();
+            let (current_password, rotated_stdin_password) =
+                if rotate && password_stdin && password_file.is_none() {
+                    // When rotating with --password-stdin (without --password-file),
+                    // authenticate the current session via DECAPOD_SESSION_PASSWORD and
+                    // read the new rotated secret from stdin.
+                    let new_p = read_session_password_from_stdin()?;
+                    (env_password, Some(new_p))
+                } else if password_stdin {
+                    (Some(read_session_password_from_stdin()?), None)
+                } else {
+                    (env_password, None)
+                };
+
+            let emit_stdout_rotated = rotate && password_file.is_none() && !password_stdin;
+            let stdout_rotated = if emit_stdout_rotated {
+                let temp_p = crate::generate_ephemeral_password()?;
+                ::std::option::Option::Some(temp_p)
+            } else {
+                ::std::option::Option::None
+            };
+
+            let (rec, password_delivery) = renew_agent_session_core(
+                &project_root,
+                (!cloud_backend).then_some(store_root.as_path()),
+                &agent_id,
+                session_backend,
+                current_password.as_deref(),
+                rotate,
+                password_file.as_deref(),
+                rotated_stdin_password,
+                &stdout_rotated,
+            )?;
+
+            match format.as_str() {
+                "json" => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "status": "renewed",
+                            "agent_id": rec.agent_id,
+                            "token": rec.token,
+                            "issued_at": rec.issued_at_epoch_secs,
+                            "expires_at": rec.expires_at_epoch_secs,
+                            "rotated": rotate,
+                            "password_delivery": password_delivery,
+                        }))
+                        .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                    );
+                }
+                _ => {
+                    ::std::println!("Session renewed successfully.");
                     ::std::println!("Agent: {}", rec.agent_id);
                     ::std::println!("Token: {}", rec.token);
-                    // The local session password is intentionally printed only
-                    // after cloud preflight succeeds; cloud diagnostics remain
-                    // stable JSON without mixing in custody secrets.
-                    ::std::println!("Password: {password}");
+                    if let ::std::option::Option::Some(rotated_secret) = stdout_rotated {
+                        ::std::println!("Password: {rotated_secret}");
+                    }
                     ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
-                    ::std::println!(
-                        "Export DECAPOD_AGENT_ID='{}' before running other commands; set and export DECAPOD_SESSION_PASSWORD to the password printed above",
-                        rec.agent_id
-                    );
-                    ::std::println!("\nYou may now use other decapod commands.");
                 }
-                ::std::option::Option::Some(::std::option::Option::None) => ::std::println!(
-                    "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
-                ),
-                ::std::option::Option::None => {}
             }
             Ok(())
         }
@@ -8666,6 +9236,7 @@ pub(crate) struct ReadinessInvocation {
     snapshot_adopt: Option<String>,
     provider_artifacts: Option<std::path::PathBuf>,
     target: Option<String>,
+    agent_id: Option<String>,
 }
 
 impl ReadinessInvocation {
@@ -8883,6 +9454,7 @@ fn run_validate_command_remote(
         snapshot_adopt: cli.snapshot_adopt,
         provider_artifacts: cli.provider_artifacts,
         target: cli.target,
+        agent_id: None,
     };
     invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &invocation)?;
@@ -8948,6 +9520,7 @@ fn run_validate_command_local(
         snapshot_adopt: validate_cli.snapshot_adopt.clone(),
         provider_artifacts: validate_cli.provider_artifacts.clone(),
         target: validate_cli.target.clone(),
+        agent_id: None,
     };
     readiness_invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &readiness_invocation)?;
@@ -9138,13 +9711,29 @@ fn run_validate_command_local(
     let tmp_cleanup_guidance = (scope.requires_publication_proof()
         && readiness.as_ref().is_some_and(|r| r.ready))
     .then(|| core::validate::todo_tmp_cleanup_instruction(workspace_root));
+    let resolved_repo = core::workspace::resolve_readiness_repository(workspace_root).ok();
     if validate_cli.format == "json" {
+        let delivery_tier = resolved_repo
+            .as_ref()
+            .map(|repo| repo.delivery_tier)
+            .unwrap_or(core::workspace::DeliveryTier::LocalVerified);
+        let forge = resolved_repo
+            .as_ref()
+            .and_then(|repo| repo.forge.as_deref());
+        let git_published = report
+            .notes
+            .iter()
+            .any(|note| note.contains("delivery_tier=git_published"));
         println!(
             "{}",
             serde_json::to_string_pretty(&serde_json::json!({
                 "status": report.status,
                 "scope": outer_scope,
+                "delivery_tier": delivery_tier,
+                "forge": forge,
                 "publication_ready": readiness.as_ref().is_some_and(|r| r.publication_ready()),
+                "git_published": git_published,
+                "forge_admitted": false,
                 "agent_guidance": scope.requires_publication_proof().then_some(guidance),
                 "readiness": readiness,
                 "tmp_cleanup_guidance": tmp_cleanup_guidance,
@@ -9394,6 +9983,31 @@ fn readiness_snapshot_runner(
     )?))
 }
 
+fn validation_session_budget_advisory(
+    expires_at_epoch_secs: u64,
+    now_epoch_secs: u64,
+    budget_secs: u64,
+) -> Option<String> {
+    let remaining_secs = expires_at_epoch_secs.saturating_sub(now_epoch_secs);
+    (remaining_secs < budget_secs).then(|| {
+        format!(
+            "VALIDATION_SESSION_TTL_LOW: the Local session for this checkout has {remaining_secs}s remaining against a {budget_secs}s validation budget. Session cleanup can release task custody before proof archival."
+        )
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn validation_session_budget_advisory_uses_the_remaining_session_lifetime() {
+    let short = validation_session_budget_advisory(101, 100, 7200).unwrap();
+    assert!(short.starts_with("VALIDATION_SESSION_TTL_LOW:"));
+    assert!(short.contains("has 1s remaining against a 7200s validation budget"));
+    let expired = validation_session_budget_advisory(99, 100, 7200).unwrap();
+    assert!(expired.contains("has 0s remaining"));
+    assert!(validation_session_budget_advisory(7300, 100, 7200).is_none());
+    assert!(validation_session_budget_advisory(7301, 100, 7200).is_none());
+}
+
 /// One binary readiness boundary shared by CLI, RPC and the last PR-creation gate.
 /// Project-only receipts and cached timestamps never enter this decision.
 fn run_current_workbranch_readiness_with(
@@ -9481,6 +10095,21 @@ fn run_current_workbranch_readiness_with(
             workspace_root,
             options.timeout,
         )?;
+        let resolved_agent_id = invocation
+            .agent_id
+            .as_deref()
+            .map(str::to_string)
+            .unwrap_or_else(current_agent_id);
+        if history_binding.is_some()
+            && let Ok(Some(session)) = read_agent_session(workspace_root, &resolved_agent_id)
+            && let Some(advisory) = validation_session_budget_advisory(
+                session.expires_at_epoch_secs,
+                now_epoch_secs(),
+                options.timeout.as_secs(),
+            )
+        {
+            eprintln!("{advisory}");
+        }
         let authorize = |action: runtime::NativeAction<'_>| -> std::io::Result<()> {
             use core::external_action::{self, ExternalCapability};
             let result = match action {
@@ -9619,9 +10248,10 @@ fn run_current_workbranch_readiness_with(
             }
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             signal_guard.restore()?;
-            archive_workbranch_readiness(
+            finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
+                &current_agent_id(),
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -9640,6 +10270,13 @@ fn run_current_workbranch_readiness_with(
                     prerequisite,
                     authorize,
                 )?
+            } else if repository.delivery_tier == core::workspace::DeliveryTier::GitPublished {
+                runtime::repository_host::RepositoryHost::git_remote(
+                    options.clone(),
+                    repository.remote_url,
+                    prerequisite,
+                    authorize,
+                )?
             } else {
                 runtime::repository_host::RepositoryHost::new(
                     options.clone(),
@@ -9650,9 +10287,10 @@ fn run_current_workbranch_readiness_with(
             };
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             signal_guard.restore()?;
-            archive_workbranch_readiness(
+            finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
+                &current_agent_id(),
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -9688,9 +10326,10 @@ fn run_current_workbranch_readiness_with(
             .ok_or_else(|| error::DecapodError::ValidationError("READINESS_DEADLINE_EXCEEDED: native tool discovery exhausted the original budget".into()))?;
         let mut report = runtime::validate(&remaining_options, &mut host, &cancellation);
         signal_guard.restore()?;
-        archive_workbranch_readiness(
+        finalize_workbranch_readiness(
             &history_store,
             workspace_root,
+            &current_agent_id(),
             history_binding.as_ref(),
             &mut report,
         );
@@ -9724,6 +10363,36 @@ fn run_current_workbranch_readiness_with(
         )],
         evidence_path: None,
     })
+}
+
+fn finalize_workbranch_readiness(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    binding: Option<&core::validation_history::ValidationBinding>,
+    report: &mut core::validation_runtime::ValidationReport,
+) {
+    if report.publication_ready() {
+        let grant =
+            plan_governance::collect_candidate_changed_files(workspace_root).and_then(|paths| {
+                core::effective_grant::enforce_workspace_publish_grant(
+                    workspace_root,
+                    &store.root,
+                    actor_id,
+                    &paths,
+                )
+            });
+        if let Err(error) = grant {
+            report.ready = false;
+            report.agent_guidance =
+                core::validation_runtime::ValidationGuidance::for_outcome(false);
+            report.blockers.push(core::validation_runtime::Blocker::new(
+                "PUBLICATION_GRANT_BLOCKED",
+                error.to_string(),
+            ));
+        }
+    }
+    archive_workbranch_readiness(store, workspace_root, binding, report);
 }
 
 fn archive_workbranch_readiness(
@@ -10061,6 +10730,57 @@ fn run_validation_bounded_with_receipt(
     }
 }
 
+/// Execute canonical Decapod validation in-process for native Rust library
+/// callers without spawning `std::env::current_exe() __project-check-worker`
+/// and without reading `DECAPOD_AGENT_ID` from process-global environment.
+fn run_validation_in_process_for_library(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    agent_id: &str,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+) -> Result<validate::ValidationReport, error::DecapodError> {
+    core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
+    let is_cloud = core::broker::DbBroker::new(&store.root).is_cloud()
+        || core::cloud_workspace::is_cloud_project(workspace_root)
+        || core::cloud_workspace::is_cloud_project(governance_root);
+    if !is_cloud {
+        validation_worker_lock_preflight(store)?;
+        let _ = migration::check_and_migrate_with_backup_report(
+            &governance_root.join(".decapod"),
+            subsystems::initialize_all_dbs,
+        )?;
+    }
+    let timeout_secs = validate_timeout_secs();
+    let started = std::time::Instant::now();
+    let result = validate::run_validation(
+        store,
+        governance_root,
+        workspace_root,
+        verbose,
+        refresh_specs,
+        projections,
+    )
+    .map_err(normalize_validate_error)
+    .map_err(|err| {
+        attach_validate_diagnostic_if_enabled(
+            err,
+            workspace_root,
+            started.elapsed().as_millis() as u64,
+            timeout_secs,
+        )
+    });
+    match result {
+        Ok(mut report) if report.fail_count == 0 => {
+            report.temporary_artifacts_cleaned = validate::cleanup_validation_temp_paths()?;
+            Ok(report)
+        }
+        other => other,
+    }
+}
+
 /// Run the expensive validation body in a killable child process. A Rust
 /// thread cannot be safely cancelled, so the previous timeout wrapper could
 /// return an error while its worker continued reading the datastore and kept
@@ -10375,6 +11095,10 @@ fn record_validation_proof(
             core::workspace::extract_task_ids_from_branch(&current_branch)
                 .into_iter()
                 .next()
+        })
+        .or_else(|| {
+            core::workspace::verified_external_authoring_binding(project_root)
+                .map(|binding| binding.task_id)
         });
     let needs_fresh_trajectory = existing.is_none();
     let trajectory = if needs_fresh_trajectory {
@@ -10537,8 +11261,12 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
     matches!(
         op,
         "agent.init"
+            | "session.acquire"
+            | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.gc"
+            | "workspace.storage"
             | "context.resolve"
             | "context.scope"
             | "context.bindings"
@@ -14910,6 +15638,7 @@ fn run_workspace_command(
                 snapshot_adopt: None,
                 provider_artifacts,
                 target: None,
+                agent_id: None,
             };
             let result =
                 workspace::publish_workspace_with_options(workspace_root, options, &invocation)?;
@@ -14922,9 +15651,12 @@ fn run_workspace_command(
                     "branch": result.branch,
                     "commit_hash": result.commit_hash,
                     "remote_url": result.remote_url,
+                    "delivery_tier": result.delivery_tier,
                     "pr_url": result.pr_url,
                     "pr_reused": result.pr_reused,
                     "remote_verified": result.remote_verified,
+                    "git_published": result.git_published,
+                    "forge_admitted": result.forge_admitted,
                     "pr_verified": result.pr_verified,
                     "warnings": result.warnings,
                 })
@@ -14940,6 +15672,138 @@ fn run_workspace_command(
                     "skipped": report.skipped,
                 })
             );
+        }
+        WorkspaceCommand::Attach {
+            task_id,
+            external_ref,
+        } => {
+            let agent_id = current_agent_id();
+            let report = workspace::attach_external_workspace(
+                project_root,
+                &task_id,
+                external_ref.as_deref(),
+                &agent_id,
+            )?;
+            println!(
+                "{}",
+                serde_json::json!({
+                    "status": if report.workspace.can_work { "ok" } else { "pending" },
+                    "ownership_kind": report.binding.ownership_kind,
+                    "task_id": report.binding.task_id,
+                    "agent_id": report.binding.agent_id,
+                    "lease_generation": report.binding.lease_generation,
+                    "branch": report.binding.branch,
+                    "repository_id": report.binding.repository_id,
+                    "worktree_id": report.binding.worktree_id,
+                    "external_ref": report.binding.external_ref,
+                    "worktree_path": report.workspace.git.worktree_path,
+                    "can_work": report.workspace.can_work,
+                    "blockers": report.workspace.blockers,
+                    "required_actions": report.workspace.required_actions,
+                })
+            );
+        }
+        WorkspaceCommand::Detach => {
+            let agent_id = current_agent_id();
+            let report = workspace::detach_external_workspace(project_root, &agent_id)?;
+            println!(
+                "{}",
+                serde_json::json!({
+                    "status": "ok",
+                    "detached": report.detached,
+                    "worktree_path": report.worktree_path,
+                    "branch": report.branch,
+                    "task_id": report.task_id,
+                    "ownership_kind": report.ownership_kind,
+                    "worktree_preserved": report.worktree_preserved,
+                })
+            );
+        }
+        WorkspaceCommand::Gc {
+            dry_run,
+            apply,
+            before,
+            json,
+            legacy_plan,
+            include_scratch,
+            force,
+        } => {
+            let effective_dry_run = dry_run || !apply;
+            let opts = core::workspace_gc::GcOptions {
+                dry_run: effective_dry_run,
+                force,
+
+                include_scratch,
+                legacy_plan,
+                before_date: before,
+                max_wall_clock: None,
+                max_candidates: None,
+                process_dir: std::env::current_dir().ok(),
+                trigger: "workspace.gc".to_string(),
+                cloud_custody_store: None,
+            };
+            let report = core::workspace_gc::run_gc(project_root, &opts)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Workspace GC (dry_run={}): evaluated={} reclaimed={} would_reclaim={} skipped={} physical_bytes_reclaimed={}",
+                    report.dry_run,
+                    report.evaluated_candidates,
+                    report.reclaimed.len(),
+                    report.would_reclaim.len(),
+                    report.skipped.len(),
+                    report.physical_bytes_reclaimed,
+                );
+                for item in &report.reclaimed {
+                    println!(
+                        "  reclaimed [{}] {} ({} bytes, reason={})",
+                        item.kind, item.path, item.physical_bytes, item.reason
+                    );
+                }
+                for item in &report.would_reclaim {
+                    println!(
+                        "  would_reclaim [{}] {} ({} bytes, reason={})",
+                        item.kind, item.path, item.physical_bytes, item.reason
+                    );
+                }
+                for item in &report.skipped {
+                    println!(
+                        "  preserved {} ({}: {})",
+                        item.path, item.reason, item.detail
+                    );
+                }
+                for entry in &report.legacy_plan {
+                    println!(
+                        "  legacy_unverified [{}] {} ({} bytes)",
+                        entry.detected_kind, entry.path, entry.physical_bytes
+                    );
+                }
+            }
+        }
+        WorkspaceCommand::Storage { json } => {
+            let report = core::workspace_storage::measure_repo_storage(project_root)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Workspace Storage ({} backend): physical={} apparent={} shared_cow={} reclaimable={} live={} uncertain={} amplification={:.2}x",
+                    report.backend_mode,
+                    report.totals.physical_bytes,
+                    report.totals.apparent_bytes,
+                    report.totals.shared_cow_bytes,
+                    report.totals.reclaimable_bytes,
+                    report.totals.live_bytes,
+                    report.totals.uncertain_bytes,
+                    report.amplification_ratio,
+                );
+            }
         }
     }
 
@@ -15080,11 +15944,173 @@ mod rpc_handlers {
     use crate::core::standards;
     use crate::core::workspace;
 
+    pub(crate) fn handle_session_acquire(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize, Default)]
+        struct Params {
+            #[serde(default)]
+            password: Option<String>,
+            #[serde(default)]
+            password_file: Option<std::path::PathBuf>,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+        if params.password.is_some() && params.password_file.is_some() {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: specify at most one of password or password_file".into(),
+            ));
+        }
+        let project_config = cli::DecapodProjectConfig::load(ctx.project_root)?;
+        let cloud_backend = project_config.repo.effective_backend().is_cloud();
+        let session_backend = if cloud_backend {
+            crate::cli::BackendType::Cloud
+        } else {
+            crate::cli::BackendType::Local
+        };
+        let _ = cleanup_expired_sessions(
+            ctx.project_root,
+            (!cloud_backend).then_some(ctx.store.root.as_path()),
+        )?;
+        let password_delivery = if params.password_file.is_some() {
+            "file"
+        } else if params.password.is_some() {
+            "stdin"
+        } else {
+            "stdout"
+        };
+        let sanitized_params = serde_json::json!({
+            "password_delivery": password_delivery,
+            "has_password_file": params.password_file.is_some(),
+        });
+        let existing_active =
+            read_agent_session(ctx.project_root, ctx.agent_id)?.filter(|existing| {
+                session_token_matches_backend(&existing.token, session_backend)
+                    && existing.expires_at_epoch_secs > now_epoch_secs()
+            });
+        let (status, rec) = if let Some(existing) = existing_active {
+            ("already_active", existing)
+        } else {
+            let chosen_p = match params.password {
+                Some(raw) => validate_supplied_session_password(&raw)?,
+                None => crate::generate_ephemeral_password()?,
+            };
+            let issued = now_epoch_secs();
+            let expires = issued.saturating_add(session_ttl_secs());
+            let token = new_session_token(session_backend);
+            let rec = AgentSessionRecord {
+                agent_id: ctx.agent_id.to_string(),
+                token: token.clone(),
+                password_hash: hash_password(&chosen_p, &token),
+                issued_at_epoch_secs: issued,
+                expires_at_epoch_secs: expires,
+            };
+            if let Some(ref pf) = params.password_file {
+                write_secret_file_atomic(pf, &chosen_p)?;
+            }
+            write_agent_session(ctx.project_root, &rec)?;
+            clear_agent_awareness(ctx.project_root, ctx.agent_id)?;
+            ("acquired", rec)
+        };
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            sanitized_params,
+            Some(serde_json::json!({
+                "status": status,
+                "agent_id": rec.agent_id,
+                "token": rec.token,
+                "issued_at": rec.issued_at_epoch_secs,
+                "expires_at": rec.expires_at_epoch_secs,
+                "password_delivery": password_delivery,
+            })),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_session_renew(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize, Default)]
+        struct Params {
+            #[serde(default)]
+            rotate: bool,
+            #[serde(default)]
+            password_file: Option<std::path::PathBuf>,
+            #[serde(default)]
+            new_password: Option<String>,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+        if params.password_file.is_some() && !params.rotate {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: password_file requires rotate=true".into(),
+            ));
+        }
+        if params.new_password.is_some() && !params.rotate {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: new_password requires rotate=true".into(),
+            ));
+        }
+        if params.password_file.is_some() && params.new_password.is_some() {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: specify at most one of password_file or new_password"
+                    .into(),
+            ));
+        }
+        let project_config = cli::DecapodProjectConfig::load(ctx.project_root)?;
+        let cloud_backend = project_config.repo.effective_backend().is_cloud();
+        let session_backend = if cloud_backend {
+            crate::cli::BackendType::Cloud
+        } else {
+            crate::cli::BackendType::Local
+        };
+        let validated_new = params
+            .new_password
+            .as_deref()
+            .map(validate_supplied_session_password)
+            .transpose()?;
+        let (rec, password_delivery) = renew_agent_session_core(
+            ctx.project_root,
+            (!cloud_backend).then_some(ctx.store.root.as_path()),
+            ctx.agent_id,
+            session_backend,
+            ctx.session_password,
+            params.rotate,
+            params.password_file.as_deref(),
+            validated_new,
+            &None,
+        )?;
+        let sanitized_params = serde_json::json!({
+            "rotate": params.rotate,
+            "password_delivery": password_delivery,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            sanitized_params,
+            Some(serde_json::json!({
+                "status": "renewed",
+                "agent_id": rec.agent_id,
+                "token": rec.token,
+                "issued_at": rec.issued_at_epoch_secs,
+                "expires_at": rec.expires_at_epoch_secs,
+                "rotated": params.rotate,
+                "password_delivery": password_delivery,
+            })),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_agent_init(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         let _params: AgentInitParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
         let workspace_status = workspace::get_workspace_status(ctx.project_root)?;
+        // Bounded debounced daemonless GC pass on agent.init (#2034).
+        let _ = crate::core::workspace_gc::reconcile_bounded(ctx.project_root, "agent.init", false);
         if workspace_status.git.in_worktree && workspace_status.can_work {
             ensure_session_valid_in_dir(
                 ctx.project_root,
@@ -15214,7 +16240,25 @@ mod rpc_handlers {
         let _params: WorkspaceStatusParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
-        let status = workspace::get_workspace_status(ctx.project_root)?;
+        let actor = if ctx.allow_process_session_cache {
+            ctx.agent_id
+        } else if let Some(password) = ctx.session_password {
+            let main = find_governance_root(ctx.project_root);
+            verify_strict_agent_session_for_backend(
+                ctx.project_root,
+                &main,
+                ctx.agent_id,
+                password,
+                configured_session_backend(ctx.project_root),
+            )
+            .map_err(|(code, message)| {
+                error::DecapodError::ValidationError(format!("{code}: {message}"))
+            })?;
+            ctx.agent_id
+        } else {
+            "unknown"
+        };
+        let status = workspace::get_workspace_status_for_actor(ctx.project_root, actor)?;
         let blocked_by = status.blockers.clone();
         let allowed_ops = workspace::get_allowed_ops(&status);
 
@@ -15238,6 +16282,308 @@ mod rpc_handlers {
         );
         response.blocked_by = blocked_by;
         Ok(response)
+    }
+
+    pub(crate) fn handle_todo_add(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: TodoAddParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
+                error::DecapodError::ValidationError(format!("Invalid params: {error}"))
+            })?;
+        if params.title.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError(
+                "todo.add requires a non-empty title".to_string(),
+            ));
+        }
+        let target_dir = params
+            .dir
+            .clone()
+            .unwrap_or_else(|| ctx.project_root.to_string_lossy().to_string());
+        let cmd = todo::TodoCommand::Add {
+            title: params.title,
+            description: params.description,
+            priority: params.priority,
+            tags: params.tags,
+            owner: params.owner,
+            due: params.due,
+            r#ref: params.ref_id,
+            scope: params.scope,
+            dir: Some(target_dir),
+            depends_on: params.depends_on,
+            blocks: params.blocks,
+            parent: params.parent,
+            one_shot: params.one_shot,
+        };
+        if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+            subsystems::initialize_all_dbs(&ctx.store.root)?;
+        }
+        let outcome = todo::add_task(&ctx.store.root, &cmd)?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(outcome),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_todo_list(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: TodoListParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
+                error::DecapodError::ValidationError(format!("Invalid params: {error}"))
+            })?;
+        let tasks = todo::list_tasks(
+            &ctx.store.root,
+            params.status,
+            params.scope,
+            params.tags,
+            params.title_search,
+            params.dir,
+        )?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::json!({
+                "status": "ok",
+                "count": tasks.len(),
+                "items": tasks,
+            })),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_todo_done(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: TodoDoneParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
+                error::DecapodError::ValidationError(format!("Invalid params: {error}"))
+            })?;
+        if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+            subsystems::initialize_all_dbs(&ctx.store.root)?;
+        }
+        let governance_root = super::find_governance_root(ctx.project_root);
+        let outcome = if !ctx.allow_process_session_cache
+            && params.validated
+            && params.commit.is_none()
+        {
+            let store_clone = ctx.store.clone();
+            let gov_clone = governance_root.clone();
+            let ws_clone = ctx.project_root.to_path_buf();
+            let agent_clone = ctx.agent_id.to_string();
+            todo::complete_task_for_actor(
+                ctx.store,
+                ctx.project_root,
+                ctx.agent_id,
+                &params.id,
+                params.validated,
+                params.commit.as_deref(),
+                &params.artifact,
+                Some(move || {
+                    let report = super::run_validation_in_process_for_library(
+                        &store_clone,
+                        &gov_clone,
+                        &ws_clone,
+                        &agent_clone,
+                        false,
+                        true,
+                        false,
+                    )?;
+                    let passed = if report.fail_count == 0 {
+                        let invocation = super::ReadinessInvocation {
+                            agent_id: Some(agent_clone.clone()),
+                            ..Default::default()
+                        };
+                        let readiness =
+                            super::run_current_workbranch_readiness_with(&ws_clone, &invocation);
+                        readiness.ready
+                    } else {
+                        false
+                    };
+                    let serialized = serde_json::to_vec(&report).unwrap_or_default();
+                    let digest = format!("{:x}", Sha256::digest(&serialized));
+                    Ok((passed, digest))
+                }),
+            )?
+        } else {
+            todo::complete_task_for_actor::<fn() -> Result<(bool, String), error::DecapodError>>(
+                ctx.store,
+                ctx.project_root,
+                ctx.agent_id,
+                &params.id,
+                params.validated,
+                params.commit.as_deref(),
+                &params.artifact,
+                None,
+            )?
+        };
+        if outcome["status"] == "ok" || outcome["status"] == "captured" {
+            return Ok(success_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                Some(outcome),
+                vec![],
+                None,
+                vec![],
+                ctx.mandates.clone(),
+            ));
+        }
+        let message = outcome["message"]
+            .as_str()
+            .unwrap_or("TODO completion refused")
+            .to_string();
+        Ok(error_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            "TODO_DONE_REFUSED".to_string(),
+            message,
+            None,
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_todo_claim(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: TodoClaimParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
+                error::DecapodError::ValidationError(format!("Invalid params: {error}"))
+            })?;
+        if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
+            subsystems::initialize_all_dbs(&ctx.store.root)?;
+        }
+        let outcome = todo::claim_task_with_lease(
+            &ctx.store.root,
+            &params.id,
+            ctx.agent_id,
+            todo::ClaimMode::Exclusive,
+            params.lease_seconds,
+            params.intent_anchor,
+        )?;
+        if outcome["status"] == "ok" {
+            return Ok(success_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                Some(outcome),
+                vec![],
+                None,
+                vec![],
+                ctx.mandates.clone(),
+            ));
+        }
+
+        let code = match outcome["status"].as_str() {
+            Some("conflict") => "TASK_CLAIM_CONFLICT",
+            Some("not_found") => "TASK_CLAIM_NOT_FOUND",
+            _ => "TASK_CLAIM_REFUSED",
+        };
+        let claim = outcome.get("result").unwrap_or(&outcome);
+        let message = claim["message"].as_str().unwrap_or("TODO claim refused");
+        let mut response = error_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            code.into(),
+            message.into(),
+            None,
+            ctx.mandates.clone(),
+        );
+        if let Some(details) = response
+            .error
+            .as_mut()
+            .and_then(|error| error.details.as_mut())
+        {
+            details["claim"] = crate::core::trace::redact(claim.clone());
+        }
+        Ok(response)
+    }
+
+    pub(crate) fn handle_workspace_gc(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let apply = ctx
+            .request
+            .params
+            .get("apply")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let dry_run = ctx
+            .request
+            .params
+            .get("dry_run")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(!apply);
+        let force = ctx
+            .request
+            .params
+            .get("force")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let legacy_plan = ctx
+            .request
+            .params
+            .get("legacy_plan")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let include_scratch = ctx
+            .request
+            .params
+            .get("include_scratch")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
+        let before_date = ctx
+            .request
+            .params
+            .get("before")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let opts = crate::core::workspace_gc::GcOptions {
+            dry_run: dry_run || !apply,
+            force,
+
+            include_scratch,
+            legacy_plan,
+            before_date,
+            max_wall_clock: None,
+            max_candidates: None,
+            process_dir: std::env::current_dir().ok(),
+            trigger: "rpc.workspace.gc".to_string(),
+            cloud_custody_store: None,
+        };
+        let report = crate::core::workspace_gc::run_gc(ctx.project_root, &opts)?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize gc report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_workspace_storage(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let report = crate::core::workspace_storage::measure_repo_storage(ctx.project_root)?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize storage report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
     }
 
     pub(crate) fn handle_workspace_ensure(
@@ -15299,6 +16645,7 @@ mod rpc_handlers {
             snapshot_adopt: None,
             provider_artifacts: params.provider_artifacts,
             target: None,
+            agent_id: Some(ctx.agent_id.to_string()),
         };
         let result = workspace::publish_workspace_with_readiness(
             ctx.project_root,
@@ -15312,7 +16659,10 @@ mod rpc_handlers {
             commit_hash: result.commit_hash,
             remote_url: result.remote_url,
             pr_url: result.pr_url,
+            delivery_tier: result.delivery_tier,
             remote_verified: result.remote_verified,
+            git_published: result.git_published,
+            forge_admitted: result.forge_admitted,
             pr_verified: result.pr_verified,
             warnings: result.warnings,
         };
@@ -16157,6 +17507,7 @@ mod rpc_handlers {
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
             target: params.target,
+            agent_id: Some(ctx.agent_id.to_string()),
         };
         invocation.validate()?;
         ensure_session_valid_in_dir(
@@ -16216,6 +17567,7 @@ mod rpc_handlers {
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
             target: params.target,
+            agent_id: Some(ctx.agent_id.to_string()),
         };
         invocation.validate()?;
         let scope = super::ValidationScope::public_validate();
@@ -16238,15 +17590,27 @@ mod rpc_handlers {
             kind: StoreKind::Repo,
             root: governance_root.join(".decapod").join("data"),
         };
-        let res = super::run_validation_bounded_with_receipt(
-            &project_store,
-            &governance_root,
-            workspace_root,
-            false,
-            true,
-            false,
-            false,
-        );
+        let res = if !ctx.allow_process_session_cache {
+            super::run_validation_in_process_for_library(
+                &project_store,
+                &governance_root,
+                workspace_root,
+                ctx.agent_id,
+                false,
+                true,
+                false,
+            )
+        } else {
+            super::run_validation_bounded_with_receipt(
+                &project_store,
+                &governance_root,
+                workspace_root,
+                false,
+                true,
+                false,
+                false,
+            )
+        };
 
         if scope == super::ValidationScope::CiLocal {
             let (result, local_report) = match res {
@@ -16834,7 +18198,22 @@ mod rpc_handlers {
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
         let mut agents = Vec::new();
-        if ctx.agent_id != "unknown" {
+        if !ctx.allow_process_session_cache {
+            if ctx.agent_id != "unknown" {
+                let session_token = read_agent_session(ctx.project_root, ctx.agent_id)
+                    .ok()
+                    .flatten()
+                    .map(|s| s.token)
+                    .unwrap_or_else(|| "none".to_string());
+                agents.push(AgentSessionInfo {
+                    agent_id: ctx.agent_id.to_string(),
+                    provider: "native-library".to_string(),
+                    session_id: session_token,
+                    active_task_id: None,
+                    last_heartbeat: crate::core::time::now_epoch_z(),
+                });
+            }
+        } else if ctx.agent_id != "unknown" {
             agents.push(AgentSessionInfo {
                 agent_id: ctx.agent_id.to_string(),
                 provider: std::env::var("DECAPOD_AGENT_PROVIDER")
@@ -18034,6 +19413,14 @@ fn bootstrap_rpc_does_not_require_the_workspace_it_is_discovering_or_creating() 
 
 #[cfg(test)]
 #[test]
+fn todo_claim_rpc_requires_a_session_before_workspace_creation() {
+    assert!(!rpc_op_requires_worktree("todo.claim"));
+    assert!(!rpc_op_bypasses_session("todo.claim"));
+    assert!(rpc_op_requires_worktree("workspace.publish"));
+}
+
+#[cfg(test)]
+#[test]
 fn state_readback_does_not_require_or_grant_authoring_custody() {
     for op in ["state.resolve", "state.diff"] {
         assert!(!rpc_op_requires_worktree(op));
@@ -18105,7 +19492,7 @@ fn reject_argv_cloud_admin_secrets(
             let lower = k.to_ascii_lowercase();
             matches!(
                 lower.as_str(),
-                "invitation_secret" | "stepup_secret" | "secret"
+                "invitation_secret" | "stepup_secret" | "provider_token" | "secret"
             )
         })
     });
@@ -18130,6 +19517,10 @@ fn reject_argv_cloud_admin_secrets(
                     .into(),
             ))
         }
+        "cloud.enroll" if has_secret_key => Err(error::DecapodError::ValidationError(
+            "RPC SCM `provider_token` for `cloud.enroll` must be passed via `decapod rpc --stdin` JSON and is prohibited in `--params` CLI arguments."
+                .into(),
+        )),
         _ => Ok(()),
     }
 }
@@ -18356,6 +19747,7 @@ fn execute_cloud_admin_rpc(
                     organization_id: params.organization_id,
                 },
                 "limits" | "resource_limits" => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id: params.organization_id,
                     project_id: params.project_id,
                 },
                 other => {
@@ -18369,10 +19761,13 @@ fn execute_cloud_admin_rpc(
         "cloud.enroll" => {
             let params: core::rpc::CloudEnrollParams =
                 serde_json::from_value(request.params.clone()).map_err(invalid_params)?;
+            let _ = params.plan_tier;
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id: params.organization_id,
-                project_id: params.project_id,
-                plan_tier: params.plan_tier,
+                repository: params.repository.or(params.project_id),
+                provider: params.provider,
+                provider_token: params.provider_token,
+                request_id: params.request_id,
             };
             core::cloud_admin::enroll_repository(&project_root, &identity, op)
         }
@@ -18669,6 +20064,26 @@ fn parse_rpc_request(cli: &RpcCli) -> Result<core::rpc::RpcRequest, error::Decap
                 .unwrap_or(serde_json::json!({}));
             reject_argv_cloud_admin_secrets(&op, &parsed)?;
             parsed
+        } else if matches!(op.as_str(), "session.acquire" | "session.renew") {
+            if cli.params.as_deref().is_some_and(|raw| {
+                raw.contains("\"password\"")
+                    || raw.contains("\"new_password\"")
+                    || raw.contains("\"current_password\"")
+                    || raw.contains("\"secret\"")
+            }) {
+                return Err(error::DecapodError::ValidationError(
+                    "RPC session secrets must be passed via `decapod rpc --stdin` JSON, `DECAPOD_SESSION_PASSWORD`, or `password_file`, and are prohibited in `--params` CLI arguments."
+                        .into(),
+                ));
+            }
+            cli.params
+                .as_ref()
+                .map(|params| core::json::unique_value(params.as_bytes()))
+                .transpose()
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("Invalid JSON parameters: {e}"))
+                })?
+                .unwrap_or(serde_json::json!({}))
         } else {
             cli.params
                 .as_ref()
@@ -18720,16 +20135,66 @@ fn classify_decapod_error_for_rpc(
         error::DecapodError::NotFound(msg) => ("not_found".to_string(), None, Some(serde_json::json!({ "resource": msg }))),
         error::DecapodError::NotImplemented(_) => ("not_implemented".to_string(), None, None),
         error::DecapodError::Config(_) => ("invalid_config".to_string(), None, None),
-        error::DecapodError::CloudAuth(diag) => (
-            cloud_auth_diagnostic_code(diag),
-            None,
-            serde_json::to_value(diag).ok(),
-        ),
+        error::DecapodError::CloudAuth(diag) => {
+            let resolved = diag.clone().with_resolved_failure_class();
+            (
+                cloud_auth_diagnostic_code(&resolved),
+                None,
+                serde_json::to_value(&resolved).ok(),
+            )
+        }
         error::DecapodError::CloudTodo(diag) => (
             "cloud_todo_failed".to_string(),
             None,
             serde_json::to_value(diag).ok(),
         ),
+        error::DecapodError::DactylError(dactyl_err)
+            if matches!(
+                dactyl_err.adapter_kind(),
+                Some(
+                    dactyl_db::AdapterErrorKind::Authentication
+                        | dactyl_db::AdapterErrorKind::Authorization
+                        | dactyl_db::AdapterErrorKind::Quota
+                        | dactyl_db::AdapterErrorKind::RateLimited
+                        | dactyl_db::AdapterErrorKind::Unavailable
+                        | dactyl_db::AdapterErrorKind::Timeout
+                        | dactyl_db::AdapterErrorKind::Transport
+                        | dactyl_db::AdapterErrorKind::Conflict
+                        | dactyl_db::AdapterErrorKind::VersionConflict
+                        | dactyl_db::AdapterErrorKind::IdempotencyConflict
+                        | dactyl_db::AdapterErrorKind::IdempotencyInProgress
+                        | dactyl_db::AdapterErrorKind::TransactionAborted
+                )
+            ) =>
+        {
+            let op_kind = if _op.starts_with("observe.")
+                || matches!(
+                    _op,
+                    "workspace.status"
+                        | "context.resolve"
+                        | "context.scope"
+                        | "context.capsule.query"
+                        | "context.bindings"
+                        | "schema.get"
+                        | "store.query"
+                        | "cloud.orgs"
+                ) {
+                dactyl_db::OperationKind::Read
+            } else {
+                dactyl_db::OperationKind::Write
+            };
+            match core::cloud_client::transport_error_ref_for_operation(dactyl_err, None, op_kind) {
+                error::DecapodError::CloudAuth(diag) => {
+                    let resolved = diag.with_resolved_failure_class();
+                    (
+                        cloud_auth_diagnostic_code(&resolved),
+                        None,
+                        serde_json::to_value(&resolved).ok(),
+                    )
+                }
+                _ => ("storage_io".to_string(), None, None),
+            }
+        }
         error::DecapodError::ValidationError(msg) => {
             let lower = msg.to_ascii_lowercase();
             let code = if lower.starts_with("invalid params:") {
@@ -18831,11 +20296,21 @@ fn emit_rpc_error_response(
     err
 }
 
-/// Caller-isolated request for concurrent in-process Decapod library invocations (#1277).
+pub use core::library_seam::{
+    LIBRARY_SEAM_SCHEMA_VERSION, LibraryCompatibilityVerdict, LibraryHostContract,
+    LibraryInitReport, LibraryInitRequest, LibraryOperationSupport, LibraryProfileSupport,
+    LibraryProjectDiscovery, LibraryProjectState, LibrarySessionReceipt, discover_project_library,
+    negotiate_library_compatibility,
+};
+
+/// Caller-isolated request for concurrent in-process Decapod library invocations (#1277, #2214).
 ///
 /// Guarantees: zero `std::process::exit`, zero process-global `SESSION_P_VAL` reads/writes,
-/// zero `std::env::set_current_dir` mutations, and cooperative cancellation via `AtomicBool`.
-#[derive(Debug, Clone)]
+/// zero `std::env::set_current_dir` mutations, panic containment at the library boundary,
+/// and cooperative cancellation via `AtomicBool` distinguishing pre-effect cancellation
+/// (`CANCELLED_PRE_EFFECT`) from post-effect uncertainty
+/// (`CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED`).
+#[derive(Clone)]
 pub struct LibraryRpcRequest {
     pub cwd: PathBuf,
     pub agent_id: String,
@@ -18845,6 +20320,50 @@ pub struct LibraryRpcRequest {
     pub request_id: Option<String>,
 }
 
+impl std::fmt::Debug for LibraryRpcRequest {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("LibraryRpcRequest")
+            .field("cwd", &self.cwd)
+            .field("agent_id", &self.agent_id)
+            .field(
+                "session_password",
+                &self.session_password.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("op", &self.op)
+            .field(
+                "params",
+                &core::cloud_admin::redact_json_value(&self.params),
+            )
+            .field("request_id", &self.request_id)
+            .finish()
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn native_rpc_request_debug_redacts_credentials() {
+    let request = LibraryRpcRequest {
+        cwd: PathBuf::from("/fixture"),
+        agent_id: "diagnostic-fixture".into(),
+        session_password: Some("synthetic-session-secret".into()),
+        op: "schema.get".into(),
+        params: serde_json::json!({
+            "schema": "manifest",
+            "nested": [{"api_token": "synthetic-parameter-secret"}],
+        }),
+        request_id: Some("diagnostic-request".into()),
+    };
+
+    let rendered = format!("{request:?}");
+    assert!(rendered.contains("schema.get"));
+    assert!(rendered.contains("diagnostic-request"));
+    assert!(rendered.contains("manifest"));
+    assert!(rendered.contains("[REDACTED]"));
+    assert!(!rendered.contains("synthetic-session-secret"));
+    assert!(!rendered.contains("synthetic-parameter-secret"));
+}
+
 /// Return the compiled Decapod kernel version without invoking CLI argument parsing.
 pub fn library_version() -> &'static str {
     env!("CARGO_PKG_VERSION")
@@ -18852,7 +20371,26 @@ pub fn library_version() -> &'static str {
 
 /// Evaluate an untrusted prompt directly in-process without spawning a child binary.
 pub fn evaluate_prompt_library(prompt: &str) -> core::agent_eval::EvalResult {
-    core::agent_eval::evaluate_prompt(prompt)
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        core::agent_eval::evaluate_prompt(prompt)
+    })) {
+        Ok(res) => res,
+        Err(_) => core::agent_eval::EvalResult {
+            schema_version: "1.0.0".to_string(),
+            status: core::agent_eval::EvalStatus::Block,
+            prompt_sha256: String::new(),
+            prompt_bytes: prompt.len(),
+            findings: vec![core::agent_eval::EvalFinding {
+                code: "LIBRARY_BOUNDARY_PANIC".to_string(),
+                severity: core::agent_eval::FindingSeverity::Critical,
+                message: "prompt safety evaluation contained an internal panic and failed closed"
+                    .to_string(),
+            }],
+            action:
+                "LIBRARY_BOUNDARY_PANIC: prompt safety evaluation failed closed; do not proceed"
+                    .to_string(),
+        },
+    }
 }
 
 /// Validate a Darkmatter read-only snapshot directly in-process without mutating state.
@@ -18862,26 +20400,535 @@ pub fn validate_darkmatter_snapshot_library(
     core::houseboat::validate_darkmatter_snapshot(snapshot)
 }
 
-fn check_cancelled(
+/// Initialize or reconcile a Decapod Local project directly in-process via the
+/// canonical `init` implementation (#2214).
+///
+/// Guarantees:
+/// - Explicit Local-only default with zero implicit Cloud enrollment.
+/// - Refuses `opt_out`, read-only directories, and untrusted `.decapod` symlinks/configs with zero writes.
+/// - Preserves existing authored instructions, config keys, and persisted work/evidence.
+/// - Serialized via an OS-temp lockfile keyed by canonical target path so repeat or
+///   concurrent first-use callers are atomic and idempotent.
+/// - Zero `std::process::exit`, zero `set_current_dir`, zero `SESSION_P_VAL` or env mutations.
+pub fn initialize_project_library(
+    req: LibraryInitRequest,
     cancelled: Option<&std::sync::atomic::AtomicBool>,
-) -> Result<(), error::DecapodError> {
-    if cancelled.is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
+) -> Result<LibraryInitReport, error::DecapodError> {
+    core::library_seam::run_library_boundary("initialize_project_library", || {
+        initialize_project_library_inner(req, cancelled)
+    })
+}
+
+fn initialize_project_library_inner(
+    req: LibraryInitRequest,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<LibraryInitReport, error::DecapodError> {
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    if req.opt_out {
         return Err(error::DecapodError::ValidationError(
-            "CANCELLED: library operation cancelled by caller".to_string(),
+            "INIT_OPT_OUT: caller opted out of Decapod initialization; zero files written"
+                .to_string(),
         ));
     }
-    Ok(())
+    let init_target = resolve_existing_init_dir(&req.cwd)?;
+    let discovery = core::library_seam::discover_project_library(&init_target)?;
+    match discovery.state {
+        LibraryProjectState::Untrusted => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INIT_UNTRUSTED_TARGET: refusing initialization on untrusted directory '{}': {}",
+                init_target.display(),
+                discovery.trust_reasons.join("; ")
+            )));
+        }
+        LibraryProjectState::ReadOnly => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INIT_READ_ONLY_REFUSED: directory '{}' is read-only; zero files written",
+                init_target.display()
+            )));
+        }
+        LibraryProjectState::CloudAuthRequired if !req.allow_cloud_backend => {
+            return Err(error::DecapodError::ValidationError(
+                "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Decapod Cloud; explicit Cloud opt-in and authentication are required".to_string(),
+            ));
+        }
+        _ => {}
+    }
+
+    // Serialize concurrent first-use callers without writing lockfiles into the repo.
+    let _init_lock = core::library_seam::acquire_init_lock(&init_target)?;
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+
+    let existing_config = load_project_config_if_present(&init_target)?;
+    if existing_config
+        .as_ref()
+        .is_some_and(|cfg| cfg.repo.effective_backend().is_cloud())
+        && !req.allow_cloud_backend
+    {
+        return Err(error::DecapodError::ValidationError(
+            "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Decapod Cloud; explicit Cloud opt-in is required".to_string(),
+        ));
+    }
+
+    let already_initialized = init_target.join(".decapod").join("config.toml").is_file();
+    let mut preserved_files = Vec::new();
+    for candidate in [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "CODEX.md",
+        ".decapod/config.toml",
+        ".decapod/OVERRIDE.md",
+    ] {
+        let p = init_target.join(candidate);
+        if fs::symlink_metadata(&p).is_ok_and(|m| m.is_file()) {
+            preserved_files.push(candidate.to_string());
+        }
+    }
+
+    let mut claude = false;
+    let mut gemini = false;
+    let mut cdx_ep = false;
+    let mut agents = false;
+    for ep in &req.entrypoints {
+        match ep.as_str() {
+            "CLAUDE.md" => claude = true,
+            "GEMINI.md" => gemini = true,
+            "CODEX.md" => cdx_ep = true,
+            "AGENTS.md" => agents = true,
+            other => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "INIT_INVALID_ENTRYPOINT: unsupported entrypoint '{other}'"
+                )));
+            }
+        }
+    }
+
+    let mut init_with = InitWithCli {
+        dir: Some(init_target.clone()),
+        project_dir: None,
+        force: req.force,
+        refresh: already_initialized && !req.force,
+        proof: false,
+        dry_run: req.dry_run,
+        all: req.entrypoints.is_empty(),
+        claude,
+        gemini,
+        cdx_ep,
+        agents,
+        specs: req.specs,
+        ci: req.ci,
+        diagram_style: InitDiagramStyle::Mermaid,
+        product_name: req.product_name.clone(),
+        product_summary: req.product_summary.clone(),
+        architecture_direction: None,
+        product_type: None,
+        done_criteria: None,
+        primary_languages: Vec::new(),
+        detected_surfaces: Vec::new(),
+        declared_capabilities: Vec::new(),
+        container_workspaces: req.container_workspaces,
+        protected_paths: Vec::new(),
+        approval_categories: Vec::new(),
+        isolation_mode: Some(if req.container_workspaces {
+            IsolationMode::Container
+        } else {
+            IsolationMode::Worktree
+        }),
+        tracker_provider: None,
+        tracker_project: None,
+        tracker_url: None,
+        declared_context_sources: Vec::new(),
+        proof_commands: Vec::new(),
+        existing_proof_commands: Vec::new(),
+        existing_required_profile: None,
+        existing_repository_contract: None,
+        existing_selected_work: None,
+        existing_observed_path: None,
+        existing_rust_workers: None,
+        existing_ci_attested: None,
+        existing_github_actions_preflights: false,
+        existing_allow_basic_shared_claims: false,
+        existing_main_merge: false,
+        existing_standing_pr_merge: false,
+        existing_rbac: crate::cli::GovernanceRbac::default(),
+        existing_db_maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
+        existing_publication_deny_identifiers: Vec::new(),
+        existing_readme_badge: None,
+        existing_laya: crate::core::laya_readiness::Configuration::default(),
+        existing_security: crate::cli::SecurityConfig::default(),
+        security_profile: None,
+        laya_decisions: None,
+        validation_buildkite_preflights: Some(false),
+        backend: BackendType::Local,
+        restart_cloud_signin: false,
+        git: req.init_git,
+        no_git: !req.init_git,
+    };
+
+    if let Some(config) = existing_config.as_ref() {
+        init_with.existing_proof_commands = config.proof.commands.clone();
+        init_with.existing_required_profile = config.proof.required_profile.clone();
+        init_with.existing_repository_contract = config.proof.repository_contract.clone();
+        init_with.existing_selected_work = config.proof.selected_work.clone();
+        init_with.existing_observed_path = config.proof.observed_path.clone();
+        init_with.existing_rust_workers = config.proof.rust_workers.clone();
+        init_with.existing_ci_attested = config.proof.ci_attested.clone();
+        init_with.existing_github_actions_preflights =
+            config.proof.validation_github_actions_preflights;
+        init_with.existing_allow_basic_shared_claims = config.governance.allow_basic_shared_claims;
+        init_with.existing_main_merge = config.governance.main_merge;
+        init_with.existing_standing_pr_merge = config.governance.standing_pr_merge;
+        init_with.existing_rbac = config.governance.rbac.clone();
+        init_with.existing_db_maintenance = config.governance.db_maintenance.clone();
+        init_with.existing_publication_deny_identifiers =
+            config.governance.publication_deny_identifiers.clone();
+        init_with.existing_readme_badge = Some(config.init.readme_badge);
+        init_with.existing_laya = config.laya.clone();
+        init_with.existing_security = config.security.clone();
+        init_with.protected_paths = config.governance.protected_paths.clone();
+        init_with.approval_categories = config.governance.approval_categories.clone();
+        init_with.declared_context_sources = config.context.declared_sources.clone();
+        init_with.validation_buildkite_preflights =
+            Some(config.proof.validation_buildkite_preflights);
+    }
+
+    let mut repo_ctx = match existing_config.as_ref() {
+        Some(config) => config.repo.clone(),
+        None => infer_repo_context(&init_target)?,
+    };
+    apply_repo_context_cli_overrides(&mut repo_ctx, &init_with);
+    if existing_config.is_none() {
+        apply_substrate_adoption(&mut repo_ctx, &init_target);
+        apply_architecture_language_recommendation(&mut repo_ctx);
+    }
+    repo_ctx.set_backend(BackendType::Local);
+
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    prepare_init_directory_and_git(&init_target, &init_with)?;
+
+    let gitignore_existed_before_init = init_target.join(".gitignore").exists();
+    let mut pre_existing_for_ownership = Vec::new();
+    if init_target
+        .join(".github/workflows/decapod-validate.yml")
+        .exists()
+    {
+        pre_existing_for_ownership.push(".github/workflows/decapod-validate.yml".to_string());
+    }
+    if init_target.join(".decapod/OVERRIDE.md").exists() {
+        pre_existing_for_ownership.push(".decapod/OVERRIDE.md".to_string());
+    }
+    if existing_config.is_some() {
+        pre_existing_for_ownership.push(".decapod/config.toml".to_string());
+    }
+
+    let target_dir =
+        run_init_apply_with_verbosity(&init_with, &init_target, &repo_ctx, false, true)?;
+    let mut config = config_from_init_with(&init_with, repo_ctx);
+    if let Some(existing) = existing_config.as_ref() {
+        config.laya = existing.laya.clone();
+        config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
+    }
+    write_project_config_with_verbosity(&target_dir, &config, init_with.dry_run, true)?;
+    if !init_with.dry_run && init_with.specs {
+        core::project_specs::refresh_specs_manifest(&target_dir, &config.repo.capabilities)?;
+    }
+    seed_init_generated_state_with_verbosity(&target_dir, init_with.dry_run, false, true)?;
+    if !init_with.dry_run {
+        let data_root = target_dir.join(".decapod").join("data");
+        core::fs_permissions::ensure_storage_dir(&data_root)
+            .map_err(error::DecapodError::IoError)?;
+        subsystems::initialize_all_dbs(&data_root)?;
+    }
+
+    let generated_entrypoints = if init_with.all {
+        vec![
+            "AGENTS.md".to_string(),
+            "CLAUDE.md".to_string(),
+            "GEMINI.md".to_string(),
+            "CODEX.md".to_string(),
+        ]
+    } else {
+        let mut eps = Vec::new();
+        if init_with.claude {
+            eps.push("CLAUDE.md".to_string());
+        }
+        if init_with.gemini {
+            eps.push("GEMINI.md".to_string());
+        }
+        if init_with.cdx_ep {
+            eps.push("CODEX.md".to_string());
+        }
+        if init_with.agents {
+            eps.push("AGENTS.md".to_string());
+        }
+        if eps.is_empty() {
+            vec![
+                "AGENTS.md".to_string(),
+                "CLAUDE.md".to_string(),
+                "GEMINI.md".to_string(),
+                "CODEX.md".to_string(),
+            ]
+        } else {
+            if !eps.iter().any(|e| e == "AGENTS.md") {
+                eps.push("AGENTS.md".to_string());
+            }
+            eps
+        }
+    };
+
+    if !init_with.dry_run {
+        let created_gitignore =
+            !gitignore_existed_before_init && target_dir.join(".gitignore").exists();
+        core::integration_removal::record_init_ownership(
+            &target_dir,
+            &generated_entrypoints,
+            init_with.ci,
+            created_gitignore,
+            &pre_existing_for_ownership,
+        )?;
+    }
+
+    core::library_seam::check_cancelled_post_effect(cancelled, !req.dry_run)?;
+
+    let reconciliation = core::init_reconciliation::inspect(
+        &target_dir,
+        &config.proof,
+        config.repo.product_name.as_deref(),
+    );
+
+    let mut warnings = Vec::new();
+    for name in ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEX.md"] {
+        if target_dir.join(format!("{name}.bak")).exists() {
+            warnings.push(format!(
+                "Existing authored {name} was backed up to {name}.bak and preserved in .decapod/OVERRIDE.md"
+            ));
+        }
+    }
+
+    Ok(LibraryInitReport {
+        schema_version: LIBRARY_SEAM_SCHEMA_VERSION.to_string(),
+        project_root: target_dir,
+        already_initialized,
+        dry_run: req.dry_run,
+        backend: "local".to_string(),
+        kernel_version: library_version().to_string(),
+        preserved_files,
+        created_or_updated_entrypoints: generated_entrypoints,
+        reconciliation_status: reconciliation.status,
+        proof_ready: false,
+        warnings,
+    })
+}
+
+/// Acquire or validate a caller-scoped Local Decapod session in-process without
+/// reading or mutating process-global `SESSION_P_VAL` or environment variables (#2214).
+///
+/// Behavior:
+/// - If `supplied_password` is `Some(pw)`: validates `pw` against the active non-expired
+///   Local session for `agent_id` and returns a receipt with `reused: true`, failing closed
+///   (`INVALID_SESSION`) if missing, expired, revoked, or mismatched.
+/// - If `supplied_password` is `None`: creates a fresh caller-scoped Local session for
+///   `agent_id`, writes it atomically to the canonical session store, clears stale awareness,
+///   and returns the new `LibrarySessionReceipt` (`reused: false`) containing
+///   `session_password` for subsequent [`LibraryRpcRequest`] calls.
+pub fn acquire_session_library(
+    cwd: &Path,
+    agent_id: &str,
+    supplied_password: Option<&str>,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<LibrarySessionReceipt, error::DecapodError> {
+    core::library_seam::run_library_boundary("acquire_session_library", || {
+        acquire_session_library_inner(cwd, agent_id, supplied_password, cancelled)
+    })
+}
+
+fn acquire_session_library_inner(
+    cwd: &Path,
+    agent_id: &str,
+    supplied_password: Option<&str>,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<LibrarySessionReceipt, error::DecapodError> {
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    if !core::library_seam::is_valid_library_agent_id(agent_id) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_AGENT_ID: explicit non-empty agent_id (not 'unknown') required, got '{agent_id}'"
+        )));
+    }
+    let project_root = find_decapod_project_root(cwd)?;
+    let discovery = core::library_seam::discover_project_library(&project_root)?;
+    match discovery.state {
+        LibraryProjectState::Untrusted => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "UNTRUSTED_PROJECT: refusing session acquisition for '{}': {}",
+                project_root.display(),
+                discovery.trust_reasons.join("; ")
+            )));
+        }
+        LibraryProjectState::ReadOnly => {
+            return Err(error::DecapodError::ValidationError(format!(
+                "READ_ONLY_PROJECT: refusing session acquisition in read-only directory '{}'",
+                project_root.display()
+            )));
+        }
+        LibraryProjectState::CloudAuthRequired => {
+            return Err(error::DecapodError::ValidationError(
+                "CLOUD_AUTH_REQUIRED: repository uses Decapod Cloud; authenticate via `decapod cloud login`".to_string(),
+            ));
+        }
+        LibraryProjectState::Uninitialized => {
+            return Err(error::DecapodError::NotFound(
+                "'.decapod' directory not found; initialize the project first.".to_string(),
+            ));
+        }
+        LibraryProjectState::StaleOrIncompatible => {
+            return Err(error::DecapodError::ValidationError(
+                "INCOMPATIBLE_PROJECT: repository Decapod metadata is missing or incompatible; reconcile before acquiring a session".to_string(),
+            ));
+        }
+        LibraryProjectState::ManagedCompatible => {}
+    }
+
+    let project_config = cli::DecapodProjectConfig::load(&project_root)?;
+    if project_config.repo.effective_backend().is_cloud() {
+        return Err(error::DecapodError::ValidationError(
+            "CLOUD_AUTH_REQUIRED: repository uses Decapod Cloud; local library session cannot substitute for Cloud auth".to_string(),
+        ));
+    }
+
+    let governance_root = find_governance_root(&project_root);
+    // Take the lock at the common Git checkout so embedded callers of the
+    // same actor cannot race creation across the root and linked worktrees.
+    let session_dir = machine_project_sessions_dir(&governance_root)?;
+    core::fs_permissions::ensure_storage_dir(&session_dir).map_err(error::DecapodError::IoError)?;
+    let lock_path = session_dir.join(format!(
+        "{}.library-acquire.lock",
+        sanitize_agent_component(agent_id)
+    ));
+    let session_lock = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(lock_path)?;
+    fs2::FileExt::try_lock_exclusive(&session_lock).map_err(|error| {
+        if error.kind() == std::io::ErrorKind::WouldBlock {
+            error::DecapodError::ValidationError(
+                "LIBRARY_SESSION_ACQUIRE_BUSY: another caller is acquiring this Local session"
+                    .into(),
+            )
+        } else {
+            error::DecapodError::IoError(error)
+        }
+    })?;
+
+    let store_root = governance_root.join(".decapod").join("data");
+    core::fs_permissions::ensure_storage_dir(&store_root).map_err(error::DecapodError::IoError)?;
+    let _ = cleanup_expired_sessions(&project_root, Some(&store_root))?;
+    if governance_root != project_root {
+        let _ = cleanup_expired_sessions(&governance_root, Some(&store_root))?;
+    }
+
+    let backend = crate::cli::BackendType::Local;
+    let (session_scope_root, existing) = match read_agent_session(&project_root, agent_id)? {
+        Some(rec) => (&project_root, Some(rec)),
+        None if governance_root != project_root => (
+            &governance_root,
+            read_agent_session(&governance_root, agent_id)?,
+        ),
+        None => (&project_root, None),
+    };
+    if let Some(pw) = supplied_password {
+        let Some(existing) = existing else {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: no active session found for agent '{agent_id}'"
+            )));
+        };
+        if !session_token_matches_backend(&existing.token, backend) {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
+            )));
+        }
+        if existing.expires_at_epoch_secs <= now_epoch_secs() {
+            let _ = remove_agent_session_files(session_scope_root, agent_id);
+            let _ = cleanup_expired_session_assignments(
+                &project_root,
+                &store_root,
+                &[agent_id.to_string()],
+            );
+            return Err(error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: session expired for agent '{agent_id}'"
+            )));
+        }
+        if hash_password(pw, &existing.token) != existing.password_hash {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: invalid session password for agent '{agent_id}'"
+            )));
+        }
+        core::library_seam::check_cancelled_post_effect(cancelled, false)?;
+        return Ok(LibrarySessionReceipt {
+            schema_version: LIBRARY_SEAM_SCHEMA_VERSION.to_string(),
+            project_root,
+            agent_id: existing.agent_id,
+            backend: "local".to_string(),
+            token: existing.token,
+            session_password: pw.to_string(),
+            issued_at_epoch_secs: existing.issued_at_epoch_secs,
+            expires_at_epoch_secs: existing.expires_at_epoch_secs,
+            reused: true,
+        });
+    }
+
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    if existing.is_some() {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_SESSION: SESSION_REQUIRED: use the current Local session credential".into(),
+        ));
+    }
+    let issued = now_epoch_secs();
+    let expires = issued.saturating_add(session_ttl_secs());
+    let token = new_session_token(backend);
+    let temp_p = generate_ephemeral_password()?;
+    let rec = AgentSessionRecord {
+        agent_id: agent_id.to_string(),
+        token: token.clone(),
+        password_hash: hash_password(&temp_p, &token),
+        issued_at_epoch_secs: issued,
+        expires_at_epoch_secs: expires,
+    };
+    write_agent_session(&project_root, &rec)?;
+    clear_agent_awareness(&project_root, agent_id)?;
+    core::library_seam::check_cancelled_post_effect(cancelled, true)?;
+
+    Ok(LibrarySessionReceipt {
+        schema_version: LIBRARY_SEAM_SCHEMA_VERSION.to_string(),
+        project_root,
+        agent_id: rec.agent_id,
+        backend: "local".to_string(),
+        token: rec.token,
+        session_password: temp_p,
+        issued_at_epoch_secs: rec.issued_at_epoch_secs,
+        expires_at_epoch_secs: rec.expires_at_epoch_secs,
+        reused: false,
+    })
 }
 
 /// Execute a single Decapod RPC operation in-process with explicit per-caller `cwd`,
-/// `agent_id`, optional `session_password`, and cooperative cancellation.
+/// `agent_id`, optional `session_password`, panic containment, and cooperative cancellation.
 pub fn execute_library_rpc(
+    req: LibraryRpcRequest,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<crate::core::rpc::RpcResponse, error::DecapodError> {
+    let op_name = req.op.clone();
+    core::library_seam::run_library_boundary(&op_name, || execute_library_rpc_inner(req, cancelled))
+}
+
+fn execute_library_rpc_inner(
     req: LibraryRpcRequest,
     cancelled: Option<&std::sync::atomic::AtomicBool>,
 ) -> Result<crate::core::rpc::RpcResponse, error::DecapodError> {
     use crate::core::rpc::{RpcRequest, default_request_id};
 
-    check_cancelled(cancelled)?;
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
     if req.agent_id.trim().is_empty() {
         return Err(error::DecapodError::ValidationError(
             "LibraryRpcRequest requires a non-empty agent_id".to_string(),
@@ -18890,6 +20937,12 @@ pub fn execute_library_rpc(
     if !core::interop::RPC_OPS.contains(&req.op.as_str()) {
         return Err(error::DecapodError::ValidationError(format!(
             "UNKNOWN_OP: unsupported RPC op '{}'",
+            req.op
+        )));
+    }
+    if let Err(reason) = core::library_seam::library_op_qualification(&req.op) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "LIBRARY_OP_UNQUALIFIED: op '{}' is not qualified for in-process library RPC: {reason}",
             req.op
         )));
     }
@@ -18915,7 +20968,7 @@ pub fn execute_library_rpc(
             session_password: req.session_password.as_deref(),
             allow_process_session_cache: false,
         })?;
-        check_cancelled(cancelled)?;
+        core::library_seam::check_cancelled_post_effect(cancelled, false)?;
         return Ok(response);
     }
     let project_root = find_decapod_project_root(&req.cwd)?;
@@ -18957,7 +21010,7 @@ fn dispatch_rpc_request_internal(
         cancelled,
     } = opts;
 
-    check_cancelled(cancelled)?;
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
     if let Err(err) =
         enforce_worktree_requirement_for_rpc_in_dir(&request.op, invocation_dir, agent_id)
     {
@@ -18971,12 +21024,13 @@ fn dispatch_rpc_request_internal(
         ));
     }
 
+    let allow_session_auto_cache = allow_process_session_cache && request.op != "session.renew";
     if !rpc_op_bypasses_session(&request.op)
         && let Err(err) = ensure_session_valid_in_dir(
             project_root,
             agent_id,
             supplied_password,
-            allow_process_session_cache,
+            allow_session_auto_cache,
         )
     {
         return Err(emit_rpc_error_response(
@@ -19010,8 +21064,20 @@ fn dispatch_rpc_request_internal(
     let mandates = docs::resolve_mandates(project_root, &request.op);
     let mandate_blockers = if rpc_op_skips_mandate_enforcement(&request.op) {
         Vec::new()
+    } else if matches!(
+        request.op.as_str(),
+        "todo.add" | "todo.claim" | "todo.done" | "todo.list"
+    ) {
+        // Creating, listing, claiming, and completing tasks do not authorize
+        // source edits on protected refs; all other RPC mandates still apply.
+        let applicable: Vec<_> = mandates
+            .iter()
+            .filter(|mandate| mandate.check_tag != "gate.worktree.no_master")
+            .cloned()
+            .collect();
+        validate::evaluate_mandates_for_agent(project_root, &project_store, &applicable, agent_id)
     } else {
-        validate::evaluate_mandates(project_root, &project_store, &mandates)
+        validate::evaluate_mandates_for_agent(project_root, &project_store, &mandates, agent_id)
     };
 
     let blocked_mandate = mandates.iter().find(|m| {
@@ -19046,12 +21112,21 @@ fn dispatch_rpc_request_internal(
         allow_process_session_cache,
     };
 
-    check_cancelled(cancelled)?;
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    let op_is_mutating = core::library_seam::is_op_mutating(&request.op);
     let outcome = match request.op.as_str() {
         "agent.init" => rpc_handlers::handle_agent_init(&rpc_ctx),
+        "session.acquire" => rpc_handlers::handle_session_acquire(&rpc_ctx),
+        "session.renew" => rpc_handlers::handle_session_renew(&rpc_ctx),
         "workspace.status" => rpc_handlers::handle_workspace_status(&rpc_ctx),
         "workspace.ensure" => rpc_handlers::handle_workspace_ensure(&rpc_ctx),
         "workspace.publish" => rpc_handlers::handle_workspace_publish(&rpc_ctx),
+        "todo.add" => rpc_handlers::handle_todo_add(&rpc_ctx),
+        "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
+        "workspace.gc" => rpc_handlers::handle_workspace_gc(&rpc_ctx),
+        "workspace.storage" => rpc_handlers::handle_workspace_storage(&rpc_ctx),
+        "todo.done" => rpc_handlers::handle_todo_done(&rpc_ctx),
+        "todo.list" => rpc_handlers::handle_todo_list(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
         "context.capsule.query" => rpc_handlers::handle_context_capsule_query(&rpc_ctx),
         "context.bundle.export" => rpc_handlers::handle_context_bundle_export(&rpc_ctx),
@@ -19153,7 +21228,7 @@ fn dispatch_rpc_request_internal(
     };
     let _ = trace::append_trace(project_root, trace_event);
 
-    check_cancelled(cancelled)?;
+    core::library_seam::check_cancelled_post_effect(cancelled, op_is_mutating)?;
     Ok(response)
 }
 
@@ -19651,7 +21726,7 @@ fn run_preflight_command(
             required_capsules.push("interfaces/TESTING");
             if workspace_status.git.is_protected {}
         }
-        "workspace.ensure" | "workspace.status" => {
+        "workspace.ensure" | "workspace.status" | "workspace.gc" | "workspace.storage" => {
             required_capsules.push("core/DECAPOD");
             required_capsules.push("core/PLUGINS");
         }
