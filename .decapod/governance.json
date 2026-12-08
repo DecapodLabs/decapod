@@ -1099,7 +1099,7 @@
       ]
     },
     "issue-2176-after-2172-composed-evidence": {
-      "statement": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior. Keep the Linux setup artifact within the existing native custody archive bound. The applicable focused tests passed on the composition.",
+      "statement": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior. The applicable focused Rust tests passed on this composition.",
       "falsifier": "A Cloud worktree uses retained Local evidence, applies the wrong repository custody, charges capacity to the wrong ledger, or admits an ordinary Local checkout to the Cloud datastore.",
       "status": "supported",
       "proof_refs": [
@@ -1368,6 +1368,11 @@
       "id": "issue-2176-after-2172-reviews",
       "summary": "Record the Cloud cutover and capacity reviews for issue #2176",
       "input_digest": "sha256:8e603e2305e6874327ce45fb9352bbf44602b47ead3c1e13f24c98fffc1d70f0"
+    },
+    {
+      "id": "issue-2176-scope-cloud-only",
+      "summary": "Record the isolated Cloud cutover scope",
+      "input_digest": "sha256:997402d005afa6b0b4f6ddff27d5ec49f3cd910c5875c9ae8fea3306f58db76d"
     }
   ],
   "intents": {
@@ -1401,10 +1406,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior. Keep the Linux setup artifact within the existing native custody archive bound.",
+      "intent": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
+        "Retain the integrated Cloud source checked by the focused Rust tests and authenticate the exact GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1441,7 +1446,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796689240Z"
+      "updated_at": "1796691070Z"
     },
     "trajectory": {
       "active_boundaries": [
