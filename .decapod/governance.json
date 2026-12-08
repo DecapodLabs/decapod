@@ -1703,6 +1703,11 @@
       "id": "chk-2236-merge-6ff10ff9a",
       "summary": "Integrate origin/master 6ff10ff9a (v0.181.4, #2282/#2275 Bazel artifact-size fix, #2176) while preserving #2236 isolation and full living specs",
       "input_digest": "sha256:f5a65b71f6ccaf5db8af926be1c1e59f917cade98534a7650341949b85300334"
+    },
+    {
+      "id": "chk-2236-v01814--manifest-json",
+      "summary": "Refresh .manifest.json on signed v0.181.4 (#2236)",
+      "input_digest": "sha256:c68de97b50a748435b14e1466b0994992184865174acdbfe62dcc1337be1e766"
     }
   ],
   "intents": {
