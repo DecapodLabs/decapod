@@ -3035,7 +3035,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9c01b4005f869c52a9018bade4df2bcad97c2a926d7b8aa145ab4dca0f439862`
+- Repository signal fingerprint: `7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3164,6 +3164,6 @@ The native socket regression sets an accepted stream to nonblocking mode before 
 
 Deploy Docs checks the pinned Linux mdBook archive before exposing its executable to later steps. A transient response can recover within the request retry limit. Unavailable and corrupt archives leave the runner path untouched.
 
-## Rollout for shared Rustup download recovery
+## Material project configuration changes
 
-The controller recognizes the exact reviewed retry action at its registered GitHub Actions carrier path. The released controller precedes the carrier rollout so existing source CI remains verifiable during deployment. The catalog, check exclusions, stages, and carrier mode remain bound to the accepted validation contract. Hosted verification of the new action follows activation.
+Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.

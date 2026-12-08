@@ -1099,6 +1099,11 @@
       "id": "issue-2241-controller-evidence",
       "summary": "Record the verified Rustup controller scope and catalog",
       "input_digest": "sha256:e3360ab3811142eeb90b368b89ebd016b45e8f4554a059ae189615e9a83e8d32"
+    },
+    {
+      "id": "issue-2241-after-2278-merge",
+      "summary": "Integrate signed master after the signed TOML materiality release",
+      "input_digest": "sha256:e62f53906cb6731c07f3e506ef299c486ce732fe9856613dd3a6a3fcc06a11fd"
     }
   ],
   "intents": {

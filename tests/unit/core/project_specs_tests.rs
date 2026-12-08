@@ -2,6 +2,21 @@
 use super::*;
 
 #[test]
+fn config_materiality_parses_documents_and_names_the_changed_section() {
+    let base = "schema_version = \"1.0.0\"\n[proof]\nmode = \"old\"\n";
+    let updated = "schema_version = \"1.0.0\"\n[proof]\nmode = \"new\"\n";
+    assert!(config_contract_changes(Some(base), Some(base)).is_empty());
+    assert_eq!(
+        config_contract_changes(Some(base), Some(updated)),
+        vec!["[proof]".to_string()]
+    );
+    assert_eq!(
+        config_contract_changes(Some(base), Some("[proof\n")),
+        vec![".decapod/config.toml unparseable".to_string()]
+    );
+}
+
+#[test]
 fn first_markdown_content_line_uses_bullet_text_before_code_fence() {
     let markdown = r#"# Intent
 

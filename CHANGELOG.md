@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.6](https://github.com/DecapodLabs/decapod/compare/v0.181.5...v0.181.6) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json after the Docs release
+- Refresh VALIDATION.md after the Docs release
+- Refresh SEMANTICS.md after the Docs release
+- Refresh SECURITY.md after the Docs release
+- Refresh README.md after the Docs release
+- Refresh OPERATIONS.md after the Docs release
+- Refresh INTERFACES.md after the Docs release
+- Refresh INTENT.md after the Docs release
+- Refresh ARCHITECTURE.md after the Docs release
+- Refresh Dockerfile.decapod after the Docs release
+- Record reviews for the TOML materiality fix for issue #2278
+- Restore the reviewed TOML materiality specification
+- Record current-base review for TOML materiality
+- Integrate signed master after the Docs release
+- Refresh .manifest.json after the signer release
+- Refresh VALIDATION.md after the signer release
+- Refresh SEMANTICS.md after the signer release
+- Refresh SECURITY.md after the signer release
+- Refresh README.md after the signer release
+- Refresh OPERATIONS.md after the signer release
+- Refresh INTERFACES.md after the signer release
+- Refresh INTENT.md after the signer release
+- Refresh ARCHITECTURE.md after the signer release
+- Refresh Dockerfile.decapod after the signer release
+- Record reviews for the TOML materiality fix for issue #2278
+- Restore the reviewed TOML materiality specification
+- Record current-base review for TOML materiality
+- Integrate signed master after the signer release
+- Refresh .manifest.json for the TOML materiality repair
+- Refresh VALIDATION.md for the TOML materiality repair
+- Refresh SEMANTICS.md for the TOML materiality repair
+- Refresh SECURITY.md for the TOML materiality repair
+- Refresh README.md for the TOML materiality repair
+- Refresh OPERATIONS.md for the TOML materiality repair
+- Refresh INTERFACES.md for the TOML materiality repair
+- Refresh INTENT.md for the TOML materiality repair
+- Refresh ARCHITECTURE.md for the TOML materiality repair
+- Refresh Dockerfile.decapod for the TOML materiality repair
+- Record tests and spec reviews for the TOML parser
+- Document how the validator reads project configuration
+- Verify valid contract changes and malformed configuration
+- Parse complete project TOML in the materiality gate
+- Record the TOML materiality repair scope
+
 ## [0.181.5](https://github.com/DecapodLabs/decapod/compare/v0.181.4...v0.181.5) - 2026-12-08
 
 ### Other
