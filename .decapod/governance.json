@@ -1118,6 +1118,22 @@
       "proof_refs": [
         "tests/unit/lib_init_prompt_tests.rs"
       ]
+    },
+    "issue-2294-v18113-live-forge-review": {
+      "statement": "The prior 47 focused policy tests passed for unchanged review-source bytes, including exact review binding, original submission expiry, distinct accounts and dismissal controls.",
+      "falsifier": "An expired, withdrawn, nonindependent or different review authorizes validation, or a live independently authenticated exact review is refused in the positive fixture.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/repository_policy_approval.rs"
+      ]
+    },
+    "issue-2294-v18113-session-store-failure": {
+      "statement": "The isolated regression suite passed for the unchanged session implementation. A readable Local datastore before agent registration permits ordinary bootstrap, a valid existing session remains usable during contention, and unavailable policy refuses new issuance.",
+      "falsifier": "An unreadable policy store authorizes automatic issuance, a readable bootstrap is refused, or an established valid session must read policy before authenticating.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/lib_init_prompt_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1210,6 +1226,11 @@
       "id": "issue-2294-v18113-base-merge",
       "summary": "Integrate the signed v0.181.13 base into the authorization PR",
       "input_digest": "sha256:f4bc98f1f9c5d2797748c9a2da6373e7d735e71934b559f617cf3354cf3b3445"
+    },
+    {
+      "id": "issue-2294-v18113-reviews",
+      "summary": "Record the authorization proof and living-spec reviews",
+      "input_digest": "sha256:4e070a0c93344ed5e7e5f404628aa75703e9f4db5e46f12458f4dabff9a8d98d"
     }
   ],
   "intents": {
@@ -1254,33 +1275,33 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
-          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
-          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
+          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
+          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
           "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
-          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
-          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
+          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
+          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
           "spec_material_hash": "314572d9e4691fe371396e9201e9b2cc1168b337af26d9b65f36097ec95c81b5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The tracked operations guidance is unchanged, and the agent-executed recovery commands are documented in the interface spec.",
-          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
-          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
+          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
+          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
-          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
-          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
-          "spec_material_hash": "7d86c60735a2b74e054e60bf4822f84964a05c24300cc838c97642c0e87310d9"
+          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
+          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
@@ -1291,7 +1312,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796758089Z"
+      "updated_at": "1796759876Z"
     },
     "trajectory": {
       "active_boundaries": [
