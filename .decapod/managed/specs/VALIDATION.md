@@ -3175,3 +3175,11 @@ The carrier fixture compares canonical paths when checking the executor location
 ## Synthetic Git and GitHub CLI fixture writes
 
 The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
+
+### Expensive standalone-clone planning
+
+The workspace GC regression evaluates a disposable owned clone with a slow
+authenticated merge lookup. The first pass records exhaustion and preserves
+the candidate. A retry protects its unique ref and a later eligible pass
+reclaims the clone with a receipt. A directory-scan unit test verifies
+incomplete byte accounting stops at the cooperative deadline.
