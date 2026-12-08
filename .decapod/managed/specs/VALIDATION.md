@@ -3163,3 +3163,7 @@ The native socket regression sets an accepted stream to nonblocking mode before 
 ## Pinned mdBook installation
 
 Deploy Docs checks the pinned Linux mdBook archive before exposing its executable to later steps. A transient response can recover within the request retry limit. Unavailable and corrupt archives leave the runner path untouched.
+
+## Material project configuration changes
+
+Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.
