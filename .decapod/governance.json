@@ -1163,6 +1163,11 @@
       "id": "cp-rebind-reviews-01817",
       "summary": "Re-bind spec reviews for v0.181.7",
       "input_digest": "sha256:7bc05949c1ddca3354ab141db9ed0af8118d36a4cdacd96a1d12f55563d28e42"
+    },
+    {
+      "id": "cp-merge-master-01818",
+      "summary": "Merge origin/master (2a3f12123, PR #2296 / v0.181.8) into #2277 branch",
+      "input_digest": "sha256:5f7b0b275c267fbcc9e4c93a3f4e8b03c565f8d0453c9d25907f6cf7251e9a93"
     }
   ],
   "intents": {
