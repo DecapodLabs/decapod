@@ -1187,6 +1187,11 @@
       "id": "issue-2294-v18112-reviews",
       "summary": "Record the authorization proof and living-spec reviews",
       "input_digest": "sha256:24588b061250d3511dcfe4ff63a4b701b44d97e50309896beb098a39d3f81190"
+    },
+    {
+      "id": "issue-2294-hosted-bootstrap-recovery-plan",
+      "summary": "Record the hosted session compatibility regression",
+      "input_digest": "sha256:82587fdbc817429e7d8ac49408e8c5a5aa56081c4f056858633041626cbcf46a"
     }
   ],
   "intents": {
@@ -1220,7 +1225,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap. Require a distinct authenticated forge reviewer and fresh exact review evidence at both consumption and validation. Keep the Cloud and signed decision carriers independently verified.",
+      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap. Require a distinct authenticated forge reviewer and fresh exact review evidence at both consumption and validation. Keep the Cloud and signed decision carriers independently verified. Preserve established session authentication during validation datastore contention and qualify ordinary Local bootstrap through the policy store.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1268,7 +1273,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796755479Z"
+      "updated_at": "1796758089Z"
     },
     "trajectory": {
       "active_boundaries": [
