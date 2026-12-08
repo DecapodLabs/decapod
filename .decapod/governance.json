@@ -1873,6 +1873,11 @@
       "id": "chk-2236-post2288-architecture-md",
       "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
       "input_digest": "sha256:37c9bcd87e4624ac6473baa0f5b7b516eca43c7eda93e03a1be05df1b7640ea2"
+    },
+    {
+      "id": "chk-2236-post2288-intent-md",
+      "summary": "Refresh INTENT.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
+      "input_digest": "sha256:612e8cb464efafeb9fea4ccb06f212ea0f00e1504039da867bbd1e59ae378814"
     }
   ],
   "intents": {
