@@ -3167,3 +3167,7 @@ Deploy Docs checks the pinned Linux mdBook archive before exposing its executabl
 ## Material project configuration changes
 
 Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.
+
+## Synthetic Git and GitHub CLI fixture writes
+
+The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
