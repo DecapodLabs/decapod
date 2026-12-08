@@ -3032,7 +3032,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926`
+- Repository signal fingerprint: `eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3220,3 +3220,11 @@ Full workbranch validation reports the denied candidate path through PUBLICATION
 ## Keep Cloud security evidence separate from retained Local storage
 
 Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+
+## Linux setup proof artifacts
+
+Native publication reports the archive member, declared size kind, byte count, and limit in its existing `SNAPSHOT_NOT_READY` blocker detail. Archive decoding remains bounded and checks the exact provider artifact.
+
+## Host signer stream framing
+
+The host signer reads each Unix connection in blocking mode before decoding the newline-framed request. The accepted socket uses a 15-second read and write idle timeout. The listener continues nonblocking polling. Each framed request passes the existing signer or Cloud relay admission checks.

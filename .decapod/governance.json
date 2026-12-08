@@ -1099,6 +1099,11 @@
       "id": "issue-2278-reviewed-parser",
       "summary": "Record tests and spec reviews for the TOML parser",
       "input_digest": "sha256:65d6d288fbb967394b9b574b62486c497fbdf899b2f4f703378291e401c97826"
+    },
+    {
+      "id": "issue-2278-after-2257-merge",
+      "summary": "Integrate signed master after the signer release",
+      "input_digest": "sha256:c6514059577ab79be5f36eb015e2679fe3a0af780ad44e5366c35875802d2b9d"
     }
   ],
   "intents": {
