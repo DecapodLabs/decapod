@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
+    "accepted_commit": "de74af0b0c882a0f255065e5beeddf910221b52a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,57 +1075,31 @@
     }
   },
   "change": {
-    "id": "change_01M99Y5NHDWG1G5JYHKBYJ444Z",
-    "base_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
+    "id": "change_01M9AKP2W13HZW5HWHRZWMZ3KY",
+    "base_commit": "de74af0b0c882a0f255065e5beeddf910221b52a",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2212-2213-after-2278-composed-evidence": {
-      "statement": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.",
-      "falsifier": "The fixture accepts an executor outside the canonical scratch directory or expects x86-64 behavior on an ARM64 runner.",
+    "claim-2294-auth": {
+      "statement": "Verification-source classification eliminates Bible Within Reach false positives without weakening proof/workflow protection, removes all DECAPOD_AGENT_ID=operator and human CLI instructions, enables basic-trust agent receipt consumption with 5-way principal separation, and denies privileged session auto-acquisition",
+      "falsifier": "Any regression in repository_profile unit tests, plugins_policy_tests, policy_self_authorization_1776, doc_alignment, or source_ci_profile_policy",
       "status": "supported",
       "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
-    },
-    "issue-2212-2213-v01813-portable": {
-      "statement": "The same fixture file passes the applicable macOS and native Linux ARM64 tests with root containment and unsupported-context refusals exercised.",
-      "falsifier": "The executor escapes the canonical scratch directory or an unsupported architecture runs a reviewed recipe.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
+        "cargo-clippy",
+        "cargo-test:plugins_policy_tests",
+        "cargo-test:repository_profile"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2212-2213-v01813-scope",
-      "summary": "Record scope for portable source-CI fixtures",
-      "input_digest": "sha256:49677f0d1e4611e87d73233d76863f260a034b9433997901afedeeb7c7234447"
-    },
-    {
-      "id": "issue-2212-2213-v01813-reviewed",
-      "summary": "Record portable source-CI fixture evidence",
-      "input_digest": "sha256:cba91e1fc4fc11a86052f7a2bc300d05ed5c846674b0ed4ebe02b619053483de"
-    },
-    {
-      "id": "issue-2212-2213-after-2278-merge",
-      "summary": "Integrate signed master after the TOML materiality release",
-      "input_digest": "sha256:656836574442daf34cdbc16eb06cb7c002a4bd9ffacb11a32b2ed5f7cfd19a0d"
-    },
-    {
-      "id": "issue-2212-2213-after-2278-scope",
-      "summary": "Record current-base review for the source-CI fixtures",
-      "input_digest": "sha256:75722a73db50a6eff8185b967c5f1e481576d10d9961b0e9aaf4f89e9d87cd23"
-    },
-    {
-      "id": "issue-2212-2213-after-2278-reviews",
-      "summary": "Record reviews for the portable source-CI fixtures",
-      "input_digest": "sha256:a5e9c88c3c70b59372ae4c91bdae596942838ede6ac8f3f59be90f14f771e6d4"
+      "id": "cp-2294-001",
+      "summary": "feat(events): index policy_transition subjects for consumed transition receipts (#2294)",
+      "input_digest": "sha256:ac2eb654a4c2c0b56ce7c12e0aa1a04dbb9052ebe1a1f38d6b0a0c6bf318647f"
     }
   ],
   "intents": {
-    "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z": {
+    "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1135,14 +1109,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+      "id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
-      "refined_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
+      "raw_intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
+      "refined_intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1155,88 +1129,126 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64.",
+      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
       "phases": [],
       "proof_hooks": [
-        "Preserve the exact tested fixture bytes and locked dependencies when integrating signed master."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
-          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
-          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep the source-CI policy fixtures portable (#2212 and #2213)",
+      "title": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
       "todo_ids": [
-        "bugs_01m99y0amzv9vy0y"
+        "bugs_01m9akeh845474cm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796717980Z"
+      "updated_at": "1796729411Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:541f89d2cc67b893f9aeea6591ab6e9f3f14f6996607085459b2d44dbf438cef",
-      "checks": [],
+      "artifact_hash": "sha256:973f04947679af2bb1a7db2d79c3f9d04b06ed0b69e4f8df4b91d396e0be22f7",
+      "checks": [
+        {
+          "name": "cargo-clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "plugins-policy-integration-tests",
+          "status": "passed"
+        },
+        {
+          "name": "repository-profile-unit-tests",
+          "status": "passed"
+        },
+        {
+          "name": "source-ci-profile-policy",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9AKP30M3MF697TC64G68PWT",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9AKP30M3MF697TC64G68PWT": {
+            "evidence_only": true,
+            "id": "branch_01M9AKP30M3MF697TC64G68PWT",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/recovery_plan.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/lib.rs",
+                  "45/45 repository_profile unit tests, 24/24 plugins_policy_tests, 5/5 doc_alignment, 9/9 minimal_recovery_plan_2011, 9/9 policy_self_authorization_1776, 60/60 source_ci_profile_policy, and cargo clippy -D warnings passed"
+                ],
+                "proof_refs": [
+                  "cargo-fmt",
+                  "cargo-clippy",
+                  "repository-profile-unit-tests",
+                  "plugins-policy-integration-tests",
+                  "source-ci-profile-policy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+      "evidence": [
+        "45/45 repository_profile unit tests, 24/24 plugins_policy_tests, 5/5 doc_alignment, 9/9 minimal_recovery_plan_2011, 9/9 policy_self_authorization_1776, 60/60 source_ci_profile_policy, and cargo clippy -D warnings passed"
+      ],
+      "inspected_files": [
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/policy.rs"
+      ],
+      "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1244,10 +1256,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M99Y5NNE19GT8ERVP2G6B1NZ",
+      "run_id": "branch_01M9AKP30M3MF697TC64G68PWT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m99y0amzv9vy0y",
+      "task_id": "bugs_01m9akeh845474cm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

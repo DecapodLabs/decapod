@@ -142,6 +142,17 @@ fn subject_for_stream(stream: &str, event: &Value) -> (Option<String>, Option<St
                     .map(str::to_string),
             )
         }
+        ASSURANCE
+            if event.get("event_type").and_then(Value::as_str)
+                == Some("policy.transition.receipt_consumed") =>
+        {
+            let id = event
+                .pointer("/decision_subject/transition_id")
+                .or_else(|| event.get("transition_id"))
+                .and_then(Value::as_str)
+                .map(str::to_string);
+            (Some("policy_transition".into()), id)
+        }
         _ => (None, None),
     }
 }
