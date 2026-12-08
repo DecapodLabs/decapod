@@ -6694,13 +6694,16 @@ fn ensure_session_valid_in_dir(
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
-    // A valid existing session can be authenticated independently. The
-    // auto-acquire path itself must obtain the current policy classification.
-    let is_privileged = matches!(
-        is_privileged_session_identity(&store_root, agent_id),
-        Ok(true)
-    );
-    let strict_no_auto = !allow_process_cache || no_auto_acquire || is_privileged;
+    // An existing session authenticates through its own credentials. Consult
+    // policy only for recovery and issuance so that valid requests can report
+    // datastore contention from the operation that actually needs the store.
+    let is_privileged = || {
+        matches!(
+            is_privileged_session_identity(&store_root, agent_id),
+            Ok(true)
+        )
+    };
+    let strict_no_auto = !allow_process_cache || no_auto_acquire;
     let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
     let expired_local_agents = if is_cloud {
         cleanup_expired_sessions(project_root, None)?
@@ -6716,7 +6719,7 @@ fn ensure_session_valid_in_dir(
         read_agent_session_with_governance_fallback(project_root, agent_id)?
     };
     let Some((session, session_root)) = session_lookup else {
-        if is_privileged {
+        if is_privileged() {
             return Err(privileged_auto_acquire_denied(
                 agent_id,
                 "no pre-established active session found",
@@ -6732,7 +6735,7 @@ fn ensure_session_valid_in_dir(
 
     let backend = configured_session_backend(project_root);
     if !session_token_matches_backend(&session.token, backend) {
-        if is_privileged {
+        if is_privileged() {
             return Err(privileged_auto_acquire_denied(
                 agent_id,
                 "session backend mismatch",
@@ -6761,7 +6764,7 @@ fn ensure_session_valid_in_dir(
                 &[agent_id.to_string()],
             );
         }
-        if is_privileged {
+        if is_privileged() {
             return Err(privileged_auto_acquire_denied(
                 agent_id,
                 "existing session expired",
@@ -6775,12 +6778,8 @@ fn ensure_session_valid_in_dir(
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
     }
 
-    if agent_id == "unknown" && !strict_no_auto {
-        return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
-    }
-
     let Some(supplied_p) = supplied_password else {
-        if is_privileged {
+        if is_privileged() {
             return Err(privileged_auto_acquire_denied(
                 agent_id,
                 "explicit pre-established session password required",
@@ -6795,7 +6794,7 @@ fn ensure_session_valid_in_dir(
     };
     let supplied_hash = hash_password(supplied_p, &session.token);
     if supplied_hash != session.password_hash {
-        if is_privileged {
+        if is_privileged() {
             return Err(privileged_auto_acquire_denied(
                 agent_id,
                 "supplied session password does not match active session",
