@@ -437,6 +437,7 @@ fn structured_init_proof_config() -> DecapodProjectConfig {
         }],
         executions: BTreeMap::new(),
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     });
     config.proof.commands = vec![
         proof::ProofDef {
