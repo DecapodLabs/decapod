@@ -1958,6 +1958,11 @@
       "id": "chk-2236-v01816-semantics-md",
       "summary": "Refresh SEMANTICS.md on signed v0.181.6 (#2236)",
       "input_digest": "sha256:b7e751d392d0d81fb33970a7f8467d4c54bd9a6d8d94a429d87bdbc12b6b1968"
+    },
+    {
+      "id": "chk-2236-v01816-validation-md",
+      "summary": "Refresh VALIDATION.md on signed v0.181.6 (#2236)",
+      "input_digest": "sha256:68b4b407acba0d8f3a3a6a9d781695a2206093e8777287218d6c54a2da1c1138"
     }
   ],
   "intents": {
