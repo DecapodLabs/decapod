@@ -3167,3 +3167,7 @@ Deploy Docs checks the pinned Linux mdBook archive before exposing its executabl
 ## Material project configuration changes
 
 Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.
+
+## Rollout for shared Rustup download recovery
+
+The controller recognizes the exact reviewed retry action at its registered GitHub Actions carrier path. The controller release precedes activation. Required checks, exclusions, stages, and tracked carrier modes remain bound to the accepted validation contract.
