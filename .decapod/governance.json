@@ -1080,6 +1080,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2278-after-2257-composed-evidence": {
+      "statement": "Classify material project configuration changes using whole TOML documents and preserve review for malformed input. The applicable focused tests passed on the composition.",
+      "falsifier": "A changed proof section is reported as an unreadable document or invalid TOML skips the conservative review.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/project_specs_tests.rs"
+      ]
+    },
     "issue-2278-config-document-parser": {
       "statement": "Valid TOML changes identify the affected section and malformed documents preserve the conservative refusal. All project-spec tests passed with this source.",
       "falsifier": "A valid proof change is reported as unparseable or a malformed document skips required review.",
@@ -1109,6 +1117,11 @@
       "id": "issue-2278-after-2257-scope",
       "summary": "Record current-base review for TOML materiality",
       "input_digest": "sha256:26b78a45f2250c57eaa51d95e3f282696c0c2d152f884d710f6a9294dcba0b06"
+    },
+    {
+      "id": "issue-2278-after-2257-reviews",
+      "summary": "Record reviews for the TOML materiality fix for issue #2278",
+      "input_digest": "sha256:9ad52862f2ec501891936be6432642be197a55a5eb33b1c3f95ce133c3f98395"
     }
   ],
   "intents": {
@@ -1152,33 +1165,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
-          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
-          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
+          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
+          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
+          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
-          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
-          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
-          "spec_material_hash": "b487952f1ccef1895a42fc6fb4607944b4b06a4cdc6a5ae0a4f08d7438ed817d"
+          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
+          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
+          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
-          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
-          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
-          "spec_material_hash": "c03a78e8579add3c54bc292544fc70857cf7c15b2cd472d6cb6dd0e25121ce7c"
+          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
+          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
+          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
+          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
-          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
-          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
+          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
+          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
+          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1190,7 +1203,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796706111Z"
+      "updated_at": "1796706255Z"
     },
     "trajectory": {
       "active_boundaries": [
