@@ -1099,6 +1099,11 @@
       "id": "issue-2281-reviewed-budget",
       "summary": "Record workspace GC proof and spec reviews",
       "input_digest": "sha256:51dba43804bd191c6973114e2888a05f2611fe0ea48ca8c45f637e740f794324"
+    },
+    {
+      "id": "issue-2281-scan-scope",
+      "summary": "Record deadline scope for GC directory traversal",
+      "input_digest": "sha256:62f346e34622679b422b5dc45d55063237d6331aab22ea1394d4e0880d3227f3"
     }
   ],
   "intents": {
@@ -1132,10 +1137,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Compare canonical and standalone refs in batches and defer a GC candidate that runs out of wall-clock budget before its effect. Preserve the exact ownership, merged source, custody and unique work checks.",
+      "intent": "Defer workspace GC before reclamation when a single candidate exhausts the original wall-clock budget. Carry that deadline through recursive byte measurement while preserving exact custody, ref, identity, and accounting checks.",
       "phases": [],
       "proof_hooks": [
-        "Reproduce a single slow authenticated candidate, verify preserved data and a truthful budget report, and retry with matching tags and a unique local ref."
+        "Exercise partial directory traversal, expired and unbounded measurements, and the complete workspace reclamation integration suite."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1172,7 +1177,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796698152Z"
+      "updated_at": "1796731956Z"
     },
     "trajectory": {
       "active_boundaries": [
