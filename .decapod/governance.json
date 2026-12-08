@@ -1145,6 +1145,11 @@
       "id": "issue-2301-v18112-current-base-merge",
       "summary": "Integrate signed v0.181.12 source and release",
       "input_digest": "sha256:aa5b42480d67bdf32cd5afd067d5a3b51c0623d2bb6c218afdeacc04f43f6c20"
+    },
+    {
+      "id": "issue-2301-v18112-current-base-scope",
+      "summary": "Record the datastore test scope on the signed release",
+      "input_digest": "sha256:698b4b2c48e496f5979d63d5da8af91d7b50260dba69647bb4fce2b29e2abe2a"
     }
   ],
   "intents": {
@@ -1325,7 +1330,7 @@
       "original_request": "Continue merging qualifying work and isolate the smallest repair for any discovered regression.",
       "phases": [],
       "proof_hooks": [
-        "Run the datastore contract and semantic inventory conformance suites with byte-identical v0.181.11 manifests and the reviewed historical inventory."
+        "Run the datastore contract and semantic inventory conformance suites with byte-identical v0.181.12 manifests and the reviewed historical inventory."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1370,7 +1375,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796748809Z"
+      "updated_at": "1796755070Z"
     },
     "trajectory": {
       "active_boundaries": [
