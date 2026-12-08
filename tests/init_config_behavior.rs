@@ -1278,7 +1278,8 @@ fn targeted_init_only_backs_up_selected_entrypoints() {
         let tmp = tempdir().expect("tempdir");
         let root = tmp.path();
         for file in files {
-            fs::write(root.join(file), format!("Authored {file} guidance\n")).expect("write fixture");
+            fs::write(root.join(file), format!("Authored {file} guidance\n"))
+                .expect("write fixture");
         }
         let mut args = vec![
             "init",
