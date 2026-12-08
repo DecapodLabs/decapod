@@ -1104,6 +1104,11 @@
       "id": "issue-2286-after-2278-merge",
       "summary": "Integrate signed master after the signed TOML materiality release",
       "input_digest": "sha256:8a84e761cbb6f052e87edff8280a3d68dcd11edb9beb68969f93d9d5a8a2b6fb"
+    },
+    {
+      "id": "issue-2286-after-2278-scope",
+      "summary": "Record current-base review for targeted entrypoint initialization",
+      "input_digest": "sha256:5fad1baea50a6c123aa4e1dbd40229884d1f80a41bcdfadf8cd71e1bfb14af2e"
     }
   ],
   "intents": {
@@ -1137,10 +1142,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Apply the same selected entrypoint set to backup and regeneration in targeted init.",
+      "intent": "Use the same targeted entrypoint selection for backup and regeneration.",
       "phases": [],
       "proof_hooks": [
-        "Verify targeted AGENTS-only, implicit AGENTS with CLAUDE, and all-entrypoint modes using existing authored files."
+        "Verify targeted agent flags, implicit AGENTS, all-entrypoint precedence and the existing default backup case."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796708423Z"
+      "updated_at": "1796718961Z"
     },
     "trajectory": {
       "active_boundaries": [
