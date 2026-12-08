@@ -3145,3 +3145,7 @@ The supported native and external workspace fixtures run together. The public cu
 ## Keep Cloud security evidence separate from retained Local storage
 
 The linked-checkout fixture preserves retained Local bytes across Cloud cutover and requires hosted evidence for mandatory execution witnesses. The existing Local action admission suite covers the Local checks.
+
+## Linux setup proof artifacts
+
+The Linux Bazel setup executable omits debug sections to fit the authenticated archive’s existing member limit. The archive tests exercise the accepted limits and identify whether the compressed or expanded size exceeded its bound. Hosted proof must validate the exact provider output before publication.
