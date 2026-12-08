@@ -1350,6 +1350,11 @@
       "id": "issue-2176-after-2172-merge",
       "summary": "Integrate signed master after workspace storage convergence",
       "input_digest": "sha256:f82319c24742e4550e1432db3591227881f78505e4d922efbd498fc3e4e85661"
+    },
+    {
+      "id": "issue-2176-after-2172-scope",
+      "summary": "Record the rebased scope for issue #2176",
+      "input_digest": "sha256:4d343604586049f64fc6db5377cce28147410b34f1dbece02c12959eac8c2be0"
     }
   ],
   "intents": {
@@ -1383,13 +1388,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Resolve checkout-scoped Cloud backend and hosted custody cleanly during a Local to Cloud cutover PR worktree and inherited Cloud worktrees, preserve historical .decapod/data/decapod.db untouched without silent SQLite fallback, keep non-cutover Local repos fail-closed on remote routes and maintenance BACKEND_MISMATCH, and fix cloud orgs seat attribution for enriched responses and owner-prefixed project IDs.",
+      "intent": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior. Keep the Linux setup artifact within the existing native custody archive bound.",
       "phases": [],
       "proof_hooks": [
-        "cargo clippy --all-targets --all-features -- -D warnings",
-        "cargo test --test cloud_cutover_2176 --test cloud_admin_boundary --test sqlite_maintenance",
-        "cargo test --lib cloud_workspace",
-        "decapod validate"
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1423,7 +1425,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796396990Z"
+      "updated_at": "1796688850Z"
     },
     "trajectory": {
       "active_boundaries": [
