@@ -1778,6 +1778,11 @@
       "id": "chk-2236-post2287-interfaces-md",
       "summary": "Refresh INTERFACES.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
       "input_digest": "sha256:bb5765e349cd985f5297bcf6c7f0d1acc05bb5e4e9354c289248335a5df123d3"
+    },
+    {
+      "id": "chk-2236-post2287-operations-md",
+      "summary": "Refresh OPERATIONS.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
+      "input_digest": "sha256:c37f5f62bca511c5419ce4803797c6093959967bc3880d51dd379f83c5b22d9f"
     }
   ],
   "intents": {
