@@ -1104,6 +1104,11 @@
       "id": "issue-2181-v01814-merge",
       "summary": "Integrate signed master after the signed relay release",
       "input_digest": "sha256:a37e7ad56fb97cddea6ca58a7d42e13cbddb87ce4ae20b21ea4a6176bcf056d9"
+    },
+    {
+      "id": "issue-2181-v01814-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:229ea28e3b50a631d5a174353ee902b582dfdd191608100d3d88189020a75695"
     }
   ],
   "intents": {
@@ -1137,10 +1142,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Prevent the request-failure tests from retaining writable descriptors on their synthetic Git and GitHub CLI executables during another test fork.",
+      "intent": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests.",
       "phases": [],
       "proof_hooks": [
-        "Run all eight request-failure tests with the proven child-process fixture writer. Confirm that the change is test-only."
+        "Bind the exact synthetic provider fixture to the accepted release and reproduce the Linux-hosted test suite."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796702210Z"
+      "updated_at": "1796707957Z"
     },
     "trajectory": {
       "active_boundaries": [
