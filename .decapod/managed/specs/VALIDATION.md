@@ -3194,3 +3194,10 @@ step is absent or still pending. The recheck preserves the existing deadline,
 job identity, other job evidence, and original archive inventory. It accepts
 only one completed, successful upload step. The archive and its inner
 producer evidence still require independent verification.
+
+### Datastore inventory qualification and package versions
+
+The logical datastore inventory names the release and accepted source that
+qualified it. The conformance test pins that pair and independently checks
+the live SQLite schema, format versions, and canonical inventory digest.
+A package-only version bump preserves the reviewed inventory identity.
