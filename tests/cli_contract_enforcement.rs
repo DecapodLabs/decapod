@@ -1538,10 +1538,31 @@ mod documented_bootstrap {
             "expected core trust gate for basic caller, got: {denied_err}"
         );
 
-        // With core trust ('operator'), executing the exact recommended command
-        // creates RISKMAP.json and clears both verify and validate warnings.
+        // With an explicit authenticated core-trust ('operator') session, executing the
+        // exact recommended command creates RISKMAP.json and clears both verify and
+        // validate warnings. Privileged identities must acquire a session explicitly
+        // rather than relying on implicit auto-acquisition (#2294).
+        let op_session = success(
+            cli("operator", &["session", "acquire"], &[]),
+            "acquire explicit operator session",
+        );
+        let op_stdout = String::from_utf8_lossy(&op_session.stdout);
+        let op_pw = op_stdout
+            .lines()
+            .find_map(|line| {
+                line.trim()
+                    .strip_prefix("Password:")
+                    .map(|pw| pw.trim().to_string())
+            })
+            .unwrap_or_else(|| {
+                panic!("expected Password: in operator session acquire:\n{op_stdout}")
+            });
         success(
-            cli("operator", &tokens[1..], &[]),
+            cli(
+                "operator",
+                &tokens[1..],
+                &[("DECAPOD_SESSION_PASSWORD", op_pw.as_str())],
+            ),
             "execute recommended riskmap init",
         );
         assert!(root.join(".decapod/data/RISKMAP.json").exists());
