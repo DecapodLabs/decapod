@@ -1,3 +1,9 @@
+## Request-scoped native actor & supervised validation-worker isolation (#2236)
+
+- **No ambient actor authority in native library calls (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`)**: `resolve_authenticated_workspace_actor` enforces that native `execute_library_rpc` callers (`allow_process_session_cache == false`) never inherit process-global `DECAPOD_AGENT_ID` or elevate authority from an unauthenticated actor string. Authenticated calls strictly verify `session_password` against `(project_root, agent_id)` (refusing wrong/expired/cross-actor credentials with `INVALID_SESSION`); unauthenticated discovery requests degrade to `"unknown"` with zero authoring scope (`can_work = false`); `run_validation_in_process_for_library` and `finalize_workbranch_readiness` thread explicit request actors; and CLI RPC preserves explicit `DECAPOD_AGENT_ID` boundary translation.
+- **Zero cross-worktree session shadowing & broker attribution bleed (`src/decapod/lib.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/todo.rs`)**: `handle_session_acquire` checks `read_agent_session_with_governance_fallback` so linked worktree calls cannot shadow an active governance-root session; `handle_agent_registry_query` drops ambient `DECAPOD_AGENT_ID`/`DECAPOD_AGENT_PROVIDER`/`DECAPOD_SESSION_ID`/`DECAPOD_TASK_ID` fallback in native mode; and `DbBroker::with_caller_agent_id` pins explicit request identity into `BrokerEvent.caller_agent_id` for `todo.claim`, `todo.add`, and `store.upsert`.
+- **Supervised validation-worker isolation & fail-closed embedded boundary (`src/decapod/lib.rs`, `src/decapod/core/validate.rs`)**: `build_validation_worker_command` scrubs `VALIDATION_WORKER_SCRUBBED_ENV_VARS` (`DECAPOD_AGENT_ID`, `DECAPOD_AGENT_PROVIDER`, `DECAPOD_SESSION_ID`, `DECAPOD_SESSION_PASSWORD`, `DECAPOD_TASK_ID`, `DECAPOD_CORRELATION_ID`, `DECAPOD_CAUSATION_ID`, `DECAPOD_IDEMPOTENCY_KEY`) before pinning explicit `DECAPOD_VALIDATE_ACTOR` and `DECAPOD_AGENT_ID` without passing session passwords to workers. `run_validation_worker_command` fails closed on missing `DECAPOD_VALIDATE_ACTOR` or conflicting `DECAPOD_AGENT_ID` (`VALIDATE_WORKER_ACTOR_MISMATCH`). Child worker dispatch with `allow_cli_worker_exec == false` fails closed with `VALIDATE_WORKER_UNSUPPORTED_PROFILE`, and in-flight worker cancellation terminates the child and reports `CANCELLED_UNCERTAIN_EFFECT`.
+
 ## Fail-closed workspace reclamation, identity pinning, Dactyl 0.25.0 privacy sanitization, and Propodus #299 custody safety (#2034, #2035, #2161)
 
 - **Committed-base capacity authority (`src/decapod/core/workspace_capacity.rs`)**: `[workspace]` disk floors (`min_free_bytes`) and budgets are read strictly from `{base_commit}:.decapod/config.toml` via `history_git` so unaccepted candidate edits cannot weaken host capacity bounds.
@@ -1746,8 +1752,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a257cee81e73b329f753d7ec29db5804f3ae63290014e19fa7bce9329fa59996`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
+- Repository signal fingerprint: `3c91d30e81c78cf7f3b35964553c4c4e5b7b127f6dce76a0ee1df889b8e4d08a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (319 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

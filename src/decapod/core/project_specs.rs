@@ -1547,8 +1547,8 @@ fn config_contract_changes(base_toml: Option<&str>, head_toml: Option<&str>) -> 
         return vec![".decapod/config.toml added or removed".to_string()];
     };
     let (Ok(base_val), Ok(head_val)) = (
-        base_raw.parse::<toml::Value>(),
-        head_raw.parse::<toml::Value>(),
+        toml::from_str::<toml::Value>(base_raw),
+        toml::from_str::<toml::Value>(head_raw),
     ) else {
         return vec![".decapod/config.toml unparseable".to_string()];
     };

@@ -21,7 +21,6 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
-use std::time::Instant;
 use walkdir::WalkDir;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -260,33 +259,11 @@ pub fn measure_directory_bytes_with_seen(
     root: &Path,
     seen_inodes: &mut HashSet<(u64, u64)>,
 ) -> DirectoryByteUsage {
-    measure_directory_bytes_while(root, seen_inodes, || true)
-}
-
-/// Return no measurement when the traversal cannot finish within the deadline.
-pub(crate) fn measure_directory_bytes_before(
-    root: &Path,
-    deadline: Option<Instant>,
-) -> Option<DirectoryByteUsage> {
-    let keep_scanning = || deadline.is_none_or(|limit| Instant::now() < limit);
-    if !keep_scanning() {
-        return None;
-    }
-    let usage = measure_directory_bytes_while(root, &mut HashSet::new(), &keep_scanning);
-    keep_scanning().then_some(usage)
-}
-
-fn measure_directory_bytes_while(
-    root: &Path,
-    seen_inodes: &mut HashSet<(u64, u64)>,
-    mut keep_scanning: impl FnMut() -> bool,
-) -> DirectoryByteUsage {
     let mut usage = DirectoryByteUsage::default();
     if !root.exists() {
         return usage;
     }
-    let entries = WalkDir::new(root).follow_links(false).into_iter();
-    for entry in entries.take_while(|_| keep_scanning()).flatten() {
+    for entry in WalkDir::new(root).follow_links(false).into_iter().flatten() {
         let Ok(meta) = entry.metadata() else {
             continue;
         };
@@ -977,35 +954,5 @@ pub(crate) fn is_owner_process_alive(pid: Option<u32>) -> bool {
     {
         let _ = pid;
         true
-    }
-}
-
-#[cfg(test)]
-mod directory_scan_tests {
-    use super::*;
-
-    #[test]
-    fn expired_scan_has_no_measurement_and_unbounded_retry_is_complete() {
-        let root = tempfile::tempdir().unwrap();
-        fs::write(root.path().join("first"), b"first").unwrap();
-        fs::write(root.path().join("second"), b"second").unwrap();
-
-        assert!(measure_directory_bytes_before(root.path(), Some(Instant::now())).is_none());
-
-        let mut remaining_entries = 2usize;
-        let partial = measure_directory_bytes_while(root.path(), &mut HashSet::new(), || {
-            let should_continue = remaining_entries > 0;
-            remaining_entries = remaining_entries.saturating_sub(1);
-            should_continue
-        });
-        assert_eq!(partial.file_count, 1);
-
-        let full = measure_directory_bytes_before(root.path(), None).unwrap();
-        assert_eq!(full.file_count, 2);
-        assert_eq!(full.apparent_bytes, 11);
-        assert_eq!(
-            full.physical_bytes,
-            measure_directory_bytes(root.path()).physical_bytes
-        );
     }
 }

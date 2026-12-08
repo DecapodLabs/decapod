@@ -1118,6 +1118,11 @@
       "id": "issue-2281-directory-scan-evidence-recorded",
       "summary": "Record tested scan and reclamation evidence",
       "input_digest": "sha256:b91e6e7aa860f8057416e08c20cdc0542e5a0534e048ce8329664f79200df76f"
+    },
+    {
+      "id": "issue-2281-v01819-merge",
+      "summary": "Integrate the signed v0.181.9 workspace baseline",
+      "input_digest": "sha256:adfe4ce9ccec0630abfef10d784e958ff575778e89dae609b203f0150ada0f1e"
     }
   ],
   "intents": {

@@ -522,9 +522,24 @@ pub(crate) fn capture_task_binding(
     capture_task_binding_inner(store, root, true)
 }
 
+#[allow(dead_code)]
 pub(crate) fn capture_task_binding_with_budget(
     store: &Store,
     root: &Path,
+    validation_budget: Duration,
+) -> Result<Option<ValidationBinding>, DecapodError> {
+    capture_task_binding_with_budget_for_actor(
+        store,
+        root,
+        &crate::current_agent_id(),
+        validation_budget,
+    )
+}
+
+pub(crate) fn capture_task_binding_with_budget_for_actor(
+    store: &Store,
+    root: &Path,
+    agent_id: &str,
     validation_budget: Duration,
 ) -> Result<Option<ValidationBinding>, DecapodError> {
     if history_is_cloud(store, root)? {
@@ -542,7 +557,13 @@ pub(crate) fn capture_task_binding_with_budget(
     );
     let min_ttl_secs = validation_budget.as_secs().saturating_add(300);
     if let todo::ValidationLeaseTtl::Low { advisory, .. } =
-        todo::ensure_validation_lease_ttl(&store.root, task_id, min_ttl_secs, mode)?
+        todo::ensure_validation_lease_ttl_for_actor(
+            &store.root,
+            task_id,
+            agent_id,
+            min_ttl_secs,
+            mode,
+        )?
     {
         eprintln!("{advisory}");
     }
