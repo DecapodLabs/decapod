@@ -1079,11 +1079,26 @@
     "base_commit": "9d0c740351e2d713b465748c97c7326ae32c3f73",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2281-bounded-reclamation": {
+      "statement": "A single slow authenticated standalone clone remains for retry with an exhausted budget report. A unique cloned ref remains protected and the safe retry records a receipt.",
+      "falsifier": "A candidate begins reclamation after its budget expires or recovery loses an unmatched local ref.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2281-scope",
       "summary": "Record scope for bounded workspace reclamation",
       "input_digest": "sha256:d20f527afde39599cf53967f49a050796e9ef82e119b8548d97cd12256d226b4"
+    },
+    {
+      "id": "issue-2281-reviewed-budget",
+      "summary": "Record workspace GC proof and spec reviews",
+      "input_digest": "sha256:51dba43804bd191c6973114e2888a05f2611fe0ea48ca8c45f637e740f794324"
     }
   ],
   "intents": {
@@ -1123,6 +1138,32 @@
         "Reproduce a single slow authenticated candidate, verify preserved data and a truthful budget report, and retry with matching tags and a unique local ref."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing collector retains its interfaces and ownership, merge, custody, uniqueness, and receipt checks. Candidate accounting defers attempts that exhaust the wall-clock budget.",
+          "reviewed_code_fingerprint": "a257cee81e73b329f753d7ec29db5804f3ae63290014e19fa7bce9329fa59996",
+          "reviewed_diff_fingerprint": "ab9445e9101c2e8fc35a084d8f58ae2bc71f253ca257dfdda34f1e1a9b7d2610",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing collector retains its interfaces and ownership, merge, custody, uniqueness, and receipt checks. Candidate accounting defers attempts that exhaust the wall-clock budget.",
+          "reviewed_code_fingerprint": "a257cee81e73b329f753d7ec29db5804f3ae63290014e19fa7bce9329fa59996",
+          "reviewed_diff_fingerprint": "ab9445e9101c2e8fc35a084d8f58ae2bc71f253ca257dfdda34f1e1a9b7d2610",
+          "spec_material_hash": "b487952f1ccef1895a42fc6fb4607944b4b06a4cdc6a5ae0a4f08d7438ed817d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing collector retains its interfaces and ownership, merge, custody, uniqueness, and receipt checks. Candidate accounting defers attempts that exhaust the wall-clock budget.",
+          "reviewed_code_fingerprint": "a257cee81e73b329f753d7ec29db5804f3ae63290014e19fa7bce9329fa59996",
+          "reviewed_diff_fingerprint": "ab9445e9101c2e8fc35a084d8f58ae2bc71f253ca257dfdda34f1e1a9b7d2610",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Bound the workspace GC clone ref scan and report expired budgets (#2281)",
@@ -1131,7 +1172,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796697626Z"
+      "updated_at": "1796698152Z"
     },
     "trajectory": {
       "active_boundaries": [
