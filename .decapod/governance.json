@@ -1123,6 +1123,11 @@
       "id": "issue-2281-v01819-merge",
       "summary": "Integrate the signed v0.181.9 workspace baseline",
       "input_digest": "sha256:adfe4ce9ccec0630abfef10d784e958ff575778e89dae609b203f0150ada0f1e"
+    },
+    {
+      "id": "issue-2281-v01819-plan",
+      "summary": "Record current-base workspace budget scope",
+      "input_digest": "sha256:a58f8e5178c18475250392ebd469ca0234f1f1c90f8d24aa8f4c959edd3bbf82"
     }
   ],
   "intents": {
@@ -1156,10 +1161,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Defer workspace GC before reclamation when a single candidate exhausts the original wall-clock budget. Carry that deadline through recursive byte measurement while preserving exact custody, ref, identity, and accounting checks.",
+      "intent": "Apply one cooperative Local reclamation budget across candidate evaluation and recursive byte accounting. Report budget exhaustion and retain unresolved candidates for retry.",
       "phases": [],
       "proof_hooks": [
-        "Exercise partial directory traversal, expired and unbounded measurements, and the complete workspace reclamation integration suite."
+        "Recheck the exact tested storage scanner and standalone clone control, including safe retry with a unique ref."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1196,7 +1201,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796731956Z"
+      "updated_at": "1796739117Z"
     },
     "trajectory": {
       "active_boundaries": [
