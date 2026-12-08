@@ -1113,6 +1113,11 @@
       "id": "issue-2277-p1-merge-reviews",
       "summary": "Re-bind spec reviews after integrating signed master (e8afaba6a)",
       "input_digest": "sha256:d9396ce3ec6f207e314cea47df5a033b87adbaf0fa27bae7df48726343f35bdc"
+    },
+    {
+      "id": "issue-2277-p1-merge-982019ab3",
+      "summary": "Integrate signed master release v0.181.5 (982019ab3)",
+      "input_digest": "sha256:d7460699920c8a6dff34d0019d9a13d970b0170ba88d362bbf8fd4c9a37599e3"
     }
   ],
   "intents": {
