@@ -607,3 +607,11 @@ reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-t
 ## Review Linux setup build input changes
 
 When the Linux Bazel setup target changes, review and record the new complete source inventory under `proof.required_profile.reviewed_sources_digest`. Verify the exact setup artifact through native publication and check that its executable fits the existing member limit. An oversized-member refusal names the archive member and its declared count in bytes so the producer can be corrected.
+
+### Workspace GC candidate deadline
+
+Workspace reclamation shares the controller deadline across candidate
+evaluation and directory size scans. The collector checks the deadline
+between filesystem entries, reports exhaustion, and preserves candidates
+with an incomplete measurement for a later pass. The existing merge,
+custody, uniqueness, and effect-receipt checks still govern reclamation.
