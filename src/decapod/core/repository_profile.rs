@@ -191,6 +191,13 @@ pub struct RepositoryContract {
     /// Empty preserves pre-#1740 `command_contract_digest` values byte for byte.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub targets: BTreeMap<String, DeploymentTargetContract>,
+    /// Optional reviewed path patterns explicitly classified as non-verification
+    /// paths on the protected base branch (#2294). Read strictly from the accepted
+    /// base contract (never self-exempted by candidate PRs) and rejected if any
+    /// pattern overlaps accepted commands, executions, workflows, or `.decapod/`.
+    /// Empty preserves existing `command_contract_digest` values byte for byte.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub non_verification_paths: Vec<String>,
 }
 
 /// Read-only review aid; never writes or approves the declaration. Includes the
@@ -205,15 +212,46 @@ pub fn command_contract_digest(
         &contract.source_coverage,
         &contract.executions,
     );
-    // Preserve all pre-local-target and pre-deployment-target review digests byte for byte.
-    match (contract.canonical_local_target, contract.targets.is_empty()) {
-        (false, true) => super::readiness_evidence::digest(&original),
-        (true, true) => super::readiness_evidence::digest(&(original, "canonical_local_git.v1")),
-        (false, false) => super::readiness_evidence::digest(&(original, &contract.targets)),
-        (true, false) => super::readiness_evidence::digest(&(
+    // Preserve all pre-local-target, pre-deployment-target, and pre-non-verification-paths
+    // review digests byte for byte when optional fields are absent/empty.
+    match (
+        contract.canonical_local_target,
+        contract.targets.is_empty(),
+        contract.non_verification_paths.is_empty(),
+    ) {
+        (false, true, true) => super::readiness_evidence::digest(&original),
+        (true, true, true) => {
+            super::readiness_evidence::digest(&(original, "canonical_local_git.v1"))
+        }
+        (false, false, true) => super::readiness_evidence::digest(&(original, &contract.targets)),
+        (true, false, true) => super::readiness_evidence::digest(&(
             original,
             "canonical_local_git.v1",
             &contract.targets,
+        )),
+        (false, true, false) => super::readiness_evidence::digest(&(
+            original,
+            "non_verification_paths.v1",
+            &contract.non_verification_paths,
+        )),
+        (true, true, false) => super::readiness_evidence::digest(&(
+            original,
+            "canonical_local_git.v1",
+            "non_verification_paths.v1",
+            &contract.non_verification_paths,
+        )),
+        (false, false, false) => super::readiness_evidence::digest(&(
+            original,
+            &contract.targets,
+            "non_verification_paths.v1",
+            &contract.non_verification_paths,
+        )),
+        (true, false, false) => super::readiness_evidence::digest(&(
+            original,
+            "canonical_local_git.v1",
+            &contract.targets,
+            "non_verification_paths.v1",
+            &contract.non_verification_paths,
         )),
     }
     .map_err(|_| PlanningFailure::Serialization)
@@ -242,6 +280,7 @@ pub(crate) fn preserve_accepted(
     let candidate = contract.ok_or_else(changed)?;
     if accepted.canonical_local_target != candidate.canonical_local_target
         || accepted.targets != candidate.targets
+        || accepted.non_verification_paths != candidate.non_verification_paths
         || accepted_commands.is_empty()
         || command_contract_digest(accepted_commands, accepted)?
             != accepted.reviewed_commands_digest
@@ -444,6 +483,7 @@ fn preserve_legacy_accepted_commands(
             )));
         }
     }
+    validate_non_verification_paths(candidate, candidate_commands, None)?;
     Ok(())
 }
 
@@ -464,6 +504,7 @@ fn evaluate_transition_approval(
             accepted_base_sha,
             transition_id,
             envelope.as_bytes(),
+            approval.ci_local,
         )
     } else if transition_approval::cloud_backend(checkout_root, accepted_base_sha)? {
         // Cloud decision verification authenticates directly against the remote
@@ -482,12 +523,39 @@ fn evaluate_transition_approval(
                     decision,
                 )
             }
-            None => Ok(false),
+            None => {
+                // First check any cryptographically re-verified consumed Ed25519 receipt
+                // in canonical local DB (non-CI), then query Cloud `resolve_live_decision`
+                // so maintainers approving in Cloud UI never need to copy/paste UUIDs (#2294).
+                if !approval.ci_local
+                    && has_active_policy_transition_approval_for_subject(
+                        checkout_root,
+                        accepted_base_sha,
+                        candidate_head_sha,
+                        transition_id,
+                        true,
+                    )?
+                {
+                    return Ok(true);
+                }
+                transition_approval::resolve_live_cloud_for_validation(
+                    checkout_root,
+                    accepted_base_sha,
+                    candidate_head_sha,
+                    transition_id,
+                )
+            }
         }
     } else if approval.ci_local {
         Ok(false)
     } else {
-        has_active_policy_transition_approval(checkout_root, transition_id)
+        has_active_policy_transition_approval_for_subject(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            transition_id,
+            false,
+        )
     }
 }
 
@@ -516,8 +584,7 @@ pub fn repo_policy_transition_id(
     Ok(raw.strip_prefix("sha256:").unwrap_or(&raw).to_string())
 }
 
-#[cfg(feature = "supabase-cloud")]
-fn transition_id_from_config(
+pub(crate) fn transition_id_from_config(
     base: &str,
     head: &str,
     accepted: &[u8],
@@ -554,6 +621,7 @@ fn transition_id_from_config(
     )
 }
 
+#[allow(dead_code)]
 pub(crate) fn has_active_policy_transition_approval(
     checkout_root: &Path,
     transition_id: &str,
@@ -597,6 +665,121 @@ pub(crate) fn has_active_policy_transition_approval(
         POLICY_TRANSITION_SCOPE,
     )
     .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))
+}
+
+fn has_active_policy_transition_approval_for_subject(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    transition_id: &str,
+    require_cryptographic_proof: bool,
+) -> Result<bool, PlanningFailure> {
+    let Ok(main_root) = super::workspace::get_main_repo_root(checkout_root) else {
+        return Ok(false);
+    };
+    let data_root = main_root.join(".decapod").join("data");
+    let db_path = crate::plugins::policy::policy_db_path(&data_root);
+    match std::fs::symlink_metadata(&db_path) {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(_) => return Ok(false),
+        Ok(meta) if meta.file_type().is_symlink() || !meta.is_file() => {
+            return Err(invalid(
+                "POLICY_STORE_UNSAFE: canonical policy datastore must be a regular file",
+            ));
+        }
+        Ok(_) => {}
+    }
+    if [checkout_root, main_root.as_path()]
+        .into_iter()
+        .any(|root| {
+            transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
+                .map_or(true, |tracked| !tracked.is_empty())
+        })
+    {
+        return Err(invalid(
+            "POLICY_STORE_UNSAFE: canonical policy data must be outside tracked repository content",
+        ));
+    }
+    let Some(db_str) = db_path.to_str() else {
+        return Err(invalid(
+            "POLICY_STORE_UNSAFE: canonical policy datastore path is not valid UTF-8",
+        ));
+    };
+    let conn = super::db::db_connect_for_validate(db_str)
+        .map_err(|e| invalid(format!("POLICY_STORE_UNAVAILABLE: {e}")))?;
+    let active_ids = crate::plugins::policy::live_scoped_approval_ids_on_conn(
+        &conn,
+        transition_id,
+        POLICY_TRANSITION_SCOPE,
+    )
+    .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))?;
+    if active_ids.is_empty() {
+        return Ok(false);
+    }
+    let head_tree_oid = transition_approval::git_rev_text(
+        checkout_root,
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{candidate_head_sha}^{{tree}}"),
+        ],
+    )
+    .ok();
+    let consumed_receipts =
+        crate::plugins::policy::consumed_transition_receipts_on_conn(&conn, transition_id)
+            .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))?;
+
+    for approval_id in &active_ids {
+        if let Some(receipt) = consumed_receipts
+            .iter()
+            .find(|r| r.approval_id == *approval_id)
+        {
+            let tree_matches = head_tree_oid
+                .as_deref()
+                .is_some_and(|tree| tree.eq_ignore_ascii_case(&receipt.decision_subject.tree_oid));
+            if receipt.decision_subject.scope != POLICY_TRANSITION_SCOPE
+                || !receipt
+                    .decision_subject
+                    .transition_id
+                    .eq_ignore_ascii_case(transition_id)
+                || !receipt
+                    .decision_subject
+                    .base_sha
+                    .eq_ignore_ascii_case(accepted_base_sha)
+                || !receipt
+                    .decision_subject
+                    .head_sha
+                    .eq_ignore_ascii_case(candidate_head_sha)
+                || !tree_matches
+            {
+                continue;
+            }
+            if receipt.authority_basis == "ed25519_signed_receipt" {
+                let Some(envelope) = receipt.signed_envelope_json.as_deref() else {
+                    continue;
+                };
+                if transition_approval::verify_signed(
+                    checkout_root,
+                    accepted_base_sha,
+                    transition_id,
+                    envelope.as_bytes(),
+                    false,
+                )
+                .unwrap_or(false)
+                {
+                    return Ok(true);
+                }
+                continue;
+            }
+            if !require_cryptographic_proof {
+                return Ok(true);
+            }
+        } else if !require_cryptographic_proof {
+            // Backward-compatible local approval row recorded by a pre-authenticated core-trust principal.
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Enforce accepted `repo.pr-readiness.v1` preservation unless an independent
@@ -653,13 +836,15 @@ pub(crate) fn verify_accepted_transition(
         }
         let changed_paths =
             changed_inventory_paths_between(checkout_root, accepted_base_sha, candidate_head_sha);
+        let proof_relevant_changed_paths: Vec<String> = changed_paths
+            .iter()
+            .map(|p| format!("{p} (legacy_bootstrap_unverified)"))
+            .collect();
         return Err(invalid(format!(
-            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap requires an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, legacy_commands: {accepted_commands_digest} -> {}, changed_paths={changed_paths:?}). Review and merge the exact diff at PR review, or supply an independently verified approval for scope `{POLICY_TRANSITION_SCOPE}` via maintainer-signed receipt in {} or authenticated Cloud decision ID in {}.",
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap requires an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, legacy_commands: {accepted_commands_digest} -> {}, changed_paths={changed_paths:?}, proof_relevant_changed_paths={proof_relevant_changed_paths:?}). Present the bounded decision subject to a human maintainer and consume the resulting independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), then rerun `decapod validate`.",
             accepted_decl.reviewed_sources_digest,
             candidate_decl.reviewed_sources_digest,
             candidate.reviewed_commands_digest,
-            transition_approval::SIGNED_APPROVAL_ENV,
-            transition_approval::CLOUD_DECISION_ENV,
         )));
     };
     if accepted.canonical_local_target != candidate.canonical_local_target {
@@ -738,14 +923,25 @@ pub(crate) fn verify_accepted_transition(
     }
     let changed_paths =
         changed_inventory_paths_between(checkout_root, accepted_base_sha, candidate_head_sha);
+    let proof_relevant_changed = classify_proof_relevant_changed_paths(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        accepted_commands,
+        accepted,
+        !commands_preserved
+            || candidate.reviewed_commands_digest != accepted.reviewed_commands_digest,
+    );
+    let proof_relevant_summary: Vec<String> = proof_relevant_changed
+        .iter()
+        .map(|item| format!("{} ({})", item.path, item.reason))
+        .collect();
     Err(invalid(format!(
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: repository proof policy or proof-relevant source inventory changed without an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, commands: {} -> {}, changed_paths={changed_paths:?}). Review and merge the exact diff at PR review, or supply an independently verified approval for scope `{POLICY_TRANSITION_SCOPE}` via maintainer-signed receipt in {} or authenticated Cloud decision ID in {}.",
+        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: repository proof policy or proof-relevant source inventory changed without an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, commands: {} -> {}, changed_paths={changed_paths:?}, proof_relevant_changed_paths={proof_relevant_summary:?}). Present the bounded decision subject to a human maintainer and consume the resulting independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), then rerun `decapod validate`.",
         accepted_decl.reviewed_sources_digest,
         candidate_decl.reviewed_sources_digest,
         accepted.reviewed_commands_digest,
         candidate.reviewed_commands_digest,
-        transition_approval::SIGNED_APPROVAL_ENV,
-        transition_approval::CLOUD_DECISION_ENV,
     )))
 }
 
@@ -1559,11 +1755,33 @@ fn is_non_ci_helper_path(path: &str) -> bool {
         && !super::readiness_profile::catalog_source_paths().contains(&path)
 }
 
+fn path_matches_accepted_non_verification(
+    path: &str,
+    accepted_commands: &[ProofDef],
+    accepted_contract: &RepositoryContract,
+) -> bool {
+    if accepted_contract.non_verification_paths.is_empty()
+        || path == ".decapod/config.toml"
+        || path.starts_with(".decapod/")
+        || super::init_reconciliation::is_workflow(path)
+        || path_is_directly_referenced_in_contract(path, accepted_commands, accepted_contract)
+    {
+        return false;
+    }
+    accepted_contract
+        .non_verification_paths
+        .iter()
+        .any(|pattern| matches_shared_input(pattern, path))
+}
+
 fn is_candidate_non_proof_path(
     path: &str,
     accepted_commands: &[ProofDef],
     accepted_contract: &RepositoryContract,
 ) -> bool {
+    if path_matches_accepted_non_verification(path, accepted_commands, accepted_contract) {
+        return true;
+    }
     if is_non_ci_helper_path(path) {
         return true;
     }
@@ -1575,6 +1793,75 @@ fn is_candidate_non_proof_path(
         && !contract_referenced_strings(accepted_commands, accepted_contract)
             .into_iter()
             .any(|text| ecosystem_is_coupled_to_text(eco, text))
+}
+
+fn line_has_sibling_invocation_or_import_context(line_tokens: &[&str]) -> bool {
+    const CONTEXT_KEYWORDS: &[&str] = &[
+        "source",
+        ".",
+        "sh",
+        "bash",
+        "zsh",
+        "dash",
+        "ash",
+        "exec",
+        "node",
+        "nodejs",
+        "deno",
+        "bun",
+        "tsx",
+        "ts-node",
+        "python",
+        "python3",
+        "ruby",
+        "perl",
+        "php",
+        "pwsh",
+        "import",
+        "require",
+        "include",
+        "load",
+        "dofile",
+        "__dirname",
+        "__file__",
+        "import.meta.url",
+        "import.meta.dirname",
+        "with_name",
+        "bash_source",
+        "dirname",
+        "execfile",
+        "execfilesync",
+        "execsync",
+        "spawn",
+        "spawnsync",
+        "fork",
+        "run_path",
+        "subprocess",
+        "path.join",
+        "path.resolve",
+        "os.path.join",
+    ];
+    line_tokens.iter().any(|raw| {
+        let trimmed = raw.trim_matches(|c: char| matches!(c, '$' | '{' | '}' | ':'));
+        if trimmed.is_empty() {
+            return false;
+        }
+        let lower = trimmed.to_ascii_lowercase();
+        if CONTEXT_KEYWORDS.contains(&lower.as_str()) {
+            return true;
+        }
+        if let Some(last) = lower.rsplit('.').next()
+            && CONTEXT_KEYWORDS.contains(&last)
+        {
+            return true;
+        }
+        if let Some(last) = lower.rsplit('/').next()
+            && CONTEXT_KEYWORDS.contains(&last)
+        {
+            return true;
+        }
+        false
+    })
 }
 
 fn same_dir_helper_referenced_in_text(referrer: &str, target: &str, text: &str) -> bool {
@@ -1589,27 +1876,40 @@ fn same_dir_helper_referenced_in_text(referrer: &str, target: &str, text: &str) 
     if ref_dir != target_dir || target_base.is_empty() {
         return false;
     }
+    let dot_slash_base = format!("./{target_base}");
     let slash_base = format!("/{target_base}");
-    text.split(|ch: char| {
-        ch.is_whitespace()
-            || matches!(
-                ch,
-                '\'' | '"' | '`' | ',' | ';' | '(' | ')' | '[' | ']' | '{' | '}' | '='
-            )
-    })
-    .any(|raw_token| {
-        let token = raw_token.trim_end_matches(':');
-        if token.is_empty() {
-            return false;
+    for line in text.lines() {
+        let tokens: Vec<&str> = line
+            .split(|ch: char| {
+                ch.is_whitespace()
+                    || matches!(
+                        ch,
+                        '\'' | '"' | '`' | ',' | ';' | '(' | ')' | '[' | ']' | '{' | '}' | '='
+                    )
+            })
+            .map(|t| t.trim_end_matches(':'))
+            .filter(|t| !t.is_empty())
+            .collect();
+        if tokens.is_empty() {
+            continue;
         }
-        let normalized = token.strip_prefix("./").unwrap_or(token);
-        normalized == target_base
-            || normalized == slash_base
-            || (normalized.starts_with('$') && normalized.ends_with(&slash_base))
-    })
+        let has_explicit_path = tokens.iter().any(|token| {
+            *token == dot_slash_base || *token == slash_base || token.ends_with(&slash_base)
+        });
+        if has_explicit_path {
+            return true;
+        }
+        if tokens.contains(&target_base) && line_has_sibling_invocation_or_import_context(&tokens) {
+            return true;
+        }
+    }
+    false
 }
 
-fn path_is_referenced_in_text(path: &str, text: &str) -> bool {
+/// Strict path reference matcher for direct `accepted_commands` / `accepted_contract`
+/// strings, where passing a bare directory name (e.g., `pytest scripts`) directly
+/// executes files under that directory.
+fn path_is_referenced_in_contract_text(path: &str, text: &str) -> bool {
     let clean = path.strip_prefix("./").unwrap_or(path);
     if clean.is_empty() {
         return false;
@@ -1647,6 +1947,28 @@ fn path_is_referenced_in_text(path: &str, text: &str) -> bool {
         if ancestors.contains(&without_trailing) {
             return true;
         }
+    }
+    false
+}
+
+/// Transitive source-file reference matcher (#2294). Requires an explicit path
+/// reference (`scripts/<file>`) or an explicit directory glob (`scripts/*`,
+/// `scripts/**`). Bare ancestor directory tokens (such as `['dist', 'scripts']`
+/// in a syntax checker) do not taint every sibling file under that directory.
+fn path_is_referenced_in_source_text(path: &str, text: &str) -> bool {
+    let clean = path.strip_prefix("./").unwrap_or(path);
+    if clean.is_empty() {
+        return false;
+    }
+    if text.contains(clean) {
+        return true;
+    }
+    let mut cursor = clean;
+    while let Some((parent, _)) = cursor.rsplit_once('/') {
+        if text.contains(&format!("{parent}/*")) || text.contains(&format!("{parent}/**")) {
+            return true;
+        }
+        cursor = parent;
     }
     false
 }
@@ -1694,7 +2016,7 @@ fn path_is_directly_referenced_in_contract(
     let clean = path.strip_prefix("./").unwrap_or(path);
     if contract_referenced_strings(accepted_commands, accepted_contract)
         .into_iter()
-        .any(|text| path_is_referenced_in_text(clean, text))
+        .any(|text| path_is_referenced_in_contract_text(clean, text))
     {
         return true;
     }
@@ -1707,15 +2029,15 @@ fn path_is_directly_referenced_in_contract(
             continue;
         }
         if let Some(rel) = clean.strip_prefix(&format!("{dir}/"))
-            && (path_is_referenced_in_text(rel, &cmd.command)
+            && (path_is_referenced_in_contract_text(rel, &cmd.command)
                 || cmd
                     .args
                     .iter()
-                    .any(|arg| path_is_referenced_in_text(rel, arg))
+                    .any(|arg| path_is_referenced_in_contract_text(rel, arg))
                 || execution
                     .environment
                     .values()
-                    .any(|val| path_is_referenced_in_text(rel, val)))
+                    .any(|val| path_is_referenced_in_contract_text(rel, val)))
         {
             return true;
         }
@@ -1723,22 +2045,56 @@ fn path_is_directly_referenced_in_contract(
     false
 }
 
+struct ProofRelevantBlobs {
+    /// Every proof-relevant inventoried path, including `ci_only = true` workflows
+    /// (so editing a `ci_only` workflow itself still requires transition approval).
+    paths: BTreeSet<String>,
+    /// Non-`ci_only` proof-relevant files whose contents participate in transitive
+    /// reference and ecosystem-coupling propagation.
+    transitive_sources: BTreeMap<String, String>,
+    /// Provenance mapping transitive proof-relevant paths to the referrer that pulled them in.
+    referrers: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub(crate) struct ProofRelevantChangedPath {
+    pub path: String,
+    pub reason: String,
+}
+
 fn collect_proof_relevant_blobs(
     checkout_root: &Path,
     base_tree: &GitTreeInventory,
     accepted_commands: &[ProofDef],
     accepted_contract: &RepositoryContract,
-) -> Option<BTreeMap<String, String>> {
-    let mut proof_relevant = BTreeMap::new();
+) -> Option<ProofRelevantBlobs> {
+    let ci_only_workflows: BTreeSet<&str> = accepted_contract
+        .source_coverage
+        .iter()
+        .filter(|row| row.ci_only)
+        .map(|row| row.source.as_str())
+        .collect();
+    let mut paths = BTreeSet::new();
+    let mut transitive_sources = BTreeMap::new();
+    let mut referrers = BTreeMap::new();
     let mut visited = BTreeSet::new();
     let mut queue = VecDeque::new();
 
     for path in base_tree.entries.keys() {
+        if path_matches_accepted_non_verification(path, accepted_commands, accepted_contract) {
+            continue;
+        }
         if !is_candidate_non_proof_path(path, accepted_commands, accepted_contract)
             || path_is_directly_referenced_in_contract(path, accepted_commands, accepted_contract)
         {
+            paths.insert(path.clone());
             visited.insert(path.clone());
-            queue.push_back(path.clone());
+            // Modifying a `ci_only = true` workflow itself still requires transition
+            // approval (it remains in `paths`), but its body is not transitively
+            // expanded into unrelated helper scripts when the workflow is untouched (#2294).
+            if !ci_only_workflows.contains(path.as_str()) {
+                queue.push_back(path.clone());
+            }
         }
     }
 
@@ -1747,33 +2103,161 @@ fn collect_proof_relevant_blobs(
         // Fail closed if any proof-relevant file cannot be inspected as bounded UTF-8.
         let content = read_bounded_utf8_blob(checkout_root, entry)?;
         for candidate in base_tree.entries.keys() {
-            if visited.contains(candidate) {
+            if visited.contains(candidate)
+                || path_matches_accepted_non_verification(
+                    candidate,
+                    accepted_commands,
+                    accepted_contract,
+                )
+            {
                 continue;
             }
-            let referenced = path_is_referenced_in_text(candidate, &content)
+            let referenced = path_is_referenced_in_source_text(candidate, &content)
                 || same_dir_helper_referenced_in_text(&current, candidate, &content)
                 || routine_manifest_ecosystem(candidate)
                     .is_some_and(|eco| ecosystem_is_coupled_to_text(eco, &content));
             if referenced {
+                paths.insert(candidate.clone());
                 visited.insert(candidate.clone());
+                referrers
+                    .entry(candidate.clone())
+                    .or_insert_with(|| current.clone());
                 queue.push_back(candidate.clone());
             }
         }
-        proof_relevant.insert(current, content);
+        transitive_sources.insert(current, content);
     }
 
-    Some(proof_relevant)
+    Some(ProofRelevantBlobs {
+        paths,
+        transitive_sources,
+        referrers,
+    })
+}
+
+pub(crate) fn classify_proof_relevant_changed_paths(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    accepted_commands: &[ProofDef],
+    accepted_contract: &RepositoryContract,
+    commands_changed: bool,
+) -> Vec<ProofRelevantChangedPath> {
+    let mut results = Vec::new();
+    if commands_changed {
+        results.push(ProofRelevantChangedPath {
+            path: ".decapod/config.toml".to_string(),
+            reason: "command_contract_changed".to_string(),
+        });
+    }
+    let mut blob_cache = BTreeMap::new();
+    let Some(base_tree) =
+        compute_git_tree_source_inventory(checkout_root, accepted_base_sha, &mut blob_cache)
+    else {
+        return results;
+    };
+    let Some(head_tree) =
+        compute_git_tree_source_inventory(checkout_root, candidate_head_sha, &mut blob_cache)
+    else {
+        return results;
+    };
+    let changed_paths = compute_inventory_diff_paths(&base_tree, &head_tree);
+    let proof_relevant = collect_proof_relevant_blobs(
+        checkout_root,
+        &base_tree,
+        accepted_commands,
+        accepted_contract,
+    );
+    for path in changed_paths {
+        if path_matches_accepted_non_verification(&path, accepted_commands, accepted_contract) {
+            continue;
+        }
+        if super::init_reconciliation::is_workflow(&path) {
+            let is_ci_only = accepted_contract
+                .source_coverage
+                .iter()
+                .any(|row| row.ci_only && row.source == path);
+            results.push(ProofRelevantChangedPath {
+                path,
+                reason: if is_ci_only {
+                    "ci_only_workflow_modified".to_string()
+                } else {
+                    "workflow_file_modified".to_string()
+                },
+            });
+            continue;
+        }
+        if path_is_directly_referenced_in_contract(&path, accepted_commands, accepted_contract) {
+            results.push(ProofRelevantChangedPath {
+                path,
+                reason: "direct_contract_reference".to_string(),
+            });
+            continue;
+        }
+        let Some(pr) = proof_relevant.as_ref() else {
+            results.push(ProofRelevantChangedPath {
+                path,
+                reason: "uninspectable_proof_closure".to_string(),
+            });
+            continue;
+        };
+        if let Some(referrer) = pr.referrers.get(&path) {
+            results.push(ProofRelevantChangedPath {
+                path,
+                reason: format!("transitive_reference_from:{referrer}"),
+            });
+            continue;
+        }
+        if let Some((other, _)) = pr.transitive_sources.iter().find(|(other, content)| {
+            path_is_referenced_in_source_text(&path, content)
+                || same_dir_helper_referenced_in_text(other, &path, content)
+        }) {
+            results.push(ProofRelevantChangedPath {
+                path,
+                reason: format!("transitive_reference_from:{other}"),
+            });
+            continue;
+        }
+        if let Some(eco) = routine_manifest_ecosystem(&path)
+            && (contract_referenced_strings(accepted_commands, accepted_contract)
+                .into_iter()
+                .any(|text| ecosystem_is_coupled_to_text(eco, text))
+                || pr
+                    .transitive_sources
+                    .values()
+                    .any(|content| ecosystem_is_coupled_to_text(eco, content)))
+        {
+            results.push(ProofRelevantChangedPath {
+                path,
+                reason: format!("ecosystem_coupled_manifest:{eco:?}"),
+            });
+            continue;
+        }
+        if pr.paths.contains(&path)
+            || !is_candidate_non_proof_path(&path, accepted_commands, accepted_contract)
+        {
+            results.push(ProofRelevantChangedPath {
+                path,
+                reason: "inventoried_proof_source".to_string(),
+            });
+        }
+    }
+    results
 }
 
 /// Qualify an automatic `repo.pr-readiness.v1` source-inventory transition when
 /// `accepted_commands` and `accepted_contract` are preserved verbatim and every
 /// added, modified, or removed inventoried path between `accepted_base_sha` and
 /// `candidate_head_sha` is either:
+/// - explicitly listed in `accepted_contract.non_verification_paths` (read strictly
+///   from the protected base contract, never overlapping commands/executions/workflows),
 /// - a non-workflow helper file under `scripts/`, `assets/scripts/`, `assets/tools/`,
 ///   or `assets/build/` that is not transitively referenced by `accepted_commands`,
-///   `accepted_contract`, or any proof-relevant inventoried file in `accepted_base_sha`, or
+///   `accepted_contract`, or any non-`ci_only` proof-relevant inventoried file in
+///   `accepted_base_sha`, or
 /// - a routine package/container/release manifest or lockfile whose ecosystem is not
-///   coupled to `accepted_commands`, `accepted_contract`, or any proof-relevant file.
+///   coupled to `accepted_commands`, `accepted_contract`, or any non-`ci_only`
+///   proof-relevant file.
 pub(crate) fn qualifies_non_proof_source_inventory_transition(
     checkout_root: &Path,
     accepted_base_sha: &str,
@@ -1815,15 +2299,21 @@ pub(crate) fn qualifies_non_proof_source_inventory_transition(
         return false;
     };
     changed_paths.iter().all(|path| {
+        if path_matches_accepted_non_verification(path, accepted_commands, accepted_contract) {
+            return true;
+        }
         is_candidate_non_proof_path(path, accepted_commands, accepted_contract)
-            && !proof_relevant.contains_key(path)
+            && !proof_relevant.paths.contains(path)
             && !path_is_directly_referenced_in_contract(path, accepted_commands, accepted_contract)
-            && proof_relevant.iter().all(|(other, content)| {
-                !path_is_referenced_in_text(path, content)
-                    && !same_dir_helper_referenced_in_text(other, path, content)
-                    && !routine_manifest_ecosystem(path)
-                        .is_some_and(|eco| ecosystem_is_coupled_to_text(eco, content))
-            })
+            && proof_relevant
+                .transitive_sources
+                .iter()
+                .all(|(other, content)| {
+                    !path_is_referenced_in_source_text(path, content)
+                        && !same_dir_helper_referenced_in_text(other, path, content)
+                        && !routine_manifest_ecosystem(path)
+                            .is_some_and(|eco| ecosystem_is_coupled_to_text(eco, content))
+                })
     })
 }
 fn relative(path: &str) -> bool {
@@ -2024,6 +2514,99 @@ pub fn validate_contract(
         ));
     }
     validate_targets(contract, &names)?;
+    validate_non_verification_paths(contract, commands, Some(sources))?;
+    Ok(())
+}
+
+fn validate_non_verification_paths(
+    contract: &RepositoryContract,
+    commands: &[ProofDef],
+    sources: Option<&SourceInventory>,
+) -> Result<(), PlanningFailure> {
+    if contract.non_verification_paths.len() > 256 {
+        return Err(invalid("non_verification_paths exceed bounded count (256)"));
+    }
+    let mut seen = BTreeSet::new();
+    for pattern in &contract.non_verification_paths {
+        if !valid_shared_input_pattern(pattern) || !seen.insert(pattern) {
+            return Err(invalid(format!(
+                "invalid or duplicate non_verification_paths pattern {pattern:?}"
+            )));
+        }
+        if pattern == ".decapod"
+            || pattern.starts_with(".decapod/")
+            || matches_shared_input(pattern, ".decapod/config.toml")
+            || matches_shared_input(pattern, ".decapod/repository-policy-signers.json")
+        {
+            return Err(invalid(format!(
+                "non_verification_paths pattern {pattern:?} cannot cover .decapod/ governance paths"
+            )));
+        }
+        if super::init_reconciliation::is_workflow(pattern)
+            || pattern == ".github"
+            || pattern == ".github/workflows"
+            || pattern.starts_with(".github/workflows/")
+            || pattern == ".buildkite"
+            || pattern.starts_with(".buildkite/")
+            || matches_shared_input(pattern, ".github/workflows/ci.yml")
+            || matches_shared_input(pattern, ".buildkite/pipeline.yml")
+        {
+            return Err(invalid(format!(
+                "non_verification_paths pattern {pattern:?} cannot cover workflow files"
+            )));
+        }
+        for row in &contract.source_coverage {
+            if matches_shared_input(pattern, &row.source) {
+                return Err(invalid(format!(
+                    "non_verification_paths pattern {pattern:?} overlaps covered workflow {:?}",
+                    row.source
+                )));
+            }
+        }
+        for cmd in commands {
+            for candidate_str in
+                std::iter::once(cmd.command.as_str()).chain(cmd.args.iter().map(String::as_str))
+            {
+                let clean = candidate_str.strip_prefix("./").unwrap_or(candidate_str);
+                if relative(clean) && matches_shared_input(pattern, clean) {
+                    return Err(invalid(format!(
+                        "non_verification_paths pattern {pattern:?} overlaps accepted command {:?} path {clean:?}",
+                        cmd.name
+                    )));
+                }
+            }
+        }
+        for (cmd_name, exec) in &contract.executions {
+            let dir = exec.directory.trim_end_matches('/');
+            if dir != "." && relative(dir) && matches_shared_input(pattern, dir) {
+                return Err(invalid(format!(
+                    "non_verification_paths pattern {pattern:?} overlaps execution directory {dir:?} for command {cmd_name:?}"
+                )));
+            }
+            for env_val in exec.environment.values() {
+                let clean = env_val.strip_prefix("./").unwrap_or(env_val);
+                if relative(clean) && matches_shared_input(pattern, clean) {
+                    return Err(invalid(format!(
+                        "non_verification_paths pattern {pattern:?} overlaps execution environment path {clean:?} for command {cmd_name:?}"
+                    )));
+                }
+            }
+        }
+        if let Some(sources) = sources {
+            for path in sources.files.keys() {
+                if !matches_shared_input(pattern, path) {
+                    continue;
+                }
+                if super::init_reconciliation::is_workflow(path)
+                    || path_is_directly_referenced_in_contract(path, commands, contract)
+                {
+                    return Err(invalid(format!(
+                        "non_verification_paths pattern {pattern:?} overlaps verification-relevant path {path:?}"
+                    )));
+                }
+            }
+        }
+    }
     Ok(())
 }
 
