@@ -728,6 +728,7 @@ fn has_active_policy_transition_approval_for_subject(
     let consumed_receipts =
         crate::plugins::policy::consumed_transition_receipts_on_conn(&conn, transition_id)
             .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))?;
+    drop(conn);
 
     for approval_id in &active_ids {
         if let Some(receipt) = consumed_receipts
@@ -771,7 +772,44 @@ fn has_active_policy_transition_approval_for_subject(
                 }
                 continue;
             }
-            if !require_cryptographic_proof {
+            if require_cryptographic_proof {
+                continue;
+            }
+            let subject = transition_approval::ResolvedTransitionSubject {
+                repo: receipt.decision_subject.repo.clone(),
+                base_sha: accepted_base_sha.to_string(),
+                head_sha: candidate_head_sha.to_string(),
+                tree_oid: receipt.decision_subject.tree_oid.clone(),
+                transition_id: transition_id.to_string(),
+            };
+            let live = match receipt.authority_basis.as_str() {
+                "github_pr_review" => receipt
+                    .github_pr_number
+                    .zip(receipt.github_review_id)
+                    .and_then(|(pr, review)| {
+                        transition_approval::verify_github_pr_review(
+                            checkout_root,
+                            &subject,
+                            POLICY_TRANSITION_SCOPE,
+                            pr,
+                            Some(review),
+                        )
+                        .ok()
+                    }),
+                "cloud_governance_decision" => {
+                    receipt.cloud_decision_id.as_deref().and_then(|id| {
+                        transition_approval::verify_cloud_receipt(
+                            checkout_root,
+                            &subject,
+                            POLICY_TRANSITION_SCOPE,
+                            Some(id),
+                        )
+                        .ok()
+                    })
+                }
+                _ => None,
+            };
+            if live.is_some_and(|current| current.receipt_digest == receipt.receipt_digest) {
                 return Ok(true);
             }
         } else if !require_cryptographic_proof {
