@@ -3028,15 +3028,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (200): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+184 more)
+- Integration test targets (201): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+185 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
+- Repository signal fingerprint: `d8dbe80d81c92e4bd730b8a2bc600db12868087cc5d7c3179ee10b3a12767584`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (318 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3159,3 +3159,9 @@ The Linux Bazel setup executable omits debug sections to fit the authenticated a
 ## Host signer stream mode
 
 The native socket regression sets an accepted stream to nonblocking mode before the production handler runs. It checks that the handler enables blocking reads with read and write idle timeouts and returns the existing typed invalid-request result. The authenticated loopback custody suite covers ordinary Cloud relay admission.
+
+## Release-bound semantic inventory & adversarial conformance verification (#2277 Phase 1)
+
+- **Live SQLite runtime catalog conformance (`tests/datastore_contract.rs`, `tests/single_datastore.rs`)**: Initializes all 13 active local subsystems plus `storage_scope`, `storage_compaction`, `events::ensure_tables` (`legacy_event_imports`), `migration::check_and_migrate`, and lazy `request_dedupe` (via `action_admission::execute_mediated_workspace_write`), removes hardcoded table-count assertions, and asserts exact catalog equality against `docs/datastore-v2/logical_contract_v1.json` across all 36 tables (column names, SQLite types, `not_null`, `pk_ordinal`, `default_sql`, primary keys, foreign keys, explicit indexes, partial `WHERE` predicates, `UNIQUE` constraint sets, live SQLite write-boundary triggers, canonical `inventory_digest`, semantic entity descriptors, multigraph relationships, non-DB artifacts/exclusions, canonical paths, and `core::cloud_parity_matrix` operation coverage with zero stale `.decapod/data/todo.db` carriers).
+- **Adversarial `#2277` conformance suite (`tests/semantic_inventory_conformance_2277.rs`, 10 tests)**: Verifies cross-repo and cross-entity-kind ID overlap non-auto-linking, unresolved `tasks.depends_on` vs FK-enforced `task_dependencies`, secondary `task_owners` non-custody (`reason = "not_assignee"`), mismatched `tasks.revision` (`stale_task_revision`) / `lease_generation` / candidate / policy binding drift, identical `seq` across streams with equal/out-of-order wall clocks and gapped rowids, cycles in `obligation_edges` and `node_edges` without advisory elevation, revoked/expired `approvals` and abandoned `decisions` never conferring proof, lossless read of legacy records missing `provenance`, stale poisoned `health_cache` ignored by `health::get_health`, and strictly read-only byte-preserving `storage_inventory::inspect` / CLI `data database inspect` + `todo list` reconstruction parity.
+- **Explicit scope boundary**: Local SQLite runtime catalog conformance is verified against `v0.181.4` (`6ff10ff9a`); hosted PostgreSQL catalog verification remains explicitly pending (`local_runtime_catalog_verified_remote_postgres_catalog_pending`). Remote CI (`decapod validate`) executes on the committed candidate before any PR creation.
