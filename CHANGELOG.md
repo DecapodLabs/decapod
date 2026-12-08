@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.12](https://github.com/DecapodLabs/decapod/compare/v0.181.11...v0.181.12) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for custody upload verification
+- Refresh VALIDATION.md for custody upload verification
+- Refresh SEMANTICS.md for custody upload verification
+- Refresh SECURITY.md for custody upload verification
+- Refresh README.md for custody upload verification
+- Refresh OPERATIONS.md for custody upload verification
+- Refresh INTERFACES.md for custody upload verification
+- Refresh INTENT.md for custody upload verification
+- Refresh ARCHITECTURE.md for custody upload verification
+- Refresh Dockerfile.decapod for custody upload verification
+- Record reviewed GitHub custody recovery on v0.181.11
+- Integrate signed v0.181.11 release metadata
+- Record tested GitHub custody upload recheck evidence
+- Keep the full inventory contract on GitHub discovery
+- Document recovery for incomplete GitHub custody upload metadata
+- Require confirmed GitHub custody upload evidence before archive import
+- Confirm incomplete custody uploads in exact GitHub attempt jobs
+- Record the GitHub custody upload verification plan
+
 ## [0.181.11](https://github.com/DecapodLabs/decapod/compare/v0.181.10...v0.181.11) - 2026-12-08
 
 ### Other

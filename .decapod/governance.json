@@ -1140,6 +1140,11 @@
       "id": "issue-2301-v18111-current-base-reviews",
       "summary": "Record the 16 datastore conformance results",
       "input_digest": "sha256:51a5e682fd59a122ece18961e61064659ddda19924870198fb4e8cfdf7ccb3d1"
+    },
+    {
+      "id": "issue-2301-v18112-current-base-merge",
+      "summary": "Integrate signed v0.181.12 source and release",
+      "input_digest": "sha256:aa5b42480d67bdf32cd5afd067d5a3b51c0623d2bb6c218afdeacc04f43f6c20"
     }
   ],
   "intents": {
