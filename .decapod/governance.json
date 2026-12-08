@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
+    "accepted_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,148 +1075,50 @@
     }
   },
   "change": {
-    "id": "change_01M96QSMSSJRET87YDK2CDBY91",
-    "base_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
+    "id": "change_01M99JS7J3G70C8BHM08G3ZSGB",
+    "base_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2257-after-2183-composed-evidence": {
-      "statement": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The applicable focused tests passed on the composition.",
-      "falsifier": "An accepted connection inherits a nonblocking read failure or weakens caller admission.",
-      "status": "supported",
+    "semantic-inventory-2277-phase1": {
+      "statement": "Release-bound logical_contract_v1.json (v0.181.4 / 6ff10ff9a) matches the live initialized SQLite catalog across all 36 runtime tables (columns, types, nullability, PKs, FKs, indexes, partial predicates, triggers), stamps a verified inventory_digest, enriches semantic entity/relationship/artifact/path/coverage descriptors without introducing a new graph DB, event store, or fifth invariant, fixes stale todo.db local_carrier refs in cloud_parity_matrix.rs, and passes executable conformance and #2277 adversarial reconstruction tests.",
+      "falsifier": "Any live SQLite column/type/notnull/PK/FK/index/trigger/digest drift passes datastore_contract or single_datastore; unresolved depends_on is conflated with FK task_dependencies; secondary task_owners grants primary custody; mismatched revision/policy/lease, revoked decision/approval, stale health_cache, or cross-repo ID collision passes as valid proof; or cloud_parity_matrix still advertises todo.db for local_carrier.",
+      "status": "open",
       "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-stream-mode": {
-      "statement": "An accepted connection with inherited nonblocking mode delivers the existing framed response after normalizing its stream mode.",
-      "falsifier": "The stream retains O_NONBLOCK or the typed response changes.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-v01800-composed-evidence": {
-      "statement": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The applicable focused tests passed on the composition.",
-      "falsifier": "An admitted relay request fails because its accepted socket inherits nonblocking behavior, or the handler changes relay admission.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-v01801-composed-evidence": {
-      "statement": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The applicable focused tests passed on the composition.",
-      "falsifier": "An admitted relay request fails because its accepted socket inherits nonblocking behavior, or the handler changes relay admission.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-v01802-composed-evidence": {
-      "statement": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks. The applicable focused tests passed on the composition.",
-      "falsifier": "An accepted connection inherits a nonblocking read failure or weakens caller admission.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "tests/datastore_contract.rs",
+        "tests/semantic_inventory_conformance_2277.rs",
+        "tests/single_datastore.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2257-scope",
-      "summary": "Record the container relay stream-mode scope",
-      "input_digest": "sha256:f0edfdb03b67c33ba98d3acd8261a82955fb567612883fbfb5bed9dc6f68cb65"
-    },
-    {
-      "id": "issue-2257-reviews",
-      "summary": "Record the host signer stream proof and reviews",
-      "input_digest": "sha256:dee7c51a1b480aafe04d4a2ca35b033af4563ef68a6d4e52ab25732303bff8df"
-    },
-    {
-      "id": "issue-2257-v01800-merge",
-      "summary": "Integrate signed master after PR #2259",
-      "input_digest": "sha256:0985629a343b726d650faf5d093628d42ac176692ef13bf9980cf860886cf4e0"
-    },
-    {
-      "id": "issue-2257-v01800-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:5ecf2d334c69615de61e78ce2e0970c5593ff321258c8d29e5999ba9768044ab"
-    },
-    {
-      "id": "issue-2257-v01800-reviews",
-      "summary": "Record exact v0.179.1 reviews for issue #2257",
-      "input_digest": "sha256:7f0567e5082c9bd49646dfe7585ab806315620dbd0d4790248235ee3c3e45b47"
-    },
-    {
-      "id": "issue-2257-v01801-merge",
-      "summary": "Integrate signed master after PR #2262",
-      "input_digest": "sha256:a8b12c081139295b62746295876c1f16b4c0b70643a159fb185a1bbfcc641f56"
-    },
-    {
-      "id": "issue-2257-v01801-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:608418e69755d6ffcaeac1cedfccf5b8e13801a44041ee05ec6c35171b1cd00a"
-    },
-    {
-      "id": "issue-2257-v01801-reviews",
-      "summary": "Record exact v0.180.1 reviews for issue #2257",
-      "input_digest": "sha256:d5551de7520b97d5e0c0c0d0fe37001542181b376b53f1bc4890096a0c0d42d7"
-    },
-    {
-      "id": "issue-2257-v01802-merge",
-      "summary": "Integrate signed master after PR #2264",
-      "input_digest": "sha256:ebb419c30687803b28c193e2c1af0d47fd3bad7c85d9fb6197433847acbb6f89"
-    },
-    {
-      "id": "issue-2257-v01802-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:71f1bef48bc883fa9620581c8e05ac5a489ce40919747662538e088999ec275f"
-    },
-    {
-      "id": "issue-2257-v01802-reviews",
-      "summary": "Record exact v0.180.2 reviews for issue #2257",
-      "input_digest": "sha256:cb19918f388a817e6c5ae7462fd768f9cf5b6d1e91f961ffe67399cc468ed9f5"
-    },
-    {
-      "id": "issue-2257-after-2183-merge",
-      "summary": "Integrate signed master after the Cloud cutover release",
-      "input_digest": "sha256:983da73fd5ea837392108e1ee50bac502487d09ee675bcefa37721332b3b0430"
-    },
-    {
-      "id": "issue-2257-after-2183-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:b1dca7b51d11632d3bdecdf5ec4931fc09414887774fc325f70dc9b1849a4bc7"
-    },
-    {
-      "id": "issue-2257-after-2183-reviews",
-      "summary": "Record reviews for the signer socket fix for issue #2257",
-      "input_digest": "sha256:5b3043ba3b990a64dfe7719e03086b45a095079b8156ce66b2af0334d83a94b1"
+      "id": "issue-2277-p1-scope",
+      "summary": "Record governed plan and falsifiable claim for #2277 Phase 1 on v0.181.4",
+      "input_digest": "sha256:3f2cdfa70289682df5b48702e9239471ce9ae56376593b86cd16e2e0e3297699"
     }
   ],
   "intents": {
-    "intent:change_01M96QSMSSJRET87YDK2CDBY91": {
+    "intent:change_01M99JS7J3G70C8BHM08G3ZSGB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/container_signer.rs",
-        "tests/unit/core/container_signer_tests.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+      "id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Normalize container relay accepted socket mode (#2257)\n\nPreserve ordinary framed requests on Apple Silicon where an accepted Unix socket inherits listener nonblocking mode. Keep signer admission, repository scope, and proof behavior.",
-      "refined_intent": "Normalize container relay accepted socket mode (#2257)\n\nPreserve ordinary framed requests on Apple Silicon where an accepted Unix socket inherits listener nonblocking mode. Keep signer admission, repository scope, and proof behavior.",
+      "raw_intent": "Qualify release-bound semantic inventory of engineering state, relationships and evolution (#2277 Phase 1)",
+      "refined_intent": "Reconcile logical_contract_v1.json against live SQLite v0.181.4 catalog, fix stale cloud_parity_matrix local_carrier paths, upgrade conformance tests and add #2277 adversarial suite, and update living specs",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1229,66 +1131,39 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks.",
+      "intent": "Qualify release-bound semantic inventory of engineering state, relationships and evolution (#2277 Phase 1)",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
-          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.181.3.",
-          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
-          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
-          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
-          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Normalize container relay accepted socket mode (#2257)",
+      "title": "Qualify release-bound semantic inventory of engineering state, relationships and evolution (#2277 Phase 1)",
       "todo_ids": [
-        "code_01m96qhs64pw4trc"
+        "data_01m99jeqyjmb50d5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796701013Z"
+      "updated_at": "1796708724Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:212990ed2f9db4d964b95fd5ea589b76fa739704f7cf086368b06591b712e1c6",
+      "artifact_hash": "sha256:19c87b6998b89ddfc7cbc32530aa371a588d0fa12d110ce6f18bd2852c4d36e2",
       "checks": [],
-      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
             "kind": "refined",
             "sequence": 3
           }
@@ -1302,23 +1177,15 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+      "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
       "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
-      ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/container_signer.rs",
-        "tests/unit/core/container_signer_tests.rs"
+        "root"
       ],
-      "run_id": "branch_01M96QSMYJ1BNQ0B7R9J9CZXCT",
+      "run_id": "branch_01M99JS7R4N5CB7RVTPJK0YAEM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m96qhs64pw4trc",
+      "task_id": "data_01m99jeqyjmb50d5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
