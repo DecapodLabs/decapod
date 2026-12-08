@@ -3171,3 +3171,7 @@ Materiality checks parse both project configuration files as complete TOML docum
 ## Portable source-CI policy fixtures
 
 The carrier fixture compares canonical paths when checking the executor location. Linux x86-64 execution cases stay on that architecture. The policy asserts unsupported-platform refusal on ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.
+
+## Synthetic Git and GitHub CLI fixture writes
+
+The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
