@@ -1973,6 +1973,11 @@
       "id": "chk-2236-merge-de74af0b0",
       "summary": "Integrate origin/master de74af0b0 (v0.181.7 release metadata)",
       "input_digest": "sha256:0af310b45b69e47fd4062d1d2bf6f28425c4f0600fd0142c13c7f7ec3557cf3f"
+    },
+    {
+      "id": "chk-2236-v01817--manifest-json",
+      "summary": "Refresh .manifest.json on signed v0.181.7 (#2236)",
+      "input_digest": "sha256:5631d43415439cb759bc4324fb28ede33dfcc0d278f85e5573dda003153c0518"
     }
   ],
   "intents": {
