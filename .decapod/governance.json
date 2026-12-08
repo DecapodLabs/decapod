@@ -1104,6 +1104,11 @@
       "id": "issue-2275-all-current-spec-reviews",
       "summary": "Bind the operating specs to the archive repair",
       "input_digest": "sha256:08927fe79bd90589098149763fac6e16ffeecbf265a7d064fc6d04c9332df4e8"
+    },
+    {
+      "id": "issue-2275-ops-contract-review",
+      "summary": "Bind the operations contract to the reviewed build inventory",
+      "input_digest": "sha256:bb2520fcaf682eb2101b09db4f36d0f2b82ee97b7ccbd9e271b4fede6c9239fa"
     }
   ],
   "intents": {
@@ -1161,12 +1166,12 @@
           "spec_material_hash": "411128336ecf22fc3baae450fc91fc99a98757bb7d356c430994be8586d3a777"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The Linux target produces a smaller executable through the same hosted build and authenticated import. Existing operator commands and deployment steps still apply.",
+          "reason": "The operations spec now records how to review the changed Bazel inventory and authenticate the proposed Linux setup output.",
           "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
           "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
-          "spec_material_hash": "c03a78e8579add3c54bc292544fc70857cf7c15b2cd472d6cb6dd0e25121ce7c"
+          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796692762Z"
+      "updated_at": "1796692970Z"
     },
     "trajectory": {
       "active_boundaries": [
