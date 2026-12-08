@@ -3032,8 +3032,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
+- Repository signal fingerprint: `d8dbe80d81c92e4bd730b8a2bc600db12868087cc5d7c3179ee10b3a12767584`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (318 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3228,3 +3228,9 @@ Native publication reports the archive member, declared size kind, byte count, a
 ## Host signer stream framing
 
 The host signer reads each Unix connection in blocking mode before decoding the newline-framed request. The accepted socket uses a 15-second read and write idle timeout. The listener continues nonblocking polling. Each framed request passes the existing signer or Cloud relay admission checks.
+
+## Release-bound semantic inventory & Local/Cloud carrier contracts (#2277 Phase 1)
+
+- **Additive contract surface (`docs/datastore-v2/logical_contract_v1.json`)**: Preserves backward compatibility for all `decapod.logical-storage-inventory.v1` top-level and per-table DDL fields while adding `abi_version`, `storage_format_version`, `storage_min_reader_version`, `storage_min_writer_version`, `schema_versions`, `inventory_digest`, `qualification_boundary`, `coordinate_systems`, `sqlite_triggers`, per-table `without_rowid` + `bootstrap` + `semantic` entity descriptors (stable `entity_kind`, `scope_kind`, `key_columns`, `authority_class`, `field_authority_overrides`, `codec`, `temporal_and_revision_coordinates`, `visibility_and_redaction_policy`, `supported_read_operations`), `graph_model`, `relationships`, `non_db_artifacts_and_exclusions`, `canonical_relationship_paths`, and `local_cloud_coverage_matrix`.
+- **Canonical Local datastore carrier in `src/decapod/core/cloud_parity_matrix.rs`**: Replaces stale `.decapod/data/todo.db` carrier strings on `workspace.custody.bind` and `todo.lease.lifecycle` with `.decapod/data/decapod.db`, matching the single-SQLite runtime and cross-checked directly against `logical_contract_v1.json["local_cloud_coverage_matrix"]` without claiming blanket Local/Cloud parity.
+- **Read-only inspection parity**: Maps each logical entity to its supported read surfaces (`observe.{specs,timeline,workspace,validation_plan,pr_manifest,context_provenance,telemetry}`, `todo.{list,get}`, `events.query`, `data.database.inspect` / `core::storage_inventory::inspect`) or `specified_unsupported` for internal receipt/compaction tables.
