@@ -1114,6 +1114,11 @@
       "id": "issue-2079-v01814-merge",
       "summary": "Integrate signed master after the signed relay release",
       "input_digest": "sha256:fd43f76f664f589c9a9a63e83dbca1eff574b6f1da1a2db9eb28eff9097ac2f1"
+    },
+    {
+      "id": "issue-2079-v01814-scope",
+      "summary": "Record current-base review for the pinned mdBook installer",
+      "input_digest": "sha256:bca1847d7cc5ca5e1f647dc86e5330ed30fc6859fc28c6ad924836d49a29ca28"
     }
   ],
   "intents": {
@@ -1293,11 +1298,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
+      "intent": "Verify and safely install the pinned mdBook archive after bounded request retries.",
       "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Verify successful, transient, persistent, and malformed archive cases through the exact workflow installer. Review the source input digest and run exact GitHub Actions before publication."
+        "Bind the exact tested installer to the reconciled hosted Docs workflow inventory and verify the current-base Actions result."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1331,7 +1336,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796519710Z"
+      "updated_at": "1796706178Z"
     },
     "trajectory": {
       "active_boundaries": [
