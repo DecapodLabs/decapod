@@ -3151,3 +3151,7 @@ The supported native and external workspace fixtures run together. The public cu
 ## Keep Cloud security evidence separate from retained Local storage
 
 The linked-checkout fixture preserves retained Local bytes across Cloud cutover and requires hosted evidence for mandatory execution witnesses. The existing Local action admission suite covers the Local checks.
+
+## Workspace GC candidate budget
+
+The workspace GC integration fixture uses an owned standalone clone and a slow authenticated merge lookup. It checks that the collector reports an exhausted budget and preserves the candidate. A retry protects a unique local ref, then reclaims the eligible clone with a receipt after that ref is removed. Matching canonical refs and tags use exact names and object IDs.
