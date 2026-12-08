@@ -1079,11 +1079,26 @@
     "base_commit": "c9636ac7ac550af6e5ae697a842dc90549380539",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2303-measured-custody-confirmation": {
+      "statement": "The provider rechecks missing or pending custody upload metadata only for required completed successful jobs in the same run and attempt. Thirteen provider tests and nine source-import tests passed, including unchanged authority and exact archive identity controls.",
+      "falsifier": "The recheck accepts a changed job, attempt, unrelated step, duplicate or failed upload, or skips the original archive identity verification.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/github_artifacts.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2303-upload-confirmation-plan",
       "summary": "Record the GitHub custody upload verification plan",
       "input_digest": "sha256:e57ee4e5ecb38588ec9e3d0ee4fcaab04b7574a03b1d1dcd12b7997f8d077922"
+    },
+    {
+      "id": "issue-2303-confirm-upload-proof",
+      "summary": "Record tested GitHub custody upload recheck evidence",
+      "input_digest": "sha256:c5ad426f10cd4df1e5ae63e18b9013afe37fca0fe8d12982f4bf9ec98e4b2d5d"
     }
   ],
   "intents": {
