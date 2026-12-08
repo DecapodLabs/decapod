@@ -514,8 +514,12 @@ configured secret input):
    `MAINTAIN`, or `WRITE` permission) submits an `APPROVED` review on the PR
    for the exact candidate `head.sha` and accepted `base.sha` referencing the
    exact 64-hex `<transition-id>`, the agent consumes it via
-   `decapod govern policy consume --github-pr <number>`. Dismissed, stale,
-   `COMMENTED`, or non-maintainer reviews fail closed.
+   `decapod govern policy consume --github-pr <number>`. Decapod checks the
+   complete review list, verifies the reviewer's repository permission, and
+   requires the reviewer to be distinct from the PR author and the authenticated
+   GitHub reader. A review expires one hour after submission. Validation reads
+   the same review again and requires that its approval and permission are
+   still current.
 
 3. **Decapod Cloud governance decision:** In Cloud mode, once a repository
    maintainer authorizes the exact transition in Decapod Cloud, `decapod
