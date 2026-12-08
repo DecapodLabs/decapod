@@ -3185,3 +3185,10 @@ The request-failure tests write their synthetic Git and GitHub CLI scripts in a 
 ## GitHub workflow and run metadata recovery
 
 An authenticated validation read for GitHub workflow or run metadata can retry a classified temporary response once within the original request budget. The retry checks authorization again and retains the existing immutable source, workflow, run, and attempt validation. Access denials, cancellation, and output limits terminate the read. Foreign or superseded runs remain ineligible as proof.
+
+### Datastore inventory qualification and package versions
+
+The logical datastore inventory names the release and accepted source that
+qualified it. The conformance test pins that pair and independently checks
+the live SQLite schema, format versions, and canonical inventory digest.
+A package-only version bump preserves the reviewed inventory identity.
