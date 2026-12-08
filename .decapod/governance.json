@@ -1108,6 +1108,14 @@
       "proof_refs": [
         "tests/external_workspace_2215.rs"
       ]
+    },
+    "issue-2300-v1820-scope-parity": {
+      "statement": "All five external-workspace integration tests passed with exact v0.182.0 manifests and the amended native Local readiness scope. The native RPC and CLI agree on Local Git scope while publication_ready is false.",
+      "falsifier": "Either carrier mislabels the Local Git validation or treats it as publication-ready.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/external_workspace_2215.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1135,6 +1143,11 @@
       "id": "issue-2300-v1820-base",
       "summary": "Integrate signed v0.182.0 into the Local RPC scope candidate",
       "input_digest": "sha256:78274b42ebf6795ed7771c7e46deed37f78563aece34a14c8ecad107963524be"
+    },
+    {
+      "id": "issue-2300-v1820-proof",
+      "summary": "Record v0.182.0 Local validation scope evidence",
+      "input_digest": "sha256:4800db19d95fd485c4bdf2f329398cb1d7191ce8d060364f9066aa16d5d771df"
     }
   ],
   "intents": {
@@ -1322,33 +1335,33 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Only the successful Local RPC label is aligned with existing CLI validation. Execution, security and publication decisions stay under their existing contracts.",
-          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
-          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
-          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
+          "reviewed_code_fingerprint": "87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b",
+          "reviewed_diff_fingerprint": "ca25cbfe25b4158ca6659d54cc1bbecce5f997dd1af9ad6a6104e8095cda6c3f",
+          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Record the established Local repository scopes in the native validation response.",
-          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
-          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
-          "spec_material_hash": "6f5d7d9351aa80445832a83485197366e600ed4eda03f1dfc39a89086fd5ebc6"
+          "reviewed_code_fingerprint": "87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b",
+          "reviewed_diff_fingerprint": "ca25cbfe25b4158ca6659d54cc1bbecce5f997dd1af9ad6a6104e8095cda6c3f",
+          "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Only the successful Local RPC label is aligned with existing CLI validation. Execution, security and publication decisions stay under their existing contracts.",
-          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
-          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
+          "reviewed_code_fingerprint": "87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b",
+          "reviewed_diff_fingerprint": "ca25cbfe25b4158ca6659d54cc1bbecce5f997dd1af9ad6a6104e8095cda6c3f",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Only the successful Local RPC label is aligned with existing CLI validation. Execution, security and publication decisions stay under their existing contracts.",
-          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
-          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
-          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+          "reviewed_code_fingerprint": "87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b",
+          "reviewed_diff_fingerprint": "ca25cbfe25b4158ca6659d54cc1bbecce5f997dd1af9ad6a6104e8095cda6c3f",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
@@ -1359,7 +1372,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796756039Z"
+      "updated_at": "1796769387Z"
     },
     "trajectory": {
       "active_boundaries": [
