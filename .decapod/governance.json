@@ -1183,6 +1183,11 @@
       "id": "issue-2111-after-datastore-qualification-merge",
       "summary": "Integrate the released datastore qualification",
       "input_digest": "sha256:b50307b05425e09c64a1bfc64075a80f0fb9bd26882585dd14ddb0f713c50ca7"
+    },
+    {
+      "id": "issue-2111-after-datastore-qualification-scope",
+      "summary": "Record current-base review for GitHub metadata recovery",
+      "input_digest": "sha256:906076d53414ec08c992093ace4b6ba36b171d4978d9ee995b60aedda46c174a"
     }
   ],
   "intents": {
@@ -1410,7 +1415,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796735910Z"
+      "updated_at": "1796742133Z"
     },
     "trajectory": {
       "active_boundaries": [
