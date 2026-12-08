@@ -2018,6 +2018,11 @@
       "id": "chk-2236-v01817-semantics-md",
       "summary": "Refresh SEMANTICS.md on signed v0.181.7 (#2236)",
       "input_digest": "sha256:b42a50f30be6eac83087788044112f696a009f0771f3bf05ffe8631aa56ccb0d"
+    },
+    {
+      "id": "chk-2236-v01817-validation-md",
+      "summary": "Refresh VALIDATION.md on signed v0.181.7 (#2236)",
+      "input_digest": "sha256:29449dc983e1444d19492fc011896d8cb13d859e1ba074fcf1ac7e5385c184f9"
     }
   ],
   "intents": {
