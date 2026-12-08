@@ -1928,6 +1928,11 @@
       "id": "chk-2236-v01816-architecture-md",
       "summary": "Refresh ARCHITECTURE.md on signed v0.181.6 (#2236)",
       "input_digest": "sha256:33afceed31d3e76a14a844283ab335c279de1e3b34317b8d0a01583d81c2d06e"
+    },
+    {
+      "id": "chk-2236-v01816-intent-md",
+      "summary": "Refresh INTENT.md on signed v0.181.6 (#2236)",
+      "input_digest": "sha256:1f4ab7bb2f27209b8a0574821499d2fbf37cb15a716195cc0e2d7523b4f4e2f3"
     }
   ],
   "intents": {
