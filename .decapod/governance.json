@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9d0c740351e2d713b465748c97c7326ae32c3f73",
+    "accepted_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,80 +1075,57 @@
     }
   },
   "change": {
-    "id": "change_01M99PVH9G2G5DAXCR4PT4C8F6",
-    "base_commit": "9d0c740351e2d713b465748c97c7326ae32c3f73",
+    "id": "change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+    "base_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2278-after-2079-composed-evidence": {
-      "statement": "Classify material project configuration changes using whole TOML documents and preserve review for malformed input. The applicable focused tests passed on the composition.",
-      "falsifier": "A changed proof section is reported as an unreadable document or invalid TOML skips the conservative review.",
+    "issue-2212-2213-after-2278-composed-evidence": {
+      "statement": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.",
+      "falsifier": "The fixture accepts an executor outside the canonical scratch directory or expects x86-64 behavior on an ARM64 runner.",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/project_specs_tests.rs"
+        "tests/source_ci_profile_policy.rs"
       ]
     },
-    "issue-2278-after-2257-composed-evidence": {
-      "statement": "Classify material project configuration changes using whole TOML documents and preserve review for malformed input. The applicable focused tests passed on the composition.",
-      "falsifier": "A changed proof section is reported as an unreadable document or invalid TOML skips the conservative review.",
+    "issue-2212-2213-v01813-portable": {
+      "statement": "The same fixture file passes the applicable macOS and native Linux ARM64 tests with root containment and unsupported-context refusals exercised.",
+      "falsifier": "The executor escapes the canonical scratch directory or an unsupported architecture runs a reviewed recipe.",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/project_specs_tests.rs"
-      ]
-    },
-    "issue-2278-config-document-parser": {
-      "statement": "Valid TOML changes identify the affected section and malformed documents preserve the conservative refusal. All project-spec tests passed with this source.",
-      "falsifier": "A valid proof change is reported as unparseable or a malformed document skips required review.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/project_specs_tests.rs"
+        "tests/source_ci_profile_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2278-scope",
-      "summary": "Record the TOML materiality repair scope",
-      "input_digest": "sha256:6a95932ec1ff9b11e2b50b4bb0fb58905463822b62b0c2ba8119d8c52059b73f"
+      "id": "issue-2212-2213-v01813-scope",
+      "summary": "Record scope for portable source-CI fixtures",
+      "input_digest": "sha256:49677f0d1e4611e87d73233d76863f260a034b9433997901afedeeb7c7234447"
     },
     {
-      "id": "issue-2278-reviewed-parser",
-      "summary": "Record tests and spec reviews for the TOML parser",
-      "input_digest": "sha256:65d6d288fbb967394b9b574b62486c497fbdf899b2f4f703378291e401c97826"
+      "id": "issue-2212-2213-v01813-reviewed",
+      "summary": "Record portable source-CI fixture evidence",
+      "input_digest": "sha256:cba91e1fc4fc11a86052f7a2bc300d05ed5c846674b0ed4ebe02b619053483de"
     },
     {
-      "id": "issue-2278-after-2257-merge",
-      "summary": "Integrate signed master after the signer release",
-      "input_digest": "sha256:c6514059577ab79be5f36eb015e2679fe3a0af780ad44e5366c35875802d2b9d"
+      "id": "issue-2212-2213-after-2278-merge",
+      "summary": "Integrate signed master after the TOML materiality release",
+      "input_digest": "sha256:656836574442daf34cdbc16eb06cb7c002a4bd9ffacb11a32b2ed5f7cfd19a0d"
     },
     {
-      "id": "issue-2278-after-2257-scope",
-      "summary": "Record current-base review for TOML materiality",
-      "input_digest": "sha256:26b78a45f2250c57eaa51d95e3f282696c0c2d152f884d710f6a9294dcba0b06"
+      "id": "issue-2212-2213-after-2278-scope",
+      "summary": "Record current-base review for the source-CI fixtures",
+      "input_digest": "sha256:75722a73db50a6eff8185b967c5f1e481576d10d9961b0e9aaf4f89e9d87cd23"
     },
     {
-      "id": "issue-2278-after-2257-reviews",
-      "summary": "Record reviews for the TOML materiality fix for issue #2278",
-      "input_digest": "sha256:9ad52862f2ec501891936be6432642be197a55a5eb33b1c3f95ce133c3f98395"
-    },
-    {
-      "id": "issue-2278-after-2079-merge",
-      "summary": "Integrate signed master after the Docs release",
-      "input_digest": "sha256:1cf06db65aace3bfbc29545fe9e2278e2addd3d4325be3708060804e14f1baa8"
-    },
-    {
-      "id": "issue-2278-after-2079-scope",
-      "summary": "Record current-base review for TOML materiality",
-      "input_digest": "sha256:85fe3e1a99d6363bfe173f356bd6df792dd9af04215b9b3ff843216bd1193c64"
-    },
-    {
-      "id": "issue-2278-after-2079-reviews",
-      "summary": "Record reviews for the TOML materiality fix for issue #2278",
-      "input_digest": "sha256:fd4b8d68f60ec208330990d508e97b7d5ea1713010dc0212c91b5329ddc67b20"
+      "id": "issue-2212-2213-after-2278-reviews",
+      "summary": "Record reviews for the portable source-CI fixtures",
+      "input_digest": "sha256:a5e9c88c3c70b59372ae4c91bdae596942838ede6ac8f3f59be90f14f771e6d4"
     }
   ],
   "intents": {
-    "intent:change_01M99PVH9G2G5DAXCR4PT4C8F6": {
+    "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1158,14 +1135,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M99PVH9G2G5DAXCR4PT4C8F6",
+      "id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Parse whole TOML documents in living-spec materiality checks (#2278)\n\nIdentify actual contract section changes in valid project TOML documents. Preserve review requirements for contract changes and the existing conservative result for malformed config.",
-      "refined_intent": "Parse whole TOML documents in living-spec materiality checks (#2278)\n\nIdentify actual contract section changes in valid project TOML documents. Preserve review requirements for contract changes and the existing conservative result for malformed config.",
+      "raw_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
+      "refined_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1178,74 +1155,74 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Classify material project configuration changes using whole TOML documents and preserve review for malformed input.",
+      "intent": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64.",
       "phases": [],
       "proof_hooks": [
-        "Preserve the exact tested parser and materiality unit tests when integrating signed master."
+        "Preserve the exact tested fixture bytes and locked dependencies when integrating signed master."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
-          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
-          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
           "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
-          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
-          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Parse whole TOML documents in living-spec materiality checks (#2278)",
+      "title": "Keep the source-CI policy fixtures portable (#2212 and #2213)",
       "todo_ids": [
-        "test_01m99pnw04ddh012"
+        "bugs_01m99y0amzv9vy0y"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796712829Z"
+      "updated_at": "1796717980Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a341abda96518ce69afc5441ff97ccce96b45067053df4d9af6243d030e7bbca",
+      "artifact_hash": "sha256:541f89d2cc67b893f9aeea6591ab6e9f3f14f6996607085459b2d44dbf438cef",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M99PVH9G2G5DAXCR4PT4C8F6",
+            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M99PVH9G2G5DAXCR4PT4C8F6",
+            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
             "kind": "refined",
             "sequence": 3
           }
@@ -1259,7 +1236,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M99PVH9G2G5DAXCR4PT4C8F6",
+      "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1267,10 +1244,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M99PVHF2CNKSFVDVJZSDXZBN",
+      "run_id": "branch_01M99Y5NNE19GT8ERVP2G6B1NZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m99pnw04ddh012",
+      "task_id": "bugs_01m99y0amzv9vy0y",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
