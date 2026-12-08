@@ -1099,6 +1099,11 @@
       "id": "issue-2181-v01813-reviewed",
       "summary": "Record request-failure test evidence",
       "input_digest": "sha256:9b3bbeb569f2e063b1919b5aebfef6e0c87585496f70c014934210fece9d46af"
+    },
+    {
+      "id": "issue-2181-v01814-merge",
+      "summary": "Integrate signed master after the signed relay release",
+      "input_digest": "sha256:a37e7ad56fb97cddea6ca58a7d42e13cbddb87ce4ae20b21ea4a6176bcf056d9"
     }
   ],
   "intents": {
