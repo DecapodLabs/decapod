@@ -802,3 +802,57 @@ fn unavailable_policy_trust_blocks_automatic_session_issuance() {
     );
     assert!(is_privileged_session_identity(&store, "operator").unwrap());
 }
+
+#[test]
+fn readable_uninitialized_agent_registry_allows_ordinary_bootstrap() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let store = root.join(".decapod/data");
+    std::fs::create_dir_all(&store).unwrap();
+    let path = plugins::policy::policy_db_path(&store);
+    let connection = core::db::db_connect(path.to_str().unwrap()).unwrap();
+    connection
+        .execute("CREATE TABLE bootstrap_fixture (name TEXT)", [])
+        .unwrap();
+    assert!(!is_privileged_session_identity(&store, "ordinary").unwrap());
+    assert!(is_privileged_session_identity(&store, "operator").unwrap());
+
+    connection
+        .execute(
+            "CREATE VIEW agents AS SELECT name FROM bootstrap_fixture",
+            [],
+        )
+        .unwrap();
+    let error = is_privileged_session_identity(&store, "ordinary").unwrap_err();
+    assert!(error.to_string().contains("SESSION_TRUST_UNAVAILABLE"));
+}
+
+#[test]
+fn valid_default_session_authenticates_when_issuance_policy_is_unavailable() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let store = root.join(".decapod/data");
+    std::fs::create_dir_all(&store).unwrap();
+    std::fs::write(
+        plugins::policy::policy_db_path(&store),
+        b"unavailable policy datastore test fixture",
+    )
+    .unwrap();
+    let token = new_session_token(configured_session_backend(root));
+    let password = generate_ephemeral_password().unwrap();
+    let issued = now_epoch_secs();
+    let record = AgentSessionRecord {
+        agent_id: "unknown".to_string(),
+        password_hash: hash_password(&password, &token),
+        token: token.clone(),
+        issued_at_epoch_secs: issued,
+        expires_at_epoch_secs: issued + 300,
+    };
+    write_agent_session(root, &record).unwrap();
+    ensure_session_valid_in_dir(root, "unknown", Some(&password), true).unwrap();
+    assert_eq!(
+        read_agent_session(root, "unknown").unwrap().unwrap().token,
+        token
+    );
+    remove_agent_session_files(root, "unknown").unwrap();
+}
