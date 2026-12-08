@@ -777,3 +777,28 @@ fn init_readme_badge_defaults_true_roundtrips_opt_out_and_syncs_versioned_badge(
     assert!(upgraded.contains(&decapod_readme_badge_markdown("0.163.0")));
     assert!(!upgraded.contains("v0.162.0"));
 }
+
+#[test]
+fn unavailable_policy_trust_blocks_automatic_session_issuance() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let store = root.join(".decapod/data");
+    std::fs::create_dir_all(&store).unwrap();
+    let agent = "session-trust-fixture";
+    assert!(!is_privileged_session_identity(&store, agent).unwrap());
+
+    let policy_db = plugins::policy::policy_db_path(&store);
+    std::fs::write(&policy_db, b"unavailable policy datastore test fixture").unwrap();
+    let error = auto_acquire_session_with_cache(root, agent, false).unwrap_err();
+    assert!(error.to_string().contains("SESSION_TRUST_UNAVAILABLE"));
+    assert!(
+        session_file_candidates(root, agent)
+            .iter()
+            .all(|path| !path.exists())
+    );
+    assert_eq!(
+        std::fs::read(policy_db).unwrap(),
+        b"unavailable policy datastore test fixture"
+    );
+    assert!(is_privileged_session_identity(&store, "operator").unwrap());
+}
