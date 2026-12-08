@@ -1693,6 +1693,11 @@
       "id": "chk-2236-v01811-validation-md",
       "summary": "Refresh VALIDATION.md on signed v0.181.1 (#2236)",
       "input_digest": "sha256:138009dedaeb29ac844978873d3f19ed145c53aa620350aa9f3540732c691d72"
+    },
+    {
+      "id": "chk-2236-v01811--manifest-json",
+      "summary": "Refresh .manifest.json on signed v0.181.1 (#2236)",
+      "input_digest": "sha256:d081056af8d51e8c8e7aa5eb2b2b581e769edf097e03306c235edfc442b2253a"
     }
   ],
   "intents": {
