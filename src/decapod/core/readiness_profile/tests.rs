@@ -310,6 +310,53 @@ fn accepted_executor_never_authorizes_changed_candidate_workflows_or_carriers() 
 }
 
 #[test]
+fn reviewed_shared_rustup_action_preserves_github_catalog_and_stays_path_bound() {
+    let path = ".github/actions/source-ci-profile/action.yml";
+    let other_path = ".github/actions/ci-context/action.yml";
+    let reviewed = "sha256:8f42f7cdafc4c31ee56215273e1cdd82db5cf9bc711994553873d6b498ebfa87";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let original = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+
+    sources.files.insert(path.into(), reviewed.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let transition = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&transition), catalog_shape(&original));
+    assert_eq!(transition.exclusions(), original.exclusions());
+    assert_eq!(
+        transition.stage_dispositions(),
+        original.stage_dispositions()
+    );
+
+    sources.files.insert(other_path.into(), reviewed.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_for_provider(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+            Provider::GithubActions,
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other_path
+    ));
+}
+
+#[test]
 fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests() {
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
