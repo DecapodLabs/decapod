@@ -107,7 +107,12 @@ impl CutoverMockGateway {
     }
 
     fn serve(stream: &mut TcpStream, origin: &str, state: &Arc<Mutex<GatewayState>>) {
-        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+        stream
+            .set_nonblocking(false)
+            .expect("blocking accepted socket");
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .expect("bounded loopback request read");
         let mut raw = Vec::new();
         let mut buf = [0u8; 4096];
         let mut header_end = None;
@@ -659,6 +664,16 @@ fn local_to_cloud_cutover_worktree_binds_custody_and_preserves_historical_sqlite
         "expected live get_custody verification during cutover check"
     );
 
+    let prune = decapod::core::workspace::prune_workspaces_report(&wt_dir, true)
+        .expect_err("the cutover checkout cannot prune Local workspaces");
+    assert!(
+        prune
+            .to_string()
+            .contains("CLOUD_WORKSPACE_CUTOVER_PRUNE_UNAVAILABLE"),
+        "unexpected cutover prune result: {prune}"
+    );
+    assert!(wt_dir.is_dir());
+
     // 4. Historical main_root/.decapod/data/decapod.db MUST remain intact and byte-for-byte identical!
     assert!(
         historical_db.exists(),
@@ -685,6 +700,10 @@ fn new_worktree_from_cloud_branch_inherits_cloud_custody_and_non_cutover_local_f
     // Commit a branch with `backend = "cloud"` while `master` stays `backend = "local"`.
     git(&main_root, &["checkout", "-q", "-b", "feat/cloud-base"]);
     write_config(&main_root, "cloud");
+    let config_path = main_root.join(".decapod/config.toml");
+    let mut config = fs::read_to_string(&config_path).unwrap();
+    config.push_str("\n[workspace]\nmax_concurrent_workspaces = 1\n");
+    fs::write(&config_path, config).unwrap();
     git(&main_root, &["add", ".decapod/config.toml"]);
     git(
         &main_root,
@@ -757,6 +776,25 @@ fn new_worktree_from_cloud_branch_inherits_cloud_custody_and_non_cutover_local_f
             .map(|wt| check_cloud_authoring(&main_root, wt, TEST_AGENT, true))
     });
 
+    let capacity_after_inherit = ensure_res.as_ref().ok().and_then(|status| {
+        status.git.worktree_path.as_deref().map(|worktree| {
+            let committed_base = Command::new("git")
+                .args(["rev-parse", "feat/cloud-base"])
+                .current_dir(&main_root)
+                .output()
+                .expect("resolve committed Cloud base");
+            assert!(committed_base.status.success());
+            let base_commit = String::from_utf8(committed_base.stdout).unwrap();
+            decapod::core::workspace_capacity::admit_new_workspace(
+                worktree,
+                &main_root.join(".decapod/workspaces"),
+                base_commit.trim(),
+                false,
+                None,
+            )
+        })
+    });
+
     unsafe {
         if let Some(v) = prev_home {
             std::env::set_var("HOME", v);
@@ -801,6 +839,19 @@ fn new_worktree_from_cloud_branch_inherits_cloud_custody_and_non_cutover_local_f
     }
 
     let status = ensure_res.expect("ensure_workspace from Cloud branch must succeed");
+    let capacity_error = capacity_after_inherit
+        .expect("capacity checked from inherited Cloud workspace")
+        .expect_err("one workspace already occupies the committed Cloud capacity");
+    let diagnostic = capacity_error.to_string();
+    let (_, payload) = diagnostic.split_once(" | diagnostics=").unwrap();
+    let capacity: decapod::core::workspace_capacity::AdmissionDiagnostics =
+        serde_json::from_str(payload).unwrap();
+    assert_eq!(capacity.code, "WORKSPACE_CAPACITY_EXCEEDED");
+    assert_eq!(capacity.active_workspaces, 1);
+    assert!(
+        !capacity.gc_invoked,
+        "Cloud cutover must preserve Local custody"
+    );
     assert!(status.git.in_worktree);
     let inherited_wt = status
         .git
