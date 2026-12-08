@@ -580,8 +580,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (316 files)
+- Repository signal fingerprint: `af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -601,7 +601,3 @@ jittered retries capped by `ReadRetryPolicy::bounded()` and clamped
 acknowledgements after dispatch surface `unknown_mutation_outcome` with
 `readback_required: true` and stable request/operation identities so operators
 reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-todo-recovery.md`).
-
-## Review Linux setup build input changes
-
-When the Linux Bazel setup target changes, review and record the new complete source inventory under `proof.required_profile.reviewed_sources_digest`. Verify the exact setup artifact through native publication and check that its executable fits the existing member limit. An oversized-member refusal names the archive member and its declared count in bytes so the producer can be corrected.

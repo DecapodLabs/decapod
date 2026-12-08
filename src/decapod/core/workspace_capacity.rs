@@ -216,10 +216,14 @@ pub fn admit_new_workspace(
         });
     }
 
-    let mut storage = workspace_storage::measure_repo_storage(repo)?;
+    let accepted_repo = crate::core::workspace::get_main_repo_root(repo)?;
+    let cloud_cutover = !crate::core::workspace_lifecycle::is_cloud_workspace_root(&accepted_repo)
+        && crate::core::cloud_workspace::committed_ref_is_cloud_project(repo, base_commit);
+    let mut storage = workspace_storage::measure_repo_storage_for_backend(repo, cloud_cutover)?;
     let forecast_bytes = forecast_workspace_bytes(&storage, isolation_mode);
     let mut active_workspaces = count_active_workspaces(repo, &storage);
-    let mut workstream_bytes = measure_workstream_bytes(repo, workstream_id, &storage);
+    let mut workstream_bytes =
+        measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover);
 
     let needs_gc = pressure_exceeds_policy(
         &policy,
@@ -232,7 +236,9 @@ pub fn admit_new_workspace(
 
     let mut gc_invoked = false;
     let mut gc_reclaimed_bytes = 0u64;
-    if needs_gc {
+    // The accepted checkout owns reclamation. A Cloud cutover still measures
+    // host capacity and denies over-budget allocation without running Local GC.
+    if needs_gc && !cloud_cutover {
         gc_invoked = true;
         if let Ok(gc_report) = workspace_gc::reconcile_bounded(repo, "capacity.admission", true) {
             gc_reclaimed_bytes = gc_report.physical_bytes_reclaimed;
@@ -245,7 +251,7 @@ pub fn admit_new_workspace(
         })?;
         storage = workspace_storage::measure_repo_storage(repo)?;
         active_workspaces = count_active_workspaces(repo, &storage);
-        workstream_bytes = measure_workstream_bytes(repo, workstream_id, &storage);
+        workstream_bytes = measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover);
     }
 
     let diag = AdmissionDiagnostics {
@@ -414,11 +420,13 @@ fn measure_workstream_bytes(
     repo: &Path,
     workstream_id: Option<&str>,
     storage: &workspace_storage::StorageReport,
+    cloud_mode: bool,
 ) -> u64 {
     let Some(ws_id) = workstream_id.filter(|s| !s.trim().is_empty()) else {
         return 0;
     };
-    let records = workspace_ledger::list_resources(repo).unwrap_or_default();
+    let records =
+        workspace_ledger::list_resources_for_backend(repo, cloud_mode).unwrap_or_default();
     let matching_paths: std::collections::HashSet<String> = records
         .into_iter()
         .filter(|r| {

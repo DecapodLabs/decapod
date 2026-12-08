@@ -7,6 +7,97 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.2](https://github.com/DecapodLabs/decapod/compare/v0.181.1...v0.181.2) - 2026-12-08
+
+### Fixed
+
+- *(cloud)* resolve checkout cloud config root for hosted resource checks
+- *(todo)* resolve checkout cloud config root for hosted lease control calls
+- *(workspace)* reserve Cloud lifecycle state when branching off committed Cloud base ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(workspace)* support explicit Cloud backend mode in workspace_lifecycle::reserve ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(cloud)* handle enriched org seat counts and owner-prefixed project IDs in cloud orgs ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(plan)* resolve checkout Cloud config root for hosted task lookups ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(validate)* preserve historical local SQLite and honor worktree Cloud backend ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(authoring)* honor checkout Cloud backend during Local-to-Cloud cutover ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(workspace)* support Cloud cutover and inherited Cloud base worktrees ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(workspace)* isolate Cloud cutover worktree lifecycle state from local SQLite ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(cloud)* resolve checkout-scoped Cloud config root for cutover custody ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+
+### Other
+
+- Bind the three spec reviews to the Cloud-only candidate
+- Refresh .manifest.json for the isolated Cloud change
+- Record the isolated Cloud cutover scope
+- Scope Cloud validation to Cloud custody and capacity
+- Keep the Bazel producer review in issue #2275
+- Refresh .manifest.json after the patched release
+- Refresh VALIDATION.md after the patched release
+- Refresh SEMANTICS.md after the patched release
+- Refresh SECURITY.md after the patched release
+- Refresh README.md after the patched release
+- Refresh OPERATIONS.md after the patched release
+- Refresh INTERFACES.md after the patched release
+- Refresh INTENT.md after the patched release
+- Refresh ARCHITECTURE.md after the patched release
+- Refresh Dockerfile.decapod after the patched release
+- Record the Cloud cutover and capacity reviews for issue #2176
+- Reconcile VALIDATION for signed v0.181.1
+- Reconcile SECURITY for signed v0.181.1
+- Reconcile INTERFACES for signed v0.181.1
+- Reconcile INTENT for signed v0.181.1
+- Reconcile ARCHITECTURE for signed v0.181.1
+- Keep cutover and authority boundary regressions together
+- Provide contributor account registration in the custody fixture
+- Exercise committed Cloud capacity from an inherited worktree
+- Verify enriched seat counts and explicit project ownership
+- Inventory the exact Cloud resource ledger during cutover
+- Preserve Cloud lifecycle reservation and ledger visibility
+- Select the authoritative workspace resource ledger by backend
+- Enforce headroom against the selected committed Cloud ledger
+- Preserve Cloud reservation and capacity before allocation
+- Combine checkout-scoped Cloud routing with accepted custody
+- Preserve Cloud organization seat attribution across the merge
+- Keep the Linux Bazel setup executable within the proof archive limit
+- Record the rebased scope for issue #2176
+- Integrate signed master after workspace storage convergence
+- *(specs)* refresh .manifest.json for v0.173.11
+- *(specs)* refresh VALIDATION.md for v0.173.11
+- *(specs)* refresh SEMANTICS.md for v0.173.11
+- *(specs)* refresh SECURITY.md for v0.173.11
+- *(specs)* refresh README.md for v0.173.11
+- *(specs)* refresh OPERATIONS.md for v0.173.11
+- *(specs)* refresh INTERFACES.md for v0.173.11
+- *(specs)* refresh INTENT.md for v0.173.11
+- *(specs)* refresh ARCHITECTURE.md for v0.173.11
+- *(specs)* refresh Dockerfile.decapod for v0.173.11
+- Integrate current signed master
+- apply rustfmt to tests/cloud_cutover_2176.rs
+- apply rustfmt to tests/cloud_admin_boundary.rs
+- apply rustfmt to src/decapod/core/workspace.rs
+- apply rustfmt to src/decapod/core/validate.rs
+- apply rustfmt to src/decapod/core/todo.rs
+- apply rustfmt to src/decapod/core/cloud_admin.rs
+- apply rustfmt to src/decapod/core/authoring.rs
+- *(specs)* refresh .manifest.json for v0.173.10 and finalize governance evidence
+- *(specs)* refresh VALIDATION.md attestation for v0.173.10
+- *(specs)* refresh SEMANTICS.md attestation for v0.173.10
+- *(specs)* refresh SECURITY.md attestation for v0.173.10
+- *(specs)* refresh README.md attestation for v0.173.10
+- *(specs)* refresh OPERATIONS.md attestation for v0.173.10
+- *(specs)* refresh INTERFACES.md attestation for v0.173.10
+- *(specs)* refresh INTENT.md attestation for v0.173.10
+- *(specs)* refresh ARCHITECTURE.md attestation for v0.173.10
+- *(specs)* document Local-to-Cloud cutover verification in VALIDATION.md
+- *(specs)* document Local-to-Cloud cutover security boundaries in SECURITY.md
+- *(specs)* document Local-to-Cloud cutover architecture in ARCHITECTURE.md
+- *(specs)* specify Local-to-Cloud cutover interfaces in INTERFACES.md
+- *(specs)* specify Local-to-Cloud cutover intent in INTENT.md
+- Integrate current signed master
+- *(validate)* pass explicit local backend flag in validate unit tests
+- *(cloud)* add Local-to-Cloud cutover custody and SQLite preservation integration tests
+- *(cloud)* verify enriched org seat counts and owner-prefixed project IDs ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(cloud)* add unit tests for cutover config root and committed Cloud base ref ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+
 ## [0.181.1](https://github.com/DecapodLabs/decapod/compare/v0.181.0...v0.181.1) - 2026-12-07
 
 ### Other
