@@ -1080,6 +1080,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2257-after-2183-composed-evidence": {
+      "statement": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The applicable focused tests passed on the composition.",
+      "falsifier": "An accepted connection inherits a nonblocking read failure or weakens caller admission.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/container_signer_tests.rs"
+      ]
+    },
     "issue-2257-stream-mode": {
       "statement": "An accepted connection with inherited nonblocking mode delivers the existing framed response after normalizing its stream mode.",
       "falsifier": "The stream retains O_NONBLOCK or the typed response changes.",
@@ -1178,6 +1186,11 @@
       "id": "issue-2257-after-2183-scope",
       "summary": "Record the rebased scope for issue #2257",
       "input_digest": "sha256:b1dca7b51d11632d3bdecdf5ec4931fc09414887774fc325f70dc9b1849a4bc7"
+    },
+    {
+      "id": "issue-2257-after-2183-reviews",
+      "summary": "Record reviews for the signer socket fix for issue #2257",
+      "input_digest": "sha256:5b3043ba3b990a64dfe7719e03086b45a095079b8156ce66b2af0334d83a94b1"
     }
   ],
   "intents": {
@@ -1226,26 +1239,26 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "bc1e2bc5190a2dc1ee8593824654c364103ac921e2042a74d18c45813c67de35",
-          "reviewed_diff_fingerprint": "191004790910a20e8c7727195dc4f3e3dc1e742210753a262d7757a9ddfc2e2b",
-          "spec_material_hash": "c73c4d3f636d67c2889837bea65e3c53de3764ce40f65367952cc7fe6f77f7d0"
+          "reason": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
+          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.2.",
-          "reviewed_code_fingerprint": "bc1e2bc5190a2dc1ee8593824654c364103ac921e2042a74d18c45813c67de35",
-          "reviewed_diff_fingerprint": "191004790910a20e8c7727195dc4f3e3dc1e742210753a262d7757a9ddfc2e2b",
-          "spec_material_hash": "8c58e98829b3a99504e9e36fb3b89fff3e80a5818df503e8fd26d4ec019be21a"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.181.3.",
+          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
+          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "bc1e2bc5190a2dc1ee8593824654c364103ac921e2042a74d18c45813c67de35",
-          "reviewed_diff_fingerprint": "191004790910a20e8c7727195dc4f3e3dc1e742210753a262d7757a9ddfc2e2b",
-          "spec_material_hash": "9479a503555c3d7213059484184c38be422032c2371eb1d2af4ff40bcf2750cc"
+          "reason": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
+          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
@@ -1256,7 +1269,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796700882Z"
+      "updated_at": "1796701013Z"
     },
     "trajectory": {
       "active_boundaries": [
