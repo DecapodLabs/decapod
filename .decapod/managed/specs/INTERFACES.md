@@ -3236,3 +3236,11 @@ Native publication reports the archive member, declared size kind, byte count, a
 ## Host signer stream framing
 
 The host signer reads each Unix connection in blocking mode before decoding the newline-framed request. The accepted socket uses a 15-second read and write idle timeout. The listener continues nonblocking polling. Each framed request passes the existing signer or Cloud relay admission checks.
+
+### Local validation scope in native RPC
+
+A successful `validate.run` returns the verified Local scope as
+`repository_local_readiness` or `repository_local_git_readiness`. These
+scopes prove the accepted repository contract and return
+`publication_ready: false`. The same Local scope appears in the direct
+CLI validation report.
