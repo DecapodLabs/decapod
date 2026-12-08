@@ -1080,6 +1080,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2278-after-2079-composed-evidence": {
+      "statement": "Classify material project configuration changes using whole TOML documents and preserve review for malformed input. The applicable focused tests passed on the composition.",
+      "falsifier": "A changed proof section is reported as an unreadable document or invalid TOML skips the conservative review.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/project_specs_tests.rs"
+      ]
+    },
     "issue-2278-after-2257-composed-evidence": {
       "statement": "Classify material project configuration changes using whole TOML documents and preserve review for malformed input. The applicable focused tests passed on the composition.",
       "falsifier": "A changed proof section is reported as an unreadable document or invalid TOML skips the conservative review.",
@@ -1132,6 +1140,11 @@
       "id": "issue-2278-after-2079-scope",
       "summary": "Record current-base review for TOML materiality",
       "input_digest": "sha256:85fe3e1a99d6363bfe173f356bd6df792dd9af04215b9b3ff843216bd1193c64"
+    },
+    {
+      "id": "issue-2278-after-2079-reviews",
+      "summary": "Record reviews for the TOML materiality fix for issue #2278",
+      "input_digest": "sha256:fd4b8d68f60ec208330990d508e97b7d5ea1713010dc0212c91b5329ddc67b20"
     }
   ],
   "intents": {
@@ -1176,32 +1189,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
-          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
+          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
+          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
-          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
+          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
+          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
           "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
-          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
-          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
+          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
+          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The parser keeps the existing project config schema, authorization, and review boundaries.",
-          "reviewed_code_fingerprint": "e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034",
-          "reviewed_diff_fingerprint": "41d97e1b8b2c51fa2cacda8325568f1b0599369e60df30d1bc3534dba29544d4",
+          "reviewed_code_fingerprint": "7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d",
+          "reviewed_diff_fingerprint": "71d6b0c03c3454c3fd8e9fc08b1d54cee339cd358e177550f6c4193207a49bc9",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1213,7 +1226,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796712725Z"
+      "updated_at": "1796712829Z"
     },
     "trajectory": {
       "active_boundaries": [
