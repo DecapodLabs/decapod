@@ -1913,6 +1913,11 @@
       "id": "chk-2236-merge-fd602825c",
       "summary": "Integrate origin/master fd602825c (v0.181.6 release metadata)",
       "input_digest": "sha256:24d99777503f643f0bf92a8c28037ecfa203c6a25ad7e35f1156f7b7f5b738b0"
+    },
+    {
+      "id": "chk-2236-v01816--manifest-json",
+      "summary": "Refresh .manifest.json on signed v0.181.6 (#2236)",
+      "input_digest": "sha256:f5cf973fd940e16b742737eb06f4bcc11671b1503bda0120ef8dafd68540e17f"
     }
   ],
   "intents": {
