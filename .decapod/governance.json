@@ -1096,6 +1096,14 @@
         "src/decapod/core/workspace_storage.rs",
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
+    },
+    "issue-2281-v01819-bounded-workspace-scan": {
+      "statement": "One directory-scan unit test and all 13 workspace integration tests passed on the exact product bytes. A single expensive standalone clone is deferred, preserves a unique ref, and is reclaimed after it becomes eligible.",
+      "falsifier": "A candidate with an unmeasured footprint or a unique ref is reclaimed, or the collector reports a complete scan after the deadline.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1128,6 +1136,11 @@
       "id": "issue-2281-v01819-plan",
       "summary": "Record current-base workspace budget scope",
       "input_digest": "sha256:a58f8e5178c18475250392ebd469ca0234f1f1c90f8d24aa8f4c959edd3bbf82"
+    },
+    {
+      "id": "issue-2281-v01819-reviewed",
+      "summary": "Record exact cooperative scan and safe retry evidence",
+      "input_digest": "sha256:c04c0fedbbc52c5c595981bc3fe326df5a758be29269cbfe59e15614f384c173"
     }
   ],
   "intents": {
@@ -1171,26 +1184,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing collector retains its interfaces and ownership, merge, custody, uniqueness, and receipt checks. Candidate accounting defers attempts that exhaust the wall-clock budget.",
-          "reviewed_code_fingerprint": "a257cee81e73b329f753d7ec29db5804f3ae63290014e19fa7bce9329fa59996",
-          "reviewed_diff_fingerprint": "ab9445e9101c2e8fc35a084d8f58ae2bc71f253ca257dfdda34f1e1a9b7d2610",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+          "reason": "Cooperative deadline accounting preserves the established workspace ownership, custody, and reclaim effect interface.",
+          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
+          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
+          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing collector retains its interfaces and ownership, merge, custody, uniqueness, and receipt checks. Candidate accounting defers attempts that exhaust the wall-clock budget.",
-          "reviewed_code_fingerprint": "a257cee81e73b329f753d7ec29db5804f3ae63290014e19fa7bce9329fa59996",
-          "reviewed_diff_fingerprint": "ab9445e9101c2e8fc35a084d8f58ae2bc71f253ca257dfdda34f1e1a9b7d2610",
-          "spec_material_hash": "b487952f1ccef1895a42fc6fb4607944b4b06a4cdc6a5ae0a4f08d7438ed817d"
+          "reason": "Cooperative deadline accounting preserves the established workspace ownership, custody, and reclaim effect interface.",
+          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
+          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
+          "spec_material_hash": "970deb1a06375f05be04816c496d7bc98da3ad89c501812f80483006b0a9bf5e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document candidate deferral, truthful exhaustion accounting and safe retry.",
+          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
+          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
+          "spec_material_hash": "4dbc0e3fe80e82a386fae0319d18a285aec9a2225813d6ab933cced411be2f67"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing collector retains its interfaces and ownership, merge, custody, uniqueness, and receipt checks. Candidate accounting defers attempts that exhaust the wall-clock budget.",
-          "reviewed_code_fingerprint": "a257cee81e73b329f753d7ec29db5804f3ae63290014e19fa7bce9329fa59996",
-          "reviewed_diff_fingerprint": "ab9445e9101c2e8fc35a084d8f58ae2bc71f253ca257dfdda34f1e1a9b7d2610",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+          "reason": "Cooperative deadline accounting preserves the established workspace ownership, custody, and reclaim effect interface.",
+          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
+          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
+          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
       "state": "APPROVED",
@@ -1201,7 +1222,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796739117Z"
+      "updated_at": "1796739150Z"
     },
     "trajectory": {
       "active_boundaries": [
