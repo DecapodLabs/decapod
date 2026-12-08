@@ -1114,6 +1114,11 @@
       "id": "issue-2275-accepted-release-merge",
       "summary": "Integrate signed v0.181.2 before measuring the Linux setup archive",
       "input_digest": "sha256:6a0a4ed32c690e0fdb362ddaaf57c70e4a0dba320775949f75466941d8507038"
+    },
+    {
+      "id": "issue-2275-new-release-scope",
+      "summary": "Record the archive proof against the new signed release",
+      "input_digest": "sha256:c6568657b5e9694d688db2e91066c660b5cd64827c09e5606c9add5b68ca321d"
     }
   ],
   "intents": {
@@ -1147,10 +1152,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Keep the Linux setup executable within the existing proof archive limit by omitting its debug sections. Retain authenticated provider and execution checks. Name the oversized member and its actual and allowed size in the native refusal.",
+      "intent": "Keep the existing authenticated proof archive limit and report the exact size when a producer exceeds it. Apply the reviewed Linux-specific build flags, then verify the new source inventory and provider receipts.",
       "phases": [],
       "proof_hooks": [
-        "Check the Linux-only Bazel compiler flag, confirm the reviewed source inventory, run archive unit tests, and require actual hosted custody to resume the exact candidate."
+        "Compare the audited producer input and use the current release’s exact native publication gates with real GitHub Actions artifacts."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1195,7 +1200,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796692970Z"
+      "updated_at": "1796695430Z"
     },
     "trajectory": {
       "active_boundaries": [
