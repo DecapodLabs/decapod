@@ -1858,6 +1858,11 @@
       "id": "chk-2236-v01815-validation-md",
       "summary": "Refresh VALIDATION.md on signed v0.181.5 (#2236)",
       "input_digest": "sha256:11942bbf471cf3c339ff340fdd24e761999d5f57fdb5ddd42f315f88fee1ac17"
+    },
+    {
+      "id": "chk-2236-merge-f5e42d2fb",
+      "summary": "Integrate origin/master f5e42d2fb (PR #2288 TOML parser in spec materiality checks) while preserving #2236 source, tests, and full living specs",
+      "input_digest": "sha256:75719a2405abdb46714e4ff1279f11bc59c99bd7a8dc737763a52191140aae48"
     }
   ],
   "intents": {
