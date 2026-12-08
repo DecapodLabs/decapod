@@ -1,0 +1,555 @@
+//! Workspace capacity budgets, committed-base disk headroom, N-agent admission
+//! forecasting, and safe isolation mode selection (#2035, preserving PR #2161).
+//!
+//! Reads `[workspace]` capacity policy from the exact committed base selected for
+//! the new workspace (`{base_commit}:.decapod/config.toml`) so candidate edits
+//! cannot silently relax or weaken accepted host budgets.
+//!
+//! When pressure requires it, invokes bounded #2034 GC (`workspace_gc::reconcile_bounded`)
+//! once before denying admission with structured `WORKSPACE_CAPACITY_EXCEEDED` or
+//! `WORKSPACE_DISK_SPACE_LOW` diagnostics carrying `reclaimable_bytes`, `live_bytes`,
+//! and `uncertain_bytes`.
+
+use crate::cli::{DecapodProjectConfig, WorkspaceConfigSection};
+use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
+use crate::core::entrypoint_integrity::history_git;
+use crate::core::error::DecapodError;
+use crate::core::workspace_gc;
+use crate::core::workspace_ledger::{self, IsolationMode, ManagedResourceState};
+use crate::core::workspace_storage::{self, FilesystemStats};
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+use std::process::Command;
+
+pub const CAPACITY_OVERRIDE_ENV: &str = "DECAPOD_CAPACITY_OVERRIDE_AUTHORITY";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AdmissionDiagnostics {
+    pub code: String,
+    pub isolation_mode: IsolationMode,
+    pub available_bytes: u64,
+    pub forecast_bytes: u64,
+    pub min_free_bytes: Option<u64>,
+    pub soft_free_bytes: Option<u64>,
+    pub repo_physical_bytes: u64,
+    pub repo_budget_bytes: Option<u64>,
+    pub workstream_physical_bytes: u64,
+    pub workstream_budget_bytes: Option<u64>,
+    pub active_workspaces: usize,
+    pub max_concurrent_workspaces: Option<usize>,
+    pub reclaimable_bytes: u64,
+    pub live_bytes: u64,
+    pub uncertain_bytes: u64,
+    pub gc_invoked: bool,
+    pub gc_reclaimed_bytes: u64,
+    pub override_authority_required: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AdmissionDecision {
+    pub isolation_mode: IsolationMode,
+    pub gc_invoked: bool,
+    pub gc_reclaimed_bytes: u64,
+    pub forecast_bytes: u64,
+    pub policy: WorkspaceConfigSection,
+}
+
+/// Load `[workspace]` policy strictly from the exact committed base commit
+/// (preserving PR #2161's committed-base authority boundary).
+pub fn load_committed_workspace_policy(
+    repo: &Path,
+    base_commit: &str,
+) -> Result<WorkspaceConfigSection, DecapodError> {
+    let unavailable = || {
+        DecapodError::ValidationError(
+            "WORKSPACE_DISK_POLICY_UNAVAILABLE: could not read the committed worktree disk floor"
+                .into(),
+        )
+    };
+    let declaration = format!("{base_commit}:.decapod/config.toml");
+    let config_bytes = match history_git(repo, &["show", &declaration]) {
+        Some(output) if output.status.success() => output.stdout,
+        _ => {
+            let entry = history_git(
+                repo,
+                &["ls-tree", base_commit, "--", ".decapod/config.toml"],
+            )
+            .filter(|output| output.status.success())
+            .ok_or_else(unavailable)?;
+            if entry.stdout.is_empty() {
+                return Ok(WorkspaceConfigSection::default());
+            }
+            return Err(unavailable());
+        }
+    };
+    let config: DecapodProjectConfig =
+        toml::from_str(std::str::from_utf8(&config_bytes).map_err(|_| unavailable())?)
+            .map_err(|_| unavailable())?;
+    Ok(config.workspace)
+}
+
+/// Preserved PR #2161 disk-headroom guard for committed-base `workspace.min_free_bytes`.
+pub fn require_worktree_disk_headroom(
+    repo: &Path,
+    workspace_parent: &Path,
+    base_commit: &str,
+) -> Result<(), DecapodError> {
+    let policy = load_committed_workspace_policy(repo, base_commit)?;
+    check_min_free_floor(&policy, workspace_parent, None)
+}
+
+fn check_min_free_floor(
+    policy: &WorkspaceConfigSection,
+    workspace_parent: &Path,
+    diag_context: Option<&AdmissionDiagnostics>,
+) -> Result<(), DecapodError> {
+    let Some(required) = policy.min_free_bytes.filter(|&bytes| bytes > 0) else {
+        return Ok(());
+    };
+    let available = fs2::available_space(workspace_parent).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
+        ))
+    })?;
+    if available < required {
+        if let Some(diag) = diag_context {
+            let diag_json = serde_json::to_string(diag).unwrap_or_default();
+            return Err(DecapodError::ValidationError(format!(
+                "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required} | diagnostics={diag_json}"
+            )));
+        }
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}"
+        )));
+    }
+    Ok(())
+}
+
+/// Choose a safe isolation mode from committed policy, target context (host vs container),
+/// and filesystem COW capabilities. NEVER uses mutable hardlink aliasing.
+pub fn select_isolation_mode(
+    policy: &WorkspaceConfigSection,
+    for_container: bool,
+    fs_stats: Option<&FilesystemStats>,
+) -> IsolationMode {
+    match policy.isolation_mode.unwrap_or(IsolationMode::Auto) {
+        IsolationMode::Auto => {
+            if for_container {
+                if fs_stats.is_some_and(|fs| fs.cow_clone_capable) {
+                    IsolationMode::ReflinkClone
+                } else {
+                    IsolationMode::StandaloneClone
+                }
+            } else {
+                IsolationMode::LinkedWorktree
+            }
+        }
+        IsolationMode::ReflinkClone => {
+            if fs_stats.is_some_and(|fs| fs.cow_clone_capable) {
+                IsolationMode::ReflinkClone
+            } else if for_container {
+                IsolationMode::StandaloneClone
+            } else {
+                IsolationMode::LinkedWorktree
+            }
+        }
+        explicit => explicit,
+    }
+}
+
+/// Admit a new workspace allocation (linked worktree OR standalone/reflink container clone)
+/// against committed-base disk floor, soft threshold, repo/workstream byte budgets, and
+/// N-agent concurrency limits.
+///
+/// Invokes bounded #2034 GC ONCE when pressure requires it before denying admission.
+pub fn admit_new_workspace(
+    repo: &Path,
+    workspace_parent: &Path,
+    base_commit: &str,
+    for_container: bool,
+    workstream_id: Option<&str>,
+) -> Result<AdmissionDecision, DecapodError> {
+    let policy = load_committed_workspace_policy(repo, base_commit)?;
+    let fs_stats = workspace_storage::inspect_filesystem(workspace_parent).ok();
+    let isolation_mode = select_isolation_mode(&policy, for_container, fs_stats.as_ref());
+
+    // Fast path: if no limits are configured, skip expensive storage scans while
+    // preserving exact PR #2161 disk-unavailable checks when min_free_bytes is set.
+    let has_any_budget = policy.min_free_bytes.is_some_and(|v| v > 0)
+        || policy.soft_free_bytes.is_some_and(|v| v > 0)
+        || policy.repo_budget_bytes.is_some_and(|v| v > 0)
+        || policy.workstream_budget_bytes.is_some_and(|v| v > 0)
+        || policy.max_concurrent_workspaces.is_some_and(|v| v > 0);
+    if !has_any_budget {
+        return Ok(AdmissionDecision {
+            isolation_mode,
+            gc_invoked: false,
+            gc_reclaimed_bytes: 0,
+            forecast_bytes: 0,
+            policy,
+        });
+    }
+
+    // Measure available disk space up front (preserving WORKSPACE_DISK_SPACE_UNAVAILABLE).
+    let mut available_bytes = fs2::available_space(workspace_parent).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
+        ))
+    })?;
+
+    // If ONLY min_free_bytes is configured and we already have plenty of space, avoid full storage walk!
+    let only_min_free = policy.soft_free_bytes.unwrap_or(0) == 0
+        && policy.repo_budget_bytes.unwrap_or(0) == 0
+        && policy.workstream_budget_bytes.unwrap_or(0) == 0
+        && policy.max_concurrent_workspaces.unwrap_or(0) == 0;
+    if only_min_free
+        && policy
+            .min_free_bytes
+            .is_none_or(|req| req == 0 || available_bytes >= req)
+    {
+        return Ok(AdmissionDecision {
+            isolation_mode,
+            gc_invoked: false,
+            gc_reclaimed_bytes: 0,
+            forecast_bytes: 0,
+            policy,
+        });
+    }
+
+    let accepted_repo = crate::core::workspace::get_main_repo_root(repo)?;
+    let cloud_cutover = !crate::core::workspace_lifecycle::is_cloud_workspace_root(&accepted_repo)
+        && crate::core::cloud_workspace::committed_ref_is_cloud_project(repo, base_commit);
+    let mut storage = workspace_storage::measure_repo_storage_for_backend(repo, cloud_cutover)?;
+    let forecast_bytes = forecast_workspace_bytes(&storage, isolation_mode);
+    let mut active_workspaces = count_active_workspaces(repo, &storage);
+    let mut workstream_bytes =
+        measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover);
+
+    let needs_gc = pressure_exceeds_policy(
+        &policy,
+        available_bytes,
+        forecast_bytes,
+        storage.totals.physical_bytes,
+        workstream_bytes,
+        active_workspaces,
+    );
+
+    let mut gc_invoked = false;
+    let mut gc_reclaimed_bytes = 0u64;
+    // The accepted checkout owns reclamation. A Cloud cutover still measures
+    // host capacity and denies over-budget allocation without running Local GC.
+    if needs_gc && !cloud_cutover {
+        gc_invoked = true;
+        if let Ok(gc_report) = workspace_gc::reconcile_bounded(repo, "capacity.admission", true) {
+            gc_reclaimed_bytes = gc_report.physical_bytes_reclaimed;
+        }
+        // Re-measure after bounded GC pass
+        available_bytes = fs2::available_space(workspace_parent).map_err(|error| {
+            DecapodError::ValidationError(format!(
+                "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
+            ))
+        })?;
+        storage = workspace_storage::measure_repo_storage(repo)?;
+        active_workspaces = count_active_workspaces(repo, &storage);
+        workstream_bytes = measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover);
+    }
+
+    let diag = AdmissionDiagnostics {
+        code: String::new(),
+        isolation_mode,
+        available_bytes,
+        forecast_bytes,
+        min_free_bytes: policy.min_free_bytes,
+        soft_free_bytes: policy.soft_free_bytes,
+        repo_physical_bytes: storage.totals.physical_bytes,
+        repo_budget_bytes: policy.repo_budget_bytes,
+        workstream_physical_bytes: workstream_bytes,
+        workstream_budget_bytes: policy.workstream_budget_bytes,
+        active_workspaces,
+        max_concurrent_workspaces: policy.max_concurrent_workspaces,
+        reclaimable_bytes: storage.totals.reclaimable_bytes,
+        live_bytes: storage.totals.live_bytes,
+        uncertain_bytes: storage.totals.uncertain_bytes,
+        gc_invoked,
+        gc_reclaimed_bytes,
+        override_authority_required: policy.override_authority.clone(),
+    };
+
+    // 1. Hard disk floor (WORKSPACE_DISK_SPACE_LOW), preserved from PR #2161.
+    if let Some(required) = policy.min_free_bytes.filter(|&b| b > 0)
+        && available_bytes < required
+    {
+        let mut d = diag;
+        d.code = "WORKSPACE_DISK_SPACE_LOW".to_string();
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available_bytes} available bytes; the committed workspace.min_free_bytes requires {required} | diagnostics={}",
+            serde_json::to_string(&d).unwrap_or_default()
+        )));
+    }
+
+    let has_valid_override = explicit_override_granted(&policy);
+
+    // 2. Repository physical byte budget
+    if let Some(budget) = policy.repo_budget_bytes.filter(|&b| b > 0)
+        && storage.totals.physical_bytes.saturating_add(forecast_bytes) > budget
+        && !has_valid_override
+    {
+        let mut d = diag;
+        d.code = "WORKSPACE_CAPACITY_EXCEEDED".to_string();
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_CAPACITY_EXCEEDED: projected repository physical bytes ({} + {forecast_bytes}) exceed committed workspace.repo_budget_bytes ({budget}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} | diagnostics={}",
+            storage.totals.physical_bytes,
+            storage.totals.live_bytes,
+            storage.totals.reclaimable_bytes,
+            storage.totals.uncertain_bytes,
+            serde_json::to_string(&d).unwrap_or_default()
+        )));
+    }
+
+    // 3. Workstream physical byte budget
+    if let Some(budget) = policy.workstream_budget_bytes.filter(|&b| b > 0)
+        && workstream_bytes.saturating_add(forecast_bytes) > budget
+        && !has_valid_override
+    {
+        let mut d = diag;
+        d.code = "WORKSPACE_CAPACITY_EXCEEDED".to_string();
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_CAPACITY_EXCEEDED: projected workstream physical bytes ({workstream_bytes} + {forecast_bytes}) exceed committed workspace.workstream_budget_bytes ({budget}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} | diagnostics={}",
+            storage.totals.live_bytes,
+            storage.totals.reclaimable_bytes,
+            storage.totals.uncertain_bytes,
+            serde_json::to_string(&d).unwrap_or_default()
+        )));
+    }
+
+    // 4. Max concurrent workspaces cap (N-agent admission)
+    if let Some(max_ws) = policy.max_concurrent_workspaces.filter(|&n| n > 0)
+        && active_workspaces >= max_ws
+        && !has_valid_override
+    {
+        let mut d = diag;
+        d.code = "WORKSPACE_CAPACITY_EXCEEDED".to_string();
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_CAPACITY_EXCEEDED: active managed workspaces ({active_workspaces}) reached committed workspace.max_concurrent_workspaces ({max_ws}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} | diagnostics={}",
+            storage.totals.live_bytes,
+            storage.totals.reclaimable_bytes,
+            storage.totals.uncertain_bytes,
+            serde_json::to_string(&d).unwrap_or_default()
+        )));
+    }
+
+    Ok(AdmissionDecision {
+        isolation_mode,
+        gc_invoked,
+        gc_reclaimed_bytes,
+        forecast_bytes,
+        policy,
+    })
+}
+
+fn pressure_exceeds_policy(
+    policy: &WorkspaceConfigSection,
+    available_bytes: u64,
+    forecast_bytes: u64,
+    repo_physical_bytes: u64,
+    workstream_bytes: u64,
+    active_workspaces: usize,
+) -> bool {
+    if policy
+        .min_free_bytes
+        .is_some_and(|req| req > 0 && available_bytes < req)
+    {
+        return true;
+    }
+    if policy
+        .soft_free_bytes
+        .is_some_and(|soft| soft > 0 && available_bytes.saturating_sub(forecast_bytes) < soft)
+    {
+        return true;
+    }
+    if policy
+        .repo_budget_bytes
+        .is_some_and(|b| b > 0 && repo_physical_bytes.saturating_add(forecast_bytes) > b)
+    {
+        return true;
+    }
+    if policy
+        .workstream_budget_bytes
+        .is_some_and(|b| b > 0 && workstream_bytes.saturating_add(forecast_bytes) > b)
+    {
+        return true;
+    }
+    if policy
+        .max_concurrent_workspaces
+        .is_some_and(|m| m > 0 && active_workspaces >= m)
+    {
+        return true;
+    }
+    false
+}
+
+fn forecast_workspace_bytes(
+    storage: &workspace_storage::StorageReport,
+    isolation_mode: IsolationMode,
+) -> u64 {
+    let tracked = storage.categories.tracked_checkout.physical_bytes;
+    let packs = storage.categories.git_packs.physical_bytes;
+    // Estimate canonical single checkout size from total tracked / (1 + workspace count)
+    let checkout_divisor = (storage.workspaces.len() as u64).saturating_add(1);
+    let per_checkout = tracked / checkout_divisor;
+    match isolation_mode {
+        IsolationMode::ReflinkClone => 64 * 1024, // COW metadata overhead
+        IsolationMode::SparseWorktree => per_checkout / 4,
+        IsolationMode::LinkedWorktree | IsolationMode::TrustedAlternates | IsolationMode::Auto => {
+            per_checkout
+        }
+        IsolationMode::StandaloneClone => per_checkout.saturating_add(packs / checkout_divisor),
+    }
+}
+
+fn count_active_workspaces(repo: &Path, storage: &workspace_storage::StorageReport) -> usize {
+    let _ = repo;
+    storage
+        .workspaces
+        .iter()
+        .filter(|w| !matches!(w.state, ManagedResourceState::Reclaimed))
+        .count()
+}
+
+fn measure_workstream_bytes(
+    repo: &Path,
+    workstream_id: Option<&str>,
+    storage: &workspace_storage::StorageReport,
+    cloud_mode: bool,
+) -> u64 {
+    let Some(ws_id) = workstream_id.filter(|s| !s.trim().is_empty()) else {
+        return 0;
+    };
+    let records =
+        workspace_ledger::list_resources_for_backend(repo, cloud_mode).unwrap_or_default();
+    let matching_paths: std::collections::HashSet<String> = records
+        .into_iter()
+        .filter(|r| {
+            r.state != ManagedResourceState::Reclaimed
+                && r.owner.workstream_id.as_deref() == Some(ws_id)
+        })
+        .map(|r| {
+            crate::core::path_policy::normalize_persisted_path(
+                repo,
+                &r.canonical_path.to_string_lossy(),
+            )
+        })
+        .collect();
+    storage
+        .workspaces
+        .iter()
+        .filter(|w| matching_paths.contains(&w.path))
+        .map(|w| w.physical_bytes)
+        .sum()
+}
+
+fn explicit_override_granted(policy: &WorkspaceConfigSection) -> bool {
+    let Some(expected) = policy
+        .override_authority
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    else {
+        return false;
+    };
+    std::env::var(CAPACITY_OVERRIDE_ENV)
+        .ok()
+        .is_some_and(|provided| provided.trim() == expected)
+}
+
+/// Attempt a COW reflink clone of `.git/objects` or a directory using APFS `clonefile`
+/// (`cp -cR` on macOS) or Linux `cp --reflink=always -a`. Never falls back to hardlinks!
+/// Returns `Ok(true)` if reflink copy succeeded, `Ok(false)` if unsupported on this filesystem.
+pub fn try_reflink_copy_dir(src: &Path, dst: &Path) -> Result<bool, DecapodError> {
+    #[cfg(target_os = "macos")]
+    {
+        let out = Command::new("cp")
+            .args([
+                "-cR",
+                src.to_str().unwrap_or("."),
+                dst.to_str().unwrap_or("."),
+            ])
+            .bounded_output(CONTROL_TIMEOUT)
+            .map_err(DecapodError::IoError)?;
+        if out.status.success() {
+            return Ok(true);
+        }
+        let _ = std::fs::remove_dir_all(dst);
+        Ok(false)
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let out = Command::new("cp")
+            .args([
+                "--reflink=always",
+                "-a",
+                src.to_str().unwrap_or("."),
+                dst.to_str().unwrap_or("."),
+            ])
+            .bounded_output(CONTROL_TIMEOUT)
+            .map_err(DecapodError::IoError)?;
+        if out.status.success() {
+            return Ok(true);
+        }
+        let _ = std::fs::remove_dir_all(dst);
+        Ok(false)
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    {
+        let _ = (src, dst);
+        Ok(false)
+    }
+}
+
+/// Configure cone-mode sparse checkout on a linked worktree while ALWAYS preserving
+/// `.decapod`, `.github`, and model manifest paths so CI/model materialization stays intact.
+pub fn configure_sparse_worktree(
+    worktree_path: &Path,
+    extra_cones: &[&str],
+) -> Result<(), DecapodError> {
+    let init = Command::new("git")
+        .args([
+            "-C",
+            worktree_path.to_str().unwrap_or("."),
+            "sparse-checkout",
+            "init",
+            "--cone",
+        ])
+        .bounded_output(CONTROL_TIMEOUT)
+        .map_err(DecapodError::IoError)?;
+    if !init.status.success() {
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_SPARSE_CHECKOUT_FAILED: {}",
+            String::from_utf8_lossy(&init.stderr).trim()
+        )));
+    }
+    let mut cones: Vec<&str> = vec![".decapod", ".github", "models", "assets"];
+    for extra in extra_cones {
+        if !extra.trim().is_empty() && !cones.contains(extra) {
+            cones.push(extra);
+        }
+    }
+    let mut args = vec![
+        "-C",
+        worktree_path.to_str().unwrap_or("."),
+        "sparse-checkout",
+        "set",
+    ];
+    args.extend(cones);
+    let set = Command::new("git")
+        .args(&args)
+        .bounded_output(CONTROL_TIMEOUT)
+        .map_err(DecapodError::IoError)?;
+    if !set.status.success() {
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_SPARSE_CHECKOUT_FAILED: {}",
+            String::from_utf8_lossy(&set.stderr).trim()
+        )));
+    }
+    Ok(())
+}

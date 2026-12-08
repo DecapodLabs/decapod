@@ -15,9 +15,7 @@ pub mod snapshot;
 pub mod source_execution;
 use super::readiness_evidence;
 
-use super::bounded_process::{
-    BoundedCommand, Cancellation, ProcessCapture, ProcessLimits, Termination,
-};
+use super::bounded_process::{BoundedCommand, Cancellation, ProcessLimits, Termination};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::{
@@ -403,10 +401,6 @@ impl OfficialCli {
         } else {
             c.bounded_capture(limits, cancel)?
         };
-        Self::cli_reply(captured)
-    }
-
-    fn cli_reply(captured: ProcessCapture) -> Result<Reply> {
         match captured.termination {
             Termination::Exited => {}
             Termination::Cancelled => {
@@ -434,11 +428,12 @@ impl OfficialCli {
         path: &str,
         budget: &Budget<'_>,
     ) -> Result<Reply> {
-        let read = spec.authorize_provider_read()?;
-        let runs_metadata = read.kind() == read_authorization::ProviderReadKind::GithubRuns;
+        budget.wait_for_public_github_quota()?;
+        spec.authorize_provider_read()?;
         let program = self.gh.as_ref().ok_or_else(|| {
             io::Error::new(io::ErrorKind::NotFound, "configured GitHub CLI unavailable")
         })?;
+        (self.authorize)(spec, program)?;
         let mut c = Command::new(program);
         c.current_dir(&spec.cwd);
         c.env("GH_PROMPT_DISABLED", "1")
@@ -457,36 +452,11 @@ impl OfficialCli {
             c.args(["--header", &format!("If-None-Match: {etag}")]);
         }
         c.args(&spec.args[1..]);
-        let mut retried = false;
-        let reply = loop {
-            budget.wait_for_public_github_quota()?;
-            (self.authorize)(spec, program)?;
-            let limits = ProcessLimits {
-                timeout: budget.remaining()?.min(Duration::from_secs(30)),
-                max_output_bytes: budget.max_bytes,
-            };
-            let capture = c.bounded_capture(limits, budget.cancel)?;
-            let Some(reason) = runs_metadata
-                .then(|| github_metadata_retry_reason(&capture, read.initial_url()))
-                .flatten()
-            else {
-                break Self::cli_reply(capture)?;
-            };
-            if let Ok((_, headers, _)) = parse_github_cli_http_response(&capture.output.stdout) {
-                budget.observe_public_github_quota(headers)?;
-            }
-            if retried {
-                return Err(io::Error::new(
-                    reason,
-                    format!(
-                        "temporary GitHub metadata GET failed after retry: {}",
-                        read.initial_url()
-                    ),
-                ));
-            }
-            budget.wait(Duration::from_millis(200))?;
-            retried = true;
+        let limits = ProcessLimits {
+            timeout: budget.remaining()?.min(Duration::from_secs(30)),
+            max_output_bytes: budget.max_bytes,
         };
+        let reply = Self::run_prepared_command(c, limits, false, budget.cancel)?;
         let Ok((status, header_bytes, body)) = parse_github_cli_http_response(&reply.stdout) else {
             return Ok(Reply {
                 exit_code: if reply.exit_code == 0 {
@@ -536,44 +506,6 @@ impl OfficialCli {
             exit_code: 0,
             stdout: body.to_vec(),
         })
-    }
-}
-
-fn github_metadata_retry_reason(capture: &ProcessCapture, endpoint: &str) -> Option<io::ErrorKind> {
-    let http_status = parse_github_cli_http_response(&capture.output.stdout)
-        .ok()
-        .map(|(status, _, _)| status);
-    match capture.termination {
-        Termination::TimedOut => {
-            return (!matches!(http_status, Some(400..=407 | 409..=499)))
-                .then_some(io::ErrorKind::TimedOut);
-        }
-        Termination::Cancelled | Termination::OutputLimit => return None,
-        Termination::Exited => {}
-    }
-    if let Some(status) = http_status {
-        return matches!(status, 408 | 500 | 502..=504).then_some(io::ErrorKind::ConnectionAborted);
-    }
-    if capture.output.status.success() || !capture.output.stdout.is_empty() {
-        return None;
-    }
-    // Inspect only a transport failure for this exact sealed GET. The raw
-    // diagnostic may include network details and is never returned or logged.
-    let error = std::str::from_utf8(&capture.output.stderr).ok()?;
-    let prefix = format!("Get \"{endpoint}\": ");
-    let reason = error.trim().strip_prefix(&prefix)?;
-    match reason {
-        "net/http: TLS handshake timeout" | "context deadline exceeded" => {
-            Some(io::ErrorKind::TimedOut)
-        }
-        "EOF" | "unexpected EOF" => Some(io::ErrorKind::UnexpectedEof),
-        reason
-            if reason.starts_with("read tcp ")
-                && reason.ends_with(": connection reset by peer") =>
-        {
-            Some(io::ErrorKind::ConnectionReset)
-        }
-        _ => None,
     }
 }
 impl Runner for OfficialCli {
@@ -1077,14 +1009,18 @@ fn write_curl_fixture(path: &Path, script: &str) {
     // Write in a child so a parallel fork of the test process cannot retain
     // the write descriptor and prevent Linux from executing the fixture.
     let written = Command::new("/bin/sh")
-        .args(["-c", "printf '%s' \"$1\" > \"$2\"", "write-curl-fixture"])
+        .args([
+            "-c",
+            "printf '%s' \"$1\" > \"$2\"",
+            "write-executable-fixture",
+        ])
         .arg(script)
         .arg(path)
         .output()
-        .expect("write synthetic curl fixture in child process");
+        .expect("write synthetic executable in child process");
     assert!(
         written.status.success(),
-        "write curl fixture {}: {}",
+        "write executable fixture {}: {}",
         path.display(),
         String::from_utf8_lossy(&written.stderr)
     );
@@ -1093,6 +1029,8 @@ fn write_curl_fixture(path: &Path, script: &str) {
 
 #[cfg(test)]
 mod request_failure_tests {
+    #[cfg(unix)]
+    use super::write_curl_fixture as write_executable_fixture;
     use super::*;
     struct Failed(usize);
     impl Runner for Failed {
@@ -1206,9 +1144,7 @@ mod request_failure_tests {
     #[cfg(unix)]
     #[test]
     fn public_curl_adapter_strips_success_headers_and_reports_quota_without_body_or_stderr() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
-        let curl = temp.path().join("synthetic-curl");
         let cancel = Cancellation::default();
         let budget = Budget::new(Duration::from_secs(3), 65536, &cancel).unwrap();
         for failed in [false, true] {
@@ -1218,10 +1154,17 @@ mod request_failure_tests {
                 "200 OK"
             };
             let exit = if failed { 22 } else { 0 };
-            std::fs::write(&curl, format!("#!/bin/sh\ncase \"$*\" in *'--dump-header - --suppress-connect-headers'*) ;; *) exit 99;; esac\nprintf 'HTTP/2 {status}\\r\\nRetry-After: 60\\r\\nX-RateLimit-Reset: 1791787200\\r\\nSet-Cookie: private-cookie\\r\\n\\r\\n{{}}'\nprintf 'private-stderr' >&2\nexit {exit}\n")).unwrap();
-            std::fs::set_permissions(&curl, std::fs::Permissions::from_mode(0o700)).unwrap();
+            let curl = temp.path().join(if failed {
+                "synthetic-curl-rate-limited"
+            } else {
+                "synthetic-curl-success"
+            });
+            let script = format!(
+                "#!/bin/sh\ncase \"$*\" in *'--dump-header - --suppress-connect-headers'*) ;; *) exit 99;; esac\nprintf 'HTTP/2 {status}\\r\\nRetry-After: 60\\r\\nX-RateLimit-Reset: 1791787200\\r\\nSet-Cookie: private-cookie\\r\\n\\r\\n{{}}'\nprintf 'private-stderr' >&2\nexit {exit}\n"
+            );
+            write_executable_fixture(&curl, &script);
             let mut runner = PublicGithubReads::new(
-                curl.clone(),
+                curl,
                 Repository::new("org", "repo").unwrap(),
                 Failed(0),
                 |spec, _| {
@@ -1236,7 +1179,7 @@ mod request_failure_tests {
             );
             if failed {
                 let message = result.unwrap_err().to_string();
-                assert!(message.contains("http_status=429"));
+                assert!(message.contains("http_status=429"), "{message}");
                 assert!(message.contains("retry_after_seconds=60"));
                 assert!(message.contains("rate_limit_reset_unix=1791787200"));
                 assert!(!message.contains("private"));
@@ -1252,32 +1195,11 @@ mod request_failure_tests {
     #[cfg(unix)]
     #[test]
     fn official_cli_execute_batch_runs_concurrently_preserving_order_and_failures() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
         let git = temp.path().join("fake-git");
         let gh = temp.path().join("fake-gh");
-        let write_executable = |path: &Path, script: &str| {
-            // Keep the writable descriptor out of the parallel test process so
-            // concurrent child launches cannot make this fixture fail with ETXTBSY.
-            let status = std::process::Command::new("/bin/sh")
-                .args([
-                    "-c",
-                    r#"printf '%s' "$1" > "$2""#,
-                    "write-executable-fixture",
-                ])
-                .arg(script)
-                .arg(path)
-                .status()
-                .expect("write executable fixture");
-            assert!(
-                status.success(),
-                "write fixture {}: {status}",
-                path.display()
-            );
-            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
-        };
-        write_executable(&git, "#!/bin/sh\nexit 0\n");
-        write_executable(
+        write_executable_fixture(&git, "#!/bin/sh\nexit 0\n");
+        write_executable_fixture(
             &gh,
             "#!/bin/sh\nsleep 0.05\ncase \"$*\" in *'/artifacts/2/'*) echo fail >&2; exit 22;; esac\nprintf 'ok-%s' \"$*\"\n",
         );
@@ -1321,15 +1243,14 @@ mod request_failure_tests {
     #[cfg(unix)]
     #[test]
     fn official_cli_github_get_uses_etag_304_cache_and_quota_observation() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
         let git = temp.path().join("fake-git");
         let gh = temp.path().join("fake-gh");
         let state = temp.path().join("calls");
-        std::fs::write(&git, "#!/bin/sh\nexit 0\n").unwrap();
-        std::fs::write(
+        write_executable_fixture(&git, "#!/bin/sh\nexit 0\n");
+        write_executable_fixture(
             &gh,
-            format!(
+            &format!(
                 "#!/bin/sh\n\
                 case \"$*\" in *'api -i '*) ;; *) exit 98;; esac\n\
                 n=$(($(cat \"{}\" 2>/dev/null || echo 0) + 1))\n\
@@ -1345,10 +1266,7 @@ mod request_failure_tests {
                 state.display(),
                 state.display()
             ),
-        )
-        .unwrap();
-        std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git, gh, None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())
@@ -1375,101 +1293,15 @@ mod request_failure_tests {
 
     #[cfg(unix)]
     #[test]
-    fn github_run_metadata_retry_reauthorizes_and_preserves_denial() {
-        use std::cell::Cell;
-        use std::os::unix::fs::PermissionsExt;
-        use std::rc::Rc;
-
-        let path = "repos/org/repo/actions/runs/7";
-        let transient_headers = "printf 'HTTP/2 503 Service Unavailable\\r\\n\\r\\nprivate-body'";
-        let transient_transport = "printf '%s\\n' 'Get \"https://api.github.com/repos/org/repo/actions/runs/7\": EOF' >&2";
-        let denial = "printf 'HTTP/2 403 Forbidden\\r\\n\\r\\nprivate-body'";
-        let missing_auth = "printf '%s\\n' 'gh: configure your authentication' >&2";
-        for (first, authorize_again, expected_attempts) in [
-            (transient_headers, true, 2),
-            (transient_transport, true, 2),
-            (denial, true, 1),
-            (missing_auth, true, 1),
-            (transient_headers, false, 2),
-        ] {
-            let temp = tempfile::tempdir().unwrap();
-            let executable = temp.path().join("fake-gh");
-            let script = format!(
-                "#!/bin/sh\ncase \"$*\" in *'{path}'*) ;; *) exit 99;; esac\nif test ! -f attempted; then\n  : > attempted\n  {first}\n  exit 1\nfi\n: > repeated\nprintf 'HTTP/2 200 OK\\r\\n\\r\\n{{\"id\":7}}'\n"
-            );
-            std::fs::write(&executable, script).unwrap();
-            std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700)).unwrap();
-            let attempts = Rc::new(Cell::new(0));
-            let seen = Rc::clone(&attempts);
-            let mut runner =
-                OfficialCli::new(executable.clone(), executable, None, move |spec, _| {
-                    let read = spec.authorize_provider_read()?;
-                    assert_eq!(read.initial_url(), format!("https://api.github.com/{path}"));
-                    seen.set(seen.get() + 1);
-                    if !authorize_again && seen.get() == 2 {
-                        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "denied"));
-                    }
-                    Ok(())
-                })
-                .unwrap();
-            let cancel = Cancellation::default();
-            let budget = Budget::new(Duration::from_secs(3), 65536, &cancel).unwrap();
-            let result = checked(&mut runner, provider::gh_spec(temp.path(), path), &budget);
-            assert_eq!(attempts.get(), expected_attempts);
-            let should_repeat = authorize_again && expected_attempts == 2;
-            assert_eq!(temp.path().join("repeated").exists(), should_repeat);
-            if should_repeat {
-                assert_eq!(result.unwrap(), br#"{"id":7}"#);
-            } else {
-                let error = result.unwrap_err();
-                assert!(!error.to_string().contains("private-body"));
-                if !authorize_again {
-                    assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
-                }
-            }
-        }
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn github_run_metadata_retry_stops_at_known_denial_even_if_process_times_out() {
-        use std::os::unix::process::ExitStatusExt;
-
-        let mut capture = ProcessCapture {
-            output: std::process::Output {
-                status: std::process::ExitStatus::from_raw(256),
-                stdout: b"HTTP/2 403 Forbidden\r\n\r\n".to_vec(),
-                stderr: Vec::new(),
-            },
-            termination: Termination::TimedOut,
-            duration: Duration::ZERO,
-        };
-        let endpoint = "https://api.github.com/repos/org/repo/actions/runs/7";
-        assert_eq!(github_metadata_retry_reason(&capture, endpoint), None);
-        capture.output.stdout.clear();
-        assert_eq!(
-            github_metadata_retry_reason(&capture, endpoint),
-            Some(io::ErrorKind::TimedOut)
-        );
-        capture.termination = Termination::Cancelled;
-        assert_eq!(github_metadata_retry_reason(&capture, endpoint), None);
-    }
-
-    #[cfg(unix)]
-    #[test]
     fn official_cli_github_get_rejects_unpaired_304_and_records_rate_limit() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
         let git = temp.path().join("fake-git");
         let gh = temp.path().join("fake-gh");
-        std::fs::write(&git, "#!/bin/sh\nexit 0\n").unwrap();
-        std::fs::write(
+        write_executable_fixture(&git, "#!/bin/sh\nexit 0\n");
+        write_executable_fixture(
             &gh,
             "#!/bin/sh\nprintf 'HTTP/2.0 304 Not Modified\\nETag: W/\"x\"\\r\\n\\r\\n'\nexit 1\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git.clone(), gh.clone(), None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())
@@ -1490,12 +1322,10 @@ mod request_failure_tests {
         );
 
         // 403 rate-limit exhaustion blocks subsequent request immediately until reset.
-        std::fs::write(
+        write_executable_fixture(
             &gh,
             "#!/bin/sh\nprintf 'HTTP/2.0 403 Forbidden\\nX-RateLimit-Remaining: 0\\r\\nX-RateLimit-Reset: 1899999999\\r\\n\\r\\n{\"message\":\"API rate limit exceeded\"}'\nexit 1\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git, gh, None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())

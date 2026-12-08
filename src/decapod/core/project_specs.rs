@@ -1000,6 +1000,1196 @@ fn material_specs_change(
     })
 }
 
+/// Outcome of the authoritative living-spec materiality evaluation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SpecMaterialityOutcome {
+    /// Authored prose changed in at least one living spec.
+    MaterialAuthoredChange { material_changed_paths: Vec<String> },
+    /// No authored prose diff, admitted solely via fresh, substantive,
+    /// diff-fingerprint-bound `unchanged-with-reason` attestations across all
+    /// required specs with zero unresolved mechanical contract contradictions.
+    ReviewedUnchangedAttested {
+        attested_paths: Vec<String>,
+        reviewed_diff_fingerprint: String,
+    },
+}
+
+/// Authoritative verdict returned by [`verify_spec_materiality_or_reviewed_attestation`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpecMaterialityVerdict {
+    pub base_ref: String,
+    pub outcome: SpecMaterialityOutcome,
+    pub report: MaterialSpecsChangeReport,
+}
+
+/// Mechanical contradiction detected when `unchanged-with-reason` is claimed
+/// across a diff that modifies contract-bearing surfaces.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MaterialityContradiction {
+    pub surface: String,
+    pub detail: String,
+    pub affected_specs: Vec<String>,
+}
+
+/// Deterministic authored section extracted from a living spec after stripping
+/// all auto-generated Decapod blocks.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuthoredSpecSection {
+    pub spec_path: String,
+    pub heading: String,
+    pub anchor: String,
+    pub content: String,
+    pub material_body_hash: String,
+    pub section_hash: String,
+    pub context_kind: String,
+}
+
+const TRIVIAL_SPEC_REVIEW_REASONS: &[&str] = &[
+    "na",
+    "n a",
+    "none",
+    "no change",
+    "no changes",
+    "unchanged",
+    "not applicable",
+    "skip",
+    "skipped",
+    "lgtm",
+    "ok",
+    "okay",
+    "todo",
+    "tbd",
+    "same",
+    "minor",
+    "routine",
+    "routine change",
+    "no spec change",
+    "no spec changes",
+    "nothing changed",
+    "not needed",
+    "no update needed",
+    "no updates needed",
+    "bump",
+    "version bump",
+    "cleanup",
+    "refactor",
+    "test",
+    "testing",
+    "fix",
+    "bugfix",
+    "chore",
+    "trivial",
+    "cosmetic",
+    "unchanged with reason",
+];
+
+/// Reject empty, too-short, or boilerplate `unchanged-with-reason` rationales.
+pub fn is_substantive_spec_review_reason(reason: &str) -> bool {
+    let trimmed = reason.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let normalized: String = trimmed
+        .chars()
+        .map(|ch| {
+            if ch.is_ascii_alphanumeric() {
+                ch.to_ascii_lowercase()
+            } else {
+                ' '
+            }
+        })
+        .collect();
+    let words: Vec<&str> = normalized.split_whitespace().collect();
+    let collapsed = words.join(" ");
+    if TRIVIAL_SPEC_REVIEW_REASONS.contains(&collapsed.as_str()) {
+        return false;
+    }
+    let non_ws_chars = trimmed.chars().filter(|ch| !ch.is_whitespace()).count();
+    let distinct_words: std::collections::BTreeSet<&str> =
+        words.iter().copied().filter(|w| w.len() >= 2).collect();
+    non_ws_chars >= 16 && distinct_words.len() >= 3
+}
+
+/// True when a path belongs to operational, deployment, workflow, infra,
+/// container, script, or project configuration surfaces.
+pub(crate) fn is_operational_or_deploy_path(path: &str) -> bool {
+    if path == ".decapod/managed/Dockerfile.decapod" {
+        return false;
+    }
+    let file_name = Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(path);
+    let ext = Path::new(path).extension().and_then(|e| e.to_str());
+    path == ".decapod/config.toml"
+        || path.starts_with(".github/workflows/")
+        || path.starts_with(".buildkite/")
+        || path.starts_with("deploy/")
+        || path.starts_with("infra/")
+        || path.starts_with("k8s/")
+        || path.starts_with("helm/")
+        || path.starts_with("terraform/")
+        || path.starts_with("scripts/")
+        || file_name == "Dockerfile"
+        || file_name.starts_with("Dockerfile.")
+        || matches!(
+            file_name,
+            "docker-compose.yml"
+                | "docker-compose.yaml"
+                | "compose.yml"
+                | "compose.yaml"
+                | "Makefile"
+                | "justfile"
+                | "Cargo.toml"
+                | "package.json"
+                | "pyproject.toml"
+                | "go.mod"
+        )
+        || matches!(ext, Some("tf" | "hcl" | "sh" | "bash" | "zsh"))
+}
+
+/// True when a path directly defines deployment, CI, container, or infra contracts.
+pub(crate) fn is_deployment_contract_path(path: &str) -> bool {
+    if path == ".decapod/managed/Dockerfile.decapod" {
+        return false;
+    }
+    let file_name = Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(path);
+    let ext = Path::new(path).extension().and_then(|e| e.to_str());
+    path.starts_with(".github/workflows/")
+        || path.starts_with(".buildkite/")
+        || path.starts_with("deploy/")
+        || path.starts_with("infra/")
+        || path.starts_with("k8s/")
+        || path.starts_with("helm/")
+        || path.starts_with("terraform/")
+        || file_name == "Dockerfile"
+        || file_name.starts_with("Dockerfile.")
+        || matches!(
+            file_name,
+            "docker-compose.yml" | "docker-compose.yaml" | "compose.yml" | "compose.yaml"
+        )
+        || matches!(ext, Some("tf" | "hcl"))
+}
+
+/// True when a path defines public schemas or interface IDL contracts.
+pub(crate) fn is_schema_or_idl_path(path: &str) -> bool {
+    let file_name = Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(path);
+    let ext = Path::new(path).extension().and_then(|e| e.to_str());
+    path.starts_with("schemas/")
+        || path.starts_with("docs/schemas/")
+        || path.starts_with("interfaces/jsonschema/")
+        || file_name.ends_with(".schema.json")
+        || matches!(file_name, "openapi.yaml" | "openapi.yml" | "openapi.json")
+        || matches!(ext, Some("proto" | "graphql"))
+}
+
+/// Shared subject classifier across all materiality and review gates.
+/// No file/path is ever silently exempted by name alone.
+pub(crate) fn is_materiality_subject_path(path: &str) -> bool {
+    is_implementation_path(path)
+        || is_operational_or_deploy_path(path)
+        || is_schema_or_idl_path(path)
+}
+
+/// Canonical required living specs for review given the changed paths in a diff.
+/// Always includes INTERFACES, ARCHITECTURE, and SECURITY, plus OPERATIONS
+/// whenever operational/deploy/workflow/infra/config/script paths changed.
+pub fn required_review_specs_for_paths(changed_paths: &[String]) -> Vec<String> {
+    let mut required: Vec<String> = crate::plan_governance::PUBLICATION_REVIEW_SPECS
+        .iter()
+        .map(|p| (*p).to_string())
+        .collect();
+    if changed_paths
+        .iter()
+        .any(|p| is_operational_or_deploy_path(p))
+    {
+        required.push(crate::plan_governance::OPERATIONAL_REVIEW_SPEC.to_string());
+    }
+    required
+}
+
+fn is_self_referential_governance_or_spec_meta_path(path: &str) -> bool {
+    path == ".decapod/governance.json"
+        || path == LOCAL_PROJECT_SPECS_MANIFEST
+        || path == LEGACY_PROJECT_SPECS_MANIFEST
+        || path == LOCAL_PROJECT_SPECS_DIR
+        || path.starts_with(&format!("{LOCAL_PROJECT_SPECS_DIR}/"))
+        || path.starts_with(".decapod/data/")
+        || path.starts_with(".decapod/workspaces/")
+        || path.starts_with(".decapod/managed/artifacts/")
+        || path.starts_with(".decapod/managed/awareness/")
+        || path.starts_with(".decapod/managed/context/")
+        || path.starts_with(".decapod/managed/migrations/")
+        || path.starts_with(".decapod/managed/policy/")
+        || path.starts_with(".decapod/managed/sessions/")
+        || path == ".decapod/managed/version_counter.json"
+}
+
+fn git_bytes(repo_root: &Path, args: &[&str]) -> Result<Option<Vec<u8>>, error::DecapodError> {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(repo_root)
+        .args(args)
+        .output()
+        .map_err(error::DecapodError::IoError)?;
+    if output.status.success() {
+        Ok(Some(output.stdout))
+    } else {
+        Ok(None)
+    }
+}
+
+fn resolve_commit_oid(repo_root: &Path, git_ref: &str) -> Result<String, error::DecapodError> {
+    let Some(out) = git_bytes(
+        repo_root,
+        &["rev-parse", "--verify", &format!("{git_ref}^{{commit}}")],
+    )?
+    else {
+        return Err(error::DecapodError::ValidationError(format!(
+            "Cannot resolve git commit for ref '{git_ref}'"
+        )));
+    };
+    let oid = String::from_utf8_lossy(&out).trim().to_string();
+    if oid.is_empty() {
+        return Err(error::DecapodError::ValidationError(format!(
+            "Resolved empty git commit for ref '{git_ref}'"
+        )));
+    }
+    Ok(oid)
+}
+
+fn resolve_merge_base(
+    repo_root: &Path,
+    base_oid: &str,
+    head_ref: Option<&str>,
+) -> Result<String, error::DecapodError> {
+    let head = head_ref.unwrap_or("HEAD");
+    if let Some(out) = git_bytes(repo_root, &["merge-base", base_oid, head])? {
+        let mb = String::from_utf8_lossy(&out).trim().to_string();
+        if !mb.is_empty() {
+            return Ok(mb);
+        }
+    }
+    Ok(base_oid.to_string())
+}
+
+fn sha256_bytes_hex(bytes: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    format!("{:x}", hasher.finalize())
+}
+
+/// Collect sorted non-self-referential paths changed between the merge base
+/// and the candidate, including untracked files for a live workspace review.
+pub(crate) fn changed_paths_for_materiality(
+    repo_root: &Path,
+    base_ref: &str,
+    head_ref: Option<&str>,
+) -> Result<Vec<String>, error::DecapodError> {
+    let base_oid = resolve_commit_oid(repo_root, base_ref)?;
+    let merge_base = resolve_merge_base(repo_root, &base_oid, head_ref)?;
+    Ok(materiality_diff_entries(repo_root, &merge_base, head_ref)?
+        .into_keys()
+        .collect())
+}
+
+struct MaterialityDiffEntry {
+    base_mode: String,
+    head_mode: String,
+    base_oid: String,
+    head_oid: String,
+}
+
+fn materiality_diff_entries(
+    repo_root: &Path,
+    merge_base: &str,
+    head_ref: Option<&str>,
+) -> Result<BTreeMap<String, Option<MaterialityDiffEntry>>, error::DecapodError> {
+    let invalid_diff = || {
+        error::DecapodError::ValidationError(format!(
+            "Cannot inspect git diff against '{merge_base}'"
+        ))
+    };
+    let mut diff_args = vec![
+        "diff",
+        "--no-renames",
+        "--no-ext-diff",
+        "--ignore-submodules=none",
+        "--raw",
+        "--no-abbrev",
+        "-z",
+        merge_base,
+    ];
+    if let Some(head) = head_ref {
+        diff_args.push(head);
+    }
+    let diff_out = git_bytes(repo_root, &diff_args)?.ok_or_else(invalid_diff)?;
+    let mut records = diff_out.split(|&byte| byte == 0);
+    let mut entries = BTreeMap::new();
+    while let Some(header) = records.next().filter(|record| !record.is_empty()) {
+        let path = std::str::from_utf8(records.next().ok_or_else(invalid_diff)?)
+            .map_err(|_| invalid_diff())?;
+        let header = std::str::from_utf8(header).map_err(|_| invalid_diff())?;
+        let mut fields = header
+            .strip_prefix(':')
+            .ok_or_else(invalid_diff)?
+            .split_ascii_whitespace();
+        let entry = MaterialityDiffEntry {
+            base_mode: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+            head_mode: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+            base_oid: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+            head_oid: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+        };
+        if !is_self_referential_governance_or_spec_meta_path(path) {
+            entries.insert(path.to_owned(), Some(entry));
+        }
+    }
+
+    if head_ref.is_none() {
+        let diff_out = git_bytes(
+            repo_root,
+            &["ls-files", "--others", "--exclude-standard", "-z"],
+        )?
+        .ok_or_else(invalid_diff)?;
+        for raw in diff_out
+            .split(|&byte| byte == 0)
+            .filter(|raw| !raw.is_empty())
+        {
+            let path = std::str::from_utf8(raw).map_err(|_| invalid_diff())?;
+            if !is_self_referential_governance_or_spec_meta_path(path) {
+                entries.entry(path.to_owned()).or_insert(None);
+            }
+        }
+    }
+    Ok(entries)
+}
+
+fn materiality_file_mode(metadata: &fs::Metadata) -> &'static str {
+    if metadata.is_symlink() {
+        return "120000";
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o100 != 0 {
+            return "100755";
+        }
+    }
+    "100644"
+}
+
+/// Compute a deterministic SHA-256 fingerprint binding the exact base commit,
+/// changed paths, Git entry modes, and base/candidate content.
+pub fn compute_diff_fingerprint(
+    repo_root: &Path,
+    base_ref: &str,
+    head_ref: Option<&str>,
+) -> Result<String, error::DecapodError> {
+    let base_oid = resolve_commit_oid(repo_root, base_ref)?;
+    let merge_base = resolve_merge_base(repo_root, &base_oid, head_ref)?;
+    let entries = materiality_diff_entries(repo_root, &merge_base, head_ref)?;
+    let mut hasher = Sha256::new();
+    let local_root = repo_root.canonicalize()?;
+    let local_input = if head_ref.is_none() && !entries.is_empty() {
+        Some(crate::core::validation_epoch::input::BoundedEpochInput::new(&local_root)?)
+    } else {
+        None
+    };
+    hasher.update(b"spec-review-diff-v2\n");
+    hasher.update(format!("base:{base_oid}\n").as_bytes());
+    hasher.update(format!("merge_base:{merge_base}\n").as_bytes());
+
+    for (path, entry) in entries {
+        let base_mode = entry
+            .as_ref()
+            .map_or("000000", |entry| entry.base_mode.as_str());
+        let base_digest = match (base_mode, entry.as_ref()) {
+            ("160000", Some(entry)) => entry.base_oid.clone(),
+            ("000000", _) => "ABSENT".to_string(),
+            _ => committed_review_digest(repo_root, &merge_base, &path)?,
+        };
+        let full = local_root.join(&path);
+        let untracked_mode = if entry.is_none() {
+            materiality_file_mode(&fs::symlink_metadata(&full)?)
+        } else {
+            "000000"
+        };
+        let head_mode = entry
+            .as_ref()
+            .map_or(untracked_mode, |entry| entry.head_mode.as_str());
+        let head_digest = match (head_mode, head_ref, entry.as_ref()) {
+            ("000000", _, _) => "ABSENT".to_string(),
+            ("160000", Some(_), Some(entry)) => entry.head_oid.clone(),
+            ("160000", None, _) => working_gitlink(repo_root, &merge_base, &path)?,
+            (_, Some(head), _) => committed_review_digest(repo_root, head, &path)?,
+            ("120000", None, _) => {
+                let target = fs::read_link(&full)?;
+                sha256_bytes_hex(target.as_os_str().as_encoded_bytes())
+            }
+            (_, None, _) => {
+                let input = local_input.as_ref().ok_or_else(|| {
+                    error::DecapodError::ValidationError("Missing live spec review input".into())
+                })?;
+                let mut file = input.open_regular_without_links(&full)?;
+                let mut hash = Sha256::new();
+                std::io::copy(&mut file, &mut hash)?;
+                format!("{:x}", hash.finalize())
+            }
+        };
+        if base_mode == head_mode && base_digest == head_digest {
+            continue;
+        }
+        hasher.update(path.as_bytes());
+        hasher.update([0]);
+        hasher.update(format!("{base_mode}:{base_digest}\n{head_mode}:{head_digest}\n").as_bytes());
+    }
+
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
+fn working_gitlink(
+    repo_root: &Path,
+    merge_base: &str,
+    path: &str,
+) -> Result<String, error::DecapodError> {
+    let invalid = || {
+        error::DecapodError::ValidationError(format!(
+            "Cannot inspect changed Git submodule '{path}'"
+        ))
+    };
+    let observed = git_bytes(
+        repo_root,
+        &[
+            "--literal-pathspecs",
+            "diff",
+            "--no-renames",
+            "--no-ext-diff",
+            "--no-color",
+            "--submodule=short",
+            "--ignore-submodules=none",
+            "--full-index",
+            merge_base,
+            "--",
+            path,
+        ],
+    )?
+    .ok_or_else(invalid)?;
+    let text = std::str::from_utf8(&observed).map_err(|_| invalid())?;
+    let gitlink = text
+        .lines()
+        .find_map(|line| line.strip_prefix("+Subproject commit "))
+        .ok_or_else(invalid)?;
+    // Git marks a dirty checkout with a suffix. Retain it so a committed
+    // candidate cannot reuse a review of uncommitted submodule changes.
+    let oid = gitlink.strip_suffix("-dirty").unwrap_or(gitlink);
+    if !matches!(oid.len(), 40 | 64) || !oid.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(invalid());
+    }
+    Ok(gitlink.to_owned())
+}
+
+fn committed_review_digest(
+    repo_root: &Path,
+    revision: &str,
+    path: &str,
+) -> Result<String, error::DecapodError> {
+    let bytes =
+        git_bytes(repo_root, &["show", &format!("{revision}:{path}")])?.ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "Cannot read changed Git entry {revision}:{path}"
+            ))
+        })?;
+    Ok(sha256_bytes_hex(&bytes))
+}
+
+/// Compute the current workspace diff fingerprint against the configured base branch
+/// when inside a Git repository with a resolvable base ref; returns `Ok(None)` in
+/// non-Git fixtures.
+pub fn current_workspace_diff_fingerprint(
+    repo_root: &Path,
+) -> Result<Option<String>, error::DecapodError> {
+    let base_branch = crate::core::workspace::resolve_base_branch(repo_root, None);
+    let Some(base_ref) = crate::core::workspace::base_ref_for_branch(repo_root, &base_branch)
+    else {
+        return Ok(None);
+    };
+    compute_diff_fingerprint(repo_root, &base_ref, None).map(Some)
+}
+
+fn read_text_at_ref_or_disk(
+    repo_root: &Path,
+    git_ref: Option<&str>,
+    path: &str,
+) -> Result<Option<String>, error::DecapodError> {
+    if let Some(rev) = git_ref {
+        Ok(git_show_text(repo_root, rev, path))
+    } else {
+        let full = repo_root.join(path);
+        if full.is_file() {
+            Ok(Some(
+                fs::read_to_string(full).map_err(error::DecapodError::IoError)?,
+            ))
+        } else {
+            Ok(None)
+        }
+    }
+}
+
+fn config_contract_changes(base_toml: Option<&str>, head_toml: Option<&str>) -> Vec<String> {
+    let (Some(base_raw), Some(head_raw)) = (base_toml, head_toml) else {
+        return vec![".decapod/config.toml added or removed".to_string()];
+    };
+    let (Ok(base_val), Ok(head_val)) = (
+        toml::from_str::<toml::Value>(base_raw),
+        toml::from_str::<toml::Value>(head_raw),
+    ) else {
+        return vec![".decapod/config.toml unparseable".to_string()];
+    };
+    let mut changed = Vec::new();
+    for key in [
+        "declared_capabilities",
+        "backend",
+        "container_workspaces",
+        "architecture_direction",
+        "product_type",
+        "base_branch",
+    ] {
+        let b = base_val.get("repo").and_then(|r| r.get(key));
+        let h = head_val.get("repo").and_then(|r| r.get(key));
+        if b != h {
+            changed.push(format!("repo.{key}"));
+        }
+    }
+    for section in ["proof", "custody", "governance"] {
+        if base_val.get(section) != head_val.get(section) {
+            changed.push(format!("[{section}]"));
+        }
+    }
+    changed
+}
+
+fn is_cli_or_rpc_contract_source(path: &str) -> bool {
+    let file_name = Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(path);
+    file_name == "cli.rs"
+        || file_name == "rpc.rs"
+        || path.contains("/cli/")
+        || path.contains("/rpc/")
+        || path == "src/decapod/lib.rs"
+        || path.ends_with(".rs")
+}
+
+fn diff_alters_public_cli_rpc_contract(
+    repo_root: &Path,
+    merge_base: &str,
+    head_ref: Option<&str>,
+    path: &str,
+) -> Result<bool, error::DecapodError> {
+    if !is_cli_or_rpc_contract_source(path) {
+        return Ok(false);
+    }
+    let file_name = Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(path);
+    let is_dedicated_surface = file_name == "cli.rs"
+        || file_name == "rpc.rs"
+        || path.contains("/cli/")
+        || path.contains("/rpc/")
+        || path == "src/decapod/lib.rs";
+
+    let mut args = vec!["diff", "--no-renames", "--no-ext-diff", "-U0", merge_base];
+    if let Some(head) = head_ref {
+        args.push(head);
+    }
+    args.push("--");
+    args.push(path);
+
+    let diff_text = match git_bytes(repo_root, &args)? {
+        Some(bytes) if !bytes.is_empty() => String::from_utf8_lossy(&bytes).into_owned(),
+        _ => {
+            // Untracked new file when head_ref is None: inspect its contents as added lines.
+            if head_ref.is_none() && repo_root.join(path).is_file() {
+                fs::read_to_string(repo_root.join(path))
+                    .map_err(error::DecapodError::IoError)?
+                    .lines()
+                    .map(|l| format!("+{l}"))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            } else {
+                String::new()
+            }
+        }
+    };
+
+    for line in diff_text.lines() {
+        let Some(body) = line
+            .strip_prefix('+')
+            .or_else(|| line.strip_prefix('-'))
+            .filter(|_| !line.starts_with("+++") && !line.starts_with("---"))
+        else {
+            continue;
+        };
+        let trimmed = body.trim();
+        if trimmed.contains("RPC_OPS") {
+            return Ok(true);
+        }
+        if is_dedicated_surface
+            && (trimmed.starts_with("#[command(")
+                || trimmed.starts_with("#[arg(")
+                || trimmed.contains("Subcommand")
+                || trimmed.starts_with("pub enum ")
+                || trimmed.starts_with("pub struct ")
+                || trimmed.starts_with("pub fn handle_")
+                || trimmed.contains("=> rpc_handlers::")
+                || (file_name == "rpc.rs" && trimmed.starts_with("pub fn ")))
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Anti-falsification mechanical guard: detect contract-bearing surface changes
+/// that cannot honestly leave the corresponding living specs untouched without
+/// an explicit resolved human decision.
+pub fn detect_materiality_contradictions(
+    repo_root: &Path,
+    base_ref: &str,
+    head_ref: Option<&str>,
+    changed_paths: &[String],
+) -> Result<Vec<MaterialityContradiction>, error::DecapodError> {
+    let base_oid = resolve_commit_oid(repo_root, base_ref)?;
+    let merge_base = resolve_merge_base(repo_root, &base_oid, head_ref)?;
+    let mut contradictions = Vec::new();
+
+    // 1. Contract-bearing .decapod/config.toml mutations
+    if changed_paths.iter().any(|p| p == ".decapod/config.toml") {
+        let base_cfg = git_show_text(repo_root, &merge_base, ".decapod/config.toml");
+        let head_cfg = read_text_at_ref_or_disk(repo_root, head_ref, ".decapod/config.toml")?;
+        let keys = config_contract_changes(base_cfg.as_deref(), head_cfg.as_deref());
+        if !keys.is_empty() {
+            contradictions.push(MaterialityContradiction {
+                surface: ".decapod/config.toml".to_string(),
+                detail: format!(
+                    "Contract-bearing .decapod/config.toml settings changed: {}",
+                    keys.join(", ")
+                ),
+                affected_specs: vec![
+                    LOCAL_PROJECT_SPECS_ARCHITECTURE.to_string(),
+                    LOCAL_PROJECT_SPECS_SECURITY.to_string(),
+                    LOCAL_PROJECT_SPECS_OPERATIONS.to_string(),
+                ],
+            });
+        }
+    }
+
+    // 2. Deployment / CI / Container / Infrastructure contract changes
+    let deploy_paths: Vec<String> = changed_paths
+        .iter()
+        .filter(|p| is_deployment_contract_path(p))
+        .cloned()
+        .collect();
+    if !deploy_paths.is_empty() {
+        contradictions.push(MaterialityContradiction {
+            surface: "deployment_container_workflow".to_string(),
+            detail: format!(
+                "Deployment/CI/container contract surfaces changed: {}",
+                deploy_paths.join(", ")
+            ),
+            affected_specs: vec![
+                LOCAL_PROJECT_SPECS_OPERATIONS.to_string(),
+                LOCAL_PROJECT_SPECS_SECURITY.to_string(),
+            ],
+        });
+    }
+
+    // 3. Public CLI / RPC / Schema contract changes
+    let mut interface_triggers = Vec::new();
+    for path in changed_paths {
+        if is_schema_or_idl_path(path)
+            || diff_alters_public_cli_rpc_contract(repo_root, &merge_base, head_ref, path)?
+        {
+            interface_triggers.push(path.clone());
+        }
+    }
+    if !interface_triggers.is_empty() {
+        contradictions.push(MaterialityContradiction {
+            surface: "public_cli_rpc_schema".to_string(),
+            detail: format!(
+                "Public CLI/RPC/schema contract surfaces changed: {}",
+                interface_triggers.join(", ")
+            ),
+            affected_specs: vec![LOCAL_PROJECT_SPECS_INTERFACES.to_string()],
+        });
+    }
+
+    Ok(contradictions)
+}
+
+fn load_plan_at_ref(
+    repo_root: &Path,
+    head_ref: Option<&str>,
+) -> Result<Option<crate::plan_governance::GovernedPlan>, error::DecapodError> {
+    let Some(head) = head_ref else {
+        return crate::plan_governance::load_plan(repo_root);
+    };
+    let Some(raw) = git_show_text(repo_root, head, ".decapod/governance.json") else {
+        return Ok(None);
+    };
+    let value: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
+        error::DecapodError::ValidationError(format!(
+            "Invalid .decapod/governance.json at {head}: {e}"
+        ))
+    })?;
+    let Some(plan_value) = value.get("sections").and_then(|s| s.get("plan")).cloned() else {
+        return Ok(None);
+    };
+    if plan_value.is_null() {
+        return Ok(None);
+    }
+    let plan = serde_json::from_value(plan_value).map_err(|e| {
+        error::DecapodError::ValidationError(format!("Invalid governed plan at {head}: {e}"))
+    })?;
+    Ok(Some(plan))
+}
+
+fn read_spec_body_at_ref_or_disk(
+    repo_root: &Path,
+    head_ref: Option<&str>,
+    path: &str,
+) -> Result<Option<String>, error::DecapodError> {
+    if let Some(head) = head_ref {
+        let body = immutable_spec_text(repo_root, head, path)?;
+        if body.is_empty() {
+            Ok(None)
+        } else {
+            Ok(Some(body))
+        }
+    } else {
+        let full = repo_root.join(path);
+        if full.is_file() {
+            Ok(Some(
+                fs::read_to_string(full).map_err(error::DecapodError::IoError)?,
+            ))
+        } else {
+            Ok(None)
+        }
+    }
+}
+
+/// Single authoritative materiality evaluator consumed by pre-build-validate,
+/// validate, workspace pre-publication, remote publication, and intent reconciliation.
+///
+/// Admits a candidate when either:
+/// 1. At least one canonical living spec has a material authored prose diff, OR
+/// 2. Every required spec (`INTERFACES.md`, `ARCHITECTURE.md`, `SECURITY.md`, plus
+///    `OPERATIONS.md` when operational/deploy/workflow/infra/config paths changed)
+///    has a fresh, substantive `unchanged-with-reason` review in `.decapod/governance.json`
+///    bound to exact current `spec_material_hash`, `repo_signal_fingerprint`, and
+///    `reviewed_diff_fingerprint`, AND no unresolved mechanical contract contradiction exists.
+pub fn verify_spec_materiality_or_reviewed_attestation(
+    repo_root: &Path,
+    base_ref: &str,
+    head_ref: Option<&str>,
+) -> Result<SpecMaterialityVerdict, error::DecapodError> {
+    let report = material_specs_change(repo_root, base_ref, head_ref)?;
+    if report.has_material_change {
+        return Ok(SpecMaterialityVerdict {
+            base_ref: base_ref.to_string(),
+            outcome: SpecMaterialityOutcome::MaterialAuthoredChange {
+                material_changed_paths: report.material_changed_paths.clone(),
+            },
+            report,
+        });
+    }
+
+    let fingerprint_only = if report.fingerprint_only_changed_paths.is_empty() {
+        "none".to_string()
+    } else {
+        report.fingerprint_only_changed_paths.join(", ")
+    };
+    let fingerprint_only_err = |detail: String| {
+        error::DecapodError::ValidationError(format!(
+            "FINGERPRINT_ONLY_SPECS: no material authored-content change under .decapod/managed/specs/*.md versus '{base_ref}' ({detail}; fingerprint-only paths: {fingerprint_only}). \
+Update the relevant living spec prose OR, for routine behavior-preserving changes that do not alter contracts, record fresh substantive reviews via `decapod govern plan review-spec --path <spec> --disposition unchanged-with-reason --reason \"<findings>\"` across all required specs, then refresh and validate."
+        ))
+    };
+
+    let Some(plan) = load_plan_at_ref(repo_root, head_ref)? else {
+        return Err(fingerprint_only_err(
+            "no governed plan with unchanged-with-reason spec reviews recorded".to_string(),
+        ));
+    };
+    if plan.spec_reviews.is_empty() {
+        return Err(fingerprint_only_err(
+            "no reviewed unchanged-with-reason spec attestations recorded".to_string(),
+        ));
+    }
+
+    let changed_paths = changed_paths_for_materiality(repo_root, base_ref, head_ref)?;
+    let required_specs = required_review_specs_for_paths(&changed_paths);
+    let current_code_fp = repo_signal_fingerprint(repo_root)?;
+    let current_diff_fp = compute_diff_fingerprint(repo_root, base_ref, head_ref)?;
+
+    let mut reviews_by_path: BTreeMap<String, &crate::plan_governance::SpecReview> =
+        BTreeMap::new();
+    for req_path in &required_specs {
+        let matching: Vec<_> = plan
+            .spec_reviews
+            .iter()
+            .filter(|review| review.path == *req_path)
+            .collect();
+        if matching.len() != 1 {
+            return Err(fingerprint_only_err(format!(
+                "missing attributable unchanged-with-reason review for required spec {req_path}"
+            )));
+        }
+        let review = matching[0];
+        match review.disposition {
+            crate::plan_governance::SpecReviewDisposition::RequiresDecision => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "SPEC_REVIEW_DECISION_REQUIRED: {req_path} records unresolved human judgment. Resolve via `decapod govern plan resolve-spec-review --path {req_path} --decision-ref <ref> --reason <rationale>`."
+                )));
+            }
+            crate::plan_governance::SpecReviewDisposition::Updated => {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "SPEC_REVIEW_DISPOSITION_MISMATCH: {req_path} claims 'updated' but has no material authored diff versus '{base_ref}'."
+                )));
+            }
+            crate::plan_governance::SpecReviewDisposition::UnchangedWithReason => {}
+        }
+
+        if !is_substantive_spec_review_reason(&review.reason) {
+            return Err(fingerprint_only_err(format!(
+                "non-substantive or boilerplate review reason for {req_path}"
+            )));
+        }
+
+        let spec_body =
+            read_spec_body_at_ref_or_disk(repo_root, head_ref, req_path)?.ok_or_else(|| {
+                fingerprint_only_err(format!("missing required living spec {req_path}"))
+            })?;
+        let observed_spec_hash = material_spec_body_hash(&spec_body);
+        let diff_matches =
+            review.reviewed_diff_fingerprint.as_deref() == Some(current_diff_fp.as_str());
+        if review.spec_material_hash != observed_spec_hash
+            || review.reviewed_code_fingerprint != current_code_fp
+            || !diff_matches
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "STALE_SPEC_REVIEW: {req_path}, code, or base changed after review \
+(observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}; \
+observed_code_fingerprint={current_code_fp}; reviewed_code_fingerprint={}; \
+observed_spec_hash={observed_spec_hash}; reviewed_spec_hash={}). \
+Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                review
+                    .reviewed_diff_fingerprint
+                    .as_deref()
+                    .unwrap_or("none"),
+                review.reviewed_code_fingerprint,
+                review.spec_material_hash
+            )));
+        }
+        reviews_by_path.insert(req_path.clone(), review);
+    }
+
+    // Anti-falsification mechanical guard: reject unchanged-with-reason when the diff
+    // alters contract-bearing surfaces unless every affected spec carries an explicit
+    // resolved human decision_ref.
+    let contradictions =
+        detect_materiality_contradictions(repo_root, base_ref, head_ref, &changed_paths)?;
+    for contradiction in contradictions {
+        let resolved_by_human = contradiction.affected_specs.iter().all(|spec| {
+            reviews_by_path
+                .get(spec)
+                .and_then(|r| r.decision_ref.as_deref())
+                .is_some_and(|d| !d.trim().is_empty())
+        });
+        if !resolved_by_human {
+            return Err(error::DecapodError::ValidationError(format!(
+                "SPEC_MATERIALITY_CONTRADICTION: candidate claims unchanged-with-reason across contract-bearing surface '{}' ({}), but affected living specs ({}) have no material authored update and no resolved human decision_ref. Update the affected living spec(s) materially or escalate via `review-spec --disposition requires-decision` and `resolve-spec-review`.",
+                contradiction.surface,
+                contradiction.detail,
+                contradiction.affected_specs.join(", ")
+            )));
+        }
+    }
+
+    Ok(SpecMaterialityVerdict {
+        base_ref: base_ref.to_string(),
+        outcome: SpecMaterialityOutcome::ReviewedUnchangedAttested {
+            attested_paths: required_specs,
+            reviewed_diff_fingerprint: current_diff_fp,
+        },
+        report,
+    })
+}
+
+/// Shared publication spec-review verifier enforcing current spec hashes,
+/// code fingerprint, diff fingerprint, dynamic `OPERATIONS.md` coverage,
+/// substantive rationales, and mechanical anti-falsification contradictions.
+pub fn verify_publication_spec_reviews(
+    repo_root: &Path,
+    base_ref: &str,
+    head_ref: Option<&str>,
+) -> Result<(), error::DecapodError> {
+    let changed = changed_paths_for_materiality(repo_root, base_ref, head_ref)?;
+    if !changed.iter().any(|p| is_materiality_subject_path(p)) {
+        return Ok(());
+    }
+    let plan = load_plan_at_ref(repo_root, head_ref)?.ok_or_else(|| {
+        error::DecapodError::ValidationError(
+            "SPEC_REVIEW_REQUIRED: initialize the governed plan and review current interfaces, architecture, and security."
+                .into(),
+        )
+    })?;
+    let required_specs = required_review_specs_for_paths(&changed);
+    let fingerprint = repo_signal_fingerprint(repo_root)?;
+    let current_diff_fp = compute_diff_fingerprint(repo_root, base_ref, head_ref)?;
+    let report = material_specs_change(repo_root, base_ref, head_ref)?;
+    let material_set: std::collections::BTreeSet<&str> = report
+        .material_changed_paths
+        .iter()
+        .map(String::as_str)
+        .collect();
+
+    let mut reviews_by_path: BTreeMap<String, &crate::plan_governance::SpecReview> =
+        BTreeMap::new();
+    for path in &required_specs {
+        let body = read_spec_body_at_ref_or_disk(repo_root, head_ref, path)?.ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "SPEC_REVIEW_REQUIRED: missing {path}. Refresh and explicitly review the current contract."
+            ))
+        })?;
+        let hash = material_spec_body_hash(&body);
+        let matching: Vec<_> = plan
+            .spec_reviews
+            .iter()
+            .filter(|review| review.path == *path)
+            .collect();
+        if matching.len() != 1 {
+            return Err(error::DecapodError::ValidationError(format!(
+                "SPEC_REVIEW_REQUIRED: explicitly review {path} against current code; use `decapod govern plan review-spec --path {path} --disposition updated|unchanged-with-reason|requires-decision --reason <review findings>`, then validate. Review does not require unnecessary prose changes."
+            )));
+        }
+        let review = matching[0];
+        if review.disposition == crate::plan_governance::SpecReviewDisposition::Updated
+            && !material_set.contains(path.as_str())
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "SPEC_REVIEW_DISPOSITION_MISMATCH: {path} has no material update. Record an honest unchanged-with-reason review instead."
+            )));
+        }
+        if review.disposition == crate::plan_governance::SpecReviewDisposition::RequiresDecision {
+            return Err(error::DecapodError::ValidationError(format!(
+                "SPEC_REVIEW_DECISION_REQUIRED: {path} records unresolved human judgment. Ask the human before publication; record accepted judgment using `decapod govern plan resolve-spec-review --path <path> --decision-ref <human decision reference> --reason <accepted rationale>`. Do not infer approval."
+            )));
+        }
+        if review.disposition == crate::plan_governance::SpecReviewDisposition::UnchangedWithReason
+            && !is_substantive_spec_review_reason(&review.reason)
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "SPEC_REVIEW_REASON_INSUFFICIENT: {path} requires substantive unchanged-with-reason review findings."
+            )));
+        }
+        let diff_stale = match review.reviewed_diff_fingerprint.as_deref() {
+            Some(recorded) => recorded != current_diff_fp,
+            None => true,
+        };
+        if review.spec_material_hash != hash
+            || review.reviewed_code_fingerprint != fingerprint
+            || review.reason.trim().is_empty()
+            || diff_stale
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "STALE_SPEC_REVIEW: {path} or code changed after review (observed_code_fingerprint={fingerprint}; reviewed_code_fingerprint={}; observed_spec_hash={hash}; reviewed_spec_hash={}; observed_diff_fingerprint={current_diff_fp}; reviewed_diff_fingerprint={}). Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
+                review.reviewed_code_fingerprint,
+                review.spec_material_hash,
+                review
+                    .reviewed_diff_fingerprint
+                    .as_deref()
+                    .unwrap_or("none")
+            )));
+        }
+        reviews_by_path.insert(path.clone(), review);
+    }
+
+    let contradictions =
+        detect_materiality_contradictions(repo_root, base_ref, head_ref, &changed)?;
+    for contradiction in contradictions {
+        let any_affected_material = contradiction
+            .affected_specs
+            .iter()
+            .any(|spec| material_set.contains(spec.as_str()));
+        if any_affected_material {
+            continue;
+        }
+        let all_resolved_by_human = contradiction.affected_specs.iter().all(|spec| {
+            reviews_by_path
+                .get(spec)
+                .and_then(|r| r.decision_ref.as_deref())
+                .is_some_and(|d| !d.trim().is_empty())
+        });
+        if !all_resolved_by_human {
+            return Err(error::DecapodError::ValidationError(format!(
+                "SPEC_MATERIALITY_CONTRADICTION: contract-bearing surface '{}' changed ({}), but none of the affected living specs ({}) were materially updated or resolved with a human decision_ref.",
+                contradiction.surface,
+                contradiction.detail,
+                contradiction.affected_specs.join(", ")
+            )));
+        }
+    }
+
+    Ok(())
+}
+
+fn slugify_anchor(heading: &str) -> String {
+    let mut slug = String::new();
+    let mut prev_dash = false;
+    for ch in heading.chars() {
+        if ch.is_ascii_alphanumeric() {
+            slug.push(ch.to_ascii_lowercase());
+            prev_dash = false;
+        } else if !slug.is_empty() && !prev_dash {
+            slug.push('-');
+            prev_dash = true;
+        }
+    }
+    slug.trim_end_matches('-').to_string()
+}
+
+/// Deterministically parse authored markdown sections (`##` / `###`) from a
+/// living spec AFTER stripping all auto-generated Decapod blocks.
+///
+/// Respects fenced code blocks so shell/script `#` comments inside runbooks are
+/// never split as headings. Clearly labels extracted sections as authored
+/// repository context rather than binding kernel invariants.
+pub fn parse_authored_spec_sections(spec_path: &str, raw_body: &str) -> Vec<AuthoredSpecSection> {
+    let material = material_spec_body(raw_body);
+    let material_body_hash = hash_text(&material);
+    let context_kind = if spec_path == LOCAL_PROJECT_SPECS_OPERATIONS {
+        "authored_repository_operational_context".to_string()
+    } else {
+        "authored_repository_spec_context".to_string()
+    };
+
+    let mut sections: Vec<AuthoredSpecSection> = Vec::new();
+    let mut current_heading: Option<String> = None;
+    let mut current_lines: Vec<String> = Vec::new();
+    let mut in_fence = false;
+    let mut fence_marker: Option<(char, usize)> = None;
+
+    let flush = |heading: &mut Option<String>,
+                 lines: &mut Vec<String>,
+                 out: &mut Vec<AuthoredSpecSection>| {
+        if let Some(title) = heading.take() {
+            let content = lines.join("\n").trim().to_string();
+            let has_body = content.lines().skip(1).any(|l| !l.trim().is_empty());
+            if has_body {
+                let anchor = slugify_anchor(&title);
+                let section_hash = hash_text(&content);
+                out.push(AuthoredSpecSection {
+                    spec_path: spec_path.to_string(),
+                    heading: title,
+                    anchor,
+                    content,
+                    material_body_hash: material_body_hash.clone(),
+                    section_hash,
+                    context_kind: context_kind.clone(),
+                });
+            }
+            lines.clear();
+        }
+    };
+
+    for line in material.lines() {
+        let trimmed = line.trim_start();
+        if let Some((fch, flen)) = fence_marker {
+            let count = trimmed.chars().take_while(|&c| c == fch).count();
+            if count >= flen && trimmed[count..].trim().is_empty() {
+                in_fence = false;
+                fence_marker = None;
+            }
+        } else if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            let fch = trimmed.chars().next().unwrap_or('`');
+            let flen = trimmed.chars().take_while(|&c| c == fch).count();
+            if flen >= 3 {
+                in_fence = true;
+                fence_marker = Some((fch, flen));
+            }
+        }
+
+        if !in_fence && (trimmed.starts_with("## ") || trimmed.starts_with("### ")) {
+            flush(&mut current_heading, &mut current_lines, &mut sections);
+            let title = trimmed.trim_start_matches('#').trim().to_string();
+            if !title.is_empty() {
+                current_heading = Some(title);
+                current_lines.push(line.to_string());
+            }
+            continue;
+        }
+
+        if current_heading.is_some() {
+            current_lines.push(line.to_string());
+        }
+    }
+    flush(&mut current_heading, &mut current_lines, &mut sections);
+    sections
+}
+
+/// Load deterministic authored living-spec sections for a context capsule scope
+/// (`operations`, `runbooks`, or `specs`).
+pub fn load_authored_spec_sections_for_scope(
+    project_root: &Path,
+    scope: &str,
+) -> Vec<AuthoredSpecSection> {
+    let spec_paths: Vec<&str> = match scope {
+        "operations" | "runbooks" => vec![LOCAL_PROJECT_SPECS_OPERATIONS],
+        "specs" => {
+            let mut paths: Vec<&str> = LOCAL_PROJECT_SPECS.iter().map(|s| s.path).collect();
+            paths.sort_unstable();
+            paths
+        }
+        _ => return Vec::new(),
+    };
+
+    use std::io::Read;
+
+    let Ok(root) = project_root.canonicalize() else {
+        return Vec::new();
+    };
+    let Ok(input) = crate::core::validation_epoch::input::BoundedEpochInput::new(&root) else {
+        return Vec::new();
+    };
+    let mut sections = Vec::new();
+    for spec_path in spec_paths {
+        let Ok(file) = input.open_regular_without_links(&root.join(spec_path)) else {
+            continue;
+        };
+        const MAX_SPEC_BYTES: u64 = 64 * 1024 * 1024;
+        let mut raw = String::new();
+        if file
+            .take(MAX_SPEC_BYTES + 1)
+            .read_to_string(&mut raw)
+            .is_ok()
+            && raw.len() as u64 <= MAX_SPEC_BYTES
+        {
+            sections.extend(parse_authored_spec_sections(spec_path, &raw));
+        }
+    }
+    sections
+}
+
 // Missing files represent an addition/deletion; a failed Git read does not.
 fn immutable_spec_text(
     root: &Path,

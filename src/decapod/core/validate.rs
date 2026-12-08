@@ -16,8 +16,7 @@ use crate::core::project_specs::{
     LOCAL_PROJECT_SPECS_INTENT, LOCAL_PROJECT_SPECS_INTERFACES, LOCAL_PROJECT_SPECS_MANIFEST,
     LOCAL_PROJECT_SPECS_MANIFEST_SCHEMA, LOCAL_PROJECT_SPECS_OPERATIONS,
     LOCAL_PROJECT_SPECS_SECURITY, LOCAL_PROJECT_SPECS_SEMANTICS, LOCAL_PROJECT_SPECS_VALIDATION,
-    config_input_hash, hash_text, material_specs_change_between_refs,
-    material_specs_change_vs_base, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
+    config_input_hash, hash_text, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
     read_specs_manifest, repo_signal_fingerprint, spec_input_hash,
 };
 use crate::core::research_claims;
@@ -3049,7 +3048,7 @@ fn validate_material_specs_mutation_with_release_evidence(
         return Ok(());
     };
 
-    let report = if let Some((event, base, head)) = immutable {
+    let (comparison_base, head_ref_opt) = if let Some((event, base, head)) = immutable {
         let comparison_base = match crate::core::release_metadata::validation_change_base(
             repo_root, event, base, head, &base_ref,
         ) {
@@ -3059,7 +3058,7 @@ fn validate_material_specs_mutation_with_release_evidence(
                 return Ok(());
             }
         };
-        material_specs_change_between_refs(repo_root, &comparison_base, head)?
+        (comparison_base, Some(head))
     } else {
         if git_same_commit(repo_root, &base_ref, "HEAD") {
             skip(
@@ -3072,45 +3071,64 @@ fn validate_material_specs_mutation_with_release_evidence(
             );
             return Ok(());
         }
-        material_specs_change_vs_base(repo_root, &base_ref)?
+        (base_ref.clone(), None)
     };
-    if report.has_material_change {
-        note("material_specs: outcome=passed proof=authored_change", ctx);
-        pass(
-            &format!(
-                "Living specs include material authored changes versus {}: {}",
-                report.base_ref,
-                report.material_changed_paths.join(", ")
-            ),
-            ctx,
-        );
-    } else if crate::core::release_projection_drift::verify_for_validation(
-        repo_root, &base_ref, evidence,
-    )
-    .is_ok()
-    {
-        note(
-            "material_specs: outcome=passed proof=version_only_exact_projections",
-            ctx,
-        );
-        pass(
-            "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
-            ctx,
-        );
-    } else {
-        let fingerprint_only = if report.fingerprint_only_changed_paths.is_empty() {
-            "none".to_string()
-        } else {
-            report.fingerprint_only_changed_paths.join(", ")
-        };
-        fail(
-            &format!(
-                "FINGERPRINT_ONLY_SPECS: no material authored-content change under .decapod/managed/specs/*.md versus '{base_ref}'. \
-Fingerprint/attestation-only refresh is insufficient (fingerprint-only paths: {fingerprint_only}). \
-Rewrite at least one living spec to reflect this change (INTENT/ARCHITECTURE/INTERFACES/VALIDATION/SEMANTICS/OPERATIONS/SECURITY/README), then run `decapod rpc --op specs.refresh`."
-            ),
-            ctx,
-        );
+    match crate::core::project_specs::verify_spec_materiality_or_reviewed_attestation(
+        repo_root,
+        &comparison_base,
+        head_ref_opt,
+    ) {
+        Ok(verdict) => match verdict.outcome {
+            crate::core::project_specs::SpecMaterialityOutcome::MaterialAuthoredChange {
+                material_changed_paths,
+            } => {
+                note("material_specs: outcome=passed proof=authored_change", ctx);
+                pass(
+                    &format!(
+                        "Living specs include material authored changes versus {}: {}",
+                        verdict.base_ref,
+                        material_changed_paths.join(", ")
+                    ),
+                    ctx,
+                );
+            }
+            crate::core::project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested {
+                attested_paths,
+                reviewed_diff_fingerprint,
+            } => {
+                note(
+                    "material_specs: outcome=passed proof=reviewed_unchanged_attestation",
+                    ctx,
+                );
+                pass(
+                    &format!(
+                        "Living specs verified unchanged via fresh attributed reviews versus {} ({}; diff_fingerprint={})",
+                        verdict.base_ref,
+                        attested_paths.join(", "),
+                        reviewed_diff_fingerprint
+                    ),
+                    ctx,
+                );
+            }
+        },
+        Err(err) => {
+            if crate::core::release_projection_drift::verify_for_validation(
+                repo_root, &base_ref, evidence,
+            )
+            .is_ok()
+            {
+                note(
+                    "material_specs: outcome=passed proof=version_only_exact_projections",
+                    ctx,
+                );
+                pass(
+                    "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
+                    ctx,
+                );
+            } else {
+                fail(&err.to_string(), ctx);
+            }
+        }
     }
     Ok(())
 }
@@ -4232,6 +4250,7 @@ fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::D
             .and_then(|main_root| {
                 let store_root = main_root.join(".decapod").join("data");
                 if !DbBroker::new(&store_root).is_cloud()
+                    && !crate::core::cloud_workspace::is_cloud_project(working_root)
                     && store_root.join("decapod.db").is_file()
                     && !store_root.join("todo.db").exists()
                 {
@@ -4633,6 +4652,7 @@ fn validate_composed_capability_contract(
 fn validate_legacy_jsonl_retired(
     ctx: &ValidationContext,
     repo_root: &Path,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Legacy JSONL Retirement Gate", ctx);
     let data_root = repo_root.join(".decapod").join("data");
@@ -4643,7 +4663,8 @@ fn validate_legacy_jsonl_retired(
 
     // Attempt self-heal: import + retire when a local SQLite datastore exists.
     let db_path = data_root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if !crate::core::cloud_workspace::is_cloud_project(repo_root)
+    if !is_cloud_backend
+        && !crate::core::cloud_workspace::is_cloud_project(repo_root)
         && db_path.exists()
         && let Ok(conn) = crate::core::db::db_connect(&db_path.to_string_lossy())
     {
@@ -4688,13 +4709,17 @@ fn validate_legacy_jsonl_retired(
 fn validate_knowledge_promotions_if_present(
     ctx: &ValidationContext,
     repo_root: &Path,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Knowledge Promotion Ledger Gate", ctx);
 
     // Authority is decapod.db events (stream=knowledge). Legacy JSONL is retired.
     let data_root = repo_root.join(".decapod").join("data");
     let db_path = data_root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if crate::core::cloud_workspace::is_cloud_project(repo_root) || !db_path.exists() {
+    if is_cloud_backend
+        || crate::core::cloud_workspace::is_cloud_project(repo_root)
+        || !db_path.exists()
+    {
         skip(
             "No active local datastore; skipping knowledge promotion ledger gate",
             ctx,
@@ -5052,6 +5077,7 @@ fn validate_schema_determinism(
 fn validate_database_schema_versions(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Database Schema Version Gate", ctx);
     if !matches!(store.kind, StoreKind::Repo) {
@@ -5061,7 +5087,7 @@ fn validate_database_schema_versions(
         );
         return Ok(());
     }
-    if DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Cloud backend active; local SQLite schema version gate skipped",
             ctx,
@@ -5132,10 +5158,11 @@ fn validate_eval_gate_if_required(
 fn validate_health_cache_integrity(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Health Cache Non-Authoritative Gate", ctx);
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
         skip(
             "No active local decapod.db; skipping health integrity check",
             ctx,
@@ -5205,10 +5232,11 @@ fn validate_policy_integrity(
     store: &Store,
     ctx: &ValidationContext,
     broker_content: &str,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Policy Integrity Gates", ctx);
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
         skip("No active local decapod.db; skipping policy check", ctx);
         return Ok(());
     }
@@ -5454,10 +5482,11 @@ fn validate_knowledge_integrity(
     store: &Store,
     ctx: &ValidationContext,
     broker_content: &str,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Knowledge Integrity Gate", ctx);
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
         skip(
             "No active local decapod.db; skipping knowledge integrity check",
             ctx,
@@ -5629,13 +5658,18 @@ fn load_knowledge_promotion_event_ids(
 fn validate_lineage_hard_gate(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Lineage Hard Gate", ctx);
     let federation_db = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
     let todo_db = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
 
     // Fast path: if the canonical datastore is missing or Cloud backend is active, skip entirely.
-    if DbBroker::new(&store.root).is_cloud() || !federation_db.exists() || !todo_db.exists() {
+    if is_cloud_backend
+        || DbBroker::new(&store.root).is_cloud()
+        || !federation_db.exists()
+        || !todo_db.exists()
+    {
         skip("lineage inputs missing; skipping", ctx);
         return Ok(());
     }
@@ -5786,9 +5820,10 @@ fn validate_repomap_determinism(
 fn validate_watcher_audit(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Watcher Audit Gate", ctx);
-    if DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Cloud backend active; skipping local SQLite watcher audit",
             ctx,
@@ -5834,9 +5869,10 @@ fn validate_watcher_purity(
 fn validate_archive_integrity(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Archive Integrity Gate", ctx);
-    if DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Cloud backend active; skipping local SQLite archive check",
             ctx,
@@ -5868,6 +5904,7 @@ fn validate_archive_integrity(
 fn validate_control_plane_contract(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Control Plane Contract Gate", ctx);
 
@@ -5876,7 +5913,10 @@ fn validate_control_plane_contract(
     let data_dir = &store.root;
     let mut violations = Vec::new();
 
-    if DbBroker::new(data_dir).is_cloud() || !events::exists(data_dir, events::BROKER)? {
+    if is_cloud_backend
+        || DbBroker::new(data_dir).is_cloud()
+        || !events::exists(data_dir, events::BROKER)?
+    {
         pass("No local SQLite broker audit required", ctx);
         return Ok(());
     }
@@ -6055,9 +6095,10 @@ fn validate_heartbeat_invocation_gate(
 fn validate_federation_gates(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Federation Gates", ctx);
-    if DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Cloud backend active; skipping local SQLite federation gates",
             ctx,
@@ -6083,9 +6124,10 @@ fn validate_federation_gates(
 fn validate_markdown_primitives_roundtrip_gate(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Markdown Primitive Round-Trip Gate", ctx);
-    if DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Markdown primitive round-trip is local-store-only; cloud todo proof is supplied by the Dactyl contract and protected production proof",
             ctx,
@@ -6765,6 +6807,7 @@ fn validate_projection_consistency(
 
     if !DbBroker::new(&data_root).is_cloud()
         && !crate::core::cloud_workspace::is_cloud_project(main_root)
+        && !crate::core::cloud_workspace::is_cloud_project(working_root)
         && todo_db.exists()
         && events::exists(&data_root, events::TODO)?
     {
@@ -6938,6 +6981,8 @@ fn validate_projection_consistency(
                     ))
                 })?;
                 if !DbBroker::new(&data_root).is_cloud()
+                    && !crate::core::cloud_workspace::is_cloud_project(main_root)
+                    && !crate::core::cloud_workspace::is_cloud_project(working_root)
                     && let Some(task_id) = manifest.get("task_id").and_then(|v| v.as_str())
                 {
                     let conn = db::db_connect_for_validate(&todo_db.to_string_lossy())?;
@@ -7027,6 +7072,7 @@ fn validate_security_admission_gate(
             "SECURITY_POLICY_DOWNGRADE"
                 | "SECURITY_CONFIG_INVALID"
                 | "MANDATORY_DOWNGRADE_FLAG_REJECTED"
+                | "SECURITY_CLOUD_EVIDENCE_UNAVAILABLE"
         );
         if always_enforced || !ci_git_skipped {
             enforced_failures += 1;
@@ -7048,6 +7094,14 @@ fn validate_security_admission_gate(
                     report.enforcement_profile,
                     report.witnessed_files.len(),
                     report.reconciled_receipt_digests.len()
+                ),
+                ctx,
+            );
+        } else if report.cloud_evidence_unavailable {
+            pass(
+                &format!(
+                    "Security policy passed under '{}' compatibility profile. Cloud action evidence is unavailable.",
+                    report.enforcement_profile
                 ),
                 ctx,
             );
@@ -7082,6 +7136,8 @@ fn validate_plan_governed_execution_gate(
         return Ok(());
     }
 
+    let is_cloud_backend = DbBroker::new(&store.root).is_cloud()
+        || crate::core::cloud_workspace::is_cloud_project(main_root);
     let plan = plan_governance::load_plan(main_root)?;
     if let Some(plan) = plan {
         match plan_governance::validate_plan_progress_at_root(
@@ -7113,6 +7169,11 @@ fn validate_plan_governed_execution_gate(
         } else {
             pass("Plan artifact state allows governed execution", ctx);
         }
+    } else if is_cloud_backend {
+        pass(
+            "Cloud backend active; skipping local SQLite done TODO check",
+            ctx,
+        );
     } else {
         let done_count = plan_governance::count_done_todos(&store.root)?;
         if done_count > 0 {
@@ -7128,6 +7189,14 @@ fn validate_plan_governed_execution_gate(
                 ctx,
             );
         }
+    }
+
+    if is_cloud_backend {
+        skip(
+            "Cloud backend active; skipping local SQLite done TODO proof and handoff checks",
+            ctx,
+        );
+        return Ok(());
     }
 
     let unverified = plan_governance::collect_unverified_done_todos(&store.root)?;
@@ -8262,8 +8331,12 @@ fn validate_state_commit_gate(
     Ok(())
 }
 
-fn validate_obligations(store: &Store, ctx: &ValidationContext) -> Result<(), error::DecapodError> {
-    if DbBroker::new(&store.root).is_cloud() {
+fn validate_obligations(
+    store: &Store,
+    ctx: &ValidationContext,
+    is_cloud_backend: bool,
+) -> Result<(), error::DecapodError> {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Cloud backend active; skipping local SQLite obligation graph",
             ctx,
@@ -8303,9 +8376,10 @@ fn validate_obligations(store: &Store, ctx: &ValidationContext) -> Result<(), er
 fn validate_lcm_immutability(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("LCM Immutability Gate", ctx);
-    if DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Cloud backend active; skipping local SQLite LCM immutability gate",
             ctx,
@@ -8337,9 +8411,10 @@ fn validate_lcm_immutability(
 fn validate_lcm_rebuild_gate(
     store: &Store,
     ctx: &ValidationContext,
+    is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("LCM Rebuild Gate", ctx);
-    if DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
         skip(
             "Cloud backend active; skipping local SQLite LCM rebuild gate",
             ctx,
@@ -8463,6 +8538,18 @@ pub fn evaluate_mandates(
     store: &Store,
     mandates: &[crate::core::docs::Mandate],
 ) -> Vec<crate::core::rpc::Blocker> {
+    let agent_id = std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    evaluate_mandates_for_agent(project_root, store, mandates, &agent_id)
+}
+
+/// Evaluates a set of mandates for an explicit caller `agent_id` without
+/// consulting process-global environment variables.
+pub fn evaluate_mandates_for_agent(
+    project_root: &Path,
+    store: &Store,
+    mandates: &[crate::core::docs::Mandate],
+    agent_id: &str,
+) -> Vec<crate::core::rpc::Blocker> {
     use crate::core::rpc::{Blocker, BlockerKind};
     let mut blockers = Vec::new();
 
@@ -8500,19 +8587,30 @@ pub fn evaluate_mandates(
                 // but we can add a blocker if we want more detail.
             }
             "gate.todo.active_task" => {
-                let agent_id =
-                    std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
                 if agent_id != "unknown" {
                     let active_assignees: Result<Vec<String>, error::DecapodError> =
-                        if DbBroker::new(&store.root).is_cloud() {
+                        if DbBroker::new(&store.root).is_cloud()
+                            || crate::core::cloud_workspace::is_cloud_project(project_root)
+                        {
                             crate::core::workspace::get_main_repo_root(project_root)
                                 .and_then(|main_root| {
+                                    let config_root =
+                                        crate::core::cloud_workspace::resolve_cloud_config_root(
+                                            &main_root,
+                                            project_root,
+                                        );
                                     let identity =
                                         crate::core::repo_identity::resolve_repository_identity(
-                                            &main_root,
-                                        )?;
+                                            config_root,
+                                        )
+                                        .or_else(|_| {
+                                            crate::core::repo_identity::resolve_repository_identity(
+                                                &main_root,
+                                            )
+                                        })?;
                                     crate::core::cloud_workspace::list_hosted_open_tasks_blocking(
-                                        &main_root, &identity,
+                                        config_root,
+                                        &identity,
                                     )
                                 })
                                 .map(|all| {
@@ -8545,7 +8643,7 @@ pub fn evaluate_mandates(
                             )
                         };
 
-                        assignees.retain(|a| a == &agent_id);
+                        assignees.retain(|a| a == agent_id);
                         if assignees.is_empty() {
                             blockers.push(Blocker {
                                 kind: BlockerKind::MissingProof,
@@ -8860,14 +8958,14 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_legacy_jsonl_retired",
-            validate_legacy_jsonl_retired(ctx, main_root)
+            validate_legacy_jsonl_retired(ctx, main_root, is_cloud_backend)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_knowledge_promotions_if_present",
-            validate_knowledge_promotions_if_present(ctx, main_root)
+            validate_knowledge_promotions_if_present(ctx, main_root, is_cloud_backend)
         );
         gate!(
             s,
@@ -8895,14 +8993,14 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_database_schema_versions",
-            validate_database_schema_versions(store, ctx)
+            validate_database_schema_versions(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_health_cache_integrity",
-            validate_health_cache_integrity(store, ctx)
+            validate_health_cache_integrity(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
@@ -8923,21 +9021,21 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_policy_integrity",
-            validate_policy_integrity(store, ctx, broker)
+            validate_policy_integrity(store, ctx, broker, is_cloud_backend)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_knowledge_integrity",
-            validate_knowledge_integrity(store, ctx, broker)
+            validate_knowledge_integrity(store, ctx, broker, is_cloud_backend)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_lineage_hard_gate",
-            validate_lineage_hard_gate(store, ctx)
+            validate_lineage_hard_gate(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
@@ -8951,7 +9049,7 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_watcher_audit",
-            validate_watcher_audit(store, ctx)
+            validate_watcher_audit(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
@@ -8965,14 +9063,14 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_archive_integrity",
-            validate_archive_integrity(store, ctx)
+            validate_archive_integrity(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_control_plane_contract",
-            validate_control_plane_contract(store, ctx)
+            validate_control_plane_contract(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
@@ -8993,14 +9091,14 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_markdown_primitives_roundtrip_gate",
-            validate_markdown_primitives_roundtrip_gate(store, ctx)
+            validate_markdown_primitives_roundtrip_gate(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_federation_gates",
-            validate_federation_gates(store, ctx)
+            validate_federation_gates(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
@@ -9063,7 +9161,7 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_obligations",
-            validate_obligations(store, ctx)
+            validate_obligations(store, ctx, is_cloud_backend)
         );
 
         gate!(
@@ -9085,14 +9183,14 @@ pub fn run_validation(
             timings,
             ctx,
             "validate_lcm_immutability",
-            validate_lcm_immutability(store, ctx)
+            validate_lcm_immutability(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
             timings,
             ctx,
             "validate_lcm_rebuild_gate",
-            validate_lcm_rebuild_gate(store, ctx)
+            validate_lcm_rebuild_gate(store, ctx, is_cloud_backend)
         );
         gate!(
             s,
@@ -9409,11 +9507,38 @@ fn validate_stale_workspaces(
         return Ok(());
     }
 
-    use crate::core::{container_runtime, workspace};
-    match workspace::prune_workspaces_report(working_root, false) {
-        Ok(report) => {
+    use crate::core::{container_runtime, workspace_gc};
+    let gc_opts = workspace_gc::GcOptions {
+        dry_run: false,
+        force: false,
+
+        include_scratch: true,
+        legacy_plan: false,
+        before_date: None,
+        max_wall_clock: Some(std::time::Duration::from_millis(
+            workspace_gc::DEFAULT_BOUNDED_GC_BUDGET_MS,
+        )),
+        max_candidates: Some(64),
+        process_dir: std::env::current_dir().ok(),
+        trigger: "validate.stale_workspaces".to_string(),
+        cloud_custody_store: None,
+    };
+    match workspace_gc::run_gc(working_root, &gc_opts) {
+        Ok(gc_report) => {
+            let budget_note = if gc_report.budget_exhausted {
+                format!(
+                    " (bounded scan stopped at budget with {} remaining candidate(s); run `decapod workspace gc --apply` to process the rest)",
+                    gc_report.remaining_candidates
+                )
+            } else {
+                String::new()
+            };
+            let report = gc_report.into_prune_report();
             if report.pruned.is_empty() && report.skipped.is_empty() {
-                pass("No stale workspaces found to clean up", ctx);
+                pass(
+                    &format!("No stale workspaces found to clean up{budget_note}"),
+                    ctx,
+                );
             } else if !report.pruned.is_empty() {
                 let list: Vec<String> = report
                     .pruned
@@ -9421,7 +9546,10 @@ fn validate_stale_workspaces(
                     .map(|pw| format!("{} ({})", pw.path, pw.reason))
                     .collect();
                 pass(
-                    &format!("Successfully pruned stale workspaces: {}", list.join(", ")),
+                    &format!(
+                        "Successfully pruned stale workspaces: {}{budget_note}",
+                        list.join(", ")
+                    ),
                     ctx,
                 );
             }
@@ -9438,7 +9566,7 @@ fn validate_stale_workspaces(
                     .collect();
                 warn(
                     &format!(
-                        "Stale workspaces preserved for explicit review: {}",
+                        "Stale workspaces preserved for explicit review: {}{budget_note}",
                         list.join(", ")
                     ),
                     ctx,
