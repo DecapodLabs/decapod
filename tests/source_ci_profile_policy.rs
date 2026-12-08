@@ -2285,8 +2285,8 @@ fn provider_carrier_executes_immutable_r_and_wrapper_preserves_fixed_context_and
     let compiled = fs::read_to_string(fixture.scratch.join("compiles")).unwrap();
     let source = Path::new(compiled.trim());
     let executor = source.ancestors().nth(3).unwrap();
-    assert!(executor.starts_with(&fixture.scratch));
-    assert!(!executor.starts_with(&fixture.subject));
+    assert!(executor.starts_with(fixture.scratch.canonicalize().unwrap()));
+    assert!(!executor.starts_with(fixture.subject.canonicalize().unwrap()));
     assert_eq!(git(executor, &["rev-parse", "HEAD"]), fixture.base);
     let tree = git(executor, &["rev-parse", "HEAD^{tree}"]);
     assert_eq!(git(&fixture.subject, &["rev-parse", "HEAD"]), fixture.head);
