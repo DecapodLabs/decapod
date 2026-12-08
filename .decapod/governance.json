@@ -1079,11 +1079,26 @@
     "base_commit": "9d0c740351e2d713b465748c97c7326ae32c3f73",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2278-config-document-parser": {
+      "statement": "Valid TOML changes identify the affected section and malformed documents preserve the conservative refusal. All project-spec tests passed with this source.",
+      "falsifier": "A valid proof change is reported as unparseable or a malformed document skips required review.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/project_specs_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2278-scope",
       "summary": "Record the TOML materiality repair scope",
       "input_digest": "sha256:6a95932ec1ff9b11e2b50b4bb0fb58905463822b62b0c2ba8119d8c52059b73f"
+    },
+    {
+      "id": "issue-2278-reviewed-parser",
+      "summary": "Record tests and spec reviews for the TOML parser",
+      "input_digest": "sha256:65d6d288fbb967394b9b574b62486c497fbdf899b2f4f703378291e401c97826"
     }
   ],
   "intents": {
@@ -1123,6 +1138,40 @@
         "Compare the signed config before and after parsing. Verify the unit test for unchanged documents, changed proof sections, and malformed TOML."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
+          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
+          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
+          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
+          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
+          "spec_material_hash": "b487952f1ccef1895a42fc6fb4607944b4b06a4cdc6a5ae0a4f08d7438ed817d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
+          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
+          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
+          "spec_material_hash": "c03a78e8579add3c54bc292544fc70857cf7c15b2cd472d6cb6dd0e25121ce7c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The validator can identify the actual configuration section. The existing authorization, review, and refusal boundaries remain applicable.",
+          "reviewed_code_fingerprint": "c87f48d24fb36e7b8e502520a831215b6cc2013d36cb4e9d21af53dc757b3926",
+          "reviewed_diff_fingerprint": "9d86c30064c249adab133801de3712f36794f4ebf51389bace5c99cf8a1e5bdf",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Parse whole TOML documents in living-spec materiality checks (#2278)",
@@ -1131,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796696116Z"
+      "updated_at": "1796696238Z"
     },
     "trajectory": {
       "active_boundaries": [
