@@ -279,12 +279,15 @@ fn git_checkout_root(invocation_dir: &Path) -> Option<PathBuf> {
     })
 }
 
-/// Get workspace status
+/// Get workspace status using the ambient CLI actor boundary (`DECAPOD_AGENT_ID`).
 pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
     get_workspace_status_for_actor(invocation_dir, &crate::current_agent_id())
 }
 
-pub(crate) fn get_workspace_status_for_actor(
+/// Get workspace status for an explicit caller actor without consulting process-global
+/// `DECAPOD_AGENT_ID`. Native library and RPC paths MUST use this with an explicit
+/// verified actor (or `"unknown"` for unauthenticated discovery).
+pub fn get_workspace_status_for_actor(
     invocation_dir: &Path,
     agent_id: &str,
 ) -> Result<WorkspaceStatus, DecapodError> {
@@ -780,7 +783,7 @@ pub(crate) fn initialize_workbranch_governance_with_task(
     explicit_base: Option<&str>,
     created_base: Option<&str>,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status(repo_root)?;
+    let status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if !status.git.in_worktree || !status.can_work {
         return Ok(());
     }
@@ -939,7 +942,7 @@ pub fn attach_external_workspace(
         None,
     )?;
     refresh_workspace_release_surfaces(&checkout)?;
-    let workspace = get_workspace_status(&checkout)?;
+    let workspace = get_workspace_status_for_actor(&checkout, agent_id)?;
     Ok(ExternalWorkspaceAttachReport { binding, workspace })
 }
 
@@ -3895,7 +3898,8 @@ pub(crate) fn publish_workspace_with_options(
     let mode = options.mode;
     crate::core::validation_runtime::require_full_readiness_environment()?;
     readiness_invocation.validate()?;
-    let status = get_workspace_status(repo_root)?;
+    let actor = readiness_invocation.resolved_agent_id();
+    let status = get_workspace_status_for_actor(repo_root, &actor)?;
 
     // 1. Must be in a worktree on an unprotected branch
     if !status.git.in_worktree {
@@ -3951,7 +3955,7 @@ pub(crate) fn publish_workspace_with_options(
     } else {
         todo::enforce_shared_resource_available(
             &main_repo.join(".decapod/data"),
-            &crate::current_agent_id(),
+            &actor,
             &["resource:integration", &base_integration_resource],
             "workspace.publish",
         )?;
@@ -3960,7 +3964,7 @@ pub(crate) fn publish_workspace_with_options(
         crate::core::effective_grant::enforce_workspace_publish_grant(
             repo_root,
             &main_repo.join(".decapod/data"),
-            &crate::current_agent_id(),
+            &actor,
             &changed_files,
         )?;
     }
@@ -4222,10 +4226,18 @@ pub fn extract_task_ids_from_branch(branch: &str) -> Vec<String> {
 /// Local authorization/ownership only. Provider-owned validation performs its
 /// material, history, spec and merge checks on the configured CI workers.
 /// Exact clean source/base identity remains enforced by the transport itself.
+#[allow(dead_code)]
 pub(crate) fn verify_readiness_transport_prerequisites(
     repo_root: &Path,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status(repo_root)?;
+    verify_readiness_transport_prerequisites_for_agent(repo_root, &crate::current_agent_id())
+}
+
+pub(crate) fn verify_readiness_transport_prerequisites_for_agent(
+    repo_root: &Path,
+    agent_id: &str,
+) -> Result<(), DecapodError> {
+    let status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if !status.git.in_worktree || status.git.is_protected {
         return Err(DecapodError::ValidationError(
             "PUBLICATION_WORKBRANCH_REQUIRED: validate readiness in the governed feature worktree"
@@ -4239,10 +4251,18 @@ pub(crate) fn verify_readiness_transport_prerequisites(
 
 /// Native readiness retains its existing full local publication verification.
 /// No receipt is written and no Git ref is changed here.
+#[allow(dead_code)]
 pub(crate) fn verify_current_publication_prerequisites(
     repo_root: &Path,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status(repo_root)?;
+    verify_current_publication_prerequisites_for_agent(repo_root, &crate::current_agent_id())
+}
+
+pub(crate) fn verify_current_publication_prerequisites_for_agent(
+    repo_root: &Path,
+    agent_id: &str,
+) -> Result<(), DecapodError> {
+    let status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if !status.git.in_worktree || status.git.is_protected {
         return Err(DecapodError::ValidationError(
             "PUBLICATION_WORKBRANCH_REQUIRED: validate readiness in the governed feature worktree"

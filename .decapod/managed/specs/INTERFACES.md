@@ -1,3 +1,11 @@
+## Native actor isolation & supervised validation-worker contract (#2236)
+
+- **Rust library APIs (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/broker.rs`)**: Exposes `pub fn workspace::get_workspace_status_for_actor(invocation_dir, agent_id)`, `validate::evaluate_mandates_for_agent(project_root, store, mandates, agent_id)`, `validate::run_validation_for_actor(store, main_root, working_root, actor_id, verbose, refresh_specs, projections)`, `todo::add_task_for_actor(root, args, explicit_actor)`, and `DbBroker::with_caller_agent_id(agent_id)` while preserving existing CLI-boundary functions (`get_workspace_status`, `evaluate_mandates`, `run_validation`, `add_task`) unchanged.
+- **Native RPC & worker error contracts (`src/decapod/lib.rs`)**:
+  - `execute_library_rpc` (`workspace.status`, `agent.init`, `agent.registry.query`, `todo.add`, `store.upsert`, `validate.run`) enforces strict per-request session authentication (refusing wrong/cross-actor credentials with `INVALID_SESSION` and confining unauthenticated discovery to `can_work = false`), preserves CLI/CLI-RPC/native parity for `workspace.status`, rejects stale/wrong custody on `validate.run` with `workspace_protection`, runs authenticated native `validate.run` in-process via `validate::run_validation_for_actor`, refuses child worker self-exec when `allow_cli_worker_exec == false` with `VALIDATE_WORKER_UNSUPPORTED_PROFILE`, and distinguishes pre-effect `CANCELLED_PRE_EFFECT` from post-dispatch/in-flight `CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED` / `CANCELLED_UNCERTAIN_EFFECT`.
+  - Supervised `__project-check-worker` requires `DECAPOD_VALIDATE_WORKER=1` and non-empty `DECAPOD_VALIDATE_ACTOR`, refusing missing actor (`VALIDATE_WORKER_FAILED: missing DECAPOD_VALIDATE_ACTOR`) and conflicting `DECAPOD_AGENT_ID` (`VALIDATE_WORKER_ACTOR_MISMATCH`).
+- **Qualification suites (`tests/native_actor_isolation_2236.rs`, `tests/unit/lib_worker_isolation_2236_tests.rs`)**: Verifies separate-process conflicting ambient `DECAPOD_AGENT_ID`/`DECAPOD_SESSION_PASSWORD` isolation, barrier-synchronized concurrent competing claims and multi-repo calls, stale custody denial, CLI/RPC/native parity, worker env scrubbing, mid-flight cancellation, and unsupported-profile boundaries.
+
 ## Workspace GC, physical storage accounting, Dactyl 0.25.0 drivers, Propodus #299 retirement, and capacity policy contracts (#2034, #2035, #2072, #2161)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]` (defaulting to dry-run unless `--apply` is set). The command preserves the existing `decapod workspace prune` ownership checks and `decapod workspace storage [--json]`.
@@ -3032,8 +3040,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `84b1f77425bbeb8033b5e8330ade46c9cb3e994acef50590fff8e31094a2aea0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
+- Repository signal fingerprint: `3c91d30e81c78cf7f3b35964553c4c4e5b7b127f6dce76a0ee1df889b8e4d08a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (319 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

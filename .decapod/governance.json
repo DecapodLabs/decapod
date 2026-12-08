@@ -1155,6 +1155,11 @@
       "id": "issue-2111-after-provider-fixtures-reviews",
       "summary": "Record verified GitHub metadata recovery evidence",
       "input_digest": "sha256:6349858e9a5b052a36c7bf55dbaf4a3b4bbd750edfd42b937593478c01646ed7"
+    },
+    {
+      "id": "issue-2111-after-actor-isolation-merge",
+      "summary": "Integrate the released actor isolation fix",
+      "input_digest": "sha256:38a66530091261d554c198a8d7ebfa87210f2817d0e0977afccfc212cf5a9a0f"
     }
   ],
   "intents": {
