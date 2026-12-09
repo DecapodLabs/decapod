@@ -1092,11 +1092,26 @@
     "base_commit": "485c139b0691107aa86c3024505b909caa140e1d",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2314-supported-shells": {
+      "statement": "All 60 source-CI policy tests passed under system macOS Bash and modern Bash with the explicit source-carrier rejection.",
+      "falsifier": "The shell versions differ on a carrier policy check or a rejected input starts compilation.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2314-start",
       "summary": "Record the source carrier shell portability plan",
       "input_digest": "sha256:aa9e535dfecf006947815bdba88d12781e95b2b1eec0a2734db8aff0145b6d34"
+    },
+    {
+      "id": "issue-2314-proof",
+      "summary": "Record source carrier proof on both Bash versions",
+      "input_digest": "sha256:3e246a701b8be26c1f8e7413a72ca14dfd1647b76e375530ed4fac939c0be6eb"
     }
   ],
   "intents": {
