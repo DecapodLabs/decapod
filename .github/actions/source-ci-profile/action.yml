@@ -109,7 +109,10 @@ runs:
         esac
         supported=false
         if [[ -n "$base" ]]; then
-          [[ "$base" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && "$base" =~ [1-9a-f] ]]
+          if ! [[ "$base" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && "$base" =~ [1-9a-f] ]]; then
+            echo 'Verified source CI base must be an immutable commit ID' >&2
+            exit 1
+          fi
           test "$(git_local cat-file -t "$base")" = commit
           # Equal endpoints are an ordinary no-change branch event, not a
           # candidate proof. Preserve its existing unmeasured source behavior.
