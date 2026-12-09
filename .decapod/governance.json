@@ -1413,6 +1413,11 @@
       "id": "consent-lint-projection-README.md",
       "summary": "Refresh consent source evidence in README.md",
       "input_digest": "sha256:0a0fbdc9928be034c2f7dae75de69dc28d5d60a27c07fdf9d70839c53ed4fe62"
+    },
+    {
+      "id": "consent-lint-projection-SECURITY.md",
+      "summary": "Refresh consent source evidence in SECURITY.md",
+      "input_digest": "sha256:c438bd16e89747dd7420fba7cdd66c1e67a369a43f0010e79a0380b070cfa164"
     }
   ],
   "intents": {
