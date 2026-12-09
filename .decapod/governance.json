@@ -1107,6 +1107,11 @@
       "id": "cloud-consent-bound-results",
       "summary": "Exercise exact signed transport selection, stable request reconciliation, and canonical confirmation links",
       "input_digest": "sha256:15f8c4fad8db61a3ebef83ecd059e3ffa90dc2ec9835c4b2b9157cf722843bd5"
+    },
+    {
+      "id": "cloud-consent-cli-reference",
+      "summary": "Document the signed Cloud consent workflow",
+      "input_digest": "sha256:c50e0946351cac1bd6956aa4d75ace9d78a3ff0ee729b463997b18f2c8ce7cfa"
     }
   ],
   "intents": {
