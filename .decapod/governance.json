@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d5b5700187b3c4554e026d901826949addfcbe59",
+    "accepted_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,74 +1088,86 @@
     }
   },
   "change": {
-    "id": "change_01M9CMNAJF789D4WYB6F8SWQ5V",
-    "base_commit": "d5b5700187b3c4554e026d901826949addfcbe59",
+    "id": "change_01M9CQZQVT9V1SPA8YEBHWB2KP",
+    "base_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2306-qualified-release-fixtures": {
-      "statement": "The tested workflow pair preserves the exact reviewed definitions. The runtime fixture and the Bazel rule each supply the new image workflow to the existing tests.",
-      "falsifier": "The runtime fixture misses the image workflow, Bazel cannot compile or read that input, or one release lane can use credentials without native ownership.",
+    "issue-2035-authoritative-inventory": {
+      "statement": "Storage reports and capacity calculations require authoritative lifecycle inventory and distinguish an absent ledger from a corrupt one.",
+      "falsifier": "A corrupt Local ledger produces an empty inventory, a storage inspection creates a database, or capacity calculation ignores an invalid lifecycle record.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_runtime/tests.rs",
-        "tests/release_workflow_policy.rs"
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_storage.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2306-hosted-fixture-plan",
-      "summary": "Record hosted release fixture gaps and qualification scope",
-      "input_digest": "sha256:5ea1f123dcefc2495f84d9784e19d313efcd397e2ed9ffdb4616a9d82cfc1ea0"
+      "id": "workspace-inventory-plan",
+      "summary": "Record authoritative workspace inventory scope",
+      "input_digest": "sha256:da079fd8555b91de139c312d3a1cf90530731bba3cb946311ecf7397bc62235d"
     },
     {
-      "id": "issue-2306-fixture-base",
-      "summary": "Integrate signed release v0.182.4 for workflow qualification",
-      "input_digest": "sha256:5094914036c0ea1af9fa0d8daf16170bf95d4cedbc0b016d431b174ffe7cee21"
+      "id": "issue-2035-accepted-source",
+      "summary": "Integrate accepted source for authoritative lifecycle inventory",
+      "input_digest": "sha256:b0340da105e17eddfdeeb4f6bdd07c9fd34bf502b3b133d58c4519a0dcc8b526"
     },
     {
-      "id": "issue-2306-fixture-signed-plan",
-      "summary": "Bind the qualified workflow pair to the released baseline",
-      "input_digest": "sha256:c7a2ea954147fa821ffcfc7d75583ccb4fe8a25c6d09a4301a279250bb9dd9a4"
+      "id": "issue-2035-requalified-plan",
+      "summary": "Bind lifecycle inventory scope to accepted source",
+      "input_digest": "sha256:7460bf98141630e7d97594842be52799558d8897417c866d60d4a4fb93e70736"
     },
     {
-      "id": "issue-2306-fixture-proof",
-      "summary": "Record release fixture qualification and ownership evidence",
-      "input_digest": "sha256:9a2a822687b860f6865b6b66c344dcc050ad3347d413164b59fa2c47abe503cb"
+      "id": "issue-2035-verified-inventory",
+      "summary": "Record verified authoritative workspace inventory",
+      "input_digest": "sha256:92e85bd3583cfb731c8043dd2a9e545491ba5853d5e3894ca0b8b058d64e6f88"
+    },
+    {
+      "id": "workspace-inventory-v01825-merge",
+      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
+      "input_digest": "sha256:8f42ff4e2ecfe521bba88ed14d876d74030a22d55177a6e82530b4a555586a34"
+    },
+    {
+      "id": "workspace-inventory-v01825-policy",
+      "summary": "Bind existing workspace evidence to the signed release base",
+      "input_digest": "sha256:a2a4c37d8e7ead73ca8d05311d9ec5d47eb8e722e1d236b6618849b6fceb0c6d"
+    },
+    {
+      "id": "workspace-inventory-v01825-fresh-review",
+      "summary": "Review workspace specifications against v0.182.5",
+      "input_digest": "sha256:6144cd1905d653f15bc180e843679ffeda654acf68fb81f02a77bca4c9be2487"
+    },
+    {
+      "id": "workspace-inventory-v01825-native-review",
+      "summary": "Record the v0.182.5 workspace specification review",
+      "input_digest": "sha256:ee94c611a17152a96f8489fe9f63301485f53a8466881b16abec8afc222cd6e8"
     }
   ],
   "intents": {
-    "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V": {
+    "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[.github/workflows/release.yml",
-        ".github/workflows/release-images.yml",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/init_reconciliation/tests.rs",
-        "tests/release_workflow_policy.rs",
-        "tests/source_ci_profile_policy.rs",
-        ".config/build/decapod.BUILD.bzl",
-        "src/decapod/core/validation_runtime/tests.rs",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "allow:[src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        ".decapod/managed/specs/ARCHITECTURE.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+      "id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)\n\nActivate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-      "refined_intent": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)\n\nActivate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+      "raw_intent": "Preserve authoritative workspace inventory failures during host admission\n\nSurface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+      "refined_intent": "Preserve authoritative workspace inventory failures during host admission\n\nSurface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1189,104 +1201,124 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+          "owner": "codex-workspace-inventory",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+          "owner": "codex-workspace-inventory",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
+        },
+        {
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+          "owner": "codex-workspace-inventory",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
           "evidence_kind": "failing_baseline_control",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+          "owner": "codex-workspace-inventory",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
+          "duty_id": "duty:docs:affected_ux_guidance",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+          "owner": "codex-workspace-inventory",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+          "owner": "codex-workspace-inventory",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1300,85 +1332,85 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+          "owner": "codex-workspace-inventory",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         }
       ],
       "human_questions": [],
-      "intent": "Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-      "original_request": "Continue repository delivery and record and repair observed failures",
+      "intent": "Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "Verify both workflow inputs in the runtime fixture and Bazel policy tests, then verify exact signed Actions, published artifacts, and an archive retry independent of image building."
+        "A corrupt or inaccessible ledger yields explicit failure under storage and admission, a new empty ledger remains valid, and the Cloud path creates no project-local SQLite."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The release lane split preserves public artifact and authorization contracts.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+          "reason": "Document the authoritative inventory dependency of storage and capacity decisions.",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The release lane split preserves public artifact and authorization contracts.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document the independent archive retry and image delivery paths.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
           "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The release lane split preserves public artifact and authorization contracts.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)",
+      "title": "Preserve authoritative workspace inventory failures during host admission",
       "todo_ids": [
-        "bugs_01m9cmgvbygrg1x9"
+        "cicd_01m9cqs0ws8tdgg4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796796357Z"
+      "updated_at": "1796801532Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0922e7c82fc781229a36df2de83284df3ff77b4f70e1c392c65e7713b790edf8",
+      "artifact_hash": "sha256:38b561c9f93466f4186dd6c36ff651230dc66f93b5be3108f3e2f47d60c129aa",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+            "intent_id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+            "intent_id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
             "kind": "refined",
             "sequence": 3
           }
@@ -1392,30 +1424,21 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+      "intent_id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        ".github/workflows/release-images.yml",
-        "allow:[.github/workflows/release.yml",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/init_reconciliation/tests.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "src/decapod/core/validation_runtime/tests.rs",
-        "tests/release_workflow_policy.rs",
-        "tests/source_ci_profile_policy.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md]",
+        "allow:[src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_storage.rs"
       ],
-      "run_id": "branch_01M9CMNAPV4MFMYEJW5QHTV6V9",
+      "run_id": "branch_01M9CQZQZNV17N1FVB9RGF8DX5",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9cmgvbygrg1x9",
+      "task_id": "cicd_01m9cqs0ws8tdgg4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

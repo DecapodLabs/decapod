@@ -717,6 +717,12 @@ pub(crate) fn measure_repo_storage_for_backend(
         .canonicalize()
         .unwrap_or_else(|_| main_repo.clone());
     let is_cloud = cloud_mode || workspace_lifecycle::is_cloud_workspace_root(&canonical_main);
+    let ledger_records = workspace_ledger::list_resources_for_backend(&canonical_main, is_cloud)
+        .map_err(|error| {
+            DecapodError::ValidationError(format!(
+                "WORKSPACE_LEDGER_UNAVAILABLE: cannot report storage or capacity from an unreadable lifecycle inventory: {error}"
+            ))
+        })?;
     let fs_stats = inspect_filesystem(&canonical_main)?;
 
     let mut seen_inodes = HashSet::<(u64, u64)>::new();
@@ -733,8 +739,6 @@ pub(crate) fn measure_repo_storage_for_backend(
         .saturating_add(categories.tracked_checkout.physical_bytes)
         .max(1);
 
-    let ledger_records =
-        workspace_ledger::list_resources_for_backend(&canonical_main, is_cloud).unwrap_or_default();
     let mut record_by_path = BTreeMap::<PathBuf, workspace_ledger::ManagedResourceRecord>::new();
     for rec in &ledger_records {
         let p = rec
@@ -954,5 +958,45 @@ pub(crate) fn is_owner_process_alive(pid: Option<u32>) -> bool {
     {
         let _ = pid;
         true
+    }
+}
+
+#[cfg(test)]
+mod lifecycle_inventory_tests {
+    use super::*;
+
+    #[test]
+    fn storage_distinguishes_an_empty_inventory_from_a_corrupt_local_ledger() {
+        let temp = tempfile::tempdir().unwrap();
+        let repo = temp.path();
+        assert!(
+            Command::new("git")
+                .args(["init", "--quiet"])
+                .current_dir(repo)
+                .status()
+                .unwrap()
+                .success()
+        );
+
+        let empty = measure_repo_storage(repo).unwrap();
+        assert_eq!(empty.backend_mode, "local");
+        assert!(empty.workspaces.is_empty());
+        let data = repo.join(".decapod/data");
+        let ledger = data.join("decapod.db");
+        assert!(
+            !ledger.exists(),
+            "storage inspection must not create a ledger"
+        );
+
+        fs::create_dir_all(&data).unwrap();
+        let workspace = repo.join(".decapod/workspaces/keep");
+        fs::create_dir_all(&workspace).unwrap();
+        fs::write(workspace.join("file"), b"unpublished fixture data").unwrap();
+        fs::write(&ledger, b"not a SQLite database").unwrap();
+
+        let error = measure_repo_storage(repo).unwrap_err().to_string();
+        assert!(error.contains("WORKSPACE_LEDGER_UNAVAILABLE"), "{error}");
+        assert!(workspace.join("file").is_file());
+        assert_eq!(fs::read(ledger).unwrap(), b"not a SQLite database");
     }
 }
