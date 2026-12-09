@@ -9093,6 +9093,9 @@ fn run_cloud_todo_command_with_factory<F: CloudTodoStoreFactory>(
 ) -> Result<JsonValue, error::DecapodError> {
     // Reject unsupported claim and renewal parameters before connector work.
     check_cloud_todo_preflight(root, command)?;
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
+    }
     let mut operation = cloud_add_request(command)
         .map(|payload| {
             OperationRecord::new(
@@ -9442,25 +9445,6 @@ async fn run_cloud_todo_command_with_store_async(
                 }
             })
         }
-        TodoCommand::Renew {
-            id,
-            agent,
-            lease_seconds,
-            heartbeat,
-        } => {
-            let effective_actor = agent.as_deref().unwrap_or(&actor).to_string();
-            if authoring::is_missing_or_unknown_actor(&effective_actor) {
-                return Err(authoring::authoring_actor_required_error());
-            }
-            cloud_heartbeat_or_renew_lease(
-                root,
-                id,
-                &effective_actor,
-                *lease_seconds,
-                None,
-                *heartbeat,
-            )?
-        }
         TodoCommand::Release { id } => {
             if authoring::is_missing_or_unknown_actor(&actor) {
                 return Err(authoring::authoring_actor_required_error());
@@ -9666,6 +9650,30 @@ fn resolve_cloud_repo_roots(
         .flatten()
         .unwrap_or_else(|| project_root.clone());
     (project_root, main_repo, toplevel)
+}
+
+fn dispatch_cloud_renew(
+    root: &Path,
+    command: &TodoCommand,
+) -> Option<Result<JsonValue, error::DecapodError>> {
+    let TodoCommand::Renew {
+        id,
+        agent,
+        lease_seconds,
+        heartbeat,
+    } = command
+    else {
+        return None;
+    };
+    let actor = mutation_actor(agent.as_deref());
+    Some(cloud_heartbeat_or_renew_lease(
+        root,
+        id,
+        &actor,
+        *lease_seconds,
+        None,
+        *heartbeat,
+    ))
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -9997,6 +10005,12 @@ pub fn run_cloud_todo_command_with_store(
     command: &TodoCommand,
     store: &dyn TodoStore,
 ) -> Result<JsonValue, error::DecapodError> {
+    if matches!(command, TodoCommand::Renew { .. }) {
+        check_cloud_todo_preflight(root, command)?;
+        if let Some(result) = dispatch_cloud_renew(root, command) {
+            return result;
+        }
+    }
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
