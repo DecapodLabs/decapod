@@ -55,9 +55,10 @@ panic = "abort"
 strip = true
 incremental = false       # Opt in explicitly with CARGO_INCREMENTAL=1
 
-# Dev profile: optimize for fast compilation
+# Dev profile: light optimization keeps retained debug binaries well under
+# the 128 MiB custody archive member limit while preserving dev assertions.
 [profile.dev]
-opt-level = 0         # No optimization
+opt-level = 1         # Light optimization (matches [profile.test])
 debug = true
 incremental = false  # Avoid unbounded per-worktree incremental scratch
 

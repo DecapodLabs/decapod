@@ -306,6 +306,7 @@ impl ConsumerRepo {
                 .map(|c| (c.name.clone(), execution.clone()))
                 .collect(),
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         contract.reviewed_commands_digest =
             repository_profile::command_contract_digest(&commands, &contract).unwrap();

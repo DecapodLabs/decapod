@@ -1,3 +1,23 @@
+## Agent-Executed Policy Receipt Consumption & Transition Diagnostics (#1949, #2294)
+
+- **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Consume`)**: Adds `decapod govern policy consume [--transition-id <64-hex>] [--scope <scope>] (--receipt <path-or-json> | --github-pr <number> | --cloud-lookup | --cloud-decision-id <uuid>) [--format text|json]`, executable by any `basic`-trust agent without `DECAPOD_AGENT_ID=operator` or `core` trust. Emits `ConsumedTransitionReceipt` (`schema = "decapod.transition-approval-receipt.v1"`) separating `requesting_agent`, `executing_principal`, `human_decision_maker`, `decision_subject` (`scope`, `repo`, `base_sha`, `head_sha`, `tree_oid`, `transition_id`), and `resulting_effect`.
+- **Configuration schema (`src/decapod/core/repository_profile.rs::RepositoryContract`)**: Adds optional `non_verification_paths: Vec<String>` (default empty, omitted from `command_contract_digest` when empty so existing digests stay byte-identical, `#[serde(deny_unknown_fields)]` preserved).
+- **Recovery, guidance & error surfaces (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/recovery_plan.rs`, `src/decapod/core/validation_rules.rs`, `src/decapod/plugins/policy.rs`, `docs/agent/{repository-readiness,config-schema,error-recovery}.md`, `docs/book/src/reference/config-toml.md`)**:
+  - `ValidationGuidance::for_human_authorization_required()` sets `owner: "agent"` and `next_action: "request_human_authorization"`.
+  - `build_recovery_input_from_symptoms` emits `op: "policy.transition.consume_receipt"` with `required_params: ["transition_id", "decision_receipt"]` (removing `govern.policy.approve` and `operator_identity`).
+  - `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` and `PolicyTransitionDiagnostic` include `proof_relevant_changed_paths` with explicit classification reasons and zero `DECAPOD_AGENT_ID=operator` or raw `DECAPOD_REPO_TRANSITION_*` instructions.
+- **Session boundary (`src/decapod/lib.rs`)**: `ensure_session_valid_in_dir` emits `PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED` whenever a privileged/reserved identity (`operator`, `decapod`, `cli`, or `trust_level > "basic"`) attempts execution without a pre-established authenticated session.
+
+`SESSION_TRUST_UNAVAILABLE` identifies a policy classification failure during automatic issuance. GitHub review consumption and validation require the exact live review from a maintainer independent of the PR author and authenticated reader.
+
+## Native actor isolation & supervised validation-worker contract (#2236)
+
+- **Rust library APIs (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/broker.rs`)**: Exposes `pub fn workspace::get_workspace_status_for_actor(invocation_dir, agent_id)`, `validate::evaluate_mandates_for_agent(project_root, store, mandates, agent_id)`, `validate::run_validation_for_actor(store, main_root, working_root, actor_id, verbose, refresh_specs, projections)`, `todo::add_task_for_actor(root, args, explicit_actor)`, and `DbBroker::with_caller_agent_id(agent_id)` while preserving existing CLI-boundary functions (`get_workspace_status`, `evaluate_mandates`, `run_validation`, `add_task`) unchanged.
+- **Native RPC & worker error contracts (`src/decapod/lib.rs`)**:
+  - `execute_library_rpc` (`workspace.status`, `agent.init`, `agent.registry.query`, `todo.add`, `store.upsert`, `validate.run`) enforces strict per-request session authentication (refusing wrong/cross-actor credentials with `INVALID_SESSION` and confining unauthenticated discovery to `can_work = false`), preserves CLI/CLI-RPC/native parity for `workspace.status`, rejects stale/wrong custody on `validate.run` with `workspace_protection`, runs authenticated native `validate.run` in-process via `validate::run_validation_for_actor`, refuses child worker self-exec when `allow_cli_worker_exec == false` with `VALIDATE_WORKER_UNSUPPORTED_PROFILE`, and distinguishes pre-effect `CANCELLED_PRE_EFFECT` from post-dispatch/in-flight `CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED` / `CANCELLED_UNCERTAIN_EFFECT`.
+  - Supervised `__project-check-worker` requires `DECAPOD_VALIDATE_WORKER=1` and non-empty `DECAPOD_VALIDATE_ACTOR`, refusing missing actor (`VALIDATE_WORKER_FAILED: missing DECAPOD_VALIDATE_ACTOR`) and conflicting `DECAPOD_AGENT_ID` (`VALIDATE_WORKER_ACTOR_MISMATCH`).
+- **Qualification suites (`tests/native_actor_isolation_2236.rs`, `tests/unit/lib_worker_isolation_2236_tests.rs`)**: Verifies separate-process conflicting ambient `DECAPOD_AGENT_ID`/`DECAPOD_SESSION_PASSWORD` isolation, barrier-synchronized concurrent competing claims and multi-repo calls, stale custody denial, CLI/RPC/native parity, worker env scrubbing, mid-flight cancellation, and unsupported-profile boundaries.
+
 ## Workspace GC, physical storage accounting, Dactyl 0.25.0 drivers, Propodus #299 retirement, and capacity policy contracts (#2034, #2035, #2072, #2161)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]` (defaulting to dry-run unless `--apply` is set). The command preserves the existing `decapod workspace prune` ownership checks and `decapod workspace storage [--json]`.
@@ -3032,8 +3052,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
+- Repository signal fingerprint: `87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3228,3 +3248,17 @@ Native publication reports the archive member, declared size kind, byte count, a
 ## Host signer stream framing
 
 The host signer reads each Unix connection in blocking mode before decoding the newline-framed request. The accepted socket uses a 15-second read and write idle timeout. The listener continues nonblocking polling. Each framed request passes the existing signer or Cloud relay admission checks.
+
+## Release-bound semantic inventory & Local/Cloud carrier contracts (#2277 Phase 1)
+
+- **Additive contract surface (`docs/datastore-v2/logical_contract_v1.json`)**: Preserves backward compatibility for all `decapod.logical-storage-inventory.v1` top-level and per-table DDL fields while adding `abi_version`, `storage_format_version`, `storage_min_reader_version`, `storage_min_writer_version`, `schema_versions`, `inventory_digest`, `qualification_boundary`, `coordinate_systems`, `sqlite_triggers`, per-table `without_rowid` + `bootstrap` + `semantic` entity descriptors (stable `entity_kind`, `scope_kind`, `key_columns`, `authority_class`, `field_authority_overrides`, `codec`, `temporal_and_revision_coordinates`, `visibility_and_redaction_policy`, `supported_read_operations`), `graph_model`, `relationships`, `non_db_artifacts_and_exclusions`, `canonical_relationship_paths`, and `local_cloud_coverage_matrix`.
+- **Canonical Local datastore carrier in `src/decapod/core/cloud_parity_matrix.rs`**: Replaces stale `.decapod/data/todo.db` carrier strings on `workspace.custody.bind` and `todo.lease.lifecycle` with `.decapod/data/decapod.db`, matching the single-SQLite runtime and cross-checked directly against `logical_contract_v1.json["local_cloud_coverage_matrix"]` without claiming blanket Local/Cloud parity.
+- **Read-only inspection parity**: Maps each logical entity to its supported read surfaces (`observe.{specs,timeline,workspace,validation_plan,pr_manifest,context_provenance,telemetry}`, `todo.{list,get}`, `events.query`, `data.database.inspect` / `core::storage_inventory::inspect`) or `specified_unsupported` for internal receipt/compaction tables.
+
+### Local validation scope in native RPC
+
+A successful `validate.run` returns the verified Local scope as
+`repository_local_readiness` or `repository_local_git_readiness`. These
+scopes prove the accepted repository contract and return
+`publication_ready: false`. The same Local scope appears in the direct
+CLI validation report.

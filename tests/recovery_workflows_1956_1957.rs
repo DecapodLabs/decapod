@@ -970,6 +970,7 @@ fn issue_1892_qa_verify_recover_preserves_incompatible_native_executable_diagnos
         }],
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest =
         repository_profile::command_contract_digest(&commands, &contract).unwrap();

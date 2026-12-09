@@ -167,10 +167,12 @@ separate code candidate to complete full validation:
 
 1. Record the operational evidence or operator confirmation in task context
    (`decapod todo comment --id <ops-id> --comment "<machine-state repair evidence; historically unverified, no repo artifact>"`).
-2. Obtain explicit operator approval for `task.archive` (`decapod govern policy
-   grant --command task.archive --path <ops-id> --task-id <ops-id> --format json`
-   followed by a `core`-trust operator executing `DECAPOD_AGENT_ID=operator decapod govern policy approve --id <fingerprint> --scope global --actor <maintainer>`)
-   and run `decapod todo archive --id <ops-id>`.
+2. Obtain an independently authenticated human decision for `task.archive`
+   (inspect the exact decision subject with `decapod govern policy grant --command
+   task.archive --path <ops-id> --task-id <ops-id> --format json`, present the
+   bounded decision gate to a maintainer, and consume the resulting verified
+   decision receipt via `decapod govern policy consume`) before running
+   `decapod todo archive --id <ops-id>`.
 3. Archiving transitions `status` from `done` to `archived` while keeping
    `completed_at`, the `CLAIMED` / unverified `task_verification` state, and
    append-only `task.done` + `task.archive` events intact. Because `PROOF_HOOK_FAILED`
@@ -272,8 +274,8 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 - **Protocol:** Run `decapod init` to restore the mandatory agent entrypoints.
 
 ### `RiskGate("Action requires approval")`
-- **Reason:** You are attempting a high-risk operation (e.g., handoff or policy change).
-- **Protocol:** Notify the human operator. They must execute approval under an authenticated `core`-trust operator identity (for example `DECAPOD_AGENT_ID=operator decapod govern policy approve --id <fingerprint> --scope <scope> --actor <maintainer>`), keeping executing authority distinct from human attribution.
+- **Reason:** You are attempting a high-risk operation (e.g., handoff or policy transition).
+- **Protocol:** Present the bounded decision subject (`transition_id`/`fingerprint`, `scope`, and changed paths) to a human maintainer for out-of-band authorization. Once an independently authenticated decision receipt is issued (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), the agent consumes it via `decapod govern policy consume` and resumes execution. Humans decide; agents execute; Decapod adjudicates. Never ask a human to run terminal CLI commands or impersonate a privileged operator identity.
 
 ### `WorkspaceError("Dirty tree")`
 - **Reason:** Uncommitted changes exist in a directory where a worktree is being created.
@@ -524,5 +526,5 @@ Under an accepted `host_mediated` or `oci_confined` security profile, every auth
 ### `SECURITY_POLICY_DOWNGRADE` / `TAINTED_EGRESS_DENIED` / `CUSTODY_GENERATION_STALE`
 
 - **`SECURITY_POLICY_DOWNGRADE`:** Restore `.decapod/config.toml` so `[security]`, `[custody]`, and `[governance]` meet or exceed accepted base policy. Policy weakening requires human review on the accepted target.
-- **`TAINTED_EGRESS_DENIED`:** Durable flow taint (`secret_input`, `untrusted_remote_content`, `credential_material`) persists across restarts, worktrees, and handoffs. Mediated network egress stays blocked unless an operator grants an explicit live target-fingerprinted approval (`decapod govern policy approve`). Local offline work remains allowed.
+- **`TAINTED_EGRESS_DENIED`:** Durable flow taint (`secret_input`, `untrusted_remote_content`, `credential_material`) persists across restarts, worktrees, and handoffs. Mediated network egress stays blocked unless a human maintainer authorizes a live target-fingerprinted decision receipt that the agent consumes through `decapod govern policy consume`. Local offline work remains allowed.
 - **`CUSTODY_GENERATION_STALE` / `NONCE_REPLAYED`:** Refresh live task custody (`decapod todo claim --id <id>` or `decapod todo renew --id <id>`) and issue a fresh admission request with a new nonce. Never replay a consumed admission nonce.

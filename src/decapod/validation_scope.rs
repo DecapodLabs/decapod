@@ -183,9 +183,11 @@ mod tests {
             .split_once("pub(crate) fn enforce_workbranch_readiness_before_push(")
             .unwrap()
             .0;
-        assert!(readiness.contains("if config.proof.uses_remote_preflight() {\n            core::workspace::verify_readiness_transport_prerequisites(workspace_root)?;\n        } else {\n            core::workspace::verify_current_publication_prerequisites(workspace_root)?;\n        }"));
+        assert!(readiness.contains(
+            "if config.proof.uses_remote_preflight() {\n            core::workspace::verify_readiness_transport_prerequisites_for_agent(\n                workspace_root,\n                &actor,\n            )?;\n        } else {\n            core::workspace::verify_current_publication_prerequisites_for_agent(\n                workspace_root,\n                &actor,\n            )?;\n        }"
+        ));
         let boundary = readiness
-            .find("core::workspace::verify_readiness_transport_prerequisites")
+            .find("core::workspace::verify_readiness_transport_prerequisites_for_agent")
             .unwrap();
         assert!(boundary < readiness.find("SnapshotHost::new(").unwrap());
         assert!(readiness.contains("ProjectPrerequisites::ProviderRequired"));

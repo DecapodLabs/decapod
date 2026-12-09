@@ -227,7 +227,16 @@ impl DriftFinding {
     }
 }
 
-fn is_decapod_isolated_worktree(_main_root: &Path, repo_root: &Path) -> bool {
+#[cfg(test)]
+fn is_decapod_isolated_worktree(main_root: &Path, repo_root: &Path) -> bool {
+    is_decapod_isolated_worktree_for_actor(main_root, repo_root, &crate::current_agent_id())
+}
+
+fn is_decapod_isolated_worktree_for_actor(
+    _main_root: &Path,
+    repo_root: &Path,
+    actor_id: &str,
+) -> bool {
     if crate::core::workspace::has_symlink_alias(repo_root) {
         return false;
     }
@@ -237,7 +246,7 @@ fn is_decapod_isolated_worktree(_main_root: &Path, repo_root: &Path) -> bool {
     if !crate::core::workspace::is_admitted_isolated_workspace(&toplevel) {
         return false;
     }
-    match crate::core::workspace::get_workspace_status(&toplevel) {
+    match crate::core::workspace::get_workspace_status_for_actor(&toplevel, actor_id) {
         Ok(status) => status.can_work && status.git.in_worktree && !status.git.is_protected,
         Err(_) => false,
     }
@@ -302,6 +311,7 @@ pub enum ValidationResultKind {
 }
 
 struct ValidationContext {
+    actor_id: String,
     pass_count: AtomicU32,
     fail_count: AtomicU32,
     warn_count: AtomicU32,
@@ -682,8 +692,14 @@ pub fn cleanup_validation_temp_paths() -> Result<u32, error::DecapodError> {
 }
 
 impl ValidationContext {
+    #[allow(dead_code)]
     fn new() -> Self {
+        Self::for_actor(crate::current_agent_id())
+    }
+
+    fn for_actor(actor_id: impl Into<String>) -> Self {
         Self {
+            actor_id: actor_id.into(),
             pass_count: AtomicU32::new(0),
             fail_count: AtomicU32::new(0),
             warn_count: AtomicU32::new(0),
@@ -993,7 +1009,7 @@ fn validate_repo_store_dogfood(
                     match crate::core::cloud_workspace::check_cloud_authoring(
                         &main_root,
                         &toplevel,
-                        &crate::current_agent_id(),
+                        &ctx.actor_id,
                         true,
                     ) {
                         Ok(()) => pass(
@@ -2997,7 +3013,7 @@ fn validate_material_specs_mutation_with_release_evidence(
     }
 
     if immutable.is_none() {
-        let status = match workspace::get_workspace_status(repo_root) {
+        let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
             Ok(status) => status,
             Err(_) => {
                 skip(
@@ -3157,7 +3173,7 @@ fn validate_managed_spec_projection_inventory(
         );
         return Ok(());
     }
-    let status = match workspace::get_workspace_status(repo_root) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3223,7 +3239,7 @@ fn validate_governance_pr_updates(
         );
         return Ok(());
     }
-    let status = match workspace::get_workspace_status(repo_root) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3394,7 +3410,7 @@ fn validate_publication_bundle_currency(
         return Ok(());
     }
 
-    let status = match workspace::get_workspace_status(repo_root) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3699,7 +3715,7 @@ fn validate_entrypoint_commit_discipline(
         return Ok(());
     }
 
-    let status = match workspace::get_workspace_status(repo_root) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3989,16 +4005,17 @@ fn validate_validation_rules(
     info("Validation Rules Gate", ctx);
 
     // Check if we're in a proper governed agent workspace
-    let workspace_status = match crate::core::workspace::get_workspace_status(working_root) {
-        Ok(status) => status,
-        Err(_) => {
-            warn(
-                "Validation Rules Gate: unable to determine workspace status, skipping",
-                ctx,
-            );
-            return Ok(());
-        }
-    };
+    let workspace_status =
+        match crate::core::workspace::get_workspace_status_for_actor(working_root, &ctx.actor_id) {
+            Ok(status) => status,
+            Err(_) => {
+                warn(
+                    "Validation Rules Gate: unable to determine workspace status, skipping",
+                    ctx,
+                );
+                return Ok(());
+            }
+        };
 
     // Skip validation rules gate if not in a proper governed agent workspace
     if !workspace_status.can_work
@@ -4014,7 +4031,7 @@ fn validate_validation_rules(
 
     // Build rule evaluation context
     let changed_paths = collect_changed_paths(working_root, main_root)?;
-    let task_type = get_current_task_type(working_root)?;
+    let task_type = get_current_task_type_for_actor(working_root, &ctx.actor_id)?;
     let git_ref = get_current_git_ref(working_root)?;
     let is_ci = std::env::var("GITHUB_ACTIONS").is_ok() || std::env::var("BUILDKITE").is_ok();
     let evidence_artifacts = collect_evidence_artifacts(working_root)?;
@@ -4231,18 +4248,22 @@ fn collect_changed_paths(
 }
 
 /// Get current task type from workspace.
-fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::DecapodError> {
-    let resolved_task_id = crate::core::workspace::get_workspace_status(working_root)
-        .ok()
-        .and_then(|status| {
-            crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch)
-                .into_iter()
-                .next()
-        })
-        .or_else(|| {
-            crate::core::workspace::verified_external_authoring_binding(working_root)
-                .map(|binding| binding.task_id)
-        });
+fn get_current_task_type_for_actor(
+    working_root: &Path,
+    actor_id: &str,
+) -> Result<Option<String>, error::DecapodError> {
+    let resolved_task_id =
+        crate::core::workspace::get_workspace_status_for_actor(working_root, actor_id)
+            .ok()
+            .and_then(|status| {
+                crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch)
+                    .into_iter()
+                    .next()
+            })
+            .or_else(|| {
+                crate::core::workspace::verified_external_authoring_binding(working_root)
+                    .map(|binding| binding.task_id)
+            });
     if let Some(task_id) = resolved_task_id {
         // Try to get task details from store without creating or mutating DB state
         let category = crate::core::workspace::get_main_repo_root(working_root)
@@ -6199,7 +6220,7 @@ fn validate_git_workspace_context(
         return Ok(());
     }
 
-    let is_isolated = is_decapod_isolated_worktree(main_root, repo_root);
+    let is_isolated = is_decapod_isolated_worktree_for_actor(main_root, repo_root, &ctx.actor_id);
 
     if is_isolated {
         if workspace::is_canonical_decapod_workspace_path(repo_root) {
@@ -6207,7 +6228,7 @@ fn validate_git_workspace_context(
         } else {
             pass("Running in admitted externally provisioned workspace", ctx);
         }
-    } else if let Ok(status) = workspace::get_workspace_status(repo_root)
+    } else if let Ok(status) = workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id)
         && status.git.in_worktree
     {
         if workspace::is_admitted_isolated_workspace(repo_root) && !status.blockers.is_empty() {
@@ -6942,7 +6963,7 @@ fn validate_projection_consistency(
             .to_string_lossy()
             .contains(".decapod/workspaces")
     {
-        let status = workspace::get_workspace_status(working_root)?;
+        let status = workspace::get_workspace_status_for_actor(working_root, &ctx.actor_id)?;
         let worktree_path_valid = status
             .git
             .worktree_path
@@ -8532,14 +8553,13 @@ fn validate_gatekeeper_gate(
     Ok(())
 }
 
-/// Evaluates a set of mandates and returns any active blockers.
+/// Evaluates a set of mandates using the ambient CLI actor boundary (`DECAPOD_AGENT_ID`).
 pub fn evaluate_mandates(
     project_root: &Path,
     store: &Store,
     mandates: &[crate::core::docs::Mandate],
 ) -> Vec<crate::core::rpc::Blocker> {
-    let agent_id = std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
-    evaluate_mandates_for_agent(project_root, store, mandates, &agent_id)
+    evaluate_mandates_for_agent(project_root, store, mandates, &crate::current_agent_id())
 }
 
 /// Evaluates a set of mandates for an explicit caller `agent_id` without
@@ -8556,7 +8576,8 @@ pub fn evaluate_mandates_for_agent(
     for mandate in mandates {
         match mandate.check_tag.as_str() {
             "gate.worktree.no_master" => {
-                let status = crate::core::workspace::get_workspace_status(project_root);
+                let status =
+                    crate::core::workspace::get_workspace_status_for_actor(project_root, agent_id);
                 if let Ok(s) = status
                     && s.git.is_protected
                 {
@@ -8569,7 +8590,8 @@ pub fn evaluate_mandates_for_agent(
                 }
             }
             "gate.worktree.isolated" => {
-                let status = crate::core::workspace::get_workspace_status(project_root);
+                let status =
+                    crate::core::workspace::get_workspace_status_for_actor(project_root, agent_id);
                 if let Ok(s) = status
                     && !s.git.in_worktree
                 {
@@ -8739,13 +8761,33 @@ pub fn run_validation(
     store: &Store,
     main_root: &Path,
     working_root: &Path,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+) -> Result<ValidationReport, error::DecapodError> {
+    run_validation_for_actor(
+        store,
+        main_root,
+        working_root,
+        &crate::current_agent_id(),
+        verbose,
+        refresh_specs,
+        projections,
+    )
+}
+
+pub fn run_validation_for_actor(
+    store: &Store,
+    main_root: &Path,
+    working_root: &Path,
+    actor_id: &str,
     _verbose: bool,
     refresh_specs: bool,
     projections: bool,
 ) -> Result<ValidationReport, error::DecapodError> {
     let total_start = Instant::now();
 
-    let ctx = ValidationContext::new();
+    let ctx = ValidationContext::for_actor(actor_id);
 
     // Read broker evidence once through the canonical event boundary (skipped in Cloud mode).
     let is_cloud_backend = DbBroker::new(&store.root).is_cloud()

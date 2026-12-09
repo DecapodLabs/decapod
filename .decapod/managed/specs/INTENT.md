@@ -1,3 +1,14 @@
+## Accurate Verification-Source Classification, Agent-Executed Receipt Consumption, and Non-Escalating Sessions (#1949, #2294)
+
+Enforces Decapod's core separation of responsibilities across repository proof transitions — **humans decide; agents execute; Decapod adjudicates** — while eliminating false-positive verification-source lockouts on routine runtime/content scripts without weakening proof or workflow protection:
+
+- **Eliminate false-positive verification-source taints (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Separates direct contract argument matching (`path_is_referenced_in_contract_text`) from transitive source-file matching (`path_is_referenced_in_source_text`) so bare ancestor directory tokens (`['dist', 'scripts']`) do not taint every file under `scripts/`; restricts `same_dir_helper_referenced_in_text` to explicit path/import/invocation context so unit-test fixture string literals (`("voice-worker.mjs", b"export {};")`) do not taint sibling runtime scripts; isolates `ci_only = true` workflow bodies from transitive expansion into `scripts/` while still requiring transition approval whenever a `ci_only = true` workflow file itself is modified; adds optional reviewed `RepositoryContract.non_verification_paths` read strictly from the protected base commit (never candidate self-exempted, rejecting overlap with commands/executions/workflows, and preserving byte-identical digests when empty); and exposes `proof_relevant_changed_paths` with explicit classification reasons in diagnostics.
+- **Eliminate human-in-terminal CLI and operator env-var instructions (`validation_rules.rs`, `recovery_plan.rs`, `validation_runtime.rs`, `plugins/policy.rs`, `repository_profile.rs`, `docs/agent/{repository-readiness,config-schema,error-recovery}.md`, `docs/book/src/reference/config-toml.md`)**: Removes all `DECAPOD_AGENT_ID=operator`, `--actor <maintainer>`, and raw `DECAPOD_REPO_TRANSITION_*` instructions from human-facing diagnostics and embedded docs, setting `ValidationGuidance::for_human_authorization_required().owner = "agent"` and routing recovery through `policy.transition.consume_receipt`.
+- **5-way principal separation & basic-trust receipt consumption (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/plugins/policy.rs`, `src/decapod/core/events.rs`)**: Adds `decapod govern policy consume` (`PolicyCommand::Consume`) executable by any `basic`-trust agent across Ed25519 signed receipts (with repo `{base}:.decapod/repository-policy-signers.json` and non-CI machine-local `~/.config/decapod/maintainer-signers.json` support), live GitHub PR maintainer `APPROVED` reviews (`--github-pr`), and Decapod Cloud decisions (`--cloud-lookup` / `--cloud-decision-id`, plus automatic `resolve_live_decision` discovery in `evaluate_transition_approval`), verifying fail-closed before persisting `ConsumedTransitionReceipt` in canonical `.decapod/data/decapod.db`.
+- **Non-escalating automatic session acquisition (`src/decapod/lib.rs`)**: Preserves automatic session acquisition for ordinary `basic`-trust agents while rejecting auto-acquisition for privileged/reserved identities (`operator`, `decapod`, `cli`, or `trust_level > "basic"`) fail-closed with `PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED`.
+
+Automatic issuance requires a reliable policy classification when a policy store is present. A consumed forge review remains an exact and time-bounded reference to independent approval.
+
 ## Automatic daemonless post-merge workspace reclamation, Dactyl 0.25.0 cleanup drivers, Propodus #299 retirement, and N-agent capacity budgets (#2034, #2035, #2072, #2161)
 
 Decapod bounds disk amplification across concurrent multi-agent workspaces without introducing a background daemon, wildcard `/tmp` sweeps, or hard SQLite datastore caps. Every managed execution resource (`LinkedWorktree`, `StandaloneClone`, `BuildScratch(ToolKind)`, `Container`, `ContainerImage`, `ContainerVolume`, `VmDisk`) is tracked in a durable generation-fenced ownership ledger (`src/decapod/core/workspace_ledger.rs`) backed by `events::WORKSPACE_LIFECYCLE` in Local mode and private machine-local JSON files under `<machine_config_dir>/cloud-workspaces/<repo_hash>/ledger/` in Cloud mode (zero shadow `.decapod/data/decapod.db`). A unified GC controller (`src/decapod/core/workspace_gc.rs`, integrating PR #2072's normalized worktree path index) integrates `dactyl-db = "=0.25.0"` (`forge_observation`, `cleanup_receipt`, and `runner_cleanup` drivers: `LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, `AppleContainerDriver`) plus Propodus `#299` Cloud custody retirement reconciliation (`propodus_workspace_retirement_v1` / `propodus_workspace_retirement_get_v1`). Physical byte accounting (`src/decapod/core/workspace_storage.rs`) deduplicates hardlinks by `(st_dev, st_ino)` via `blocks * 512`, cross-references `git ls-files -z` so tracked files (`dist/`, etc.) are never misclassified as reproducible cache, protects signing keys/models/evidence/`.decapod/data/`, and feeds committed-base disk floors (`workspace.min_free_bytes`, preserving PR #2161 across both worktrees and container clones) and N-agent admission budgets (`src/decapod/core/workspace_capacity.rs`).
@@ -1670,16 +1681,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 692 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (302), `tests/` (317)
-- Core modules: 165 | Workflows: 9 | Integration targets: 200
+- Tracked significant codebase files: 695 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (302), `tests/` (320)
+- Core modules: 165 | Workflows: 9 | Integration targets: 202
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
+- Repository signal fingerprint: `87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -93,7 +93,7 @@ fn repair_honors_mutation_policy_and_keeps_committed_data() {
     assert!(broker.verify_replay().unwrap().divergences.is_empty());
 }
 
-fn setup_cli_workspace(root_dir: &std::path::Path) -> std::path::PathBuf {
+fn setup_cli_workspace(root_dir: &std::path::Path) -> (std::path::PathBuf, String) {
     for args in [
         vec!["init", "-b", "master"],
         vec!["config", "user.name", "Test"],
@@ -111,18 +111,14 @@ fn setup_cli_workspace(root_dir: &std::path::Path) -> std::path::PathBuf {
         );
     }
 
-    let run_root = |args: &[&str]| {
-        std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
-            .current_dir(root_dir)
-            .env("XDG_CONFIG_HOME", root_dir.join("config"))
-            .env("DECAPOD_AGENT_ID", "operator")
-            .env("DECAPOD_CLAIM_AUTORUN", "0")
-            .args(args)
-            .output()
-            .unwrap()
-    };
-
-    let initialized = run_root(&["init"]);
+    let initialized = std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .current_dir(root_dir)
+        .env("XDG_CONFIG_HOME", root_dir.join("config"))
+        .env("DECAPOD_AGENT_ID", "operator")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args(["init"])
+        .output()
+        .unwrap();
     assert!(
         initialized.status.success(),
         "{}",
@@ -143,6 +139,38 @@ fn setup_cli_workspace(root_dir: &std::path::Path) -> std::path::PathBuf {
             String::from_utf8_lossy(&out.stderr)
         );
     }
+
+    let acquired = std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .current_dir(root_dir)
+        .env("XDG_CONFIG_HOME", root_dir.join("config"))
+        .env("DECAPOD_AGENT_ID", "operator")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args(["session", "acquire"])
+        .output()
+        .unwrap();
+    assert!(
+        acquired.status.success(),
+        "{}",
+        String::from_utf8_lossy(&acquired.stderr)
+    );
+    let operator_pw = String::from_utf8_lossy(&acquired.stdout)
+        .lines()
+        .find_map(|line| line.strip_prefix("Password:"))
+        .map(str::trim)
+        .expect("expected operator session password")
+        .to_string();
+
+    let run_root = |args: &[&str]| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .current_dir(root_dir)
+            .env("XDG_CONFIG_HOME", root_dir.join("config"))
+            .env("DECAPOD_AGENT_ID", "operator")
+            .env("DECAPOD_SESSION_PASSWORD", &operator_pw)
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .args(args)
+            .output()
+            .unwrap()
+    };
 
     let added = run_root(&["todo", "add", "broker repair cli test", "--format", "json"]);
     assert!(
@@ -168,18 +196,22 @@ fn setup_cli_workspace(root_dir: &std::path::Path) -> std::path::PathBuf {
         String::from_utf8_lossy(&ensured.stderr)
     );
     let ensured_json: serde_json::Value = serde_json::from_slice(&ensured.stdout).unwrap();
-    std::path::PathBuf::from(ensured_json["worktree_path"].as_str().unwrap())
+    (
+        std::path::PathBuf::from(ensured_json["worktree_path"].as_str().unwrap()),
+        operator_pw,
+    )
 }
 
 #[test]
 fn broker_repair_cli_previews_applies_and_verifies() {
     let tmp = tempfile::tempdir().unwrap();
-    let workspace = setup_cli_workspace(tmp.path());
+    let (workspace, operator_pw) = setup_cli_workspace(tmp.path());
     let command = |args: &[&str]| {
         std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
             .current_dir(&workspace)
             .env("XDG_CONFIG_HOME", tmp.path().join("config"))
             .env("DECAPOD_AGENT_ID", "operator")
+            .env("DECAPOD_SESSION_PASSWORD", &operator_pw)
             .args(args)
             .output()
             .unwrap()
@@ -311,12 +343,13 @@ fn broker_repair_cli_previews_applies_and_verifies() {
 #[test]
 fn broker_repair_cli_refuses_active_writer_and_allows_pid_reuse() {
     let tmp = tempfile::tempdir().unwrap();
-    let workspace = setup_cli_workspace(tmp.path());
+    let (workspace, operator_pw) = setup_cli_workspace(tmp.path());
     let command = |args: &[&str]| {
         std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
             .current_dir(&workspace)
             .env("XDG_CONFIG_HOME", tmp.path().join("config"))
             .env("DECAPOD_AGENT_ID", "operator")
+            .env("DECAPOD_SESSION_PASSWORD", &operator_pw)
             .args(args)
             .output()
             .unwrap()

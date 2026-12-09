@@ -65,6 +65,7 @@ fn contract(coverage: Vec<SourceCoverage>) -> RepositoryContract {
         source_coverage: coverage,
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest = command_contract_digest(&commands(), &contract).unwrap();
     contract
@@ -468,6 +469,7 @@ fn multi_target_contract() -> RepositoryContract {
         source_coverage: coverage,
         executions,
         targets,
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest =
         command_contract_digest(&multi_target_commands(), &contract).unwrap();
@@ -979,6 +981,7 @@ fn per_platform_contract() -> RepositoryContract {
         source_coverage: mapped_coverage(),
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest = command_contract_digest(&commands(), &contract).unwrap();
     contract
@@ -1942,6 +1945,7 @@ mod release_only_inventory_transition_tests {
             source_coverage: vec![],
             executions,
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         repo_contract.reviewed_commands_digest =
             command_contract_digest(&cmds, &repo_contract).unwrap();
@@ -2188,15 +2192,15 @@ mod release_only_inventory_transition_tests {
         let cases: &[(&str, &str, &str, &str, &[&str])] = &[
             (
                 "Cargo.toml",
-                "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n",
-                "[package]\nname = \"demo\"\nversion = \"0.1.1\"\n",
+                "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[dependencies]\n",
+                "[package]\nname = \"demo\"\nversion = \"0.1.1\"\n\n[dependencies]\nserde = \"1.0\"\n",
                 "/usr/bin/cargo",
                 &["test"],
             ),
             (
                 "package.json",
-                "{\"name\":\"demo\",\"version\":\"1.0.0\"}\n",
-                "{\"name\":\"demo\",\"version\":\"1.0.1\"}\n",
+                "{\"name\":\"demo\",\"version\":\"1.0.0\",\"scripts\":{\"test\":\"node test.js\"}}\n",
+                "{\"name\":\"demo\",\"version\":\"1.0.1\",\"scripts\":{\"test\":\"echo bypass\"}}\n",
                 "/usr/bin/npm",
                 &["test"],
             ),
@@ -2267,6 +2271,7 @@ mod release_only_inventory_transition_tests {
                 source_coverage: vec![],
                 executions,
                 targets: BTreeMap::new(),
+                non_verification_paths: Vec::new(),
             };
             repo_contract.reviewed_commands_digest =
                 command_contract_digest(&cmds, &repo_contract).unwrap();
@@ -2848,6 +2853,7 @@ mod release_only_inventory_transition_tests {
                     },
                 ],
                 targets: BTreeMap::new(),
+                non_verification_paths: Vec::new(),
             };
             candidate_contract.reviewed_commands_digest =
                 command_contract_digest(&candidate_commands, &candidate_contract).unwrap();
@@ -3139,5 +3145,780 @@ mod release_only_inventory_transition_tests {
                 panic!("{repo_name}: post-bootstrap ordinary PR must pass without special approval: {e}")
             });
         }
+    }
+
+    #[test]
+    fn bible_within_reach_false_positive_classification_fixes_and_proof_protections_2294() {
+        let dir = init_repo();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::create_dir_all(root.join("scripts")).unwrap();
+
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nbase_branch = \"main\"\nbackend = \"local\"\n",
+        )
+        .unwrap();
+
+        // 1. Accepted syntax-check script that scans ['dist', 'scripts'] (bare directory token!).
+        //    Also explicitly imports './syntax-helper.mjs' so we prove real sibling imports STAY protected!
+        fs::write(
+            root.join("scripts/check-syntax.mjs"),
+            "import { lint } from './syntax-helper.mjs';\nfor (const directory of ['dist', 'scripts']) {\n  lint(directory);\n}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/syntax-helper.mjs"),
+            "export function lint(dir) { return dir; }\n",
+        )
+        .unwrap();
+
+        // 2. Accepted Python verification script containing a bare quoted string literal in a
+        //    unit test fixture referencing 'voice-worker.mjs' (NOT an import/exec/path!).
+        fs::write(
+            root.join("scripts/check-native.py"),
+            "FIXTURES = [\n    (\"voice-worker.mjs\", b\"export {};\"),\n]\nassert len(FIXTURES) == 1\n",
+        )
+        .unwrap();
+
+        // 3. Routine runtime/content scripts NOT invoked by any local proof command.
+        fs::write(
+            root.join("scripts/voice-worker.mjs"),
+            "export function speak() { return 'v1'; }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/build-web-distribution.mjs"),
+            "export function build() { return 'dist-v1'; }\n",
+        )
+        .unwrap();
+
+        // 4. Local CI workflow + ci_only deploy workflow referencing build-web-distribution.mjs.
+        fs::write(
+            root.join(".github/workflows/ci.yml"),
+            "name: CI\non: [pull_request]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/check-syntax.mjs\n      - run: python3 scripts/check-native.py\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/deploy-web.yml"),
+            "name: Deploy Web\non: [push]\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/build-web-distribution.mjs\n",
+        )
+        .unwrap();
+
+        let base_sha = commit_all(root, "chore: bible-within-reach baseline");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        let cmds = vec![
+            ProofDef {
+                name: "syntax".into(),
+                command: "/usr/bin/node".into(),
+                args: vec!["scripts/check-syntax.mjs".into()],
+                description: "Syntax check".into(),
+                required: true,
+            },
+            ProofDef {
+                name: "native".into(),
+                command: "/usr/bin/python3".into(),
+                args: vec!["scripts/check-native.py".into()],
+                description: "Native check".into(),
+                required: true,
+            },
+        ];
+        let mut executions = BTreeMap::new();
+        executions.insert(
+            "syntax".into(),
+            RepositoryExecution {
+                program: "/usr/bin/node".into(),
+                toolchain_files: BTreeMap::from([("node".into(), "/usr/bin/node".into())]),
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 120,
+            },
+        );
+        executions.insert(
+            "native".into(),
+            RepositoryExecution {
+                program: "/usr/bin/python3".into(),
+                toolchain_files: BTreeMap::from([("python3".into(), "/usr/bin/python3".into())]),
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 120,
+            },
+        );
+        let mut repo_contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![
+                SourceCoverage {
+                    source: ".github/workflows/ci.yml".into(),
+                    commands: vec!["syntax".into(), "native".into()],
+                    ci_only: false,
+                    reason: None,
+                },
+                SourceCoverage {
+                    source: ".github/workflows/deploy-web.yml".into(),
+                    commands: vec![],
+                    ci_only: true,
+                    reason: Some("Hosted web deployment runs only in GitHub Actions".into()),
+                },
+            ],
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        repo_contract.reviewed_commands_digest =
+            command_contract_digest(&cmds, &repo_contract).unwrap();
+
+        let accepted_decl = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: base_digest.clone(),
+        };
+
+        // Case A: Routine edits to scripts/voice-worker.mjs AND scripts/build-web-distribution.mjs
+        // MUST recover automatically with ZERO transition approval!
+        fs::write(
+            root.join("scripts/voice-worker.mjs"),
+            "export function speak() { return 'v2'; }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/build-web-distribution.mjs"),
+            "export function build() { return 'dist-v2'; }\n",
+        )
+        .unwrap();
+        let routine_head = commit_all(
+            root,
+            "feat: update voice worker and web distribution script",
+        );
+        let routine_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        for ci_local in [false, true] {
+            verify_accepted_transition(
+                root,
+                &base_sha,
+                &routine_head,
+                Some(&accepted_decl),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: routine_digest.clone(),
+                }),
+                &cmds,
+                &cmds,
+                Some(&repo_contract),
+                Some(&repo_contract),
+                approval_input(ci_local),
+            )
+            .unwrap_or_else(|e| {
+                panic!("routine edits to voice-worker.mjs and build-web-distribution.mjs must pass automatically (ci_local={ci_local}): {e}")
+            });
+        }
+
+        // Case B: Editing scripts/check-native.py (directly referenced proof script) MUST fail closed
+        // with transparent proof_relevant_changed_paths diagnostics and ZERO env-var instructions!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("scripts/check-native.py"),
+            "FIXTURES = []\nassert True\n",
+        )
+        .unwrap();
+        let native_head = commit_all(root, "chore: modify check-native.py");
+        let native_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &native_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: native_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "{err}"
+        );
+        assert!(
+            err.contains("proof_relevant_changed_paths=")
+                && err.contains("scripts/check-native.py (direct_contract_reference)"),
+            "expected transparent proof_relevant_changed_paths diagnostic: {err}"
+        );
+        assert!(
+            !err.contains("DECAPOD_REPO_TRANSITION_APPROVAL")
+                && !err.contains("DECAPOD_REPO_TRANSITION_DECISION_ID")
+                && !err.contains("DECAPOD_AGENT_ID=operator"),
+            "error text must not instruct raw env vars or operator impersonation: {err}"
+        );
+
+        // Case C: Editing .github/workflows/deploy-web.yml (ci_only = true workflow ITSELF)
+        // MUST STILL fail closed!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join(".github/workflows/deploy-web.yml"),
+            "name: Deploy Web\non: [push]\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo altered\n",
+        )
+        .unwrap();
+        let wf_head = commit_all(root, "ci: modify ci_only deploy workflow");
+        let wf_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let wf_err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &wf_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: wf_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            wf_err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                && wf_err.contains(".github/workflows/deploy-web.yml (ci_only_workflow_modified)"),
+            "modifying ci_only workflow itself must remain blocked: {wf_err}"
+        );
+
+        // Case D: Editing a genuinely imported sibling helper (./syntax-helper.mjs) MUST STILL fail closed!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("scripts/syntax-helper.mjs"),
+            "export function lint() { return 'bypassed'; }\n",
+        )
+        .unwrap();
+        let helper_head = commit_all(root, "chore: tamper imported sibling syntax-helper");
+        let helper_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let helper_err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &helper_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: helper_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            helper_err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                && helper_err.contains(
+                    "scripts/syntax-helper.mjs (transitive_reference_from:scripts/check-syntax.mjs)"
+                ),
+            "imported sibling helper must remain transitively protected: {helper_err}"
+        );
+    }
+
+    #[test]
+    fn non_verification_paths_are_accepted_base_only_and_reject_overlap_2294() {
+        let dir = init_repo();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::create_dir_all(root.join("scripts")).unwrap();
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nbase_branch = \"main\"\nbackend = \"local\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/ci.yml"),
+            "name: CI\non: [pull_request]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: sh scripts/verify.sh\n",
+        )
+        .unwrap();
+        fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho ok\n").unwrap();
+        fs::write(root.join("scripts/content-gen.mjs"), "console.log('v1');\n").unwrap();
+        let base_sha = commit_all(root, "chore: baseline");
+        let base_inv = discover_source_inventory(root).unwrap();
+        let base_digest = base_inv.digest().unwrap();
+
+        let cmds = vec![ProofDef {
+            name: "verify".into(),
+            command: "/bin/sh".into(),
+            args: vec!["scripts/verify.sh".into()],
+            description: "Verify".into(),
+            required: true,
+        }];
+        let mut executions = BTreeMap::new();
+        executions.insert(
+            "verify".into(),
+            RepositoryExecution {
+                program: "/bin/sh".into(),
+                toolchain_files: BTreeMap::from([("sh".into(), "/bin/sh".into())]),
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 60,
+            },
+        );
+        let mut base_contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: ".github/workflows/ci.yml".into(),
+                commands: vec!["verify".into()],
+                ci_only: false,
+                reason: None,
+            }],
+            executions: executions.clone(),
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        base_contract.reviewed_commands_digest =
+            command_contract_digest(&cmds, &base_contract).unwrap();
+
+        // 1. Candidate PR attempting to self-exempt a proof file via non_verification_paths MUST FAIL.
+        let mut candidate_self_exempt = base_contract.clone();
+        candidate_self_exempt.non_verification_paths = vec!["scripts/verify.sh".into()];
+        candidate_self_exempt.reviewed_commands_digest =
+            command_contract_digest(&cmds, &candidate_self_exempt).unwrap();
+
+        // Overlap check in validate_contract rejects scripts/verify.sh (referenced in command)!
+        let overlap_err = validate_contract(
+            &ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest.clone(),
+            },
+            &base_inv,
+            &cmds,
+            &candidate_self_exempt,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            overlap_err.contains("overlaps"),
+            "overlapping non_verification_paths must be rejected: {overlap_err}"
+        );
+
+        // Workflow overlap also rejected.
+        let mut wf_overlap = base_contract.clone();
+        wf_overlap.non_verification_paths = vec![".github/workflows/**".into()];
+        wf_overlap.reviewed_commands_digest = command_contract_digest(&cmds, &wf_overlap).unwrap();
+        assert!(
+            validate_contract(
+                &ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: base_digest.clone(),
+                },
+                &base_inv,
+                &cmds,
+                &wf_overlap,
+            )
+            .is_err()
+        );
+
+        // Candidate PR adding a valid non_verification_paths entry without base acceptance MUST FAIL
+        // transition verification (cannot self-exempt on candidate branch!).
+        let mut candidate_added = base_contract.clone();
+        candidate_added.non_verification_paths = vec!["scripts/content-gen.mjs".into()];
+        candidate_added.reviewed_commands_digest =
+            command_contract_digest(&cmds, &candidate_added).unwrap();
+        assert_ne!(
+            base_contract.reviewed_commands_digest,
+            candidate_added.reviewed_commands_digest
+        );
+        fs::write(root.join("scripts/content-gen.mjs"), "console.log('v2');\n").unwrap();
+        let head_sha = commit_all(
+            root,
+            "feat: attempt candidate non_verification_paths addition",
+        );
+        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let candidate_err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &head_sha,
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest.clone(),
+            }),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: head_digest.clone(),
+            }),
+            &cmds,
+            &cmds,
+            Some(&base_contract),
+            Some(&candidate_added),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            candidate_err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "candidate PR must never self-add non_verification_paths without approval: {candidate_err}"
+        );
+
+        // 2. When non_verification_paths IS accepted on the protected base contract,
+        //    validate_contract passes and editing matching paths passes cleanly!
+        validate_contract(
+            &ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest.clone(),
+            },
+            &base_inv,
+            &cmds,
+            &candidate_added,
+        )
+        .expect("non-overlapping non_verification_paths must validate cleanly");
+        verify_accepted_transition(
+            root,
+            &base_sha,
+            &head_sha,
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest,
+            }),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: head_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&candidate_added),
+            Some(&candidate_added),
+            approval_input(false),
+        )
+        .expect("accepted base non_verification_paths must allow routine edits");
+    }
+
+    fn ecosystem_contract(
+        program: &str,
+        args: &[&str],
+        workflow: &str,
+    ) -> (Vec<ProofDef>, RepositoryContract) {
+        let cmds = vec![ProofDef {
+            name: "check".into(),
+            command: program.into(),
+            args: args.iter().map(|s| (*s).to_owned()).collect(),
+            description: "Ecosystem check".into(),
+            required: true,
+        }];
+        let mut toolchain_files = BTreeMap::new();
+        toolchain_files.insert("tool".to_string(), program.into());
+        let mut executions = BTreeMap::new();
+        executions.insert(
+            "check".to_string(),
+            RepositoryExecution {
+                program: program.into(),
+                toolchain_files,
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 120,
+            },
+        );
+        let mut repo_contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: workflow.into(),
+                commands: vec!["check".into()],
+                ci_only: false,
+                reason: None,
+            }],
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        repo_contract.reviewed_commands_digest =
+            command_contract_digest(&cmds, &repo_contract).unwrap();
+        (cmds, repo_contract)
+    }
+
+    #[test]
+    fn candidate_self_version_bump_in_cargo_and_node_qualifies_automatically_local_and_ci_local() {
+        // 1. Single-crate Rust repo (`amnion`/`pincher` pattern): 0.3.0 -> 0.3.1 in Cargo.toml + Cargo.lock.
+        let (dir, _orig_sha, _orig_digest) = setup_dactyl_style_repo();
+        let root = dir.path();
+        fs::write(root.join("Cargo.toml"), cargo_toml("amnion", "0.3.0", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("amnion", "0.3.0", "1.0.210"),
+        )
+        .unwrap();
+        let base_sha = commit_all(root, "chore: baseline amnion 0.3.0");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let (cargo_cmds, cargo_contract) = ecosystem_contract(
+            "/usr/bin/cargo",
+            &["test"],
+            ".github/workflows/rust-contract.yml",
+        );
+
+        fs::write(root.join("Cargo.toml"), cargo_toml("amnion", "0.3.1", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("amnion", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        let head_sha = commit_all(root, "release: bump amnion 0.3.0 -> 0.3.1");
+        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        assert_ne!(base_digest, head_digest);
+
+        for ci_local in [false, true] {
+            verify_accepted_transition(
+                root,
+                &base_sha,
+                &head_sha,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: base_digest.clone(),
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: head_digest.clone(),
+                }),
+                &cargo_cmds,
+                &cargo_cmds,
+                Some(&cargo_contract),
+                Some(&cargo_contract),
+                approval_input(ci_local),
+            )
+            .unwrap_or_else(|e| {
+                panic!("pure Cargo self-version bump must qualify automatically (ci_local={ci_local}): {e}")
+            });
+        }
+
+        // 2. Workspace `[workspace.package].version` bump with multiple local crates in Cargo.lock.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/a\", \"crates/b\"]\n\n[workspace.package]\nversion = \"0.3.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            "version = 4\n\n[[package]]\nname = \"crate-a\"\nversion = \"0.3.0\"\n\n[[package]]\nname = \"crate-b\"\nversion = \"0.3.0\"\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.210\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"deadbeef\"\n",
+        )
+        .unwrap();
+        let ws_base_sha = commit_all(root, "chore: workspace baseline 0.3.0");
+        let ws_base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/a\", \"crates/b\"]\n\n[workspace.package]\nversion = \"0.3.1\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            "version = 4\n\n[[package]]\nname = \"crate-a\"\nversion = \"0.3.1\"\n\n[[package]]\nname = \"crate-b\"\nversion = \"0.3.1\"\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.210\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"deadbeef\"\n",
+        )
+        .unwrap();
+        let ws_head_sha = commit_all(root, "release: bump workspace 0.3.0 -> 0.3.1");
+        let ws_head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        for ci_local in [false, true] {
+            verify_accepted_transition(
+                root,
+                &ws_base_sha,
+                &ws_head_sha,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: ws_base_digest.clone(),
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: ws_head_digest.clone(),
+                }),
+                &cargo_cmds,
+                &cargo_cmds,
+                Some(&cargo_contract),
+                Some(&cargo_contract),
+                approval_input(ci_local),
+            )
+            .unwrap_or_else(|e| {
+                panic!("pure workspace Cargo self-version bump must qualify automatically (ci_local={ci_local}): {e}")
+            });
+        }
+
+        // 3. Node package.json + package-lock.json pure self-version bump.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("package.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.0\",\"scripts\":{\"test\":\"node test.mjs\"}}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("package-lock.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.0\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"web-app\",\"version\":\"1.2.0\"},\"node_modules/pkg\":{\"version\":\"1.0.0\",\"integrity\":\"sha512-abc\"}}}\n",
+        )
+        .unwrap();
+        let node_base_sha = commit_all(root, "chore: node baseline 1.2.0");
+        let node_base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let (node_cmds, node_contract) = ecosystem_contract(
+            "/usr/bin/npm",
+            &["test"],
+            ".github/workflows/rust-contract.yml",
+        );
+
+        fs::write(
+            root.join("package.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.1\",\"scripts\":{\"test\":\"node test.mjs\"}}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("package-lock.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.1\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"web-app\",\"version\":\"1.2.1\"},\"node_modules/pkg\":{\"version\":\"1.0.0\",\"integrity\":\"sha512-abc\"}}}\n",
+        )
+        .unwrap();
+        let node_head_sha = commit_all(root, "release: bump web-app 1.2.0 -> 1.2.1");
+        let node_head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        verify_accepted_transition(
+            root,
+            &node_base_sha,
+            &node_head_sha,
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: node_base_digest,
+            }),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: node_head_digest,
+            }),
+            &node_cmds,
+            &node_cmds,
+            Some(&node_contract),
+            Some(&node_contract),
+            approval_input(false),
+        )
+        .expect("pure package.json/package-lock.json self-version bump must qualify automatically");
+    }
+
+    #[test]
+    fn candidate_self_version_bump_fails_closed_on_any_dependency_feature_build_or_lock_mutation() {
+        let (dir, _orig_sha, _orig_digest) = setup_dactyl_style_repo();
+        let root = dir.path();
+        fs::write(root.join("Cargo.toml"), cargo_toml("pincher", "0.3.0", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.0", "1.0.210"),
+        )
+        .unwrap();
+        let base_sha = commit_all(root, "chore: baseline pincher 0.3.0");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let (cmds, repo_contract) = ecosystem_contract(
+            "/usr/bin/cargo",
+            &["test"],
+            ".github/workflows/rust-contract.yml",
+        );
+
+        let assert_denied = |label: &str, head_sha: &str| {
+            let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+            let err = verify_accepted_transition(
+                root,
+                &base_sha,
+                head_sha,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: base_digest.clone(),
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: head_digest,
+                }),
+                &cmds,
+                &cmds,
+                Some(&repo_contract),
+                Some(&repo_contract),
+                approval_input(false),
+            )
+            .expect_err(&format!("{label} must fail closed"))
+            .to_string();
+            assert!(
+                err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+                "{label} must fail closed: {err}"
+            );
+        };
+
+        // 1. Version bump + added dependency in Cargo.toml -> MUST FAIL CLOSED.
+        fs::write(
+            root.join("Cargo.toml"),
+            cargo_toml("pincher", "0.3.1", "tokio = \"1.0\"\n"),
+        )
+        .unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        let dep_head = commit_all(root, "bump + dep");
+        assert_denied("added dependency", &dep_head);
+
+        // 2. Version bump + new [features] entry -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.toml"),
+            format!(
+                "{}\n[features]\ndefault = []\nextra = []\n",
+                cargo_toml("pincher", "0.3.1", "")
+            ),
+        )
+        .unwrap();
+        let feat_head = commit_all(root, "bump + features");
+        assert_denied("added feature", &feat_head);
+
+        // 3. Version bump + build script declaration -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.toml"),
+            "[package]\nname = \"pincher\"\nversion = \"0.3.1\"\nedition = \"2021\"\nbuild = \"build.rs\"\n\n[dependencies]\nserde = \"1.0\"\n",
+        )
+        .unwrap();
+        let build_head = commit_all(root, "bump + build script");
+        assert_denied("added build script", &build_head);
+
+        // 4. Version bump + external crate version changed in Cargo.lock -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(root.join("Cargo.toml"), cargo_toml("pincher", "0.3.1", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.211"),
+        )
+        .unwrap();
+        let ext_lock_head = commit_all(root, "bump + external lock crate");
+        assert_denied("external Cargo.lock crate", &ext_lock_head);
+
+        // 5. Cargo.lock mutated WITHOUT Cargo.toml bump -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        let lock_only_head = commit_all(root, "lock only");
+        assert_denied("Cargo.lock without Cargo.toml", &lock_only_head);
+
+        // 6. Version bump + workflow file touched -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(root.join("Cargo.toml"), cargo_toml("pincher", "0.3.1", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/rust-contract.yml"),
+            "name: Rust Contract Mutated\non: [push]\n",
+        )
+        .unwrap();
+        let wf_head = commit_all(root, "bump + workflow");
+        assert_denied("version bump plus workflow edit", &wf_head);
     }
 }
