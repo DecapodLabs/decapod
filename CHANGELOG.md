@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.4](https://github.com/DecapodLabs/decapod/compare/v0.182.3...v0.182.4) - 2026-12-09
+
+### Other
+
+- Record current-content-bound Living Spec reviews for supervisory re-entry (#2053/#2054/#2277)
+- Refresh .manifest.json for signed v0.182.3
+- Refresh Dockerfile.decapod pin for signed v0.182.3
+- Refresh .manifest.json for supervisory re-entry (#2053/#2054) and #2277 Phase 2
+- Refresh VALIDATION.md generated projection for supervisory re-entry workstream
+- Refresh SEMANTICS.md generated projection for supervisory re-entry workstream
+- Refresh SECURITY.md generated projection for supervisory re-entry workstream
+- Refresh specs README.md generated projection for supervisory re-entry workstream
+- Refresh OPERATIONS.md generated projection for supervisory re-entry workstream
+- Update Living Spec INTERFACES.md for observe.supervisory CLI/RPC and logical contract
+- Update Living Spec ARCHITECTURE.md for supervisory re-entry projection and Phase 2 catalog
+- Update Living Spec INTENT.md for supervisory re-entry (#2053/#2054) and #2277 Phase 2
+- Add adversarial supervisory re-entry, P0 hygiene, and anti-fabrication tests (#2053, #2054)
+- Verify #2277 Phase 2 read_side_observation_operations parity in datastore_contract tests
+- Reconcile #2277 Phase 2 read-side observation operations and observe.supervisory in logical_contract_v1.json
+- Wire observe.supervisory CLI and read-only RPC allowlists in decapod lib
+- Add decapod observe supervisory CLI subcommand (#2053, #2054)
+- Register observe.supervisory read-only metadata in interop RPC_OPS
+- Register observe.supervisory capability metadata in static RPC capabilities
+- Register observe.supervisory in read-only observability RPC and HTTP dispatcher
+- Export supervisory re-entry projection module and human renderer
+- Add strictly read-only supervisory re-entry delta and P0-hygienic human dependency projection (#2053, #2054)
+- Expose pub(crate) read-only SQLite connector in observability snapshot
+- Record supervisory re-entry (#2053/#2054) and #2277 Phase 2 governance plan, claims, and trajectory
+
 ## [0.182.3](https://github.com/DecapodLabs/decapod/compare/v0.182.2...v0.182.3) - 2026-12-09
 
 ### Other
