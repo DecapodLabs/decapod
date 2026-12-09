@@ -1135,6 +1135,11 @@
       "id": "issue-2306-v1821-proof",
       "summary": "Record v0.182.1 paired release workflow proof evidence",
       "input_digest": "sha256:66fdc87efed9555a866c6d5a93317328842b918b5c125fd8bf9d80206b234015"
+    },
+    {
+      "id": "issue-2306-v1821-material-spec-plan",
+      "summary": "Record the release workflow validation documentation requirement",
+      "input_digest": "sha256:4089927c659777285afd80025ebf3b8bd7abdbccbd93e48e6059b9b5161a0a40"
     }
   ],
   "intents": {
@@ -1312,7 +1317,7 @@
         }
       ],
       "human_questions": [],
-      "intent": "Admit only the two exact reviewed release workflow definitions together, while the current release workflow remains valid until activation. Preserve the finite source proof obligation graph and remain closed to unreviewed workflow paths and mixed publisher configurations.",
+      "intent": "Register the exact reviewed release workflow pair and document its path and digest acceptance rule in the validation spec. Preserve the source proof catalog and enforce separate release ownership and artifact custody.",
       "original_request": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency.",
       "phases": [],
       "proof_hooks": [
@@ -1361,7 +1366,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796775134Z"
+      "updated_at": "1796775505Z"
     },
     "trajectory": {
       "active_boundaries": [
