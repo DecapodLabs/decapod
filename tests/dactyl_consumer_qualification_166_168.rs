@@ -40,7 +40,10 @@ use std::sync::{Arc, Barrier};
 use std::thread;
 use tempfile::tempdir;
 
-const DEC_BIN: &str = env!("CARGO_BIN_EXE_decapod");
+fn decapod_bin() -> PathBuf {
+    fs::canonicalize(env!("CARGO_BIN_EXE_decapod"))
+        .unwrap_or_else(|_| PathBuf::from(env!("CARGO_BIN_EXE_decapod")))
+}
 
 const FORBIDDEN_WORKAROUND_TERMS: &[&str] = &[
     "sqlite3",
@@ -93,6 +96,7 @@ fn sha256_file(path: &Path) -> String {
 }
 
 struct CliFixture {
+    bin: PathBuf,
     worktree: PathBuf,
     data: PathBuf,
     home: PathBuf,
@@ -102,6 +106,7 @@ struct CliFixture {
 
 impl CliFixture {
     fn new(root: &Path, home: &Path) -> Self {
+        let bin = decapod_bin();
         git(root, &["init", "-b", "master"]);
         fs::create_dir_all(root.join(".decapod/data")).unwrap();
         let data = root.join(".decapod/data");
@@ -135,7 +140,7 @@ container_workspaces = false
         git(root, &["commit", "-m", "initial qual repo"]);
 
         let agent_id = "qual-agent-166-168".to_string();
-        let session_out = Command::new(DEC_BIN)
+        let session_out = Command::new(&bin)
             .current_dir(root)
             .env("HOME", home)
             .env("XDG_CONFIG_HOME", home.join(".config"))
@@ -159,7 +164,7 @@ container_workspaces = false
 
         // Create and claim a task + isolated worktree through the real Decapod CLI.
         let run_root = |args: &[&str]| -> Output {
-            Command::new(DEC_BIN)
+            Command::new(&bin)
                 .current_dir(root)
                 .env("HOME", home)
                 .env("XDG_CONFIG_HOME", home.join(".config"))
@@ -202,6 +207,7 @@ container_workspaces = false
         );
 
         Self {
+            bin,
             worktree,
             data,
             home: home.to_path_buf(),
@@ -211,7 +217,7 @@ container_workspaces = false
     }
 
     fn run_cli(&self, args: &[&str]) -> Output {
-        Command::new(DEC_BIN)
+        Command::new(&self.bin)
             .current_dir(&self.worktree)
             .env("HOME", &self.home)
             .env("XDG_CONFIG_HOME", self.home.join(".config"))
