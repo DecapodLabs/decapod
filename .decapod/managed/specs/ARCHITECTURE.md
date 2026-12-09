@@ -1,3 +1,15 @@
+## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
+
+- **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
+  - Reuses `capture_observation_with` (double-read Git + governance + SQLite snapshot consistency check) and `pub(crate) fn open_sqlite_readonly` (`PRAGMA query_only = ON`, bounded lock timeout, zero datastore initialization or mutation).
+  - Resolves explicit prior baselines (`baseline_ref`, `since_seq`, `since_revision`) read-only via `git rev-parse --verify <ref>^{commit}`, `git show <sha>:.decapod/governance.json`, and SQLite `events` min/max sequence bounds. Any missing ref, absent baseline governance JSON, event retention gap (`MIN(seq) > since_seq + 1`), forward `since_seq`, or concurrent snapshot inconsistency downgrades `baseline.completeness` to `partial` or `unavailable` and emits explicit `SupervisoryStatement` records under `epistemic_summary.unknowns`.
+- **Anti-fabrication & epistemic separation (`SupervisoryReentryProjection`)**:
+  - Material decision supersession and correction lineage reads strictly from explicit `node_edges` (`supersedes`, `replaces`, `invalidates`, `corrects`, `affects_obligation`, `governs`, `depends_on`), `decisions`, `nodes`, and `events` payloads. Matching names or identical timestamps never synthesize edges; unlinked decisions carry `"no_explicit_obligation_link_recorded"` in `known_unknowns`.
+  - Proof applicability checks canonical `claims` + latest `proof_events` (including SLA expiry), `task_verification.verified_commit_sha` against current `HEAD`, `obligations.state_commit_root`, and `validation_receipt` integrity/staleness — explicitly ignoring advisory `health_cache`.
+  - `deduplicate_and_sort_human_dependencies` enforces a final P0 `#1949/#2294` hygiene barrier (`is_routine_kernel_admin_or_cli_noise`) and deterministic ordering by `(class, subject_id, subject_revision, dependency_id)` with zero urgency or cognition scoring.
+- **Logical contract Phase 2 reconciliation (`docs/datastore-v2/logical_contract_v1.json`, `tests/datastore_contract.rs`)**:
+  - Introduces zero new SQLite tables, triggers, or kernel invariants. Registers `observe.supervisory` in `semantic.supported_read_operations` for its 11 canonical tables, adds the `supervisory_reentry_delta` canonical relationship path, adds top-level `read_side_observation_operations` (`decapod.read-side-observation-coverage.v1`) verified 1-to-1 against `ALLOWLISTED_OBSERVE_RPC_OPS`, and recomputes canonical `inventory_digest`.
+
 ## Verification-Source Classification, 5-Way Separated Receipt Consumption, and Privileged Session Guard (#1949, #2294)
 
 - **Transitive verification-source classification & `non_verification_paths` (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**:
@@ -2474,8 +2486,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
+- Repository signal fingerprint: `112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
