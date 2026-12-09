@@ -1133,6 +1133,11 @@
       "id": "workspace-historical-v01825-native-review",
       "summary": "Record the v0.182.5 workspace specification review",
       "input_digest": "sha256:a69b0593ae3ec643427ea3a6fc0bd3bfdc74902fe379d5c7975dac702e28628f"
+    },
+    {
+      "id": "workspace-historical-merge-2327",
+      "summary": "Integrate accepted lifecycle ledger and capacity changes",
+      "input_digest": "sha256:d62c3425d3a0a151ff64a27ace366873f2b41dca1cb54f9fae4b09b046cc3a15"
     }
   ],
   "intents": {
