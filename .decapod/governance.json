@@ -1107,6 +1107,11 @@
       "id": "snapshot-ref-spec-ARCHITECTURE",
       "summary": "Document captured native snapshot references in ARCHITECTURE",
       "input_digest": "sha256:9376fab0cb8ccefe7b3557d7092aa1d994915b7d55185408a254d21833ba4918"
+    },
+    {
+      "id": "snapshot-ref-spec-SECURITY",
+      "summary": "Document captured native snapshot references in SECURITY",
+      "input_digest": "sha256:25b7bd70f70b6729d6dcc54ecadefe18085c20f86f63aac0187327a13f9f2c2b"
     }
   ],
   "intents": {
