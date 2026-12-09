@@ -1097,6 +1097,11 @@
       "id": "snapshot-captured-ref-regression",
       "summary": "Exercise peer branch, accepted target and tag updates during real native capture",
       "input_digest": "sha256:c9d7557bf3f59fdd4575c222c6a98991917b67fc5d99e81496fd9c2c1dddf821"
+    },
+    {
+      "id": "snapshot-captured-ref-fence",
+      "summary": "Compare the reviewed HEAD and target, complete index, tracked material and captured tags",
+      "input_digest": "sha256:8bf51ff390a08d931c1f71a54439147f73e28e2ee4610ad10cbc9802935dda2d"
     }
   ],
   "intents": {

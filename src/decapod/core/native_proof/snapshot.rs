@@ -276,11 +276,7 @@ fn validate_source(
     review: &SnapshotReview,
     budget: &mut Budget<'_>,
     max_files: usize,
-) -> io::Result<(
-    material::WorkingMaterial,
-    BTreeMap<String, IndexEntry>,
-    Vec<String>,
-)> {
+) -> io::Result<(material::WorkingMaterial, BTreeMap<String, IndexEntry>)> {
     // Inspect names before reading working/staged content, so well-known secret
     // files are rejected without copying them into the snapshot.
     let index = parse_index(
@@ -382,16 +378,7 @@ fn validate_source(
             "source changed from the independently frozen snapshot review",
         ));
     }
-    let refs = budget.git(
-        &paths.root,
-        &["for-each-ref", "--format=%(refname) %(objectname)"],
-    )?;
-    let refs = std::str::from_utf8(&refs)
-        .map_err(|_| invalid("non-UTF-8 source refs"))?
-        .lines()
-        .map(str::to_owned)
-        .collect();
-    Ok((captured, index, refs))
+    Ok((captured, index))
 }
 
 fn git_path(
@@ -649,7 +636,7 @@ pub fn prepare_snapshot(
         ));
     }
     check_history(inputs, &mut budget)?;
-    let (before, index, refs) = validate_source(inputs, review, &mut budget, limits.max_files)?;
+    let (before, index) = validate_source(inputs, review, &mut budget, limits.max_files)?;
     let tags = tag_refs(&inputs.root, &mut budget)?;
     if tags.len() > limits.max_files {
         return Err(invalid("snapshot tag inventory exceeds count budget"));
@@ -841,10 +828,16 @@ pub fn prepare_snapshot(
         )?;
     }
     tree_bytes(storage.path(), &mut budget, limits.max_snapshot_bytes)?;
-    let (after, after_index, after_refs) =
-        validate_source(inputs, review, &mut budget, limits.max_files)?;
-    if before != after || index != after_index || refs != after_refs {
+    let (after, after_index) = validate_source(inputs, review, &mut budget, limits.max_files)?;
+    if before != after || index != after_index {
         return Err(invalid("source changed during snapshot preparation"));
+    }
+    // HEAD and the accepted target are checked by validate_source. Tags are
+    // the only additional refs included in the bundle.
+    if tag_refs(&inputs.root, &mut budget)? != tags {
+        return Err(invalid(
+            "source tag inventory changed during snapshot preparation",
+        ));
     }
     let snapshot = OwnedExecutionSnapshot::prepared(storage, Path::new("checkout"))?;
     let captured = material::capture_detached_with_io(
