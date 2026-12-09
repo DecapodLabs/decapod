@@ -1122,6 +1122,11 @@
       "id": "issue-2034-verified-rust-worker-scratch",
       "summary": "Record verified Rust worker scratch retirement",
       "input_digest": "sha256:d4fea1ece8228dc69f0936046ca1bd0f1486fb9602a777575bea6ede4b619c15"
+    },
+    {
+      "id": "workspace-build-scratch-v01825-native-review",
+      "summary": "Record the v0.182.5 workspace specification review",
+      "input_digest": "sha256:55c279b03e0bef1cfe86f351dd915ac7f51c92464fd844bf4242df56bf99d0fe"
     }
   ],
   "intents": {
@@ -1311,7 +1316,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
           "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
           "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
@@ -1319,7 +1324,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
           "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
@@ -1327,7 +1332,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Document owned worker target allocation and generation-fenced retirement.",
           "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
           "spec_material_hash": "a53a2c21ba9a1de9f8ffe1ecf96e09c0cd6175e4542d2d0ac071fdf11022aa79"
         },
         {
@@ -1335,7 +1340,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
           "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1347,7 +1352,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801124Z"
+      "updated_at": "1796801530Z"
     },
     "trajectory": {
       "active_boundaries": [
