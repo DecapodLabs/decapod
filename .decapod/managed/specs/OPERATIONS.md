@@ -582,7 +582,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b`
+- Repository signal fingerprint: `0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -607,3 +607,7 @@ reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-t
 ## Review Linux setup build input changes
 
 When the Linux Bazel setup target changes, review and record the new complete source inventory under `proof.required_profile.reviewed_sources_digest`. Verify the exact setup artifact through native publication and check that its executable fits the existing member limit. An oversized-member refusal names the archive member and its declared count in bytes so the producer can be corrected.
+
+## Targeted initialization of existing agent entrypoints
+
+Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.

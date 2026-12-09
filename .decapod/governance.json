@@ -1097,6 +1097,11 @@
       "id": "issue-2306-activation-plan",
       "summary": "Record release lane activation and preparation proof scope",
       "input_digest": "sha256:22f02240bbd19f91da371e92aa9f24f65058bdd5995178d7d250bfac428d23f5"
+    },
+    {
+      "id": "issue-2306-activation-base",
+      "summary": "Integrate the released workflow controller v0.182.3",
+      "input_digest": "sha256:ac9ce76056ea2fb6196623760d01c5eaab35e32da74462bcab3c015f117984ef"
     }
   ],
   "intents": {

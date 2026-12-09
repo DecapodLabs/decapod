@@ -7,6 +7,107 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.3](https://github.com/DecapodLabs/decapod/compare/v0.182.2...v0.182.3) - 2026-12-09
+
+### Other
+
+- Refresh .manifest.json for targeted initialization on signed v0.182.2
+- Refresh VALIDATION.md for targeted initialization on signed v0.182.2
+- Refresh SEMANTICS.md for targeted initialization on signed v0.182.2
+- Refresh SECURITY.md for targeted initialization on signed v0.182.2
+- Refresh README.md for targeted initialization on signed v0.182.2
+- Refresh OPERATIONS.md for targeted initialization on signed v0.182.2
+- Refresh INTERFACES.md for targeted initialization on signed v0.182.2
+- Refresh INTENT.md for targeted initialization on signed v0.182.2
+- Refresh ARCHITECTURE.md for targeted initialization on signed v0.182.2
+- Refresh Dockerfile.decapod for targeted initialization on signed v0.182.2
+- Record verified targeted initialization evidence
+- Restore the reviewed targeted initialization specification
+- Record current-base review for targeted entrypoint initialization
+- Integrate signed master for targeted initialization on signed v0.182.2
+- Refresh .manifest.json for targeted initialization on signed v0.182.1
+- Refresh VALIDATION.md for targeted initialization on signed v0.182.1
+- Refresh SEMANTICS.md for targeted initialization on signed v0.182.1
+- Refresh SECURITY.md for targeted initialization on signed v0.182.1
+- Refresh README.md for targeted initialization on signed v0.182.1
+- Refresh OPERATIONS.md for targeted initialization on signed v0.182.1
+- Refresh INTERFACES.md for targeted initialization on signed v0.182.1
+- Refresh INTENT.md for targeted initialization on signed v0.182.1
+- Refresh ARCHITECTURE.md for targeted initialization on signed v0.182.1
+- Refresh Dockerfile.decapod for targeted initialization on signed v0.182.1
+- Record verified targeted initialization evidence
+- Restore the reviewed targeted initialization specification
+- Record current-base review for targeted entrypoint initialization
+- Integrate signed master for targeted initialization on signed v0.182.1
+- Refresh .manifest.json after the signed TOML materiality release
+- Refresh VALIDATION.md after the signed TOML materiality release
+- Refresh SEMANTICS.md after the signed TOML materiality release
+- Refresh SECURITY.md after the signed TOML materiality release
+- Refresh README.md after the signed TOML materiality release
+- Refresh OPERATIONS.md after the signed TOML materiality release
+- Refresh INTERFACES.md after the signed TOML materiality release
+- Refresh INTENT.md after the signed TOML materiality release
+- Refresh ARCHITECTURE.md after the signed TOML materiality release
+- Refresh Dockerfile.decapod after the signed TOML materiality release
+- Record verified targeted initialization evidence
+- Restore the reviewed targeted initialization specification
+- Record current-base review for targeted entrypoint initialization
+- Integrate signed master after the signed TOML materiality release
+- Refresh .manifest.json for targeted init
+- Refresh VALIDATION.md for targeted init
+- Refresh SEMANTICS.md for targeted init
+- Refresh SECURITY.md for targeted init
+- Refresh README.md for targeted init
+- Refresh OPERATIONS.md for targeted init
+- Refresh INTERFACES.md for targeted init
+- Refresh INTENT.md for targeted init
+- Refresh ARCHITECTURE.md for targeted init
+- Refresh Dockerfile.decapod for targeted init
+- Record verified targeted init evidence
+- Document targeted agent entrypoint adoption
+- Format the targeted init regression
+- Format the targeted init selection block
+- Test targeted and all-entrypoint backup behavior
+- Limit entrypoint backups to targeted init selection
+- Record scoped targeted init repair
+
+## [0.182.2](https://github.com/DecapodLabs/decapod/compare/v0.182.1...v0.182.2) - 2026-12-09
+
+### Other
+
+- Refresh .manifest.json after the release validation update
+- Record the material validation spec review
+- Document the reviewed release workflow pair
+- Record the release workflow validation documentation requirement
+- Refresh .manifest.json for paired release workflow proof
+- Refresh VALIDATION.md for paired release workflow proof
+- Refresh SEMANTICS.md for paired release workflow proof
+- Refresh SECURITY.md for paired release workflow proof
+- Refresh README.md for paired release workflow proof
+- Refresh OPERATIONS.md for paired release workflow proof
+- Refresh INTERFACES.md for paired release workflow proof
+- Refresh INTENT.md for paired release workflow proof
+- Refresh ARCHITECTURE.md for paired release workflow proof
+- Refresh Dockerfile.decapod for paired release workflow proof
+- Record v0.182.1 paired release workflow proof evidence
+- Integrate signed v0.182.1 into the paired release workflow controller candidate
+- Refresh .manifest.json for paired release workflow proof
+- Refresh VALIDATION.md for paired release workflow proof
+- Refresh SEMANTICS.md for paired release workflow proof
+- Refresh SECURITY.md for paired release workflow proof
+- Refresh README.md for paired release workflow proof
+- Refresh OPERATIONS.md for paired release workflow proof
+- Refresh INTERFACES.md for paired release workflow proof
+- Refresh INTENT.md for paired release workflow proof
+- Refresh ARCHITECTURE.md for paired release workflow proof
+- Refresh Dockerfile.decapod for paired release workflow proof
+- Record source proof review for the release workflow pair
+- Record passing paired release workflow controller tests
+- Document the paired workflow transition and source proof limits
+- Verify the reviewed release workflow pair preserves source proof
+- Authorize the exact paired native archive and image workflows
+- Record the reviewed release workflow pair qualification plan
+
 ## [0.182.1](https://github.com/DecapodLabs/decapod/compare/v0.182.0...v0.182.1) - 2026-12-08
 
 ### Other

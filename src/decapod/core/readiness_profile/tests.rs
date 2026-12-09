@@ -1602,3 +1602,74 @@ fn github_source_ci_keeps_all_reviewed_obligations_and_requires_its_own_bindings
         Err(PlanningFailure::InvalidPlan(_))
     ));
 }
+
+#[test]
+fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_partial_activation() {
+    let executor = accepted_executor();
+    let (mut declaration, original_sources, facts) = accepted_executor_inputs();
+    let original = required_source_catalog_with_executor(
+        Some(&declaration),
+        &original_sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    let build_catalog = |declaration: &mut ProfileDeclaration, sources: &SourceInventory| {
+        declaration.reviewed_sources_digest = sources.digest().unwrap();
+        required_source_catalog_with_executor(Some(declaration), sources, &facts, Some(&executor))
+    };
+
+    let mut split = original_sources.clone();
+    split.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        SPLIT_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &split),
+        Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+    split.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let updated = build_catalog(&mut declaration, &split).unwrap();
+    assert_eq!(original.obligations().len(), updated.obligations().len());
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(updated.obligations())
+            .all(|(before, after)| {
+                before.key == after.key && before.kind == after.kind && before.role == after.role
+            })
+    );
+    assert_eq!(original.exclusions(), updated.exclusions());
+
+    let mut duplicate = original_sources;
+    duplicate.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &duplicate),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+
+    let unexpected = ".github/workflows/release-images-copy.yml";
+    split
+        .files
+        .insert(unexpected.into(), RELEASE_IMAGES_WORKFLOW_DIGEST.into());
+    assert!(matches!(
+        build_catalog(&mut declaration, &split),
+        Err(PlanningFailure::UnsupportedSource(path)) if path == unexpected
+    ));
+    split.files.remove(unexpected);
+    split.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        d("different image workflow"),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &split),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+}
