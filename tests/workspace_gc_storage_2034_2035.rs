@@ -1691,3 +1691,122 @@ fn standalone_dry_run_requires_authenticated_merge_and_preserves_dirty_force() {
         "keep this fixture file"
     );
 }
+
+#[test]
+fn final_slow_clone_is_preserved_and_can_retry_after_budget_expiry() {
+    struct SlowMerge<'a> {
+        source: &'a StubPrProvider,
+        budget: Duration,
+        reached: std::cell::Cell<bool>,
+    }
+
+    impl PrMergeProvider for SlowMerge<'_> {
+        fn lookup_pr(
+            &self,
+            repo: &str,
+            branch: &str,
+            head: &str,
+        ) -> Result<Option<PrMetadata>, DecapodError> {
+            self.reached.set(true);
+            std::thread::sleep(self.budget);
+            self.source.lookup_pr(repo, branch, head)
+        }
+    }
+
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("repo");
+    init_fixture_repo(&main_repo);
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let merged = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &merged],
+    );
+    git(
+        &main_repo,
+        &[
+            "-c",
+            "tag.gpgsign=false",
+            "tag",
+            "-a",
+            "retained",
+            "-m",
+            "shared",
+        ],
+    );
+    let branch = "agent/test-slow-clone";
+    let clone = create_registered_clone(&main_repo, "clone-test-slow", branch);
+    let repo = workspace_ledger::canonical_repo_id(&main_repo);
+    let provider = StubPrProvider {
+        by_branch: HashMap::from([(
+            branch.to_string(),
+            Ok(Some(PrMetadata {
+                repo: repo.clone(),
+                number: 42,
+                state: "MERGED".to_string(),
+                merged: true,
+                is_draft: false,
+                head_oid: merged.clone(),
+                head_repo: Some(repo),
+                base_ref: "master".to_string(),
+                merge_commit_oid: Some(merged.clone()),
+                merged_at: Some("2026-12-04T00:00:00Z".to_string()),
+                observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+            })),
+        )]),
+    };
+    let mut options = GcOptions {
+        dry_run: false,
+        max_wall_clock: Some(Duration::from_secs(2)),
+        ..Default::default()
+    };
+    let slow = SlowMerge {
+        source: &provider,
+        budget: options.max_wall_clock.unwrap(),
+        reached: std::cell::Cell::new(false),
+    };
+    let expired =
+        workspace_gc::run_gc_with_providers(&main_repo, &options, Some(&slow), None).unwrap();
+    assert!(
+        slow.reached.get(),
+        "the single candidate should reach merge verification"
+    );
+    assert!(expired.budget_exhausted, "{expired:?}");
+    assert_eq!(expired.evaluated_candidates, 1, "{expired:?}");
+    assert_eq!(expired.remaining_candidates, 1, "{expired:?}");
+    assert!(expired.reclaimed.is_empty(), "{expired:?}");
+    assert!(clone.exists());
+
+    let tree = git(&clone, &["rev-parse", "HEAD^{tree}"]);
+    let unique = git(
+        &clone,
+        &["commit-tree", &tree, "-p", &merged, "-m", "local only"],
+    );
+    git(&clone, &["branch", "local-only", &unique]);
+    options.max_wall_clock = None;
+    let preserved =
+        workspace_gc::run_gc_with_providers(&main_repo, &options, Some(&provider), None).unwrap();
+    assert!(
+        preserved
+            .skipped
+            .iter()
+            .any(|item| item.reason == "extra_local_refs")
+    );
+    assert!(clone.exists());
+
+    git(&clone, &["branch", "-D", "local-only"]);
+    let resumed =
+        workspace_gc::run_gc_with_providers(&main_repo, &options, Some(&provider), None).unwrap();
+    assert!(!resumed.budget_exhausted, "{resumed:?}");
+    assert_eq!(resumed.reclaimed.len(), 1, "{resumed:?}");
+    assert!(resumed.reclaimed[0].receipt_id.is_some(), "{resumed:?}");
+    assert!(!clone.exists());
+    assert_eq!(git(&main_repo, &["rev-parse", "master"]), merged);
+    assert_eq!(
+        fs::read_to_string(main_repo.join("README.md")).unwrap(),
+        "# Fixture Repo\n"
+    );
+}
