@@ -1004,7 +1004,7 @@ enum GcPosition {
 }
 
 enum GcCandidate {
-    Scratch(ManagedResourceRecord),
+    Scratch(Box<ManagedResourceRecord>),
     Checkout {
         path: PathBuf,
         file_type: fs::FileType,
@@ -1214,7 +1214,7 @@ fn collect_workspaces(
             if options.include_scratch {
                 candidates.push((
                     GcPosition::Scratch(rec.resource_id.clone()),
-                    GcCandidate::Scratch(rec),
+                    GcCandidate::Scratch(Box::new(rec)),
                 ));
             }
         } else {
@@ -1345,7 +1345,7 @@ fn collect_workspaces(
                 let previous_count = report.evaluated_candidates;
                 reclaim_build_scratch_candidates(
                     &canonical_main,
-                    std::slice::from_ref(&record),
+                    std::slice::from_ref(record.as_ref()),
                     options,
                     cutoff_epoch,
                     started,
