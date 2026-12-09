@@ -1122,6 +1122,11 @@
       "id": "workspace-cloud-auth-projection-.manifest.json",
       "summary": "Refresh the Cloud workspace diagnostic evidence in .manifest.json",
       "input_digest": "sha256:06172931cb826e7ce16bf0185cdfca1dcae1807084ceb385dad5e3711acc93e8"
+    },
+    {
+      "id": "workspace-cloud-auth-projection-ARCHITECTURE.md",
+      "summary": "Refresh the Cloud workspace diagnostic evidence in ARCHITECTURE.md",
+      "input_digest": "sha256:39f785cad1a098d5a861fb0eef19dd1e2fc20ae9fb83dc5b79be1fc4ea56baa1"
     }
   ],
   "intents": {
