@@ -1,3 +1,10 @@
+## Sender-Bound Cloud Consent Isolation & Independent Authority Verification (#2322)
+
+- **Zero self-authorization and strict session separation (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/cloud_workspace.rs`, `tests/cloud_consent_request_2322.rs`)**:
+  - Agent consent requests (`request_exception`) and readbacks (`poll_request`, `resolve_live_decision`, `verify_decision`) run exclusively on `propodus_governance_agent_v1` over DPoP device sessions (`CLOUD_CONSENT_DPOP_REQUIRED` on non-DPoP callers); the requesting session can never invoke `authorize_exception` or `deny_exception`, and `request_cloud_consent` / `poll_cloud_consent` always return `grant_carried = false`.
+  - Confirmation links are validated fail-closed by `validate_consent_url` (`CLOUD_CONSENT_LINK_INVALID`), enforcing `https://`, `<= 2048` bytes, no whitespace/control chars, no embedded userinfo (`@`), no `#` fragment, no credential/grant query parameters, and exact `governance_request=<request_id>` binding.
+  - Before consuming a decision from `--cloud-request-id`, Decapod verifies exact `(project_id, request_id, capability, obligation_id, base_commit, candidate_commit, affected_commit, tree_oid)`, checks non-expiry independently against the local clock, checks `current_generation_matches == true` and `live_valid == true`, and performs an independent `resolve_live_decision` check verifying `authority_expires_at > now` and matching `decision_id`. Revoked provider authority, generation rotation, candidate tampering, cross-account lookups, and lost-response `uncertain` states all fail closed without local SQLite fallback on Cloud repositories.
+
 ## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
 
 - **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
@@ -1764,8 +1771,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `f629e0b417ddc06bf7987734bcd43d41d8b34b3c5925bf80f97143ab202e9faa`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
