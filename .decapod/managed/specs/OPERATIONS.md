@@ -619,3 +619,12 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Concurrent workspace admission
+
+New linked and standalone workspaces use the same repository admission
+lease from the committed capacity check through completed checkout
+allocation. If another process holds the lease, the new allocation
+returns `WORKSPACE_ADMISSION_BUSY` and can retry. Existing registered
+checkouts can still be reused. Runtime startup and compilation occur
+after the allocation lease is released.
