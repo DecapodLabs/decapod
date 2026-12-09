@@ -1157,6 +1157,11 @@
       "id": "workspace-cloud-auth-projection-SEMANTICS.md",
       "summary": "Refresh the Cloud workspace diagnostic evidence in SEMANTICS.md",
       "input_digest": "sha256:0a73f016fd41a1604ec037b6b3157c18b48f98838d582fa4872a77f2c88f03d4"
+    },
+    {
+      "id": "workspace-cloud-auth-projection-VALIDATION.md",
+      "summary": "Refresh the Cloud workspace diagnostic evidence in VALIDATION.md",
+      "input_digest": "sha256:8e997a35f2c2e781d401bb938e0d35da2d349525c09d6e7fcb9e77575372105b"
     }
   ],
   "intents": {
