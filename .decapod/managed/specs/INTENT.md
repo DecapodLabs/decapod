@@ -1,3 +1,10 @@
+## Sender-Bound Cloud Consent Requests and Readback in the Released CLI (#2322, #1949, #2294)
+
+Completes the agent-initiated Cloud human-consent loop so an eligible agent operating on a Cloud repository can request out-of-band human authorization without self-authorizing, without human terminal CLI commands, and without dropping lost-response reconciliation state:
+
+- **Agent-initiated consent request (`src/decapod/core/repository_policy_approval.rs::request_cloud_consent`, `src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Routes `decapod govern policy request` through the existing DPoP-signed Cloud control transport (`propodus_governance_agent_v1` `action="request_exception"` over `/functions/v1/decapod-onboarding/cloud-control`), binding exact `project_id`, `base_commit`, `candidate_commit`, `affected_commit`, `tree_oid`, `capability`, `obligation_id`, `rationale`, `consequences`, and `request_id` (`operation_id`). Returns a validated bounded HTTPS confirmation link (`consent_url`) and stable operation identifier (`request_id`/`operation_id`) for idempotent lost-response reconciliation, always setting `grant_carried = false`.
+- **Sender-bound readback, independent authority verification, and SQLite-free Cloud consumption (`src/decapod/core/repository_policy_approval.rs::{poll_cloud_consent, verify_cloud_consent_request_receipt}`, `src/decapod/plugins/policy.rs::{PolicyCommand::Poll, PolicyCommand::Consume}`)**: Adds `decapod govern policy poll --request-id <uuid>` and `decapod govern policy consume --cloud-request-id <uuid>` (alongside DPoP routing of `--cloud-lookup` and `--cloud-decision-id` via `propodus_governance_agent_v1`), independently validating current provider authority, expiry, and exact candidate binding before consumption, classifying `pending`, `authorized`, `denied`, `expired`, `superseded`, and `uncertain` outcomes distinctly, avoiding local `.decapod/data/decapod.db` writes for Cloud decisions on Cloud repositories, and preserving Local approval and historical receipt behavior unchanged.
+
 ## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
 
 Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
@@ -1689,16 +1696,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 698 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (303), `tests/` (321)
-- Core modules: 165 | Workflows: 10 | Integration targets: 203
+- Tracked significant codebase files: 699 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (303), `tests/` (322)
+- Core modules: 165 | Workflows: 10 | Integration targets: 204
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `f629e0b417ddc06bf7987734bcd43d41d8b34b3c5925bf80f97143ab202e9faa`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
