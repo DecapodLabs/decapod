@@ -1351,9 +1351,11 @@ fn collect_workspaces(
                     started,
                     &mut report,
                 );
-                if report.evaluated_candidates != previous_count {
-                    last_attempt = Some(key);
+                if report.evaluated_candidates == previous_count {
+                    report.remaining_candidates = total_entries.saturating_sub(idx);
+                    break;
                 }
+                last_attempt = Some(key);
                 continue;
             }
             GcCandidate::Checkout {
