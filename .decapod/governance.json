@@ -1167,17 +1167,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented dactyl-db =0.26.0 lockfile pin, MODULE.bazel.lock sync, and end-to-end #166/#168 refusal wiring across error, cloud_client, cloud_proof, rpc, and lib.",
+          "reason": "Documented dactyl-db =0.26.0 lockfile pin, MODULE.bazel.lock sync, and end-to-end #166/#168 refusal wiring across error, cloud_client, cloud_proof, rpc, and lib on v0.182.5.",
           "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
-          "reviewed_diff_fingerprint": "d9c57f3c27500f557dc55e54865a979b45b231b110a5ae58d96c7701f50af009",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
           "spec_material_hash": "bf28296291d1228e677e50a7103471c339d92450451ee16a25352995be21fa89"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented all 12 portable CloudAuthErrorCode snake_case codes, RPC failure classes, and tests/dactyl_consumer_qualification_166_168.rs consumer contract.",
+          "reason": "Documented all 12 portable CloudAuthErrorCode snake_case codes, RPC failure classes, and tests/dactyl_consumer_qualification_166_168.rs consumer contract on v0.182.5.",
           "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
-          "reviewed_diff_fingerprint": "d9c57f3c27500f557dc55e54865a979b45b231b110a5ae58d96c7701f50af009",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
           "spec_material_hash": "e5e5a7682839ca6b474a3cee05b81ecd181f3a9f78fb7feada0794241ef0cfcf"
         },
         {
@@ -1185,7 +1185,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operator lifecycle, deployment, or runtime operational procedure changed; only generated attestation refreshed.",
           "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
-          "reviewed_diff_fingerprint": "d9c57f3c27500f557dc55e54865a979b45b231b110a5ae58d96c7701f50af009",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
           "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
         },
         {
@@ -1193,7 +1193,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Existing fail-closed security invariants and authorization boundaries are preserved and tightened via typed refusals without changing security policy.",
           "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
-          "reviewed_diff_fingerprint": "d9c57f3c27500f557dc55e54865a979b45b231b110a5ae58d96c7701f50af009",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1205,7 +1205,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801202Z"
+      "updated_at": "1796802619Z"
     },
     "trajectory": {
       "active_boundaries": [
