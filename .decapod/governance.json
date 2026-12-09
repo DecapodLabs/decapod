@@ -1278,6 +1278,11 @@
       "id": "cloud-consent-reconcile-prose-546940520-SECURITY",
       "summary": "Preserve the authored contract in SECURITY",
       "input_digest": "sha256:95b6ad33d3b0b27a1721eeb9412202adea45d5a6ecd25a21335cbe33430f64a1"
+    },
+    {
+      "id": "cloud-consent-reconcile-prose-546940520-VALIDATION",
+      "summary": "Preserve the authored contract in VALIDATION",
+      "input_digest": "sha256:a8832bda35fd1e02d056d7249c80ff3f10218600a9bb3fb37f4a5200fe18e304"
     }
   ],
   "intents": {
