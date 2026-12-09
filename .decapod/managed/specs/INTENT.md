@@ -1805,3 +1805,7 @@ unknown mutation outcomes requiring authoritative readback.
 ### Cloud account commands
 
 Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
+
+## Cloud sign-in priority in workspace status
+
+A fresh Cloud checkout presents sign-in as the prerequisite to claiming a task or creating a governed worktree.
