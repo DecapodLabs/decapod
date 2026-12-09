@@ -1092,11 +1092,27 @@
     "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2034-standalone-git-uniqueness": {
+      "statement": "Standalone retirement protects unique custom references, tag objects and non-HEAD reflog commits.",
+      "falsifier": "Any fixture clone with unique Git metadata is retired or the proved clean clone cannot retire.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-unique-git-plan",
       "summary": "Record standalone Git history preservation scope",
       "input_digest": "sha256:38a50854503591797f331298004bf07d03d472b47bac1598c4ed39105dcadf94"
+    },
+    {
+      "id": "issue-2034-verified-git-uniqueness",
+      "summary": "Record verified standalone Git uniqueness",
+      "input_digest": "sha256:6c2ed1f703082475aa7616dcd81748458a8a2ba5f7733a3809caee7d1f8fa10c"
     }
   ],
   "intents": {
@@ -1282,6 +1298,40 @@
         "Reproduce exact integrated standalone checkouts whose unique custom refs, annotated tags or non-HEAD reflogs are absent from current checks, and prove all are preserved. Confirm ordinary released clean clones still retire."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The same custody checks precede the complete local Git uniqueness check for standalone clones.",
+          "reviewed_code_fingerprint": "8842739750e68398e23d3a640463450c81a862571d80e875cf1a7bb217f347c9",
+          "reviewed_diff_fingerprint": "dd9b116eacbca54ad116ee5f339df504a4b490f3ff58794b406ee611c6f3ae52",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The same custody checks precede the complete local Git uniqueness check for standalone clones.",
+          "reviewed_code_fingerprint": "8842739750e68398e23d3a640463450c81a862571d80e875cf1a7bb217f347c9",
+          "reviewed_diff_fingerprint": "dd9b116eacbca54ad116ee5f339df504a4b490f3ff58794b406ee611c6f3ae52",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document complete standalone ref and reflog inventory checks.",
+          "reviewed_code_fingerprint": "8842739750e68398e23d3a640463450c81a862571d80e875cf1a7bb217f347c9",
+          "reviewed_diff_fingerprint": "dd9b116eacbca54ad116ee5f339df504a4b490f3ff58794b406ee611c6f3ae52",
+          "spec_material_hash": "a63f5aca87b26f6742c2092e77c25882128679b1065dd9d4f94a50920db8ec7b"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The same custody checks precede the complete local Git uniqueness check for standalone clones.",
+          "reviewed_code_fingerprint": "8842739750e68398e23d3a640463450c81a862571d80e875cf1a7bb217f347c9",
+          "reviewed_diff_fingerprint": "dd9b116eacbca54ad116ee5f339df504a4b490f3ff58794b406ee611c6f3ae52",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve unique refs and standalone reflogs during retirement",
@@ -1290,7 +1340,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801995Z"
+      "updated_at": "1796802584Z"
     },
     "trajectory": {
       "active_boundaries": [
