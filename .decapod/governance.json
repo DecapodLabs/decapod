@@ -1092,6 +1092,16 @@
     "base_commit": "485c139b0691107aa86c3024505b909caa140e1d",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2306-activation-workflow-proof": {
+      "statement": "The exact workflow pair passed workflow lint, release and source-CI policy tests and init reconciliation coverage. Both lanes retain the same tag selector and native publisher gate.",
+      "falsifier": "An unreviewed split is admitted, native ownership changes, or the archive graph still depends on an image build.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/release_workflow_policy.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2306-activation-plan",
@@ -1107,6 +1117,11 @@
       "id": "issue-2306-activation-plan-current",
       "summary": "Bind release activation to the published controller",
       "input_digest": "sha256:f090189633f2001e954a916fe6e9901e474fe8cb00d9baf66612e2a90d4d3846"
+    },
+    {
+      "id": "issue-2306-activation-proof",
+      "summary": "Record independent release lane qualification",
+      "input_digest": "sha256:6f4b71f56e4507535bf92f0c092c631b4d4e7e294aba7e9fd1cb6b154594b903"
     }
   ],
   "intents": {
@@ -1318,6 +1333,40 @@
         "Verify exact workflow digests, complete inventory, pair recognition and unknown/partial rejection, lint, archive hosting, tag ownership and independent archive retries."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Separate the existing tag publication jobs while retaining the same artifact, interface and credential requirements.",
+          "reviewed_code_fingerprint": "44b59454358e82579bfeeee1bdaa485841a138e6e65148615c342d56f1f3dc0b",
+          "reviewed_diff_fingerprint": "3d5dbccb00021402bc3f2e5d862e4ada0cb056340d9501a57d643783ff7d84f0",
+          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Separate the existing tag publication jobs while retaining the same artifact, interface and credential requirements.",
+          "reviewed_code_fingerprint": "44b59454358e82579bfeeee1bdaa485841a138e6e65148615c342d56f1f3dc0b",
+          "reviewed_diff_fingerprint": "3d5dbccb00021402bc3f2e5d862e4ada0cb056340d9501a57d643783ff7d84f0",
+          "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Record the trigger, owner gate, archive retry boundary and artifact verification.",
+          "reviewed_code_fingerprint": "44b59454358e82579bfeeee1bdaa485841a138e6e65148615c342d56f1f3dc0b",
+          "reviewed_diff_fingerprint": "3d5dbccb00021402bc3f2e5d862e4ada0cb056340d9501a57d643783ff7d84f0",
+          "spec_material_hash": "5be8ac96978dc4f90bdc72cc20d26e00c016ab34812f99e6cb580e6e712e9028"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Separate the existing tag publication jobs while retaining the same artifact, interface and credential requirements.",
+          "reviewed_code_fingerprint": "44b59454358e82579bfeeee1bdaa485841a138e6e65148615c342d56f1f3dc0b",
+          "reviewed_diff_fingerprint": "3d5dbccb00021402bc3f2e5d862e4ada0cb056340d9501a57d643783ff7d84f0",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Integrate and qualify the reviewed native archive and image workflow pair (#2306)",
@@ -1326,7 +1375,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796785603Z"
+      "updated_at": "1796785674Z"
     },
     "trajectory": {
       "active_boundaries": [
