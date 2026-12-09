@@ -1129,6 +1129,11 @@
       "id": "ckpt-43-merge-origin-master",
       "summary": "Integrate accepted origin/master (PR #2334) into #2322 sender-bound Cloud consent branch",
       "input_digest": "sha256:86d3dd338ba0d68b2afd319e65627072e498f1bb2679d466276597d476bdf75e"
+    },
+    {
+      "id": "ckpt-53-gov-sync2334",
+      "summary": "Record canonical spec reviews after origin/master #2334 sync (#2322)",
+      "input_digest": "sha256:b51fcd63f22e745ea75afb0aa459570040116f070353f3fc049186e1e36239d4"
     }
   ],
   "intents": {
@@ -1173,33 +1178,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for sender-bound Cloud consent request/poll/resolve lifecycle, SQLite-free Cloud consume receipts, and distinct requesting vs maintainer sessions.",
-          "reviewed_code_fingerprint": "a69f91e32ba0791ea4dcb50ce7d235e0bff39374445f8dca9b8bedc7a842a65a",
-          "reviewed_diff_fingerprint": "796f2704c14b77e990a13e821812fc3ee1bd9cb2c258bfdaf3aa30c6fbdd26eb",
+          "reason": "Updated ARCHITECTURE.md for sender-bound Cloud consent request/poll/resolve lifecycle, SQLite-free Cloud consume receipts, and distinct requesting vs maintainer sessions; verified after origin/master #2334 merge.",
+          "reviewed_code_fingerprint": "c26c2b9905ef727f5422fd4b7d3ba01c5ef1fbe893dd6c40b19bcf84c6a31d47",
+          "reviewed_diff_fingerprint": "926a4b79f6db4a200610cb0ad353fe052a59659ea8a6bee2b3542f66af82e4a1",
           "spec_material_hash": "9bff58656c90df6a3befef032ba4729284d579d12825dd564596f4483ffeeb21"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for sender-bound Cloud consent CLI commands (govern policy request/poll/consume), propodus_governance_agent_v1 DPoP routing, and HostCloudRelayHandler read/write split.",
-          "reviewed_code_fingerprint": "a69f91e32ba0791ea4dcb50ce7d235e0bff39374445f8dca9b8bedc7a842a65a",
-          "reviewed_diff_fingerprint": "796f2704c14b77e990a13e821812fc3ee1bd9cb2c258bfdaf3aa30c6fbdd26eb",
+          "reason": "Updated INTERFACES.md for sender-bound Cloud consent CLI commands (govern policy request/poll/consume), propodus_governance_agent_v1 DPoP routing, and HostCloudRelayHandler read/write split; verified after origin/master #2334 merge.",
+          "reviewed_code_fingerprint": "c26c2b9905ef727f5422fd4b7d3ba01c5ef1fbe893dd6c40b19bcf84c6a31d47",
+          "reviewed_diff_fingerprint": "926a4b79f6db4a200610cb0ad353fe052a59659ea8a6bee2b3542f66af82e4a1",
           "spec_material_hash": "4031d014f84e1c4e127807a568de2ae791bf4539baa6120b1e94a72ca14aafd4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: no runtime operator/CLI deployment procedure changes beyond existing Cloud DPoP onboarding and zero human CLI governance paths.",
-          "reviewed_code_fingerprint": "a69f91e32ba0791ea4dcb50ce7d235e0bff39374445f8dca9b8bedc7a842a65a",
-          "reviewed_diff_fingerprint": "796f2704c14b77e990a13e821812fc3ee1bd9cb2c258bfdaf3aa30c6fbdd26eb",
-          "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
+          "reason": "Reviewed OPERATIONS.md after origin/master #2334 merge: preserved #2334 GC documentation; #2322 adds no runtime operator/CLI deployment procedure changes beyond existing Cloud DPoP onboarding and zero human CLI governance paths.",
+          "reviewed_code_fingerprint": "c26c2b9905ef727f5422fd4b7d3ba01c5ef1fbe893dd6c40b19bcf84c6a31d47",
+          "reviewed_diff_fingerprint": "926a4b79f6db4a200610cb0ad353fe052a59659ea8a6bee2b3542f66af82e4a1",
+          "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for sender-bound Cloud consent invariants: request carries no grant, DPoP Ed25519 binding, host relay ProofControlRead/ProofControlWrite isolation, and independent authority/expiry verification before consume.",
-          "reviewed_code_fingerprint": "a69f91e32ba0791ea4dcb50ce7d235e0bff39374445f8dca9b8bedc7a842a65a",
-          "reviewed_diff_fingerprint": "796f2704c14b77e990a13e821812fc3ee1bd9cb2c258bfdaf3aa30c6fbdd26eb",
+          "reason": "Updated SECURITY.md for sender-bound Cloud consent invariants: request carries no grant, DPoP Ed25519 binding, host relay ProofControlRead/ProofControlWrite isolation, and independent authority/expiry verification before consume; verified after origin/master #2334 merge.",
+          "reviewed_code_fingerprint": "c26c2b9905ef727f5422fd4b7d3ba01c5ef1fbe893dd6c40b19bcf84c6a31d47",
+          "reviewed_diff_fingerprint": "926a4b79f6db4a200610cb0ad353fe052a59659ea8a6bee2b3542f66af82e4a1",
           "spec_material_hash": "fb93d5022e38bc6114e369d111074e0b7e48c7ebbf195a4673e03c42c593216f"
         }
       ],
@@ -1211,7 +1216,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796825355Z"
+      "updated_at": "1796826474Z"
     },
     "trajectory": {
       "active_boundaries": [
