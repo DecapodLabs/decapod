@@ -1092,6 +1092,17 @@
     "base_commit": "d5b5700187b3c4554e026d901826949addfcbe59",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2306-qualified-release-fixtures": {
+      "statement": "The tested workflow pair preserves the exact reviewed definitions. The runtime fixture and the Bazel rule each supply the new image workflow to the existing tests.",
+      "falsifier": "The runtime fixture misses the image workflow, Bazel cannot compile or read that input, or one release lane can use credentials without native ownership.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/tests.rs",
+        "tests/release_workflow_policy.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2306-hosted-fixture-plan",
@@ -1107,6 +1118,11 @@
       "id": "issue-2306-fixture-signed-plan",
       "summary": "Bind the qualified workflow pair to the released baseline",
       "input_digest": "sha256:c7a2ea954147fa821ffcfc7d75583ccb4fe8a25c6d09a4301a279250bb9dd9a4"
+    },
+    {
+      "id": "issue-2306-fixture-proof",
+      "summary": "Record release fixture qualification and ownership evidence",
+      "input_digest": "sha256:9a2a822687b860f6865b6b66c344dcc050ad3347d413164b59fa2c47abe503cb"
     }
   ],
   "intents": {
@@ -1301,6 +1317,40 @@
         "Verify both workflow inputs in the runtime fixture and Bazel policy tests, then verify exact signed Actions, published artifacts, and an archive retry independent of image building."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The release lane split preserves public artifact and authorization contracts.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The release lane split preserves public artifact and authorization contracts.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document the independent archive retry and image delivery paths.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The release lane split preserves public artifact and authorization contracts.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)",
@@ -1309,7 +1359,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796796295Z"
+      "updated_at": "1796796357Z"
     },
     "trajectory": {
       "active_boundaries": [
