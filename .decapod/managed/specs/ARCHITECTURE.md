@@ -1,3 +1,13 @@
+## Sender-Bound Cloud Consent Request & Readback Architecture (#2322, #1949, #2294)
+
+- **DPoP agent vs. legacy human RPC routing (`src/decapod/core/repository_policy_approval.rs::cloud`)**:
+  - Introduces `GOVERNANCE_AGENT_RPC = "propodus_governance_agent_v1"` alongside `GOVERNANCE_RPC = "propodus_governance_v1"`. `governance_rpc_for_session(bearer)` routes DPoP device sessions (`cloud_dpop::is_dpop_access_token`) over `/functions/v1/decapod-onboarding/cloud-control` to `propodus_governance_agent_v1` (matching Propodus `#570` `102`/`103`/`104` and `device-sessions.ts`), while preserving `propodus_governance_v1` for legacy bearer JWT sessions.
+  - `request_consent` and `poll_consent_with_decision` enforce `require_dpop_session(&bearer)` (`CLOUD_CONSENT_DPOP_REQUIRED`), execute `control_request_with_metadata`, and classify post-send/transport/5xx/`outcome_unknown` errors via `classify_dactyl_error` into structured `CloudConsentStatus::Uncertain` results preserving the stable `request_id`/`operation_id` without conflating them with definitive 4xx refusals.
+  - `evaluate_poll_response` independently checks exact candidate subject binding, confirmation-link bounds (`validate_consent_url`), client-side expiry timestamps, authority-generation continuity (`current_generation_matches`), and live provider authority via a follow-up `resolve_live_decision_with_connector` call before marking `live_valid = true` and permitting consumption.
+- **CLI & Cloud backend SQLite isolation (`src/decapod/plugins/policy.rs`, `src/decapod/core/cloud_workspace.rs`, `src/decapod/core/repository_profile.rs`)**:
+  - Adds `PolicyCommand::Request`, `PolicyCommand::Poll`, and `PolicyCommand::Consume { cloud_request_id }` in `run_policy_cli_in_workspace` (usable by basic-trust agents without `policy.control` escalation). On Cloud-backend repositories (`DbBroker::new(&store.root).is_cloud()`), `consume_transition_receipt_in_workspace` returns `build_cloud_consumed_receipt` directly for `cloud_governance_decision` receipts without opening or mutating `.decapod/data/decapod.db`, while Local repositories and Ed25519 receipts continue persisting through `persist_verified_transition_receipt`.
+  - `HostCloudRelayHandler` in `src/decapod/core/cloud_workspace.rs` allowlists `propodus_governance_agent_v1` read actions (`poll_request`, `verify_decision`, `resolve_live_decision`, `status`) on `ProofControlRead` and strictly `request_exception` on `ProofControlWrite`.
+
 ## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
 
 - **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
@@ -2486,8 +2496,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `f629e0b417ddc06bf7987734bcd43d41d8b34b3c5925bf80f97143ab202e9faa`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
