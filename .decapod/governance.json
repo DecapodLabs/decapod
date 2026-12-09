@@ -1142,6 +1142,11 @@
       "id": "snapshot-ref-projection-OPERATIONS.md",
       "summary": "Refresh native snapshot evidence in OPERATIONS.md",
       "input_digest": "sha256:05fd90a87facb3dff2860a75fbc6395f52450689ac5dd8da30e58f112bdf9726"
+    },
+    {
+      "id": "snapshot-ref-projection-README.md",
+      "summary": "Refresh native snapshot evidence in README.md",
+      "input_digest": "sha256:e962a091be4fe2c28bf24514b8ddf64c4273ae8af75aaef3beaf78592eefa11e"
     }
   ],
   "intents": {
