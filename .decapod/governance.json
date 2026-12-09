@@ -1140,6 +1140,11 @@
       "id": "issue-2306-v1821-material-spec-plan",
       "summary": "Record the release workflow validation documentation requirement",
       "input_digest": "sha256:4089927c659777285afd80025ebf3b8bd7abdbccbd93e48e6059b9b5161a0a40"
+    },
+    {
+      "id": "issue-2306-v1821-material-review",
+      "summary": "Record the material validation spec review",
+      "input_digest": "sha256:8ab3c245d8c4e242ee7525432f37e560b92c57d71b8ce2ace8f24d573220f343"
     }
   ],
   "intents": {
@@ -1328,7 +1333,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
           "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
           "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
           "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
@@ -1336,7 +1341,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
           "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
           "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
           "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
@@ -1344,7 +1349,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
           "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
           "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
@@ -1352,7 +1357,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
           "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
           "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
@@ -1366,7 +1371,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796775505Z"
+      "updated_at": "1796775533Z"
     },
     "trajectory": {
       "active_boundaries": [
