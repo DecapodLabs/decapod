@@ -1112,6 +1112,11 @@
       "id": "issue-2035-verified-host-reserve",
       "summary": "Record tested default workspace host reserve",
       "input_digest": "sha256:a7ad768c28f723389680298d7bb108ef5dddf5af334e9a7d09700957f93399d1"
+    },
+    {
+      "id": "workspace-reserve-v01825-merge",
+      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
+      "input_digest": "sha256:70a579288572fd68e34d5a25a939bd8706120596a8564ff1bc6337d751550d4a"
     }
   ],
   "intents": {
