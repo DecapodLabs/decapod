@@ -244,11 +244,51 @@ impl CloudCustodyStore {
         task_id: &str,
         actor: Option<&str>,
     ) -> Result<Option<CloudCustodyRecord>, DecapodError> {
+        self.find_matching_custody(main_root, checkout_hint, task_id, actor, |record| {
+            record.project_id == project_id
+        })
+    }
+
+    /// Inspect local custody before contacting the Cloud. A possible binding still
+    /// requires the exact authenticated project route before authorizing renewal.
+    #[cfg(feature = "supabase-cloud")]
+    pub(crate) fn has_custody_candidate(
+        &self,
+        main_root: &Path,
+        checkout_hint: &Path,
+        identity: &RepositoryIdentity,
+        task_id: &str,
+        actor: &str,
+    ) -> Result<bool, DecapodError> {
+        self.find_matching_custody(
+            main_root,
+            Some(checkout_hint),
+            task_id,
+            Some(actor),
+            |record| {
+                is_compatible_cloud_project_id(&record.project_id, identity)
+                    && record.repository.as_deref().is_none_or(|repository| {
+                        repository.eq_ignore_ascii_case(&identity.canonical_name)
+                    })
+            },
+        )
+        .map(|record| record.is_some())
+    }
+
+    fn find_matching_custody(
+        &self,
+        main_root: &Path,
+        checkout_hint: Option<&Path>,
+        task_id: &str,
+        actor: Option<&str>,
+        matches_project: impl Fn(&CloudCustodyRecord) -> bool,
+    ) -> Result<Option<CloudCustodyRecord>, DecapodError> {
+        let matches = |rec: &CloudCustodyRecord| {
+            rec.task_id == task_id && actor.is_none_or(|a| rec.actor == a) && matches_project(rec)
+        };
         if let Some(hint) = checkout_hint
             && let Some(rec) = self.load(main_root, hint)?
-            && rec.project_id == project_id
-            && rec.task_id == task_id
-            && actor.is_none_or(|a| rec.actor == a)
+            && matches(&rec)
         {
             return Ok(Some(rec));
         }
@@ -277,11 +317,7 @@ impl CloudCustodyStore {
             let Ok(rec) = serde_json::from_slice::<CloudCustodyRecord>(&bytes) else {
                 continue;
             };
-            if rec.version == CUSTODY_RECORD_VERSION
-                && rec.project_id == project_id
-                && rec.task_id == task_id
-                && actor.is_none_or(|a| rec.actor == a)
-            {
+            if rec.version == CUSTODY_RECORD_VERSION && matches(&rec) {
                 best = Some(rec);
                 break;
             }
