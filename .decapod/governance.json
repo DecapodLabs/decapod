@@ -1182,6 +1182,11 @@
       "id": "cloud-consent-projection-VALIDATION.md",
       "summary": "Refresh Cloud consent evidence in VALIDATION.md",
       "input_digest": "sha256:d24c3868b854bc79bb08baf8aa9c4ea89832fc36053de18689a19634ae9c7d88"
+    },
+    {
+      "id": "cloud-consent-spec-reviewed",
+      "summary": "Record review of the Cloud consent contract",
+      "input_digest": "sha256:9d28f2ed7e6dccf619fe5742ed1373a5ea661c9f6ece6de58198d322c04eac4f"
     }
   ],
   "intents": {
@@ -1226,6 +1231,32 @@
         "Verify a stable operation identity and exact subject, refusal on Local and untrusted transport, pending and terminal session-bound evidence, unchanged direct historical semantics, and ordinary CLI outputs without credentials."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Document the exact signed Cloud consent request and independently verified approval.",
+          "reviewed_code_fingerprint": "31c79360c5766476a8caf53db236d8f621d6e6eb6699084347b0a1fc9a3a5bd7",
+          "reviewed_diff_fingerprint": "5af2cef26a29cd76ac4f3dd5c142d9aa19a810ce371bde6ca991b01e40a209ca",
+          "spec_material_hash": "c4c135bc4c81a42bb620ba0b90d63b2952a71c9ed620736d689d2f85682b33b0"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Document the exact signed Cloud consent request and independently verified approval.",
+          "reviewed_code_fingerprint": "31c79360c5766476a8caf53db236d8f621d6e6eb6699084347b0a1fc9a3a5bd7",
+          "reviewed_diff_fingerprint": "5af2cef26a29cd76ac4f3dd5c142d9aa19a810ce371bde6ca991b01e40a209ca",
+          "spec_material_hash": "c6854a59e7c5bf2c89f2241eb89a00dc7ac3b1e36e0c4ee53440622279bf7ede"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Document the exact signed Cloud consent request and independently verified approval.",
+          "reviewed_code_fingerprint": "31c79360c5766476a8caf53db236d8f621d6e6eb6699084347b0a1fc9a3a5bd7",
+          "reviewed_diff_fingerprint": "5af2cef26a29cd76ac4f3dd5c142d9aa19a810ce371bde6ca991b01e40a209ca",
+          "spec_material_hash": "6c3b24a864d9dd9577b7244552c69c481c9d809a697645017dd0785e9e58166d"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Request and reconcile human consent through the signed Cloud client",
@@ -1234,7 +1265,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796796261Z"
+      "updated_at": "1796796894Z"
     },
     "trajectory": {
       "active_boundaries": [
