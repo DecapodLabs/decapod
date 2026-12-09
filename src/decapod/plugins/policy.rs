@@ -69,6 +69,51 @@ pub enum PolicyCommand {
         #[clap(long)]
         id: String,
     },
+    /// Request human Cloud consent for an exact policy transition over signed DPoP transport (carries no grant; #2322).
+    Request {
+        /// Exact 64-hex-character transition ID (inferred from current base/HEAD for repo.pr-readiness.v1 when omitted).
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Policy scope (defaults to repo.pr-readiness.v1).
+        #[clap(long, default_value = "repo.pr-readiness.v1")]
+        scope: String,
+        /// Stable operation identifier UUID for idempotent lost-response reconciliation (auto-generated when omitted).
+        #[clap(long, visible_alias = "operation-id")]
+        request_id: Option<String>,
+        /// Bounded rationale (1..=512 bytes) describing why human consent is requested.
+        #[clap(
+            long,
+            default_value = "Agent-initiated consent request for the exact repository policy transition; carries no grant."
+        )]
+        rationale: String,
+        /// Bounded consequences (1..=1024 bytes) explaining the transition impact; required proof still executes.
+        #[clap(
+            long,
+            default_value = "Admits the exact base/head/tree policy transition if an authorized human maintainer approves out of band; required proof checks still run."
+        )]
+        consequences: String,
+        /// Consent request lifetime in seconds (60..=86400; defaults to 3600).
+        #[clap(long, default_value_t = 3600)]
+        expires_in_seconds: u64,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+    /// Poll a sender-bound Cloud consent request through the authenticated requesting scope (#2322).
+    Poll {
+        /// Stable operation/request UUID returned by `decapod govern policy request`.
+        #[clap(long, visible_alias = "operation-id")]
+        request_id: String,
+        /// Exact 64-hex-character transition ID (inferred from current base/HEAD for repo.pr-readiness.v1 when omitted).
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Policy scope (defaults to repo.pr-readiness.v1).
+        #[clap(long, default_value = "repo.pr-readiness.v1")]
+        scope: String,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
     /// Consume an independently authenticated human decision receipt (executable by basic-trust agents).
     Consume {
         /// Exact 64-hex-character transition ID (inferred from current base/HEAD for repo.pr-readiness.v1 when omitted).
@@ -83,12 +128,15 @@ pub enum PolicyCommand {
         /// GitHub PR number carrying a live maintainer APPROVED review bound to exact base/head/transition_id.
         #[clap(long)]
         github_pr: Option<u64>,
-        /// Query Decapod Cloud governance service (`propodus_governance_v1`) to resolve a live exact-subject decision.
+        /// Query Decapod Cloud governance service (`propodus_governance_agent_v1` / `propodus_governance_v1`) to resolve a live exact-subject decision.
         #[clap(long, default_value_t = false)]
         cloud_lookup: bool,
         /// Explicit Decapod Cloud governance decision UUID to verify and consume.
         #[clap(long)]
         cloud_decision_id: Option<String>,
+        /// Sender-bound Decapod Cloud consent request/operation UUID to poll, independently validate, and consume (#2322).
+        #[clap(long, visible_alias = "operation-id")]
+        cloud_request_id: Option<String>,
         /// Output format (text or json).
         #[clap(long, value_enum, default_value = "text")]
         format: GrantOutputFormat,
@@ -126,6 +174,131 @@ pub(crate) fn run_policy_cli_in_workspace(
     cli: PolicyCli,
 ) -> Result<(), error::DecapodError> {
     let caller = crate::current_agent_id();
+    if let PolicyCommand::Request {
+        transition_id,
+        scope,
+        request_id,
+        rationale,
+        consequences,
+        expires_in_seconds,
+        format,
+    } = cli.command
+    {
+        let subject = crate::core::repository_profile::transition_approval::resolve_current_transition_subject(
+            workspace,
+            &scope,
+            transition_id.as_deref(),
+        )?;
+        let requested =
+            crate::core::repository_profile::transition_approval::request_cloud_consent(
+                workspace,
+                &subject,
+                &scope,
+                request_id.as_deref(),
+                &rationale,
+                &consequences,
+                expires_in_seconds,
+            )?;
+        match format {
+            GrantOutputFormat::Json => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&requested).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "failed serializing cloud consent request: {e}"
+                        ))
+                    })?
+                );
+            }
+            GrantOutputFormat::Text => {
+                println!(
+                    "Cloud Consent Request (status: {}, request_id: {}, operation_id: {})",
+                    requested.status.as_str(),
+                    requested.request_id,
+                    requested.operation_id
+                );
+                println!("Project: {}", requested.project_id);
+                println!(
+                    "Subject: scope={} obligation={} base={} head={} tree={}",
+                    requested.scope,
+                    requested.obligation_id,
+                    requested.base_commit,
+                    requested.candidate_commit,
+                    requested.tree_oid
+                );
+                println!("Grant Carried: {}", requested.grant_carried);
+                if let Some(url) = &requested.consent_url {
+                    println!("Confirmation Link: {url}");
+                }
+                if let Some(exp) = &requested.expires_at {
+                    println!("ExpiresAt: {exp}");
+                }
+                if let Some(detail) = &requested.detail {
+                    println!("Detail: {detail}");
+                }
+                println!("Next: {}", requested.next_action);
+            }
+        }
+        return Ok(());
+    }
+    if let PolicyCommand::Poll {
+        request_id,
+        transition_id,
+        scope,
+        format,
+    } = cli.command
+    {
+        let subject = crate::core::repository_profile::transition_approval::resolve_current_transition_subject(
+            workspace,
+            &scope,
+            transition_id.as_deref(),
+        )?;
+        let polled = crate::core::repository_profile::transition_approval::poll_cloud_consent(
+            workspace,
+            &subject,
+            &scope,
+            &request_id,
+        )?;
+        match format {
+            GrantOutputFormat::Json => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&polled).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "failed serializing cloud consent poll result: {e}"
+                        ))
+                    })?
+                );
+            }
+            GrantOutputFormat::Text => {
+                println!(
+                    "Cloud Consent Status (status: {}, live_valid: {}, request_id: {})",
+                    polled.status.as_str(),
+                    polled.live_valid,
+                    polled.request_id
+                );
+                println!("Project: {}", polled.project_id);
+                println!("Grant Carried: {}", polled.grant_carried);
+                if let Some(dec) = &polled.decision_id {
+                    println!("Decision ID: {dec}");
+                }
+                if let Some(maker) = &polled.human_decision_maker {
+                    println!("Human Decision Maker: {maker}");
+                }
+                if let Some(url) = &polled.consent_url {
+                    println!("Confirmation Link: {url}");
+                }
+                if let Some(reason) = &polled.denial_reason {
+                    println!("Denial Reason: {reason}");
+                }
+                if let Some(detail) = &polled.detail {
+                    println!("Detail: {detail}");
+                }
+                println!("Next: {}", polled.next_action);
+            }
+        }
+        return Ok(());
+    }
     if let PolicyCommand::Consume {
         transition_id,
         scope,
@@ -133,6 +306,7 @@ pub(crate) fn run_policy_cli_in_workspace(
         github_pr,
         cloud_lookup,
         cloud_decision_id,
+        cloud_request_id,
         format,
     } = cli.command
     {
@@ -146,6 +320,7 @@ pub(crate) fn run_policy_cli_in_workspace(
             github_pr,
             cloud_lookup,
             cloud_decision_id.as_deref(),
+            cloud_request_id.as_deref(),
         )?;
         match format {
             GrantOutputFormat::Json => {
@@ -336,6 +511,11 @@ pub fn run_policy_cli_as(
                     "Approval '{id}' was not found"
                 )));
             }
+        }
+        PolicyCommand::Request { .. } | PolicyCommand::Poll { .. } => {
+            return Err(error::DecapodError::ValidationError(
+                "POLICY_CONSENT_WORKSPACE_REQUIRED: run `decapod govern policy request|poll` inside a governed Git repository workspace".into(),
+            ));
         }
         PolicyCommand::Consume { .. } => {
             return Err(error::DecapodError::ValidationError(
@@ -1699,6 +1879,7 @@ pub fn consume_transition_receipt_in_workspace(
     github_pr: Option<u64>,
     cloud_lookup: bool,
     cloud_decision_id: Option<&str>,
+    cloud_request_id: Option<&str>,
 ) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
     use crate::core::repository_profile::transition_approval;
 
@@ -1711,10 +1892,11 @@ pub fn consume_transition_receipt_in_workspace(
     let carrier_count = usize::from(receipt.is_some())
         + usize::from(github_pr.is_some())
         + usize::from(cloud_lookup)
-        + usize::from(cloud_decision_id.is_some());
+        + usize::from(cloud_decision_id.is_some())
+        + usize::from(cloud_request_id.is_some());
     if carrier_count != 1 {
         return Err(error::DecapodError::ValidationError(
-            "POLICY_CONSUME_CARRIER_REQUIRED: specify exactly one receipt carrier: --receipt <path-or-json>, --github-pr <number>, --cloud-lookup, or --cloud-decision-id <uuid>".into(),
+            "POLICY_CONSUME_CARRIER_REQUIRED: specify exactly one receipt carrier: --receipt <path-or-json>, --github-pr <number>, --cloud-lookup, --cloud-decision-id <uuid>, or --cloud-request-id <uuid>".into(),
         ));
     }
 
@@ -1735,13 +1917,78 @@ pub fn consume_transition_receipt_in_workspace(
         )?
     } else if let Some(pr_number) = github_pr {
         transition_approval::verify_github_pr_review(workspace, &subject, scope, pr_number, None)?
+    } else if let Some(request_id) = cloud_request_id {
+        transition_approval::verify_cloud_consent_request_receipt(
+            workspace, &subject, scope, request_id,
+        )?
     } else if let Some(decision_id) = cloud_decision_id {
         transition_approval::verify_cloud_receipt(workspace, &subject, scope, Some(decision_id))?
     } else {
         transition_approval::verify_cloud_receipt(workspace, &subject, scope, None)?
     };
 
+    // Cloud-backend repositories verify Cloud governance decisions directly against
+    // the remote control plane on every validation run and must not create or rely
+    // on local SQLite state for Cloud decisions (#2322).
+    if DbBroker::new(&store.root).is_cloud()
+        && verified.authority_basis == "cloud_governance_decision"
+    {
+        return build_cloud_consumed_receipt(caller, caller, &verified);
+    }
+
     persist_verified_transition_receipt(store, caller, caller, &verified)
+}
+
+fn build_cloud_consumed_receipt(
+    requesting_agent: &str,
+    executing_principal: &str,
+    verified: &crate::core::repository_profile::transition_approval::VerifiedReceiptDetails,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    let now_secs = time::OffsetDateTime::now_utc().unix_timestamp();
+    if verified.expires_at_epoch <= now_secs {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_RECEIPT_EXPIRED: verified decision receipt has already expired".into(),
+        ));
+    }
+    if verified.human_decision_maker.trim().is_empty()
+        || verified
+            .human_decision_maker
+            .trim()
+            .eq_ignore_ascii_case("unknown")
+    {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_HUMAN_MAKER_INVALID: receipt lacks an authenticated human decision maker".into(),
+        ));
+    }
+    let approval_id = verified
+        .cloud_decision_id
+        .as_deref()
+        .map(|id| format!("cloud:{id}"))
+        .unwrap_or_else(crate::core::ulid::new_ulid);
+    Ok(ConsumedTransitionReceipt {
+        schema: CONSUMED_RECEIPT_SCHEMA.to_string(),
+        approval_id,
+        requesting_agent: requesting_agent.to_string(),
+        executing_principal: executing_principal.to_string(),
+        human_decision_maker: verified.human_decision_maker.clone(),
+        authority_basis: verified.authority_basis.clone(),
+        decision_subject: TransitionDecisionSubject {
+            scope: verified.scope.clone(),
+            repo: verified.repo.clone(),
+            base_sha: verified.base_sha.clone(),
+            head_sha: verified.head_sha.clone(),
+            tree_oid: verified.tree_oid.clone(),
+            transition_id: verified.transition_id.trim().to_ascii_lowercase(),
+        },
+        resulting_effect: "policy_transition_admitted".to_string(),
+        issued_at: format!("{}Z", verified.issued_at_epoch),
+        expires_at: format!("{}Z", verified.expires_at_epoch),
+        receipt_digest: verified.receipt_digest.clone(),
+        signed_envelope_json: None,
+        cloud_decision_id: verified.cloud_decision_id.clone(),
+        github_pr_number: None,
+        github_review_id: None,
+    })
 }
 
 /// Persist an already-verified transition decision receipt into `.decapod/data/decapod.db`
