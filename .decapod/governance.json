@@ -1232,6 +1232,11 @@
       "id": "cloud-consent-reconcile-projection-3034fe6df-ARCHITECTURE.md",
       "summary": "Refresh Cloud consent evidence in ARCHITECTURE.md",
       "input_digest": "sha256:3cd487c3b36afc33d92c9e496a2127fe3ec5cc1ae875bb940d3df8cd4a6665dc"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-3034fe6df-INTENT.md",
+      "summary": "Refresh Cloud consent evidence in INTENT.md",
+      "input_digest": "sha256:39663fa0ff9161a9e8ca50b41937bf4f8165dd2197854c75f180a1416b81d0f0"
     }
   ],
   "intents": {
