@@ -1092,11 +1092,27 @@
     "base_commit": "546940520bef8b8bf7fc69cefe08f3c0ce821787",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2035-managed-worker-volume-reserve": {
+      "statement": "The managed Rust worker checks available bytes before spawn and within synchronous process supervision. Candidate configuration cannot lower an accepted reserve.",
+      "falsifier": "A worker launches below an accepted reserve or a supervised process survives an in-flight capacity failure.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/bounded_process.rs",
+        "src/decapod/core/validation_runtime/tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "rust-worker-volume-reserve-plan",
       "summary": "Record managed Rust worker disk reserve scope",
       "input_digest": "sha256:942dc8fdd229f4681f3d975a1d7f80f3a9257ddd246e3dc301693c2496e35ab2"
+    },
+    {
+      "id": "issue-2035-worker-reserve-reviewed",
+      "summary": "Record managed worker volume reserve verification",
+      "input_digest": "sha256:a6093e79c4293f21f576281ddfa7aa0320d8479ce1813048408cf11abd260614"
     }
   ],
   "intents": {
@@ -1181,6 +1197,40 @@
         "Verify a managed process that crosses the reserve is terminated and reaped, an explicitly accepted zero remains authoritative, and the existing locked Rust worker succeeds on a committed fixture with capacity available."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The reserve check uses the existing synchronous native process owner. Public CLI, RPC, proof types, custody and workspace isolation contracts remain unchanged.",
+          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
+          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The reserve check uses the existing synchronous native process owner. Public CLI, RPC, proof types, custody and workspace isolation contracts remain unchanged.",
+          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
+          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document accepted authority, the default reserve, and the owned worker termination behavior.",
+          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
+          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
+          "spec_material_hash": "dffb00962087ebd7164e320c400f94320b60b89a42accfc2e036d980a2df061c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The reserve check uses the existing synchronous native process owner. Public CLI, RPC, proof types, custody and workspace isolation contracts remain unchanged.",
+          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
+          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Enforce the disk reserve during supervised Rust worker runs",
@@ -1189,7 +1239,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796818207Z"
+      "updated_at": "1796819326Z"
     },
     "trajectory": {
       "active_boundaries": [
