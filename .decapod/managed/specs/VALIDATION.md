@@ -2009,6 +2009,12 @@ assessment. This repository has no mandatory external Rust worker recipe.
 Optional inference, numerical qualification and hosted authorization need their
 own actual evidence; source tests do not establish them.
 
+Supplemental Cargo builds and worker programs use synchronous free-space checks
+in the bounded native process owner. The locked Rust fixture verifies that a
+candidate cannot lower the accepted reserve and that an accepted zero allows the
+same worker to compile. The subprocess fixture crosses a simulated reserve while
+running and verifies that the child is terminated and reaped.
+
 ## Immutable CI and version-only release command proof (#1397)
 
 The strict workbranch regression exercises provider admission after two
