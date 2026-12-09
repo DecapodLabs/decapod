@@ -19,6 +19,7 @@ use crate::core::{time, workspace};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
+use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 use walkdir::WalkDir;
@@ -565,6 +566,106 @@ fn is_reproducible_build_output(comps: &[String], has_js_or_web_marker: bool) ->
         return true;
     }
     false
+}
+
+pub(crate) enum CheckoutStateProtection {
+    GovernanceState,
+    NestedWorkspaces,
+}
+
+fn open_optional_directory(path: &Path) -> io::Result<Option<fs::ReadDir>> {
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_dir() => fs::read_dir(path).map(Some),
+        Ok(_) => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("expected a real directory at {}", path.display()),
+        )),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+fn pristine_checkout_database(path: &Path) -> Result<bool, DecapodError> {
+    // A schema-free SQLite shell occupies one page. SQLite permits pages up to
+    // 64 KiB. Inspect only a private snapshot of this bounded candidate file.
+    const MAX_PRISTINE_BYTES: u64 = 64 * 1024;
+    let file =
+        crate::core::fs_permissions::open_private_file(path, fs::OpenOptions::new().read(true))?;
+    let len = file.metadata()?.len();
+    if len > MAX_PRISTINE_BYTES {
+        return Ok(false);
+    }
+    let mut snapshot_bytes = Vec::new();
+    file.take(MAX_PRISTINE_BYTES + 1)
+        .read_to_end(&mut snapshot_bytes)?;
+    if snapshot_bytes.len() as u64 != len {
+        return Err(io::Error::other("checkout database changed during inspection").into());
+    }
+    if snapshot_bytes.is_empty() {
+        return Ok(true);
+    }
+    let snapshot = tempfile::tempdir()?;
+    let snapshot_path = snapshot.path().join("checkout-state.db");
+    crate::core::fs_permissions::write_private(&snapshot_path, &snapshot_bytes)?;
+    let conn = crate::core::db::Connection::open_with_options(
+        &snapshot_path,
+        dactyl_db::AccessMode::ReadOnly,
+        std::time::Duration::from_millis(25),
+    )?;
+    let empty: bool = conn.query_row(
+        "SELECT (SELECT page_count FROM pragma_page_count) = 1
+            AND (SELECT page_size FROM pragma_page_size) = ?1
+            AND (SELECT freelist_count FROM pragma_freelist_count) = 0
+            AND (SELECT user_version FROM pragma_user_version) = 0
+            AND (SELECT application_id FROM pragma_application_id) = 0
+            AND NOT EXISTS (SELECT 1 FROM sqlite_schema)
+            AND (SELECT quick_check FROM pragma_quick_check) = 'ok'",
+        [len],
+        |row| row.get(0),
+    )?;
+    // Page one has a 100-byte database header and an 8-byte leaf header.
+    // A true empty shell carries no data in the rest of the page, including
+    // any bytes SQLite does not expose as live rows.
+    const SQLITE_EMPTY_PAGE_HEADER_BYTES: usize = 108;
+    Ok(empty
+        && snapshot_bytes
+            .get(SQLITE_EMPTY_PAGE_HEADER_BYTES..)
+            .is_some_and(|bytes| bytes.iter().all(|byte| *byte == 0)))
+}
+
+/// Protect state excluded from generic ignored-output accounting. Missing or
+/// empty directories are safe; any populated, linked or unreadable store is
+/// held until its contents have separate custody.
+pub(crate) fn checkout_state_protection(
+    checkout: &Path,
+) -> Result<Option<CheckoutStateProtection>, DecapodError> {
+    let state = checkout.join(".decapod");
+    if open_optional_directory(&state)?.is_none() {
+        return Ok(None);
+    }
+    if let Some(mut workspaces) = open_optional_directory(&state.join("workspaces"))?
+        && workspaces.next().transpose()?.is_some()
+    {
+        return Ok(Some(CheckoutStateProtection::NestedWorkspaces));
+    }
+    let Some(mut data) = open_optional_directory(&state.join("data"))? else {
+        return Ok(None);
+    };
+    let Some(file) = data.next().transpose()? else {
+        return Ok(None);
+    };
+    if file.file_name() != "decapod.db" || data.next().transpose()?.is_some() {
+        return Ok(Some(CheckoutStateProtection::GovernanceState));
+    }
+    if !file.file_type()?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "checkout database is not a regular file",
+        )
+        .into());
+    }
+    Ok((!pristine_checkout_database(&file.path())?)
+        .then_some(CheckoutStateProtection::GovernanceState))
 }
 
 /// Find ignored/untracked non-reproducible assets inside a checkout so GC can
