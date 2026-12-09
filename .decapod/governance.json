@@ -1148,6 +1148,11 @@
       "id": "issue-2034-compact-scratch-review",
       "summary": "Review the compact bounded scan candidates",
       "input_digest": "sha256:5ea0bcada0a0ba8246ea5b91dceaa0b02d84387dc5288e2da8c39022203c7e16"
+    },
+    {
+      "id": "issue-2034-merge-2327",
+      "summary": "Integrate the accepted lifecycle ledger checks into bounded workspace reconciliation",
+      "input_digest": "sha256:ffeea8549a73b2553cb862e9f725d001775ecf018cf733bc3809fa38379f7d11"
     }
   ],
   "intents": {
