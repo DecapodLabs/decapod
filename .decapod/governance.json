@@ -1123,6 +1123,11 @@
       "id": "workspace-index-recovery-v01825-policy",
       "summary": "Bind existing workspace evidence to the signed release base",
       "input_digest": "sha256:38e3f76fc03192280fdc6dc7d18b834479e391c46593f76bf15314ae715e937b"
+    },
+    {
+      "id": "workspace-index-recovery-v01825-fresh-review",
+      "summary": "Review workspace specifications against v0.182.5",
+      "input_digest": "sha256:6c78532cd8eb743fc20ee143040d2d9f22093962fab05e48328d48dcb419dea7"
     }
   ],
   "intents": {
@@ -1333,32 +1338,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The same custody and merge authorization checks precede the narrowly verified index recovery.",
-          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
-          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "reviewed_code_fingerprint": "47eebc6c3b81b54dc2619d58dee6e0a9a5fbbe062f5fd4a10cae323628426398",
+          "reviewed_diff_fingerprint": "222310d71a8be408d0e121d962bf7698187e2a1a28c1ddfa2159252f5e574641",
           "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The same custody and merge authorization checks precede the narrowly verified index recovery.",
-          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
-          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "reviewed_code_fingerprint": "47eebc6c3b81b54dc2619d58dee6e0a9a5fbbe062f5fd4a10cae323628426398",
+          "reviewed_diff_fingerprint": "222310d71a8be408d0e121d962bf7698187e2a1a28c1ddfa2159252f5e574641",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Document identity, process, byte, and retained proof requirements for reconstructable indexes.",
-          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
-          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "reviewed_code_fingerprint": "47eebc6c3b81b54dc2619d58dee6e0a9a5fbbe062f5fd4a10cae323628426398",
+          "reviewed_diff_fingerprint": "222310d71a8be408d0e121d962bf7698187e2a1a28c1ddfa2159252f5e574641",
           "spec_material_hash": "17614b508f57a05c3b4ffe4f3236bdbe7b8f1a5cc85abe2a8bb99dd023e2b565"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The same custody and merge authorization checks precede the narrowly verified index recovery.",
-          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
-          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "reviewed_code_fingerprint": "47eebc6c3b81b54dc2619d58dee6e0a9a5fbbe062f5fd4a10cae323628426398",
+          "reviewed_diff_fingerprint": "222310d71a8be408d0e121d962bf7698187e2a1a28c1ddfa2159252f5e574641",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1370,7 +1375,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800983Z"
+      "updated_at": "1796801110Z"
     },
     "trajectory": {
       "active_boundaries": [
