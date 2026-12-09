@@ -9757,13 +9757,22 @@ fn cloud_heartbeat_or_renew_lease(
     }
 
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
+    let custody_store = CloudCustodyStore::machine()?;
+    let unbound = || {
+        error::DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
+        ))
+    };
+    if !custody_store.has_custody_candidate(&main_repo, &toplevel, &identity, id, agent_id)? {
+        return Err(unbound());
+    }
+
     let config_root =
         crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
     let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
         config_root,
         &identity,
     )?;
-    let custody_store = CloudCustodyStore::machine()?;
     let mut record = custody_store
         .find_custody_for_task(
             &main_repo,
@@ -9772,11 +9781,7 @@ fn cloud_heartbeat_or_renew_lease(
             id,
             Some(agent_id),
         )?
-        .ok_or_else(|| {
-            error::DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
-            ))
-        })?;
+        .ok_or_else(unbound)?;
     if let Some(exp) = expected_generation
         && record.fencing_generation != Some(exp)
     {
