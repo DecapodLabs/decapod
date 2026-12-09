@@ -1159,6 +1159,11 @@
       "id": "issue-2281-accepted-merge",
       "summary": "Integrate the accepted lifecycle inventory before refreshing workspace GC deadlines",
       "input_digest": "sha256:7828b66ca958735b5a93da9ae18273d34f4f8cb0304eea8e8bb893f6af7cf319"
+    },
+    {
+      "id": "issue-2281-current-plan",
+      "summary": "Align the workspace deadline plan with the accepted lifecycle inventory",
+      "input_digest": "sha256:928c7c896a67d6ed908d46fa3a577c7dce2ae8c68314f89fb076094a1931ca46"
     }
   ],
   "intents": {
@@ -1192,10 +1197,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Apply one cooperative Local reclamation budget across candidate evaluation and recursive byte accounting. Report budget exhaustion and retain unresolved candidates for retry.",
+      "intent": "Keep a slow workspace candidate recoverable after the existing cooperative GC planning deadline. Make byte scans cancelable, report exhaustion honestly, and preserve the existing custody, uniqueness and cleanup receipt checks.",
       "phases": [],
       "proof_hooks": [
-        "Recheck the exact tested storage scanner and standalone clone control, including safe retry with a unique ref."
+        "Verify one expensive standalone clone is preserved when the budget expires, unique history survives the retry, and complete byte accounting still permits a later receipted retirement."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1240,7 +1245,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796739150Z"
+      "updated_at": "1796816024Z"
     },
     "trajectory": {
       "active_boundaries": [
