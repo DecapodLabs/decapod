@@ -1101,6 +1101,15 @@
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
     },
+    "issue-2281-current-candidate-deadline": {
+      "statement": "An expired workspace size scan cannot produce a complete measurement. A slow final standalone checkout is preserved, an eligible retry issues a cleanup receipt, and corrupt inventory still fails closed.",
+      "falsifier": "A slow candidate is removed after planning expires, a size scan returns incomplete accounting as complete, a private ref is lost, or unreadable lifecycle data becomes an empty inventory.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    },
     "issue-2281-directory-scan-evidence": {
       "statement": "The exact composed v0.181.8 checkout passed one directory-scan regression and all thirteen GC and storage integration tests. It stops recursive accounting at the existing deadline and preserves incomplete candidates for retry.",
       "falsifier": "An expired scan supplies partial bytes to a cleanup effect, or an unbounded retry changes normal accounting or custody behavior.",
@@ -1164,6 +1173,11 @@
       "id": "issue-2281-current-plan",
       "summary": "Align the workspace deadline plan with the accepted lifecycle inventory",
       "input_digest": "sha256:928c7c896a67d6ed908d46fa3a577c7dce2ae8c68314f89fb076094a1931ca46"
+    },
+    {
+      "id": "issue-2281-current-reviewed",
+      "summary": "Record the verified current-source workspace planning behavior",
+      "input_digest": "sha256:11887d59b1a65ba891b1f793b1448c28477e0d127a8b5214bc332e3e99c91264"
     }
   ],
   "intents": {
@@ -1207,34 +1221,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Cooperative deadline accounting preserves the established workspace ownership, custody, and reclaim effect interface.",
-          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
-          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
-          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
+          "reason": "The existing collector owns the cooperative planning deadline. The public interface, custody authorization, and completed effect recording retain their existing contract.",
+          "reviewed_code_fingerprint": "4a0c806c7f2d6a3141eba21bd8455f1179297b506bbd862d9f5b998d8d1f66a3",
+          "reviewed_diff_fingerprint": "ee187acd29185ceef9c4e7b2c8a08dd627ec75ec18323eb853feab5bd71e54a3",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Cooperative deadline accounting preserves the established workspace ownership, custody, and reclaim effect interface.",
-          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
-          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
-          "spec_material_hash": "970deb1a06375f05be04816c496d7bc98da3ad89c501812f80483006b0a9bf5e"
+          "reason": "The existing collector owns the cooperative planning deadline. The public interface, custody authorization, and completed effect recording retain their existing contract.",
+          "reviewed_code_fingerprint": "4a0c806c7f2d6a3141eba21bd8455f1179297b506bbd862d9f5b998d8d1f66a3",
+          "reviewed_diff_fingerprint": "ee187acd29185ceef9c4e7b2c8a08dd627ec75ec18323eb853feab5bd71e54a3",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document candidate deferral, truthful exhaustion accounting and safe retry.",
-          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
-          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
-          "spec_material_hash": "4dbc0e3fe80e82a386fae0319d18a285aec9a2225813d6ab933cced411be2f67"
+          "reason": "Document the cooperative deadline and safe deferral of an incompletely measured candidate.",
+          "reviewed_code_fingerprint": "4a0c806c7f2d6a3141eba21bd8455f1179297b506bbd862d9f5b998d8d1f66a3",
+          "reviewed_diff_fingerprint": "ee187acd29185ceef9c4e7b2c8a08dd627ec75ec18323eb853feab5bd71e54a3",
+          "spec_material_hash": "44f2ee4bfcc3ef289b515457eff15411b95dccbbb3dc51cfca3c6309cf577358"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Cooperative deadline accounting preserves the established workspace ownership, custody, and reclaim effect interface.",
-          "reviewed_code_fingerprint": "009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6",
-          "reviewed_diff_fingerprint": "44a908be9645a6cac210ff5877494e5a6dcba28b06e742a23ac3be00b03fd3f3",
-          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+          "reason": "The existing collector owns the cooperative planning deadline. The public interface, custody authorization, and completed effect recording retain their existing contract.",
+          "reviewed_code_fingerprint": "4a0c806c7f2d6a3141eba21bd8455f1179297b506bbd862d9f5b998d8d1f66a3",
+          "reviewed_diff_fingerprint": "ee187acd29185ceef9c4e7b2c8a08dd627ec75ec18323eb853feab5bd71e54a3",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
@@ -1245,7 +1259,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796816024Z"
+      "updated_at": "1796816470Z"
     },
     "trajectory": {
       "active_boundaries": [
