@@ -1157,6 +1157,11 @@
       "id": "snapshot-ref-projection-SEMANTICS.md",
       "summary": "Refresh native snapshot evidence in SEMANTICS.md",
       "input_digest": "sha256:fcb4ffd51f816974fb1523639ca21f5041e03626f64a0ca5e8ec6075f6dc0843"
+    },
+    {
+      "id": "snapshot-ref-projection-VALIDATION.md",
+      "summary": "Refresh native snapshot evidence in VALIDATION.md",
+      "input_digest": "sha256:c3309f550dcd86bcc9f5006ddfac888c0e088043f12dbc14166fdd509a2d6511"
     }
   ],
   "intents": {
