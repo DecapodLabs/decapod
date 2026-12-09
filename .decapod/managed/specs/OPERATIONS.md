@@ -228,6 +228,14 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
+Managed supplemental Rust workers read `workspace.min_free_bytes` from the
+accepted Git revision. If it is unspecified, the host reserve is 5% of each
+volume's capacity, with a 512 MiB minimum and 32 GiB maximum. The controller
+checks the proof and owned Cargo target volumes before launch and while the
+native worker runs. An exhausted reserve stops the owned process group and
+reports the measured free bytes, required reserve and affected path. This
+supervision applies to supplemental workers started by validation.
+
 ## Validation and publication
 
 When source and required governance material are ready, the agent enters the
