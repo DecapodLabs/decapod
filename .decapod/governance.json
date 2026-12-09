@@ -1101,6 +1101,14 @@
         "tests/init_config_behavior.rs"
       ]
     },
+    "issue-2286-post-2315-composed-evidence": {
+      "statement": "Use the same targeted entrypoint selection for backup and regeneration. The exact composition passed the 39 non-Buildkite initialization integration tests, including targeted and default backups, implicit AGENTS.md and all-entrypoint precedence.",
+      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/init_config_behavior.rs"
+      ]
+    },
     "issue-2286-v01814-targeted-init-proof": {
       "statement": "Targeting AGENTS or CLAUDE preserves the authored bytes and active paths for all unselected entrypoints. All-entrypoint mode adopts all four, and default-mode backup still passes.",
       "falsifier": "A targeted init removes an unselected active file or its authored bytes, or all-entrypoint mode misses a selected file.",
@@ -1168,6 +1176,11 @@
       "id": "issue-2286-post-2315-scope",
       "summary": "Record current-base review for targeted entrypoint initialization",
       "input_digest": "sha256:fa43172e7d35c2bd3b08c554278aa0b70b54b62155e9aca6b652a300ffb8910d"
+    },
+    {
+      "id": "issue-2286-post-2315-reviews",
+      "summary": "Record verified targeted initialization evidence",
+      "input_digest": "sha256:d390dcb3ad3c02c75277882128f75fd474e97b1f3716664a1f504e87272a3409"
     }
   ],
   "intents": {
@@ -1212,32 +1225,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
-          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
           "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
-          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
           "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Document the selected entrypoint backup behavior, implicit AGENTS.md and all-entrypoint mode.",
-          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
-          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
           "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
-          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1249,7 +1262,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796781324Z"
+      "updated_at": "1796781356Z"
     },
     "trajectory": {
       "active_boundaries": [
