@@ -1132,6 +1132,11 @@
       "id": "workspace-cloud-auth-projection-INTENT.md",
       "summary": "Refresh the Cloud workspace diagnostic evidence in INTENT.md",
       "input_digest": "sha256:da022d0c34e5b528427e7417ab2042476c9eb0762d272dac8d9b4cb0cd9ec6ae"
+    },
+    {
+      "id": "workspace-cloud-auth-projection-INTERFACES.md",
+      "summary": "Refresh the Cloud workspace diagnostic evidence in INTERFACES.md",
+      "input_digest": "sha256:64aa6959d5bd50d0fd613bf6403de395d6a31bae3f8ffa9a2e8a87392f1d6c2d"
     }
   ],
   "intents": {
