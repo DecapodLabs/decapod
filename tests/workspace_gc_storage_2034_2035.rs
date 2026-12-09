@@ -1452,7 +1452,8 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
 
     let cloud_db = main_repo.join(".decapod/data/decapod.db");
     let wt = create_registered_worktree(&main_repo, "cloud-ret-1", "agent/cloud/ret-1");
-    let custody_store = CloudCustodyStore::at(tmp.path().join("custody"));
+    let custody_directory = tmp.path().join("custody");
+    let custody_store = CloudCustodyStore::at(&custody_directory);
     custody_store
         .save(
             &main_repo,
@@ -1521,7 +1522,11 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
     let successor_transport = MockPropodusRetirementTransport {
         read_response: Ok(serde_json::json!({
             "version": 1,
+            "project_id": "org_1/repo_1",
             "items": [{
+                "version": 1,
+                "project_id": "org_1/repo_1",
+                "fencing_generation": 2,
                 "retirement_id": "11111111-2222-4333-8444-555555555555",
                 "workspace_id": "ws_ret1",
                 "task_id": "feat_ret1",
@@ -1562,20 +1567,105 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
     );
 
     // 3. Verified reclaim_eligible + fence_revoked -> reclaims & records sanitized receipt!
-    let eligible_transport = MockPropodusRetirementTransport {
-        read_response: Ok(serde_json::json!({
+    let eligible_response = serde_json::json!({
+        "version": 1,
+        "project_id": "org_1/repo_1",
+        "items": [{
             "version": 1,
-            "items": [{
-                "retirement_id": "11111111-2222-4333-8444-555555555555",
-                "workspace_id": "ws_ret1",
-                "task_id": "feat_ret1",
-                "custody_id": "cust_ret1",
-                "state": "reclaim_eligible",
-                "eligibility_status": "eligible",
-                "fence_revoked": true,
-                "record_version": 6
-            }]
-        })),
+            "project_id": "org_1/repo_1",
+            "fencing_generation": 2,
+            "retirement_id": "11111111-2222-4333-8444-555555555555",
+            "workspace_id": "ws_ret1",
+            "task_id": "feat_ret1",
+            "custody_id": "cust_ret1",
+            "state": "reclaim_eligible",
+            "eligibility_status": "eligible",
+            "fence_revoked": true,
+            "record_version": 6
+        }]
+    });
+
+    // A release for an older fence cannot authorize reclamation of this checkout.
+    let mut stale = eligible_response.clone();
+    stale["items"][0]["fencing_generation"] = 1.into();
+    let mut wrong_project = eligible_response.clone();
+    wrong_project["items"][0]["project_id"] = "other/repo_1".into();
+    let mut missing_generation = eligible_response.clone();
+    missing_generation["items"][0]["fencing_generation"] = serde_json::Value::Null;
+    let mut duplicate = eligible_response.clone();
+    let row = duplicate["items"][0].clone();
+    duplicate["items"].as_array_mut().unwrap().push(row);
+    let mut unrevoked_reclaimed = eligible_response.clone();
+    unrevoked_reclaimed["items"][0]["state"] = "reclaimed".into();
+    unrevoked_reclaimed["items"][0]["eligibility_status"] = "reclaimed".into();
+    unrevoked_reclaimed["items"][0]["fence_revoked"] = false.into();
+    for (case, response) in [
+        ("stale custody fence", stale),
+        ("foreign project", wrong_project),
+        ("missing generation", missing_generation),
+        ("ambiguous release", duplicate),
+        ("reclaimed without revoked fence", unrevoked_reclaimed),
+    ] {
+        let transport = MockPropodusRetirementTransport {
+            read_response: Ok(response),
+            recorded_writes: std::sync::Mutex::new(Vec::new()),
+        };
+        let resolver =
+            workspace_gc::PropodusWorkspaceRetirementResolver::new(&transport, "org_1/repo_1");
+        let report = workspace_gc::run_gc_with_providers(
+            &main_repo,
+            &GcOptions {
+                dry_run: false,
+                force: true,
+                cloud_custody_store: Some(custody_store.clone()),
+                ..Default::default()
+            },
+            None,
+            Some(&resolver),
+        )
+        .unwrap();
+        assert!(wt.is_dir(), "{case} must preserve checkout");
+        assert!(report.reclaimed.is_empty(), "{case}");
+        assert!(
+            transport.recorded_writes.lock().unwrap().is_empty(),
+            "{case}"
+        );
+        assert!(!cloud_db.exists());
+    }
+
+    let mut files = fs::read_dir(&custody_directory).unwrap();
+    let custody_file = files.next().unwrap().unwrap().path();
+    assert!(files.next().is_none());
+    let custody_bytes = fs::read(&custody_file).unwrap();
+    fs::write(&custody_file, b"{ invalid").unwrap();
+    let no_record_resolver = StubCloudResolver {
+        status: CloudCustodyStatus::Released,
+    };
+    let corrupt_report = workspace_gc::run_gc_with_providers(
+        &main_repo,
+        &GcOptions {
+            dry_run: false,
+            force: true,
+            cloud_custody_store: Some(custody_store.clone()),
+            ..Default::default()
+        },
+        None,
+        Some(&no_record_resolver),
+    )
+    .unwrap();
+    assert!(
+        wt.is_dir(),
+        "unreadable local custody must preserve checkout"
+    );
+    assert!(corrupt_report.skipped.iter().any(|item| {
+        item.reason == "cloud_custody_unreadable"
+            && item.detail.contains("CLOUD_CUSTODY_RECORD_INVALID")
+    }));
+    assert!(!cloud_db.exists());
+    fs::write(&custody_file, custody_bytes).unwrap();
+
+    let eligible_transport = MockPropodusRetirementTransport {
+        read_response: Ok(eligible_response),
         recorded_writes: std::sync::Mutex::new(Vec::new()),
     };
     let eligible_resolver =
