@@ -1223,6 +1223,11 @@
       "id": "cloud-consent-reconcile-projection-a7b0b636a-ARCHITECTURE.md",
       "summary": "Refresh reviewed release evidence in ARCHITECTURE.md",
       "input_digest": "sha256:266efac393013eb02cce57fbc6cfb3a35f1deb2631ff1d8c42800e6777e4f5f2"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-a7b0b636a-INTENT.md",
+      "summary": "Refresh reviewed release evidence in INTENT.md",
+      "input_digest": "sha256:df2d770670990469098f0f25f7dccab52db0cd1d44ae291d649d2d602f3bbdb7"
     }
   ],
   "intents": {
