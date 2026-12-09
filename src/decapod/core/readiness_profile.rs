@@ -26,7 +26,7 @@ pub(crate) mod source;
 pub const REQUIRED_PROFILE: &str = "decapod.pr-readiness.v1";
 
 const RELEASE_WORKFLOW_PATH: &str = ".github/workflows/release.yml";
-const RELEASE_IMAGES_WORKFLOW_PATH: &str = ".github/workflows/release-images.yml";
+pub(crate) const RELEASE_IMAGES_WORKFLOW_PATH: &str = ".github/workflows/release-images.yml";
 const SPLIT_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:084586333f1bc3b49b0151ac124ab6a74004dcce9ab92813f7115431238d311f";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
@@ -306,6 +306,25 @@ impl SourceInventory {
                 .get(".github/workflows/ci.yml")
                 .map(String::as_str),
         )
+    }
+
+    // The tag-only image workflow is supported only with the matching archive definition.
+    pub(crate) fn validate_release_workflow_pair(&self) -> Result<(), PlanningFailure> {
+        let split_release = self.files.get(RELEASE_WORKFLOW_PATH).map(String::as_str)
+            == Some(SPLIT_RELEASE_WORKFLOW_DIGEST);
+        let release_images = self
+            .files
+            .get(RELEASE_IMAGES_WORKFLOW_PATH)
+            .map(String::as_str);
+        match (split_release, release_images) {
+            (false, None) | (true, Some(RELEASE_IMAGES_WORKFLOW_DIGEST)) => Ok(()),
+            (true, None) => Err(PlanningFailure::MissingSource(
+                RELEASE_IMAGES_WORKFLOW_PATH.into(),
+            )),
+            _ => Err(PlanningFailure::ControllerContractUnsupported(
+                RELEASE_IMAGES_WORKFLOW_PATH.into(),
+            )),
+        }
     }
 
     pub fn digest(&self) -> Result<String, PlanningFailure> {
@@ -644,31 +663,7 @@ pub(crate) fn required_source_catalog_for_provider(
             return Err(PlanningFailure::MissingSource((*path).into()));
         }
     }
-    // These tag-only images keep their existing publication recipe in a separate
-    // workflow. Require both reviewed definitions so neither a missing publisher
-    // nor the old release publisher plus a duplicate can be admitted.
-    let split_release = discovered
-        .files
-        .get(RELEASE_WORKFLOW_PATH)
-        .map(String::as_str)
-        == Some(SPLIT_RELEASE_WORKFLOW_DIGEST);
-    let release_images = discovered
-        .files
-        .get(RELEASE_IMAGES_WORKFLOW_PATH)
-        .map(String::as_str);
-    match (split_release, release_images) {
-        (false, None) | (true, Some(RELEASE_IMAGES_WORKFLOW_DIGEST)) => {}
-        (true, None) => {
-            return Err(PlanningFailure::MissingSource(
-                RELEASE_IMAGES_WORKFLOW_PATH.into(),
-            ));
-        }
-        _ => {
-            return Err(PlanningFailure::ControllerContractUnsupported(
-                RELEASE_IMAGES_WORKFLOW_PATH.into(),
-            ));
-        }
-    }
+    discovered.validate_release_workflow_pair()?;
     // This finite profile has no interpreter for a new source workflow or native
     // Buildkite pipeline. A changed review pin cannot add semantics by itself.
     for path in discovered.files.keys() {
