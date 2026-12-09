@@ -1113,6 +1113,11 @@
       "id": "issue-2034-verified-historical-integration",
       "summary": "Record verified standalone workspace integration",
       "input_digest": "sha256:15312b9d7233275d3870e8a6bf33f83a4001e50c077b8b3829dc8f7bb15ae2d9"
+    },
+    {
+      "id": "workspace-historical-v01825-merge",
+      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
+      "input_digest": "sha256:71297ab923fb3370f95f1ccef64188c2e30d89adb2c5a4fdeb74c939a02f5fe4"
     }
   ],
   "intents": {
