@@ -1222,6 +1222,11 @@
       "id": "cloud-consent-reconcile-prose-3034fe6df-VALIDATION",
       "summary": "Retain Cloud consent in VALIDATION",
       "input_digest": "sha256:49fd539b7ed03be07c3557e846403804c66a7e24107f62a7991c66ed17515568"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-3034fe6df-.manifest.json",
+      "summary": "Refresh Cloud consent evidence in .manifest.json",
+      "input_digest": "sha256:87dfbd002987402dd577ce92b98fc37d9686c5dd8e246dd52182696c29e6e2ec"
     }
   ],
   "intents": {
