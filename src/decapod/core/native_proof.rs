@@ -8,7 +8,8 @@
 //! escapes. Daemonizing, external writes/network, credentials and publication
 //! must be excluded by review or an upstream sandbox; they are unsupported here.
 use super::bounded_process::{
-    BoundedCommand, Cancellation, ProcessCapture, ProcessLimits, Termination,
+    BoundedCommand, Cancellation, ProcessCapture, ProcessCheck, ProcessLimits, Termination,
+    bounded_capture_with_check,
 };
 use super::readiness_evidence::{
     self as evidence, ApplicabilityFacts, CheckKey, CheckKind, CheckResult, Conclusion, Dependency,
@@ -1072,6 +1073,7 @@ fn execute_commands(
     budget: &mut Budget<'_>,
     remaining_output: usize,
     expected_toolchain: &str,
+    process_check: &mut Option<ProcessCheck<'_>>,
 ) -> io::Result<(ProcessCapture, Vec<StepDiagnostic>, Option<String>)> {
     let started = Instant::now();
     let deadline = started
@@ -1154,13 +1156,15 @@ fn execute_commands(
                 .env("TMP", scratch)
                 .env("TEMP", scratch)
                 .env("DECAPOD_NATIVE_PROOF_ACTIVE", "1");
-            command.bounded_capture(
-                ProcessLimits {
-                    timeout,
-                    max_output_bytes: allowance,
-                },
-                budget.cancel,
-            )
+            let limits = ProcessLimits {
+                timeout,
+                max_output_bytes: allowance,
+            };
+            if let Some(check) = process_check.as_deref_mut() {
+                bounded_capture_with_check(&mut command, limits, budget.cancel, check)
+            } else {
+                command.bounded_capture(limits, budget.cancel)
+            }
         })();
         let next = match next {
             Ok(next) => next,
@@ -1254,6 +1258,7 @@ pub(crate) fn capture_diagnostic(
         &mut budget,
         limits.max_output_bytes,
         &toolchain_digest,
+        &mut None,
     )?;
     match measured_toolchain(invocation, &mut budget) {
         Ok(current) if current == toolchain_digest => {}
@@ -1297,6 +1302,38 @@ pub fn run_native(
     snapshot: &OwnedExecutionSnapshot,
     cancel: &Cancellation,
 ) -> io::Result<NativeRun> {
+    run_native_controlled(
+        plan,
+        invocations,
+        inputs,
+        facts,
+        limits,
+        snapshot,
+        NativeRunControl {
+            cancel,
+            process_check: None,
+        },
+    )
+}
+
+pub(crate) struct NativeRunControl<'a> {
+    pub(crate) cancel: &'a Cancellation,
+    pub(crate) process_check: Option<ProcessCheck<'a>>,
+}
+
+pub(crate) fn run_native_controlled(
+    plan: &ExpectedPlan,
+    invocations: &BTreeMap<CheckKey, Invocation>,
+    inputs: &IdentityInputs,
+    facts: &ApplicabilityFacts,
+    limits: SuiteLimits,
+    snapshot: &OwnedExecutionSnapshot,
+    control: NativeRunControl<'_>,
+) -> io::Result<NativeRun> {
+    let NativeRunControl {
+        cancel,
+        mut process_check,
+    } = control;
     if !cfg!(any(target_os = "linux", target_os = "macos")) {
         return Err(io::Error::new(
             io::ErrorKind::Unsupported,
@@ -1473,6 +1510,7 @@ pub fn run_native(
             &mut budget,
             remaining_output,
             &actual_tool_digest,
+            &mut process_check,
         );
         let (captured, steps, execution_error) = match captured {
             Ok(capture) => capture,
