@@ -1127,6 +1127,11 @@
       "id": "workspace-build-scratch-v01825-native-review",
       "summary": "Record the v0.182.5 workspace specification review",
       "input_digest": "sha256:55c279b03e0bef1cfe86f351dd915ac7f51c92464fd844bf4242df56bf99d0fe"
+    },
+    {
+      "id": "workspace-build-scratch-merge-2327",
+      "summary": "Integrate accepted lifecycle ledger and capacity changes",
+      "input_digest": "sha256:5a8144810f11038ff26fc74f9a130b765a0fc29e1a14428cbf91ca0bf900e50f"
     }
   ],
   "intents": {
