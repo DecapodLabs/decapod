@@ -2698,3 +2698,7 @@ A missing, uninitialized ledger represents an empty inventory. Unreadable
 records, malformed events and unexpected filesystem types block storage
 and workstream capacity calculations. Reconciliation preserves resources
 until the authoritative inventory can be read.
+
+## Native snapshot references under concurrent work (#2325)
+
+Native bundle preparation captures the reviewed HEAD, accepted target and tag inventory. The source and prepared snapshot prove the reviewed material and complete staged index. An unrelated worktree can advance a branch outside the bundle during preparation.
