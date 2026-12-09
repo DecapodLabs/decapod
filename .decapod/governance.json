@@ -1102,6 +1102,11 @@
       "id": "cloud-consent-ordinary-cli",
       "summary": "Expose exact request and readback commands through the normal workspace policy CLI",
       "input_digest": "sha256:53d55b3fcd7f92f1589649c38b5fe2cf85c9c83801bb23dbdf068eabcaa93b4c"
+    },
+    {
+      "id": "cloud-consent-bound-results",
+      "summary": "Exercise exact signed transport selection, stable request reconciliation, and canonical confirmation links",
+      "input_digest": "sha256:15f8c4fad8db61a3ebef83ecd059e3ffa90dc2ec9835c4b2b9157cf722843bd5"
     }
   ],
   "intents": {

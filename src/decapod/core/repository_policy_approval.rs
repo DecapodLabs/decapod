@@ -1403,6 +1403,76 @@ mod cloud {
         }
 
         #[test]
+        fn cloud_consent_requires_exact_subject_and_trusted_confirmation_link() {
+            let subject = Subject {
+                base: "1111111111111111111111111111111111111111",
+                head: "2222222222222222222222222222222222222222",
+                tree: "3333333333333333333333333333333333333333".into(),
+                obligation: "repo.pr-readiness.v1:checked".into(),
+            };
+            let operation = "00000000-0000-4000-8000-000000000559";
+            let canonical = "00000000-0000-4000-8000-000000000560";
+            let proposal = CloudConsentProposal {
+                rationale: "Human review of the exact transition",
+                expires_in_seconds: 3600,
+            };
+            let receipt = json!({
+                "version":1, "status":"pending", "request_id":operation, "project_id":"owner/repo",
+                "capability":CAPABILITY, "obligation_id":subject.obligation, "base_commit":subject.base,
+                "candidate_commit":subject.head, "affected_commit":subject.head, "tree_oid":subject.tree,
+                "rationale":proposal.rationale, "consequences":CONSENT_CONSEQUENCES, "expires_at":"2099-01-01T00:00:00Z",
+                "consent_url":format!("https://decapodlabs.ai/darkmatter/?governance_request={operation}&project_id=owner%2Frepo"),
+            });
+            let checked =
+                extract_consent_state(&subject, &receipt, "owner/repo", operation, Some(&proposal))
+                    .unwrap();
+            assert_eq!(checked["request_id"], operation);
+            assert!(checked["decision_id"].is_null());
+            let mut wrong = receipt.clone();
+            wrong["candidate_commit"] = json!("4444444444444444444444444444444444444444");
+            assert!(
+                extract_consent_state(&subject, &wrong, "owner/repo", operation, Some(&proposal))
+                    .is_none()
+            );
+            let mut wrong = receipt.clone();
+            wrong["consent_url"] = json!("https://decapodlabs.ai.invalid/darkmatter/");
+            assert!(
+                extract_consent_state(&subject, &wrong, "owner/repo", operation, Some(&proposal))
+                    .is_none()
+            );
+            let mut reused = receipt;
+            reused["request_id"] = json!(canonical);
+            reused["consent_url"] = json!(format!(
+                "https://decapodlabs.ai/darkmatter/?governance_request={canonical}&project_id=owner%2Frepo"
+            ));
+            assert!(
+                extract_consent_state(&subject, &reused, "owner/repo", operation, Some(&proposal))
+                    .is_none()
+            );
+            reused["reused_existing"] = json!(true);
+            let checked =
+                extract_consent_state(&subject, &reused, "owner/repo", operation, Some(&proposal))
+                    .unwrap();
+            assert_eq!(checked["request_id"], canonical);
+            assert_eq!(checked["operation_id"], operation);
+            assert!(
+                extract_consent_state(&subject, &reused, "owner/repo", operation, None).is_none()
+            );
+            reused["status"] = json!("denied");
+            reused["decision_event_id"] = json!(operation);
+            let checked =
+                extract_consent_state(&subject, &reused, "owner/repo", canonical, None).unwrap();
+            assert_eq!(checked["status"], "denied");
+            assert!(checked["consent_url"].is_null());
+        }
+
+        #[test]
+        fn cloud_consent_uses_the_authorized_surface_for_each_transport() {
+            assert_eq!(governance_read_rpc("dpc_at_fixture"), GOVERNANCE_AGENT_RPC);
+            assert_eq!(governance_read_rpc("signed-human-fixture"), GOVERNANCE_RPC);
+        }
+
+        #[test]
         fn cloud_resolve_live_decision_auto_resolves_valid_and_rejects_invalid_or_unsupported() {
             let subject = Subject {
                 base: "a".repeat(40).leak(),
@@ -1560,7 +1630,7 @@ pub(crate) fn verify_cloud_receipt(
         };
         let Some((repo, decision)) = resolved else {
             return Err(DecapodError::ValidationError(
-                "CLOUD_POLICY_APPROVAL_NOT_FOUND: no live Decapod Cloud governance decision matched this exact candidate base, head, tree, and transition_id".into(),
+                "CLOUD_POLICY_APPROVAL_NOT_FOUND: no live Decapod Cloud governance decision matched this exact candidate base, head, tree, and transition_id. Request independent human consent with `decapod govern policy request-consent` and inspect it with `decapod govern policy consent-status`.".into(),
             ));
         };
         let now = time::OffsetDateTime::now_utc().unix_timestamp();
