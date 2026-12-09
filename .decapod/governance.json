@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
+    "accepted_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,72 +1088,39 @@
     }
   },
   "change": {
-    "id": "change_01M9CSUPERVISORY2053",
-    "base_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
+    "id": "change_01M9CQEGYG7DF9XAHNC10C7NPH",
+    "base_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim-2053-supervisory-delta": {
-      "statement": "observe.supervisory computes a strictly read-only, revision-relative delta over existing canonical intent, delegated decision, assumption, obligation, and proof records with explicit separation of observed recorded facts, agent-declared rationale, supported potential consequences, and unknowns, and reports partial/unavailable history instead of an empty delta.",
-      "falsifier": "Unit or integration test shows fabricated causal links from names/timestamps, missing/partial baseline reported as empty delta, or datastore mutation during observe.supervisory.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
-      ]
-    },
-    "claim-2054-bounded-human-deps": {
-      "statement": "observe.supervisory surfaces only irreducible actionable human decisions/authentication with exact subject, revision, scope, why agent verification cannot settle it, options/consequences where known, required authority, expiry, and permitted continuation, with zero routine kernel administration, zero human CLI commands, and is_observation_baseline_only=true.",
-      "falsifier": "Adversarial test shows routine Decapod CLI commands, operator env-var instructions, manual receipt IDs, or autonomous-repairable work leaking into actionable_human_dependencies.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/observability_projections.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
-      ]
-    },
-    "claim-2277-phase2-read-ops": {
-      "statement": "docs/datastore-v2/logical_contract_v1.json registers observe.supervisory across its canonical tables and adds a machine-consumable read_side_observation_operations Phase 2 catalog verified 1-to-1 against ALLOWLISTED_OBSERVE_RPC_OPS with valid canonical inventory_digest and zero new database tables or fifth invariant.",
-      "falsifier": "datastore_contract, single_datastore, or semantic_inventory_conformance_2277 fails on digest, table catalog, trigger catalog, or read-side observation operation parity.",
-      "status": "supported",
-      "proof_refs": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "tests/datastore_contract.rs",
-        "tests/semantic_inventory_conformance_2277.rs",
-        "tests/single_datastore.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "sup-00-governance-journal",
-      "summary": "Record supervisory re-entry (#2053/#2054) and #2277 Phase 2 governance plan, claims, and trajectory",
-      "input_digest": "sha256:b5d4d8e888ab236306ec267c4adcb5cf4af3923c81cf2d405f802d8682514ada"
-    },
-    {
-      "id": "sup-23-spec-reviews",
-      "summary": "Record current-content-bound Living Spec reviews for supervisory re-entry (#2053/#2054/#2277)",
-      "input_digest": "sha256:356281d2a066217d5832f702ba0aeeb099b8cd955f241c8ec55aabf4824fc77a"
+      "id": "workspace-convergence-plan-initial",
+      "summary": "Record the bounded workspace reclamation scope",
+      "input_digest": "sha256:93d3234d22e36cb4c49d2710345a70c208a340c95c1131d1a1526cad81eb7c03"
     }
   ],
   "intents": {
-    "intent:run_01M9CSUPERVISORY2053": {
+    "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:run_01M9CSUPERVISORY2053",
+      "id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Advance DecapodLabs/decapod#2053 + #2054 (Supervisory Re-entry) and align with #2277 Phase 2 (read-side semantic observation operation coverage) in one cohesive PR.",
-      "refined_intent": "Add strictly read-only observe.supervisory projection & CLI/RPC operation reusing canonical SQLite/Git/governance records, update logical_contract_v1.json with Phase 2 read-side operation coverage, and verify with unit, adversarial integration, and conformance tests.",
+      "raw_intent": "Prevent bounded daemonless workspace reclamation starvation\n\nReproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+      "refined_intent": "Prevent bounded daemonless workspace reclamation starvation\n\nReproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1165,198 +1132,212 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Implement canonical read-only supervisory re-entry projection (observe.supervisory) computing revision-relative decision, assumption, obligation, and proof deltas plus P0-hygienic bounded actionable human dependencies, and align #2277 Phase 2 read-side semantic observation operation coverage in logical_contract_v1.json and conformance tests.",
-      "phases": [],
-      "proof_hooks": [
-        "decapod validate"
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting strictly read-only capture_observation_with + PRAGMA query_only SQLite reads, anti-fabrication edge semantics, P0 hygiene barrier, and #2277 Phase 2 catalog reconciliation.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md documenting observe.supervisory RPC/HTTP/CLI contract, SupervisoryReentryQuery/Projection fields, read_side_observation_operations catalog, and verification suites.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; no new daemon, background process, database migration, or operational deployment steps are introduced.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
-          "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; observe.supervisory is strictly read-only, non-authoritative, PRAGMA query_only, and preserves all P0 #1949/#2294 boundaries without expanding trust or authority.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         }
       ],
+      "human_questions": [],
+      "intent": "Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
+      "phases": [],
+      "proof_hooks": [
+        "Catch starvation on accepted source, verify bounded normal invocations and durable traversal, and preserve active scratch, workspaces, and cleanup fences across stale or missing ledger state."
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Supervisory Re-entry Delta (#2053/#2054) & #2277 Phase 2 Read-Side Operation Coverage",
+      "title": "Prevent bounded daemonless workspace reclamation starvation",
       "todo_ids": [
-        "feat_01m9cafazsthe88y"
+        "cicd_01m9cq571jxrdrye"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796788464Z"
+      "updated_at": "1796797375Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:78904ed0dccb5df046f724573d0c2e755b9862e4f2d8d5dd689eb6933fc1b8c4",
-      "checks": [
-        {
-          "name": "cargo_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "datastore_contract",
-          "status": "passed"
-        },
-        {
-          "name": "interop_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "observability_projections",
-          "status": "passed"
-        },
-        {
-          "name": "semantic_inventory_conformance_2277",
-          "status": "passed"
-        },
-        {
-          "name": "single_datastore",
-          "status": "passed"
-        },
-        {
-          "name": "supervisory_reentry_2053_2054",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:5c8ff2df4bde7c1f258f8244187217a50c05da93c546d768dfa3ac47166498f6",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:run_01M9CSUPERVISORY2053",
-            "event_id": "event:4",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "run_01M9CSUPERVISORY2053": {
-            "evidence_only": true,
-            "id": "run_01M9CSUPERVISORY2053",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections/server.rs",
-                  "src/decapod/core/schemas.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "src/decapod/core/observability_projections/supervisory.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/core/observability_projections/server.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "tests/datastore_contract.rs",
-                  "tests/supervisory_reentry_2053_2054.rs"
-                ],
-                "proof_refs": [
-                  "supervisory_reentry_2053_2054",
-                  "datastore_contract",
-                  "single_datastore",
-                  "semantic_inventory_conformance_2277",
-                  "observability_projections",
-                  "interop_unit_tests",
-                  "cargo_fmt",
-                  "cargo_clippy"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
+      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/server.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "src/decapod/core/schemas.rs"
-      ],
-      "intent_id": "intent:run_01M9CSUPERVISORY2053",
-      "modified_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/cli.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/server.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/datastore_contract.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "run_id": "run_01M9CSUPERVISORY2053",
+      "run_id": "branch_01M9CQEHA6XGW7C8TKB452KRMD",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9cafazsthe88y",
+      "task_id": "cicd_01m9cq571jxrdrye",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
