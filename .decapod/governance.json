@@ -1123,6 +1123,11 @@
       "id": "issue-2034-verified-convergence",
       "summary": "Record tested workspace scan continuation and inventory gates",
       "input_digest": "sha256:42481f30ef08978356b701f2ba10ca1cb32d47bbdbed1a04f83acb57f2122eeb"
+    },
+    {
+      "id": "workspace-convergence-v01825-merge",
+      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
+      "input_digest": "sha256:cad910952d5c5f14a58e6556fd8ffc629af991d819cf3f26ac29489be0410e18"
     }
   ],
   "intents": {
