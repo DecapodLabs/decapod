@@ -1896,3 +1896,7 @@ The native status response derives custody from the explicit caller with a verif
 ## Keep Cloud security evidence separate from retained Local storage
 
 Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+
+## Sender-bound Cloud consent for policy transitions (#2322)
+
+The client requires the sender-bound operational Cloud session and checks repository, obligation, commits, tree and request ID in the response. Only a canonical first-party consent URL can be handed to the reviewer. A scoped request receipt records state and the live decision resolver independently authorizes its use. Local approval and separately accessible historical receipts retain their existing authority boundaries.
