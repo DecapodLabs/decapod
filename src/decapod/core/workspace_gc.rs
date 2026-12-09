@@ -1491,7 +1491,7 @@ pub fn run_gc_with_providers(
             });
             let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
             if recorded_claim || active_claim {
-                let recovery = if !options.dry_run {
+                let recovery = if active_claim && !options.dry_run {
                     ownership
                         .as_ref()
                         .filter(|owned| owned.producer_lease() && owned.container_expected())
