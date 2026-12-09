@@ -1102,6 +1102,11 @@
       "id": "issue-2035-accepted-source",
       "summary": "Integrate accepted source for authoritative lifecycle inventory",
       "input_digest": "sha256:b0340da105e17eddfdeeb4f6bdd07c9fd34bf502b3b133d58c4519a0dcc8b526"
+    },
+    {
+      "id": "issue-2035-requalified-plan",
+      "summary": "Bind lifecycle inventory scope to accepted source",
+      "input_digest": "sha256:7460bf98141630e7d97594842be52799558d8897417c866d60d4a4fb93e70736"
     }
   ],
   "intents": {
@@ -1315,7 +1320,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796797915Z"
+      "updated_at": "1796798858Z"
     },
     "trajectory": {
       "active_boundaries": [
