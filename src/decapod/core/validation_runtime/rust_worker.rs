@@ -274,6 +274,36 @@ fn metal_tools(
     Ok(())
 }
 
+fn committed_workspace_policy(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    revision: &str,
+) -> io::Result<crate::cli::WorkspaceConfigSection> {
+    #[derive(Deserialize)]
+    struct CommittedPolicy {
+        #[serde(default)]
+        workspace: crate::cli::WorkspaceConfigSection,
+    }
+
+    let unavailable = || {
+        invalid(format!(
+            "WORKSPACE_DISK_POLICY_UNAVAILABLE: could not read [workspace] from {revision}:{CONFIG}"
+        ))
+    };
+    if git(options, budget, &["ls-tree", "-z", revision, "--", CONFIG])
+        .map_err(|_| unavailable())?
+        .is_empty()
+    {
+        return Ok(crate::cli::WorkspaceConfigSection::default());
+    }
+    let bytes = git(options, budget, &["show", &format!("{revision}:{CONFIG}")])
+        .map_err(|_| unavailable())?;
+    let config: CommittedPolicy =
+        toml::from_str(std::str::from_utf8(&bytes).map_err(|_| unavailable())?)
+            .map_err(|_| unavailable())?;
+    Ok(config.workspace)
+}
+
 fn check_disk_reserve(path: &Path, required: u64) -> io::Result<()> {
     if required == 0 {
         return Ok(());
@@ -316,11 +346,8 @@ pub(super) fn execute(
             "RUST_WORKER_POLICY_STALE: canonical recipe differs",
         ));
     }
-    let policy = workspace_capacity::load_committed_workspace_policy(
-        &options.root,
-        &primary_identity.accepted_base_revision,
-    )
-    .map_err(io::Error::other)?;
+    let policy =
+        committed_workspace_policy(options, budget, &primary_identity.accepted_base_revision)?;
     let proof_reserve = workspace_capacity::effective_disk_floor(&policy, directory)?;
     check_disk_reserve(directory, proof_reserve)?;
     let directory = directory.join("rust-workers");
