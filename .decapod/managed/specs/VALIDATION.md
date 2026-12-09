@@ -3035,7 +3035,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d`
+- Repository signal fingerprint: `87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3186,11 +3186,18 @@ The request-failure tests write their synthetic Git and GitHub CLI scripts in a 
 
 An authenticated validation read for GitHub workflow or run metadata can retry a classified temporary response once within the original request budget. The retry checks authorization again and retains the existing immutable source, workflow, run, and attempt validation. Access denials, cancellation, and output limits terminate the read. Foreign or superseded runs remain ineligible as proof.
 
-### Independently retryable release workflows
+### Incomplete GitHub custody upload observations
 
-The reviewed release workflow transition moves the existing tag-only container
-jobs to their own workflow. The source proof controller accepts the current
-single workflow or the exact pair of reviewed archive and image workflows.
-A missing companion, unknown workflow, changed digest, or duplicate image
-publisher remains a planning error. The existing source proof obligations
-and provider evidence remain required.
+For a required job already reported successful in the authenticated GitHub
+attempt, source custody may recheck the same attempt's jobs once if its upload
+step is absent or still pending. The recheck preserves the existing deadline,
+job identity, other job evidence, and original archive inventory. It accepts
+only one completed, successful upload step. The archive and its inner
+producer evidence still require independent verification.
+
+### Datastore inventory qualification and package versions
+
+The logical datastore inventory names the release and accepted source that
+qualified it. The conformance test pins that pair and independently checks
+the live SQLite schema, format versions, and canonical inventory digest.
+A package-only version bump preserves the reviewed inventory identity.

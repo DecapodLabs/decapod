@@ -1381,6 +1381,7 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
         source_coverage: vec![],
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest =
         command_contract_digest(&commands, &contract).expect("command contract digest");

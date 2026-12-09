@@ -6647,6 +6647,59 @@ fn renew_agent_session_core(
     Ok((updated, password_delivery))
 }
 
+/// Classify automatic session eligibility using the configured policy store.
+/// Bootstrap may precede the agent registry. An unreadable store or registry
+/// cannot authorize issuance.
+fn is_privileged_session_identity(
+    store_root: &Path,
+    agent_id: &str,
+) -> Result<bool, error::DecapodError> {
+    if matches!(agent_id, "operator" | "decapod" | "cli") {
+        return Ok(true);
+    }
+    let unavailable = || {
+        error::DecapodError::ValidationError(format!(
+            "SESSION_TRUST_UNAVAILABLE: could not confirm automatic session eligibility for agent '{agent_id}' from the policy datastore"
+        ))
+    };
+    let db_path = plugins::policy::policy_db_path(store_root);
+    match std::fs::symlink_metadata(&db_path) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Ok(meta) if meta.is_file() || meta.file_type().is_symlink() => {}
+        _ => return Err(unavailable()),
+    }
+    let db_str = db_path.to_str().ok_or_else(unavailable)?;
+    let conn = core::db::db_connect_for_validate(db_str).map_err(|_| unavailable())?;
+    // Local initialization can open the canonical database before it creates
+    // the agent registry. Require a successful schema read before treating
+    // this state as ordinary bootstrap.
+    let registry_kind: Option<String> = conn
+        .query_row(
+            "SELECT (SELECT type FROM sqlite_master WHERE name = 'agents' COLLATE NOCASE)",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|_| unavailable())?;
+    match registry_kind.as_deref() {
+        None => return Ok(false),
+        Some("table") => {}
+        Some(_) => return Err(unavailable()),
+    }
+    let trust =
+        plugins::policy::actor_trust_level_on_conn(&conn, agent_id).map_err(|_| unavailable())?;
+    match trust.as_str() {
+        "untrusted" | "basic" => Ok(false),
+        "verified" | "core" => Ok(true),
+        _ => Err(unavailable()),
+    }
+}
+
+fn privileged_auto_acquire_denied(agent_id: &str, detail: &str) -> error::DecapodError {
+    error::DecapodError::ValidationError(format!(
+        "PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED: privileged or reserved identity '{agent_id}' cannot auto-acquire a session ({detail}). Basic-trust agents must operate under their own agent identity and consume independently authenticated human decision receipts via `decapod govern policy consume`."
+    ))
+}
+
 fn ensure_session_valid_in_dir(
     project_root: &Path,
     agent_id: &str,
@@ -6654,10 +6707,19 @@ fn ensure_session_valid_in_dir(
     allow_process_cache: bool,
 ) -> Result<(), error::DecapodError> {
     let no_auto_acquire = session_no_auto_acquire();
-    let strict_no_auto = !allow_process_cache || no_auto_acquire;
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
+    // An existing session authenticates through its own credentials. Consult
+    // policy only for recovery and issuance so that valid requests can report
+    // datastore contention from the operation that actually needs the store.
+    let is_privileged = || {
+        matches!(
+            is_privileged_session_identity(&store_root, agent_id),
+            Ok(true)
+        )
+    };
+    let strict_no_auto = !allow_process_cache || no_auto_acquire;
     let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
     let expired_local_agents = if is_cloud {
         cleanup_expired_sessions(project_root, None)?
@@ -6673,6 +6735,12 @@ fn ensure_session_valid_in_dir(
         read_agent_session_with_governance_fallback(project_root, agent_id)?
     };
     let Some((session, session_root)) = session_lookup else {
+        if is_privileged() {
+            return Err(privileged_auto_acquire_denied(
+                agent_id,
+                "no pre-established active session found",
+            ));
+        }
         if no_auto_acquire || (!allow_process_cache && agent_id != "unknown") {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: SESSION_REQUIRED: no active session found for agent '{agent_id}'"
@@ -6683,6 +6751,12 @@ fn ensure_session_valid_in_dir(
 
     let backend = configured_session_backend(project_root);
     if !session_token_matches_backend(&session.token, backend) {
+        if is_privileged() {
+            return Err(privileged_auto_acquire_denied(
+                agent_id,
+                "session backend mismatch",
+            ));
+        }
         if no_auto_acquire {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
@@ -6706,6 +6780,12 @@ fn ensure_session_valid_in_dir(
                 &[agent_id.to_string()],
             );
         }
+        if is_privileged() {
+            return Err(privileged_auto_acquire_denied(
+                agent_id,
+                "existing session expired",
+            ));
+        }
         if no_auto_acquire || (!allow_process_cache && agent_id != "unknown") {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: SESSION_EXPIRED: session expired for agent '{agent_id}'"
@@ -6714,11 +6794,13 @@ fn ensure_session_valid_in_dir(
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
     }
 
-    if agent_id == "unknown" && !strict_no_auto {
-        return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
-    }
-
     let Some(supplied_p) = supplied_password else {
+        if is_privileged() {
+            return Err(privileged_auto_acquire_denied(
+                agent_id,
+                "explicit pre-established session password required",
+            ));
+        }
         if strict_no_auto {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: SESSION_REQUIRED: explicit session password required for agent '{agent_id}'"
@@ -6728,6 +6810,12 @@ fn ensure_session_valid_in_dir(
     };
     let supplied_hash = hash_password(supplied_p, &session.token);
     if supplied_hash != session.password_hash {
+        if is_privileged() {
+            return Err(privileged_auto_acquire_denied(
+                agent_id,
+                "supplied session password does not match active session",
+            ));
+        }
         if strict_no_auto {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: invalid session password for agent '{agent_id}'"
@@ -6762,6 +6850,15 @@ fn auto_acquire_session_with_cache(
     agent_id: &str,
     allow_process_cache: bool,
 ) -> Result<(), error::DecapodError> {
+    let store_root = find_governance_root(project_root)
+        .join(".decapod")
+        .join("data");
+    if is_privileged_session_identity(&store_root, agent_id)? {
+        return Err(privileged_auto_acquire_denied(
+            agent_id,
+            "auto-acquisition is prohibited for privileged or reserved identities",
+        ));
+    }
     let issued = now_epoch_secs();
     let expires = issued.saturating_add(session_ttl_secs());
     let token = new_session_token(configured_session_backend(project_root));
@@ -17916,7 +18013,12 @@ mod rpc_handlers {
                 let result = ValidateRunResult {
                     success: true,
                     report: "All validation gates passed".to_string(),
-                    scope: if invocation.target.is_some() {
+                    scope: if invocation.target.is_some()
+                        || matches!(
+                            readiness.scope,
+                            core::repository_profile::READINESS_SCOPE
+                                | core::repository_profile::LOCAL_GIT_READINESS_SCOPE
+                        ) {
                         readiness.scope.into()
                     } else {
                         scope.label().into()

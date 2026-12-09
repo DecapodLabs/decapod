@@ -1938,12 +1938,11 @@ pub fn build_recovery_input_from_symptoms(
             });
             push_op(RecoveryCandidateOp {
                 op_id: format!("op.human_grant.{idx}"),
-                op: "govern.policy.approve".to_string(),
-                reason: "Requires explicit out-of-band human principal authorization executed under a core-trust operator identity (for example DECAPOD_AGENT_ID=operator) with human attribution (--actor <maintainer>)".to_string(),
+                op: "policy.transition.consume_receipt".to_string(),
+                reason: "Present the bounded human decision gate for out-of-band maintainer authorization; once an independently authenticated decision receipt is issued (signed Ed25519 receipt, live maintainer GitHub PR approval, or Cloud decision), the requesting agent consumes it via policy.transition.consume_receipt to resume validation (humans decide; agents execute; Decapod adjudicates).".to_string(),
                 required_params: vec![
-                    "approval_id".to_string(),
-                    "operator_identity".to_string(),
-                    "actor".to_string(),
+                    "transition_id".to_string(),
+                    "decision_receipt".to_string(),
                 ],
                 clears_predicates: vec![pid],
                 requires_predicates_cleared: vec![],

@@ -84,6 +84,7 @@ fn accepted_global_conflict_has_one_source_backed_blocker_across_all_phases() {
         source_coverage: vec![],
         executions: Default::default(),
         targets: Default::default(),
+        non_verification_paths: Vec::new(),
     });
     config.proof.selected_work = Some(work.clone());
     fs::write(

@@ -560,6 +560,18 @@
         "statement": "Explicit accepted selected roots map uniquely through existing obligations and supported eq/ne relations are checked globally without asserting implementation correctness.",
         "status": "open"
       },
+      "claim:semantic-inventory-2277-phase1": {
+        "falsifier": "Any live SQLite column/type/notnull/PK/FK/index/trigger/digest drift passes datastore_contract or single_datastore; unresolved depends_on is conflated with FK task_dependencies; secondary task_owners grants primary custody; mismatched revision/policy/lease, revoked decision/approval, stale health_cache, or cross-repo ID collision passes as valid proof; or cloud_parity_matrix still advertises todo.db for local_carrier.",
+        "proof_refs": [
+          "docs/datastore-v2/logical_contract_v1.json",
+          "src/decapod/core/cloud_parity_matrix.rs",
+          "tests/datastore_contract.rs",
+          "tests/semantic_inventory_conformance_2277.rs",
+          "tests/single_datastore.rs"
+        ],
+        "statement": "Release-bound logical_contract_v1.json (v0.181.4 / 6ff10ff9a) matches the live initialized SQLite catalog across all 36 runtime tables (columns, types, nullability, PKs, FKs, indexes, partial predicates, triggers), stamps a verified inventory_digest, enriches semantic entity/relationship/artifact/path/coverage descriptors without introducing a new graph DB, event store, or fifth invariant, fixes stale todo.db local_carrier refs in cloud_parity_matrix.rs, and passes executable conformance and #2277 adversarial reconstruction tests.",
+        "status": "open"
+      },
       "claim:source-version-release-projections": {
         "falsifier": "A genuine preserved-source release is rejected, or a differently versioned/fingerprinted header, altered payload, foreign origin, changed source/configuration/manifest or staged edit gains release-only proof.",
         "statement": "A classified version-only Decapod release preserves exactly its committed canonical source entrypoint versions under the existing verified source policy, while replacement headers, payloads, foreign origin and non-projection drift are refused.",
@@ -967,6 +979,7 @@
       "trajectory:06645c9215349379": "custody isolation is container, but this host has no Docker; the work uses a git worktree workspace",
       "trajectory:083d2ad8e4cb2b22": "Current v2 mutation receipts and Dactyl 0.13.0 native consumer require fresh full proof; prior source proof is historical.",
       "trajectory:090ca62e2848cd74": "All8 authored spec bodies and exact proof config preserved through supported native init recovery; raw decoder scope remains separate from autonomous run coverage.",
+      "trajectory:10631bdd20216258": "Remote Postgres catalog proof remains pending live hosted catalog verification; full PR readiness requires plain decapod validate passing against exact HEAD and origin/master.",
       "trajectory:11bb64be5869625d": "claude (#1888), codex-cli usage limit, and opencode unauthenticated remain external host credential gates",
       "trajectory:13217192dadb3ee3": "No local prerequisite suite run; remote full validation remains required",
       "trajectory:14bb95d52b8efabf": "Fresh complete exact-candidate CI required after cloud test contract correction",
@@ -1104,6 +1117,11 @@
       "id": "issue-2306-paired-controller-review",
       "summary": "Record source proof review for the release workflow pair",
       "input_digest": "sha256:203768ef8c5cd99ee08a6f4d19c536f3f0d64b07745baf93ffd62630ba72f967"
+    },
+    {
+      "id": "issue-2306-v1821-base",
+      "summary": "Integrate signed v0.182.1 into the paired release workflow controller candidate",
+      "input_digest": "sha256:f3fc810342cd79c9ac2cb915348fa02654feeaad04cef6ccd780fefacc979a1d"
     }
   ],
   "intents": {

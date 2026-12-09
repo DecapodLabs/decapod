@@ -471,6 +471,7 @@ impl TestRepo {
                 },
             )]),
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         let profile_id = if require_laya {
             "decapod.pr-readiness.v1"
@@ -814,6 +815,7 @@ fn candidate_base_branch_self_selection_cannot_bypass_accepted_gates_or_proof() 
             },
         )]),
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     let opts = runtime::Options {
         root: worktree.clone(),
