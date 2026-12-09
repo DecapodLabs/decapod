@@ -1123,6 +1123,11 @@
       "id": "workspace-historical-v01825-policy",
       "summary": "Bind existing workspace evidence to the signed release base",
       "input_digest": "sha256:22f30f2b58b2af858e8ff17505d83d67449b95b47128f3a7d8aca850666c256d"
+    },
+    {
+      "id": "workspace-historical-v01825-fresh-review",
+      "summary": "Review workspace specifications against v0.182.5",
+      "input_digest": "sha256:f41269a122d0df0f8a5c67c22751d3e2cebc56589bc395bc1806d88547a7bfb5"
     }
   ],
   "intents": {
@@ -1333,32 +1338,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The same merge and custody interfaces verify historical Git object trees and preserve unique paths.",
-          "reviewed_code_fingerprint": "889cd797bad847dfd366d8e8691ec10582c516f45c5f02b51cc6524439a8e9b3",
-          "reviewed_diff_fingerprint": "9d25b3c707143ad914153a66e6907e207bcacd25c2e719552a7306cb546b0fcb",
+          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
+          "reviewed_diff_fingerprint": "2efb4201c146101931a5c3cab0a2eecdfc1476d1d7a7b234d667e9c66267180c",
           "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The same merge and custody interfaces verify historical Git object trees and preserve unique paths.",
-          "reviewed_code_fingerprint": "889cd797bad847dfd366d8e8691ec10582c516f45c5f02b51cc6524439a8e9b3",
-          "reviewed_diff_fingerprint": "9d25b3c707143ad914153a66e6907e207bcacd25c2e719552a7306cb546b0fcb",
+          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
+          "reviewed_diff_fingerprint": "2efb4201c146101931a5c3cab0a2eecdfc1476d1d7a7b234d667e9c66267180c",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Describe integration evidence for historical no-local workspaces.",
-          "reviewed_code_fingerprint": "889cd797bad847dfd366d8e8691ec10582c516f45c5f02b51cc6524439a8e9b3",
-          "reviewed_diff_fingerprint": "9d25b3c707143ad914153a66e6907e207bcacd25c2e719552a7306cb546b0fcb",
+          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
+          "reviewed_diff_fingerprint": "2efb4201c146101931a5c3cab0a2eecdfc1476d1d7a7b234d667e9c66267180c",
           "spec_material_hash": "fc80ce804f03f50209de1880c5fd3ca3f714d096233982f3531da5883559c7e0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The same merge and custody interfaces verify historical Git object trees and preserve unique paths.",
-          "reviewed_code_fingerprint": "889cd797bad847dfd366d8e8691ec10582c516f45c5f02b51cc6524439a8e9b3",
-          "reviewed_diff_fingerprint": "9d25b3c707143ad914153a66e6907e207bcacd25c2e719552a7306cb546b0fcb",
+          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
+          "reviewed_diff_fingerprint": "2efb4201c146101931a5c3cab0a2eecdfc1476d1d7a7b234d667e9c66267180c",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1370,7 +1375,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800989Z"
+      "updated_at": "1796801110Z"
     },
     "trajectory": {
       "active_boundaries": [
