@@ -1112,6 +1112,11 @@
       "id": "snapshot-ref-spec-SECURITY",
       "summary": "Document captured native snapshot references in SECURITY",
       "input_digest": "sha256:25b7bd70f70b6729d6dcc54ecadefe18085c20f86f63aac0187327a13f9f2c2b"
+    },
+    {
+      "id": "snapshot-ref-spec-VALIDATION",
+      "summary": "Document captured native snapshot references in VALIDATION",
+      "input_digest": "sha256:bdf232bc54cc214899d2dfe343e3f2ca1e64e3b5a3159299f8af52633174716f"
     }
   ],
   "intents": {
