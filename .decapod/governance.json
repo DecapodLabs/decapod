@@ -1117,6 +1117,11 @@
       "id": "workspace-cloud-auth-spec-INTERFACES",
       "summary": "Document Cloud sign-in priority in INTERFACES",
       "input_digest": "sha256:bfb622c8a77eeee2e22f65ce3a78803731b1cb121ff2530711d0ebb67ec5440a"
+    },
+    {
+      "id": "workspace-cloud-auth-projection-.manifest.json",
+      "summary": "Refresh the Cloud workspace diagnostic evidence in .manifest.json",
+      "input_digest": "sha256:06172931cb826e7ce16bf0185cdfca1dcae1807084ceb385dad5e3711acc93e8"
     }
   ],
   "intents": {
