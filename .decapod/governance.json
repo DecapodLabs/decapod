@@ -1097,6 +1097,11 @@
       "id": "workspace-convergence-plan-initial",
       "summary": "Record the bounded workspace reclamation scope",
       "input_digest": "sha256:93d3234d22e36cb4c49d2710345a70c208a340c95c1131d1a1526cad81eb7c03"
+    },
+    {
+      "id": "issue-2034-accepted-source",
+      "summary": "Integrate the accepted release-workflow source for workspace validation",
+      "input_digest": "sha256:1ee24b5a04741603cf452c578f7d82452a30dc6a218ae165f6dceededee79f16"
     }
   ],
   "intents": {

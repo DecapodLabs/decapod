@@ -348,6 +348,7 @@ def decapod_targets():
                 "assets/tools/source_ci_custody.rs",
                 "assets/tools/source_ci_workflow_owned.rs",
                 ".github/workflows/release.yml",
+                ".github/workflows/release-images.yml",
             ] if path == "tests/release_workflow_policy.rs" else [
                 ".github/actions/ci-context/action.yml",
                 ".github/workflows/constitution-sync.yml",
@@ -427,6 +428,7 @@ def decapod_targets():
                 "Cargo.lock",
                 ".github/scripts/release-plan.sh",
                 ".github/workflows/release.yml",
+                ".github/workflows/release-images.yml",
                 ".github/workflows/decapod-validate.yml",
                 ".github/workflows/docs_sync.yml",
                 "assets/Dockerfile.workspace",
