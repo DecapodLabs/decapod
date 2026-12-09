@@ -7,6 +7,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.7](https://github.com/DecapodLabs/decapod/compare/v0.182.6...v0.182.7) - 2026-12-09
+
+### Other
+
+- Review GC projections with the published v0.182.6 controller
+- Refresh .manifest.json with released Decapod v0.182.6
+- Refresh Dockerfile.decapod with released Decapod v0.182.6
+- Refresh .manifest.json against the accepted v0.182.6 release
+- Refresh VALIDATION.md against the accepted v0.182.6 release
+- Refresh SEMANTICS.md against the accepted v0.182.6 release
+- Refresh SECURITY.md against the accepted v0.182.6 release
+- Refresh README.md against the accepted v0.182.6 release
+- Refresh OPERATIONS.md against the accepted v0.182.6 release
+- Refresh INTERFACES.md against the accepted v0.182.6 release
+- Refresh INTENT.md against the accepted v0.182.6 release
+- Refresh ARCHITECTURE.md against the accepted v0.182.6 release
+- Bind bounded workspace proof to the accepted release
+- Integrate the accepted v0.182.6 release into bounded workspace reconciliation
+- Refresh .manifest.json against the accepted lifecycle ledger
+- Refresh VALIDATION.md against the accepted lifecycle ledger
+- Refresh SEMANTICS.md against the accepted lifecycle ledger
+- Refresh SECURITY.md against the accepted lifecycle ledger
+- Refresh README.md against the accepted lifecycle ledger
+- Refresh OPERATIONS.md against the accepted lifecycle ledger
+- Refresh INTERFACES.md against the accepted lifecycle ledger
+- Refresh INTENT.md against the accepted lifecycle ledger
+- Refresh ARCHITECTURE.md against the accepted lifecycle ledger
+- Bind the continuation proof to the accepted ledger changes
+- Integrate the accepted lifecycle ledger checks into bounded workspace reconciliation
+- Refresh .manifest.json for compact scan candidates
+- Refresh VALIDATION.md for compact scan candidates
+- Refresh SEMANTICS.md for compact scan candidates
+- Refresh SECURITY.md for compact scan candidates
+- Refresh README.md for compact scan candidates
+- Refresh OPERATIONS.md for compact scan candidates
+- Refresh INTERFACES.md for compact scan candidates
+- Refresh INTENT.md for compact scan candidates
+- Refresh ARCHITECTURE.md for compact scan candidates
+- Review the compact bounded scan candidates
+- Keep scratch records out of checkout candidate storage
+- Refresh .manifest.json with the verified v0.182.5 controller
+- Refresh Dockerfile.decapod with the verified v0.182.5 controller
+- Record the v0.182.5 workspace specification review
+- Review workspace specifications against v0.182.5
+- Refresh .manifest.json after the signed release baseline
+- Refresh VALIDATION.md after the signed release baseline
+- Refresh SEMANTICS.md after the signed release baseline
+- Refresh SECURITY.md after the signed release baseline
+- Refresh README.md after the signed release baseline
+- Refresh OPERATIONS.md after the signed release baseline
+- Refresh INTERFACES.md after the signed release baseline
+- Refresh INTENT.md after the signed release baseline
+- Refresh ARCHITECTURE.md after the signed release baseline
+- Bind existing workspace evidence to the signed release base
+- Integrate signed v0.182.5 release metadata for workspace validation
+- Refresh .manifest.json for bounded workspace reclamation
+- Refresh VALIDATION.md for bounded workspace reclamation
+- Refresh SEMANTICS.md for bounded workspace reclamation
+- Refresh SECURITY.md for bounded workspace reclamation
+- Refresh README.md for bounded workspace reclamation
+- Refresh OPERATIONS.md for bounded workspace reclamation
+- Refresh INTERFACES.md for bounded workspace reclamation
+- Refresh INTENT.md for bounded workspace reclamation
+- Refresh ARCHITECTURE.md for bounded workspace reclamation
+- Record tested workspace scan continuation and inventory gates
+- Preserve the mixed workspace convergence proof specification
+- Bind the workspace continuation scope to accepted source
+- Integrate the accepted release-workflow source for workspace validation
+- Verify the durable receipt at the exact retired path
+- Keep unattempted scratch in bounded GC remaining counts
+- Document the mixed-inventory and Cloud failure regression
+- Document automatic workspace reclamation continuation
+- Exercise ordinary GC convergence and fail-closed Cloud inventory
+- Resume bounded GC across scratch and workspace candidates
+- Refuse workspace GC when the lifecycle inventory is unreadable
+- Record the bounded workspace reclamation scope
+
 ## [0.182.6](https://github.com/DecapodLabs/decapod/compare/v0.182.5...v0.182.6) - 2026-12-09
 
 ### Other
