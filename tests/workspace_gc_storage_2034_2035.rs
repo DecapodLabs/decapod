@@ -1670,6 +1670,8 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
     };
     let eligible_resolver =
         workspace_gc::PropodusWorkspaceRetirementResolver::new(&eligible_transport, "org_1/repo_1");
+    let checkout_bytes = workspace_storage::measure_directory_bytes(&wt).physical_bytes;
+    assert!(checkout_bytes > 0);
     let reclaimed_report = workspace_gc::run_gc_with_providers(
         &main_repo,
         &GcOptions {
@@ -1687,6 +1689,13 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
         "eligible Propodus #299 workspace must reclaim"
     );
     assert_eq!(reclaimed_report.reclaimed.len(), 1);
+    assert_eq!(reclaimed_report.physical_bytes_reclaimed, checkout_bytes);
+    assert_eq!(
+        workspace_storage::measure_directory_bytes(&wt).physical_bytes,
+        0
+    );
+    eprintln!("exact_fence_reclaimed_physical_bytes={checkout_bytes}");
+
     assert!(
         reclaimed_report.reclaimed[0]
             .cleanup_effect_digest
