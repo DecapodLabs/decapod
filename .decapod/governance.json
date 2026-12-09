@@ -1373,6 +1373,11 @@
       "id": "cloud-consent-reconcile-projection-a7b0b636a-VALIDATION.md",
       "summary": "Refresh reviewed release evidence in VALIDATION.md",
       "input_digest": "sha256:fd9e0fa49b9d7438036b6e04d4bdd3460643abe0075a734eac0413eff8bace66"
+    },
+    {
+      "id": "cloud-consent-reconcile-reviewed-a7b0b636a",
+      "summary": "Bind reviewed project specs to the accepted release",
+      "input_digest": "sha256:8e0498e525863b9b140cd6f5ab79424a5823c4a5f75bb9efff6a9a25b7d486ec"
     }
   ],
   "intents": {
@@ -1421,25 +1426,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Retain the signed Cloud consent contract and preserve the accepted release workflow requirements.",
-          "reviewed_code_fingerprint": "3b86809df32bc69dadec6e063e730a299f956939f69526b9d9aec692ed082a81",
-          "reviewed_diff_fingerprint": "c8387c9e31d8e5ea1840190a475a0c2ef039c2e20a148bf17e392a3e74e12c13",
+          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
+          "reviewed_code_fingerprint": "c3839e50d83bfdfe2b18bf32ee80d645814735cddf0995d82382690225311b18",
+          "reviewed_diff_fingerprint": "427b54066ad65c9d99e20a270e1d69baf04f4752782151667dcc88ee12b01737",
           "spec_material_hash": "c4c135bc4c81a42bb620ba0b90d63b2952a71c9ed620736d689d2f85682b33b0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Retain the signed Cloud consent contract and preserve the accepted release workflow requirements.",
-          "reviewed_code_fingerprint": "3b86809df32bc69dadec6e063e730a299f956939f69526b9d9aec692ed082a81",
-          "reviewed_diff_fingerprint": "c8387c9e31d8e5ea1840190a475a0c2ef039c2e20a148bf17e392a3e74e12c13",
+          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
+          "reviewed_code_fingerprint": "c3839e50d83bfdfe2b18bf32ee80d645814735cddf0995d82382690225311b18",
+          "reviewed_diff_fingerprint": "427b54066ad65c9d99e20a270e1d69baf04f4752782151667dcc88ee12b01737",
           "spec_material_hash": "c6854a59e7c5bf2c89f2241eb89a00dc7ac3b1e36e0c4ee53440622279bf7ede"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Retain the signed Cloud consent contract and preserve the accepted release workflow requirements.",
-          "reviewed_code_fingerprint": "3b86809df32bc69dadec6e063e730a299f956939f69526b9d9aec692ed082a81",
-          "reviewed_diff_fingerprint": "c8387c9e31d8e5ea1840190a475a0c2ef039c2e20a148bf17e392a3e74e12c13",
+          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
+          "reviewed_code_fingerprint": "c3839e50d83bfdfe2b18bf32ee80d645814735cddf0995d82382690225311b18",
+          "reviewed_diff_fingerprint": "427b54066ad65c9d99e20a270e1d69baf04f4752782151667dcc88ee12b01737",
           "spec_material_hash": "6c3b24a864d9dd9577b7244552c69c481c9d809a697645017dd0785e9e58166d"
         }
       ],
@@ -1451,7 +1456,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796798489Z"
+      "updated_at": "1796802546Z"
     },
     "trajectory": {
       "active_boundaries": [
