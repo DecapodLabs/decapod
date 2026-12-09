@@ -1116,6 +1116,8 @@ mod cloud {
         operation: &str,
         proposal: Option<&CloudConsentProposal<'_>>,
     ) -> Option<Value> {
+        use time::format_description::well_known::Rfc3339;
+
         if !request_matches(subject, response, project) {
             return None;
         }
@@ -1151,6 +1153,9 @@ mod cloud {
         let decision = response["decision_event_id"]
             .as_str()
             .filter(|value| uuid(value));
+        if proposal.is_none() && matches!(status, "authorized" | "denied") && decision.is_none() {
+            return None;
+        }
         Some(json!({
             "version": 1,
             "status": status,
@@ -1459,6 +1464,9 @@ mod cloud {
                 extract_consent_state(&subject, &reused, "owner/repo", operation, None).is_none()
             );
             reused["status"] = json!("denied");
+            assert!(
+                extract_consent_state(&subject, &reused, "owner/repo", canonical, None).is_none()
+            );
             reused["decision_event_id"] = json!(operation);
             let checked =
                 extract_consent_state(&subject, &reused, "owner/repo", canonical, None).unwrap();

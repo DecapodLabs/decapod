@@ -1187,6 +1187,11 @@
       "id": "cloud-consent-spec-reviewed",
       "summary": "Record review of the Cloud consent contract",
       "input_digest": "sha256:9d28f2ed7e6dccf619fe5742ed1373a5ea661c9f6ece6de58198d322c04eac4f"
+    },
+    {
+      "id": "cloud-consent-settled-readback",
+      "summary": "Parse expiry and require the canonical settled decision on reads",
+      "input_digest": "sha256:4d3b6fc07250b77cdb91e622d2e65692ba48959affe2f75b8433a72d92c13d62"
     }
   ],
   "intents": {
