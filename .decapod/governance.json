@@ -1114,6 +1114,11 @@
       "id": "ckpt-16-merge-master",
       "summary": "Integrate accepted origin/master (#2327) into #2322 branch",
       "input_digest": "sha256:ebe42200b38475e4ac816fe5b54fd79a1cf1d9489a5375c8eec06d7fc2b78811"
+    },
+    {
+      "id": "ckpt-28-merge-v01826",
+      "summary": "Integrate accepted origin/master (v0.182.6 release metadata) into #2322 branch",
+      "input_digest": "sha256:bb907eaa3089a3e051855eeab471ee2541bc21caeab86f0d9cc864914177ece2"
     }
   ],
   "intents": {
