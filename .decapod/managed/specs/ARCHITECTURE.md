@@ -2698,3 +2698,7 @@ A missing, uninitialized ledger represents an empty inventory. Unreadable
 records, malformed events and unexpected filesystem types block storage
 and workstream capacity calculations. Reconciliation preserves resources
 until the authoritative inventory can be read.
+
+## Cloud sign-in priority in workspace status
+
+Workspace status orders the existing local Cloud session readiness blocker ahead of branch and task custody diagnostics. The same check reports protected branch restrictions, and Local workspaces retain their custody guidance.
