@@ -1288,6 +1288,11 @@
       "id": "cloud-consent-reconcile-projection-546940520-.manifest.json",
       "summary": "Refresh reviewed release evidence in .manifest.json",
       "input_digest": "sha256:d4bed93f0ed25957c93b4b6102fdba76d4c49f47523798fa0111d37a940c5099"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-546940520-ARCHITECTURE.md",
+      "summary": "Refresh reviewed release evidence in ARCHITECTURE.md",
+      "input_digest": "sha256:981d87898a5c6e8b268fcfada2e027bded30730536321a7bbb16dcad668a67f1"
     }
   ],
   "intents": {
