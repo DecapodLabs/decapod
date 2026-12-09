@@ -102,7 +102,7 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
     // This tuple identifies the source and release that qualified the inventory.
     assert_eq!(
         (contract_release, pinned_sha),
-        ("0.181.9", "1cdac9aa5ebd591f8f2846c48093240fff207c04"),
+        ("0.182.2", "1d24fd26d53e168dd9a3ad5197ba8c27b43e4557"),
         "release-bound inventory must identify its reviewed source"
     );
     assert_eq!(pinned_sha.len(), 40);
@@ -720,12 +720,81 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
         "decision_and_supersession",
         "advisory_context_graph",
         "historical_evidence_after_workspace_retirement",
+        "supervisory_reentry_delta",
     ] {
         assert!(
             path_ids.contains(required_path),
             "missing canonical relationship path {required_path}"
         );
     }
+
+    // 6b. Verify #2277 Phase 2 read-side semantic observation operation coverage matches runtime allowlist 1-to-1.
+    let read_side = contract["read_side_observation_operations"]
+        .as_object()
+        .expect("missing Phase 2 read_side_observation_operations section");
+    assert_eq!(
+        read_side["schema_version"],
+        "decapod.read-side-observation-coverage.v1"
+    );
+    assert_eq!(
+        read_side["blanket_cloud_parity_claimed"],
+        Value::Bool(false)
+    );
+    let read_side_ops = read_side["operations"]
+        .as_array()
+        .expect("read_side_observation_operations.operations");
+    let contract_observe_ops: BTreeSet<String> = read_side_ops
+        .iter()
+        .map(|o| {
+            let op_id = o["operation_id"]
+                .as_str()
+                .expect("operation_id")
+                .to_string();
+            assert_eq!(
+                o["read_only"],
+                Value::Bool(true),
+                "{op_id} must be read_only"
+            );
+            assert_eq!(
+                o["authoritative"],
+                Value::Bool(false),
+                "{op_id} must be non-authoritative"
+            );
+            assert_eq!(
+                o["session_required"],
+                Value::Bool(false),
+                "{op_id} must not require a mutating session"
+            );
+            assert_eq!(
+                o["local_support"], "implemented_operational",
+                "{op_id} must record local_support"
+            );
+            assert_ne!(
+                o["cloud_support"], "implemented_operational",
+                "{op_id} must not overclaim hosted operational parity without verified hosted proof"
+            );
+            for tbl in o["canonical_tables_read"]
+                .as_array()
+                .expect("canonical_tables_read")
+            {
+                let tbl_name = tbl.as_str().expect("table name");
+                assert!(
+                    contract_names.contains(tbl_name),
+                    "{op_id} references unknown canonical table {tbl_name}"
+                );
+            }
+            op_id
+        })
+        .collect();
+    let runtime_observe_ops: BTreeSet<String> =
+        decapod::core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect();
+    assert_eq!(
+        contract_observe_ops, runtime_observe_ops,
+        "read_side_observation_operations must match ALLOWLISTED_OBSERVE_RPC_OPS 1-to-1"
+    );
 
     // 7. Cross-check local_cloud_coverage_matrix against live core::cloud_parity_matrix.
     let matrix = cloud_parity_matrix::build_parity_matrix();

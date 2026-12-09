@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
+    "accepted_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,120 +1088,72 @@
     }
   },
   "change": {
-    "id": "change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
-    "base_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
+    "id": "change_01M9CSUPERVISORY2053",
+    "base_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2286-after-2278-composed-evidence": {
-      "statement": "Use the same targeted entrypoint selection for backup and regeneration. Both targeted and default backup tests passed on the exact composition, including implicit AGENTS.md and all-entrypoint precedence in the targeted fixture.",
-      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
+    "claim-2053-supervisory-delta": {
+      "statement": "observe.supervisory computes a strictly read-only, revision-relative delta over existing canonical intent, delegated decision, assumption, obligation, and proof records with explicit separation of observed recorded facts, agent-declared rationale, supported potential consequences, and unknowns, and reports partial/unavailable history instead of an empty delta.",
+      "falsifier": "Unit or integration test shows fabricated causal links from names/timestamps, missing/partial baseline reported as empty delta, or datastore mutation during observe.supervisory.",
       "status": "supported",
       "proof_refs": [
-        "tests/init_config_behavior.rs"
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "tests/supervisory_reentry_2053_2054.rs"
       ]
     },
-    "issue-2286-post-2315-composed-evidence": {
-      "statement": "Use the same targeted entrypoint selection for backup and regeneration. The exact composition passed the 39 non-Buildkite initialization integration tests, including targeted and default backups, implicit AGENTS.md and all-entrypoint precedence.",
-      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
+    "claim-2054-bounded-human-deps": {
+      "statement": "observe.supervisory surfaces only irreducible actionable human decisions/authentication with exact subject, revision, scope, why agent verification cannot settle it, options/consequences where known, required authority, expiry, and permitted continuation, with zero routine kernel administration, zero human CLI commands, and is_observation_baseline_only=true.",
+      "falsifier": "Adversarial test shows routine Decapod CLI commands, operator env-var instructions, manual receipt IDs, or autonomous-repairable work leaking into actionable_human_dependencies.",
       "status": "supported",
       "proof_refs": [
-        "tests/init_config_behavior.rs"
+        "tests/observability_projections.rs",
+        "tests/supervisory_reentry_2053_2054.rs"
       ]
     },
-    "issue-2286-v01814-targeted-init-proof": {
-      "statement": "Targeting AGENTS or CLAUDE preserves the authored bytes and active paths for all unselected entrypoints. All-entrypoint mode adopts all four, and default-mode backup still passes.",
-      "falsifier": "A targeted init removes an unselected active file or its authored bytes, or all-entrypoint mode misses a selected file.",
+    "claim-2277-phase2-read-ops": {
+      "statement": "docs/datastore-v2/logical_contract_v1.json registers observe.supervisory across its canonical tables and adds a machine-consumable read_side_observation_operations Phase 2 catalog verified 1-to-1 against ALLOWLISTED_OBSERVE_RPC_OPS with valid canonical inventory_digest and zero new database tables or fifth invariant.",
+      "falsifier": "datastore_contract, single_datastore, or semantic_inventory_conformance_2277 fails on digest, table catalog, trigger catalog, or read-side observation operation parity.",
       "status": "supported",
       "proof_refs": [
-        "tests/init_config_behavior.rs"
-      ]
-    },
-    "issue-2286-v01821-composed-evidence": {
-      "statement": "Use the same targeted entrypoint selection for backup and regeneration. The exact composition passed the 39 non-Buildkite initialization integration tests, including targeted and default backups, implicit AGENTS.md and all-entrypoint precedence.",
-      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/init_config_behavior.rs"
+        "docs/datastore-v2/logical_contract_v1.json",
+        "tests/datastore_contract.rs",
+        "tests/semantic_inventory_conformance_2277.rs",
+        "tests/single_datastore.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2286-v01814-scope",
-      "summary": "Record scoped targeted init repair",
-      "input_digest": "sha256:5e64aac8e80c8a68335211f3152019e5e5c2d537b36e3e85514cc677e1df4d9d"
+      "id": "sup-00-governance-journal",
+      "summary": "Record supervisory re-entry (#2053/#2054) and #2277 Phase 2 governance plan, claims, and trajectory",
+      "input_digest": "sha256:b5d4d8e888ab236306ec267c4adcb5cf4af3923c81cf2d405f802d8682514ada"
     },
     {
-      "id": "issue-2286-v01814-reviewed",
-      "summary": "Record verified targeted init evidence",
-      "input_digest": "sha256:712586c82fb07d6b944d1f481ef92140160514e73d1f360f5e2da760fbd7911b"
-    },
-    {
-      "id": "issue-2286-after-2278-merge",
-      "summary": "Integrate signed master after the signed TOML materiality release",
-      "input_digest": "sha256:8a84e761cbb6f052e87edff8280a3d68dcd11edb9beb68969f93d9d5a8a2b6fb"
-    },
-    {
-      "id": "issue-2286-after-2278-scope",
-      "summary": "Record current-base review for targeted entrypoint initialization",
-      "input_digest": "sha256:5fad1baea50a6c123aa4e1dbd40229884d1f80a41bcdfadf8cd71e1bfb14af2e"
-    },
-    {
-      "id": "issue-2286-after-2278-reviews",
-      "summary": "Record verified targeted initialization evidence",
-      "input_digest": "sha256:4fb6bc58329bb898766cc0a0438160b036279b3713e6ced409e2b1fa415be86f"
-    },
-    {
-      "id": "issue-2286-v01821-merge",
-      "summary": "Integrate signed master for targeted initialization on signed v0.182.1",
-      "input_digest": "sha256:a77ad707849acbad916f46d45a81b5260050f0fbe750c742c90602cca9919321"
-    },
-    {
-      "id": "issue-2286-v01821-scope",
-      "summary": "Record current-base review for targeted entrypoint initialization",
-      "input_digest": "sha256:a1a8965d554c6675c53c67715df5dd47d4ddc1d0b6a6fc1473d71d20b9b7a374"
-    },
-    {
-      "id": "issue-2286-v01821-reviews",
-      "summary": "Record verified targeted initialization evidence",
-      "input_digest": "sha256:b1ad9a2ba4c99f95b00f7a3c2ce265c4a1a061bba37ce87b851d09d4f41d1abf"
-    },
-    {
-      "id": "issue-2286-post-2315-merge",
-      "summary": "Integrate signed master for targeted initialization on signed v0.182.2",
-      "input_digest": "sha256:f9dcf69c6cd52ff6798c4c9493f50812011fa391dd5e616b66944b7fb7ba6330"
-    },
-    {
-      "id": "issue-2286-post-2315-scope",
-      "summary": "Record current-base review for targeted entrypoint initialization",
-      "input_digest": "sha256:fa43172e7d35c2bd3b08c554278aa0b70b54b62155e9aca6b652a300ffb8910d"
-    },
-    {
-      "id": "issue-2286-post-2315-reviews",
-      "summary": "Record verified targeted initialization evidence",
-      "input_digest": "sha256:d390dcb3ad3c02c75277882128f75fd474e97b1f3716664a1f504e87272a3409"
+      "id": "sup-23-spec-reviews",
+      "summary": "Record current-content-bound Living Spec reviews for supervisory re-entry (#2053/#2054/#2277)",
+      "input_digest": "sha256:356281d2a066217d5832f702ba0aeeb099b8cd955f241c8ec55aabf4824fc77a"
     }
   ],
   "intents": {
-    "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2": {
+    "intent:run_01M9CSUPERVISORY2053": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
+      "id": "intent:run_01M9CSUPERVISORY2053",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep unselected agent entrypoints active during targeted init (#2286)\n\nUse the same entrypoint selection for backups and regeneration. Preserve unselected authored files and test targeted and all-entrypoint modes.",
-      "refined_intent": "Keep unselected agent entrypoints active during targeted init (#2286)\n\nUse the same entrypoint selection for backups and regeneration. Preserve unselected authored files and test targeted and all-entrypoint modes.",
+      "raw_intent": "Advance DecapodLabs/decapod#2053 + #2054 (Supervisory Re-entry) and align with #2277 Phase 2 (read-side semantic observation operation coverage) in one cohesive PR.",
+      "refined_intent": "Add strictly read-only observe.supervisory projection & CLI/RPC operation reusing canonical SQLite/Git/governance records, update logical_contract_v1.json with Phase 2 read-side operation coverage, and verify with unit, adversarial integration, and conformance tests.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1214,99 +1166,197 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use the same targeted entrypoint selection for backup and regeneration.",
+      "intent": "Implement canonical read-only supervisory re-entry projection (observe.supervisory) computing revision-relative decision, assumption, obligation, and proof deltas plus P0-hygienic bounded actionable human dependencies, and align #2277 Phase 2 read-side semantic observation operation coverage in logical_contract_v1.json and conformance tests.",
       "phases": [],
       "proof_hooks": [
-        "Verify targeted agent flags, implicit AGENTS, all-entrypoint precedence and the existing default backup case."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
-          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
-          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
-          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
-          "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
+          "reason": "Updated ARCHITECTURE.md documenting strictly read-only capture_observation_with + PRAGMA query_only SQLite reads, anti-fabrication edge semantics, P0 hygiene barrier, and #2277 Phase 2 catalog reconciliation.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md documenting observe.supervisory RPC/HTTP/CLI contract, SupervisoryReentryQuery/Projection fields, read_side_observation_operations catalog, and verification suites.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document the selected entrypoint backup behavior, implicit AGENTS.md and all-entrypoint mode.",
-          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
-          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
+          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; no new daemon, background process, database migration, or operational deployment steps are introduced.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
           "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
-          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
+          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; observe.supervisory is strictly read-only, non-authoritative, PRAGMA query_only, and preserves all P0 #1949/#2294 boundaries without expanding trust or authority.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep unselected agent entrypoints active during targeted init (#2286)",
+      "title": "Supervisory Re-entry Delta (#2053/#2054) & #2277 Phase 2 Read-Side Operation Coverage",
       "todo_ids": [
-        "bugs_01m9a26f6z40pbxv"
+        "feat_01m9cafazsthe88y"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796781356Z"
+      "updated_at": "1796788464Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
       ],
-      "artifact_hash": "sha256:cffffea87a10b7a4987b3450ddfef2b33b6f9454de616827302e271e2eb88caa",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:78904ed0dccb5df046f724573d0c2e755b9862e4f2d8d5dd689eb6933fc1b8c4",
+      "checks": [
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "interop_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections",
+          "status": "passed"
+        },
+        {
+          "name": "semantic_inventory_conformance_2277",
+          "status": "passed"
+        },
+        {
+          "name": "single_datastore",
+          "status": "passed"
+        },
+        {
+          "name": "supervisory_reentry_2053_2054",
+          "status": "passed"
+        }
+      ],
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
+            "intent_id": "intent:run_01M9CSUPERVISORY2053",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
+            "intent_id": "intent:run_01M9CSUPERVISORY2053",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_01M9CSUPERVISORY2053",
+            "event_id": "event:4",
+            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run_01M9CSUPERVISORY2053": {
+            "evidence_only": true,
+            "id": "run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "src/decapod/core/schemas.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/datastore_contract.rs",
+                  "tests/supervisory_reentry_2053_2054.rs"
+                ],
+                "proof_refs": [
+                  "supervisory_reentry_2053_2054",
+                  "datastore_contract",
+                  "single_datastore",
+                  "semantic_inventory_conformance_2277",
+                  "observability_projections",
+                  "interop_unit_tests",
+                  "cargo_fmt",
+                  "cargo_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "inspected_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/schemas.rs"
+      ],
+      "intent_id": "intent:run_01M9CSUPERVISORY2053",
+      "modified_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/datastore_contract.rs",
+        "tests/supervisory_reentry_2053_2054.rs"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9A2BDFXNFCXGYZA5KWA5GW2",
+      "run_id": "run_01M9CSUPERVISORY2053",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9a26f6z40pbxv",
+      "task_id": "feat_01m9cafazsthe88y",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

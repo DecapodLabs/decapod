@@ -13,6 +13,7 @@ pub mod provenance;
 pub mod server;
 pub mod snapshot;
 pub mod specs;
+pub mod supervisory;
 pub mod telemetry;
 pub mod timeline;
 pub mod validation_plan;
@@ -47,6 +48,16 @@ pub use specs::{
     PaginationMetadata, PlanSummaryProjection, ReceiptIntegrityProjection, SpecFileProjection,
     SpecSecurityFlags, SpecsGovernanceProjection, SpecsManifestProjection, SpecsProjectionQuery,
     TraversalEdge, inspect_spec_text_security, project_specs_and_governance,
+};
+pub use supervisory::{
+    ActionableHumanDependency, AssumptionDeltaRecord, AssumptionProofDelta, BaselineObservationRef,
+    BaselineResolutionStatus, DecisionAuthorityClass, DecisionDisposition,
+    DecisionOptionConsequence, EpistemicClass, HistoryCompleteness, IntentConstraintDelta,
+    MaterialDecisionDelta, NonHumanWorkSummary, ObligationChangeKind, ObligationDeltaRecord,
+    ProofApplicabilityDelta, RelationBasis, SUPERVISORY_SCHEMA_VERSION,
+    SupervisoryEpistemicSummary, SupervisoryReentryProjection, SupervisoryReentryQuery,
+    SupervisoryStatement, WorkDependencyClass, is_routine_kernel_admin_or_cli_noise,
+    project_supervisory_reentry, render_supervisory_human,
 };
 pub use telemetry::{
     EvidenceOriginClass, ExecutionTelemetryProjection, TelemetryBucket, TelemetryEventSample,

@@ -3716,6 +3716,29 @@ pub(crate) enum ObserveCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
+    /// Read-only supervisory re-entry revision-relative delta and bounded actionable human dependencies (#2053, #2054)
+    Supervisory {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        baseline_ref: Option<String>,
+        #[clap(long)]
+        since_seq: Option<u64>,
+        #[clap(long)]
+        since_revision: Option<String>,
+        #[clap(long)]
+        task_id: Option<String>,
+        #[clap(long)]
+        intent_id: Option<String>,
+        #[clap(long)]
+        scope_filter: Option<String>,
+        #[clap(long, default_value_t = 0)]
+        offset: usize,
+        #[clap(long, default_value_t = 64)]
+        limit: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
     /// Serve strictly read-only observability projections over authenticated loopback HTTP (#874, #1719, #1720)
     Serve {
         #[clap(short, long)]

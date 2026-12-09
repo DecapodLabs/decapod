@@ -19,6 +19,9 @@ use crate::core::observability_projections::snapshot::compute_repo_id;
 use crate::core::observability_projections::specs::{
     SpecsProjectionQuery, project_specs_and_governance,
 };
+use crate::core::observability_projections::supervisory::{
+    SupervisoryReentryQuery, project_supervisory_reentry,
+};
 use crate::core::observability_projections::telemetry::{
     TelemetryProjectionQuery, project_execution_telemetry,
 };
@@ -47,6 +50,7 @@ pub const ALLOWLISTED_OBSERVE_RPC_OPS: &[&str] = &[
     "observe.pr_manifest",
     "observe.context_provenance",
     "observe.telemetry",
+    "observe.supervisory",
 ];
 
 /// Data contract and least-privilege authorization policy for optional
@@ -489,6 +493,17 @@ pub fn dispatch_observe_rpc_op(
             let q: TelemetryProjectionQuery =
                 serde_json::from_value(params.clone()).unwrap_or_default();
             let proj = project_execution_telemetry(repo_root, &q)?;
+            let snap = proj.snapshot.snapshot_id.clone();
+            Ok((
+                serde_json::to_value(proj)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                snap,
+            ))
+        }
+        "observe.supervisory" => {
+            let q: SupervisoryReentryQuery =
+                serde_json::from_value(params.clone()).unwrap_or_default();
+            let proj = project_supervisory_reentry(repo_root, &q)?;
             let snap = proj.snapshot.snapshot_id.clone();
             Ok((
                 serde_json::to_value(proj)
