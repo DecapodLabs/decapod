@@ -1092,6 +1092,16 @@
     "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2034-rust-worker-scratch-custody": {
+      "statement": "The actual Rust target uses owned scratch, and finishes through normal workspace reconciliation with a durable receipt.",
+      "falsifier": "An active target is removed, a finished target bypasses authoritative retirement, an adjacent shared cache disappears, or the real Rust worker cannot run.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/rust_worker.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-build-scratch-plan",
@@ -1107,6 +1117,11 @@
       "id": "issue-2034-build-scratch-policy",
       "summary": "Bind worker scratch custody to the signed release base",
       "input_digest": "sha256:4672099376863e111c58f860fd33bcee113263a577b555fe99a72a0e98684f37"
+    },
+    {
+      "id": "issue-2034-verified-rust-worker-scratch",
+      "summary": "Record verified Rust worker scratch retirement",
+      "input_digest": "sha256:d4fea1ece8228dc69f0936046ca1bd0f1486fb9602a777575bea6ede4b619c15"
     }
   ],
   "intents": {
@@ -1290,6 +1305,40 @@
         "Prove the Rust target allocated to the actual compiler remains while in use, its generation advances after the worker finishes, and normal reconciliation removes only that exact owned target with a durable receipt. Confirm validation with no initialized store remains ephemeral."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
+          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
+          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
+          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
+          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document owned worker target allocation and generation-fenced retirement.",
+          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
+          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "spec_material_hash": "a53a2c21ba9a1de9f8ffe1ecf96e09c0cd6175e4542d2d0ac071fdf11022aa79"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
+          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
+          "reviewed_diff_fingerprint": "5a25d4ccb0b8908e4888a57dd29fa37c9ebe2dc5da0c187a6ef28c509f0eccfc",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Retire owned Rust worker scratch through workspace reconciliation",
@@ -1298,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801079Z"
+      "updated_at": "1796801124Z"
     },
     "trajectory": {
       "active_boundaries": [
