@@ -3215,3 +3215,12 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Concurrent workspace allocation
+
+Hold the repository admission lease and exercise both the linked
+worktree and standalone clone creation paths. Neither contender creates
+a checkout while the lease is held. Releasing it permits a retry.
+The linked worktree control also verifies reuse while another allocation
+holds the lease, and the standalone control checks independent Git
+object storage.
