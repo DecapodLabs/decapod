@@ -1691,3 +1691,136 @@ fn standalone_dry_run_requires_authenticated_merge_and_preserves_dirty_force() {
         "keep this fixture file"
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn standalone_retirement_preserves_proof_for_exact_index_overlap() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+
+    fs::create_dir(root.join("index-fixture")).unwrap();
+    for number in 0..1016 {
+        fs::write(
+            root.join(format!("index-fixture/{number:04}.txt")),
+            format!("accepted payload {number}\n"),
+        )
+        .unwrap();
+    }
+    git(&root, &["add", "index-fixture"]);
+    git(
+        &root,
+        &["commit", "-qm", "accept fixture checkout contents"],
+    );
+    let accepted = git(&root, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/master", &accepted],
+    );
+
+    let first_branch = "agent/fixture/reconstructable";
+    let second_branch = "agent/fixture/different-bytes";
+    let good = create_registered_clone(&root, "reconstructable", first_branch);
+    let different = create_registered_clone(&root, "different-bytes", second_branch);
+    for clone in [&good, &different] {
+        git(clone, &["rm", "-qr", "--cached", "--", "index-fixture"]);
+        let status = git(clone, &["status", "--short", "--untracked-files=all"]);
+        assert_eq!(
+            status
+                .lines()
+                .filter(|line| line.starts_with("D  "))
+                .count(),
+            1016
+        );
+        assert_eq!(
+            status
+                .lines()
+                .filter(|line| line.starts_with("?? "))
+                .count(),
+            1016
+        );
+    }
+    let index_before = fs::read(good.join(".git/index")).unwrap();
+    let different_payload = different.join("index-fixture/1015.txt");
+    fs::write(&different_payload, b"unique file bytes\n").unwrap();
+
+    let exact_path = good.canonicalize().unwrap();
+    let repo = workspace_ledger::canonical_repo_id(&root);
+    let provider = StubPrProvider {
+        by_branch: [first_branch, second_branch]
+            .into_iter()
+            .map(|branch| {
+                (
+                    branch.to_string(),
+                    Ok(Some(PrMetadata {
+                        repo: repo.clone(),
+                        number: 42,
+                        state: "MERGED".into(),
+                        merged: true,
+                        is_draft: false,
+                        head_oid: accepted.clone(),
+                        head_repo: Some(repo.clone()),
+                        base_ref: "master".into(),
+                        merge_commit_oid: Some(accepted.clone()),
+                        merged_at: Some("2026-12-03T00:00:00Z".into()),
+                        observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                    })),
+                )
+            })
+            .collect(),
+    };
+    let proof_dir = root.join(".decapod/data/workspace-index-proof");
+    let preview = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: true,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(preview.would_reclaim.len(), 1, "{preview:?}");
+    assert_eq!(fs::read(good.join(".git/index")).unwrap(), index_before);
+    assert!(!proof_dir.exists());
+
+    let applied = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
+    assert!(!good.exists());
+    assert_eq!(
+        fs::read(&different_payload).unwrap(),
+        b"unique file bytes\n"
+    );
+    assert!(
+        workspace_ledger::list_resources(&root)
+            .unwrap()
+            .iter()
+            .any(|record| {
+                record.canonical_path == exact_path
+                    && record.state == ManagedResourceState::Reclaimed
+                    && record
+                        .reclaim_receipt
+                        .as_ref()
+                        .is_some_and(|receipt| receipt.reason.contains("index_proof="))
+            })
+    );
+    let records: Vec<_> = fs::read_dir(proof_dir)
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(records.len(), 1);
+    assert_eq!(fs::read(records[0].path()).unwrap(), index_before);
+}
