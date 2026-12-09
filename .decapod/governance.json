@@ -1313,6 +1313,11 @@
       "id": "cloud-consent-reconcile-prose-a7b0b636a-INTERFACES",
       "summary": "Preserve the authored contract in INTERFACES",
       "input_digest": "sha256:f1e380e0a6b4a4aa41c19e71ffd8046be0fcf392bfda80a34e5a7e09de164076"
+    },
+    {
+      "id": "cloud-consent-reconcile-prose-a7b0b636a-SECURITY",
+      "summary": "Preserve the authored contract in SECURITY",
+      "input_digest": "sha256:1d1714089b5d6a2403856c6bc8cd9a040a0138500db9d588e78aa524d026a367"
     }
   ],
   "intents": {
