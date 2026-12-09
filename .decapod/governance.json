@@ -1202,6 +1202,11 @@
       "id": "cloud-consent-reconcile-prose-3034fe6df-INTENT",
       "summary": "Retain Cloud consent in INTENT",
       "input_digest": "sha256:c9b23dcb9f26947139a9e7287c14f0d74e0a5860db0d22524af13e136463228e"
+    },
+    {
+      "id": "cloud-consent-reconcile-prose-3034fe6df-ARCHITECTURE",
+      "summary": "Retain Cloud consent in ARCHITECTURE",
+      "input_digest": "sha256:499f874300ad3de4a1a57658a95d00798f92bb22d7d25e1f83f41c9364bda90d"
     }
   ],
   "intents": {
