@@ -311,6 +311,90 @@ fn test_workspace_status_in_worktree() {
     assert!(status.git.in_worktree, "worktree should report as worktree");
 }
 
+#[test]
+fn signed_out_cloud_workspace_status_prioritizes_sign_in() {
+    let tmp = tempdir().expect("tempdir");
+    let cases = [
+        ("cloud", "cloud_auth_required"),
+        ("local", "protected_branch"),
+    ];
+    for (backend, expected_first) in cases {
+        let repo = tmp.path().join(backend);
+        fs::create_dir_all(repo.join(".decapod")).expect("create isolated repository");
+        git_init(&repo);
+        let rename = std::process::Command::new("git")
+            .args(["symbolic-ref", "HEAD", "refs/heads/main"])
+            .current_dir(&repo)
+            .output()
+            .expect("set main branch");
+        assert!(rename.status.success());
+        fs::write(
+            repo.join(".decapod/config.toml"),
+            format!("[repo]\nbackend = \"{backend}\"\n"),
+        )
+        .expect("write fixture configuration");
+        git_commit(&repo, "Configure fixture backend");
+        let remote = std::process::Command::new("git")
+            .args([
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/isolated-fixture/workspace-auth",
+            ])
+            .current_dir(&repo)
+            .output()
+            .expect("set fixture origin");
+        assert!(remote.status.success());
+
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .current_dir(&repo)
+            .env_clear()
+            .env("PATH", std::env::var_os("PATH").expect("PATH"))
+            .env("XDG_CONFIG_HOME", tmp.path().join("config"))
+            .env("XDG_DATA_HOME", tmp.path().join("data"))
+            .env("XDG_CACHE_HOME", tmp.path().join("cache"))
+            .env("DECAPOD_AGENT_ID", "fixture-workspace-auth")
+            .env("DECAPOD_CLAIM_AUTORUN", "false")
+            .args(["workspace", "status"])
+            .output()
+            .expect("inspect workspace status");
+        assert!(output.status.success());
+        let response: serde_json::Value =
+            serde_json::from_slice(&output.stdout).expect("status JSON");
+        let status = &response["workspace"];
+        assert_eq!(status["blockers"][0]["kind"], expected_first);
+        assert_eq!(status["can_work"], false);
+        let actions = status["required_actions"]
+            .as_array()
+            .expect("required actions");
+        let blockers = status["blockers"].as_array().expect("workspace blockers");
+        assert!(blockers.iter().any(|b| b["kind"] == "protected_branch"));
+        if backend == "cloud" {
+            assert!(
+                actions[0]
+                    .as_str()
+                    .expect("sign-in action")
+                    .contains("cloud login")
+            );
+            assert!(blockers.iter().all(|b| {
+                !b["resolve_hint"]
+                    .as_str()
+                    .expect("hint")
+                    .contains("todo claim")
+            }));
+            assert!(!repo.join(".decapod/data/decapod.db").exists());
+            assert!(!repo.join(".decapod/data/todo.db").exists());
+        } else {
+            assert!(
+                blockers[0]["resolve_hint"]
+                    .as_str()
+                    .expect("protected branch hint")
+                    .contains("todo claim")
+            );
+        }
+    }
+}
+
 // ---- cleanup: remove worktrees to avoid polluting the test environment ----
 
 #[test]
