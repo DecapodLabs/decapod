@@ -1,3 +1,15 @@
+## Supervisory Re-entry Projection & Phase 2 Read-Side Observation Contract (#2053, #2054, #2277)
+
+- **RPC & HTTP observability surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - Adds read-only, non-authoritative, session-free operation `observe.supervisory` (`schema_version = "decapod.observe.v1"`, `projection_schema_version = "decapod.observe-supervisory.v1"`, `read_only = true`, `authoritative = false`) to `ALLOWLISTED_OBSERVE_RPC_OPS`, `dispatch_observe_rpc_op`, `RPC_OPS`, `static_capabilities()`, and `lib.rs` read-only/worktree/session allowlists.
+  - Accepts `SupervisoryReentryQuery { baseline_ref, since_seq, since_revision, task_id, intent_id, scope_filter, offset, limit }` (`limit` clamped `1..=256`, default `64`) and returns `SupervisoryReentryProjection` containing `baseline` (`is_observation_baseline_only: true`, `resolution_status`, `completeness`, `completeness_reasons`), `intent_constraint_delta`, paginated `material_decisions`, `assumption_proof_delta`, paginated P0-hygienic `actionable_human_dependencies`, `non_human_work_summary`, and four-bucket `epistemic_summary` (`observed_recorded_facts`, `agent_declared_rationales`, `supported_potential_consequences`, `unknowns`).
+- **CLI (`src/decapod/cli.rs::ObserveCommand::Supervisory`, `src/decapod/lib.rs`)**:
+  - Adds `decapod observe supervisory [--dir <PATH>] [--baseline-ref <REF>] [--since-seq <SEQ>] [--since-revision <REV>] [--task-id <ID>] [--intent-id <ID>] [--scope-filter <PREFIX>] [--offset <N>] [--limit <N>] [--format json|text]`.
+- **Machine-consumable Phase 2 inventory contract (`docs/datastore-v2/logical_contract_v1.json`)**:
+  - Adds `read_side_observation_operations` (`decapod.read-side-observation-coverage.v1`) enumerating all 8 `observe.*` operations with `operation_id`, `schema_version`, `read_only`, `authoritative`, `session_required`, `requires_snapshot_consistency`, `local_support`, `cloud_support`, `canonical_tables_read`, `non_db_artifacts_read`, and `temporal_and_revision_coordinates`, verified against `ALLOWLISTED_OBSERVE_RPC_OPS` in `tests/datastore_contract.rs`.
+- **Verification suites (`tests/supervisory_reentry_2053_2054.rs`, `tests/datastore_contract.rs`, `tests/single_datastore.rs`, `tests/semantic_inventory_conformance_2277.rs`, `tests/observability_projections.rs`)**:
+  - Covers material decision/supersession delta, changed assumptions and stale/failed proofs (ignoring `health_cache`), partial/unavailable/gapped baselines, P0 `#1949/#2294` CLI/admin noise suppression, zero fabricated causal links from names/timestamps, read-only byte-identity, bounded pagination, and `#2277` Phase 2 conformance.
+
 ## Agent-Executed Policy Receipt Consumption & Transition Diagnostics (#1949, #2294)
 
 - **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Consume`)**: Adds `decapod govern policy consume [--transition-id <64-hex>] [--scope <scope>] (--receipt <path-or-json> | --github-pr <number> | --cloud-lookup | --cloud-decision-id <uuid>) [--format text|json]`, executable by any `basic`-trust agent without `DECAPOD_AGENT_ID=operator` or `core` trust. Emits `ConsumedTransitionReceipt` (`schema = "decapod.transition-approval-receipt.v1"`) separating `requesting_agent`, `executing_principal`, `human_decision_maker`, `decision_subject` (`scope`, `repo`, `base_sha`, `head_sha`, `tree_oid`, `transition_id`), and `resulting_effect`.
@@ -3052,8 +3064,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
+- Repository signal fingerprint: `112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
