@@ -933,6 +933,35 @@ fn worktree_disk_floor_uses_the_committed_base_and_preserves_existing_worktrees(
 }
 
 #[test]
+fn linked_worktree_admission_waits_for_the_current_allocation_and_preserves_reuse() {
+    let repo = isolation_repo();
+    let root = repo.path();
+    let parent = root.join(".decapod/workspaces");
+    crate::core::fs_permissions::ensure_private_dir(&parent).unwrap();
+
+    let allocating = crate::core::workspace_lifecycle::acquire_admission_lease(root).unwrap();
+    let error = create_worktree(root, "agent/concurrent", "test", "one", "master").unwrap_err();
+    assert!(
+        error.to_string().contains("WORKSPACE_ADMISSION_BUSY"),
+        "{error}"
+    );
+    assert!(!git_ref_exists(root, "refs/heads/agent/concurrent"));
+    assert!(!parent.join("test-one-agent-concurrent").exists());
+    drop(allocating);
+
+    let (path, base) = create_worktree(root, "agent/concurrent", "test", "one", "master").unwrap();
+    assert!(base.is_some());
+    assert_eq!(
+        std::fs::read_to_string(path.join("tracked.txt")).unwrap(),
+        "committed\n"
+    );
+    let allocating = crate::core::workspace_lifecycle::acquire_admission_lease(root).unwrap();
+    let reused = create_worktree(root, "agent/concurrent", "test", "one", "master").unwrap();
+    assert_eq!(reused, (path, None));
+    drop(allocating);
+}
+
+#[test]
 fn dirty_root_isolation_preserves_files_and_uses_only_committed_base() {
     use crate::core::dirty_classification::DirtyFileClass;
     let repo = isolation_repo();
