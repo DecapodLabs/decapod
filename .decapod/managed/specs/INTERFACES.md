@@ -1,3 +1,10 @@
+## Dactyl v0.26.0 Portable `#166`/`#168` Diagnostic and Consumer Qualification Contract (`#2277` Phase 3)
+
+- **Portable `CloudAuthErrorCode` & RPC failure classification (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Exposes 12 machine-readable `snake_case` codes across `CloudAuthDiagnostic.error_code` and RPC error envelopes: `capability_unsupported` (`unsupported_no_recovery`), `stale_cursor` / `cursor_expired` / `cursor_version_mismatch` / `snapshot_changed` / `snapshot_stale` / `generation_mismatch` / `reference_expired` (`stale_state_reread_required`), `cursor_scope_mismatch` / `reference_redacted` (`authority_required`), `reference_not_found` (`invalid_input`), and `reference_digest_mismatch` (`failed_proof_repair_required`). Every refusal sets `retry_safe = false` and forbids raw SQL/HTTP workaround advice.
+- **Consumer qualification test suite (`tests/dactyl_consumer_qualification_166_168.rs`)**:
+  - Exercises compiled `decapod` CLI/RPC dispatch (`todo add/get`, `data federation add/link/get/graph`, `observe supervisory`, `rpc --op observe.supervisory`, `rpc --op observe.timeline`, `rpc --op store.query`) inside governed isolated worktrees alongside concurrent `DactylBridge::open_local(..., AccessMode::ReadOnly)::atomic()` snapshot coherence, independent per-stream sequence numbers (`todo` vs `federation` in canonical `events`), bounded pagination, missing/unknown ref refusals, all 12 portable `#166`/`#168` transport error classifications, and explicit separation of verified Local consumer execution vs pending live hosted Cloud round-trips.
+
 ## Supervisory Re-entry Projection & Phase 2 Read-Side Observation Contract (#2053, #2054, #2277)
 
 - **RPC & HTTP observability surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
@@ -3064,8 +3071,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `2edc843eabab240f43e1b57157d9a4f0991c6a603f719e7b68b2b0cd51fc995e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
