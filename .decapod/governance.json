@@ -1133,6 +1133,11 @@
       "id": "workspace-index-recovery-v01825-native-review",
       "summary": "Record the v0.182.5 workspace specification review",
       "input_digest": "sha256:4ce569072e0b7065fe8dd1bae016ee510723f4b90571f5612d7c4a959326da4f"
+    },
+    {
+      "id": "workspace-index-recovery-merge-2327",
+      "summary": "Integrate accepted lifecycle ledger and capacity changes",
+      "input_digest": "sha256:6541ad5216a711ae257c21e48526ffe1a65e277d8bdc6c48412a2afd44661c3e"
     }
   ],
   "intents": {
