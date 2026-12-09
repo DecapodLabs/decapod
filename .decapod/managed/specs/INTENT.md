@@ -1805,3 +1805,7 @@ unknown mutation outcomes requiring authoritative readback.
 ### Cloud account commands
 
 Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
+
+## Sender-bound Cloud consent for policy transitions (#2322)
+
+A Cloud agent can request and reconcile independent human consent in the claimed worktree. The human reviews the exact committed transition in the browser. The agent verifies the resulting approval through the ordinary policy gate and resumes the governed work.
