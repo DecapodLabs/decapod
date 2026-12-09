@@ -590,7 +590,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d`
+- Repository signal fingerprint: `71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -619,3 +619,13 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Continuation for automatic workspace reclamation
+
+Ordinary client calls resume the bounded scan after the last candidate it
+reached, across owned build scratch and managed workspace entries. The
+project collector lease serializes apply passes, and the maintenance state
+stores an atomic position for the next call. Each candidate still needs
+current ownership, custody, identity, and Git evidence before reclamation.
+An unreadable lifecycle inventory aborts the pass before any candidate is
+evaluated or removed.

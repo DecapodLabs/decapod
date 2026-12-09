@@ -1088,86 +1088,115 @@
     }
   },
   "change": {
-    "id": "change_01M9CQZQVT9V1SPA8YEBHWB2KP",
+    "id": "change_01M9CQEGYG7DF9XAHNC10C7NPH",
     "base_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2035-authoritative-inventory": {
-      "statement": "Storage reports and capacity calculations require authoritative lifecycle inventory and distinguish an absent ledger from a corrupt one.",
-      "falsifier": "A corrupt Local ledger produces an empty inventory, a storage inspection creates a database, or capacity calculation ignores an invalid lifecycle record.",
+    "issue-2034-bounded-scan-convergence": {
+      "statement": "Ordinary agent initialization advances the same collector across live scratch and protected checkouts and retires an eligible later linked checkout with a durable receipt. Unreadable authoritative inventory blocks the collector before evaluation.",
+      "falsifier": "Mixed inventory starves an eligible checkout, a protected resource disappears, the cleanup receipt is missing, or invalid Cloud inventory permits evaluation.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/workspace_capacity.rs",
-        "src/decapod/core/workspace_ledger.rs",
-        "src/decapod/core/workspace_storage.rs"
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "workspace-inventory-plan",
-      "summary": "Record authoritative workspace inventory scope",
-      "input_digest": "sha256:da079fd8555b91de139c312d3a1cf90530731bba3cb946311ecf7397bc62235d"
+      "id": "workspace-convergence-plan-initial",
+      "summary": "Record the bounded workspace reclamation scope",
+      "input_digest": "sha256:93d3234d22e36cb4c49d2710345a70c208a340c95c1131d1a1526cad81eb7c03"
     },
     {
-      "id": "issue-2035-accepted-source",
-      "summary": "Integrate accepted source for authoritative lifecycle inventory",
-      "input_digest": "sha256:b0340da105e17eddfdeeb4f6bdd07c9fd34bf502b3b133d58c4519a0dcc8b526"
+      "id": "issue-2034-accepted-source",
+      "summary": "Integrate the accepted release-workflow source for workspace validation",
+      "input_digest": "sha256:1ee24b5a04741603cf452c578f7d82452a30dc6a218ae165f6dceededee79f16"
     },
     {
-      "id": "issue-2035-requalified-plan",
-      "summary": "Bind lifecycle inventory scope to accepted source",
-      "input_digest": "sha256:7460bf98141630e7d97594842be52799558d8897417c866d60d4a4fb93e70736"
+      "id": "issue-2034-requalified-plan",
+      "summary": "Bind the workspace continuation scope to accepted source",
+      "input_digest": "sha256:67eae358838e9a9fef6b7f283d75ccda0b3fc4ff0cf937eb5efd796f6c2a39f9"
     },
     {
-      "id": "issue-2035-verified-inventory",
-      "summary": "Record verified authoritative workspace inventory",
-      "input_digest": "sha256:92e85bd3583cfb731c8043dd2a9e545491ba5853d5e3894ca0b8b058d64e6f88"
+      "id": "issue-2034-verified-convergence",
+      "summary": "Record tested workspace scan continuation and inventory gates",
+      "input_digest": "sha256:42481f30ef08978356b701f2ba10ca1cb32d47bbdbed1a04f83acb57f2122eeb"
     },
     {
-      "id": "workspace-inventory-v01825-merge",
+      "id": "workspace-convergence-v01825-merge",
       "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
-      "input_digest": "sha256:8f42ff4e2ecfe521bba88ed14d876d74030a22d55177a6e82530b4a555586a34"
+      "input_digest": "sha256:cad910952d5c5f14a58e6556fd8ffc629af991d819cf3f26ac29489be0410e18"
     },
     {
-      "id": "workspace-inventory-v01825-policy",
+      "id": "workspace-convergence-v01825-policy",
       "summary": "Bind existing workspace evidence to the signed release base",
-      "input_digest": "sha256:a2a4c37d8e7ead73ca8d05311d9ec5d47eb8e722e1d236b6618849b6fceb0c6d"
+      "input_digest": "sha256:d57b755274981ba2ec1c60a1674614529bf47f438c00fe9e788d4e909c8de92c"
     },
     {
-      "id": "workspace-inventory-v01825-fresh-review",
+      "id": "workspace-convergence-v01825-fresh-review",
       "summary": "Review workspace specifications against v0.182.5",
-      "input_digest": "sha256:6144cd1905d653f15bc180e843679ffeda654acf68fb81f02a77bca4c9be2487"
+      "input_digest": "sha256:084ee37488ae43f6e01151bc72500c6e8c613d700cae7b0bbcdd0ddf8ea90717"
     },
     {
-      "id": "workspace-inventory-v01825-native-review",
+      "id": "workspace-convergence-v01825-native-review",
       "summary": "Record the v0.182.5 workspace specification review",
-      "input_digest": "sha256:ee94c611a17152a96f8489fe9f63301485f53a8466881b16abec8afc222cd6e8"
+      "input_digest": "sha256:1d6e87ad2df0e0031e73e4b72de446926e59cdc92e35ed52ed3152fdca09eb48"
+    },
+    {
+      "id": "issue-2034-compact-scratch-review",
+      "summary": "Review the compact bounded scan candidates",
+      "input_digest": "sha256:5ea0bcada0a0ba8246ea5b91dceaa0b02d84387dc5288e2da8c39022203c7e16"
+    },
+    {
+      "id": "issue-2034-merge-2327",
+      "summary": "Integrate the accepted lifecycle ledger checks into bounded workspace reconciliation",
+      "input_digest": "sha256:ffeea8549a73b2553cb862e9f725d001775ecf018cf733bc3809fa38379f7d11"
+    },
+    {
+      "id": "issue-2034-qualified-2327",
+      "summary": "Bind the continuation proof to the accepted ledger changes",
+      "input_digest": "sha256:de47f699902b87a2effbb0624d690d290361498a098a054692c75c48dc2e32a4"
+    },
+    {
+      "id": "issue-2034-merge-2335",
+      "summary": "Integrate the accepted v0.182.6 release into bounded workspace reconciliation",
+      "input_digest": "sha256:68dbf5d4c80ccfd5f3e8418fa60acbfd0cfb9e4fa0e8750d3d94b9c131eb5a69"
+    },
+    {
+      "id": "issue-2034-qualified-2335",
+      "summary": "Bind bounded workspace proof to the accepted release",
+      "input_digest": "sha256:91c4804f59048e667fe62e7a15c6c2ce3ecbefcd9d61368f0ebbebb93aea0c6e"
+    },
+    {
+      "id": "issue-2034-review-published-01826",
+      "summary": "Review GC projections with the published v0.182.6 controller",
+      "input_digest": "sha256:b5f62ac0f6e1f0390ab2ba1bd3821b5bb60edf90c5cf28a5a48c25b90c6d16ff"
     }
   ],
   "intents": {
-    "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP": {
+    "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/workspace_ledger.rs",
-        "src/decapod/core/workspace_storage.rs",
-        "src/decapod/core/workspace_capacity.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md]"
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
+      "id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Preserve authoritative workspace inventory failures during host admission\n\nSurface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-      "refined_intent": "Preserve authoritative workspace inventory failures during host admission\n\nSurface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+      "raw_intent": "Prevent bounded daemonless workspace reclamation starvation\n\nReproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+      "refined_intent": "Prevent bounded daemonless workspace reclamation starvation\n\nReproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1201,19 +1230,19 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-          "owner": "codex-workspace-inventory",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1221,39 +1250,19 @@
           "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-          "owner": "codex-workspace-inventory",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "duty_id": "duty:eng:architecture_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-          "owner": "codex-workspace-inventory",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1261,19 +1270,19 @@
           "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "duty_id": "duty:qa:behavior_relevant_tests",
           "evidence_kind": "failing_baseline_control",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-          "owner": "codex-workspace-inventory",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1281,39 +1290,39 @@
           "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
         },
         {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-          "owner": "codex-workspace-inventory",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
           "evidence_kind": "behavior_regression_test",
           "function": "security_privacy_data_ops",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-          "owner": "codex-workspace-inventory",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1332,8 +1341,8 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve authoritative workspace inventory failures during host admission | Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
-          "owner": "codex-workspace-inventory",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Prevent bounded daemonless workspace reclamation starvation | Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
+          "owner": "codex-workspace-convergence",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1342,75 +1351,75 @@
         }
       ],
       "human_questions": [],
-      "intent": "Surface authoritative Local or Cloud ledger read failures in storage reporting and workspace admission. Preserve genuine empty inventories, existing resource ownership, committed capacity authority, and all resources whose lifecycle inventory is unreadable.",
+      "intent": "Reproduce and eliminate starvation in the existing bounded reconciliation. Resume fair traversal across active scratch and mixed workspaces without making traversal state authoritative for deletion. Fail closed when GC cannot read the authoritative lifecycle inventory. Protect active claims, workspace generations, processes, Cloud authority and all unique work.",
       "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "A corrupt or inaccessible ledger yields explicit failure under storage and admission, a new empty ledger remains valid, and the Cloud path creates no project-local SQLite."
+        "Catch starvation on accepted source, verify bounded normal invocations and durable traversal, and preserve active scratch, workspaces, and cleanup fences across stale or missing ledger state."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document the authoritative inventory dependency of storage and capacity decisions.",
-          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
-          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
+          "reason": "The published release updates the managed version projections. The bounded collector preserves its existing architecture, interfaces, and custody contract.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
-          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
-          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
+          "reason": "The published release updates the managed version projections. The bounded collector preserves its existing architecture, interfaces, and custody contract.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
-          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
-          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
-          "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
+          "reason": "The material continuation instructions describe durable progress and safe reclaim on the released v0.182.6 projections.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
+          "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
-          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
-          "reviewed_diff_fingerprint": "7cd27bdf882ff8bb31580b8a65252c3c77aa4b847108ca97b125c221c81cf673",
+          "reason": "The published release updates the managed version projections. The bounded collector preserves its existing architecture, interfaces, and custody contract.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve authoritative workspace inventory failures during host admission",
+      "title": "Prevent bounded daemonless workspace reclamation starvation",
       "todo_ids": [
-        "cicd_01m9cqs0ws8tdgg4"
+        "cicd_01m9cq571jxrdrye"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801532Z"
+      "updated_at": "1796822207Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:38b561c9f93466f4186dd6c36ff651230dc66f93b5be3108f3e2f47d60c129aa",
+      "artifact_hash": "sha256:5c8ff2df4bde7c1f258f8244187217a50c05da93c546d768dfa3ac47166498f6",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
+            "intent_id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
+            "intent_id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
             "kind": "refined",
             "sequence": 3
           }
@@ -1424,21 +1433,21 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CQZQVT9V1SPA8YEBHWB2KP",
+      "intent_id": "intent:change_01M9CQEGYG7DF9XAHNC10C7NPH",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md]",
-        "allow:[src/decapod/core/workspace_ledger.rs",
-        "src/decapod/core/workspace_capacity.rs",
-        "src/decapod/core/workspace_storage.rs"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "run_id": "branch_01M9CQZQZNV17N1FVB9RGF8DX5",
+      "run_id": "branch_01M9CQEHA6XGW7C8TKB452KRMD",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9cqs0ws8tdgg4",
+      "task_id": "cicd_01m9cq571jxrdrye",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
