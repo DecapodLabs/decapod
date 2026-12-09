@@ -5179,6 +5179,7 @@ fn is_cloud_file_only_command(
                     | "observe.pr_manifest"
                     | "observe.context_provenance"
                     | "observe.telemetry"
+                    | "observe.supervisory"
                     | "cloud.orgs"
                     | "cloud.members"
                     | "cloud.invites"
@@ -5475,6 +5476,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "observe.pr_manifest"
             | "observe.context_provenance"
             | "observe.telemetry"
+            | "observe.supervisory"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -5590,6 +5592,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "observe.pr_manifest"
             | "observe.context_provenance"
             | "observe.telemetry"
+            | "observe.supervisory"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -11577,6 +11580,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "observe.pr_manifest"
             | "observe.context_provenance"
             | "observe.telemetry"
+            | "observe.supervisory"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -15246,6 +15250,42 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
             )?;
             if format == "text" {
                 print!("{}", obs::render_telemetry_human(&proj));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&proj).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::Supervisory {
+            dir,
+            baseline_ref,
+            since_seq,
+            since_revision,
+            task_id,
+            intent_id,
+            scope_filter,
+            offset,
+            limit,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let proj = obs::project_supervisory_reentry(
+                &root,
+                &obs::SupervisoryReentryQuery {
+                    baseline_ref,
+                    since_seq,
+                    since_revision,
+                    task_id,
+                    intent_id,
+                    scope_filter,
+                    offset,
+                    limit,
+                },
+            )?;
+            if format == "text" {
+                print!("{}", obs::render_supervisory_human(&proj));
             } else {
                 println!(
                     "{}",
@@ -21490,7 +21530,8 @@ fn dispatch_rpc_request_internal(
         | "observe.validation_plan"
         | "observe.pr_manifest"
         | "observe.context_provenance"
-        | "observe.telemetry" => rpc_handlers::handle_observe(&rpc_ctx),
+        | "observe.telemetry"
+        | "observe.supervisory" => rpc_handlers::handle_observe(&rpc_ctx),
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
