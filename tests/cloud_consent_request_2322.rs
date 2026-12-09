@@ -19,7 +19,7 @@
 //! - Preservation of Local approval / Ed25519 receipts and historical Cloud receipt
 //!   verification (`verify_decision`), with ZERO human CLI commands.
 #![cfg(feature = "supabase-cloud")]
-#![allow(clippy::disallowed_types)]
+#![allow(clippy::disallowed_types, clippy::disallowed_methods)]
 
 use decapod::core::cloud_client::connect_control;
 use decapod::core::cloud_dpop::verify_dpop_proof;
@@ -1137,8 +1137,9 @@ fn build_proof_contract() -> (ProjectProofConfig, String) {
         targets: BTreeMap::new(),
         non_verification_paths: Vec::new(),
     };
-    let cmd_digest = repository_profile::command_contract_digest(&[def.clone()], &contract)
-        .expect("command contract digest");
+    let cmd_digest =
+        repository_profile::command_contract_digest(std::slice::from_ref(&def), &contract)
+            .expect("command contract digest");
     contract.reviewed_commands_digest = cmd_digest.clone();
     let proof = ProjectProofConfig {
         validation_github_actions_preflights: false,
