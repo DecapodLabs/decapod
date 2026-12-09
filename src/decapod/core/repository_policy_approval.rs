@@ -1125,12 +1125,11 @@ mod cloud {
             .as_str()
             .filter(|value| uuid(value))?;
         let reused = response["reused_existing"] == true;
-        if let Some(proposal) = proposal {
-            if response["rationale"] != proposal.rationale.trim()
-                || response["consequences"] != CONSENT_CONSEQUENCES
-            {
-                return None;
-            }
+        if let Some(proposal) = proposal
+            && (response["rationale"] != proposal.rationale.trim()
+                || response["consequences"] != CONSENT_CONSEQUENCES)
+        {
+            return None;
         }
         if request_id != operation && (proposal.is_none() || !reused) {
             return None;

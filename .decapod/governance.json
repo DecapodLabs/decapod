@@ -1378,6 +1378,11 @@
       "id": "cloud-consent-reconcile-reviewed-a7b0b636a",
       "summary": "Bind reviewed project specs to the accepted release",
       "input_digest": "sha256:8e0498e525863b9b140cd6f5ab79424a5823c4a5f75bb9efff6a9a25b7d486ec"
+    },
+    {
+      "id": "consent-request-response-lint",
+      "summary": "Simplify the exact consent response check",
+      "input_digest": "sha256:b8bca3bdf61f750380f0a247083085773e873c027b2cb27aa19afecbdaa867f7"
     }
   ],
   "intents": {
