@@ -20523,7 +20523,9 @@ fn classify_decapod_error_for_rpc(
                         | dactyl_db::AdapterErrorKind::IdempotencyInProgress
                         | dactyl_db::AdapterErrorKind::TransactionAborted
                 )
-            ) =>
+            ) || dactyl_err
+                .adapter_code()
+                .is_some_and(|code| core::cloud_client::diagnostic_for_status_code(code, None).is_some()) =>
         {
             let op_kind = if _op.starts_with("observe.")
                 || matches!(
