@@ -82,6 +82,16 @@ pub trait PrMergeProvider {
         branch: &str,
         head_oid: &str,
     ) -> Result<Option<PrMetadata>, DecapodError>;
+
+    /// Look up an owned standalone checkout by its immutable head when its
+    /// historical local branch name no longer matches the published branch.
+    fn lookup_pr_by_head(
+        &self,
+        _repo_slug: &str,
+        _head_oid: &str,
+    ) -> Result<Option<PrMetadata>, DecapodError> {
+        Ok(None)
+    }
 }
 
 /// Retirement target returned by Propodus `#299` `propodus_workspace_retirement_get_v1`
@@ -417,6 +427,110 @@ impl PrMergeProvider for GitHubCliMergeProvider {
             is_draft: false,
             head_oid: head_oid.into(),
             head_repo: Some(head_repo.into()),
+            base_ref: self.base_branch.clone(),
+            merge_commit_oid: Some(merge_commit.into()),
+            merged_at: Some(merged_at.into()),
+            observation_digest: Some(format!("sha256:{:x}", Sha256::digest(output.stdout))),
+        }))
+    }
+
+    fn lookup_pr_by_head(
+        &self,
+        repo_slug: &str,
+        head_oid: &str,
+    ) -> Result<Option<PrMetadata>, DecapodError> {
+        if !repo_slug.eq_ignore_ascii_case(&self.repository)
+            || !matches!(head_oid.len(), 40 | 64)
+            || !head_oid.bytes().all(|byte| byte.is_ascii_hexdigit())
+        {
+            return Ok(None);
+        }
+        let unavailable = || {
+            DecapodError::ValidationError(
+                "GitHub CLI could not verify an exact, unambiguous standalone HEAD association"
+                    .into(),
+            )
+        };
+        let timeout = self
+            .deadline
+            .map(|deadline| deadline.saturating_duration_since(Instant::now()))
+            .unwrap_or(Duration::from_secs(5))
+            .min(Duration::from_secs(5));
+        if timeout.is_zero() {
+            return Err(unavailable());
+        }
+        let output = Command::new("gh")
+            .current_dir(&self.root)
+            .env("GH_PROMPT_DISABLED", "1")
+            .env("GH_PAGER", "cat")
+            .env_remove("GH_FORCE_TTY")
+            .env_remove("GH_DEBUG")
+            .env_remove("DEBUG")
+            .args([
+                "api",
+                "--hostname",
+                "github.com",
+                &format!("repos/{repo_slug}/commits/{head_oid}/pulls?per_page=100"),
+            ])
+            .bounded_output(timeout)
+            .map_err(|_| unavailable())?;
+        if !output.status.success() {
+            return Err(unavailable());
+        }
+        let payload = crate::core::json::unique_value(&output.stdout).map_err(|_| unavailable())?;
+        let candidates = payload.as_array().ok_or_else(unavailable)?;
+        // A full first page does not prove the association set is complete.
+        if candidates.len() >= 100 {
+            return Err(unavailable());
+        }
+        let is_canonical = |repo: &serde_json::Value| {
+            repo["full_name"]
+                .as_str()
+                .is_some_and(|name| name.eq_ignore_ascii_case(&self.repository))
+        };
+        let mut exact = candidates.iter().filter(|pr| {
+            pr["head"]["sha"] == head_oid
+                && pr["base"]["ref"] == self.base_branch
+                && is_canonical(&pr["base"]["repo"])
+                && is_canonical(&pr["head"]["repo"])
+        });
+        let Some(pr) = exact.next() else {
+            return Ok(None);
+        };
+        let number = pr["number"]
+            .as_u64()
+            .filter(|number| *number > 0)
+            .ok_or_else(unavailable)?;
+        let repo_id = pr["base"]["repo"]["id"]
+            .as_u64()
+            .filter(|id| *id > 0)
+            .ok_or_else(unavailable)?;
+        let merge_commit = pr["merge_commit_sha"].as_str().ok_or_else(unavailable)?;
+        let merged_at = pr["merged_at"]
+            .as_str()
+            .filter(|value| !value.is_empty())
+            .ok_or_else(unavailable)?;
+        let url = format!("https://github.com/{}/pull/{number}", self.repository);
+        if exact.next().is_some()
+            || pr["head"]["repo"]["id"].as_u64() != Some(repo_id)
+            || pr["state"] != "closed"
+            || pr["draft"] != false
+            || !pr["html_url"]
+                .as_str()
+                .is_some_and(|value| value.eq_ignore_ascii_case(&url))
+            || !matches!(merge_commit.len(), 40 | 64)
+            || !merge_commit.bytes().all(|byte| byte.is_ascii_hexdigit())
+        {
+            return Err(unavailable());
+        }
+        Ok(Some(PrMetadata {
+            repo: self.repository.clone(),
+            number,
+            state: "MERGED".into(),
+            merged: true,
+            is_draft: false,
+            head_oid: head_oid.into(),
+            head_repo: Some(self.repository.clone()),
             base_ref: self.base_branch.clone(),
             merge_commit_oid: Some(merge_commit.into()),
             merged_at: Some(merged_at.into()),
@@ -1362,8 +1476,21 @@ pub fn run_gc_with_providers(
             }
         } else {
             // Local active claim protection (preserved from PR #2072)
+            let recorded_claim = ledger_rec.as_ref().is_some_and(|record| {
+                [
+                    record.owner.task_id.as_deref(),
+                    record.owner.workstream_id.as_deref(),
+                ]
+                .into_iter()
+                .flatten()
+                .any(|id| {
+                    active_refs
+                        .iter()
+                        .any(|task| task.id.eq_ignore_ascii_case(id))
+                })
+            });
             let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
-            if active_claim {
+            if recorded_claim || active_claim {
                 let recovery = if !options.dry_run {
                     ownership
                         .as_ref()
@@ -2137,7 +2264,14 @@ fn evaluate_staleness_and_merge(
                 pr_provider,
             ) {
                 MergeVerification::Verified(ev) => (true, prune_reason, Some(ev)),
-                MergeVerification::NotMerged(_) => (false, String::new(), None),
+                MergeVerification::NotMerged(detail) => {
+                    skipped.push(SkippedWorkspace {
+                        path: persisted_path.to_string(),
+                        reason: "head_not_integrated".into(),
+                        detail,
+                    });
+                    (false, String::new(), None)
+                }
                 MergeVerification::Unavailable(reason) => {
                     skipped.push(SkippedWorkspace {
                         path: persisted_path.to_string(),
@@ -2166,7 +2300,14 @@ fn evaluate_staleness_and_merge(
                 pr_provider,
             ) {
                 MergeVerification::Verified(ev) => (true, prune_reason, Some(ev)),
-                MergeVerification::NotMerged(_) => (false, String::new(), None),
+                MergeVerification::NotMerged(detail) => {
+                    skipped.push(SkippedWorkspace {
+                        path: persisted_path.to_string(),
+                        reason: "head_not_integrated".into(),
+                        detail,
+                    });
+                    (false, String::new(), None)
+                }
                 MergeVerification::Unavailable(reason) => {
                     skipped.push(SkippedWorkspace {
                         path: persisted_path.to_string(),
@@ -2204,7 +2345,14 @@ fn evaluate_staleness_and_merge(
             false,
         ) {
             MergeVerification::Verified(ev) => (true, prune_reason, Some(ev)),
-            MergeVerification::NotMerged(_) => (false, String::new(), None),
+            MergeVerification::NotMerged(detail) => {
+                skipped.push(SkippedWorkspace {
+                    path: persisted_path.to_string(),
+                    reason: "head_not_integrated".into(),
+                    detail,
+                });
+                (false, String::new(), None)
+            }
             MergeVerification::Unavailable(reason) => {
                 skipped.push(SkippedWorkspace {
                     path: persisted_path.to_string(),
@@ -2395,7 +2543,14 @@ fn verify_merge_checked(
 
     // 3. Authenticated PR merge verification (squash / merge commit via PR metadata)
     if let Some(provider) = pr_provider {
-        match provider.lookup_pr(&repo_slug, branch, head_oid) {
+        let by_branch = provider.lookup_pr(&repo_slug, branch, head_oid);
+        let by_head = !allow_local_only && matches!(&by_branch, Ok(None));
+        let lookup = if by_head {
+            provider.lookup_pr_by_head(&repo_slug, head_oid)
+        } else {
+            by_branch
+        };
+        match lookup {
             Err(error) => {
                 return MergeVerification::Unavailable(format!(
                     "authenticated PR merge verification unavailable (fail-closed): {error}"
@@ -2470,6 +2625,13 @@ fn verify_merge_checked(
                     return MergeVerification::Unavailable(format!(
                         "merge commit {merge_commit} for PR #{} is not yet in local base {primary_base_oid}; fetch base before reclaiming",
                         pr.number
+                    ));
+                }
+                // An association recovered without the original branch also needs exact
+                // ancestry. Patch equivalence alone cannot recover a historical binding.
+                if by_head && !git_is_ancestor(main_repo, head_oid, merge_commit) {
+                    return MergeVerification::NotMerged(format!(
+                        "pr_exact_head_ancestry_required: local head {head_oid} is not contained in the associated merge commit {merge_commit}"
                     ));
                 }
                 // Verify patch equivalence between the branch diff and the squash/merge commit!
