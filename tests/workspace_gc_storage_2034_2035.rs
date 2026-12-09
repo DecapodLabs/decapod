@@ -1695,8 +1695,7 @@ fn standalone_dry_run_requires_authenticated_merge_and_preserves_dirty_force() {
 #[cfg(unix)]
 #[test]
 fn owned_standalone_reclamation_recovers_exact_head_after_branch_rename() {
-    use clap::Parser;
-    use decapod::core::todo::{self, ClaimMode, TodoCli};
+    use decapod::core::todo::{self, ClaimMode, TodoCommand};
     use std::os::unix::fs::PermissionsExt;
 
     let tmp = tempdir().unwrap();
@@ -1786,9 +1785,23 @@ esac
     assert!(forked.would_reclaim.is_empty(), "{forked:?}");
 
     let store = main_repo.join(".decapod/data");
-    let task_args = TodoCli::try_parse_from(["todo", "add", "Preserve active custody"]).unwrap();
+    let task_args = TodoCommand::Add {
+        title: "Preserve active custody".into(),
+        description: String::new(),
+        priority: "medium".into(),
+        tags: String::new(),
+        owner: String::new(),
+        due: None,
+        r#ref: String::new(),
+        scope: String::new(),
+        dir: None,
+        depends_on: String::new(),
+        blocks: String::new(),
+        parent: None,
+        one_shot: 0,
+    };
     let actor = "fixture-active-owner";
-    let created = todo::add_task_for_actor(&store, &task_args.command, Some(actor)).unwrap();
+    let created = todo::add_task_for_actor(&store, &task_args, Some(actor)).unwrap();
     let task_id = created["id"].as_str().unwrap();
     todo::claim_task(&store, task_id, actor, ClaimMode::Exclusive).unwrap();
     let mut ledger = workspace_ledger::list_resources(&main_repo)
@@ -1802,6 +1815,11 @@ esac
     let applied = run(&serde_json::json!([merged]), "--apply");
     assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
     assert!(applied.reclaimed[0].receipt_id.is_some());
+    assert!(applied.physical_bytes_reclaimed > 0);
+    println!(
+        "retired_allocated_bytes={} elapsed_ms={}",
+        applied.physical_bytes_reclaimed, applied.elapsed_ms
+    );
     assert!(!retired.exists());
     assert!(active.join(".git").is_dir());
     assert!(
