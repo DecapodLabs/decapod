@@ -3,6 +3,7 @@
 //! profile, an evidence importer, a model oracle or a publication exception.
 use super::super::native_proof::{ExecutionPurpose, NativePlatform, ReviewedCapabilities, Value};
 use super::*;
+use crate::core::workspace_capacity;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -273,6 +274,25 @@ fn metal_tools(
     Ok(())
 }
 
+fn check_disk_reserve(path: &Path, required: u64) -> io::Result<()> {
+    if required == 0 {
+        return Ok(());
+    }
+    let available = fs2::available_space(path).map_err(|error| {
+        io::Error::other(format!(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes at {}: {error}",
+            path.display()
+        ))
+    })?;
+    if available < required {
+        return Err(io::Error::other(format!(
+            "WORKSPACE_DISK_SPACE_LOW: Rust worker volume at {} has {available} available bytes; workspace policy requires {required}",
+            path.display()
+        )));
+    }
+    Ok(())
+}
+
 /// Caller has already verified the complete primary source verdict. The return
 /// value never replaces that verdict; errors keep the outer report non-ready.
 pub(super) fn execute(
@@ -296,6 +316,13 @@ pub(super) fn execute(
             "RUST_WORKER_POLICY_STALE: canonical recipe differs",
         ));
     }
+    let policy = workspace_capacity::load_committed_workspace_policy(
+        &options.root,
+        &primary_identity.accepted_base_revision,
+    )
+    .map_err(io::Error::other)?;
+    let proof_reserve = workspace_capacity::effective_disk_floor(&policy, directory)?;
+    check_disk_reserve(directory, proof_reserve)?;
     let directory = directory.join("rust-workers");
     private_directory(&directory)?;
     let mut versions = BTreeSet::new();
@@ -510,6 +537,13 @@ pub(super) fn execute(
     if !source_matches(primary_identity, &identity) {
         return Err(invalid("RUST_WORKER_SOURCE_STALE_BEFORE_EXECUTION"));
     }
+    let target_root = tools.storage.path();
+    let target_reserve = workspace_capacity::effective_disk_floor(&policy, target_root)?;
+    let mut check_space = || {
+        check_disk_reserve(&directory, proof_reserve)?;
+        check_disk_reserve(target_root, target_reserve)
+    };
+    check_space()?;
     let snapshot = native_proof::snapshot::prepare_snapshot(
         &project.identity_inputs,
         &native_proof::snapshot::SnapshotReview::frozen(&identity, BTreeSet::new()),
@@ -523,7 +557,7 @@ pub(super) fn execute(
         &directory,
         budget.cancel,
     )?;
-    let run = native_proof::run_native(
+    let run = native_proof::run_native_controlled(
         &plan,
         &invocation_map,
         &project.identity_inputs,
@@ -536,7 +570,10 @@ pub(super) fn execute(
             git_output_limit: budget.output_limit(),
         },
         &snapshot,
-        budget.cancel,
+        native_proof::NativeRunControl {
+            cancel: budget.cancel,
+            process_check: Some(&mut check_space),
+        },
     )?;
     write_new(
         &directory.join("observations.json"),
