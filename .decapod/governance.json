@@ -1092,6 +1092,17 @@
     "base_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "target_base": "origin/master"
   },
+  "claims": {
+    "cloud-consent-exact-receipt": {
+      "statement": "The Cloud agent routes a consent request through its signed session and refuses receipt data for a different request, project, candidate or review origin.",
+      "falsifier": "The policy transition tests accept a cross-project or changed-candidate response, an unsupported URL, or an unauthenticated route as a signed consent operation.",
+      "status": "supported",
+      "proof_refs": [
+        "test:cloud_consent_requires_exact_subject_and_trusted_confirmation_link",
+        "test:cloud_consent_uses_the_authorized_surface_for_each_transport"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cloud-consent-request-transport",
@@ -1277,6 +1288,11 @@
       "id": "cloud-consent-command-contract-projection",
       "summary": "Refresh generated command contracts from the consent CLI source",
       "input_digest": "sha256:5323c5c157c61c94ed622adfd7f284c85c391d083dd656bc361a45ea2d11a91f"
+    },
+    {
+      "id": "cloud-consent-reviewed-proof",
+      "summary": "Bind exact CLI transition evidence to the public review claim",
+      "input_digest": "sha256:bb19fb7653fbe76407f23acf13f7387c363f26c2b00c579f0e6d8281f5092c86"
     }
   ],
   "intents": {
