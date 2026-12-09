@@ -1297,20 +1297,20 @@ fn standalone_clone_admission_uses_the_same_repository_lease() {
     let root = repo.path();
     let parent = root.join(".decapod/workspaces");
 
+    let workspace_entries = || {
+        fs::read_dir(&parent)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    let before = workspace_entries();
     let allocating = crate::core::workspace_lifecycle::acquire_admission_lease(root).unwrap();
     let error = prepare_workspace_clone(root, "agent/concurrent", "master", "docker").unwrap_err();
     assert!(
         error.to_string().contains("WORKSPACE_ADMISSION_BUSY"),
         "{error}"
     );
-    assert_eq!(
-        fs::read_dir(&parent)
-            .unwrap()
-            .map(|entry| entry.unwrap().path())
-            .filter(|path| path.is_dir())
-            .count(),
-        1
-    );
+    assert_eq!(workspace_entries(), before);
     drop(allocating);
 
     let retry = prepare_workspace_clone(root, "agent/concurrent", "master", "docker").unwrap();
