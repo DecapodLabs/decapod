@@ -3208,3 +3208,7 @@ The logical datastore inventory names the release and accepted source that
 qualified it. The conformance test pins that pair and independently checks
 the live SQLite schema, format versions, and canonical inventory digest.
 A package-only version bump preserves the reviewed inventory identity.
+
+## Sender-bound Cloud consent for policy transitions (#2322)
+
+Verify normal CLI dispatch, exact signed request and readback, safe operation replay, rejection of mismatched subject or browser origin, and separation of stored decisions from live authority. Hosted acceptance separately observes an authorized human decision and the released CLI resuming governed work.
