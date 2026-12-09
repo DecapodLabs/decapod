@@ -1133,6 +1133,11 @@
       "id": "workspace-convergence-v01825-policy",
       "summary": "Bind existing workspace evidence to the signed release base",
       "input_digest": "sha256:d57b755274981ba2ec1c60a1674614529bf47f438c00fe9e788d4e909c8de92c"
+    },
+    {
+      "id": "workspace-convergence-v01825-fresh-review",
+      "summary": "Review workspace specifications against v0.182.5",
+      "input_digest": "sha256:084ee37488ae43f6e01151bc72500c6e8c613d700cae7b0bbcdd0ddf8ea90717"
     }
   ],
   "intents": {
@@ -1323,32 +1328,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
-          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
+          "reviewed_diff_fingerprint": "5a512fbc643d545080c2ff6cc9cb1f3c7e6de6822faedd4e033fe1ea285a6bef",
           "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
-          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
+          "reviewed_diff_fingerprint": "5a512fbc643d545080c2ff6cc9cb1f3c7e6de6822faedd4e033fe1ea285a6bef",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Describe bounded scan continuation, serialization, and fail-closed inventory.",
-          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
-          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
+          "reviewed_diff_fingerprint": "5a512fbc643d545080c2ff6cc9cb1f3c7e6de6822faedd4e033fe1ea285a6bef",
           "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
-          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
+          "reviewed_diff_fingerprint": "5a512fbc643d545080c2ff6cc9cb1f3c7e6de6822faedd4e033fe1ea285a6bef",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1360,7 +1365,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800853Z"
+      "updated_at": "1796801046Z"
     },
     "trajectory": {
       "active_boundaries": [
