@@ -3208,3 +3208,14 @@ The logical datastore inventory names the release and accepted source that
 qualified it. The conformance test pins that pair and independently checks
 the live SQLite schema, format versions, and canonical inventory digest.
 A package-only version bump preserves the reviewed inventory identity.
+
+### Mixed workspace reclamation
+
+The convergence fixture gives the collector 32 live build outputs and
+more than 100 workspaces, including 32 dirty linked worktrees that
+precede an eligible checkout. It holds a competing collector lease and
+then makes ordinary agent initialization calls in separate processes.
+The regression checks that the eligible checkout is removed, its
+physical reclamation receipt survives, and the protected files remain.
+A separate fixture exercises a corrupt lifecycle record with Cloud
+configuration and checks that GC exits before evaluating candidates.
