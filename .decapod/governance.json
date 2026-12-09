@@ -1273,6 +1273,11 @@
       "id": "cloud-consent-reconcile-prose-546940520-ARCHITECTURE",
       "summary": "Preserve the authored contract in ARCHITECTURE",
       "input_digest": "sha256:5feb69998c5e6877a4ad34bcdc9862093775193756bad2fe1df42eaaa006c480"
+    },
+    {
+      "id": "cloud-consent-reconcile-prose-546940520-SECURITY",
+      "summary": "Preserve the authored contract in SECURITY",
+      "input_digest": "sha256:95b6ad33d3b0b27a1721eeb9412202adea45d5a6ecd25a21335cbe33430f64a1"
     }
   ],
   "intents": {
