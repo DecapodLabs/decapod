@@ -1102,6 +1102,11 @@
       "id": "snapshot-captured-ref-fence",
       "summary": "Compare the reviewed HEAD and target, complete index, tracked material and captured tags",
       "input_digest": "sha256:8bf51ff390a08d931c1f71a54439147f73e28e2ee4610ad10cbc9802935dda2d"
+    },
+    {
+      "id": "snapshot-ref-spec-ARCHITECTURE",
+      "summary": "Document captured native snapshot references in ARCHITECTURE",
+      "input_digest": "sha256:9376fab0cb8ccefe7b3557d7092aa1d994915b7d55185408a254d21833ba4918"
     }
   ],
   "intents": {
