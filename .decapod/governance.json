@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
+    "accepted_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,72 +1088,51 @@
     }
   },
   "change": {
-    "id": "change_01M9CSUPERVISORY2053",
-    "base_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
+    "id": "change_dactyl_v026_166_168",
+    "base_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2053-supervisory-delta": {
-      "statement": "observe.supervisory computes a strictly read-only, revision-relative delta over existing canonical intent, delegated decision, assumption, obligation, and proof records with explicit separation of observed recorded facts, agent-declared rationale, supported potential consequences, and unknowns, and reports partial/unavailable history instead of an empty delta.",
-      "falsifier": "Unit or integration test shows fabricated causal links from names/timestamps, missing/partial baseline reported as empty delta, or datastore mutation during observe.supervisory.",
+    "claim:dactyl-v026-consumer-qualification-166-168": {
+      "statement": "Decapod pins dactyl-db =0.26.0 from crates.io, maps all 12 portable #166/#168 error codes into typed refusals with retry_safe=false and zero raw SQL/HTTP advice, preserves read-only atomic() snapshot coherence without torn reads, and qualifies bounded graph, stream-sequence, pagination, and missing-ref behavior through real CLI/RPC dispatch while keeping live hosted Cloud round-trips honestly separated as pending.",
+      "falsifier": "Cargo.toml/Cargo.lock fails crates.io SHA-256 pinning, any of the 12 portable #166/#168 error codes degrades to generic ServiceUnavailable or leaks raw DB/HTTP advice, read-only atomic() observes a torn read across paired writes, or Local qualification falsely claims live hosted Cloud verification.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
-      ]
-    },
-    "claim-2054-bounded-human-deps": {
-      "statement": "observe.supervisory surfaces only irreducible actionable human decisions/authentication with exact subject, revision, scope, why agent verification cannot settle it, options/consequences where known, required authority, expiry, and permitted continuation, with zero routine kernel administration, zero human CLI commands, and is_observation_baseline_only=true.",
-      "falsifier": "Adversarial test shows routine Decapod CLI commands, operator env-var instructions, manual receipt IDs, or autonomous-repairable work leaking into actionable_human_dependencies.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/observability_projections.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
-      ]
-    },
-    "claim-2277-phase2-read-ops": {
-      "statement": "docs/datastore-v2/logical_contract_v1.json registers observe.supervisory across its canonical tables and adds a machine-consumable read_side_observation_operations Phase 2 catalog verified 1-to-1 against ALLOWLISTED_OBSERVE_RPC_OPS with valid canonical inventory_digest and zero new database tables or fifth invariant.",
-      "falsifier": "datastore_contract, single_datastore, or semantic_inventory_conformance_2277 fails on digest, table catalog, trigger catalog, or read-side observation operation parity.",
-      "status": "supported",
-      "proof_refs": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "tests/datastore_contract.rs",
-        "tests/semantic_inventory_conformance_2277.rs",
-        "tests/single_datastore.rs"
+        "tests/cloud_resilience_2163.rs",
+        "tests/dactyl_consumer_qualification_166_168.rs",
+        "tests/release_dependency_policy.rs"
       ]
     }
   },
-  "checkpoints": [
-    {
-      "id": "sup-00-governance-journal",
-      "summary": "Record supervisory re-entry (#2053/#2054) and #2277 Phase 2 governance plan, claims, and trajectory",
-      "input_digest": "sha256:b5d4d8e888ab236306ec267c4adcb5cf4af3923c81cf2d405f802d8682514ada"
-    },
-    {
-      "id": "sup-23-spec-reviews",
-      "summary": "Record current-content-bound Living Spec reviews for supervisory re-entry (#2053/#2054/#2277)",
-      "input_digest": "sha256:356281d2a066217d5832f702ba0aeeb099b8cd955f241c8ec55aabf4824fc77a"
-    }
-  ],
   "intents": {
-    "intent:run_01M9CSUPERVISORY2053": {
+    "intent:run_dactyl_v026_166_168": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
+        "Work strictly in isolated worktree; never bypass repository contract or fabricate live hosted Cloud round-trips."
       ],
       "constraints": [
-        "root"
+        "Cargo.toml",
+        "Cargo.lock",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/dactyl_consumer_qualification_166_168.rs",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:run_01M9CSUPERVISORY2053",
+      "id": "intent:run_dactyl_v026_166_168",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Advance DecapodLabs/decapod#2053 + #2054 (Supervisory Re-entry) and align with #2277 Phase 2 (read-side semantic observation operation coverage) in one cohesive PR.",
-      "refined_intent": "Add strictly read-only observe.supervisory projection & CLI/RPC operation reusing canonical SQLite/Git/governance records, update logical_contract_v1.json with Phase 2 read-side operation coverage, and verify with unit, adversarial integration, and conformance tests.",
+      "raw_intent": "Consume dactyl-db 0.26.0 and qualify #166/#168 through Decapod CLI/RPC (#2277 Phase 3)",
+      "refined_intent": "Upgrade dactyl-db =0.26.0, wire all 12 portable #166/#168 error codes across error/cloud_client/cloud_proof/rpc/lib, add end-to-end CLI/RPC consumer qualification suite, update living specs and config inventory digest, and validate on v0.182.4.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1166,7 +1145,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement canonical read-only supervisory re-entry projection (observe.supervisory) computing revision-relative decision, assumption, obligation, and proof deltas plus P0-hygienic bounded actionable human dependencies, and align #2277 Phase 2 read-side semantic observation operation coverage in logical_contract_v1.json and conformance tests.",
+      "intent": "Upgrade dactyl-db from =0.25.0 to =0.26.0, map all 12 portable #166/#168 Cloud error codes cleanly across transport and RPC layers without raw DB/HTTP advice, and add end-to-end CLI/RPC consumer qualification tests with honest separation of verified Local execution vs pending live hosted Cloud round-trips.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1176,78 +1155,66 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting strictly read-only capture_observation_with + PRAGMA query_only SQLite reads, anti-fabrication edge semantics, P0 hygiene barrier, and #2277 Phase 2 catalog reconciliation.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+          "reason": "Documented dactyl-db =0.26.0 lockfile pin and end-to-end #166/#168 refusal wiring across error, cloud_client, cloud_proof, rpc, and lib.",
+          "reviewed_code_fingerprint": "2edc843eabab240f43e1b57157d9a4f0991c6a603f719e7b68b2b0cd51fc995e",
+          "reviewed_diff_fingerprint": "3d2fc44c77a1431d099fa945bdf87b5ec0b7b36c9d0b5dffc0057b64b03c1fd0",
+          "spec_material_hash": "bf28296291d1228e677e50a7103471c339d92450451ee16a25352995be21fa89"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md documenting observe.supervisory RPC/HTTP/CLI contract, SupervisoryReentryQuery/Projection fields, read_side_observation_operations catalog, and verification suites.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "Documented all 12 portable CloudAuthErrorCode snake_case codes, RPC failure classes, and tests/dactyl_consumer_qualification_166_168.rs consumer contract.",
+          "reviewed_code_fingerprint": "2edc843eabab240f43e1b57157d9a4f0991c6a603f719e7b68b2b0cd51fc995e",
+          "reviewed_diff_fingerprint": "3d2fc44c77a1431d099fa945bdf87b5ec0b7b36c9d0b5dffc0057b64b03c1fd0",
+          "spec_material_hash": "e5e5a7682839ca6b474a3cee05b81ecd181f3a9f78fb7feada0794241ef0cfcf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; no new daemon, background process, database migration, or operational deployment steps are introduced.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "reason": "No operator lifecycle, deployment, or runtime operational procedure changed; only generated attestation refreshed.",
+          "reviewed_code_fingerprint": "2edc843eabab240f43e1b57157d9a4f0991c6a603f719e7b68b2b0cd51fc995e",
+          "reviewed_diff_fingerprint": "3d2fc44c77a1431d099fa945bdf87b5ec0b7b36c9d0b5dffc0057b64b03c1fd0",
           "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; observe.supervisory is strictly read-only, non-authoritative, PRAGMA query_only, and preserves all P0 #1949/#2294 boundaries without expanding trust or authority.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "reason": "Existing fail-closed security invariants and authorization boundaries are preserved and tightened via typed refusals without changing security policy.",
+          "reviewed_code_fingerprint": "2edc843eabab240f43e1b57157d9a4f0991c6a603f719e7b68b2b0cd51fc995e",
+          "reviewed_diff_fingerprint": "3d2fc44c77a1431d099fa945bdf87b5ec0b7b36c9d0b5dffc0057b64b03c1fd0",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Supervisory Re-entry Delta (#2053/#2054) & #2277 Phase 2 Read-Side Operation Coverage",
+      "title": "Consume dactyl-db 0.26.0 and qualify #166/#168 through Decapod CLI/RPC (#2277 Phase 3)",
       "todo_ids": [
-        "feat_01m9cafazsthe88y"
+        "data_01m9cmp0h2qtbrvz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796788464Z"
+      "updated_at": "1796796904Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
+        "Work strictly in isolated worktree; never bypass repository contract or fabricate live hosted Cloud round-trips."
       ],
-      "artifact_hash": "sha256:78904ed0dccb5df046f724573d0c2e755b9862e4f2d8d5dd689eb6933fc1b8c4",
+      "artifact_hash": "sha256:47de04655a3f1798cad3c3dcd24fd2f54ee3a9ac1fb6009382b766a8404e88f5",
       "checks": [
         {
-          "name": "cargo_clippy",
+          "name": "cargo_fmt_and_clippy",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt",
+          "name": "cloud_resilience_2163",
           "status": "passed"
         },
         {
-          "name": "datastore_contract",
+          "name": "dactyl_consumer_qualification_166_168",
           "status": "passed"
         },
         {
-          "name": "interop_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "observability_projections",
-          "status": "passed"
-        },
-        {
-          "name": "semantic_inventory_conformance_2277",
-          "status": "passed"
-        },
-        {
-          "name": "single_datastore",
+          "name": "release_dependency_policy",
           "status": "passed"
         },
         {
@@ -1259,20 +1226,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:run_dactyl_v026_166_168",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:run_dactyl_v026_166_168",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_01M9CSUPERVISORY2053",
+            "detail": "trajectory:run_dactyl_v026_166_168",
             "event_id": "event:4",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:run_dactyl_v026_166_168",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1281,84 +1248,118 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_01M9CSUPERVISORY2053": {
+          "run_dactyl_v026_166_168": {
             "evidence_only": true,
-            "id": "run_01M9CSUPERVISORY2053",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "id": "run_dactyl_v026_166_168",
+            "intent_id": "intent:run_dactyl_v026_166_168",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections/server.rs",
-                  "src/decapod/core/schemas.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "src/decapod/core/observability_projections/supervisory.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/core/observability_projections/server.rs",
+                  "Cargo.toml",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_proof.rs",
                   "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/cli.rs",
                   "src/decapod/lib.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "tests/datastore_contract.rs",
-                  "tests/supervisory_reentry_2053_2054.rs"
+                  "tests/release_dependency_policy.rs",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/release_dependency_policy.rs",
+                  "tests/dactyl_consumer_qualification_166_168.rs",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cargo test --features supabase-cloud --test dactyl_consumer_qualification_166_168 --test release_dependency_policy --test cloud_resilience_2163 --test supervisory_reentry_2053_2054: 27/27 passed; clippy 0 warnings"
                 ],
                 "proof_refs": [
+                  "dactyl_consumer_qualification_166_168",
+                  "release_dependency_policy",
+                  "cloud_resilience_2163",
                   "supervisory_reentry_2053_2054",
-                  "datastore_contract",
-                  "single_datastore",
-                  "semantic_inventory_conformance_2277",
-                  "observability_projections",
-                  "interop_unit_tests",
-                  "cargo_fmt",
-                  "cargo_clippy"
+                  "cargo_fmt_and_clippy"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/",
+                  "Cargo.lock",
+                  "Cargo.toml",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/dactyl_consumer_qualification_166_168.rs",
+                  "tests/release_dependency_policy.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Live hosted Decapod Cloud / Propodus remote /batch, cursor, snapshot, and reference round-trips remain pending live hosted deployment and are not claimed proven by Local CLI/RPC verification."
+                ]
               }
             ]
           }
         }
       },
       "declared_commands": [],
-      "evidence": [],
-      "inspected_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/server.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "src/decapod/core/schemas.rs"
+      "evidence": [
+        "cargo test --features supabase-cloud --test dactyl_consumer_qualification_166_168 --test release_dependency_policy --test cloud_resilience_2163 --test supervisory_reentry_2053_2054: 27/27 passed; clippy 0 warnings"
       ],
-      "intent_id": "intent:run_01M9CSUPERVISORY2053",
-      "modified_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/cli.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/server.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "src/decapod/core/observability_projections/supervisory.rs",
+      "inspected_files": [
+        "Cargo.toml",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/error.rs",
         "src/decapod/core/rpc.rs",
         "src/decapod/lib.rs",
-        "tests/datastore_contract.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
+        "tests/release_dependency_policy.rs"
+      ],
+      "intent_id": "intent:run_dactyl_v026_166_168",
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/dactyl_consumer_qualification_166_168.rs",
+        "tests/release_dependency_policy.rs"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/",
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/dactyl_consumer_qualification_166_168.rs",
+        "tests/release_dependency_policy.rs"
       ],
-      "run_id": "run_01M9CSUPERVISORY2053",
+      "run_id": "run_dactyl_v026_166_168",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9cafazsthe88y",
+      "task_id": "data_01m9cmp0h2qtbrvz",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Live hosted Decapod Cloud / Propodus remote /batch, cursor, snapshot, and reference round-trips remain pending live hosted deployment and are not claimed proven by Local CLI/RPC verification."
+      ]
     }
   },
   "legacy_digests": {
