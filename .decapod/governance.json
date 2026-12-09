@@ -1162,6 +1162,11 @@
       "id": "cloud-consent-projection-OPERATIONS.md",
       "summary": "Refresh Cloud consent evidence in OPERATIONS.md",
       "input_digest": "sha256:ba7389754fa71ade3b8920656a37f926ae1ec915746394e2a707f12ab9d71d4e"
+    },
+    {
+      "id": "cloud-consent-projection-README.md",
+      "summary": "Refresh Cloud consent evidence in README.md",
+      "input_digest": "sha256:aea616fcb2748d2a41dbe00275f7585df872e8407fb7de754cfb39b458be172b"
     }
   ],
   "intents": {
