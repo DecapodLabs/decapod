@@ -1092,6 +1092,17 @@
     "base_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2034-bounded-scan-convergence": {
+      "statement": "Ordinary agent initialization advances the same collector across live scratch and protected checkouts and retires an eligible later linked checkout with a durable receipt. Unreadable authoritative inventory blocks the collector before evaluation.",
+      "falsifier": "Mixed inventory starves an eligible checkout, a protected resource disappears, the cleanup receipt is missing, or invalid Cloud inventory permits evaluation.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-convergence-plan-initial",
@@ -1107,6 +1118,11 @@
       "id": "issue-2034-requalified-plan",
       "summary": "Bind the workspace continuation scope to accepted source",
       "input_digest": "sha256:67eae358838e9a9fef6b7f283d75ccda0b3fc4ff0cf937eb5efd796f6c2a39f9"
+    },
+    {
+      "id": "issue-2034-verified-convergence",
+      "summary": "Record tested workspace scan continuation and inventory gates",
+      "input_digest": "sha256:42481f30ef08978356b701f2ba10ca1cb32d47bbdbed1a04f83acb57f2122eeb"
     }
   ],
   "intents": {
@@ -1292,6 +1308,40 @@
         "Catch starvation on accepted source, verify bounded normal invocations and durable traversal, and preserve active scratch, workspaces, and cleanup fences across stale or missing ledger state."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
+          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
+          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
+          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
+          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Describe bounded scan continuation, serialization, and fail-closed inventory.",
+          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
+          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
+          "reviewed_code_fingerprint": "f2873219ce75c06f55d24232d86e8d90d8fa0bb653ae818177e0792142f0a4c1",
+          "reviewed_diff_fingerprint": "38dab267742f33fd9b669db382530c64cf5fdac6cd22aceb331f8d70b91beb6b",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Prevent bounded daemonless workspace reclamation starvation",
@@ -1300,7 +1350,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796798465Z"
+      "updated_at": "1796798517Z"
     },
     "trajectory": {
       "active_boundaries": [
