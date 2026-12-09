@@ -1102,6 +1102,11 @@
       "id": "issue-2306-fixture-base",
       "summary": "Integrate signed release v0.182.4 for workflow qualification",
       "input_digest": "sha256:5094914036c0ea1af9fa0d8daf16170bf95d4cedbc0b016d431b174ffe7cee21"
+    },
+    {
+      "id": "issue-2306-fixture-signed-plan",
+      "summary": "Bind the qualified workflow pair to the released baseline",
+      "input_digest": "sha256:c7a2ea954147fa821ffcfc7d75583ccb4fe8a25c6d09a4301a279250bb9dd9a4"
     }
   ],
   "intents": {
@@ -1304,7 +1309,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796794456Z"
+      "updated_at": "1796796295Z"
     },
     "trajectory": {
       "active_boundaries": [
