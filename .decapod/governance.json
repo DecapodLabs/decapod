@@ -1192,6 +1192,11 @@
       "id": "cloud-consent-settled-readback",
       "summary": "Parse expiry and require the canonical settled decision on reads",
       "input_digest": "sha256:4d3b6fc07250b77cdb91e622d2e65692ba48959affe2f75b8433a72d92c13d62"
+    },
+    {
+      "id": "cloud-consent-reconcile-3034fe6df",
+      "summary": "Reconcile Cloud consent with accepted Decapod release lanes",
+      "input_digest": "sha256:c2fd6dbe767dfd8b5691980d2357d6233886a18e730ff2a7693768c84b0cb1f4"
     }
   ],
   "intents": {
