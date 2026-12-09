@@ -1323,6 +1323,11 @@
       "id": "cloud-consent-reconcile-projection-546940520-SEMANTICS.md",
       "summary": "Refresh reviewed release evidence in SEMANTICS.md",
       "input_digest": "sha256:51420229c79cf1d3573ad8769ccb664624bfa374d14502a595cce615b8511a8d"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-546940520-VALIDATION.md",
+      "summary": "Refresh reviewed release evidence in VALIDATION.md",
+      "input_digest": "sha256:86cc1e636690be2e04ad9344ef8fcb19c20b7c210fd77dc04c10d242e874be58"
     }
   ],
   "intents": {
