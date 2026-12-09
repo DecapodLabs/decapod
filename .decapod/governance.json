@@ -1137,6 +1137,11 @@
       "id": "workspace-reserve-merge-2327",
       "summary": "Integrate accepted lifecycle ledger and capacity changes",
       "input_digest": "sha256:19d47575dfbb4ca243a78932c96ace777c130e1117c15af7297d1d34c7e2ad6b"
+    },
+    {
+      "id": "workspace-reserve-qualified-2327",
+      "summary": "Bind workspace proof to the accepted ledger checks",
+      "input_digest": "sha256:5ba0cd07f084a9539143cb1e78511434413ab4bdc9ea5df379df81dce97774d9"
     }
   ],
   "intents": {
@@ -1324,33 +1329,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
-          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
-          "reviewed_diff_fingerprint": "efdd43b843ab3ce33cc071306d4d2cb4ce617756af2c8cc27afcf4f11a13b1c0",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
+          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
-          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
-          "reviewed_diff_fingerprint": "efdd43b843ab3ce33cc071306d4d2cb4ce617756af2c8cc27afcf4f11a13b1c0",
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
+          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document the default host storage reserve and committed floor authority.",
-          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
-          "reviewed_diff_fingerprint": "efdd43b843ab3ce33cc071306d4d2cb4ce617756af2c8cc27afcf4f11a13b1c0",
+          "reason": "The authored workspace operation section describes this candidate after integrating the accepted ledger and capacity checks.",
+          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
+          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
           "spec_material_hash": "8390e1e37a84fb453190b8891271eb63e585daf1d24bb6cc4f4188846a966466"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
-          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
-          "reviewed_diff_fingerprint": "efdd43b843ab3ce33cc071306d4d2cb4ce617756af2c8cc27afcf4f11a13b1c0",
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
+          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1362,7 +1367,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801529Z"
+      "updated_at": "1796812539Z"
     },
     "trajectory": {
       "active_boundaries": [
