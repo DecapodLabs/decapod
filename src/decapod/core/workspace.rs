@@ -429,13 +429,23 @@ pub fn get_workspace_status_for_actor(
         && !crate::core::cloud_client::local_session_ready_for_workspace(repo_root).unwrap_or(false)
     {
         can_work = false;
-        blockers.push(Blocker {
+        if let Some(protected_branch) = blockers
+            .iter_mut()
+            .find(|blocker| blocker.kind == BlockerKind::ProtectedBranch)
+        {
+            protected_branch.resolve_hint =
+                "After signing in to Decapod Cloud, create a task-scoped isolated worktree."
+                    .to_string();
+        }
+        blockers.insert(0, Blocker {
             kind: BlockerKind::CloudAuthRequired,
             message: "Decapod Cloud authentication is required before governed Cloud operations can run in this repository.".to_string(),
             resolve_hint: "Run `decapod cloud login` to sign in and confirm Decapod Cloud access for this repository.".to_string(),
         });
-        required_actions
-            .push("Run `decapod cloud login` to authenticate Decapod Cloud access".to_string());
+        required_actions.insert(
+            0,
+            "Run `decapod cloud login` to authenticate Decapod Cloud access".to_string(),
+        );
     }
     let credentials = resolve_workspace_credentials_report(repo_root, agent_id);
 

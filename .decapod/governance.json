@@ -1097,6 +1097,11 @@
       "id": "signed-out-cloud-workspace-status",
       "summary": "Test sign-in priority in a signed-out Cloud workspace",
       "input_digest": "sha256:239ddf609afce02fb2023031b7dfc0f6beea2be878e8fbc7e35e7558dd6ed883"
+    },
+    {
+      "id": "signed-out-cloud-workspace-order",
+      "summary": "Show Cloud sign-in before task custody actions",
+      "input_digest": "sha256:9c9f443e985e4117956db666e14fb07bf1c7586da15cee675908f2aa21806ebc"
     }
   ],
   "intents": {
