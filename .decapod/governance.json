@@ -1112,6 +1112,11 @@
       "id": "cloud-consent-cli-reference",
       "summary": "Document the signed Cloud consent workflow",
       "input_digest": "sha256:c50e0946351cac1bd6956aa4d75ace9d78a3ff0ee729b463997b18f2c8ce7cfa"
+    },
+    {
+      "id": "cloud-consent-spec-INTENT",
+      "summary": "Document Cloud consent in INTENT",
+      "input_digest": "sha256:fc5c26e6ad6f93311187fa05ec5d1f562f4d2e93f976a3574da688c702ebf60f"
     }
   ],
   "intents": {
