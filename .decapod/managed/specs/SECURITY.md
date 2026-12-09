@@ -1764,7 +1764,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `114e69d8ade55899cde88886cac1ed25022319c2296c9f35948e3cf988ea9df1`
+- Repository signal fingerprint: `04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1896,7 +1896,3 @@ The native status response derives custody from the explicit caller with a verif
 ## Keep Cloud security evidence separate from retained Local storage
 
 Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
-
-## Native snapshot references under concurrent work (#2325)
-
-The snapshot checks the candidate and accepted target, the working tree, the staged index and all captured tags independently. Unrelated Git refs contribute no content or authority to the snapshot. Tag movement invalidates preparation even when the captured working content is unchanged.

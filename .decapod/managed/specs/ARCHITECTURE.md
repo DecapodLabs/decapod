@@ -2486,7 +2486,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `114e69d8ade55899cde88886cac1ed25022319c2296c9f35948e3cf988ea9df1`
+- Repository signal fingerprint: `04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2691,6 +2691,10 @@ The security admission checker resolves the checkout and accepted backend before
 - **Reconciled runtime DDL drifts**: Aligns `authoring_bindings` (`ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed'`, `external_ref TEXT`, unique index `idx_authoring_bindings_task_id`), `events` (retired v1 `idx_events_subject` replaced by `idx_events_stream_seq_unique` and partial composite `idx_events_stream_subject_seq` with `WHERE subject_kind IS NOT NULL AND subject_id IS NOT NULL`), `obligations` (`obligation_intent_ref_v1` on `(intent_ref, id)`), PK nullability metadata for rowid `request_dedupe.request_id` (`not_null: false`) vs `WITHOUT ROWID` `storage_migration_manifests.migration_id` (`not_null: true`), and removal of five retired redundant non-unique indexes dropped by `src/decapod/core/migration.rs::migrate_compact_redundant_relational_indexes`.
 - **Typed directed multigraph & non-DB artifact boundary**: Describes per-table semantic entity descriptors (including explicit per-field authority overrides for mixed-semantics tables `meta`, `agents`, `tasks`, `task_verification`, `request_dedupe`, and `events`), typed directed multigraph relationships across five bases (`explicit_fk`, `validated_ref`, `recorded_assertion`, `advisory_link`, `witnessed_effect`) with cycles allowed and cross-namespace/cross-repo auto-linking forbidden, non-DB authoritative artifacts (`.decapod/governance.json`, `.decapod/config.toml`, `.decapod/managed/specs/*` + `.manifest.json`, `action_admission` durable receipts/witnesses/taints, read-only `observe.*` projections), and machine-private exclusions (`cloud-sessions`, `workspace-leases`, `CloudCustodyStore`). Remote PostgreSQL catalog qualification remains explicitly open (`local_runtime_catalog_verified_remote_postgres_catalog_pending`).
 
-## Native snapshot references under concurrent work (#2325)
+### Authoritative capacity inventory
 
-Native bundle preparation captures the reviewed HEAD, accepted target and tag inventory. The source and prepared snapshot prove the reviewed material and complete staged index. An unrelated worktree can advance a branch outside the bundle during preparation.
+The storage report and workstream admission use the lifecycle ledger.
+A missing, uninitialized ledger represents an empty inventory. Unreadable
+records, malformed events and unexpected filesystem types block storage
+and workstream capacity calculations. Reconciliation preserves resources
+until the authoritative inventory can be read.
