@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.2](https://github.com/DecapodLabs/decapod/compare/v0.182.1...v0.182.2) - 2026-12-09
+
+### Other
+
+- Refresh .manifest.json after the release validation update
+- Record the material validation spec review
+- Document the reviewed release workflow pair
+- Record the release workflow validation documentation requirement
+- Refresh .manifest.json for paired release workflow proof
+- Refresh VALIDATION.md for paired release workflow proof
+- Refresh SEMANTICS.md for paired release workflow proof
+- Refresh SECURITY.md for paired release workflow proof
+- Refresh README.md for paired release workflow proof
+- Refresh OPERATIONS.md for paired release workflow proof
+- Refresh INTERFACES.md for paired release workflow proof
+- Refresh INTENT.md for paired release workflow proof
+- Refresh ARCHITECTURE.md for paired release workflow proof
+- Refresh Dockerfile.decapod for paired release workflow proof
+- Record v0.182.1 paired release workflow proof evidence
+- Integrate signed v0.182.1 into the paired release workflow controller candidate
+- Refresh .manifest.json for paired release workflow proof
+- Refresh VALIDATION.md for paired release workflow proof
+- Refresh SEMANTICS.md for paired release workflow proof
+- Refresh SECURITY.md for paired release workflow proof
+- Refresh README.md for paired release workflow proof
+- Refresh OPERATIONS.md for paired release workflow proof
+- Refresh INTERFACES.md for paired release workflow proof
+- Refresh INTENT.md for paired release workflow proof
+- Refresh ARCHITECTURE.md for paired release workflow proof
+- Refresh Dockerfile.decapod for paired release workflow proof
+- Record source proof review for the release workflow pair
+- Record passing paired release workflow controller tests
+- Document the paired workflow transition and source proof limits
+- Verify the reviewed release workflow pair preserves source proof
+- Authorize the exact paired native archive and image workflows
+- Record the reviewed release workflow pair qualification plan
+
 ## [0.182.1](https://github.com/DecapodLabs/decapod/compare/v0.182.0...v0.182.1) - 2026-12-08
 
 ### Other

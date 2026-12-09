@@ -1158,6 +1158,11 @@
       "id": "issue-2286-v01821-reviews",
       "summary": "Record verified targeted initialization evidence",
       "input_digest": "sha256:b1ad9a2ba4c99f95b00f7a3c2ce265c4a1a061bba37ce87b851d09d4f41d1abf"
+    },
+    {
+      "id": "issue-2286-post-2315-merge",
+      "summary": "Integrate signed master for targeted initialization on signed v0.182.2",
+      "input_digest": "sha256:f9dcf69c6cd52ff6798c4c9493f50812011fa391dd5e616b66944b7fb7ba6330"
     }
   ],
   "intents": {
