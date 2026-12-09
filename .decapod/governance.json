@@ -1428,6 +1428,11 @@
       "id": "consent-lint-projection-VALIDATION.md",
       "summary": "Refresh consent source evidence in VALIDATION.md",
       "input_digest": "sha256:0878e4cec89603cdc4f336a5ce23cde5d81c56d1f5d708a7d688e53f7a8b7c8d"
+    },
+    {
+      "id": "cloud-consent-reconcile-546940520",
+      "summary": "Reconcile the branch with the accepted Decapod release",
+      "input_digest": "sha256:f7ee4b1dd462945bc1a5e4c8eed4025a29f763aff2494b24fcf54238ce3f4a1d"
     }
   ],
   "intents": {

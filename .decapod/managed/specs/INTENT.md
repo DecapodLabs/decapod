@@ -1697,7 +1697,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a340b24444b01ff664ef28ce6aedd65ab67da1ab5e81767c4a8a7d7180100922`
+- Repository signal fingerprint: `04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1805,7 +1805,3 @@ unknown mutation outcomes requiring authoritative readback.
 ### Cloud account commands
 
 Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
-
-## Sender-bound Cloud consent for policy transitions (#2322)
-
-A Cloud agent can request and reconcile independent human consent in the claimed worktree. The human reviews the exact committed transition in the browser. The agent verifies the resulting approval through the ordinary policy gate and resumes the governed work.
