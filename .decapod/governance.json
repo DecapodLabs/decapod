@@ -1213,6 +1213,11 @@
       "id": "cloud-consent-reconcile-projection-a7b0b636a-.manifest.json",
       "summary": "Refresh reviewed release evidence in .manifest.json",
       "input_digest": "sha256:fabf299a76416520937149b7f1cb7a3e4ba085b0b21694e48fb7b25061cae03e"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-a7b0b636a-Dockerfile.decapod",
+      "summary": "Refresh reviewed release evidence in Dockerfile.decapod",
+      "input_digest": "sha256:bbcec7472928603f76d33df3d8c70eb2d31a8f9e9efd01a1e88b97f8ad1934ee"
     }
   ],
   "intents": {
