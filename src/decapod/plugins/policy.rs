@@ -83,7 +83,7 @@ pub enum PolicyCommand {
         /// GitHub PR number carrying a live maintainer APPROVED review bound to exact base/head/transition_id.
         #[clap(long)]
         github_pr: Option<u64>,
-        /// Query Decapod Cloud governance service (`propodus_governance_v1`) to resolve a live exact-subject decision.
+        /// Query the authenticated Cloud governance route for a live exact-subject decision.
         #[clap(long, default_value_t = false)]
         cloud_lookup: bool,
         /// Explicit Decapod Cloud governance decision UUID to verify and consume.
@@ -92,6 +92,28 @@ pub enum PolicyCommand {
         /// Output format (text or json).
         #[clap(long, value_enum, default_value = "text")]
         format: GrantOutputFormat,
+    },
+    /// Request independent human consent for an exact Cloud policy transition.
+    RequestConsent {
+        /// Exact transition ID, inferred from the current accepted base and candidate by default.
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Stable operation UUID. Reuse it with the same input after an uncertain response.
+        #[clap(long)]
+        operation_id: String,
+        /// What the human is being asked to decide.
+        #[clap(long)]
+        rationale: String,
+        #[clap(long, default_value_t = 3600)]
+        expires_in_seconds: u64,
+    },
+    /// Read a Cloud consent request through the authenticated requesting account.
+    ConsentStatus {
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Canonical request UUID returned by the request.
+        #[clap(long)]
+        operation_id: String,
     },
     /// Manage the risk map (blast-radius zones).
     Riskmap {
@@ -126,6 +148,51 @@ pub(crate) fn run_policy_cli_in_workspace(
     cli: PolicyCli,
 ) -> Result<(), error::DecapodError> {
     let caller = crate::current_agent_id();
+    use crate::core::repository_profile::{POLICY_TRANSITION_SCOPE, transition_approval};
+    let consent = match &cli.command {
+        PolicyCommand::RequestConsent {
+            transition_id,
+            operation_id,
+            rationale,
+            expires_in_seconds,
+        } => Some((
+            transition_id.as_deref(),
+            operation_id.as_str(),
+            Some(transition_approval::CloudConsentProposal {
+                rationale,
+                expires_in_seconds: *expires_in_seconds,
+            }),
+        )),
+        PolicyCommand::ConsentStatus {
+            transition_id,
+            operation_id,
+        } => Some((transition_id.as_deref(), operation_id.as_str(), None)),
+        _ => None,
+    };
+    if let Some((transition_id, operation_id, proposal)) = consent {
+        if !crate::cli::DecapodProjectConfig::load(workspace)?
+            .repo
+            .effective_backend()
+            .is_cloud()
+        {
+            return Err(error::DecapodError::ValidationError(
+                "CLOUD_CONSENT_BACKEND_REQUIRED".into(),
+            ));
+        }
+        let subject = transition_approval::resolve_current_transition_subject(
+            workspace,
+            POLICY_TRANSITION_SCOPE,
+            transition_id,
+        )?;
+        let outcome = transition_approval::cloud_consent(
+            workspace,
+            &subject,
+            operation_id,
+            proposal.as_ref(),
+        )?;
+        println!("{outcome}");
+        return Ok(());
+    }
     if let PolicyCommand::Consume {
         transition_id,
         scope,
@@ -337,7 +404,9 @@ pub fn run_policy_cli_as(
                 )));
             }
         }
-        PolicyCommand::Consume { .. } => {
+        PolicyCommand::Consume { .. }
+        | PolicyCommand::RequestConsent { .. }
+        | PolicyCommand::ConsentStatus { .. } => {
             return Err(error::DecapodError::ValidationError(
                 "POLICY_CONSUME_WORKSPACE_REQUIRED: run `decapod govern policy consume` inside a governed Git repository workspace".into(),
             ));

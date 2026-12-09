@@ -1097,6 +1097,11 @@
       "id": "cloud-consent-request-transport",
       "summary": "Add exact sender-bound Cloud consent request and receipt routing",
       "input_digest": "sha256:9ff1def049eb6f931a2f9adc8ff6f03acd8fe91925a35e735e7b68c94453c802"
+    },
+    {
+      "id": "cloud-consent-ordinary-cli",
+      "summary": "Expose exact request and readback commands through the normal workspace policy CLI",
+      "input_digest": "sha256:53d55b3fcd7f92f1589649c38b5fe2cf85c9c83801bb23dbdf068eabcaa93b4c"
     }
   ],
   "intents": {
