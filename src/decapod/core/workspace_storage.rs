@@ -655,7 +655,11 @@ pub(crate) fn checkout_state_protection(
     let Some(file) = data.next().transpose()? else {
         return Ok(None);
     };
-    if is_cloud || file.file_name() != "decapod.db" || data.next().transpose()?.is_some() {
+    if is_cloud
+        || file.file_name() != "decapod.db"
+        || data.next().transpose()?.is_some()
+        || workspace_lifecycle::is_cloud_workspace_root(checkout)
+    {
         return Ok(Some(CheckoutStateProtection::GovernanceState));
     }
     if !file.file_type()?.is_file() {
