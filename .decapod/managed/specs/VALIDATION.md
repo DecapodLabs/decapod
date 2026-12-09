@@ -2001,6 +2001,12 @@ executed Rust tests. Actual loader fallback, native worker compilation, Metal
 probe/model inference, independent backbone parity and readiness holdout proof
 remain outstanding and must run through the accepted released controller.
 
+The workspace retirement regression exercises the Propodus v1 response shape
+with an exact current fence, an older fence, a foreign project, a missing or
+ambiguous fence, an unrevoked reclaimed row, and an unreadable local record.
+The hosted receipt is submitted only after the exact eligible checkout is
+removed, and the Cloud fixture verifies that no shadow SQLite store is created.
+
 ## Supplemental Rust worker verification
 
 Generic configured Rust prerequisites must execute through the bounded physical
