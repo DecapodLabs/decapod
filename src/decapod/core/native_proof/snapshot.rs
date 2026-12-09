@@ -828,6 +828,7 @@ pub fn prepare_snapshot(
         )?;
     }
     tree_bytes(storage.path(), &mut budget, limits.max_snapshot_bytes)?;
+    check_history(inputs, &mut budget)?;
     let (after, after_index) = validate_source(inputs, review, &mut budget, limits.max_files)?;
     if before != after || index != after_index {
         return Err(invalid("source changed during snapshot preparation"));

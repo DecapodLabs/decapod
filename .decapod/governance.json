@@ -1174,6 +1174,11 @@
       "id": "snapshot-ref-reviewed",
       "summary": "Record the reviewed native capture contract",
       "input_digest": "sha256:383f4c18e6a2f10bf0fcc23fe7c6a8ae176b30edbf2f3fee2849e253e2e75a9b"
+    },
+    {
+      "id": "snapshot-history-post-capture",
+      "summary": "Preserve fail-closed alternate-history verification at the end of capture",
+      "input_digest": "sha256:137f128a337b42dc7cbb3c8a1794b3d9f52ff0089cea6951f95c137984c49a92"
     }
   ],
   "intents": {
