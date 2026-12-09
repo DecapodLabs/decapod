@@ -1193,6 +1193,11 @@
       "id": "cloud-consent-reconcile-a7b0b636a",
       "summary": "Reconcile the branch with the accepted Decapod release",
       "input_digest": "sha256:fbbd35c020c682ea1a10d111d5ae55be72c7b49100a0a4a8165ca08b3465a237"
+    },
+    {
+      "id": "cloud-consent-reconcile-prose-a7b0b636a-ARCHITECTURE",
+      "summary": "Preserve the authored contract in ARCHITECTURE",
+      "input_digest": "sha256:b41ac27e4ba23117faa80b1f667e6f8fde4246793d557b17204314ede4b481e8"
     }
   ],
   "intents": {
