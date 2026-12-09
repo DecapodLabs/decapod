@@ -1272,6 +1272,11 @@
       "id": "cloud-consent-reconcile-reviewed-3034fe6df",
       "summary": "Bind reviewed Cloud consent specs to the accepted release lanes",
       "input_digest": "sha256:c9fe6f057bdda866937f2056d40946aa1614da371b6c27a36c271f57c9a84095"
+    },
+    {
+      "id": "cloud-consent-command-contract-projection",
+      "summary": "Refresh generated command contracts from the consent CLI source",
+      "input_digest": "sha256:5323c5c157c61c94ed622adfd7f284c85c391d083dd656bc361a45ea2d11a91f"
     }
   ],
   "intents": {
