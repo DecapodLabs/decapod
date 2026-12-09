@@ -1262,6 +1262,11 @@
       "id": "cloud-consent-reconcile-projection-3034fe6df-SEMANTICS.md",
       "summary": "Refresh Cloud consent evidence in SEMANTICS.md",
       "input_digest": "sha256:442cf3b151fefaf91d066531e66ef9c42ce62c5d4ce2dcd7483376e06b5d1359"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-3034fe6df-VALIDATION.md",
+      "summary": "Refresh Cloud consent evidence in VALIDATION.md",
+      "input_digest": "sha256:c31077813b1be23ecf9401c72f91fbdf85bf85de4fefc9eaa6bec140bd3a760c"
     }
   ],
   "intents": {
