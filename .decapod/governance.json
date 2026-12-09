@@ -1303,6 +1303,11 @@
       "id": "cloud-consent-reconcile-prose-a7b0b636a-INTENT",
       "summary": "Preserve the authored contract in INTENT",
       "input_digest": "sha256:8a4c6f9317e96a2065d3df55370b2a7674fc0abf9b7a8b747e8d265cf7047b68"
+    },
+    {
+      "id": "cloud-consent-reconcile-prose-a7b0b636a-ARCHITECTURE",
+      "summary": "Preserve the authored contract in ARCHITECTURE",
+      "input_digest": "sha256:0b61bd9334d55de191764d1cc464e1c5988fcd45c52523614a85f0347b1812d9"
     }
   ],
   "intents": {
