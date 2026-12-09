@@ -1122,6 +1122,11 @@
       "id": "workspace-reserve-v01825-policy",
       "summary": "Bind existing workspace evidence to the signed release base",
       "input_digest": "sha256:565f2ebd35ded2063ab01a50d95e67df42a0f37d8b82e4ca9d6761961e8816b7"
+    },
+    {
+      "id": "workspace-reserve-v01825-fresh-review",
+      "summary": "Review workspace specifications against v0.182.5",
+      "input_digest": "sha256:58801183558c84f2ba7320cc2561a5b44ec94f887a61587a85a0323ad9a6a41f"
     }
   ],
   "intents": {
@@ -1310,32 +1315,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
-          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
-          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
+          "reviewed_diff_fingerprint": "651025b0bd772a610b88248aa3e1f8bd94a1af34c7202d29234a7c245a52b31b",
           "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
-          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
-          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
+          "reviewed_diff_fingerprint": "651025b0bd772a610b88248aa3e1f8bd94a1af34c7202d29234a7c245a52b31b",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Document the default host storage reserve and committed floor authority.",
-          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
-          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
+          "reviewed_diff_fingerprint": "651025b0bd772a610b88248aa3e1f8bd94a1af34c7202d29234a7c245a52b31b",
           "spec_material_hash": "8390e1e37a84fb453190b8891271eb63e585daf1d24bb6cc4f4188846a966466"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
-          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
-          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "reviewed_code_fingerprint": "a44baff7d1a7301caf0b4fe159c22266aa4f19f7396ec762b6e6f53cb728c573",
+          "reviewed_diff_fingerprint": "651025b0bd772a610b88248aa3e1f8bd94a1af34c7202d29234a7c245a52b31b",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1347,7 +1352,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800964Z"
+      "updated_at": "1796801108Z"
     },
     "trajectory": {
       "active_boundaries": [
