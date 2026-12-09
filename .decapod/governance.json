@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
+    "accepted_commit": "d5b5700187b3c4554e026d901826949addfcbe59",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,72 +1088,74 @@
     }
   },
   "change": {
-    "id": "change_01M9CSUPERVISORY2053",
-    "base_commit": "a0f21a6d8293b38ef08dce9fb421fdbb30bbcc72",
+    "id": "change_01M9CMNAJF789D4WYB6F8SWQ5V",
+    "base_commit": "d5b5700187b3c4554e026d901826949addfcbe59",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2053-supervisory-delta": {
-      "statement": "observe.supervisory computes a strictly read-only, revision-relative delta over existing canonical intent, delegated decision, assumption, obligation, and proof records with explicit separation of observed recorded facts, agent-declared rationale, supported potential consequences, and unknowns, and reports partial/unavailable history instead of an empty delta.",
-      "falsifier": "Unit or integration test shows fabricated causal links from names/timestamps, missing/partial baseline reported as empty delta, or datastore mutation during observe.supervisory.",
+    "issue-2306-qualified-release-fixtures": {
+      "statement": "The tested workflow pair preserves the exact reviewed definitions. The runtime fixture and the Bazel rule each supply the new image workflow to the existing tests.",
+      "falsifier": "The runtime fixture misses the image workflow, Bazel cannot compile or read that input, or one release lane can use credentials without native ownership.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
-      ]
-    },
-    "claim-2054-bounded-human-deps": {
-      "statement": "observe.supervisory surfaces only irreducible actionable human decisions/authentication with exact subject, revision, scope, why agent verification cannot settle it, options/consequences where known, required authority, expiry, and permitted continuation, with zero routine kernel administration, zero human CLI commands, and is_observation_baseline_only=true.",
-      "falsifier": "Adversarial test shows routine Decapod CLI commands, operator env-var instructions, manual receipt IDs, or autonomous-repairable work leaking into actionable_human_dependencies.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/observability_projections.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
-      ]
-    },
-    "claim-2277-phase2-read-ops": {
-      "statement": "docs/datastore-v2/logical_contract_v1.json registers observe.supervisory across its canonical tables and adds a machine-consumable read_side_observation_operations Phase 2 catalog verified 1-to-1 against ALLOWLISTED_OBSERVE_RPC_OPS with valid canonical inventory_digest and zero new database tables or fifth invariant.",
-      "falsifier": "datastore_contract, single_datastore, or semantic_inventory_conformance_2277 fails on digest, table catalog, trigger catalog, or read-side observation operation parity.",
-      "status": "supported",
-      "proof_refs": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "tests/datastore_contract.rs",
-        "tests/semantic_inventory_conformance_2277.rs",
-        "tests/single_datastore.rs"
+        "src/decapod/core/validation_runtime/tests.rs",
+        "tests/release_workflow_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "sup-00-governance-journal",
-      "summary": "Record supervisory re-entry (#2053/#2054) and #2277 Phase 2 governance plan, claims, and trajectory",
-      "input_digest": "sha256:b5d4d8e888ab236306ec267c4adcb5cf4af3923c81cf2d405f802d8682514ada"
+      "id": "issue-2306-hosted-fixture-plan",
+      "summary": "Record hosted release fixture gaps and qualification scope",
+      "input_digest": "sha256:5ea1f123dcefc2495f84d9784e19d313efcd397e2ed9ffdb4616a9d82cfc1ea0"
     },
     {
-      "id": "sup-23-spec-reviews",
-      "summary": "Record current-content-bound Living Spec reviews for supervisory re-entry (#2053/#2054/#2277)",
-      "input_digest": "sha256:356281d2a066217d5832f702ba0aeeb099b8cd955f241c8ec55aabf4824fc77a"
+      "id": "issue-2306-fixture-base",
+      "summary": "Integrate signed release v0.182.4 for workflow qualification",
+      "input_digest": "sha256:5094914036c0ea1af9fa0d8daf16170bf95d4cedbc0b016d431b174ffe7cee21"
+    },
+    {
+      "id": "issue-2306-fixture-signed-plan",
+      "summary": "Bind the qualified workflow pair to the released baseline",
+      "input_digest": "sha256:c7a2ea954147fa821ffcfc7d75583ccb4fe8a25c6d09a4301a279250bb9dd9a4"
+    },
+    {
+      "id": "issue-2306-fixture-proof",
+      "summary": "Record release fixture qualification and ownership evidence",
+      "input_digest": "sha256:9a2a822687b860f6865b6b66c344dcc050ad3347d413164b59fa2c47abe503cb"
     }
   ],
   "intents": {
-    "intent:run_01M9CSUPERVISORY2053": {
+    "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[.github/workflows/release.yml",
+        ".github/workflows/release-images.yml",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/init_reconciliation/tests.rs",
+        "tests/release_workflow_policy.rs",
+        "tests/source_ci_profile_policy.rs",
+        ".config/build/decapod.BUILD.bzl",
+        "src/decapod/core/validation_runtime/tests.rs",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:run_01M9CSUPERVISORY2053",
+      "id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Advance DecapodLabs/decapod#2053 + #2054 (Supervisory Re-entry) and align with #2277 Phase 2 (read-side semantic observation operation coverage) in one cohesive PR.",
-      "refined_intent": "Add strictly read-only observe.supervisory projection & CLI/RPC operation reusing canonical SQLite/Git/governance records, update logical_contract_v1.json with Phase 2 read-side operation coverage, and verify with unit, adversarial integration, and conformance tests.",
+      "raw_intent": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)\n\nActivate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+      "refined_intent": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)\n\nActivate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1165,198 +1167,255 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+        }
+      ],
       "human_questions": [],
-      "intent": "Implement canonical read-only supervisory re-entry projection (observe.supervisory) computing revision-relative decision, assumption, obligation, and proof deltas plus P0-hygienic bounded actionable human dependencies, and align #2277 Phase 2 read-side semantic observation operation coverage in logical_contract_v1.json and conformance tests.",
+      "intent": "Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+      "original_request": "Continue repository delivery and record and repair observed failures",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Verify both workflow inputs in the runtime fixture and Bazel policy tests, then verify exact signed Actions, published artifacts, and an archive retry independent of image building."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting strictly read-only capture_observation_with + PRAGMA query_only SQLite reads, anti-fabrication edge semantics, P0 hygiene barrier, and #2277 Phase 2 catalog reconciliation.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "reason": "The release lane split preserves public artifact and authorization contracts.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
           "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md documenting observe.supervisory RPC/HTTP/CLI contract, SupervisoryReentryQuery/Projection fields, read_side_observation_operations catalog, and verification suites.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "reason": "The release lane split preserves public artifact and authorization contracts.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; no new daemon, background process, database migration, or operational deployment steps are introduced.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
-          "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
+          "reason": "Document the independent archive retry and image delivery paths.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
+          "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; observe.supervisory is strictly read-only, non-authoritative, PRAGMA query_only, and preserves all P0 #1949/#2294 boundaries without expanding trust or authority.",
-          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
-          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "reason": "The release lane split preserves public artifact and authorization contracts.",
+          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
+          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Supervisory Re-entry Delta (#2053/#2054) & #2277 Phase 2 Read-Side Operation Coverage",
+      "title": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)",
       "todo_ids": [
-        "feat_01m9cafazsthe88y"
+        "bugs_01m9cmgvbygrg1x9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796788464Z"
+      "updated_at": "1796796357Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "No new database, no fifth invariant, no scheduler, no transcript store, no per-user cursor/presence tracking, no fake urgency scores, no human CLI commands, no mutation of root checkout."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:78904ed0dccb5df046f724573d0c2e755b9862e4f2d8d5dd689eb6933fc1b8c4",
-      "checks": [
-        {
-          "name": "cargo_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "datastore_contract",
-          "status": "passed"
-        },
-        {
-          "name": "interop_unit_tests",
-          "status": "passed"
-        },
-        {
-          "name": "observability_projections",
-          "status": "passed"
-        },
-        {
-          "name": "semantic_inventory_conformance_2277",
-          "status": "passed"
-        },
-        {
-          "name": "single_datastore",
-          "status": "passed"
-        },
-        {
-          "name": "supervisory_reentry_2053_2054",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:0922e7c82fc781229a36df2de83284df3ff77b4f70e1c392c65e7713b790edf8",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
+            "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:run_01M9CSUPERVISORY2053",
-            "event_id": "event:4",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "run_01M9CSUPERVISORY2053": {
-            "evidence_only": true,
-            "id": "run_01M9CSUPERVISORY2053",
-            "intent_id": "intent:run_01M9CSUPERVISORY2053",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections/server.rs",
-                  "src/decapod/core/schemas.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "src/decapod/core/observability_projections/supervisory.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/core/observability_projections/server.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "tests/datastore_contract.rs",
-                  "tests/supervisory_reentry_2053_2054.rs"
-                ],
-                "proof_refs": [
-                  "supervisory_reentry_2053_2054",
-                  "datastore_contract",
-                  "single_datastore",
-                  "semantic_inventory_conformance_2277",
-                  "observability_projections",
-                  "interop_unit_tests",
-                  "cargo_fmt",
-                  "cargo_clippy"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
+      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/server.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "src/decapod/core/schemas.rs"
-      ],
-      "intent_id": "intent:run_01M9CSUPERVISORY2053",
-      "modified_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/cli.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/server.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/datastore_contract.rs",
-        "tests/supervisory_reentry_2053_2054.rs"
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".config/build/decapod.BUILD.bzl",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        ".github/workflows/release-images.yml",
+        "allow:[.github/workflows/release.yml",
+        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/init_reconciliation/tests.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "src/decapod/core/validation_runtime/tests.rs",
+        "tests/release_workflow_policy.rs",
+        "tests/source_ci_profile_policy.rs"
       ],
-      "run_id": "run_01M9CSUPERVISORY2053",
+      "run_id": "branch_01M9CMNAPV4MFMYEJW5QHTV6V9",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9cafazsthe88y",
+      "task_id": "bugs_01m9cmgvbygrg1x9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
