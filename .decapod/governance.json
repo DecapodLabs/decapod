@@ -1127,6 +1127,11 @@
       "id": "cloud-consent-spec-INTERFACES",
       "summary": "Document Cloud consent in INTERFACES",
       "input_digest": "sha256:e9c7a4e498224cf224cf6d65f2c1f4029677447cda6109f7c42edac1682eac81"
+    },
+    {
+      "id": "cloud-consent-spec-SECURITY",
+      "summary": "Document Cloud consent in SECURITY",
+      "input_digest": "sha256:8a13eba057ca1e8a1a89dcda7c395db5e25092d2a8fb83aeb8e40c301f1e124f"
     }
   ],
   "intents": {
