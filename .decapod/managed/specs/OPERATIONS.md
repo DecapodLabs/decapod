@@ -619,3 +619,14 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Standalone index recovery during retirement
+
+The collector may retire an owned standalone clone with a staged-delete
+and untracked overlap when it can verify the exact integrated checkout.
+All deleted paths must have the same on-disk files, modes and Git objects
+as the verified commit, and all other tracked files must also match.
+It checks that there is no active local process or unfinished Git
+operation, retains the original index in private proof storage, and
+binds its digest into the reclaim receipt. An ambiguous or unverified
+checkout remains available for recovery.
