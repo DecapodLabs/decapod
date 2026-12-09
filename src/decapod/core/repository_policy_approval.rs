@@ -818,6 +818,17 @@ mod cloud {
     use serde_json::{Value, json};
 
     const GOVERNANCE_RPC: &str = "propodus_governance_v1";
+    const GOVERNANCE_AGENT_RPC: &str = "propodus_governance_agent_v1";
+    const CONSENT_CONSEQUENCES: &str =
+        "Permits this exact transition. Required proof, admission, and validation still apply.";
+
+    fn governance_read_rpc(bearer: &str) -> &'static str {
+        if crate::core::cloud_dpop::is_dpop_access_token(bearer) {
+            GOVERNANCE_AGENT_RPC
+        } else {
+            GOVERNANCE_RPC
+        }
+    }
     const CAPABILITY: &str = "governance.exception.authorize";
 
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1006,10 +1017,15 @@ mod cloud {
         let identity = crate::core::repo_identity::resolve_repository_identity(root)?;
         let (connector, routed, bearer) =
             crate::core::cloud_client::connect_control(root, &identity)?;
-        let request = subject.request("verify_decision", &routed.canonical_name, decision);
+        let rpc = governance_read_rpc(&bearer);
+        let request = if rpc == GOVERNANCE_AGENT_RPC {
+            subject.resolve_live_request(&routed.canonical_name)
+        } else {
+            subject.request("verify_decision", &routed.canonical_name, decision)
+        };
         let response = connector
             .control_request(
-                GOVERNANCE_RPC,
+                rpc,
                 &request,
                 Some(&bearer),
                 OperationKind::Read,
@@ -1035,7 +1051,7 @@ mod cloud {
         Ok(verify_with_details(root, base, head, transition_id, decision)?.is_some())
     }
 
-    /// Query `propodus_governance_v1` `action="resolve_live_decision"` for the
+    /// Query the governance surface for the authenticated transport `action="resolve_live_decision"` for the
     /// exact `(project_id, base_commit, candidate_commit, tree_oid, obligation_id)`.
     /// Returns `Ok(None)` when no live decision exists or when the server has not
     /// yet deployed `resolve_live_decision` (graceful fail-closed fallback).
@@ -1051,7 +1067,7 @@ mod cloud {
             crate::core::cloud_client::connect_control(root, &identity)?;
         let request = subject.resolve_live_request(&routed.canonical_name);
         let response = match connector.control_request(
-            GOVERNANCE_RPC,
+            governance_read_rpc(&bearer),
             &request,
             Some(&bearer),
             OperationKind::Read,
@@ -1067,6 +1083,200 @@ mod cloud {
             time::OffsetDateTime::now_utc(),
         );
         Ok(live.map(|d| (routed.canonical_name, d)))
+    }
+
+    fn request_matches(subject: &Subject<'_>, response: &Value, project: &str) -> bool {
+        response["version"] == 1
+            && response["project_id"] == project
+            && response["capability"] == CAPABILITY
+            && response["obligation_id"] == subject.obligation
+            && response["base_commit"] == subject.base
+            && response["candidate_commit"] == subject.head
+            && response["affected_commit"] == subject.head
+            && response["tree_oid"] == subject.tree
+    }
+
+    fn consent_link(raw: &str, project: &str, request_id: &str) -> bool {
+        if !project
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'/'))
+        {
+            return false;
+        }
+        let encoded_project = project.replace('/', "%2F");
+        raw == format!(
+            "https://decapodlabs.ai/darkmatter/?governance_request={request_id}&project_id={encoded_project}"
+        )
+    }
+
+    fn extract_consent_state(
+        subject: &Subject<'_>,
+        response: &Value,
+        project: &str,
+        operation: &str,
+        proposal: Option<&CloudConsentProposal<'_>>,
+    ) -> Option<Value> {
+        if !request_matches(subject, response, project) {
+            return None;
+        }
+        let request_id = response["request_id"]
+            .as_str()
+            .filter(|value| uuid(value))?;
+        let reused = response["reused_existing"] == true;
+        if let Some(proposal) = proposal {
+            if response["rationale"] != proposal.rationale.trim()
+                || response["consequences"] != CONSENT_CONSEQUENCES
+            {
+                return None;
+            }
+        }
+        if request_id != operation && (proposal.is_none() || !reused) {
+            return None;
+        }
+        let status = response["status"].as_str()?;
+        if !matches!(status, "pending" | "authorized" | "denied" | "expired") {
+            return None;
+        }
+        let expires = response["expires_at"].as_str()?;
+        let expires_at = time::OffsetDateTime::parse(expires, &Rfc3339).ok()?;
+        let url = if status == "pending" {
+            if expires_at <= time::OffsetDateTime::now_utc() {
+                return None;
+            }
+            let raw = response["consent_url"].as_str()?;
+            consent_link(raw, project, request_id).then_some(raw)?
+        } else {
+            ""
+        };
+        let decision = response["decision_event_id"]
+            .as_str()
+            .filter(|value| uuid(value));
+        Some(json!({
+            "version": 1,
+            "status": status,
+            "operation_id": operation,
+            "request_id": request_id,
+            "project_id": project,
+            "obligation_id": subject.obligation,
+            "base_commit": subject.base,
+            "candidate_commit": subject.head,
+            "tree_oid": subject.tree,
+            "expires_at": expires,
+            "decision_id": decision,
+            "consent_url": (status == "pending").then_some(url),
+            "reused_existing": reused,
+        }))
+    }
+
+    pub(super) fn consent(
+        root: &Path,
+        subject: &ResolvedTransitionSubject,
+        operation: &str,
+        proposal: Option<&CloudConsentProposal<'_>>,
+    ) -> Result<Value, DecapodError> {
+        if !uuid(operation) {
+            return Err(error(
+                "CLOUD_CONSENT_OPERATION_ID_INVALID: supply a UUID to identify retries",
+            ));
+        }
+        if let Some(proposal) = proposal
+            && (!(1..=512).contains(&proposal.rationale.trim().len())
+                || !(60..=86400).contains(&proposal.expires_in_seconds))
+        {
+            return Err(error(
+                "CLOUD_CONSENT_INPUT_INVALID: require a rationale and an expiry between 60 and 86400 seconds",
+            ));
+        }
+        let operation = operation.to_ascii_lowercase();
+        let accepted = git_object(
+            root,
+            &[
+                "show",
+                &format!("{}:.decapod/config.toml", subject.base_sha),
+            ],
+        )
+        .map_err(|_| error("CLOUD_CONSENT_GIT_SUBJECT_UNAVAILABLE"))?;
+        let candidate = git_object(
+            root,
+            &[
+                "show",
+                &format!("{}:.decapod/config.toml", subject.head_sha),
+            ],
+        )
+        .map_err(|_| error("CLOUD_CONSENT_GIT_SUBJECT_UNAVAILABLE"))?;
+        let transition = super::super::transition_id_from_config(
+            &subject.base_sha,
+            &subject.head_sha,
+            &accepted,
+            &candidate,
+        )
+        .map_err(|_| error("CLOUD_CONSENT_TRANSITION_MISMATCH"))?;
+        if transition != subject.transition_id {
+            return Err(error(
+                "CLOUD_CONSENT_TRANSITION_MISMATCH: review the committed base and candidate",
+            ));
+        }
+        let subject = Subject::new(
+            root,
+            &subject.base_sha,
+            &subject.head_sha,
+            &subject.transition_id,
+        )?;
+        let identity = crate::core::repo_identity::resolve_repository_identity(root)?;
+        let (connector, routed, bearer) =
+            crate::core::cloud_client::connect_control(root, &identity)?;
+        if !crate::core::cloud_dpop::is_dpop_access_token(&bearer) {
+            return Err(error("CLOUD_CONSENT_SIGNED_SESSION_REQUIRED"));
+        }
+        let project = &routed.canonical_name;
+        use crate::core::cloud_proof::{
+            CloudControlDenialKind, DactylProofControlTransport, ProofControlTransport,
+        };
+        let transport = DactylProofControlTransport::new(connector, bearer);
+        let response = if let Some(proposal) = proposal {
+            let request = json!({
+                "version": 1,
+                "action": "request_exception",
+                "project_id": project,
+                "request_id": operation,
+                "capability": CAPABILITY,
+                "obligation_id": subject.obligation,
+                "base_commit": subject.base,
+                "candidate_commit": subject.head,
+                "affected_commit": subject.head,
+                "tree_oid": subject.tree,
+                "rationale": proposal.rationale.trim(),
+                "consequences": CONSENT_CONSEQUENCES,
+                "expires_in_seconds": proposal.expires_in_seconds,
+            });
+            transport.write_control(GOVERNANCE_AGENT_RPC, &request)
+        } else {
+            let request = json!({
+                "version": 1,
+                "action": "poll_request",
+                "project_id": project,
+                "request_id": operation,
+            });
+            transport.read_control(GOVERNANCE_AGENT_RPC, &request)
+        };
+        let response = response.map_err(|refusal| {
+            let label = match refusal.kind {
+                CloudControlDenialKind::EntitlementForbidden => "CLOUD_CONSENT_AUTHORITY_DENIED",
+                CloudControlDenialKind::Conflict => "CLOUD_CONSENT_REQUEST_CONFLICT",
+                CloudControlDenialKind::InvalidRequest
+                | CloudControlDenialKind::PayloadTooLarge => "CLOUD_CONSENT_REQUEST_REFUSED",
+                CloudControlDenialKind::QuotaRateLimited => "CLOUD_CONSENT_RATE_LIMITED",
+                CloudControlDenialKind::OutcomeUnknown | CloudControlDenialKind::Unavailable => {
+                    "CLOUD_CONSENT_UNCONFIRMED"
+                }
+            };
+            error(&format!(
+                "{label}: inspect consent status for operation {operation}"
+            ))
+        })?;
+        extract_consent_state(&subject, &response, project, &operation, proposal).ok_or_else(|| {
+            error("CLOUD_CONSENT_RESPONSE_MISMATCH: recheck the exact request and candidate")
+        })
     }
 
     pub(super) fn approve(
@@ -1390,6 +1600,33 @@ pub(crate) fn verify_cloud_receipt(
         Err(DecapodError::NotImplemented(
             "CLOUD_POLICY_APPROVAL_UNSUPPORTED: this build requires the supabase-cloud capability"
                 .into(),
+        ))
+    }
+}
+
+pub(crate) struct CloudConsentProposal<'a> {
+    pub rationale: &'a str,
+    pub expires_in_seconds: u64,
+}
+
+pub(crate) fn cloud_consent(
+    root: &Path,
+    subject: &ResolvedTransitionSubject,
+    operation: &str,
+    proposal: Option<&CloudConsentProposal<'_>>,
+) -> Result<serde_json::Value, DecapodError> {
+    #[cfg(feature = "supabase-cloud")]
+    return cloud::consent(root, subject, operation, proposal);
+    #[cfg(not(feature = "supabase-cloud"))]
+    {
+        let _ = (
+            root,
+            subject,
+            operation,
+            proposal.map(|p| (p.rationale, p.expires_in_seconds)),
+        );
+        Err(DecapodError::NotImplemented(
+            "CLOUD_CONSENT_UNSUPPORTED: this build requires the supabase-cloud capability".into(),
         ))
     }
 }
