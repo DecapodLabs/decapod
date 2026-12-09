@@ -1162,6 +1162,11 @@
       "id": "workspace-cloud-auth-projection-VALIDATION.md",
       "summary": "Refresh the Cloud workspace diagnostic evidence in VALIDATION.md",
       "input_digest": "sha256:8e997a35f2c2e781d401bb938e0d35da2d349525c09d6e7fcb9e77575372105b"
+    },
+    {
+      "id": "workspace-cloud-auth-reviewed",
+      "summary": "Bind the Cloud workspace review to the exact source",
+      "input_digest": "sha256:b2e3099560a3f39ab009ca598596521f0dac4b5afda034515028078eb9561855"
     }
   ],
   "intents": {
@@ -1204,6 +1209,32 @@
         "Verify actual workspace status from signed-out Cloud and clean Local repositories. Check sign-in ordering, protected branch remains blocked, task claim instructions remain available for Local, and no data store is created."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Order the existing read-only workspace prerequisites while preserving Cloud and Local authority.",
+          "reviewed_code_fingerprint": "5bc2207d38b3d396bf06febf850d21c04210d6d2dc90b287806e1e5c0d5f2b59",
+          "reviewed_diff_fingerprint": "1d9f53bb4cc4504dafb52f4688b9275096326a557badb5536a12c72382eb206c",
+          "spec_material_hash": "ab2e2de51783f937c18530b08533db252808c928f3be935ccbd992d101e50825"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Order the existing read-only workspace prerequisites while preserving Cloud and Local authority.",
+          "reviewed_code_fingerprint": "5bc2207d38b3d396bf06febf850d21c04210d6d2dc90b287806e1e5c0d5f2b59",
+          "reviewed_diff_fingerprint": "1d9f53bb4cc4504dafb52f4688b9275096326a557badb5536a12c72382eb206c",
+          "spec_material_hash": "931ac5181daece4a5ac71825b58db7868989a2c73eaba6fc269c6b4077f0098d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Order the existing read-only workspace prerequisites while preserving Cloud and Local authority.",
+          "reviewed_code_fingerprint": "5bc2207d38b3d396bf06febf850d21c04210d6d2dc90b287806e1e5c0d5f2b59",
+          "reviewed_diff_fingerprint": "1d9f53bb4cc4504dafb52f4688b9275096326a557badb5536a12c72382eb206c",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Put Cloud sign-in first on a blocked checkout",
@@ -1212,7 +1243,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796813142Z"
+      "updated_at": "1796813721Z"
     },
     "trajectory": {
       "active_boundaries": [
