@@ -1136,6 +1136,14 @@
       "proof_refs": [
         "tests/dactyl_consumer_qualification_166_168.rs"
       ]
+    },
+    {
+      "id": "d26-25-merge-v01826",
+      "summary": "Merge origin/master (release v0.182.6)",
+      "input_digest": "sha256:87614f103a842bd1c97916e504eaacff585cf415e65d9be814d1773b7d294d9c",
+      "proof_refs": [
+        "tests/dactyl_consumer_qualification_166_168.rs"
+      ]
     }
   ],
   "intents": {
