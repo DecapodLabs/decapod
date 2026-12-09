@@ -341,50 +341,20 @@ pub(super) fn execute(
     let mut invocation_map = BTreeMap::new();
     let mut checks = Vec::new();
     let mut proof_files = Vec::new();
-    let mut _scratch_guards = Vec::new();
+    let mut scratch = Vec::new();
+    let target_parent = tools
+        .storage
+        .path()
+        .parent()
+        .ok_or_else(|| invalid("Rust worker storage requires a parent directory"))?;
     for (worker_number, worker) in configuration.workers.iter().enumerate() {
-        // Build products/cache are owned scratch, not permanent failure logs.
-        let target = tools.storage.path().join(format!("target-{worker_number}"));
-        private_directory(&target)?;
-        // Never initialize `.decapod/data/` inside a read-only source checkout during worker runs.
-        // Only register in the durable workspace ledger when the store already exists (or in Cloud
-        // mode, where the ledger lives in the external machine config directory).
-        let ledger_store_ready =
-            crate::core::workspace_lifecycle::is_cloud_workspace_root(&options.root)
-                || options
-                    .root
-                    .join(".decapod")
-                    .join("data")
-                    .join("decapod.db")
-                    .is_file();
-        if ledger_store_ready {
-            if let Ok(record) = crate::core::workspace_ledger::register_build_scratch_resource(
-                &options.root,
-                &target,
-                crate::core::workspace_ledger::ToolKind::Cargo,
-                None,
-                None,
-            ) {
-                _scratch_guards.push(BuildScratchCleanupGuard {
-                    repo_root: options.root.clone(),
-                    resource_id: Some(record.resource_id),
-                    generation: record.generation,
-                    path: target.clone(),
-                });
-            }
-        } else {
-            _scratch_guards.push(BuildScratchCleanupGuard {
-                repo_root: options.root.clone(),
-                resource_id: None,
-                generation: 0,
-                path: target.clone(),
-            });
-        }
+        let target = RustWorkerScratch::allocate(&options.root, target_parent)?;
         let mut environment = tools.tools.environment.clone();
         environment.insert(
             "CARGO_TARGET_DIR".into(),
-            Value::Literal(target.to_string_lossy().into_owned()),
+            Value::Literal(target.path.to_string_lossy().into_owned()),
         );
+        scratch.push(target);
         environment.insert(
             "RUSTC".into(),
             Value::Literal(tools.tools.programs["rustc"].to_string_lossy().into_owned()),
@@ -587,80 +557,156 @@ pub(super) fn execute(
         &directory.join("proof-output-digests.json"),
         &serde_json::to_vec_pretty(&proof_digests).map_err(io::Error::other)?,
     )?;
+    for target in &mut scratch {
+        target.finish()?;
+    }
     Ok(())
 }
 
-struct BuildScratchCleanupGuard {
-    repo_root: PathBuf,
-    resource_id: Option<String>,
-    generation: u64,
+struct RustWorkerScratch {
     path: PathBuf,
+    _temporary: Option<tempfile::TempDir>,
+    registration: Option<(
+        PathBuf,
+        crate::core::workspace_ledger::ManagedResourceRecord,
+    )>,
 }
 
-impl Drop for BuildScratchCleanupGuard {
-    fn drop(&mut self) {
-        let Some(resource_id) = self.resource_id.as_deref() else {
-            let _ = fs::remove_dir_all(&self.path);
-            return;
+impl RustWorkerScratch {
+    fn allocate(repo: &Path, target_parent: &Path) -> io::Result<Self> {
+        use crate::core::{workspace, workspace_ledger, workspace_lifecycle};
+
+        let root = workspace::get_main_repo_root(repo).map_err(io::Error::other)?;
+        let ledger_ready = if workspace_lifecycle::is_cloud_workspace_root(&root) {
+            true
+        } else {
+            let path = crate::core::events::canonical_db_path(&root.join(".decapod/data"));
+            match fs::symlink_metadata(path) {
+                Ok(metadata) if metadata.is_file() => true,
+                Ok(_) => return Err(invalid("WORKSPACE_LEDGER_UNAVAILABLE: invalid Local store")),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => false,
+                Err(error) => return Err(error),
+            }
         };
-        let usage = crate::core::workspace_storage::measure_directory_bytes(&self.path);
-        let mut current_gen = self.generation;
-        if let Ok(updated) = crate::core::workspace_ledger::transition_state(
-            &self.repo_root,
-            resource_id,
-            current_gen,
-            crate::core::workspace_ledger::ManagedResourceState::ReclaimEligible,
-            crate::core::workspace_ledger::TransitionPayload::default(),
-        ) {
-            current_gen = updated.generation;
+        let temporary = tempfile::Builder::new()
+            .prefix("decapod-rust-target-")
+            .tempdir_in(target_parent)?;
+        if !ledger_ready {
+            return Ok(Self {
+                path: temporary.path().to_path_buf(),
+                _temporary: Some(temporary),
+                registration: None,
+            });
         }
-        let _ = fs::remove_dir_all(&self.path);
-        let cleanup_effect = crate::core::workspace_ledger::build_sanitized_cleanup_receipt(
+
+        let record = workspace_ledger::register_build_scratch_resource(
+            &root,
+            temporary.path(),
+            workspace_ledger::ToolKind::Cargo,
             None,
-            resource_id,
-            dactyl_db::RunnerBackendKind::LocalScratchFs,
-            dactyl_db::RunnerStoreScope::HostFs,
-            dactyl_db::CleanupTargetKind::ScratchDirectory,
-            dactyl_db::CleanupEffectOutcome::CompletedVerified,
-            "rust_worker_run_completed",
-            usage.physical_bytes,
-            usage.apparent_bytes,
-            None,
-            true,
             None,
         )
-        .ok();
-        let sanitized_summary = cleanup_effect.as_ref().map(|eff| {
-            crate::core::workspace_ledger::sanitized_reclaim_summary(
-                eff,
-                "rust_worker_scratch",
-                false,
-                false,
-                true,
-                0,
+        .map_err(io::Error::other)?;
+        // Release the temporary-directory destructor after registration. The
+        // generation-fenced workspace collector owns subsequent retirement.
+        let _ = temporary.keep();
+        Ok(Self {
+            path: record.canonical_path.clone(),
+            _temporary: None,
+            registration: Some((root, record)),
+        })
+    }
+
+    fn finish(&mut self) -> io::Result<()> {
+        use crate::core::workspace_ledger::{self, ManagedResourceState, TransitionPayload};
+
+        if let Some((repo, record)) = self.registration.as_ref() {
+            workspace_ledger::transition_state(
+                repo,
+                &record.resource_id,
+                record.generation,
+                ManagedResourceState::ReclaimEligible,
+                TransitionPayload::default(),
             )
-        });
-        let receipt = crate::core::workspace_ledger::ReclaimReceipt {
-            receipt_id: crate::core::ulid::new_ulid(),
-            reclaimed_at: crate::core::time::now_epoch_z(),
-            reason: "rust_worker_run_completed".to_string(),
-            physical_bytes_reclaimed: usage.physical_bytes,
-            apparent_bytes_reclaimed: usage.apparent_bytes,
-            actor: crate::current_agent_id(),
-            generation: current_gen.saturating_add(1),
-            merge_evidence: None,
-            cleanup_effect_receipt: cleanup_effect,
-            sanitized_summary,
-        };
-        let _ = crate::core::workspace_ledger::transition_state(
-            &self.repo_root,
-            resource_id,
-            current_gen,
-            crate::core::workspace_ledger::ManagedResourceState::Reclaimed,
-            crate::core::workspace_ledger::TransitionPayload {
-                reclaim_receipt: Some(receipt),
-                ..Default::default()
-            },
+            .map_err(io::Error::other)?;
+            self.registration = None;
+        }
+        Ok(())
+    }
+}
+
+impl Drop for RustWorkerScratch {
+    fn drop(&mut self) {
+        // A failed transition leaves its generation and bytes available to
+        // later reconciliation when the producer process has gone away.
+        let _ = self.finish();
+    }
+}
+
+#[cfg(test)]
+mod scratch_lifecycle_tests {
+    use super::*;
+    use crate::core::workspace_gc;
+    use crate::core::workspace_ledger::{self, ManagedResourceState};
+
+    #[test]
+    fn rust_worker_leaves_registered_scratch_for_daemonless_reconciliation() {
+        let fixture = tempfile::tempdir().unwrap();
+        let root = fixture.path().join("repo");
+        let target_parent = fixture.path().join("compilation");
+        fs::create_dir(&root).unwrap();
+        fs::create_dir(&target_parent).unwrap();
+        assert!(
+            std::process::Command::new("git")
+                .current_dir(&root)
+                .args(["init", "-q", "-b", "master"])
+                .status()
+                .unwrap()
+                .success()
+        );
+
+        let temporary = RustWorkerScratch::allocate(&root, &target_parent).unwrap();
+        let temporary_path = temporary.path.clone();
+        assert!(temporary_path.is_dir());
+        drop(temporary);
+        assert!(!temporary_path.exists());
+        assert!(!root.join(".decapod/data/decapod.db").exists());
+
+        crate::core::todo::initialize_todo_db(&root.join(".decapod/data")).unwrap();
+        let mut owned = RustWorkerScratch::allocate(&root, &target_parent).unwrap();
+        let target = owned.path.clone();
+        let shared = target_parent.join("shared-cache");
+        fs::create_dir(&shared).unwrap();
+        fs::write(shared.join("keep"), b"shared data").unwrap();
+        fs::write(target.join("worker-output"), b"owned data").unwrap();
+
+        let active =
+            workspace_gc::reconcile_bounded(&root, "fixture.scratch_active", true).unwrap();
+        assert!(active.reclaimed.is_empty());
+        assert!(target.exists());
+        owned.finish().unwrap();
+        drop(owned);
+        assert!(
+            target.exists(),
+            "registered scratch stays until reconciliation"
+        );
+        let reclaimed =
+            workspace_gc::reconcile_bounded(&root, "fixture.scratch_finished", true).unwrap();
+        assert_eq!(reclaimed.reclaimed.len(), 1, "{reclaimed:?}");
+        assert!(!target.exists());
+        assert_eq!(fs::read(shared.join("keep")).unwrap(), b"shared data");
+        assert!(
+            workspace_ledger::list_resources(&root)
+                .unwrap()
+                .iter()
+                .any(|record| {
+                    record.canonical_path == target
+                        && record.state == ManagedResourceState::Reclaimed
+                        && record
+                            .reclaim_receipt
+                            .as_ref()
+                            .is_some_and(|receipt| receipt.cleanup_effect_receipt.is_some())
+                })
         );
     }
 }
