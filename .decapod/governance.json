@@ -1092,11 +1092,26 @@
     "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2035-default-host-reserve": {
+      "statement": "Workspace admission establishes its destination volume and enforces a default reserve whenever the committed policy omits its floor.",
+      "falsifier": "Unconfigured admission bypasses disk measurement, the reserve exceeds its documented bounds, or explicitly configured committed floors lose authority.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-reserve-plan",
       "summary": "Record the default host storage reserve scope",
       "input_digest": "sha256:0170410ffafeb6f3e25065b9d42e0a841d4cb79b15c6c658b72d9352e24d0ead"
+    },
+    {
+      "id": "issue-2035-verified-host-reserve",
+      "summary": "Record tested default workspace host reserve",
+      "input_digest": "sha256:a7ad768c28f723389680298d7bb108ef5dddf5af334e9a7d09700957f93399d1"
     }
   ],
   "intents": {
@@ -1280,6 +1295,40 @@
         "Exercise the real admission path with an omitted floor and exact committed policies, preserving no-local isolation and explicit floor compatibility. Run the default reserve and projected headroom checks on both supported host platforms."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
+          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
+          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
+          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
+          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document the default host storage reserve and committed floor authority.",
+          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
+          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "spec_material_hash": "8390e1e37a84fb453190b8891271eb63e585daf1d24bb6cc4f4188846a966466"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Workspace admission uses the same capacity interface and respects committed overrides when applying the default reserve.",
+          "reviewed_code_fingerprint": "a3808a88c10fba376972c620c93de5357ebc09ddaf435b4b2b1c814150492f19",
+          "reviewed_diff_fingerprint": "306480a080869127ad26d60c7d6b5f34b16a372b6a5437924e08300c8f87f295",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Enforce a default host storage reserve during workspace admission",
@@ -1288,7 +1337,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796799277Z"
+      "updated_at": "1796800019Z"
     },
     "trajectory": {
       "active_boundaries": [
