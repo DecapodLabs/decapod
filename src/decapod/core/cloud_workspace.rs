@@ -1474,15 +1474,27 @@ impl HostCloudRelayHandler {
             ));
         }
 
+        let governance_agent_action = request
+            .payload
+            .get("action")
+            .and_then(JsonValue::as_str)
+            .unwrap_or("");
         let allowed = match request.operation {
             ContainerRelayOperation::DactylQuery => request.rpc_op == "dactyl_query_v1",
             ContainerRelayOperation::DactylBatch => request.rpc_op == "dactyl_batch_v1",
             ContainerRelayOperation::ProofControlRead => {
                 request.rpc_op == PROOF_ACCEPTANCE_READ_OP
                     || request.rpc_op == "propodus_repository_access_v1"
+                    || (request.rpc_op == "propodus_governance_agent_v1"
+                        && matches!(
+                            governance_agent_action,
+                            "poll_request" | "verify_decision" | "resolve_live_decision" | "status"
+                        ))
             }
             ContainerRelayOperation::ProofControlWrite => {
                 request.rpc_op == PROOF_ACCEPTANCE_CONTROL_OP
+                    || (request.rpc_op == "propodus_governance_agent_v1"
+                        && governance_agent_action == "request_exception")
             }
         };
         if !allowed {
