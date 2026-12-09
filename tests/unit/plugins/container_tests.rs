@@ -1292,6 +1292,35 @@ fn cleanup_fixture() -> (tempfile::TempDir, WorkspaceSpec) {
 }
 
 #[test]
+fn standalone_clone_admission_uses_the_same_repository_lease() {
+    let (repo, existing) = cleanup_fixture();
+    let root = repo.path();
+    let parent = root.join(".decapod/workspaces");
+
+    let allocating = crate::core::workspace_lifecycle::acquire_admission_lease(root).unwrap();
+    let error = prepare_workspace_clone(root, "agent/concurrent", "master", "docker").unwrap_err();
+    assert!(
+        error.to_string().contains("WORKSPACE_ADMISSION_BUSY"),
+        "{error}"
+    );
+    assert_eq!(
+        fs::read_dir(&parent)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.is_dir())
+            .count(),
+        1
+    );
+    drop(allocating);
+
+    let retry = prepare_workspace_clone(root, "agent/concurrent", "master", "docker").unwrap();
+    assert_ne!(retry.path, existing.path);
+    assert!(retry.path.join(".git/objects").is_dir());
+    assert!(existing.path.join("README").is_file());
+    assert!(!retry.path.join(".git/objects/info/alternates").exists());
+}
+
+#[test]
 fn failed_container_cleanup_preserves_tracked_untracked_and_ignored_work() {
     for synced in [false, true] {
         let (_temp, workspace) = cleanup_fixture();
