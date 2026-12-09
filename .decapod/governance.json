@@ -1258,6 +1258,11 @@
       "id": "cloud-consent-reconcile-projection-a7b0b636a-VALIDATION.md",
       "summary": "Refresh reviewed release evidence in VALIDATION.md",
       "input_digest": "sha256:5e2f5ad92906c0f1cc0d0bdab64b4fa044e5366690050ef354b61cd8d98b97fa"
+    },
+    {
+      "id": "cloud-consent-reconcile-reviewed-a7b0b636a",
+      "summary": "Bind reviewed project specs to the accepted release",
+      "input_digest": "sha256:56cfddefc744544faf3a101c2cd16513e0b5f988ce1914707efef4f9c68ce720"
     }
   ],
   "intents": {
@@ -1304,25 +1309,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Keep the CLI and proof interface while limiting the freshness comparison to the captured repository state.",
-          "reviewed_code_fingerprint": "c7e71d7ea7992bf1b63482e6da06cec95eb516b92bc0c399bfe39fc3a4521ac1",
-          "reviewed_diff_fingerprint": "22c4b4dca4edce3ecb69af9d1bbc37efe8d9aa7bba71063a1be7050354229163",
+          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
+          "reviewed_code_fingerprint": "114e69d8ade55899cde88886cac1ed25022319c2296c9f35948e3cf988ea9df1",
+          "reviewed_diff_fingerprint": "2a84ad97248f8a53635487f865a91e1851821f783f6dd18ff9de524ee9093d56",
           "spec_material_hash": "0d4bf44ae3ac8b8c934da4950e5412d092963d3f0d54b6cf3995202d854e1a6a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Keep the CLI and proof interface while limiting the freshness comparison to the captured repository state.",
-          "reviewed_code_fingerprint": "c7e71d7ea7992bf1b63482e6da06cec95eb516b92bc0c399bfe39fc3a4521ac1",
-          "reviewed_diff_fingerprint": "22c4b4dca4edce3ecb69af9d1bbc37efe8d9aa7bba71063a1be7050354229163",
+          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
+          "reviewed_code_fingerprint": "114e69d8ade55899cde88886cac1ed25022319c2296c9f35948e3cf988ea9df1",
+          "reviewed_diff_fingerprint": "2a84ad97248f8a53635487f865a91e1851821f783f6dd18ff9de524ee9093d56",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep the CLI and proof interface while limiting the freshness comparison to the captured repository state.",
-          "reviewed_code_fingerprint": "c7e71d7ea7992bf1b63482e6da06cec95eb516b92bc0c399bfe39fc3a4521ac1",
-          "reviewed_diff_fingerprint": "22c4b4dca4edce3ecb69af9d1bbc37efe8d9aa7bba71063a1be7050354229163",
+          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
+          "reviewed_code_fingerprint": "114e69d8ade55899cde88886cac1ed25022319c2296c9f35948e3cf988ea9df1",
+          "reviewed_diff_fingerprint": "2a84ad97248f8a53635487f865a91e1851821f783f6dd18ff9de524ee9093d56",
           "spec_material_hash": "032f799e501d19bbd5548f8c23ff3b8a28362282d8902d60b8a51fafdfcffc58"
         }
       ],
@@ -1334,7 +1339,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796799365Z"
+      "updated_at": "1796802824Z"
     },
     "trajectory": {
       "active_boundaries": [
