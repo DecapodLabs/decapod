@@ -1092,11 +1092,27 @@
     "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2035-linked-workstream-budget": {
+      "statement": "Local linked checkout admission counts the physical bytes of existing checkouts for the resolved task before allocating additional checkouts.",
+      "falsifier": "Admission allocates a second linked checkout for an over-budget task, or the same pressure spills into a separate task with remaining capacity.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_ledger.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-task-budget-plan",
       "summary": "Record the authenticated workstream capacity scope",
       "input_digest": "sha256:d4f60d48dfc3bbf1f234f49d5038c6914fa20113e3bcd787dd2720b2157c00cf"
+    },
+    {
+      "id": "issue-2035-verified-task-workstream",
+      "summary": "Record verified task workstream admission",
+      "input_digest": "sha256:52e1a216a25473bae554d524f713a31a2808131ae59d7777bb9961a18c8efc14"
     }
   ],
   "intents": {
@@ -1281,6 +1297,40 @@
         "Exercise real linked workspace allocations against a committed workstream budget, including distinct authenticated tasks and ambiguous task scope."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Admission uses an existing committed policy and existing authenticated local task scope. Checkout custody is unchanged.",
+          "reviewed_code_fingerprint": "d6c99d9a83376c2d6414f7f087fb8d39cafcbef644a7fc4fcc61db17a6ab4391",
+          "reviewed_diff_fingerprint": "3c8b77672bdb27efa67d0220128e6c70457b580ac9beb24f83fc697c803030ee",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Admission uses an existing committed policy and existing authenticated local task scope. Checkout custody is unchanged.",
+          "reviewed_code_fingerprint": "d6c99d9a83376c2d6414f7f087fb8d39cafcbef644a7fc4fcc61db17a6ab4391",
+          "reviewed_diff_fingerprint": "3c8b77672bdb27efa67d0220128e6c70457b580ac9beb24f83fc697c803030ee",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document task attribution for the local linked workspace budget.",
+          "reviewed_code_fingerprint": "d6c99d9a83376c2d6414f7f087fb8d39cafcbef644a7fc4fcc61db17a6ab4391",
+          "reviewed_diff_fingerprint": "3c8b77672bdb27efa67d0220128e6c70457b580ac9beb24f83fc697c803030ee",
+          "spec_material_hash": "b6cd2ab9d382049fc3a00b518791f4879772af7fef2307d2b22724dc3fbc00b6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Admission uses an existing committed policy and existing authenticated local task scope. Checkout custody is unchanged.",
+          "reviewed_code_fingerprint": "d6c99d9a83376c2d6414f7f087fb8d39cafcbef644a7fc4fcc61db17a6ab4391",
+          "reviewed_diff_fingerprint": "3c8b77672bdb27efa67d0220128e6c70457b580ac9beb24f83fc697c803030ee",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Apply committed workstream budgets to authenticated task workspace allocations",
@@ -1289,7 +1339,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796803083Z"
+      "updated_at": "1796803500Z"
     },
     "trajectory": {
       "active_boundaries": [
