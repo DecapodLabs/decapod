@@ -448,6 +448,14 @@ it does not directly mutate master or open a projection-healing PR. A later agen
 iteration refreshes projections for the installed release in its claimed workspace.
 Documentation drift workflows report changes without committing to PR branches.
 
+GitHub release tags start separate archive and image workflow runs. Native
+archive jobs, manifest hosting and announcement remain in `release.yml`.
+`release-images.yml` starts the existing glibc and musl publishers on the
+same tag. Both workflows check release ownership before accessing publisher
+credentials. Operators can retry an eligible archive job after the archive
+workflow finishes while images continue in their own run. Verify each
+artifact against the tag, signed source, run attempt, and public digest.
+
 The generated universal agent contract must fit its 120-line validation budget.
 When an embedded template changes, the agent can use the exact candidate binary
 built during validation to regenerate projections through Decapod, checkpoint
