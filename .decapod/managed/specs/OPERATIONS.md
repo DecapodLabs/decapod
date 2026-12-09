@@ -619,3 +619,10 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Unbound Cloud lease renewal
+
+The host rejects a lease renewal when its local custody store has no matching
+record for the requesting actor and task. The host checks for this record before
+opening a Cloud session. A possible binding still requires the authenticated
+repository route, exact hosted project binding and fencing-generation checks.
