@@ -1092,11 +1092,26 @@
     "base_commit": "3fb037889b10848344e08528c071dc8186c10600",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2034-exact-retirement-fence": {
+      "statement": "The hosted retirement adapter accepts eligible readback only for the checkout’s exact current custody fence and preserves checkouts with unreadable local custody.",
+      "falsifier": "An old, missing, foreign, duplicate or unrevoked fence deletes the fixture, or exact eligible proof fails to retire and submit its verified receipt.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-cloud-retirement-fence-plan",
       "summary": "Record managed Rust worker disk reserve scope",
       "input_digest": "sha256:76d1f92e4a4c70be0793004766f58f793003d6a17d62c9459cd0451fa1648e98"
+    },
+    {
+      "id": "issue-2034-cloud-retirement-reviewed",
+      "summary": "Record exact Cloud retirement fence verification",
+      "input_digest": "sha256:695d4841bcacd5340017f6b8352ed80312caa807c9f088da107899e1dc3bed53"
     }
   ],
   "intents": {
@@ -1303,6 +1318,40 @@
         "Use the released service response shape to exercise stale generations, corrupt or unreadable local custody bindings, unavailable Cloud and successful exact retirement with a sanitized receipt and zero shadow SQLite."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing collector reads the same v1 service contract and requires exact custody evidence before deleting a checkout. The source interfaces and runtime isolation contract remain stable.",
+          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
+          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing collector reads the same v1 service contract and requires exact custody evidence before deleting a checkout. The source interfaces and runtime isolation contract remain stable.",
+          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
+          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document generation-specific hosted retirement and preservation when custody is unreadable.",
+          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
+          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
+          "spec_material_hash": "a946d9a52c55d47990eb89d5b7aca37b2facada240ecbcd8813138f414ea7530"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing collector reads the same v1 service contract and requires exact custody evidence before deleting a checkout. The source interfaces and runtime isolation contract remain stable.",
+          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
+          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Require exact hosted custody fences before workspace retirement",
@@ -1311,7 +1360,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796820161Z"
+      "updated_at": "1796822131Z"
     },
     "trajectory": {
       "active_boundaries": [
