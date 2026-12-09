@@ -1124,6 +1124,11 @@
       "id": "issue-2035-verified-inventory",
       "summary": "Record verified authoritative workspace inventory",
       "input_digest": "sha256:92e85bd3583cfb731c8043dd2a9e545491ba5853d5e3894ca0b8b058d64e6f88"
+    },
+    {
+      "id": "workspace-inventory-v01825-merge",
+      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
+      "input_digest": "sha256:8f42ff4e2ecfe521bba88ed14d876d74030a22d55177a6e82530b4a555586a34"
     }
   ],
   "intents": {
