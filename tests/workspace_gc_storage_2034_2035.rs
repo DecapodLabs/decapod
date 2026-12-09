@@ -812,6 +812,7 @@ fn integrated_workspace_governance_state_controls_reclamation() {
         "sidecar",
         "nested",
         "symlink",
+        "cloud-cutover",
     ];
     let clones: HashMap<_, _> = names
         .into_iter()
@@ -841,6 +842,14 @@ fn integrated_workspace_governance_state_controls_reclamation() {
         decapod::core::fs_permissions::write_private(&parent.join(file), bytes).unwrap();
     };
     write_state("zero", "decapod.db", b"");
+    write_state("cloud-cutover", "decapod.db", b"");
+    let cutover_config = clones["cloud-cutover"].join(".decapod/config.toml");
+    let local = fs::read_to_string(&cutover_config).unwrap();
+    fs::write(
+        cutover_config,
+        local.replace("backend = \"local\"", "backend = \"cloud\""),
+    )
+    .unwrap();
     write_state(
         "corrupt",
         "decapod.db",
@@ -927,6 +936,10 @@ fn integrated_workspace_governance_state_controls_reclamation() {
             .is_symlink()
     );
     assert!(outside.join("keep").is_file());
+    assert!(data("cloud-cutover").join("decapod.db").is_file());
+    assert!(report.skipped.iter().any(|row| {
+        row.path.ends_with("cloud-cutover") && row.reason == "workspace_governance_state"
+    }));
     assert!(
         !clones["zero"].exists(),
         "zero-byte store is disposable: {report:?}"
