@@ -1124,6 +1124,11 @@
       "id": "ckpt-42-spec-reviews-2322",
       "summary": "Record canonical spec reviews (INTERFACES, ARCHITECTURE, SECURITY, OPERATIONS) for #2322 sender-bound Cloud consent",
       "input_digest": "sha256:6502e50f14d8622c0dce1487d8c293bf9ddd1647384bc4a3c1e4cea4a8d78aa5"
+    },
+    {
+      "id": "ckpt-43-merge-origin-master",
+      "summary": "Integrate accepted origin/master (PR #2334) into #2322 sender-bound Cloud consent branch",
+      "input_digest": "sha256:86d3dd338ba0d68b2afd319e65627072e498f1bb2679d466276597d476bdf75e"
     }
   ],
   "intents": {
