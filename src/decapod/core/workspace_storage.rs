@@ -638,6 +638,7 @@ fn pristine_checkout_database(path: &Path) -> Result<bool, DecapodError> {
 /// held until its contents have separate custody.
 pub(crate) fn checkout_state_protection(
     checkout: &Path,
+    is_cloud: bool,
 ) -> Result<Option<CheckoutStateProtection>, DecapodError> {
     let state = checkout.join(".decapod");
     if open_optional_directory(&state)?.is_none() {
@@ -654,7 +655,7 @@ pub(crate) fn checkout_state_protection(
     let Some(file) = data.next().transpose()? else {
         return Ok(None);
     };
-    if file.file_name() != "decapod.db" || data.next().transpose()?.is_some() {
+    if is_cloud || file.file_name() != "decapod.db" || data.next().transpose()?.is_some() {
         return Ok(Some(CheckoutStateProtection::GovernanceState));
     }
     if !file.file_type()?.is_file() {
