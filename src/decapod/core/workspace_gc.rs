@@ -1444,6 +1444,15 @@ pub fn run_gc_with_providers(
             continue;
         }
 
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
+            });
+            continue;
+        }
+
         // Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones!
         if let Some((reason, detail)) = check_uniqueness_preservation(
             &main_repo,
@@ -1556,6 +1565,15 @@ pub fn run_gc_with_providers(
                 path: persisted_path,
                 reason: "identity_mismatch".to_string(),
                 detail: error.to_string(),
+            });
+            continue;
+        }
+
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
             });
             continue;
         }
@@ -2777,6 +2795,25 @@ fn git_merge_base(repo: &Path, a: &str, b: &str) -> Option<String> {
 
 /// Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones.
 /// Returns `Some((reason, detail))` when the workspace MUST be preserved.
+fn checkout_state_blocker(path: &Path) -> Option<(String, String)> {
+    use workspace_storage::CheckoutStateProtection;
+    match workspace_storage::checkout_state_protection(path) {
+        Ok(None) => None,
+        Ok(Some(CheckoutStateProtection::GovernanceState)) => Some((
+            "workspace_governance_state".into(),
+            "checkout contains local governance state or database sidecars; preserve their evidence before retirement".into(),
+        )),
+        Ok(Some(CheckoutStateProtection::NestedWorkspaces)) => Some((
+            "nested_managed_workspaces".into(),
+            "checkout contains nested managed workspaces; their custody must be resolved independently".into(),
+        )),
+        Err(error) => Some((
+            "workspace_governance_unavailable".into(),
+            format!("checkout-local state could not be verified as empty: {error}"),
+        )),
+    }
+}
+
 fn check_uniqueness_preservation(
     main_repo: &Path,
     dir_path: &Path,
@@ -3113,7 +3150,9 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
         state: ManagedResourceState::LegacyUnverified,
         physical_bytes: usage.physical_bytes,
         branch,
-        has_uncommitted_or_unique_work: dirty || ignored_assets,
+        has_uncommitted_or_unique_work: dirty
+            || ignored_assets
+            || checkout_state_blocker(dir_path).is_some(),
         operator_steps: vec![
             format!(
                 "Inspect contents and git status under `{persisted_path}` (no receipt was forged)."
