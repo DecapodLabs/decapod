@@ -448,6 +448,14 @@ it does not directly mutate master or open a projection-healing PR. A later agen
 iteration refreshes projections for the installed release in its claimed workspace.
 Documentation drift workflows report changes without committing to PR branches.
 
+GitHub release tags start separate archive and image workflow runs. Native
+archive jobs, manifest hosting and announcement remain in `release.yml`.
+`release-images.yml` starts the existing glibc and musl publishers on the
+same tag. Both workflows check release ownership before accessing publisher
+credentials. Operators can retry an eligible archive job after the archive
+workflow finishes while images continue in their own run. Verify each
+artifact against the tag, signed source, run attempt, and public digest.
+
 The generated universal agent contract must fit its 120-line validation budget.
 When an embedded template changes, the agent can use the exact candidate binary
 built during validation to regenerate projections through Decapod, checkpoint
@@ -575,15 +583,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (12): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
+- Operational/deployment/workflow surfaces (13): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`, `flake.nix`, `src/decapod/plugins/container/Dockerfile.template`, `tests/unit/lib_generated_dockerfile_heal_tests.rs`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2edc843eabab240f43e1b57157d9a4f0991c6a603f719e7b68b2b0cd51fc995e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
+- Repository signal fingerprint: `6a89430b0c4f4321110762cab9c05ededccb0705bd9308f4b6dd91fe91b7b2d9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

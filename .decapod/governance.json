@@ -1104,6 +1104,13 @@
       ]
     }
   },
+  "checkpoints": [
+    {
+      "id": "d26-21-merge-master",
+      "summary": "Merge origin/master (PR #2323) and reconcile inventory_digest and living specs",
+      "input_digest": "sha256:6e1206671bce4289f2f5eea688f8073b7631dd253dc45af2185593601a01c387"
+    }
+  ],
   "intents": {
     "intent:run_dactyl_v026_166_168": {
       "acceptance_criteria": [],

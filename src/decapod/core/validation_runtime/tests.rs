@@ -242,6 +242,11 @@ fn accepted_executor_fixture() -> Fixture {
         );
         write_source(&fixture, path, bytes);
     }
+    write_source(
+        &fixture,
+        profile::RELEASE_IMAGES_WORKFLOW_PATH,
+        include_bytes!("../../../../.github/workflows/release-images.yml"),
+    );
     review_and_commit(&fixture, true, "accepted executor closure");
     accept_current_base(&fixture);
     fixture
