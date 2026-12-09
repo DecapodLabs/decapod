@@ -1764,7 +1764,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b86809df32bc69dadec6e063e730a299f956939f69526b9d9aec692ed082a81`
+- Repository signal fingerprint: `f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1896,7 +1896,3 @@ The native status response derives custody from the explicit caller with a verif
 ## Keep Cloud security evidence separate from retained Local storage
 
 Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
-
-## Sender-bound Cloud consent for policy transitions (#2322)
-
-The client requires the sender-bound operational Cloud session and checks repository, obligation, commits, tree and request ID in the response. Only a canonical first-party consent URL can be handed to the reviewer. A scoped request receipt records state and the live decision resolver independently authorizes its use. Local approval and separately accessible historical receipts retain their existing authority boundaries.

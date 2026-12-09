@@ -1293,6 +1293,11 @@
       "id": "cloud-consent-reviewed-proof",
       "summary": "Bind exact CLI transition evidence to the public review claim",
       "input_digest": "sha256:bb19fb7653fbe76407f23acf13f7387c363f26c2b00c579f0e6d8281f5092c86"
+    },
+    {
+      "id": "cloud-consent-reconcile-a7b0b636a",
+      "summary": "Reconcile the branch with the accepted Decapod release",
+      "input_digest": "sha256:b5fc05203514d8d608f8ee79818800bbffb8242f54624779e562ba32c4cef418"
     }
   ],
   "intents": {
