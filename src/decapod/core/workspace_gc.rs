@@ -1415,7 +1415,7 @@ pub fn run_gc_with_providers(
 
         // Determine merge & staleness eligibility across BOTH linked worktrees and standalone clones
         let is_standalone_clone = matching_wt.is_none() && dir_path.join(".git").is_dir();
-        let (is_stale, prune_reason, merge_evidence) = evaluate_staleness_and_merge(
+        let (is_stale, mut prune_reason, merge_evidence) = evaluate_staleness_and_merge(
             &main_repo,
             &dir_path,
             &dir_name,
@@ -1445,21 +1445,29 @@ pub fn run_gc_with_providers(
         }
 
         // Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones!
-        if let Some((reason, detail)) = check_uniqueness_preservation(
+        let index_proof = match check_uniqueness_preservation(
             &main_repo,
             &dir_path,
             matching_wt,
             is_standalone_clone,
             &base_branch,
             merge_evidence.as_ref(),
+            is_standalone_clone
+                && ownership
+                    .as_ref()
+                    .zip(ledger_rec.as_ref())
+                    .is_some_and(|(owned, record)| owned.invocation() == record.invocation_id),
         ) {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason,
-                detail,
-            });
-            continue;
-        }
+            Ok(proof) => proof,
+            Err((reason, detail)) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason,
+                    detail,
+                });
+                continue;
+            }
+        };
 
         let usage = workspace_storage::measure_directory_bytes(&dir_path);
         let kind_str = if matching_wt.is_some() {
@@ -1558,6 +1566,37 @@ pub fn run_gc_with_providers(
                 detail: error.to_string(),
             });
             continue;
+        }
+
+        if let (Some(original), Some(merge), Some(record)) = (
+            index_proof.as_ref(),
+            merge_evidence.as_ref(),
+            active_ledger.as_ref(),
+        ) {
+            if !index_recovery_is_quiescent(&dir_path)
+                || reconstructable_standalone_index(&dir_path, &merge.head_oid).as_ref()
+                    != Some(original)
+            {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "dirty_workspace".into(),
+                    detail:
+                        "index recovery proof changed during reconciliation; preserving workspace"
+                            .into(),
+                });
+                continue;
+            }
+            match retain_index_proof(&canonical_main, is_cloud, record, original) {
+                Ok(digest) => prune_reason = format!("{prune_reason} index_proof={digest}"),
+                Err(error) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "index_proof_unavailable".into(),
+                        detail: error.to_string(),
+                    });
+                    continue;
+                }
+            }
         }
 
         // Remove linked worktree via git when registered
@@ -2784,31 +2823,38 @@ fn check_uniqueness_preservation(
     is_standalone_clone: bool,
     base_branch: &str,
     merge_evidence: Option<&MergeEvidence>,
-) -> Option<(String, String)> {
+    can_recover_index: bool,
+) -> Result<Option<Vec<u8>>, (String, String)> {
     if matching_wt.is_none() && !is_standalone_clone {
-        return None;
+        return Ok(None);
     }
 
-    // Dirty and untracked data always prevent reclamation.
-    match workspace::worktree_is_dirty(dir_path) {
+    let index_proof = match workspace::worktree_is_dirty(dir_path) {
         Ok(true) => {
-            return Some((
-                "dirty_workspace".to_string(),
-                "workspace contains tracked or untracked changes; preserve or review them before reclamation".to_string(),
-            ));
+            let proven = merge_evidence
+                .filter(|_| can_recover_index)
+                .and_then(|merge| reconstructable_standalone_index(dir_path, &merge.head_oid))
+                .filter(|_| index_recovery_is_quiescent(dir_path));
+            if proven.is_none() {
+                return Err((
+                    "dirty_workspace".to_string(),
+                    "workspace contains tracked or untracked changes without exact index recovery proof; preserving workspace".to_string(),
+                ));
+            }
+            proven
         }
-        Ok(false) => {}
+        Ok(false) => None,
         Err(error) => {
-            return Some((
+            return Err((
                 "workspace_status_unavailable".to_string(),
                 format!("could not establish that the workspace is clean: {error}"),
             ));
         }
-    }
+    };
 
     // 2. Hidden index flags (`git ls-files -v`: assume-unchanged `h`, skip-worktree `S`)
     if let Some(flagged) = check_hidden_index_flags(dir_path) {
-        return Some((
+        return Err((
             "hidden_index_flags".to_string(),
             format!(
                 "workspace index has hidden assume-unchanged/skip-worktree entries ({flagged}); --force never discards hidden index state"
@@ -2818,7 +2864,7 @@ fn check_uniqueness_preservation(
 
     // 3. Submodule changes
     if let Some(sub) = check_dirty_submodules(dir_path) {
-        return Some((
+        return Err((
             "dirty_submodule".to_string(),
             format!(
                 "workspace contains modified or uninitialized submodule state ({sub}); preserving workspace"
@@ -2835,7 +2881,7 @@ fn check_uniqueness_preservation(
     if let Some(stash_detail) =
         check_unclaimed_stashes(dir_path, is_standalone_clone, wt_branch.as_deref())
     {
-        return Some((
+        return Err((
             "unclaimed_stash".to_string(),
             format!(
                 "workspace has unapplied stash entries ({stash_detail}); --force never discards stashes"
@@ -2861,7 +2907,7 @@ fn check_uniqueness_preservation(
             merged_head_oid.as_deref(),
         )
     {
-        return Some((
+        return Err((
             "extra_local_refs".to_string(),
             format!(
                 "standalone clone contains unmerged local branches or tags ({extra}); --force never discards unique refs"
@@ -2876,7 +2922,7 @@ fn check_uniqueness_preservation(
         verified_base_oid.as_deref(),
         merged_head_oid.as_deref(),
     ) {
-        return Some((
+        return Err((
             "reflog_unique_commits".to_string(),
             format!(
                 "workspace HEAD reflog references unique unmerged commit {reflog_oid}; --force never discards reflog-only work"
@@ -2892,7 +2938,7 @@ fn check_uniqueness_preservation(
             .take(4)
             .map(|a| format!("{} ({})", a.relative_path, a.reason))
             .collect();
-        return Some((
+        return Err((
             "ignored_nonreproducible_assets".to_string(),
             format!(
                 "workspace contains ignored non-reproducible assets [{}]; --force never deletes non-reproducible assets",
@@ -2901,7 +2947,223 @@ fn check_uniqueness_preservation(
         ));
     }
 
+    Ok(index_proof)
+}
+
+#[cfg(unix)]
+fn reconstructable_standalone_index(repo: &Path, head: &str) -> Option<Vec<u8>> {
+    use std::io::Read;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    let git_dir = repo.join(".git");
+    if !fs::symlink_metadata(&git_dir).ok()?.is_dir()
+        || [
+            "index.lock",
+            "MERGE_HEAD",
+            "REBASE_HEAD",
+            "CHERRY_PICK_HEAD",
+            "REVERT_HEAD",
+            "rebase-apply",
+            "rebase-merge",
+            "sequencer",
+        ]
+        .iter()
+        .any(|name| {
+            !matches!(
+                fs::symlink_metadata(git_dir.join(name)),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound
+            )
+        })
+    {
+        return None;
+    }
+    for entry in fs::read_dir(&git_dir).ok()? {
+        if entry
+            .ok()?
+            .file_name()
+            .as_encoded_bytes()
+            .starts_with(b"sharedindex.")
+        {
+            return None;
+        }
+    }
+    let read_index = || {
+        let index = fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW)
+            .open(git_dir.join("index"))
+            .ok()?;
+        const MAX_INDEX_BYTES: u64 = 16 * 1024 * 1024;
+        let metadata = index.metadata().ok()?;
+        if !metadata.is_file() || metadata.len() > MAX_INDEX_BYTES {
+            return None;
+        }
+        let mut bytes = Vec::new();
+        index
+            .take(MAX_INDEX_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .ok()?;
+        (bytes.starts_with(b"DIRC") && bytes.len() as u64 <= MAX_INDEX_BYTES).then_some(bytes)
+    };
+    let original = read_index()?;
+    let git = |arguments: &[&str]| {
+        let output = Command::new("git")
+            .arg("--no-replace-objects")
+            .args(["-c", "core.fsmonitor=false", "-c", "core.ignoreStat=false"])
+            .env("GIT_OPTIONAL_LOCKS", "0")
+            .current_dir(repo)
+            .args(arguments)
+            .bounded_output(CONTROL_TIMEOUT)
+            .ok()?;
+        output.status.success().then_some(output.stdout)
+    };
+    if std::str::from_utf8(&git(&["rev-parse", "--verify", "HEAD^{commit}"])?)
+        .ok()?
+        .trim()
+        != head
+    {
+        return None;
+    }
+
+    let status = git(&[
+        "status",
+        "--porcelain=v1",
+        "-z",
+        "--untracked-files=all",
+        "--ignore-submodules=none",
+    ])?;
+    let mut deleted = HashSet::new();
+    let mut untracked = HashSet::new();
+    for entry in status.strip_suffix(&[0])?.split(|byte| *byte == 0) {
+        if let Some(path) = entry.strip_prefix(b"D  ") {
+            if path.is_empty() || !deleted.insert(path) {
+                return None;
+            }
+        } else if let Some(path) = entry.strip_prefix(b"?? ") {
+            if path.is_empty() || !untracked.insert(path) {
+                return None;
+            }
+        } else {
+            return None;
+        }
+    }
+    if deleted.is_empty() || deleted != untracked {
+        return None;
+    }
+
+    let index_flags = git(&["ls-files", "-v", "-z"])?;
+    if index_flags
+        .split(|byte| *byte == 0)
+        .filter_map(|entry| entry.first())
+        .any(|flag| *flag == b'S' || flag.is_ascii_lowercase())
+    {
+        return None;
+    }
+    let tree = git(&["ls-tree", "--full-tree", "-rz", head])?;
+    let root = repo.canonicalize().ok()?;
+    let mut entries = Vec::new();
+    let mut matched_deletions = 0;
+    let mut total_bytes = 0u64;
+    for entry in tree.strip_suffix(&[0])?.split(|byte| *byte == 0) {
+        let mut parts = entry.splitn(2, |byte| *byte == b'\t');
+        let metadata = parts.next()?;
+        let name = parts.next()?;
+        if deleted.contains(name) {
+            matched_deletions += 1;
+        }
+        let (mode, oid) = metadata.split_at_checked(12)?;
+        let executable = match mode {
+            b"100644 blob " => false,
+            b"100755 blob " => true,
+            _ => return None,
+        };
+        let name = std::str::from_utf8(name).ok()?;
+        let relative = Path::new(name);
+        if !relative
+            .components()
+            .all(|part| matches!(part, std::path::Component::Normal(_)))
+        {
+            return None;
+        }
+        let path = root.join(relative);
+        let metadata = fs::symlink_metadata(&path).ok()?;
+        if !metadata.is_file()
+            || path.canonicalize().ok()? != path
+            || (metadata.permissions().mode() & 0o100 != 0) != executable
+        {
+            return None;
+        }
+        total_bytes = total_bytes.checked_add(metadata.len())?;
+        if total_bytes > 64 * 1024 * 1024 {
+            return None;
+        }
+        entries.push((name, std::str::from_utf8(oid).ok()?));
+    }
+    if matched_deletions != deleted.len() {
+        return None;
+    }
+    for batch in entries.chunks(64) {
+        let mut arguments = vec!["hash-object", "--no-filters", "--"];
+        arguments.extend(batch.iter().map(|(name, _)| *name));
+        let hashes = git(&arguments)?;
+        if !std::str::from_utf8(&hashes)
+            .ok()?
+            .lines()
+            .eq(batch.iter().map(|(_, oid)| *oid))
+        {
+            return None;
+        }
+    }
+    (read_index()? == original).then_some(original)
+}
+
+#[cfg(not(unix))]
+fn reconstructable_standalone_index(_repo: &Path, _head: &str) -> Option<Vec<u8>> {
     None
+}
+
+// The per-workspace lifecycle lease protects managed producers. An additional
+// host observation preserves a checkout used by a live external process.
+fn index_recovery_is_quiescent(repo: &Path) -> bool {
+    let excluded = format!("^{}", std::process::id());
+    Command::new("lsof")
+        .args(["-nP", "-t", "-a", "-p", &excluded, "+D"])
+        .arg(repo)
+        .bounded_output(Duration::from_secs(2))
+        .is_ok_and(|result| {
+            result.status.code() == Some(1) && result.stdout.is_empty() && result.stderr.is_empty()
+        })
+}
+
+fn retain_index_proof(
+    root: &Path,
+    cloud: bool,
+    resource: &ManagedResourceRecord,
+    original: &[u8],
+) -> Result<String, DecapodError> {
+    let storage = if cloud {
+        workspace_lifecycle::cloud_lifecycle_dir(root)?
+    } else {
+        root.join(".decapod/data")
+    }
+    .join("workspace-index-proof");
+    fs_permissions::ensure_private_dir(&storage)?;
+    let identity = format!(
+        "{:x}",
+        Sha256::digest(format!(
+            "{}:{}",
+            resource.resource_id, resource.invocation_id
+        ))
+    );
+    let digest = format!("{:x}", Sha256::digest(original));
+    let path = storage.join(format!("{identity}-{digest}.index"));
+    fs_permissions::write_private(&path, original)?;
+    if fs::read(&path)? != original {
+        return Err(DecapodError::ValidationError(
+            "WORKSPACE_INDEX_PROOF_UNAVAILABLE: retained index failed readback".to_string(),
+        ));
+    }
+    Ok(format!("sha256:{digest}"))
 }
 
 fn check_hidden_index_flags(dir_path: &Path) -> Option<String> {
