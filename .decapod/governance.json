@@ -1113,6 +1113,11 @@
       "id": "issue-2034-verified-index-recovery",
       "summary": "Record verified standalone index recovery",
       "input_digest": "sha256:e88ea28df7721b3374add819aa4f1bf8486045a975c0e8c0988f1b7bdd57b3ae"
+    },
+    {
+      "id": "workspace-index-recovery-v01825-merge",
+      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
+      "input_digest": "sha256:5df45ae8bbb108d8c2b1a7eeed54f3f9f32f96bd4f2bac6095d05eac7533b9e6"
     }
   ],
   "intents": {
