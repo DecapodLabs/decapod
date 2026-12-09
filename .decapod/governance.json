@@ -1092,11 +1092,27 @@
     "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2034-reconstructable-index": {
+      "statement": "An owned, integrated and quiescent standalone clone with a reconstructable index can be retired after the original index is retained and its exact digest is bound to the reclaim receipt.",
+      "falsifier": "A clone with unique contents is removed, the archived index differs from the original, or an exact eligible overlap remains.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-index-recovery-plan",
       "summary": "Record custody and exact-index recovery scope",
       "input_digest": "sha256:8584ebcb2ce781562c5a8031db93d64bc4767f8e208e99e6a6c2eb030875d5bc"
+    },
+    {
+      "id": "issue-2034-verified-index-recovery",
+      "summary": "Record verified standalone index recovery",
+      "input_digest": "sha256:e88ea28df7721b3374add819aa4f1bf8486045a975c0e8c0988f1b7bdd57b3ae"
     }
   ],
   "intents": {
@@ -1302,6 +1318,40 @@
         "Exercise 1016 exact staged deletion and untracked overlaps under existing standalone clone retirement. Require durable original index proof and preserve partially changed, missing, symlinked, unverified, corrupt, or active resources."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The same custody and merge authorization checks precede the narrowly verified index recovery.",
+          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
+          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The same custody and merge authorization checks precede the narrowly verified index recovery.",
+          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
+          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document identity, process, byte, and retained proof requirements for reconstructable indexes.",
+          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
+          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "spec_material_hash": "17614b508f57a05c3b4ffe4f3236bdbe7b8f1a5cc85abe2a8bb99dd023e2b565"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The same custody and merge authorization checks precede the narrowly verified index recovery.",
+          "reviewed_code_fingerprint": "62d9b64aeb1fc7056108c63cec2cafb71271850cfe02df67532187d023ce3390",
+          "reviewed_diff_fingerprint": "81bcf6beabc99bcacb68c8b6e29728b48167569d0f83453ec26b11aecce35a65",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Safely recover reconstructable index damage in retired standalone clones",
@@ -1310,7 +1360,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800003Z"
+      "updated_at": "1796800536Z"
     },
     "trajectory": {
       "active_boundaries": [
