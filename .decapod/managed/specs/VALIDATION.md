@@ -3215,3 +3215,10 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Recoverable standalone Git index regression
+
+The disposable clone fixture stages 1,016 deletions and leaves the same
+paths on disk. Reclamation removes the exact clone and retains its
+original index. The same overlap with one different file preserves the
+second clone and its unique bytes.
