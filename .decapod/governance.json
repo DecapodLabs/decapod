@@ -1383,6 +1383,11 @@
       "id": "consent-request-response-lint",
       "summary": "Simplify the exact consent response check",
       "input_digest": "sha256:b8bca3bdf61f750380f0a247083085773e873c027b2cb27aa19afecbdaa867f7"
+    },
+    {
+      "id": "consent-lint-projection-.manifest.json",
+      "summary": "Refresh consent source evidence in .manifest.json",
+      "input_digest": "sha256:07a83365787c63ac1ca0ca6412139e492afd1ef82115e37afde7b64d48ca8fc8"
     }
   ],
   "intents": {
