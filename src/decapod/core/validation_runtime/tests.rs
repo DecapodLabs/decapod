@@ -1903,6 +1903,15 @@ fn supplemental_worker_executes_locked_rust_and_retains_failure_without_source_w
     // This is real Rust compilation/execution of a dependency-free fixture,
     // not a Metal/model/parity claim or a substitute for the primary CI suite.
     let mut f = accepted_executor_fixture();
+    let mut accepted_config = fs::read_to_string(f.options.root.join(CONFIG)).unwrap();
+    accepted_config.push_str("\n[workspace]\nmin_free_bytes = 9223372036854775807\n");
+    write_source(&f, CONFIG, accepted_config.as_bytes());
+    run(&f.options.root, &["add", CONFIG]);
+    run(
+        &f.options.root,
+        &["commit", "-m", "require unavailable reserve"],
+    );
+    accept_current_base(&f);
     f.options.max_input_bytes = 8 * 1024 * 1024 * 1024;
     f.options.max_files = 200_000;
     f.options.timeout = Duration::from_secs(180);
@@ -1971,9 +1980,11 @@ fn main() {
     write_source(
         &f,
         CONFIG,
-        toml::to_string(&serde_json::json!({"proof":config.unwrap()}))
-            .unwrap()
-            .as_bytes(),
+        toml::to_string(
+            &serde_json::json!({"proof":config.unwrap(), "workspace": {"min_free_bytes": 0}}),
+        )
+        .unwrap()
+        .as_bytes(),
     );
     run(&f.options.root, &["add", "."]);
     run(&f.options.root, &["commit", "-m", "native fixture"]);
@@ -1985,6 +1996,32 @@ fn main() {
         max_output_bytes: f.options.max_output_bytes,
         bytes_left: f.options.max_input_bytes,
     };
+    let project = load_project(&f.options, &mut budget).unwrap();
+    let identity = native_proof::capture_current_identity(
+        &project.identity_inputs,
+        &BTreeMap::new(),
+        suite_limits(&f.options, &budget).unwrap(),
+        &cancel,
+    )
+    .unwrap();
+    let blocked = f.options.evidence_parent.join("blocked");
+    private_directory(&blocked).unwrap();
+    let error = super::rust_worker::execute(
+        &f.options,
+        &project,
+        &identity,
+        &blocked,
+        &mut budget,
+        &mut |_| panic!("worker must be rejected before tool execution"),
+    )
+    .unwrap_err();
+    assert!(
+        error.to_string().contains("WORKSPACE_DISK_SPACE_LOW"),
+        "{error}"
+    );
+    assert!(!blocked.join("rust-workers").exists());
+
+    accept_current_base(&f);
     let mut project = load_project(&f.options, &mut budget).unwrap();
     let identity = native_proof::capture_current_identity(
         &project.identity_inputs,
