@@ -9091,11 +9091,11 @@ fn run_cloud_todo_command_with_factory<F: CloudTodoStoreFactory>(
     operation_id: Option<&str>,
     journal: Option<&CloudTodoJournal>,
 ) -> Result<JsonValue, error::DecapodError> {
-    // Reject unsupported claim and renewal parameters before connector work.
-    check_cloud_todo_preflight(root, command)?;
     if let Some(result) = dispatch_cloud_renew(root, command) {
         return result;
     }
+    // Reject unsupported parameters before connector work.
+    check_cloud_todo_preflight(root, command)?;
     let mut operation = cloud_add_request(command)
         .map(|payload| {
             OperationRecord::new(
@@ -9665,11 +9665,18 @@ fn dispatch_cloud_renew(
     else {
         return None;
     };
-    let actor = mutation_actor(agent.as_deref());
+    if let Err(error) = check_cloud_todo_preflight(root, command) {
+        return Some(Err(error));
+    }
+    let default_actor = env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    let actor = agent.as_deref().unwrap_or(&default_actor);
+    if authoring::is_missing_or_unknown_actor(actor) {
+        return Some(Err(authoring::authoring_actor_required_error()));
+    }
     Some(cloud_heartbeat_or_renew_lease(
         root,
         id,
-        &actor,
+        actor,
         *lease_seconds,
         None,
         *heartbeat,
@@ -10005,11 +10012,8 @@ pub fn run_cloud_todo_command_with_store(
     command: &TodoCommand,
     store: &dyn TodoStore,
 ) -> Result<JsonValue, error::DecapodError> {
-    if matches!(command, TodoCommand::Renew { .. }) {
-        check_cloud_todo_preflight(root, command)?;
-        if let Some(result) = dispatch_cloud_renew(root, command) {
-            return result;
-        }
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
     }
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
