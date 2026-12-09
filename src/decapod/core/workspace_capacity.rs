@@ -23,6 +23,12 @@ use std::process::Command;
 
 pub const CAPACITY_OVERRIDE_ENV: &str = "DECAPOD_CAPACITY_OVERRIDE_AUTHORITY";
 
+const GIB: u64 = 1024 * 1024 * 1024;
+
+fn default_host_reserve(total_bytes: u64) -> u64 {
+    (total_bytes / 20).clamp(GIB / 2, 32 * GIB)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdmissionDiagnostics {
     pub code: String,
@@ -86,6 +92,23 @@ pub fn load_committed_workspace_policy(
         toml::from_str(std::str::from_utf8(&config_bytes).map_err(|_| unavailable())?)
             .map_err(|_| unavailable())?;
     Ok(config.workspace)
+}
+
+pub(crate) fn effective_disk_floor(
+    policy: &WorkspaceConfigSection,
+    path: &Path,
+) -> std::io::Result<u64> {
+    if let Some(required) = policy.min_free_bytes {
+        return Ok(required);
+    }
+    fs2::total_space(path)
+        .map(default_host_reserve)
+        .map_err(|error| {
+            std::io::Error::other(format!(
+                "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure total bytes at {}: {error}",
+                path.display()
+            ))
+        })
 }
 
 /// Preserved PR #2161 disk-headroom guard for committed-base `workspace.min_free_bytes`.
