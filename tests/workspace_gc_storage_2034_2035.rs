@@ -1691,3 +1691,123 @@ fn standalone_dry_run_requires_authenticated_merge_and_preserves_dirty_force() {
         "keep this fixture file"
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn owned_standalone_reclamation_recovers_exact_head_after_branch_rename() {
+    use clap::Parser;
+    use decapod::core::todo::{self, ClaimMode, TodoCli};
+    use std::os::unix::fs::PermissionsExt;
+
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("repo");
+    init_fixture_repo(&main_repo);
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let head = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &head],
+    );
+    let retired = create_registered_clone(&main_repo, "old-checkout", "agent/local-name");
+    let active = create_registered_clone(&main_repo, "active-checkout", "agent/other-local-name");
+
+    let bin_dir = tmp.path().join("fixture-bin");
+    fs::create_dir(&bin_dir).unwrap();
+    let fixture = bin_dir.join("gh");
+    fs::write(
+        &fixture,
+        r#"#!/bin/sh
+case "$1" in
+    pr) [ "$2" = list ] || exit 3; printf '[]' ;;
+    api)
+        [ "$2" = "--hostname" ] && [ "$3" = github.com ] &&
+            [ "$4" = "$DECAPOD_FIXTURE_HEAD_ENDPOINT" ] || exit 4
+        cat "$DECAPOD_FIXTURE_HEAD_RESPONSE"
+        ;;
+    *) exit 5 ;;
+esac
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&fixture, fs::Permissions::from_mode(0o700)).unwrap();
+    let search_path = std::env::join_paths(
+        std::iter::once(bin_dir).chain(std::env::split_paths(&std::env::var_os("PATH").unwrap())),
+    )
+    .unwrap();
+    let response = tmp.path().join("head-observation.json");
+    let run = |candidate: &serde_json::Value, effect: &str| {
+        fs::write(&response, serde_json::to_vec(candidate).unwrap()).unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .current_dir(&main_repo)
+            .env("PATH", &search_path)
+            .env("DECAPOD_AGENT_ID", "fixture-gc-reader")
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .env("DECAPOD_FIXTURE_HEAD_RESPONSE", &response)
+            .env(
+                "DECAPOD_FIXTURE_HEAD_ENDPOINT",
+                format!("repos/example/repo/commits/{head}/pulls?per_page=100"),
+            )
+            .args(["workspace", "gc", "--json", effect])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        serde_json::from_slice::<workspace_gc::GcReport>(&output.stdout).unwrap()
+    };
+
+    let merged = serde_json::json!({
+        "number": 42,
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/example/repo/pull/42",
+        "head": {"sha": head, "ref": "agent/published-name", "repo": {"id": 17, "full_name": "example/repo"}},
+        "base": {"ref": "master", "repo": {"id": 17, "full_name": "example/repo"}},
+        "merge_commit_sha": head,
+        "merged_at": "2026-12-08T00:00:00Z",
+    });
+    let mut conflicting = merged.clone();
+    conflicting["number"] = 43.into();
+    conflicting["html_url"] = "https://github.com/example/repo/pull/43".into();
+    let ambiguous = run(
+        &serde_json::json!([merged.clone(), conflicting]),
+        "--dry-run",
+    );
+    assert!(ambiguous.would_reclaim.is_empty(), "{ambiguous:?}");
+    let mut foreign = merged.clone();
+    foreign["head"]["repo"]["id"] = 23.into();
+    foreign["head"]["repo"]["full_name"] = "fork/repo".into();
+    let forked = run(&serde_json::json!([foreign]), "--dry-run");
+    assert!(forked.would_reclaim.is_empty(), "{forked:?}");
+
+    let store = main_repo.join(".decapod/data");
+    let task_args = TodoCli::try_parse_from(["todo", "add", "Preserve active custody"]).unwrap();
+    let actor = "fixture-active-owner";
+    let created = todo::add_task_for_actor(&store, &task_args.command, Some(actor)).unwrap();
+    let task_id = created["id"].as_str().unwrap();
+    todo::claim_task(&store, task_id, actor, ClaimMode::Exclusive).unwrap();
+    let mut ledger = workspace_ledger::list_resources(&main_repo)
+        .unwrap()
+        .into_iter()
+        .find(|record| record.canonical_path == active.canonicalize().unwrap())
+        .unwrap();
+    ledger.owner.task_id = Some(task_id.to_owned());
+    workspace_ledger::register_resource(&main_repo, ledger).unwrap();
+
+    let applied = run(&serde_json::json!([merged]), "--apply");
+    assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
+    assert!(applied.reclaimed[0].receipt_id.is_some());
+    assert!(!retired.exists());
+    assert!(active.join(".git").is_dir());
+    assert!(
+        applied
+            .skipped
+            .iter()
+            .any(|item| item.reason == "active_claim")
+    );
+}
