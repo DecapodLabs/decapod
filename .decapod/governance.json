@@ -1092,6 +1092,13 @@
     "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "target_base": "origin/master"
   },
+  "claims": {
+    "snapshot-exact-ref-fence": {
+      "statement": "An unrelated ref update can coexist with preparation when every captured reference and reviewed material item remains identical.",
+      "falsifier": "The prepared snapshot admits accepted-target or tag changes or rejects a qualifying unrelated peer ref update.",
+      "status": "open"
+    }
+  },
   "checkpoints": [
     {
       "id": "snapshot-captured-ref-regression",
@@ -1162,6 +1169,11 @@
       "id": "snapshot-ref-projection-VALIDATION.md",
       "summary": "Refresh native snapshot evidence in VALIDATION.md",
       "input_digest": "sha256:c3309f550dcd86bcc9f5006ddfac888c0e088043f12dbc14166fdd509a2d6511"
+    },
+    {
+      "id": "snapshot-ref-reviewed",
+      "summary": "Record the reviewed native capture contract",
+      "input_digest": "sha256:383f4c18e6a2f10bf0fcc23fe7c6a8ae176b30edbf2f3fee2849e253e2e75a9b"
     }
   ],
   "intents": {
@@ -1204,6 +1216,32 @@
         "Verify a disjoint Git ref update during a real native snapshot, failures for tag and accepted-target changes, existing input/security checks, and full exact native publication readiness."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Keep the CLI and proof interface while limiting the freshness comparison to the captured repository state.",
+          "reviewed_code_fingerprint": "c7e71d7ea7992bf1b63482e6da06cec95eb516b92bc0c399bfe39fc3a4521ac1",
+          "reviewed_diff_fingerprint": "22c4b4dca4edce3ecb69af9d1bbc37efe8d9aa7bba71063a1be7050354229163",
+          "spec_material_hash": "0d4bf44ae3ac8b8c934da4950e5412d092963d3f0d54b6cf3995202d854e1a6a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Keep the CLI and proof interface while limiting the freshness comparison to the captured repository state.",
+          "reviewed_code_fingerprint": "c7e71d7ea7992bf1b63482e6da06cec95eb516b92bc0c399bfe39fc3a4521ac1",
+          "reviewed_diff_fingerprint": "22c4b4dca4edce3ecb69af9d1bbc37efe8d9aa7bba71063a1be7050354229163",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Keep the CLI and proof interface while limiting the freshness comparison to the captured repository state.",
+          "reviewed_code_fingerprint": "c7e71d7ea7992bf1b63482e6da06cec95eb516b92bc0c399bfe39fc3a4521ac1",
+          "reviewed_diff_fingerprint": "22c4b4dca4edce3ecb69af9d1bbc37efe8d9aa7bba71063a1be7050354229163",
+          "spec_material_hash": "032f799e501d19bbd5548f8c23ff3b8a28362282d8902d60b8a51fafdfcffc58"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve exact native bundle identity during unrelated Git work",
@@ -1212,7 +1250,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796798977Z"
+      "updated_at": "1796799365Z"
     },
     "trajectory": {
       "active_boundaries": [
