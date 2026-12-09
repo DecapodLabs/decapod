@@ -587,6 +587,12 @@ rpc_catalog![
         description: "Read-only deterministic time-series execution telemetry projection over governance, trajectory, and trace events",
     },
     OpMeta {
+        op: "observe.supervisory",
+        read_only: true,
+        session_required: false,
+        description: "Read-only supervisory re-entry delta over material decisions, assumptions, obligations, proof applicability, and bounded actionable human dependencies (#2053, #2054)",
+    },
+    OpMeta {
         op: "state.resolve",
         read_only: true,
         session_required: false,

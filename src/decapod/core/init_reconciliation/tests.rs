@@ -157,6 +157,32 @@ fn matching_digest_does_not_bless_unknown_workflows_or_missing_profile_sources()
 }
 
 #[test]
+fn split_release_workflows_must_match_the_reviewed_pair() {
+    const ARCHIVES: &str = ".github/workflows/release.yml";
+    const IMAGES: &str = readiness_profile::RELEASE_IMAGES_WORKFLOW_PATH;
+    let root = tempdir().unwrap();
+    write(
+        root.path(),
+        ARCHIVES,
+        include_str!("../../../../.github/workflows/release.yml"),
+    );
+    let missing = inspect(root.path(), &declare(root.path()), None);
+    assert!(missing.repair_tasks.iter().any(|task| {
+        task.code == "MISSING_PROFILE_SOURCE" && task.sources.iter().any(|path| path == IMAGES)
+    }));
+
+    let images = include_str!("../../../../.github/workflows/release-images.yml");
+    write(root.path(), IMAGES, images);
+    let reviewed = inspect(root.path(), &declare(root.path()), None);
+    assert!(!has(&reviewed, "UNKNOWN_CI_CONTRACT"));
+    assert!(has(&reviewed, "REQUIRED_PROOF_NOT_RUN"));
+
+    write(root.path(), IMAGES, &format!("{images}\n"));
+    let changed = inspect(root.path(), &declare(root.path()), None);
+    assert!(has(&changed, "UNKNOWN_CI_CONTRACT"));
+}
+
+#[test]
 fn matching_digest_does_not_bless_modified_known_workflow() {
     let root = tempdir().unwrap();
     write(root.path(), ".github/workflows/ci.yml", "jobs: {}\n");

@@ -299,7 +299,7 @@ fn hash_file_bounded(path: &Path, max_bytes: u64) -> Option<String> {
     Some(sha256_hex(&bytes))
 }
 
-fn open_sqlite_readonly(data_root: &Path) -> Result<Option<Connection>, String> {
+pub(crate) fn open_sqlite_readonly(data_root: &Path) -> Result<Option<Connection>, String> {
     let db_path = events::canonical_db_path(data_root);
     if !db_path.exists() {
         return Ok(None);

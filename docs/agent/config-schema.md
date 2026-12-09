@@ -408,17 +408,30 @@ rejects before broker handoff. An unknown write outcome still requires inspectio
 never replay it merely because an override was removed. Direct unrestricted Git
 and filesystem access remain outside this local operation boundary.
 
-### Updating an accepted local verification-source inventory or proof policy (#1738)
+### Updating an accepted local verification-source inventory or proof policy (#1738, #2294)
 
 For an already accepted `repo.pr-readiness.v1` contract, candidate review cannot
 self-authorize a changed `reviewed_sources_digest` or replacement
-`commands`/`executions`/`source_coverage` declarations. Without independent
-acceptance, `decapod validate` fails closed before execution selection with
-`ACCEPTED_REPOSITORY_CONTRACT_CHANGED`, reporting the old-to-new digests and the
-exact deterministic transition command:
+`commands`/`executions`/`source_coverage`/`non_verification_paths` declarations.
+Without independent acceptance, `decapod validate` fails closed before execution
+selection with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`, reporting the old-to-new
+digests, `changed_paths`, `proof_relevant_changed_paths` (with classification
+reasons), and the exact deterministic `<transition-id>`.
+
+Decapod enforces strict separation of responsibilities: **humans decide; agents
+execute; Decapod adjudicates.** Never ask a human to open a terminal and run
+`decapod` CLI commands or set privileged environment variables. Instead, the
+requesting agent presents the bounded decision subject (`transition_id`, `scope`,
+digests, and `proof_relevant_changed_paths`) to a human maintainer, obtains an
+independently authenticated decision receipt, and consumes it autonomously under
+its own `basic`-trust agent identity:
 
 ```console
-DECAPOD_AGENT_ID=operator decapod govern policy approve --id <transition-id> --scope repo.pr-readiness.v1 --actor <maintainer>
+decapod govern policy consume --receipt <path-or-json>
+# or from a live maintainer GitHub PR approval referencing <transition-id>:
+decapod govern policy consume --github-pr <pr-number>
+# or from Decapod Cloud after maintainer approval in Cloud UI:
+decapod govern policy consume --cloud-lookup
 ```
 
 `<transition-id>` (`repository_profile::repo_policy_transition_id`) is a
@@ -432,24 +445,26 @@ tuple under scope `repo.pr-readiness.v1`.
    `reviewed_commands_digest` via `command_contract_digest`), stage and commit
    the candidate, then run `decapod validate`. Unreconciled source inventories or
    stale command digests still fail with `PROOF_PROFILE_RECONCILIATION_REQUIRED`
-   or `STALE_COMMAND_CONTRACT`.
-2. **Privilege-gated local maintainer approval:** `decapod govern policy approve` is
-   gated on `"policy.control"` (core trust) in the canonical main `.decapod/data`
-   policy ledger (`decapod.db`). The executing operator identity (for example
-   `DECAPOD_AGENT_ID=operator` or another core-trust principal) authorizes and
-   audits the broker write, while `--actor <maintainer>` records human approval
-   attribution on the persisted approval entry without ever elevating executing
-   authority. Ordinary agents and `"unknown"` callers are rejected fail-closed,
-   and candidate `.decapod/config.toml` or `governance.json` plan prose can
-   never authorize a transition.
-3. **Bounded, exact-subject validity:** Approvals carry a bounded lifetime
-   (`--expires-in-seconds`, default 900) and can be revoked at any time via
-   `decapod govern policy revoke --id <approval-id>`. Any change to the accepted
-   base SHA, candidate head SHA, `reviewed_sources_digest`, or
-   `reviewed_commands_digest`, as well as wrong scope, expiration, or revocation,
-   invalidates the approval and fails closed with
-   `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`.
-4. **Full execution through the standard gate:** When a valid active approval
+   or `STALE_COMMAND_CONTRACT`. Routine edits to unreferenced helper scripts,
+   uncoupled manifests, or reviewed `non_verification_paths` (read strictly from
+   the protected base contract, never self-exempted by candidate PRs) qualify
+   automatically without transition approval.
+2. **5-way principal separation & agent receipt consumption:** `decapod govern
+   policy consume` is executable by any `basic`-trust agent because authority
+   comes solely from fail-closed verification of the independent human receipt
+   before persistence — never from the requesting agent or local session labels.
+   Each persisted approval records `requesting_agent`, `executing_principal`,
+   `human_decision_maker`, `decision_subject` (`scope`, `repo`, `base_sha`,
+   `head_sha`, `tree_oid`, `transition_id`), and `resulting_effect`. Direct
+   `policy.control` mutations remain gated on core trust, and privileged or
+   reserved identities never auto-acquire sessions.
+3. **Bounded, exact-subject validity:** Consumed receipts carry a bounded
+   lifetime (at most 24 hours) and can be revoked at any time. Any change to the
+   accepted base SHA, candidate head SHA, candidate tree OID,
+   `reviewed_sources_digest`, or `reviewed_commands_digest`, as well as wrong
+   scope, expiration, or revocation, invalidates the receipt and fails closed
+   with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`.
+4. **Full execution through the standard gate:** When a valid active receipt
    matches the exact transition, validation admits the candidate's reviewed
    `repo.pr-readiness.v1` contract into the normal validation engine so all
    transitioned required checks run against the exact candidate before
@@ -459,11 +474,14 @@ tuple under scope `repo.pr-readiness.v1`.
    `repo.pr-readiness.v1` remains unconditionally blocked with
    `REQUIRED_PROFILE_DOWNGRADE`.
 
-#### Approvals in fresh CI checkouts and Decapod Cloud
+#### Independently Authenticated Decision Receipt Carriers (Local, CI, and Decapod Cloud)
 
-CI uses a signing key accepted on the protected target. On that target, maintain
-`.decapod/repository-policy-signers.json` with this shape. Each value holds
-the raw 32-byte Ed25519 public key encoded as 64 hexadecimal characters.
+1. **Maintainer-signed Ed25519 receipt:** Maintain trusted public keys in
+   `.decapod/repository-policy-signers.json` on the protected base branch (or,
+   for solo local repositories without a repo signers file, in
+   `~/.config/decapod/maintainer-signers.json` for non-CI validation). Each
+   value holds the raw 32-byte Ed25519 public key encoded as 64 hexadecimal
+   characters:
 
 ```json
 {
@@ -472,15 +490,14 @@ the raw 32-byte Ed25519 public key encoded as 64 hexadecimal characters.
 }
 ```
 
-For a reviewed transition, sign the compact UTF-8 JSON array
+For a reviewed transition, the maintainer signing environment signs the compact
+UTF-8 JSON array
 `["decapod.repository-policy-approval.v1",key_id,transition_id,issued_at,expires_at]`
-with the corresponding Ed25519 private key. Both times are integer Unix
-seconds and the interval must be at most 24 hours. For example, OpenSSL 3
-`pkeyutl -sign -rawin -inkey signer.pem -in message.json` emits the raw
-64-byte signature. Serialize it as 128 hexadecimal characters and supply the
-following JSON as `DECAPOD_REPO_TRANSITION_APPROVAL` in the validation job.
-Keep the private key in the maintainer's signing environment.
-[OpenSSL Ed25519 signing documentation](https://docs.openssl.org/3.0/man1/openssl-pkeyutl/#ed25519-and-ed448-algorithms).
+with the corresponding Ed25519 private key (integer Unix seconds, interval at
+most 24 hours) and emits the following receipt JSON, which the agent consumes
+via `decapod govern policy consume --receipt <path-or-json>` (existing CI
+harnesses may continue passing the same signed receipt envelope via their
+configured secret input):
 
 ```json
 {
@@ -493,6 +510,27 @@ Keep the private key in the maintainer's signing environment.
 }
 ```
 
+2. **Live GitHub PR approval:** When a human repository maintainer (`ADMIN`,
+   `MAINTAIN`, or `WRITE` permission) submits an `APPROVED` review on the PR
+   for the exact candidate `head.sha` and accepted `base.sha` referencing the
+   exact 64-hex `<transition-id>`, the agent consumes it via
+   `decapod govern policy consume --github-pr <number>`. Decapod checks the
+   complete review list, verifies the reviewer's repository permission, and
+   requires the reviewer to be distinct from the PR author and the authenticated
+   GitHub reader. A review expires one hour after submission. Validation reads
+   the same review again and requires that its approval and permission are
+   still current.
+
+3. **Decapod Cloud governance decision:** In Cloud mode, once a repository
+   maintainer authorizes the exact transition in Decapod Cloud, `decapod
+   validate` automatically queries the Cloud governance service for the live
+   exact-subject decision (`resolve_live_decision`) — no UUID copying or manual
+   environment-variable configuration is needed. Agents may also explicitly
+   consume a Cloud decision via `decapod govern policy consume --cloud-lookup`
+   or `--cloud-decision-id <uuid>`. The validator verifies the routed project,
+   authority generation, expiration, both commits, candidate tree, and full
+   transition ID.
+
 Run CI with an independently configured checkout of the candidate commit and
 the protected target available as a remote-tracking ref under `origin`. For
 pull requests, the verifier uses the provider's base branch metadata. A job
@@ -501,21 +539,12 @@ without a PR base uses `origin/HEAD` or an unambiguous `origin/main` or
 revision or digest changes. Updating the accepted signer list also changes the
 protected base, so it invalidates earlier approvals.
 
-In Cloud mode, a repository maintainer can run the same `govern policy approve`
-command in a checkout with the exact candidate and a current `origin` base ref.
-The authenticated Dactyl client records an exact pre-execution policy decision
-in the Cloud governance service. Pass the printed
-`DECAPOD_REPO_TRANSITION_DECISION_ID` to a Cloud validator with authenticated
-repository access. The validator reads the decision from the service and checks
-the routed project, authority generation, expiration, both commits, candidate
-tree and full transition ID. Cloud validators can also use an accepted signed
-approval. CI uses the signed carrier, so a CI job needs only public verifier data.
-
 A release that changes how the source inventory is measured can require a
 reviewed digest update even if the inventoried files are unchanged. Refresh the
-reviewed digest with the current toolchain and approve the resulting exact
-transition. Approval admits the changed policy to the normal required checks.
-The `ci_local` result remains bounded to CI-local verification.
+reviewed digest with the current toolchain and obtain an authenticated decision
+receipt for the resulting exact transition. Approval admits the changed policy
+to the normal required checks. The `ci_local` result remains bounded to
+CI-local verification.
 
 ## Offline canonical local Git targets
 

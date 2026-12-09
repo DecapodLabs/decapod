@@ -1,0 +1,109 @@
+name: Release Images
+
+on:
+  push:
+    tags:
+      - '**[0-9]+.[0-9]+.[0-9]+*'
+
+permissions: {}
+
+jobs:
+  # Native GitHub Actions is the single release writer. Buildkite imports this
+  # workflow too, so select ownership before any credential-bearing job starts.
+  # Its runtime evaluates job-level needs/if before resolving static secrets;
+  # a step-level provider guard would still request GH_APP_ID in Buildkite.
+  release-owner:
+    name: Select release owner
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      native-owner: ${{ steps.owner.outputs.native_owner }}
+    steps:
+      - id: owner
+        shell: bash
+        run: |
+          set -euo pipefail
+          native_owner=false
+          # The importer exposes GitHub-compatible variables while removing
+          # Buildkite host variables. Require the protected hosted identity.
+          if [ "${RUNNER_ENVIRONMENT:-}" = "github-hosted" ] && [ -z "${BUILDKITE_BUILD_ID:-}" ] && [ "${BUILDKITE:-}" != "true" ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+            native_owner=true
+          fi
+          printf 'native_owner=%s\n' "$native_owner" >> "$GITHUB_OUTPUT"
+          if [ "$native_owner" != "true" ]; then
+            echo "Release mutation is owned by native GitHub Actions; imported jobs are not publication proof."
+          fi
+
+  publish-decapod-image:
+    name: Publish Decapod GHCR Image (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    needs: [release-owner]
+    if: needs.release-owner.outputs.native-owner == 'true' && (github.event_name == 'push' && github.ref != 'refs/heads/master')
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: glibc
+            # Keep the public family tag stable across Debian codename upgrades;
+            # the current concrete glibc base is debian:bookworm-slim below.
+            tag_suffix: "-debian"
+            build_image: rust:1.96.1-slim-bookworm
+            runtime_image: debian:bookworm-slim
+          - variant: musl
+            tag_suffix: "-alpine"
+            build_image: rust:1.96.1-alpine
+            runtime_image: alpine:3.20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up QEMU (GitHub Actions)
+        uses: docker/setup-qemu-action@v3
+      - name: Set up Docker Buildx (GitHub Actions)
+        uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR (GitHub Actions)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Compute short SHA (GitHub Actions)
+        id: commit
+        shell: bash
+        run: echo "sha_short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - name: Extract image metadata (GitHub Actions)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/decapodlabs/decapod
+          tags: |
+            type=raw,value=${{ github.ref_name }}${{ matrix.tag_suffix }}
+      - name: Build and push Decapod image (GitHub Actions)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: assets/Dockerfile.workspace
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            DECAPOD_VERSION=${{ github.ref_name }}
+            DECAPOD_REVISION=${{ steps.commit.outputs.sha_short }}
+            DECAPOD_BUILD_IMAGE=${{ matrix.build_image }}
+            DECAPOD_RUNTIME_IMAGE=${{ matrix.runtime_image }}
+      - name: Verify anonymous GHCR pull
+        env:
+          IMAGE_TAG: ${{ github.ref_name }}${{ matrix.tag_suffix }}
+        run: |
+          set -euo pipefail
+          token="$(curl --fail-with-body --silent --show-error --location \
+            "https://ghcr.io/token?service=ghcr.io&scope=repository:decapodlabs/decapod:pull" \
+            | jq --raw-output '.token // empty')"
+          test -n "$token"
+          curl --fail-with-body --silent --show-error --location \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json" \
+            "https://ghcr.io/v2/decapodlabs/decapod/manifests/$IMAGE_TAG" \
+            >/dev/null

@@ -1,3 +1,32 @@
+## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
+
+- **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
+  - Reuses `capture_observation_with` (double-read Git + governance + SQLite snapshot consistency check) and `pub(crate) fn open_sqlite_readonly` (`PRAGMA query_only = ON`, bounded lock timeout, zero datastore initialization or mutation).
+  - Resolves explicit prior baselines (`baseline_ref`, `since_seq`, `since_revision`) read-only via `git rev-parse --verify <ref>^{commit}`, `git show <sha>:.decapod/governance.json`, and SQLite `events` min/max sequence bounds. Any missing ref, absent baseline governance JSON, event retention gap (`MIN(seq) > since_seq + 1`), forward `since_seq`, or concurrent snapshot inconsistency downgrades `baseline.completeness` to `partial` or `unavailable` and emits explicit `SupervisoryStatement` records under `epistemic_summary.unknowns`.
+- **Anti-fabrication & epistemic separation (`SupervisoryReentryProjection`)**:
+  - Material decision supersession and correction lineage reads strictly from explicit `node_edges` (`supersedes`, `replaces`, `invalidates`, `corrects`, `affects_obligation`, `governs`, `depends_on`), `decisions`, `nodes`, and `events` payloads. Matching names or identical timestamps never synthesize edges; unlinked decisions carry `"no_explicit_obligation_link_recorded"` in `known_unknowns`.
+  - Proof applicability checks canonical `claims` + latest `proof_events` (including SLA expiry), `task_verification.verified_commit_sha` against current `HEAD`, `obligations.state_commit_root`, and `validation_receipt` integrity/staleness — explicitly ignoring advisory `health_cache`.
+  - `deduplicate_and_sort_human_dependencies` enforces a final P0 `#1949/#2294` hygiene barrier (`is_routine_kernel_admin_or_cli_noise`) and deterministic ordering by `(class, subject_id, subject_revision, dependency_id)` with zero urgency or cognition scoring.
+- **Logical contract Phase 2 reconciliation (`docs/datastore-v2/logical_contract_v1.json`, `tests/datastore_contract.rs`)**:
+  - Introduces zero new SQLite tables, triggers, or kernel invariants. Registers `observe.supervisory` in `semantic.supported_read_operations` for its 11 canonical tables, adds the `supervisory_reentry_delta` canonical relationship path, adds top-level `read_side_observation_operations` (`decapod.read-side-observation-coverage.v1`) verified 1-to-1 against `ALLOWLISTED_OBSERVE_RPC_OPS`, and recomputes canonical `inventory_digest`.
+
+## Verification-Source Classification, 5-Way Separated Receipt Consumption, and Privileged Session Guard (#1949, #2294)
+
+- **Transitive verification-source classification & `non_verification_paths` (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**:
+  - Splits `path_is_referenced_in_contract_text` (retaining strict bare ancestor directory matching for direct `accepted_commands`/`accepted_contract` CLI arguments) from `path_is_referenced_in_source_text` (requiring explicit path references or explicit `dir/*` / `dir/**` globs during transitive source inspection).
+  - Restricts `same_dir_helper_referenced_in_text` to explicit `./<base>`, `/<base>` path prefixes, or line-level invocation/import/script-path context (`line_has_sibling_invocation_or_import_context`), ignoring bare quoted string literals in test fixtures.
+  - Updates `collect_proof_relevant_blobs` to return `ProofRelevantBlobs { paths, transitive_sources, referrers }`: `ci_only = true` workflows stay in `paths` (so editing the workflow itself still fails closed) without expanding their bodies into `transitive_sources`.
+  - Adds optional `RepositoryContract.non_verification_paths: Vec<String>` (omitted from `command_contract_digest` when empty for 100% backward compatibility, preserved strictly across `preserve_accepted`, validated against `.decapod/`, workflow, and command/execution overlaps in `validate_non_verification_paths`, and read strictly from `accepted_contract` on base).
+  - Adds `qualifies_candidate_self_version_bump_transition` alongside `qualifies_release_only_inventory_transition` in `verify_accepted_transition` (serving both local and `ci_local` validation): qualifies candidate PRs whose sole changed inventory files are a pure self-version SemVer bump in `Cargo.toml` (`[package].version` or `[workspace.package].version`) + matching local-package-only `Cargo.lock` entries (or `package.json` + `package-lock.json` root version) with unchanged `reviewed_commands_digest`, failing closed on any dependency, feature, build-script, external lockfile crate, or workflow mutation.
+  - Exposes `classify_proof_relevant_changed_paths` -> `Vec<ProofRelevantChangedPath>` into both `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` error text and `PolicyTransitionDiagnostic.proof_relevant_changed_paths`.
+- **Agent-executed receipt consumption & Cloud auto-discovery (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/plugins/policy.rs`, `src/decapod/core/events.rs`)**:
+  - Routes `policy.transition.consume_receipt` to `control.mutate` (`basic` trust) while keeping `policy.control` (`policy.approve`, `policy.revoke`, `policy.riskmap`) strictly `core`-trust.
+  - Verifies receipts fail-closed BEFORE persistence (`verify_signed_receipt_input`, `verify_github_pr_review_payload` / `verify_github_pr_review`, `verify_cloud_receipt`), checks for prior revocation of exact `receipt_digest` (`POLICY_APPROVAL_RECEIPT_REVOKED`), and atomically persists both `approvals` (recording `human_decision_maker` in `actor`) and a 5-way separated `ConsumedTransitionReceipt` event in `events` (`stream = events::ASSURANCE`, `subject_kind = "policy_transition"`, `subject_id = transition_id`, `event_type = "policy.transition.receipt_consumed"`).
+  - `evaluate_transition_approval` re-verifies consumed receipts against exact `(base_sha, head_sha, tree_oid, transition_id)` (including cryptographic Ed25519 re-verification against `{base}:.decapod/repository-policy-signers.json` or non-CI `~/.config/decapod/maintainer-signers.json`), and in Cloud mode automatically queries `propodus_governance_v1` `action="resolve_live_decision"` with graceful fallback when unavailable/unsupported.
+- **Privileged session auto-acquire guard (`src/decapod/lib.rs`)**: `is_privileged_session_identity` identifies `operator`, `decapod`, `cli`, and any `agents` row with `trust_level > "basic"`, forcing `strict_no_auto = true` and failing closed with `PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED` in `ensure_session_valid_in_dir` and `auto_acquire_session_with_cache` while keeping `basic`-trust automatic session acquisition intact.
+
+An unreadable or unrecognized policy datastore also prevents automatic session issuance. Existing sessions can still authenticate independently, and an ordinary agent can bootstrap a fresh Local store. Local validation rechecks the bound GitHub review or Cloud decision before admitting a consumed receipt.
+
 ## Explicit actor threading for native workspace status, mandate evaluation & supervised validation workers (#2236)
 
 - **Workspace status & authoring custody (`src/decapod/core/workspace.rs`)**: Reuses `pub fn get_workspace_status_for_actor(invocation_dir, agent_id)` (threading `agent_id` into `todo::check_authoring` and `resolve_workspace_credentials_report`) while keeping `get_workspace_status(invocation_dir)` as the CLI compatibility wrapper over `crate::current_agent_id()`. Threads explicit `agent_id` through `initialize_workbranch_governance_with_task`, `attach_external_workspace`, `ensure_workspace`, `ensure_cloud_workspace`, `publish_workspace_with_options`, `verify_readiness_transport_prerequisites_for_agent`, and `verify_current_publication_prerequisites_for_agent`.
@@ -2457,8 +2486,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `009c0d305a2efb27201ce472ff40ed381ca7c04828548aef2b8d43c3a4a3c2c6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (319 files)
+- Repository signal fingerprint: `04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2655,3 +2684,17 @@ The Local health inspection uses the canonical Dactyl read snapshot and evaluate
 ## Keep Cloud security evidence separate from retained Local storage
 
 The security admission checker resolves the checkout and accepted backend before reading action evidence. Local readiness uses its canonical Local store. A Cloud checkout reports unavailable hosted evidence through the current capability boundary.
+
+## Release-bound semantic inventory of engineering state, relationships, and evolution (#2277 Phase 1)
+
+- **Single reconciled logical inventory (`docs/datastore-v2/logical_contract_v1.json`)**: Pins `release = "0.181.5"`, `pinned_source_sha = "982019ab30202b84a76b7a8cd92150b912a445e5"`, `abi_version = "decapod.logical_storage_abi.v1"`, `storage_format_version = 2` (`min_reader_version = 0.144.2`, `min_writer_version = 0.144.2`), exact subsystem `schema_versions`, active SQLite write-boundary triggers (`trg_decapod_{tasks,task_verification,events}_{ins,upd}_contract`), and a canonical `inventory_digest` (`sha256:...`) verified against the live initialized SQLite catalog across all 36 active and lazy tables with zero new graph DB, zero new event store, and zero fifth invariant.
+- **Reconciled runtime DDL drifts**: Aligns `authoring_bindings` (`ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed'`, `external_ref TEXT`, unique index `idx_authoring_bindings_task_id`), `events` (retired v1 `idx_events_subject` replaced by `idx_events_stream_seq_unique` and partial composite `idx_events_stream_subject_seq` with `WHERE subject_kind IS NOT NULL AND subject_id IS NOT NULL`), `obligations` (`obligation_intent_ref_v1` on `(intent_ref, id)`), PK nullability metadata for rowid `request_dedupe.request_id` (`not_null: false`) vs `WITHOUT ROWID` `storage_migration_manifests.migration_id` (`not_null: true`), and removal of five retired redundant non-unique indexes dropped by `src/decapod/core/migration.rs::migrate_compact_redundant_relational_indexes`.
+- **Typed directed multigraph & non-DB artifact boundary**: Describes per-table semantic entity descriptors (including explicit per-field authority overrides for mixed-semantics tables `meta`, `agents`, `tasks`, `task_verification`, `request_dedupe`, and `events`), typed directed multigraph relationships across five bases (`explicit_fk`, `validated_ref`, `recorded_assertion`, `advisory_link`, `witnessed_effect`) with cycles allowed and cross-namespace/cross-repo auto-linking forbidden, non-DB authoritative artifacts (`.decapod/governance.json`, `.decapod/config.toml`, `.decapod/managed/specs/*` + `.manifest.json`, `action_admission` durable receipts/witnesses/taints, read-only `observe.*` projections), and machine-private exclusions (`cloud-sessions`, `workspace-leases`, `CloudCustodyStore`). Remote PostgreSQL catalog qualification remains explicitly open (`local_runtime_catalog_verified_remote_postgres_catalog_pending`).
+
+### Authoritative capacity inventory
+
+The storage report and workstream admission use the lifecycle ledger.
+A missing, uninitialized ledger represents an empty inventory. Unreadable
+records, malformed events and unexpected filesystem types block storage
+and workstream capacity calculations. Reconciliation preserves resources
+until the authoritative inventory can be read.
