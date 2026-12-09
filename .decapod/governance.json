@@ -1092,11 +1092,27 @@
     "base_commit": "546940520bef8b8bf7fc69cefe08f3c0ce821787",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2336-fence-preflight": {
+      "statement": "A hosted task renewal without a matching local custody fence terminates with CLOUD_CUSTODY_UNBOUND before remote route resolution or any local SQLite store is opened.",
+      "falsifier": "Hosted renewal for an unbound task attempts remote route resolution, reports a Cloud transport failure, or opens a local task database.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_workspace.rs",
+        "tests/cloud_cli_boundary.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cloud-renew-preflight-plan",
       "summary": "Record the hosted custody renewal preflight scope",
       "input_digest": "sha256:adeee7a33cc7f9e6e777f23c51c8363cb00c07a3ee84e87f82c339cf0c45eb03"
+    },
+    {
+      "id": "issue-2336-fence-preflight-verified",
+      "summary": "Record verified behavior and custody boundaries",
+      "input_digest": "sha256:9982d4ff1e8d4e900541422adb7298e67708f76e2e12dc5ac17aea4fc0055889"
     }
   ],
   "intents": {
@@ -1303,6 +1319,40 @@
         "Prove an unbound hosted lease renewal reports CLOUD_CUSTODY_UNBOUND without depending on external authentication; preserve the zero SQLite invariant and live resolved-project validation for bound renewals."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing authenticated Cloud project route and generation checks still authorize renewal. The local inspection is a prerequisite before resolving that route.",
+          "reviewed_code_fingerprint": "0ecfcc1a21d9a3b5111db8b66f75988db5d9b1af989e848c9b960c6e0daf8209",
+          "reviewed_diff_fingerprint": "ae95189aef85e348b849b885a7c8ff8199ec6f09645e6ac195d7ea556ade4f93",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing authenticated Cloud project route and generation checks still authorize renewal. The local inspection is a prerequisite before resolving that route.",
+          "reviewed_code_fingerprint": "0ecfcc1a21d9a3b5111db8b66f75988db5d9b1af989e848c9b960c6e0daf8209",
+          "reviewed_diff_fingerprint": "ae95189aef85e348b849b885a7c8ff8199ec6f09645e6ac195d7ea556ade4f93",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "A hosted task renewal without a matching local custody fence terminates with CLOUD_CUSTODY_UNBOUND before remote route resolution or any local SQLite store is opened.",
+          "reviewed_code_fingerprint": "0ecfcc1a21d9a3b5111db8b66f75988db5d9b1af989e848c9b960c6e0daf8209",
+          "reviewed_diff_fingerprint": "ae95189aef85e348b849b885a7c8ff8199ec6f09645e6ac195d7ea556ade4f93",
+          "spec_material_hash": "58ba2a57f5824c309d0a67a404cedf3d6b09604a39cf611b42bee7501f83dcfd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing authenticated Cloud project route and generation checks still authorize renewal. The local inspection is a prerequisite before resolving that route.",
+          "reviewed_code_fingerprint": "0ecfcc1a21d9a3b5111db8b66f75988db5d9b1af989e848c9b960c6e0daf8209",
+          "reviewed_diff_fingerprint": "ae95189aef85e348b849b885a7c8ff8199ec6f09645e6ac195d7ea556ade4f93",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Require a local custody binding before Cloud renewal",
@@ -1311,7 +1361,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796813736Z"
+      "updated_at": "1796814777Z"
     },
     "trajectory": {
       "active_boundaries": [
