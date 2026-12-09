@@ -739,6 +739,33 @@ pub fn register_worktree_resource(
     task_id: Option<String>,
     agent_id: Option<String>,
 ) -> Result<ManagedResourceRecord, DecapodError> {
+    register_worktree_resource_with_workstream(
+        main_repo,
+        worktree_path,
+        invocation_id,
+        identity,
+        isolation_mode,
+        branch,
+        base_oid,
+        task_id,
+        agent_id,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn register_worktree_resource_with_workstream(
+    main_repo: &Path,
+    worktree_path: &Path,
+    invocation_id: &str,
+    identity: DirectoryIdentity,
+    isolation_mode: IsolationMode,
+    branch: &str,
+    base_oid: &str,
+    task_id: Option<String>,
+    agent_id: Option<String>,
+    workstream_id: Option<String>,
+) -> Result<ManagedResourceRecord, DecapodError> {
     let canonical_path = normalize_path(worktree_path);
     let kind = ManagedResourceKind::LinkedWorktree;
     let resource_id = deterministic_resource_id(&kind, &canonical_path);
@@ -755,7 +782,7 @@ pub fn register_worktree_resource(
         owner: ResourceOwner {
             repo_id: canonical_repo_id(main_repo),
             task_id,
-            workstream_id: None,
+            workstream_id,
             branch: Some(branch.to_string()),
             base_oid: Some(base_oid.to_string()),
             pr_number: None,
