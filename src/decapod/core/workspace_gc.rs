@@ -1042,9 +1042,10 @@ pub fn run_gc(repo_root: &Path, options: &GcOptions) -> Result<GcReport, Decapod
             .and_then(|budget| started.checked_add(budget)),
     });
     let resolver = DefaultCloudCustodyResolver;
-    run_gc_with_providers(
+    run_gc_started(
         repo_root,
         options,
+        started,
         provider
             .as_ref()
             .map(|provider| provider as &dyn PrMergeProvider),
@@ -1059,10 +1060,28 @@ pub fn run_gc_with_providers(
     pr_provider: Option<&dyn PrMergeProvider>,
     cloud_resolver: Option<&dyn CloudCustodyResolver>,
 ) -> Result<GcReport, DecapodError> {
-    let started = Instant::now();
+    run_gc_started(
+        repo_root,
+        options,
+        Instant::now(),
+        pr_provider,
+        cloud_resolver,
+    )
+}
+
+fn run_gc_started(
+    repo_root: &Path,
+    options: &GcOptions,
+    started: Instant,
+    pr_provider: Option<&dyn PrMergeProvider>,
+    cloud_resolver: Option<&dyn CloudCustodyResolver>,
+) -> Result<GcReport, DecapodError> {
     let main_repo = workspace::get_main_repo_root(repo_root)?;
     let canonical_main = main_repo.canonicalize().map_err(DecapodError::IoError)?;
     let is_cloud = is_cloud_workspace_root(&canonical_main);
+    let scan_deadline = options
+        .max_wall_clock
+        .and_then(|budget| started.checked_add(budget));
     let cutoff_epoch = match options.before_date.as_deref() {
         Some(raw) => Some(parse_yyyy_mm_dd_end_of_day(raw)?),
         None => None,
@@ -1112,12 +1131,14 @@ pub fn run_gc_with_providers(
             options,
             cutoff_epoch,
             started,
+            scan_deadline,
             &mut report,
         );
     }
 
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
     if !workspaces_dir.is_dir() {
+        report.budget_exhausted |= wall_clock_expired(started, options);
         report.elapsed_ms = started.elapsed().as_millis() as u64;
         return Ok(report);
     }
@@ -1213,7 +1234,7 @@ pub fn run_gc_with_providers(
     for (idx, (_prio, mtime, dir_path, file_type)) in entries.into_iter().enumerate() {
         if budget_exceeded(started, report.evaluated_candidates, options) {
             report.budget_exhausted = true;
-            report.remaining_candidates = total_entries.saturating_sub(idx);
+            report.remaining_candidates += total_entries - idx;
             break;
         }
         report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
@@ -1401,9 +1422,14 @@ pub fn run_gc_with_providers(
                 .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
         if !has_trusted_ownership {
             if options.legacy_plan {
-                report
-                    .legacy_plan
-                    .push(build_legacy_backfill_entry(&dir_path, &persisted_path));
+                let Some(entry) =
+                    build_legacy_backfill_entry(&dir_path, &persisted_path, scan_deadline)
+                else {
+                    report.budget_exhausted = true;
+                    report.remaining_candidates += total_entries - idx;
+                    break;
+                };
+                report.legacy_plan.push(entry);
             }
             report.skipped.push(SkippedWorkspace {
                 path: persisted_path,
@@ -1428,6 +1454,11 @@ pub fn run_gc_with_providers(
             &mut report.skipped,
             &persisted_path,
         );
+        if wall_clock_expired(started, options) {
+            report.budget_exhausted = true;
+            report.remaining_candidates += total_entries - idx;
+            break;
+        }
 
         if !is_stale {
             continue;
@@ -1461,7 +1492,13 @@ pub fn run_gc_with_providers(
             continue;
         }
 
-        let usage = workspace_storage::measure_directory_bytes(&dir_path);
+        let Some(usage) =
+            workspace_storage::measure_directory_bytes_before(&dir_path, scan_deadline)
+        else {
+            report.budget_exhausted = true;
+            report.remaining_candidates += total_entries - idx;
+            break;
+        };
         let kind_str = if matching_wt.is_some() {
             "linked_worktree"
         } else if is_standalone_clone {
@@ -1728,10 +1765,11 @@ pub fn run_gc_with_providers(
         });
     }
 
-    if !options.dry_run {
+    if !options.dry_run && !wall_clock_expired(started, options) {
         let _ = workspace::prune_stale_worktree_config(repo_root);
     }
 
+    report.budget_exhausted |= wall_clock_expired(started, options);
     report.elapsed_ms = started.elapsed().as_millis() as u64;
     Ok(report)
 }
@@ -1742,11 +1780,13 @@ fn reclaim_build_scratch_candidates(
     options: &GcOptions,
     cutoff_epoch: Option<u64>,
     started: Instant,
+    scan_deadline: Option<Instant>,
     report: &mut GcReport,
 ) {
-    for rec in candidates {
+    for (index, rec) in candidates.iter().enumerate() {
         if budget_exceeded(started, report.evaluated_candidates, options) {
             report.budget_exhausted = true;
+            report.remaining_candidates += candidates.len() - index;
             return;
         }
         report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
@@ -1854,7 +1894,12 @@ fn reclaim_build_scratch_candidates(
             continue;
         }
 
-        let usage = workspace_storage::measure_directory_bytes(path);
+        let Some(usage) = workspace_storage::measure_directory_bytes_before(path, scan_deadline)
+        else {
+            report.budget_exhausted = true;
+            report.remaining_candidates += candidates.len() - index;
+            return;
+        };
         if options.dry_run {
             report.would_reclaim.push(ReclaimedResourceSummary {
                 path: display_path,
@@ -2853,20 +2898,26 @@ fn check_uniqueness_preservation(
     let merged_head_oid = merge_evidence
         .map(|e| e.head_oid.clone())
         .or_else(|| git_rev_parse(dir_path, "HEAD"));
-    if is_standalone_clone
-        && let Some(extra) = check_extra_local_refs(
+    if is_standalone_clone {
+        match check_extra_local_refs(
             main_repo,
             dir_path,
             verified_base_oid.as_deref(),
             merged_head_oid.as_deref(),
-        )
-    {
-        return Some((
-            "extra_local_refs".to_string(),
-            format!(
-                "standalone clone contains unmerged local branches or tags ({extra}); --force never discards unique refs"
-            ),
-        ));
+        ) {
+            Ok(Some(extra)) => {
+                return Some((
+                    "extra_local_refs".to_string(),
+                    format!(
+                        "standalone clone contains unmerged local branches or tags ({extra}); --force never discards unique refs"
+                    ),
+                ));
+            }
+            Ok(None) => {}
+            Err(error) => {
+                return Some(("workspace_refs_unavailable".to_string(), error.to_string()));
+            }
+        }
     }
 
     // 6. Reflog-only unique commits (e.g. commits orphaned by `git reset --hard`): NEVER bypassed.
@@ -2996,55 +3047,57 @@ fn check_unclaimed_stashes(
     None
 }
 
-fn check_extra_local_refs(
-    main_repo: &Path,
-    clone_dir: &Path,
-    verified_base_oid: Option<&str>,
-    merged_head_oid: Option<&str>,
-) -> Option<String> {
-    let out = Command::new("git")
+fn local_branch_and_tag_tips(repo: &Path) -> Result<Vec<(String, String)>, DecapodError> {
+    let output = Command::new("git")
+        .current_dir(repo)
         .args([
-            "-C",
-            clone_dir.to_str().unwrap_or("."),
             "for-each-ref",
             "--format=%(refname) %(objectname)",
             "refs/heads",
             "refs/tags",
         ])
         .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !out.status.success() {
-        return None;
+        .map_err(DecapodError::IoError)?;
+    let invalid_refs = || {
+        DecapodError::ValidationError("could not verify all local branches and tags".to_string())
+    };
+    if !output.status.success() || !output.stderr.is_empty() {
+        return Err(invalid_refs());
     }
+    std::str::from_utf8(&output.stdout)
+        .map_err(|_| invalid_refs())?
+        .lines()
+        .map(|line| {
+            let (reference, oid) = line.split_once(' ').ok_or_else(invalid_refs)?;
+            Ok((reference.to_owned(), oid.to_owned()))
+        })
+        .collect()
+}
+
+fn check_extra_local_refs(
+    main_repo: &Path,
+    clone_dir: &Path,
+    verified_base_oid: Option<&str>,
+    merged_head_oid: Option<&str>,
+) -> Result<Option<String>, DecapodError> {
+    let canonical: HashMap<_, _> = local_branch_and_tag_tips(main_repo)?.into_iter().collect();
     let mut extras = Vec::new();
-    for line in String::from_utf8_lossy(&out.stdout).lines() {
-        let mut parts = line.split_whitespace();
-        let Some(refname) = parts.next() else {
-            continue;
-        };
-        let Some(oid) = parts.next() else {
-            continue;
-        };
-        if merged_head_oid.is_some_and(|h| h == oid) {
+    for (reference, oid) in local_branch_and_tag_tips(clone_dir)? {
+        // An exact canonical ref already preserves the object, including an annotated tag.
+        if canonical.get(&reference) == Some(&oid) || merged_head_oid == Some(oid.as_str()) {
             continue;
         }
-        if verified_base_oid.is_some_and(|b| b == oid || git_is_ancestor(main_repo, oid, b)) {
+        if verified_base_oid
+            .is_some_and(|base| base == oid || git_is_ancestor(main_repo, &oid, base))
+        {
             continue;
         }
-        // Check if ref already exists in main_repo at the same commit
-        if git_rev_parse(main_repo, refname).as_deref() == Some(oid) {
-            continue;
-        }
-        extras.push(format!("{refname}@{:.8}", oid));
+        extras.push(format!("{reference}@{:.8}", oid));
         if extras.len() >= 4 {
             break;
         }
     }
-    if extras.is_empty() {
-        None
-    } else {
-        Some(extras.join(", "))
-    }
+    Ok((!extras.is_empty()).then(|| extras.join(", ")))
 }
 
 fn check_reflog_unique_commits(
@@ -3094,7 +3147,11 @@ fn check_reflog_unique_commits(
     None
 }
 
-fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyBackfillEntry {
+fn build_legacy_backfill_entry(
+    dir_path: &Path,
+    persisted_path: &str,
+    scan_deadline: Option<Instant>,
+) -> Option<LegacyBackfillEntry> {
     let detected_kind = if dir_path.join(".git").is_file() {
         "linked_worktree"
     } else if dir_path.join(".git").is_dir() {
@@ -3106,8 +3163,8 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
     let dirty = workspace::worktree_is_dirty(dir_path).unwrap_or(true);
     let ignored_assets =
         !workspace_storage::find_ignored_nonreproducible_assets(dir_path).is_empty();
-    let usage = workspace_storage::measure_directory_bytes(dir_path);
-    LegacyBackfillEntry {
+    let usage = workspace_storage::measure_directory_bytes_before(dir_path, scan_deadline)?;
+    Some(LegacyBackfillEntry {
         path: persisted_path.to_string(),
         detected_kind: detected_kind.to_string(),
         state: ManagedResourceState::LegacyUnverified,
@@ -3124,7 +3181,7 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
                 "Archive needed artifacts, then remove `{persisted_path}` explicitly if no longer required."
             ),
         ],
-    }
+    })
 }
 
 fn load_worktree_index(main_repo: &Path) -> Result<HashMap<PathBuf, WorktreeInfo>, DecapodError> {
@@ -3198,18 +3255,17 @@ fn branch_contains_any_todo_id_or_hash(name: &str, active_refs: &[AssignedTodoRe
     })
 }
 
+fn wall_clock_expired(started: Instant, options: &GcOptions) -> bool {
+    options
+        .max_wall_clock
+        .is_some_and(|budget| started.elapsed() >= budget)
+}
+
 fn budget_exceeded(started: Instant, evaluated: usize, options: &GcOptions) -> bool {
-    if let Some(max_wall) = options.max_wall_clock
-        && started.elapsed() >= max_wall
-    {
-        return true;
-    }
-    if let Some(max_cands) = options.max_candidates
-        && evaluated >= max_cands
-    {
-        return true;
-    }
-    false
+    wall_clock_expired(started, options)
+        || options
+            .max_candidates
+            .is_some_and(|limit| evaluated >= limit)
 }
 
 fn configured_debounce_seconds(main_repo: &Path) -> u64 {
