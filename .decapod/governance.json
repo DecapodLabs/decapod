@@ -1137,6 +1137,11 @@
       "id": "cloud-consent-spec-VALIDATION",
       "summary": "Document Cloud consent in VALIDATION",
       "input_digest": "sha256:0edc04e3b082ec5c9b5bc4ff40bd8d909a098f5f9df06fb9aeb3c87d38d34d01"
+    },
+    {
+      "id": "cloud-consent-projection-.manifest.json",
+      "summary": "Refresh Cloud consent evidence in .manifest.json",
+      "input_digest": "sha256:facb87f01385b8d3bd7b24703933e8adc5123fb1c2d8eb0fe22a953a580b0859"
     }
   ],
   "intents": {
