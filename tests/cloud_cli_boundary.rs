@@ -248,9 +248,9 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
         &factory,
     )
     .expect("cloud claim");
-    let renewal = run_todo_cli_with_cloud_factory(
-        &decapod_store,
-        parse_todo(&[
+    let builds_before_renewal = *factory.builds.lock().expect("builds lock");
+    for heartbeat in [false, true] {
+        let mut args = vec![
             "renew",
             "--id",
             "cloud-cli-1",
@@ -258,18 +258,26 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
             "cloud-cli-agent",
             "--lease-seconds",
             "300",
-        ]),
-        &factory,
-    )
-    .expect_err("a hosted claim cannot renew without a hosted write");
-    assert!(
-        matches!(&renewal, DecapodError::ValidationError(message)
-            if message.starts_with("CLOUD_CUSTODY_UNBOUND:")),
-        "hosted renew must reject missing custody before authentication: {renewal}"
-    );
-    assert!(
-        !todo_db.exists(),
-        "unbound renewal must not initialize SQLite"
+        ];
+        if heartbeat {
+            args.push("--heartbeat");
+        }
+        let renewal = run_todo_cli_with_cloud_factory(&decapod_store, parse_todo(&args), &factory)
+            .expect_err("a hosted claim cannot renew without a custody fence");
+        assert!(
+            matches!(&renewal, DecapodError::ValidationError(message)
+                if message.starts_with("CLOUD_CUSTODY_UNBOUND:")),
+            "hosted renew must reject missing custody before authentication"
+        );
+        assert!(
+            !todo_db.exists(),
+            "unbound renewal must not initialize SQLite"
+        );
+    }
+    assert_eq!(
+        *factory.builds.lock().expect("builds lock"),
+        builds_before_renewal,
+        "unbound renewal and heartbeat must not build a hosted task store"
     );
     let route = BackendRoute::Cloud {
         repository: resolve_repository_identity(project.path()).expect("fixture repository"),
@@ -363,7 +371,7 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
             .last()
             .is_some_and(|identity| identity == "someone/decapod")
     );
-    assert_eq!(*factory.builds.lock().expect("builds lock"), 9);
+    assert_eq!(*factory.builds.lock().expect("builds lock"), 8);
 }
 
 #[test]
