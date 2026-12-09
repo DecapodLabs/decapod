@@ -1138,6 +1138,11 @@
       "id": "workspace-historical-merge-2327",
       "summary": "Integrate accepted lifecycle ledger and capacity changes",
       "input_digest": "sha256:d62c3425d3a0a151ff64a27ace366873f2b41dca1cb54f9fae4b09b046cc3a15"
+    },
+    {
+      "id": "workspace-historical-qualified-2327",
+      "summary": "Bind workspace proof to the accepted ledger checks",
+      "input_digest": "sha256:b3a64c0246446bcba48230ab079001643ae65593ab26637ea53c186e56a2bdb5"
     }
   ],
   "intents": {
@@ -1347,33 +1352,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The same merge and custody interfaces verify historical Git object trees and preserve unique paths.",
-          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
-          "reviewed_diff_fingerprint": "f002510668482c62441aab32e2d36644934a3699c614088ba5d91c4349bb7daa",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "1f17c499ec32bd2f745c2656ac5ab517beb4553c787e9813dd28edc9f1522b3a",
+          "reviewed_diff_fingerprint": "858cac59840858ccea1afe5626abc3495e0fc932dee788cfa09758996a256cfe",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same merge and custody interfaces verify historical Git object trees and preserve unique paths.",
-          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
-          "reviewed_diff_fingerprint": "f002510668482c62441aab32e2d36644934a3699c614088ba5d91c4349bb7daa",
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "1f17c499ec32bd2f745c2656ac5ab517beb4553c787e9813dd28edc9f1522b3a",
+          "reviewed_diff_fingerprint": "858cac59840858ccea1afe5626abc3495e0fc932dee788cfa09758996a256cfe",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Describe integration evidence for historical no-local workspaces.",
-          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
-          "reviewed_diff_fingerprint": "f002510668482c62441aab32e2d36644934a3699c614088ba5d91c4349bb7daa",
+          "reason": "The authored workspace operation section describes this candidate after integrating the accepted ledger and capacity checks.",
+          "reviewed_code_fingerprint": "1f17c499ec32bd2f745c2656ac5ab517beb4553c787e9813dd28edc9f1522b3a",
+          "reviewed_diff_fingerprint": "858cac59840858ccea1afe5626abc3495e0fc932dee788cfa09758996a256cfe",
           "spec_material_hash": "fc80ce804f03f50209de1880c5fd3ca3f714d096233982f3531da5883559c7e0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same merge and custody interfaces verify historical Git object trees and preserve unique paths.",
-          "reviewed_code_fingerprint": "3d78a197381081006972c5a3aadc42e0f22070168c2158a3f9c2a4c0ade68db1",
-          "reviewed_diff_fingerprint": "f002510668482c62441aab32e2d36644934a3699c614088ba5d91c4349bb7daa",
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "1f17c499ec32bd2f745c2656ac5ab517beb4553c787e9813dd28edc9f1522b3a",
+          "reviewed_diff_fingerprint": "858cac59840858ccea1afe5626abc3495e0fc932dee788cfa09758996a256cfe",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1385,7 +1390,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801532Z"
+      "updated_at": "1796812598Z"
     },
     "trajectory": {
       "active_boundaries": [
