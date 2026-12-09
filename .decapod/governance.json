@@ -1112,6 +1112,11 @@
       "id": "issue-2314-proof",
       "summary": "Record source carrier proof on both Bash versions",
       "input_digest": "sha256:3e246a701b8be26c1f8e7413a72ca14dfd1647b76e375530ed4fac939c0be6eb"
+    },
+    {
+      "id": "issue-2314-reviews",
+      "summary": "Record the source carrier specification review",
+      "input_digest": "sha256:1375dd7566ec76feae1823989885b7b652a0c55385e67f3c2633d4a7b3c8b4a3"
     }
   ],
   "intents": {
@@ -1295,6 +1300,40 @@
         "Run source_ci_profile_policy with system macOS Bash and Homebrew Bash, retaining fail-closed rejection coverage."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The shell rejection preserves existing proof scope, access controls, execution interface and retry behavior.",
+          "reviewed_code_fingerprint": "04faf10a2339d11f758cb5e6a9880491ee7cff99947be9d987411c25fa10a6cb",
+          "reviewed_diff_fingerprint": "a1aa1e701795fece737046106030593defaee833d71aeb43ea8071778581ecda",
+          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The shell rejection preserves existing proof scope, access controls, execution interface and retry behavior.",
+          "reviewed_code_fingerprint": "04faf10a2339d11f758cb5e6a9880491ee7cff99947be9d987411c25fa10a6cb",
+          "reviewed_diff_fingerprint": "a1aa1e701795fece737046106030593defaee833d71aeb43ea8071778581ecda",
+          "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The shell rejection preserves existing proof scope, access controls, execution interface and retry behavior.",
+          "reviewed_code_fingerprint": "04faf10a2339d11f758cb5e6a9880491ee7cff99947be9d987411c25fa10a6cb",
+          "reviewed_diff_fingerprint": "a1aa1e701795fece737046106030593defaee833d71aeb43ea8071778581ecda",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The shell rejection preserves existing proof scope, access controls, execution interface and retry behavior.",
+          "reviewed_code_fingerprint": "04faf10a2339d11f758cb5e6a9880491ee7cff99947be9d987411c25fa10a6cb",
+          "reviewed_diff_fingerprint": "a1aa1e701795fece737046106030593defaee833d71aeb43ea8071778581ecda",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Make source-CI carrier rejection explicit across supported Bash versions (#2314)",
@@ -1303,7 +1342,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796776159Z"
+      "updated_at": "1796776807Z"
     },
     "trajectory": {
       "active_boundaries": [
