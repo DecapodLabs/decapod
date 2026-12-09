@@ -77,7 +77,7 @@ fn diagnostic(
     DecapodError::CloudAuth(CloudAuthDiagnostic::new(status, message, next_action))
 }
 
-/// Bounded read-only retry budget for Cloud transport requests (`dactyl-db 0.25.0`).
+/// Bounded read-only retry budget for Cloud transport requests (`dactyl-db 0.26.0`).
 ///
 /// Only provably read-only operations retry under this policy; mutating and
 /// non-idempotent operations never replay automatically.
@@ -454,6 +454,74 @@ pub(crate) fn diagnostic_for_status_code(
             "Retry the operation after inspecting current state.",
         )
         .with_error_code(CloudAuthErrorCode::TransactionAborted),
+        "capability_unsupported" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service declined this operation because the requested storage or transport capability is unsupported.",
+            "Do not retry blindly or bypass Decapod surfaces. Inspect supported capabilities via `decapod capabilities --format json` or `decapod rpc --op interop.capability_contracts`.",
+        )
+        .with_error_code(CloudAuthErrorCode::CapabilityUnsupported)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "stale_cursor" | "cursor_expired" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected the pagination cursor because it is stale or expired.",
+            "Discard the expired cursor and start a fresh bounded read through Decapod CLI or RPC without falling back to local storage.",
+        )
+        .with_error_code(
+            CloudAuthErrorCode::from_code_str(code).unwrap_or(CloudAuthErrorCode::StaleCursor),
+        )
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "cursor_version_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected the pagination cursor because its format version does not match the active deployment.",
+            "Restart pagination from a fresh bounded read through Decapod CLI or RPC.",
+        )
+        .with_error_code(CloudAuthErrorCode::CursorVersionMismatch)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "cursor_scope_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::RepositoryDenied,
+            "The Cloud service rejected the pagination cursor because it belongs to a different repository or tenant scope.",
+            "Verify the active repository binding with `decapod cloud projects` and start a fresh bounded read within the authorized scope.",
+        )
+        .with_error_code(CloudAuthErrorCode::CursorScopeMismatch)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "snapshot_changed" | "snapshot_stale" | "generation_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud read snapshot or generation changed before this operation completed.",
+            "Re-read the current consistent snapshot through Decapod CLI or RPC before continuing; do not fall back to local storage.",
+        )
+        .with_error_code(
+            CloudAuthErrorCode::from_code_str(code)
+                .unwrap_or(CloudAuthErrorCode::SnapshotChanged),
+        )
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_not_found" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The requested reference was not found in the active Cloud repository scope.",
+            "Re-read current graph, task, or observability references through Decapod CLI or RPC to obtain valid identifiers.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceNotFound)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_redacted" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::RepositoryDenied,
+            "The requested reference is redacted under Cloud repository or tenant access policy.",
+            "Continue with non-redacted metadata or ask an organization administrator to review scope; do not attempt to bypass redaction.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceRedacted)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "reference_expired" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The requested Cloud reference has expired and is no longer retrievable.",
+            "Re-read current state through Decapod CLI or RPC to obtain a fresh reference.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceExpired)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_digest_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "Reference content failed digest integrity verification and was rejected fail-closed.",
+            "Discard the unverified payload and re-read authoritative state through Decapod CLI or RPC; never accept mismatched bytes.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceDigestMismatch)
+        .with_failure_class(CloudFailureClass::StateConflict),
         "maintenance" | "service_maintenance" | "scheduled_maintenance" => {
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::ProviderUnavailable,
