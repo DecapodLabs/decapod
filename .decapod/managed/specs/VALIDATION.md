@@ -3052,7 +3052,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4cef510d1e5d0d08f87d44049140ed27cd3ffea5a8f022af5dc5d3d2fd4f255e`
+- Repository signal fingerprint: `fc30e996ed631d38064b1a99990869d007637a9dba10c4b47a235c614370fc04`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3225,3 +3225,14 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Mixed workspace reclamation
+
+The convergence fixture gives the collector 32 live build outputs and
+more than 100 workspaces, including 32 dirty linked worktrees that
+precede an eligible checkout. It holds a competing collector lease and
+then makes ordinary agent initialization calls in separate processes.
+The regression checks that the eligible checkout is removed, its
+physical reclamation receipt survives, and the protected files remain.
+A separate fixture exercises a corrupt lifecycle record with Cloud
+configuration and checks that GC exits before evaluating candidates.

@@ -1152,6 +1152,14 @@
       "proof_refs": [
         "tests/dactyl_consumer_qualification_166_168.rs"
       ]
+    },
+    {
+      "id": "d26-40-merge-pr2334",
+      "summary": "Merge origin/master (PR #2334) and refresh Living Spec attestations",
+      "input_digest": "sha256:73c9dbbaf8681e972f6ec66863e68363ccb21d1ace9a9aefbdbef4bd634f05ee",
+      "proof_refs": [
+        "tests/dactyl_consumer_qualification_166_168.rs"
+      ]
     }
   ],
   "intents": {
