@@ -3215,3 +3215,10 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Historical standalone integration regression
+
+The fixture rebases a two-commit change from a no-local clone while retaining
+separate object stores. It checks removal of the whole eligible clone and
+persistence of its reclamation receipt. A second case changes whitespace
+in an otherwise similar squash and verifies that the unique checkout remains.
