@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d04e0a2c6f98677812dd199ae32a6a006c531f0a",
+    "accepted_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,86 +1088,120 @@
     }
   },
   "change": {
-    "id": "change_01M9BB4CPBC6XED6J6SQ1Q5XZ3",
-    "base_commit": "d04e0a2c6f98677812dd199ae32a6a006c531f0a",
+    "id": "change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
+    "base_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2306-reviewed-pair-proof": {
-      "statement": "The finite proof controller keeps the existing source obligations and exclusions for the reviewed archive/image workflow pair. All 36 local readiness tests passed, including missing, duplicate, and foreign workflow controls.",
-      "falsifier": "The current approved configuration changes obligations, or an absent companion, duplicate image publisher, wrong workflow bytes, or foreign path is admitted.",
+    "issue-2286-after-2278-composed-evidence": {
+      "statement": "Use the same targeted entrypoint selection for backup and regeneration. Both targeted and default backup tests passed on the exact composition, including implicit AGENTS.md and all-entrypoint precedence in the targeted fixture.",
+      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/readiness_profile/tests.rs"
+        "tests/init_config_behavior.rs"
       ]
     },
-    "issue-2306-v1821-scope-parity": {
-      "statement": "All 36 non-Buildkite readiness tests passed on the exact signed release source with the two controller files. The reviewed workflow pair preserves source proof obligations and rejects partial activation.",
-      "falsifier": "The controller admits a partial or foreign workflow pair, or the reviewed pair changes ordinary source proof obligations.",
+    "issue-2286-post-2315-composed-evidence": {
+      "statement": "Use the same targeted entrypoint selection for backup and regeneration. The exact composition passed the 39 non-Buildkite initialization integration tests, including targeted and default backups, implicit AGENTS.md and all-entrypoint precedence.",
+      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/readiness_profile/tests.rs"
+        "tests/init_config_behavior.rs"
+      ]
+    },
+    "issue-2286-v01814-targeted-init-proof": {
+      "statement": "Targeting AGENTS or CLAUDE preserves the authored bytes and active paths for all unselected entrypoints. All-entrypoint mode adopts all four, and default-mode backup still passes.",
+      "falsifier": "A targeted init removes an unselected active file or its authored bytes, or all-entrypoint mode misses a selected file.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/init_config_behavior.rs"
+      ]
+    },
+    "issue-2286-v01821-composed-evidence": {
+      "statement": "Use the same targeted entrypoint selection for backup and regeneration. The exact composition passed the 39 non-Buildkite initialization integration tests, including targeted and default backups, implicit AGENTS.md and all-entrypoint precedence.",
+      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/init_config_behavior.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2306-workflow-pair-plan",
-      "summary": "Record the reviewed release workflow pair qualification plan",
-      "input_digest": "sha256:7a14a8f573ee5f19ce7a7b316fff30892ea52f944914d2f9860572a001fb34fa"
+      "id": "issue-2286-v01814-scope",
+      "summary": "Record scoped targeted init repair",
+      "input_digest": "sha256:5e64aac8e80c8a68335211f3152019e5e5c2d537b36e3e85514cc677e1df4d9d"
     },
     {
-      "id": "issue-2306-workflow-pair-evidence",
-      "summary": "Record passing paired release workflow controller tests",
-      "input_digest": "sha256:7e09bb475f25ed51bb44dabc741523217a892f47a6e19ddfb0e7570077369234"
+      "id": "issue-2286-v01814-reviewed",
+      "summary": "Record verified targeted init evidence",
+      "input_digest": "sha256:712586c82fb07d6b944d1f481ef92140160514e73d1f360f5e2da760fbd7911b"
     },
     {
-      "id": "issue-2306-paired-controller-review",
-      "summary": "Record source proof review for the release workflow pair",
-      "input_digest": "sha256:203768ef8c5cd99ee08a6f4d19c536f3f0d64b07745baf93ffd62630ba72f967"
+      "id": "issue-2286-after-2278-merge",
+      "summary": "Integrate signed master after the signed TOML materiality release",
+      "input_digest": "sha256:8a84e761cbb6f052e87edff8280a3d68dcd11edb9beb68969f93d9d5a8a2b6fb"
     },
     {
-      "id": "issue-2306-v1821-base",
-      "summary": "Integrate signed v0.182.1 into the paired release workflow controller candidate",
-      "input_digest": "sha256:f3fc810342cd79c9ac2cb915348fa02654feeaad04cef6ccd780fefacc979a1d"
+      "id": "issue-2286-after-2278-scope",
+      "summary": "Record current-base review for targeted entrypoint initialization",
+      "input_digest": "sha256:5fad1baea50a6c123aa4e1dbd40229884d1f80a41bcdfadf8cd71e1bfb14af2e"
     },
     {
-      "id": "issue-2306-v1821-proof",
-      "summary": "Record v0.182.1 paired release workflow proof evidence",
-      "input_digest": "sha256:66fdc87efed9555a866c6d5a93317328842b918b5c125fd8bf9d80206b234015"
+      "id": "issue-2286-after-2278-reviews",
+      "summary": "Record verified targeted initialization evidence",
+      "input_digest": "sha256:4fb6bc58329bb898766cc0a0438160b036279b3713e6ced409e2b1fa415be86f"
     },
     {
-      "id": "issue-2306-v1821-material-spec-plan",
-      "summary": "Record the release workflow validation documentation requirement",
-      "input_digest": "sha256:4089927c659777285afd80025ebf3b8bd7abdbccbd93e48e6059b9b5161a0a40"
+      "id": "issue-2286-v01821-merge",
+      "summary": "Integrate signed master for targeted initialization on signed v0.182.1",
+      "input_digest": "sha256:a77ad707849acbad916f46d45a81b5260050f0fbe750c742c90602cca9919321"
     },
     {
-      "id": "issue-2306-v1821-material-review",
-      "summary": "Record the material validation spec review",
-      "input_digest": "sha256:8ab3c245d8c4e242ee7525432f37e560b92c57d71b8ce2ace8f24d573220f343"
+      "id": "issue-2286-v01821-scope",
+      "summary": "Record current-base review for targeted entrypoint initialization",
+      "input_digest": "sha256:a1a8965d554c6675c53c67715df5dd47d4ddc1d0b6a6fc1473d71d20b9b7a374"
+    },
+    {
+      "id": "issue-2286-v01821-reviews",
+      "summary": "Record verified targeted initialization evidence",
+      "input_digest": "sha256:b1ad9a2ba4c99f95b00f7a3c2ce265c4a1a061bba37ce87b851d09d4f41d1abf"
+    },
+    {
+      "id": "issue-2286-post-2315-merge",
+      "summary": "Integrate signed master for targeted initialization on signed v0.182.2",
+      "input_digest": "sha256:f9dcf69c6cd52ff6798c4c9493f50812011fa391dd5e616b66944b7fb7ba6330"
+    },
+    {
+      "id": "issue-2286-post-2315-scope",
+      "summary": "Record current-base review for targeted entrypoint initialization",
+      "input_digest": "sha256:fa43172e7d35c2bd3b08c554278aa0b70b54b62155e9aca6b652a300ffb8910d"
+    },
+    {
+      "id": "issue-2286-post-2315-reviews",
+      "summary": "Record verified targeted initialization evidence",
+      "input_digest": "sha256:d390dcb3ad3c02c75277882128f75fd474e97b1f3716664a1f504e87272a3409"
     }
   ],
   "intents": {
-    "intent:change_01M9BB4CPBC6XED6J6SQ1Q5XZ3": {
+    "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9BB4CPBC6XED6J6SQ1Q5XZ3",
+      "id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Admit the exact independently reviewed release workflow pair (#2306)\n\nAdd exact paired recognition for the tag-only release image workflow and its companion archived release workflow while preserving all current required source obligations and refusing missing, foreign and duplicate publication carriers.",
-      "refined_intent": "Admit the exact independently reviewed release workflow pair (#2306)\n\nAdd exact paired recognition for the tag-only release image workflow and its companion archived release workflow while preserving all current required source obligations and refusing missing, foreign and duplicate publication carriers.",
+      "raw_intent": "Keep unselected agent entrypoints active during targeted init (#2286)\n\nUse the same entrypoint selection for backups and regeneration. Preserve unselected authored files and test targeted and all-entrypoint modes.",
+      "refined_intent": "Keep unselected agent entrypoints active during targeted init (#2286)\n\nUse the same entrypoint selection for backups and regeneration. Preserve unselected authored files and test targeted and all-entrypoint modes.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1179,218 +1213,75 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency. | Recognize the independently reviewed paired release workflows | Admit only the two exact reviewed release workflow definitions together, while the current release workflow remains valid until activation. Preserve the finite source proof obligation graph and remain closed to unreviewed workflow paths and mixed publisher configurations.",
-          "owner": "codex-issue-iteration-release-lane-controller",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d04e0a2c6f98677812dd199ae32a6a006c531f0a"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency. | Recognize the independently reviewed paired release workflows | Admit only the two exact reviewed release workflow definitions together, while the current release workflow remains valid until activation. Preserve the finite source proof obligation graph and remain closed to unreviewed workflow paths and mixed publisher configurations.",
-          "owner": "codex-issue-iteration-release-lane-controller",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d04e0a2c6f98677812dd199ae32a6a006c531f0a"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency. | Recognize the independently reviewed paired release workflows | Admit only the two exact reviewed release workflow definitions together, while the current release workflow remains valid until activation. Preserve the finite source proof obligation graph and remain closed to unreviewed workflow paths and mixed publisher configurations.",
-          "owner": "codex-issue-iteration-release-lane-controller",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d04e0a2c6f98677812dd199ae32a6a006c531f0a"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency. | Recognize the independently reviewed paired release workflows | Admit only the two exact reviewed release workflow definitions together, while the current release workflow remains valid until activation. Preserve the finite source proof obligation graph and remain closed to unreviewed workflow paths and mixed publisher configurations.",
-          "owner": "codex-issue-iteration-release-lane-controller",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d04e0a2c6f98677812dd199ae32a6a006c531f0a"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency. | Recognize the independently reviewed paired release workflows | Admit only the two exact reviewed release workflow definitions together, while the current release workflow remains valid until activation. Preserve the finite source proof obligation graph and remain closed to unreviewed workflow paths and mixed publisher configurations.",
-          "owner": "codex-issue-iteration-release-lane-controller",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d04e0a2c6f98677812dd199ae32a6a006c531f0a"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency. | Recognize the independently reviewed paired release workflows | Admit only the two exact reviewed release workflow definitions together, while the current release workflow remains valid until activation. Preserve the finite source proof obligation graph and remain closed to unreviewed workflow paths and mixed publisher configurations.",
-          "owner": "codex-issue-iteration-release-lane-controller",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d04e0a2c6f98677812dd199ae32a6a006c531f0a"
-        }
-      ],
       "human_questions": [],
-      "intent": "Register the exact reviewed release workflow pair and document its path and digest acceptance rule in the validation spec. Preserve the source proof catalog and enforce separate release ownership and artifact custody.",
-      "original_request": "Continue GitHub delivery and isolate the fix for the observed native archive retry dependency.",
+      "intent": "Use the same targeted entrypoint selection for backup and regeneration.",
       "phases": [],
       "proof_hooks": [
-        "Compare the exact source proof obligations and exclusions before and after the reviewed pair. Reject a missing companion, the normal publisher plus its duplicate, wrong digest, and another workflow path."
+        "Verify targeted agent flags, implicit AGENTS, all-entrypoint precedence and the existing default backup case."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
-          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
-          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
+          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
           "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
-          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
-          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
+          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
           "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
-          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
-          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
-          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+          "reason": "Document the selected entrypoint backup behavior, implicit AGENTS.md and all-entrypoint mode.",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
+          "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The validation spec records the complete digest-pair admission rule. Existing implementation roles and release operations apply to this controller change.",
-          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
-          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
+          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
+          "reviewed_code_fingerprint": "0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3",
+          "reviewed_diff_fingerprint": "0f8174b875efd8aafcb4197532a8c23835cea465093c6f9c38c6a26b175df962",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Recognize the independently reviewed paired release workflows",
+      "title": "Keep unselected agent entrypoints active during targeted init (#2286)",
       "todo_ids": [
-        "cicd_01m9baz7bjzan225"
+        "bugs_01m9a26f6z40pbxv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796775533Z"
+      "updated_at": "1796781356Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:61edb915793a9f56626775440c3115bd7dac1dba2694b1eb09038be1b68bbe0e",
+      "artifact_hash": "sha256:cffffea87a10b7a4987b3450ddfef2b33b6f9454de616827302e271e2eb88caa",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9BB4CPBC6XED6J6SQ1Q5XZ3",
+            "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9BB4CPBC6XED6J6SQ1Q5XZ3",
+            "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
             "kind": "refined",
             "sequence": 3
           }
@@ -1404,20 +1295,18 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9BB4CPBC6XED6J6SQ1Q5XZ3",
+      "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs"
+        "root"
       ],
-      "run_id": "branch_01M9BB4CV8ZB9W0SJQB1T3FW2M",
+      "run_id": "branch_01M9A2BDFXNFCXGYZA5KWA5GW2",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9baz7bjzan225",
+      "task_id": "bugs_01m9a26f6z40pbxv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
