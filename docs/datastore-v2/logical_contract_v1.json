@@ -1,8 +1,8 @@
 {
   "schema": "decapod.logical-storage-inventory.v1",
   "status": "local_runtime_catalog_verified_remote_postgres_catalog_pending",
-  "release": "0.181.9",
-  "pinned_source_sha": "1cdac9aa5ebd591f8f2846c48093240fff207c04",
+  "release": "0.182.2",
+  "pinned_source_sha": "1d24fd26d53e168dd9a3ad5197ba8c27b43e4557",
   "abi_version": "decapod.logical_storage_abi.v1",
   "storage_format_version": 2,
   "storage_min_reader_version": "0.144.2",
@@ -16,7 +16,7 @@
     "storage_scope": 1
   },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
-  "inventory_digest": "sha256:4a54e53993df4299381b6d3bb5fdd3753994f81d6df1f066f50e1b1d4258a2f1",
+  "inventory_digest": "sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a",
   "qualification_boundary": {
     "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_9",
     "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
@@ -516,6 +516,7 @@
         "supported_read_operations": [
           "policy.list",
           "observe.timeline",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -854,6 +855,7 @@
         "supported_read_operations": [
           "health.get",
           "observe.specs",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -1135,6 +1137,7 @@
         "supported_read_operations": [
           "decide.list",
           "observe.context_provenance",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -1278,6 +1281,7 @@
           "observe.timeline",
           "observe.telemetry",
           "observe.context_provenance",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -1850,6 +1854,7 @@
         "supported_read_operations": [
           "federation.query",
           "observe.context_provenance",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -2033,6 +2038,7 @@
         "supported_read_operations": [
           "federation.query",
           "observe.context_provenance",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -2131,6 +2137,7 @@
         "supported_read_operations": [
           "obligation.list",
           "observe.validation_plan",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -2250,6 +2257,7 @@
           "obligation.list",
           "observe.validation_plan",
           "observe.specs",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -2577,6 +2585,7 @@
         "supported_read_operations": [
           "health.get",
           "observe.timeline",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -3902,6 +3911,7 @@
           "todo.get",
           "observe.timeline",
           "observe.validation_plan",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -4192,6 +4202,7 @@
           "todo.get",
           "observe.workspace",
           "observe.timeline",
+          "observe.supervisory",
           "data.database.inspect"
         ]
       }
@@ -4756,11 +4767,12 @@
       },
       {
         "artifact_id": "observe_read_only_projections",
-        "path_pattern": "RPC/CLI observe.{specs,timeline,workspace,validation_plan,pr_manifest,context_provenance,telemetry}",
+        "path_pattern": "RPC/CLI observe.{specs,timeline,workspace,validation_plan,pr_manifest,context_provenance,telemetry,supervisory}",
         "carrier": "ephemeral_read_only_projection",
         "authority_class": "derived_read_only_projection",
         "schema_versions": [
-          "beta"
+          "beta",
+          "decapod.observe-supervisory.v1"
         ],
         "role": "Deterministic read-only projections over Git, governance.json, living specs, and decapod.db. Strictly read-only: never initialize stores, mutate state, or confer independent proof.",
         "supported_read_operations": [
@@ -4770,7 +4782,8 @@
           "observe.validation_plan",
           "observe.pr_manifest",
           "observe.context_provenance",
-          "observe.telemetry"
+          "observe.telemetry",
+          "observe.supervisory"
         ]
       }
     ],
@@ -4937,6 +4950,48 @@
         "Orphaned worktree/branch references are preserved historically and never fabricate active custody.",
         "Gapped rowids, equal/out-of-order wall clocks, or missing legacy provenance never silently synthesize fake history."
       ]
+    },
+    {
+      "path_id": "supervisory_reentry_delta",
+      "description": "Revision-relative supervisory re-entry delta from an explicitly selected observation baseline across accepted intent/constraints, material delegated decisions, assumption validity, obligations, proof applicability, and bounded P0-hygienic actionable human dependencies (#2053, #2054, #2277).",
+      "steps": [
+        {
+          "node": "prior_observation_baseline",
+          "carrier": "query(baseline_ref, since_seq, since_revision) with is_observation_baseline_only=true",
+          "relationship_basis": "validated_ref"
+        },
+        {
+          "node": "intent_and_constraints",
+          "carrier": ".decapod/governance.json#/intents/* compared against git:<baseline_ref>:.decapod/governance.json",
+          "relationship_basis": "recorded_assertion"
+        },
+        {
+          "node": "material_delegated_decisions",
+          "carrier": "decisions + nodes(decision|constraint) + node_edges(supersedes|corrects) + events(decision.*|intent.*)",
+          "relationship_basis": "recorded_assertion"
+        },
+        {
+          "node": "assumptions_and_obligations",
+          "carrier": "obligations + obligation_edges + nodes(assumption|hypothesis) + governance assumptions",
+          "relationship_basis": "validated_ref"
+        },
+        {
+          "node": "proof_applicability",
+          "carrier": "claims + proof_events + task_verification + .decapod/governance.json validation receipt (excluding health_cache)",
+          "relationship_basis": "explicit_fk"
+        },
+        {
+          "node": "actionable_human_dependencies",
+          "carrier": "admitted escalations + unresolved plan contradictions/questions + approvals expiry filtered by P0 #1949/#2294 hygiene",
+          "relationship_basis": "recorded_assertion"
+        }
+      ],
+      "invariants": [
+        "Prior baseline reference is strictly an observation baseline (is_observation_baseline_only=true), never proof of human understanding or approval.",
+        "Missing, unresolvable, gapped, or inconsistent history reports partial/unavailable completeness with explicit unknowns, never an empty delta.",
+        "Observed recorded facts, agent-declared rationales, supported potential consequences, and unknowns remain distinct; no causal links are fabricated from names or timestamps.",
+        "Actionable human dependencies contain zero routine Decapod kernel administration, zero human CLI commands, and zero manual receipt IDs (P0 #1949/#2294)."
+      ]
     }
   ],
   "local_cloud_coverage_matrix": {
@@ -5049,6 +5104,217 @@
       "data.compact",
       "store.upsert",
       "store.query"
+    ]
+  },
+  "read_side_observation_operations": {
+    "schema_version": "decapod.read-side-observation-coverage.v1",
+    "phase": "phase_2_read_side_operation_coverage",
+    "allowlist_source_symbol": "decapod::core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS",
+    "blanket_cloud_parity_claimed": false,
+    "operations": [
+      {
+        "operation_id": "observe.specs",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "tasks",
+          "obligations",
+          "claims"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          ".decapod/managed/specs/*",
+          ".decapod/managed/.manifest.json"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "governance_doc_sha256",
+          "sqlite_data_version"
+        ]
+      },
+      {
+        "operation_id": "observe.timeline",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "events",
+          "tasks",
+          "task_verification",
+          "proof_events",
+          "approvals"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          "observed-path.json"
+        ],
+        "temporal_and_revision_coordinates": [
+          "events.seq",
+          "wall_clock_rfc3339",
+          "git_head_sha",
+          "tasks.lease_generation"
+        ]
+      },
+      {
+        "operation_id": "observe.workspace",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "tasks",
+          "authoring_bindings"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          "git_index_and_working_tree"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "git_index_sha256",
+          "tasks.revision",
+          "tasks.lease_generation"
+        ]
+      },
+      {
+        "operation_id": "observe.validation_plan",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "obligations",
+          "obligation_edges",
+          "task_verification"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/config.toml",
+          ".decapod/governance.json"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "policy_digest",
+          "governance_doc_sha256"
+        ]
+      },
+      {
+        "operation_id": "observe.pr_manifest",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "tasks"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          "git_diff_vs_base"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "merge_base_sha",
+          "governance_doc_sha256"
+        ]
+      },
+      {
+        "operation_id": "observe.context_provenance",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "events",
+          "decisions",
+          "nodes",
+          "node_edges"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json"
+        ],
+        "temporal_and_revision_coordinates": [
+          "events.seq",
+          "wall_clock_rfc3339",
+          "governance_doc_sha256"
+        ]
+      },
+      {
+        "operation_id": "observe.telemetry",
+        "schema_version": "decapod.observe.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "events"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json"
+        ],
+        "temporal_and_revision_coordinates": [
+          "events.seq",
+          "wall_clock_epoch_s",
+          "git_head_sha"
+        ]
+      },
+      {
+        "operation_id": "observe.supervisory",
+        "schema_version": "decapod.observe.v1",
+        "projection_schema_version": "decapod.observe-supervisory.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "tasks",
+          "events",
+          "obligations",
+          "obligation_edges",
+          "decisions",
+          "approvals",
+          "claims",
+          "proof_events",
+          "nodes",
+          "node_edges",
+          "task_verification"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          "git:<baseline_ref>:.decapod/governance.json"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "baseline_commit_sha",
+          "events.seq",
+          "instruction_revision",
+          "governance_doc_sha256",
+          "tasks.revision"
+        ]
+      }
     ]
   }
 }
