@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.5](https://github.com/DecapodLabs/decapod/compare/v0.182.4...v0.182.5) - 2026-12-09
+
+### Other
+
+- Refresh .manifest.json for qualified release lanes
+- Refresh VALIDATION.md for qualified release lanes
+- Refresh SEMANTICS.md for qualified release lanes
+- Refresh SECURITY.md for qualified release lanes
+- Refresh README.md for qualified release lanes
+- Refresh OPERATIONS.md for qualified release lanes
+- Refresh INTERFACES.md for qualified release lanes
+- Refresh INTENT.md for qualified release lanes
+- Refresh ARCHITECTURE.md for qualified release lanes
+- Refresh Dockerfile.decapod for qualified release lanes
+- Record release fixture qualification and ownership evidence
+- Document paired workflow inputs in release validation
+- Document independent archive retries and image delivery
+- Pin the measured split workflow and fixture inventory
+- Bind the qualified workflow pair to the released baseline
+- Integrate signed release v0.182.4 for workflow qualification
+- Declare the image workflow in Bazel release policy fixtures
+- Mirror the complete release workflow pair in validation fixtures
+- Verify the image inventory and source proof requirements
+- Verify release policy in the owning workflows
+- Cover exact and incomplete release workflow pairs
+- Recognize the reviewed image lane during initialization
+- Verify unchanged release workflow preparation results
+- Share exact release workflow pair validation
+- Publish images through an independent tag workflow
+- Separate container images from native release archives
+- Record hosted release fixture gaps and qualification scope
+
 ## [0.182.4](https://github.com/DecapodLabs/decapod/compare/v0.182.3...v0.182.4) - 2026-12-09
 
 ### Other
