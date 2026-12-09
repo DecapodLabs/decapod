@@ -1393,6 +1393,11 @@
       "id": "consent-lint-projection-ARCHITECTURE.md",
       "summary": "Refresh consent source evidence in ARCHITECTURE.md",
       "input_digest": "sha256:c694a8a9867c9b3d091307bc42dae459fb2ad7fc6f72bb0f4339d476d5792d48"
+    },
+    {
+      "id": "consent-lint-projection-INTENT.md",
+      "summary": "Refresh consent source evidence in INTENT.md",
+      "input_digest": "sha256:66782b9ba1a33697f44af9f0004739977fd17f1f0da5e599bf337f4ce572c2bd"
     }
   ],
   "intents": {
