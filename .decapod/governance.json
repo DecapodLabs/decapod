@@ -1147,6 +1147,11 @@
       "id": "workspace-cloud-auth-projection-README.md",
       "summary": "Refresh the Cloud workspace diagnostic evidence in README.md",
       "input_digest": "sha256:6a47d9a207c89ebe63b22d961efd8666f8e58f6f706513163ff2ca61519d873f"
+    },
+    {
+      "id": "workspace-cloud-auth-projection-SECURITY.md",
+      "summary": "Refresh the Cloud workspace diagnostic evidence in SECURITY.md",
+      "input_digest": "sha256:317c24687c409266bf6f57621682f145e5cf04b04f37e5735275abcdbc2f7174"
     }
   ],
   "intents": {
