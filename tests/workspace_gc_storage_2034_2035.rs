@@ -1727,6 +1727,7 @@ fn mixed_workspace_reconciliation_rotates_past_live_resources() {
         blocked.push(workspace);
     }
     let eligible = create_registered_worktree(&repo, "eligible", "agent/fixture/eligible");
+    let eligible_location = eligible.canonicalize().unwrap();
     let storage_before = workspace_storage::measure_directory_bytes(&eligible).physical_bytes;
     assert!(storage_before > 0);
     let mut legacy = Vec::new();
@@ -1833,7 +1834,7 @@ fn mixed_workspace_reconciliation_rotates_past_live_resources() {
     let record = workspace_ledger::list_resources(&repo)
         .unwrap()
         .into_iter()
-        .find(|record| record.canonical_path.ends_with("/eligible"))
+        .find(|record| record.canonical_path == eligible_location)
         .expect("the reclaim receipt must outlive the checkout");
     assert_eq!(record.state, ManagedResourceState::Reclaimed);
     let receipt = record
@@ -1841,6 +1842,13 @@ fn mixed_workspace_reconciliation_rotates_past_live_resources() {
         .expect("persist the workspace reclaim receipt");
     assert!(receipt.physical_bytes_reclaimed > 0);
     assert!(receipt.cleanup_effect_receipt.is_some());
+    eprintln!(
+        "ordinary_passes={passes} checkout_bytes_before={storage_before} reclaimed_physical_bytes={} protected_linked={} protected_legacy={} protected_scratch={}",
+        receipt.physical_bytes_reclaimed,
+        blocked.len(),
+        legacy.len(),
+        live_scratch.len()
+    );
 }
 
 #[test]
