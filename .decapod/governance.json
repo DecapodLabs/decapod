@@ -1163,6 +1163,11 @@
       "id": "issue-2034-merge-2335",
       "summary": "Integrate the accepted v0.182.6 release into bounded workspace reconciliation",
       "input_digest": "sha256:68dbf5d4c80ccfd5f3e8418fa60acbfd0cfb9e4fa0e8750d3d94b9c131eb5a69"
+    },
+    {
+      "id": "issue-2034-qualified-2335",
+      "summary": "Bind bounded workspace proof to the accepted release",
+      "input_digest": "sha256:91c4804f59048e667fe62e7a15c6c2ce3ecbefcd9d61368f0ebbebb93aea0c6e"
     }
   ],
   "intents": {
@@ -1352,33 +1357,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted lifecycle ledger checks compose with the existing bounded collector. Existing authority and the public interfaces remain intact.",
-          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
-          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
+          "reason": "The accepted release updates only the changelog and Cargo version metadata. The workspace collector uses the same ownership and public interface contracts.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The accepted lifecycle ledger checks compose with the existing bounded collector. Existing authority and the public interfaces remain intact.",
-          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
-          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
+          "reason": "The accepted release updates only the changelog and Cargo version metadata. The workspace collector uses the same ownership and public interface contracts.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The authored continuation section describes bounded scans, serialization and fail-closed inventory on the new accepted target.",
-          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
-          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
+          "reason": "The authored continuation section describes the bounded collector against the accepted release.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
           "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted lifecycle ledger checks compose with the existing bounded collector. Existing authority and the public interfaces remain intact.",
-          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
-          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
+          "reason": "The accepted release updates only the changelog and Cargo version metadata. The workspace collector uses the same ownership and public interface contracts.",
+          "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
+          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1390,7 +1395,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796811985Z"
+      "updated_at": "1796819593Z"
     },
     "trajectory": {
       "active_boundaries": [
