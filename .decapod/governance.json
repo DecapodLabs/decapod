@@ -1092,11 +1092,27 @@
     "base_commit": "546940520bef8b8bf7fc69cefe08f3c0ce821787",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2168-standalone-exact-head": {
+      "statement": "The normal workspace GC command can retire an owned standalone clone with an accepted exact-head PR association after a local branch rename and preserves a workspace bound to an active task.",
+      "falsifier": "The clone is never retired despite exact accepted ancestry and proven ownership, an unrelated or ambiguous association enables retirement, or an active recorded owner loses a workspace.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-exact-head-plan",
       "summary": "Record exact-head workspace recovery scope",
       "input_digest": "sha256:ccbfb9b0132fa94e00cd23df0744d28d69af9669221707240f1d25e4a7dd190c"
+    },
+    {
+      "id": "issue-2168-standalone-exact-head-verified",
+      "summary": "Record verified behavior and custody boundaries",
+      "input_digest": "sha256:c50f45b44d750a48be60bc1223a0e2a70e018f03e799b21f02cc4650d95bde60"
     }
   ],
   "intents": {
@@ -1302,6 +1318,40 @@
         "Reproduce a renamed standalone clone with a mocked GitHub CLI and require exact head and repository identity. Prove missing, ambiguous or forked associations cannot authorize cleanup, and recorded active Local custody survives renamed branches."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing GC and custody checks remain authoritative. Exact-head GitHub lookup is confined to owned standalone workspaces and requires accepted ancestry.",
+          "reviewed_code_fingerprint": "16bd71f110f3c63d68650e54f7c830f935c1eeaa7bb52ffc9c145cbcea1a03a3",
+          "reviewed_diff_fingerprint": "f2090e0b87d1ef7789709d57b5e462f2bdbbe88816c87abc0a052ef8bb5d2abd",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing GC and custody checks remain authoritative. Exact-head GitHub lookup is confined to owned standalone workspaces and requires accepted ancestry.",
+          "reviewed_code_fingerprint": "16bd71f110f3c63d68650e54f7c830f935c1eeaa7bb52ffc9c145cbcea1a03a3",
+          "reviewed_diff_fingerprint": "f2090e0b87d1ef7789709d57b5e462f2bdbbe88816c87abc0a052ef8bb5d2abd",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The normal workspace GC command can retire an owned standalone clone with an accepted exact-head PR association after a local branch rename and preserves a workspace bound to an active task.",
+          "reviewed_code_fingerprint": "16bd71f110f3c63d68650e54f7c830f935c1eeaa7bb52ffc9c145cbcea1a03a3",
+          "reviewed_diff_fingerprint": "f2090e0b87d1ef7789709d57b5e462f2bdbbe88816c87abc0a052ef8bb5d2abd",
+          "spec_material_hash": "4875bbfe42326b817312a1f7f9c12f2748a3afd986920e2367b9ad215eb60aff"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing GC and custody checks remain authoritative. Exact-head GitHub lookup is confined to owned standalone workspaces and requires accepted ancestry.",
+          "reviewed_code_fingerprint": "16bd71f110f3c63d68650e54f7c830f935c1eeaa7bb52ffc9c145cbcea1a03a3",
+          "reviewed_diff_fingerprint": "f2090e0b87d1ef7789709d57b5e462f2bdbbe88816c87abc0a052ef8bb5d2abd",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Find owned workspace integrations by exact GitHub head",
@@ -1310,7 +1360,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796813619Z"
+      "updated_at": "1796814238Z"
     },
     "trajectory": {
       "active_boundaries": [
