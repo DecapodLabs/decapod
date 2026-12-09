@@ -619,3 +619,11 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Workspace GC planning deadline
+
+Bounded workspace GC uses a common deadline for candidate planning and
+physical byte scans. An incomplete measurement preserves the candidate and
+keeps it available for a later pass. The deadline is cooperative in planner
+operations, while an admitted cleanup finishes its existing identity,
+custody and receipt handling.
