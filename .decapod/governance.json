@@ -1163,6 +1163,11 @@
       "id": "issue-2286-post-2315-merge",
       "summary": "Integrate signed master for targeted initialization on signed v0.182.2",
       "input_digest": "sha256:f9dcf69c6cd52ff6798c4c9493f50812011fa391dd5e616b66944b7fb7ba6330"
+    },
+    {
+      "id": "issue-2286-post-2315-scope",
+      "summary": "Record current-base review for targeted entrypoint initialization",
+      "input_digest": "sha256:fa43172e7d35c2bd3b08c554278aa0b70b54b62155e9aca6b652a300ffb8910d"
     }
   ],
   "intents": {
@@ -1244,7 +1249,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796776485Z"
+      "updated_at": "1796781324Z"
     },
     "trajectory": {
       "active_boundaries": [
