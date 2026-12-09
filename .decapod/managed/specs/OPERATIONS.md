@@ -619,3 +619,12 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Default workspace host reserve
+
+When committed workspace policy omits its disk floor, admission reserves
+five percent of the workspace filesystem, with a 512 MiB minimum and a
+32 GiB maximum. Admission checks available bytes on the destination and
+gives the bounded collector one opportunity under pressure. The reserve
+automatically scales with the volume. An explicit committed disk floor,
+including zero, continues to control the allocation.
