@@ -619,3 +619,12 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Rust validation worker scratch custody
+
+A Rust worker binds its actual target directory to a fresh ownership
+record when the authoritative lifecycle store is available. The finished
+worker marks that generation eligible. The ordinary workspace collector
+verifies identity, removes the owned compiler output, and records the
+cleanup receipt. A worker with no initialized store uses fresh temporary
+storage scoped to the invocation.
