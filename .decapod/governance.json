@@ -1109,6 +1109,11 @@
       "id": "ckpt-00-governance-2322",
       "summary": "Record governance plan, claim, and trajectory for #2322",
       "input_digest": "sha256:7eed0283364bf0f6cbbf71bdb86bea510ccf68d69521f46a86a6552523703b84"
+    },
+    {
+      "id": "ckpt-16-merge-master",
+      "summary": "Integrate accepted origin/master (#2327) into #2322 branch",
+      "input_digest": "sha256:ebe42200b38475e4ac816fe5b54fd79a1cf1d9489a5375c8eec06d7fc2b78811"
     }
   ],
   "intents": {
