@@ -1127,6 +1127,11 @@
       "id": "snapshot-ref-projection-ARCHITECTURE.md",
       "summary": "Refresh native snapshot evidence in ARCHITECTURE.md",
       "input_digest": "sha256:86a774532568312ca8eefd2daa502ebd550650e104d80749a5ffef24adbe215b"
+    },
+    {
+      "id": "snapshot-ref-projection-INTENT.md",
+      "summary": "Refresh native snapshot evidence in INTENT.md",
+      "input_digest": "sha256:6d6be3376c83f7ffabe087259f4dc58230a90314547e451666027028fa303a60"
     }
   ],
   "intents": {
