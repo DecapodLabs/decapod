@@ -1092,11 +1092,26 @@
     "base_commit": "3fb037889b10848344e08528c071dc8186c10600",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2034-governance-retention": {
+      "statement": "The retirement collector protects populated or unreadable checkout-local governance stores and nested managed workspaces. Independently proved blank shells stay reclaimable.",
+      "falsifier": "An eligible checkout with retained governance state disappears or a genuinely blank shell blocks safe retirement and a durable cleanup receipt.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-governance-retention-plan",
       "summary": "Record legacy checkout governance preservation scope",
       "input_digest": "sha256:c63f7b73914688a1b7a699e4aa24c2fa7d30475b88a92ac69998b994f9b42dc8"
+    },
+    {
+      "id": "issue-2034-governance-retention-reviewed",
+      "summary": "Record checkout-local governance retention verification",
+      "input_digest": "sha256:bab1bece6217e88319233dd29e12481e0fbf9d5f72929cc72a08c12203ffdccd"
     }
   ],
   "intents": {
@@ -1203,6 +1218,40 @@
         "First reproduce removal of a disposable integrated checkout with local governance content. Verify populated, corrupt, symlinked and sidecar state is retained, while zero-byte or pristine database shells remain reclaimable with physical-byte receipts."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
+          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
+          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
+          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
+          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document retention of checkout-local database and nested workspace state.",
+          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
+          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
+          "spec_material_hash": "a585bd836a143692c9e9a96bc6dd5e48b482e6ec2ee457d0e16682229789a106"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
+          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
+          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve legacy governance files during managed checkout retirement",
@@ -1211,7 +1260,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796821303Z"
+      "updated_at": "1796822301Z"
     },
     "trajectory": {
       "active_boundaries": [
