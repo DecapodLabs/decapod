@@ -1143,6 +1143,11 @@
       "id": "workspace-convergence-v01825-native-review",
       "summary": "Record the v0.182.5 workspace specification review",
       "input_digest": "sha256:1d6e87ad2df0e0031e73e4b72de446926e59cdc92e35ed52ed3152fdca09eb48"
+    },
+    {
+      "id": "issue-2034-compact-scratch-review",
+      "summary": "Review the compact bounded scan candidates",
+      "input_digest": "sha256:5ea0bcada0a0ba8246ea5b91dceaa0b02d84387dc5288e2da8c39022203c7e16"
     }
   ],
   "intents": {
@@ -1333,32 +1338,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
-          "reviewed_diff_fingerprint": "bf4b89c62bf16b0af73d3b9acad3df2f8778b6e9e3650811262d3b0365c3acc8",
+          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
+          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
           "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
-          "reviewed_diff_fingerprint": "bf4b89c62bf16b0af73d3b9acad3df2f8778b6e9e3650811262d3b0365c3acc8",
+          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
+          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Describe bounded scan continuation, serialization, and fail-closed inventory.",
-          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
-          "reviewed_diff_fingerprint": "bf4b89c62bf16b0af73d3b9acad3df2f8778b6e9e3650811262d3b0365c3acc8",
+          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
+          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
           "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "fe4884151381f73a569dc355ed75595fe1b9a32b57101e90b790dbfbf468f2d5",
-          "reviewed_diff_fingerprint": "bf4b89c62bf16b0af73d3b9acad3df2f8778b6e9e3650811262d3b0365c3acc8",
+          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
+          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1370,7 +1375,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801529Z"
+      "updated_at": "1796802492Z"
     },
     "trajectory": {
       "active_boundaries": [
