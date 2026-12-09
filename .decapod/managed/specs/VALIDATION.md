@@ -3208,3 +3208,10 @@ The logical datastore inventory names the release and accepted source that
 qualified it. The conformance test pins that pair and independently checks
 the live SQLite schema, format versions, and canonical inventory digest.
 A package-only version bump preserves the reviewed inventory identity.
+
+### Paired release workflow fixtures
+
+The accepted-executor fixture copies both released workflow definitions
+into its repository. The Bazel release policy test declares the image
+workflow as a compile input and runfile. These tests cover the same tag
+ownership and publication graph through Cargo and sandboxed integration.
