@@ -1108,6 +1108,14 @@
       "proof_refs": [
         "tests/init_config_behavior.rs"
       ]
+    },
+    "issue-2286-v01821-composed-evidence": {
+      "statement": "Use the same targeted entrypoint selection for backup and regeneration. The exact composition passed the 39 non-Buildkite initialization integration tests, including targeted and default backups, implicit AGENTS.md and all-entrypoint precedence.",
+      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/init_config_behavior.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1145,6 +1153,11 @@
       "id": "issue-2286-v01821-scope",
       "summary": "Record current-base review for targeted entrypoint initialization",
       "input_digest": "sha256:a1a8965d554c6675c53c67715df5dd47d4ddc1d0b6a6fc1473d71d20b9b7a374"
+    },
+    {
+      "id": "issue-2286-v01821-reviews",
+      "summary": "Record verified targeted initialization evidence",
+      "input_digest": "sha256:b1ad9a2ba4c99f95b00f7a3c2ce265c4a1a061bba37ce87b851d09d4f41d1abf"
     }
   ],
   "intents": {
@@ -1189,33 +1202,33 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
-          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
+          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
+          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
-          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
-          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
+          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
+          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
+          "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Document the selected entrypoint backup behavior, implicit AGENTS.md and all-entrypoint mode.",
-          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
-          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
+          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
+          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
           "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
-          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
-          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+          "reviewed_code_fingerprint": "78c642542e48092b2e4a730c12429400a60dc8018808f23eda038a65d0f23288",
+          "reviewed_diff_fingerprint": "a6737fdbc96f2dde822792989139ca64c03637ae6797b2822d7da02c3e0116f6",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
@@ -1226,7 +1239,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796776456Z"
+      "updated_at": "1796776485Z"
     },
     "trajectory": {
       "active_boundaries": [
