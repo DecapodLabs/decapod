@@ -1112,6 +1112,11 @@
       "id": "workspace-cloud-auth-spec-ARCHITECTURE",
       "summary": "Document Cloud sign-in priority in ARCHITECTURE",
       "input_digest": "sha256:7b9c4a79bffb1412b81f3635d9c34ce27bcd7282eae85c6cc34577134fffedee"
+    },
+    {
+      "id": "workspace-cloud-auth-spec-INTERFACES",
+      "summary": "Document Cloud sign-in priority in INTERFACES",
+      "input_digest": "sha256:bfb622c8a77eeee2e22f65ce3a78803731b1cb121ff2530711d0ebb67ec5440a"
     }
   ],
   "intents": {
