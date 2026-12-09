@@ -1172,6 +1172,11 @@
       "id": "cloud-consent-projection-SECURITY.md",
       "summary": "Refresh Cloud consent evidence in SECURITY.md",
       "input_digest": "sha256:2e2ed788b617f6a261ad762edfc391173c7747807278df5dd67176960066d128"
+    },
+    {
+      "id": "cloud-consent-projection-SEMANTICS.md",
+      "summary": "Refresh Cloud consent evidence in SEMANTICS.md",
+      "input_digest": "sha256:c9697e56151cde6bac9c348632a03e27b66facf73194a0d4af4245a2ac63d0d2"
     }
   ],
   "intents": {
