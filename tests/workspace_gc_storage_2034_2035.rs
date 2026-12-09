@@ -778,6 +778,185 @@ fn test_uniqueness_preservation_and_force_safety_refusal() {
     );
 }
 
+#[cfg(unix)]
+#[test]
+fn integrated_workspace_governance_state_controls_reclamation() {
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("repo");
+    init_fixture_repo(&main_repo);
+    let ignore = main_repo.join(".gitignore");
+    let mut rules = fs::read_to_string(&ignore).unwrap();
+    rules.push_str("/.decapod/data/\n/.decapod/workspaces/\n");
+    fs::write(ignore, rules).unwrap();
+    git(&main_repo, &["add", ".gitignore"]);
+    git(
+        &main_repo,
+        &["commit", "-qm", "ignore worktree-local state"],
+    );
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let merged = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &merged],
+    );
+    let repo = workspace_ledger::canonical_repo_id(&main_repo);
+
+    let names = [
+        "populated",
+        "zero",
+        "pristine",
+        "corrupt",
+        "sidecar",
+        "nested",
+        "symlink",
+    ];
+    let clones: HashMap<_, _> = names
+        .into_iter()
+        .map(|name| {
+            (
+                name,
+                create_registered_clone(&main_repo, name, &format!("agent/gc-store-{name}")),
+            )
+        })
+        .collect();
+    let linked = create_registered_worktree(&main_repo, "linked-state", "agent/gc-linked-state");
+    let data = |name: &str| clones[name].join(".decapod/data");
+    for parent in [data("populated"), linked.join(".decapod/data")] {
+        decapod::core::fs_permissions::ensure_private_dir(&parent).unwrap();
+        let db = decapod::core::db::Connection::open_with_options(
+            parent.join("decapod.db"),
+            dactyl_db::AccessMode::ReadWrite,
+            Duration::from_secs(1),
+        )
+        .unwrap();
+        db.execute_batch("CREATE TABLE retained_evidence(body TEXT); INSERT INTO retained_evidence VALUES ('unique task evidence');").unwrap();
+    }
+
+    let write_state = |name: &str, file: &str, bytes: &[u8]| {
+        let parent = data(name);
+        decapod::core::fs_permissions::ensure_private_dir(&parent).unwrap();
+        decapod::core::fs_permissions::write_private(&parent.join(file), bytes).unwrap();
+    };
+    write_state("zero", "decapod.db", b"");
+    write_state(
+        "corrupt",
+        "decapod.db",
+        b"corrupt, possibly recoverable content",
+    );
+    write_state("sidecar", "decapod.db", b"");
+    write_state("sidecar", "decapod.db-wal", b"unreconciled WAL bytes");
+
+    let pristine_path = tmp.path().join("pristine.db");
+    let sqlite = decapod::core::db::Connection::open_with_options(
+        &pristine_path,
+        dactyl_db::AccessMode::ReadWrite,
+        Duration::from_secs(1),
+    )
+    .unwrap();
+    sqlite.execute_batch("VACUUM").unwrap();
+    drop(sqlite);
+    let pristine_bytes = fs::read(pristine_path).unwrap();
+    assert!(!pristine_bytes.is_empty());
+    write_state("pristine", "decapod.db", &pristine_bytes);
+
+    let nested = clones["nested"].join(".decapod/workspaces/current");
+    fs::create_dir_all(&nested).unwrap();
+    fs::write(nested.join("current-task.txt"), b"work in progress").unwrap();
+    let outside = tmp.path().join("external-state");
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join("keep"), b"unrelated state").unwrap();
+    std::os::unix::fs::symlink(&outside, data("symlink")).unwrap();
+
+    let provider = StubPrProvider {
+        by_branch: names
+            .into_iter()
+            .enumerate()
+            .map(|(index, name)| {
+                (
+                    format!("agent/gc-store-{name}"),
+                    Ok(Some(PrMetadata {
+                        repo: repo.clone(),
+                        number: 301 + index as u64,
+                        state: "MERGED".into(),
+                        merged: true,
+                        is_draft: false,
+                        head_oid: merged.clone(),
+                        head_repo: Some(repo.clone()),
+                        base_ref: "master".into(),
+                        merge_commit_oid: Some(merged.clone()),
+                        merged_at: Some("2026-12-04T00:00:00Z".into()),
+                        observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                    })),
+                )
+            })
+            .collect(),
+    };
+    let expected_reclamation: u64 = ["zero", "pristine"]
+        .iter()
+        .map(|name| workspace_storage::measure_directory_bytes(&clones[name]).physical_bytes)
+        .sum();
+    let report = workspace_gc::run_gc_with_providers(
+        &main_repo,
+        &GcOptions {
+            dry_run: false,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert!(
+        data("populated").join("decapod.db").is_file(),
+        "populated checkout governance was lost"
+    );
+    assert!(
+        linked.join(".decapod/data/decapod.db").is_file(),
+        "linked checkout governance was lost"
+    );
+    assert!(main_repo.join(".decapod/data/decapod.db").is_file());
+    assert!(data("corrupt").join("decapod.db").is_file());
+    assert!(data("sidecar").join("decapod.db-wal").is_file());
+    assert!(nested.join("current-task.txt").is_file());
+    assert!(
+        fs::symlink_metadata(data("symlink"))
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
+    assert!(outside.join("keep").is_file());
+    assert!(
+        !clones["zero"].exists(),
+        "zero-byte store is disposable: {report:?}"
+    );
+    assert!(
+        !clones["pristine"].exists(),
+        "pristine SQLite store is disposable: {report:?}"
+    );
+    assert_eq!(report.reclaimed.len(), 2);
+    assert_eq!(report.physical_bytes_reclaimed, expected_reclamation);
+    assert!(
+        report
+            .reclaimed
+            .iter()
+            .all(|row| row.cleanup_effect_digest.is_some())
+    );
+    assert!(
+        report.skipped.iter().any(
+            |row| row.path.ends_with("populated") && row.reason == "workspace_governance_state"
+        )
+    );
+    assert!(
+        report
+            .skipped
+            .iter()
+            .any(|row| row.path.ends_with("nested") && row.reason == "nested_managed_workspaces")
+    );
+    eprintln!("empty_governance_shells_reclaimed_physical_bytes={expected_reclamation}");
+}
+
 #[test]
 fn test_early_build_scratch_reclamation_and_live_process_protection() {
     let tmp = tempdir().unwrap();
