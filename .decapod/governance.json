@@ -1092,11 +1092,27 @@
     "base_commit": "546940520bef8b8bf7fc69cefe08f3c0ce821787",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2035-repository-admission-lease": {
+      "statement": "Linked workspace and standalone clone creation under the same repository cannot both cross the committed capacity decision concurrently. A busy lease prevents new allocation, and an existing registered checkout can still be reused.",
+      "falsifier": "Either new checkout reaches Git while a peer holds the admission lease, or a registered checkout cannot be reused during the peer allocation.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/plugins/container_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-admission-lease-plan",
       "summary": "Record the concurrent workspace admission scope",
       "input_digest": "sha256:57a17cd725a7f240633cbe41392fc25416fb9a5f988282d96645f31f60bd4543"
+    },
+    {
+      "id": "issue-2035-admission-reviewed",
+      "summary": "Record verified linked and standalone allocation behavior",
+      "input_digest": "sha256:f02305143a31f091cc1153046d08b94976de04f71ceed7cdac81dad2b92d81f9"
     }
   ],
   "intents": {
@@ -1305,6 +1321,40 @@
         "Exercise both real Git allocation entry points with the repository admission lease held, then verify a later retry allocates successfully and existing checkout reuse does not require capacity admission."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The repository lease covers allocation only. Existing checkout reuse, committed policy authority, ownership and no-local clone isolation retain their existing contract.",
+          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
+          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The repository lease covers allocation only. Existing checkout reuse, committed policy authority, ownership and no-local clone isolation retain their existing contract.",
+          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
+          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document the allocation lease, typed contention response, and retry behavior.",
+          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
+          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
+          "spec_material_hash": "2d4b28356ba618e82fab085d271fd8109f292a79b0ed133dfd5043f7e4a2f794"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The repository lease covers allocation only. Existing checkout reuse, committed policy authority, ownership and no-local clone isolation retain their existing contract.",
+          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
+          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Serialize workspace capacity admission through allocation",
@@ -1313,7 +1363,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796817111Z"
+      "updated_at": "1796817709Z"
     },
     "trajectory": {
       "active_boundaries": [
