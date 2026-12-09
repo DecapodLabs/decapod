@@ -1102,6 +1102,11 @@
       "id": "issue-2306-activation-base",
       "summary": "Integrate the released workflow controller v0.182.3",
       "input_digest": "sha256:ac9ce76056ea2fb6196623760d01c5eaab35e32da74462bcab3c015f117984ef"
+    },
+    {
+      "id": "issue-2306-activation-plan-current",
+      "summary": "Bind release activation to the published controller",
+      "input_digest": "sha256:f090189633f2001e954a916fe6e9901e474fe8cb00d9baf66612e2a90d4d3846"
     }
   ],
   "intents": {
@@ -1321,7 +1326,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796778661Z"
+      "updated_at": "1796785603Z"
     },
     "trajectory": {
       "active_boundaries": [
