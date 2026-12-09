@@ -241,7 +241,7 @@ pub fn admit_new_workspace(
     let forecast_bytes = forecast_workspace_bytes(&storage, isolation_mode);
     let mut active_workspaces = count_active_workspaces(repo, &storage);
     let mut workstream_bytes =
-        measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover);
+        measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover)?;
 
     let needs_gc = pressure_exceeds_policy(
         &policy,
@@ -269,7 +269,7 @@ pub fn admit_new_workspace(
         })?;
         storage = workspace_storage::measure_repo_storage(repo)?;
         active_workspaces = count_active_workspaces(repo, &storage);
-        workstream_bytes = measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover);
+        workstream_bytes = measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover)?;
     }
 
     let diag = AdmissionDiagnostics {
@@ -444,12 +444,15 @@ fn measure_workstream_bytes(
     workstream_id: Option<&str>,
     storage: &workspace_storage::StorageReport,
     cloud_mode: bool,
-) -> u64 {
+) -> Result<u64, DecapodError> {
     let Some(ws_id) = workstream_id.filter(|s| !s.trim().is_empty()) else {
-        return 0;
+        return Ok(0);
     };
-    let records =
-        workspace_ledger::list_resources_for_backend(repo, cloud_mode).unwrap_or_default();
+    let records = workspace_ledger::list_resources_for_backend(repo, cloud_mode).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_LEDGER_UNAVAILABLE: cannot measure the active workstream's storage: {error}"
+        ))
+    })?;
     let matching_paths: std::collections::HashSet<String> = records
         .into_iter()
         .filter(|r| {
@@ -463,12 +466,12 @@ fn measure_workstream_bytes(
             )
         })
         .collect();
-    storage
+    Ok(storage
         .workspaces
         .iter()
         .filter(|w| matching_paths.contains(&w.path))
         .map(|w| w.physical_bytes)
-        .sum()
+        .sum())
 }
 
 fn explicit_override_granted(policy: &WorkspaceConfigSection) -> bool {
