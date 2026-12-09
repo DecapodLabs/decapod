@@ -1132,6 +1132,11 @@
       "id": "workspace-build-scratch-merge-2327",
       "summary": "Integrate accepted lifecycle ledger and capacity changes",
       "input_digest": "sha256:5a8144810f11038ff26fc74f9a130b765a0fc29e1a14428cbf91ca0bf900e50f"
+    },
+    {
+      "id": "workspace-build-scratch-qualified-2327",
+      "summary": "Bind workspace proof to the accepted ledger checks",
+      "input_digest": "sha256:a01ccdc9566e88f607db4a1f9ffc12046fe515c652a99c344f1da3d2d6948180"
     }
   ],
   "intents": {
@@ -1319,33 +1324,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
-          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
+          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
-          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
+          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document owned worker target allocation and generation-fenced retirement.",
-          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
+          "reason": "The authored workspace operation section describes this candidate after integrating the accepted ledger and capacity checks.",
+          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
+          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
           "spec_material_hash": "a53a2c21ba9a1de9f8ffe1ecf96e09c0cd6175e4542d2d0ac071fdf11022aa79"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing validation and workspace lifecycle interfaces now use the same ownership path for retained Rust scratch.",
-          "reviewed_code_fingerprint": "43a04eeddfa3148f7e2b22cfe27bacc77e97a1834b9b533b467b0aab6972c6b1",
-          "reviewed_diff_fingerprint": "611041fe82919fdf2f45980aa4760312c2265bead8569843550691b20e19752e",
+          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
+          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
+          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1357,7 +1362,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796801530Z"
+      "updated_at": "1796812845Z"
     },
     "trajectory": {
       "active_boundaries": [
