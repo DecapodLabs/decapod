@@ -1097,6 +1097,11 @@
       "id": "workspace-build-scratch-plan",
       "summary": "Record owned compiler scratch retirement scope",
       "input_digest": "sha256:7621ca401f87f061eac5f3c9aa2a7b46299943c59ef3ebcb39c6b7929bcaed14"
+    },
+    {
+      "id": "issue-2034-build-scratch-v01825",
+      "summary": "Integrate signed release metadata for Rust worker scratch validation",
+      "input_digest": "sha256:307b24e2e49cea0bba6ab1c063843203ec3f573008072d5a00d7273a025469f2"
     }
   ],
   "intents": {
