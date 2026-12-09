@@ -1096,7 +1096,11 @@
     "snapshot-exact-ref-fence": {
       "statement": "An unrelated ref update can coexist with preparation when every captured reference and reviewed material item remains identical.",
       "falsifier": "The prepared snapshot admits accepted-target or tag changes or rejects a qualifying unrelated peer ref update.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "test:14 native preparer integration cases passed",
+        "test:preparer_allows_peer_ref_updates_and_rejects_captured_ref_updates"
+      ]
     }
   },
   "checkpoints": [
@@ -1179,6 +1183,11 @@
       "id": "snapshot-history-post-capture",
       "summary": "Preserve fail-closed alternate-history verification at the end of capture",
       "input_digest": "sha256:137f128a337b42dc7cbb3c8a1794b3d9f52ff0089cea6951f95c137984c49a92"
+    },
+    {
+      "id": "snapshot-concurrent-ref-evidence",
+      "summary": "Bind fourteen native snapshot preparation tests to the exact source claim",
+      "input_digest": "sha256:974bc53e5b6d4ac69a605b2b9374628de678c2c7061e393e1a086499a907f147"
     }
   ],
   "intents": {
