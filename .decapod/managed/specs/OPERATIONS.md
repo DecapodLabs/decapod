@@ -233,6 +233,7 @@ stores, any database sidecars, and nested managed workspaces. The collector
 checks again immediately before removal. An empty state directory, a zero-byte
 placeholder, and a verified pristine SQLite shell remain eligible when the
 checkout passes the existing ownership, integration and quiescence checks.
+Cloud retirement preserves any checkout-local database file without opening it.
 
 ## Validation and publication
 
