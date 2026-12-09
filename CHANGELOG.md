@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.6](https://github.com/DecapodLabs/decapod/compare/v0.182.5...v0.182.6) - 2026-12-09
+
+### Other
+
+- Refresh .manifest.json with the verified v0.182.5 controller
+- Refresh Dockerfile.decapod with the verified v0.182.5 controller
+- Record the v0.182.5 workspace specification review
+- Review workspace specifications against v0.182.5
+- Refresh .manifest.json after the signed release baseline
+- Refresh VALIDATION.md after the signed release baseline
+- Refresh SEMANTICS.md after the signed release baseline
+- Refresh SECURITY.md after the signed release baseline
+- Refresh README.md after the signed release baseline
+- Refresh OPERATIONS.md after the signed release baseline
+- Refresh INTERFACES.md after the signed release baseline
+- Refresh INTENT.md after the signed release baseline
+- Refresh ARCHITECTURE.md after the signed release baseline
+- Bind existing workspace evidence to the signed release base
+- Integrate signed v0.182.5 release metadata for workspace validation
+- Refresh .manifest.json for authoritative workspace inventory
+- Refresh VALIDATION.md for authoritative workspace inventory
+- Refresh SEMANTICS.md for authoritative workspace inventory
+- Refresh SECURITY.md for authoritative workspace inventory
+- Refresh README.md for authoritative workspace inventory
+- Refresh OPERATIONS.md for authoritative workspace inventory
+- Refresh INTERFACES.md for authoritative workspace inventory
+- Refresh INTENT.md for authoritative workspace inventory
+- Refresh ARCHITECTURE.md for authoritative workspace inventory
+- Record verified authoritative workspace inventory
+- Document the lifecycle inventory boundary in capacity decisions
+- Fail closed when workspace capacity cannot read authoritative inventory
+- Fail closed when workspace storage cannot read authoritative inventory
+- Fail closed when workspace ledger cannot read authoritative inventory
+- Bind lifecycle inventory scope to accepted source
+- Integrate accepted source for authoritative lifecycle inventory
+- Record authoritative workspace inventory scope
+
 ## [0.182.5](https://github.com/DecapodLabs/decapod/compare/v0.182.4...v0.182.5) - 2026-12-09
 
 ### Other

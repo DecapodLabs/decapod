@@ -1158,6 +1158,11 @@
       "id": "issue-2034-qualified-2327",
       "summary": "Bind the continuation proof to the accepted ledger changes",
       "input_digest": "sha256:de47f699902b87a2effbb0624d690d290361498a098a054692c75c48dc2e32a4"
+    },
+    {
+      "id": "issue-2034-merge-2335",
+      "summary": "Integrate the accepted v0.182.6 release into bounded workspace reconciliation",
+      "input_digest": "sha256:68dbf5d4c80ccfd5f3e8418fa60acbfd0cfb9e4fa0e8750d3d94b9c131eb5a69"
     }
   ],
   "intents": {
