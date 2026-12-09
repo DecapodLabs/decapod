@@ -1109,6 +1109,11 @@
       "id": "d26-21-merge-master",
       "summary": "Merge origin/master (PR #2323) and reconcile inventory_digest and living specs",
       "input_digest": "sha256:6e1206671bce4289f2f5eea688f8073b7631dd253dc45af2185593601a01c387"
+    },
+    {
+      "id": "d26-22-merge-01825",
+      "summary": "Merge origin/master (release v0.182.5)",
+      "input_digest": "sha256:c10529a8c49cc0e382a37b3dc1f73890be3eca4ec5664f9cc9038b12f4f0c033"
     }
   ],
   "intents": {
