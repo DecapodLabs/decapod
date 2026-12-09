@@ -1117,6 +1117,11 @@
       "id": "snapshot-ref-spec-VALIDATION",
       "summary": "Document captured native snapshot references in VALIDATION",
       "input_digest": "sha256:bdf232bc54cc214899d2dfe343e3f2ca1e64e3b5a3159299f8af52633174716f"
+    },
+    {
+      "id": "snapshot-ref-projection-.manifest.json",
+      "summary": "Refresh native snapshot evidence in .manifest.json",
+      "input_digest": "sha256:28f3e0c21f48dcbd9f6d055bef3f1e47755bb936f7eec118a5e8e4213e0cce76"
     }
   ],
   "intents": {
