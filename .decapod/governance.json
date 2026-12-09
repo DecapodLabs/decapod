@@ -1168,6 +1168,11 @@
       "id": "issue-2034-qualified-2335",
       "summary": "Bind bounded workspace proof to the accepted release",
       "input_digest": "sha256:91c4804f59048e667fe62e7a15c6c2ce3ecbefcd9d61368f0ebbebb93aea0c6e"
+    },
+    {
+      "id": "issue-2034-review-published-01826",
+      "summary": "Review GC projections with the published v0.182.6 controller",
+      "input_digest": "sha256:b5f62ac0f6e1f0390ab2ba1bd3821b5bb60edf90c5cf28a5a48c25b90c6d16ff"
     }
   ],
   "intents": {
@@ -1357,33 +1362,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted release updates only the changelog and Cargo version metadata. The workspace collector uses the same ownership and public interface contracts.",
+          "reason": "The published release updates the managed version projections. The bounded collector preserves its existing architecture, interfaces, and custody contract.",
           "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
-          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The accepted release updates only the changelog and Cargo version metadata. The workspace collector uses the same ownership and public interface contracts.",
+          "reason": "The published release updates the managed version projections. The bounded collector preserves its existing architecture, interfaces, and custody contract.",
           "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
-          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The authored continuation section describes the bounded collector against the accepted release.",
+          "reason": "The material continuation instructions describe durable progress and safe reclaim on the released v0.182.6 projections.",
           "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
-          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
           "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted release updates only the changelog and Cargo version metadata. The workspace collector uses the same ownership and public interface contracts.",
+          "reason": "The published release updates the managed version projections. The bounded collector preserves its existing architecture, interfaces, and custody contract.",
           "reviewed_code_fingerprint": "71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259",
-          "reviewed_diff_fingerprint": "5c7ab693c46e776dffbc004ef4cad2c594371d8cf86e6300bf2ba02242816ca8",
+          "reviewed_diff_fingerprint": "b76affd0a33e08b2a30afda8347edba7fdf6d7cd8a2f29e15ec8f6c886cede08",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1395,7 +1400,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796819593Z"
+      "updated_at": "1796822207Z"
     },
     "trajectory": {
       "active_boundaries": [
