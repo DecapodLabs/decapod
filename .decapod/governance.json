@@ -1102,6 +1102,11 @@
       "id": "issue-2034-build-scratch-v01825",
       "summary": "Integrate signed release metadata for Rust worker scratch validation",
       "input_digest": "sha256:307b24e2e49cea0bba6ab1c063843203ec3f573008072d5a00d7273a025469f2"
+    },
+    {
+      "id": "issue-2034-build-scratch-policy",
+      "summary": "Bind worker scratch custody to the signed release base",
+      "input_digest": "sha256:4672099376863e111c58f860fd33bcee113263a577b555fe99a72a0e98684f37"
     }
   ],
   "intents": {
@@ -1293,7 +1298,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800495Z"
+      "updated_at": "1796801079Z"
     },
     "trajectory": {
       "active_boundaries": [
