@@ -1147,6 +1147,11 @@
       "id": "cloud-consent-projection-ARCHITECTURE.md",
       "summary": "Refresh Cloud consent evidence in ARCHITECTURE.md",
       "input_digest": "sha256:a9da7b6f5d0eb12b670319d53d0f480201d456a16cba68a96b114ef729af0a5a"
+    },
+    {
+      "id": "cloud-consent-projection-INTENT.md",
+      "summary": "Refresh Cloud consent evidence in INTENT.md",
+      "input_digest": "sha256:93bc098ededbbe27b2b95315869ea06670659bdd4cd33d4458e3df0624459abe"
     }
   ],
   "intents": {
