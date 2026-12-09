@@ -1039,6 +1039,7 @@ fn test_cloud_custody_fail_closed_and_zero_shadow_sqlite() {
         "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"cloud\"\nbase_branch = \"master\"\n",
     )
     .unwrap();
+    fs::write(main_repo.join(".gitignore"), "/.decapod/data/\n").unwrap();
     git(&main_repo, &["add", "."]);
     git(&main_repo, &["commit", "-qm", "cloud init"]);
 
@@ -1145,6 +1146,31 @@ fn test_cloud_custody_fail_closed_and_zero_shadow_sqlite() {
     let released = StubCloudResolver {
         status: CloudCustodyStatus::Released,
     };
+    let shadow = wt_cloud.join(".decapod/data/decapod.db");
+    fs::create_dir_all(shadow.parent().unwrap()).unwrap();
+    fs::write(&shadow, b"").unwrap();
+    let shadow_report = workspace_gc::run_gc_with_providers(
+        &main_repo,
+        &GcOptions {
+            dry_run: false,
+            cloud_custody_store: Some(custody_store.clone()),
+            ..Default::default()
+        },
+        None,
+        Some(&released),
+    )
+    .unwrap();
+    assert!(
+        shadow.is_file(),
+        "retirement must preserve even a blank Cloud shadow database"
+    );
+    assert!(
+        shadow_report
+            .skipped
+            .iter()
+            .any(|row| row.reason == "workspace_governance_state")
+    );
+    fs::remove_file(shadow).unwrap();
     let released_report = workspace_gc::run_gc_with_providers(
         &main_repo,
         &GcOptions {
