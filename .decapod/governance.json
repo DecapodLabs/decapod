@@ -1118,6 +1118,11 @@
       "id": "workspace-index-recovery-v01825-merge",
       "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
       "input_digest": "sha256:5df45ae8bbb108d8c2b1a7eeed54f3f9f32f96bd4f2bac6095d05eac7533b9e6"
+    },
+    {
+      "id": "workspace-index-recovery-v01825-policy",
+      "summary": "Bind existing workspace evidence to the signed release base",
+      "input_digest": "sha256:38e3f76fc03192280fdc6dc7d18b834479e391c46593f76bf15314ae715e937b"
     }
   ],
   "intents": {
@@ -1365,7 +1370,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800536Z"
+      "updated_at": "1796800983Z"
     },
     "trajectory": {
       "active_boundaries": [
