@@ -228,6 +228,11 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
+Hosted retirement requires one Propodus record for the current project, task,
+workspace, custody identifier and fencing generation. An unreadable machine
+custody file preserves its checkout without a hosted retirement request. A
+release for an older generation cannot authorize deletion of the current one.
+
 ## Validation and publication
 
 When source and required governance material are ready, the agent enters the
