@@ -1134,6 +1134,11 @@
       "id": "workspace-inventory-v01825-policy",
       "summary": "Bind existing workspace evidence to the signed release base",
       "input_digest": "sha256:a2a4c37d8e7ead73ca8d05311d9ec5d47eb8e722e1d236b6618849b6fceb0c6d"
+    },
+    {
+      "id": "workspace-inventory-v01825-fresh-review",
+      "summary": "Review workspace specifications against v0.182.5",
+      "input_digest": "sha256:6144cd1905d653f15bc180e843679ffeda654acf68fb81f02a77bca4c9be2487"
     }
   ],
   "intents": {
@@ -1344,32 +1349,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Document the authoritative inventory dependency of storage and capacity decisions.",
-          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
-          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "3b715148fdc820d0fb62fbdf98c299fd46faf69d7d78f77802012844e05007e1",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
-          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
-          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "3b715148fdc820d0fb62fbdf98c299fd46faf69d7d78f77802012844e05007e1",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
-          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
-          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "3b715148fdc820d0fb62fbdf98c299fd46faf69d7d78f77802012844e05007e1",
           "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
-          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
-          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "reviewed_code_fingerprint": "04f1198e01f7505745ab2f0dad398112eb6dcc410caabd6ed9af666831791f0d",
+          "reviewed_diff_fingerprint": "3b715148fdc820d0fb62fbdf98c299fd46faf69d7d78f77802012844e05007e1",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1381,7 +1386,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800943Z"
+      "updated_at": "1796801066Z"
     },
     "trajectory": {
       "active_boundaries": [
