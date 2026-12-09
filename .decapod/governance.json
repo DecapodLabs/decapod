@@ -1153,6 +1153,11 @@
       "id": "issue-2034-merge-2327",
       "summary": "Integrate the accepted lifecycle ledger checks into bounded workspace reconciliation",
       "input_digest": "sha256:ffeea8549a73b2553cb862e9f725d001775ecf018cf733bc3809fa38379f7d11"
+    },
+    {
+      "id": "issue-2034-qualified-2327",
+      "summary": "Bind the continuation proof to the accepted ledger changes",
+      "input_digest": "sha256:de47f699902b87a2effbb0624d690d290361498a098a054692c75c48dc2e32a4"
     }
   ],
   "intents": {
@@ -1342,33 +1347,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
-          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+          "reason": "The accepted lifecycle ledger checks compose with the existing bounded collector. Existing authority and the public interfaces remain intact.",
+          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
+          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
-          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
+          "reason": "The accepted lifecycle ledger checks compose with the existing bounded collector. Existing authority and the public interfaces remain intact.",
+          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
+          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Describe bounded scan continuation, serialization, and fail-closed inventory.",
-          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
-          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
+          "reason": "The authored continuation section describes bounded scans, serialization and fail-closed inventory on the new accepted target.",
+          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
+          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
           "spec_material_hash": "a05f5a38175da8db2f94d63fb65496b57f3446d17c23b1159d73abc28da72f81"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Continue the existing workspace collector across bounded passes. The cursor gives scan order while the current lifecycle, ownership and custody checks authorize reclamation.",
-          "reviewed_code_fingerprint": "41bf34ff92dd95894c436776eb78f521d8d5d8b47d199cdb2c969fe0c1723e78",
-          "reviewed_diff_fingerprint": "7434b75b33d2c88a009f7099addd18eef647a1b634ded47c5a7d2ececa9f893d",
+          "reason": "The accepted lifecycle ledger checks compose with the existing bounded collector. Existing authority and the public interfaces remain intact.",
+          "reviewed_code_fingerprint": "6c65f8850540cf8a975fc20329bbeceed1f459db60008fa2a429cc015e979a98",
+          "reviewed_diff_fingerprint": "ef0442fd583099948f5104ec78a287c78512c0eace93eff5d887cb04a1387348",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1380,7 +1385,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796802492Z"
+      "updated_at": "1796811985Z"
     },
     "trajectory": {
       "active_boundaries": [
