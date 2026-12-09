@@ -1,3 +1,11 @@
+## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
+
+Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
+
+- **Canonical revision-relative delta (`src/decapod/core/observability_projections/supervisory.rs`, `#2053`)**: Projects a strictly read-only (`read_only = true`, `authoritative = false`), non-mutating delta over existing canonical Git commits, `.decapod/governance.json`, and `PRAGMA query_only = ON` SQLite records (`decisions`, `nodes`, `node_edges`, `obligations`, `obligation_edges`, `claims`, `proof_events`, `task_verification`, `events`, `approvals`, `tasks`). Tags every prior baseline reference `is_observation_baseline_only = true` (never a claim of human comprehension or approval), reports missing/unresolvable/gapped/inconsistent history as explicit `partial` or `unavailable` with typed `unknowns` (never an empty delta), and separates `observed_recorded_fact`, `agent_declared_rationale`, `supported_potential_consequence`, and `unknown` without fabricating causal links from matching names or timestamps.
+- **P0-hygienic bounded actionable human dependencies (`src/decapod/core/observability_projections/supervisory.rs`, `#2054`, `#1949`, `#2294`)**: Surfaces only irreducible human decisions and authentication carrying exact subject, revision, scope, why agent verification cannot settle it, options and known consequences where recorded, required authority, expiry, and permitted continuation. Deterministically suppresses routine Decapod kernel administration, human CLI commands, operator env-var instructions, and manual receipt IDs (`is_routine_kernel_admin_or_cli_noise`), deduplicates semantically identical active items, excludes resolved or expired entries, and accounts for autonomous, blocked, and stale-proof work separately in `non_human_work_summary`.
+- **Phase 2 read-side semantic observation operation coverage (`docs/datastore-v2/logical_contract_v1.json`, `tests/datastore_contract.rs`, `#2277`)**: Registers `observe.supervisory` across its canonical tables and canonical `supervisory_reentry_delta` relationship path, adds the machine-consumable `read_side_observation_operations` catalog reconciled 1-to-1 against `ALLOWLISTED_OBSERVE_RPC_OPS` with honest anti-overclaim hosted status (`specified_pending_hosted_parity`), and updates the release-bound canonical `inventory_digest` for `0.182.2`.
+
 ## Accurate Verification-Source Classification, Agent-Executed Receipt Consumption, and Non-Escalating Sessions (#1949, #2294)
 
 Enforces Decapod's core separation of responsibilities across repository proof transitions — **humans decide; agents execute; Decapod adjudicates** — while eliminating false-positive verification-source lockouts on routine runtime/content scripts without weakening proof or workflow protection:
@@ -1681,16 +1689,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 695 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (302), `tests/` (320)
-- Core modules: 165 | Workflows: 9 | Integration targets: 202
+- Tracked significant codebase files: 697 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (303), `tests/` (321)
+- Core modules: 165 | Workflows: 9 | Integration targets: 203
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0851d1b52af6538e2b308d4990102aa59a557cefd3f34d1e17ec984c8bf46dd3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
+- Repository signal fingerprint: `112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
