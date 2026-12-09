@@ -1117,6 +1117,11 @@
       "id": "cloud-consent-spec-INTENT",
       "summary": "Document Cloud consent in INTENT",
       "input_digest": "sha256:fc5c26e6ad6f93311187fa05ec5d1f562f4d2e93f976a3574da688c702ebf60f"
+    },
+    {
+      "id": "cloud-consent-spec-ARCHITECTURE",
+      "summary": "Document Cloud consent in ARCHITECTURE",
+      "input_digest": "sha256:d8a4d3d03b0f03bb92fd7675985395962bf610704c9059c7427621421fe59316"
     }
   ],
   "intents": {
