@@ -3215,3 +3215,12 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Slow standalone clone retirement
+
+The workspace GC fixture uses an authenticated merge provider with a
+controlled slow response. It checks that the pass reports exhaustion and
+preserves the checkout, that a subsequent pass preserves a unique local ref,
+and that the collector issues a cleanup receipt once the clone is eligible.
+The directory-scan regression distinguishes an incomplete size scan from
+a completed retry.
