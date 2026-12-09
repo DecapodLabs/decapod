@@ -3215,3 +3215,10 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Exact-head workspace association fixture
+
+The checkout fixture drives the production provider through a local GitHub CLI
+fixture, including a missing branch association and a verifiable exact-head
+association. It also checks unrelated repositories, ambiguity, and an active
+recorded task whose ID appears in neither the checkout path nor the branch.
