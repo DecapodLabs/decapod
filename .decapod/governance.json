@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d5b5700187b3c4554e026d901826949addfcbe59",
+    "accepted_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,74 +1088,39 @@
     }
   },
   "change": {
-    "id": "change_01M9CMNAJF789D4WYB6F8SWQ5V",
-    "base_commit": "d5b5700187b3c4554e026d901826949addfcbe59",
+    "id": "change_01M9CRPN7S979S31A9E03WZSZX",
+    "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "issue-2306-qualified-release-fixtures": {
-      "statement": "The tested workflow pair preserves the exact reviewed definitions. The runtime fixture and the Bazel rule each supply the new image workflow to the existing tests.",
-      "falsifier": "The runtime fixture misses the image workflow, Bazel cannot compile or read that input, or one release lane can use credentials without native ownership.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/validation_runtime/tests.rs",
-        "tests/release_workflow_policy.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "issue-2306-hosted-fixture-plan",
-      "summary": "Record hosted release fixture gaps and qualification scope",
-      "input_digest": "sha256:5ea1f123dcefc2495f84d9784e19d313efcd397e2ed9ffdb4616a9d82cfc1ea0"
-    },
-    {
-      "id": "issue-2306-fixture-base",
-      "summary": "Integrate signed release v0.182.4 for workflow qualification",
-      "input_digest": "sha256:5094914036c0ea1af9fa0d8daf16170bf95d4cedbc0b016d431b174ffe7cee21"
-    },
-    {
-      "id": "issue-2306-fixture-signed-plan",
-      "summary": "Bind the qualified workflow pair to the released baseline",
-      "input_digest": "sha256:c7a2ea954147fa821ffcfc7d75583ccb4fe8a25c6d09a4301a279250bb9dd9a4"
-    },
-    {
-      "id": "issue-2306-fixture-proof",
-      "summary": "Record release fixture qualification and ownership evidence",
-      "input_digest": "sha256:9a2a822687b860f6865b6b66c344dcc050ad3347d413164b59fa2c47abe503cb"
+      "id": "workspace-historical-plan",
+      "summary": "Record the historical workspace integration scope",
+      "input_digest": "sha256:1b515d9aab2da415e67ba58c339d3acc4324e6ec5ccd21af7ff544eac6b634cc"
     }
   ],
   "intents": {
-    "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V": {
+    "intent:change_01M9CRPN7S979S31A9E03WZSZX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[.github/workflows/release.yml",
-        ".github/workflows/release-images.yml",
-        ".decapod/config.toml",
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
         ".decapod/managed/specs/OPERATIONS.md",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/init_reconciliation/tests.rs",
-        "tests/release_workflow_policy.rs",
-        "tests/source_ci_profile_policy.rs",
-        ".config/build/decapod.BUILD.bzl",
-        "src/decapod/core/validation_runtime/tests.rs",
         ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+      "id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)\n\nActivate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-      "refined_intent": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)\n\nActivate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
+      "raw_intent": "Verify historical workspace integration with exact Git trees\n\nVerify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+      "refined_intent": "Verify historical workspace integration with exact Git trees\n\nVerify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1189,104 +1154,124 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
+          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "duty_id": "duty:product:customer_flow_constraints",
           "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
+          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
+          "duty_id": "duty:ux:accessible_onboarding_flow",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
+          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
+          "duty_id": "duty:commercial:pricing_entitlement_consistency",
           "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
+          "function": "commercial_org",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
+          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
+          "evidence_kind": "failing_baseline_control",
           "function": "security_privacy_data_ops",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
+          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
+          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
+        },
+        {
+          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
+          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:signup_supportability_guidance",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1300,85 +1285,51 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Continue repository delivery and record and repair observed failures | Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306) | Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-          "owner": "codex-issue-iteration-qualify-release-workflows",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "d5b5700187b3c4554e026d901826949addfcbe59"
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         }
       ],
       "human_questions": [],
-      "intent": "Activate the exact reviewed release workflow pair, copy both definitions into the runtime test fixture, and declare the image definition as a Bazel compile and runtime input. Preserve the signed controller, owned tag triggers, provider custody, and existing validation coverage.",
-      "original_request": "Continue repository delivery and record and repair observed failures",
+      "intent": "Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "Verify both workflow inputs in the runtime fixture and Bazel policy tests, then verify exact signed Actions, published artifacts, and an archive retry independent of image building."
+        "Reproduce a multi-commit rebase in a no-local legacy clone against accepted source; verify authenticated exact head and changed tree entries across both stores while preserving different content, modes, symlinks and ambiguous historical base."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The release lane split preserves public artifact and authorization contracts.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
-          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The release lane split preserves public artifact and authorization contracts.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document the independent archive retry and image delivery paths.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
-          "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The release lane split preserves public artifact and authorization contracts.",
-          "reviewed_code_fingerprint": "f2fd0e9c13d2a63b1c33d265833a54fa3a4715ec1857e21b34fa3146b954caa2",
-          "reviewed_diff_fingerprint": "541d51f42f69a4f5b4680388805999b1ff8f7417b8b87b4f4b86bb1cc5c600b7",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify the release workflow pair in Bazel and validation-runtime fixtures (#2306)",
+      "title": "Verify historical workspace integration with exact Git trees",
       "todo_ids": [
-        "bugs_01m9cmgvbygrg1x9"
+        "cicd_01m9crexj9dx1w0c"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796796357Z"
+      "updated_at": "1796798663Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0922e7c82fc781229a36df2de83284df3ff77b4f70e1c392c65e7713b790edf8",
+      "artifact_hash": "sha256:22eb3c979edce008ca4dd2a9896039e30531cdfb5bfc449ac25d3347e613309b",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+            "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+            "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
             "kind": "refined",
             "sequence": 3
           }
@@ -1392,30 +1343,21 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CMNAJF789D4WYB6F8SWQ5V",
+      "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/VALIDATION.md]",
-        ".github/workflows/release-images.yml",
-        "allow:[.github/workflows/release.yml",
-        "src/decapod/core/init_reconciliation/mod.rs",
-        "src/decapod/core/init_reconciliation/tests.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/readiness_profile/tests.rs",
-        "src/decapod/core/validation_runtime/tests.rs",
-        "tests/release_workflow_policy.rs",
-        "tests/source_ci_profile_policy.rs"
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "run_id": "branch_01M9CMNAPV4MFMYEJW5QHTV6V9",
+      "run_id": "branch_01M9CRPNC7AQRM805NTD1TNA1W",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9cmgvbygrg1x9",
+      "task_id": "cicd_01m9crexj9dx1w0c",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
