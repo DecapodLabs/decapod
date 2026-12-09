@@ -1097,6 +1097,11 @@
       "id": "issue-2306-hosted-fixture-plan",
       "summary": "Record hosted release fixture gaps and qualification scope",
       "input_digest": "sha256:5ea1f123dcefc2495f84d9784e19d313efcd397e2ed9ffdb4616a9d82cfc1ea0"
+    },
+    {
+      "id": "issue-2306-fixture-base",
+      "summary": "Integrate signed release v0.182.4 for workflow qualification",
+      "input_digest": "sha256:5094914036c0ea1af9fa0d8daf16170bf95d4cedbc0b016d431b174ffe7cee21"
     }
   ],
   "intents": {
