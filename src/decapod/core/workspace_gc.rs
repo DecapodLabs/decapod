@@ -650,6 +650,7 @@ pub fn verify_merge_with_forge_observation(
     if !verify_squash_or_merge_patch_equivalence(
         main_repo,
         candidate_dir,
+        base_branch,
         primary_base_oid,
         head_oid,
         merge_commit,
@@ -2472,10 +2473,11 @@ fn verify_merge_checked(
                         pr.number
                     ));
                 }
-                // Verify patch equivalence between the branch diff and the squash/merge commit!
+                // Check the branch changes against the authenticated integration tree.
                 let patch_equiv = verify_squash_or_merge_patch_equivalence(
                     main_repo,
                     candidate_dir,
+                    base_branch,
                     primary_base_oid,
                     head_oid,
                     merge_commit,
@@ -2556,6 +2558,7 @@ fn git_rev_parse(repo: &Path, rev: &str) -> Option<String> {
 
 fn git_commit_exists(repo: &Path, oid: &str) -> bool {
     Command::new("git")
+        .arg("--no-replace-objects")
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -2569,6 +2572,7 @@ fn git_commit_exists(repo: &Path, oid: &str) -> bool {
 
 fn git_is_ancestor(repo: &Path, ancestor: &str, descendant: &str) -> bool {
     Command::new("git")
+        .arg("--no-replace-objects")
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -2705,66 +2709,105 @@ fn verify_standalone_clone_patch_equivalence(
 fn verify_squash_or_merge_patch_equivalence(
     main_repo: &Path,
     candidate_dir: &Path,
+    base_branch: &str,
     base_oid: &str,
     head_oid: &str,
     merge_commit: &str,
 ) -> bool {
-    // 1. Direct ancestry: merge commit literally contains head_oid
     if git_is_ancestor(main_repo, head_oid, merge_commit) {
         return true;
     }
-    // 2. Patch-id equivalence between branch cumulative diff and squash commit diff
-    let merge_patch = compute_patch_id(main_repo, &["show", "--format=", merge_commit]);
     let branch_repo = if git_commit_exists(main_repo, head_oid) {
         main_repo
     } else {
         candidate_dir
     };
-    let branch_base = git_merge_base(branch_repo, base_oid, head_oid)
-        .or_else(|| git_rev_parse(branch_repo, "refs/decapod/base"))
-        .unwrap_or_else(|| base_oid.to_string());
-    let branch_patch = compute_patch_id(
-        branch_repo,
-        &["diff", &format!("{branch_base}..{head_oid}")],
-    );
-    if merge_patch.is_some() && merge_patch == branch_patch {
-        return true;
-    }
-    // 3. Tree equivalence check: diff between head_oid and base_oid has zero unmerged changes
-    //    if merge-tree or file diff shows every changed path in branch matches merge_commit tree
-    if let Ok(changed) = Command::new("git")
+
+    // A no-local historical clone may never have received the accepted merge
+    // or current base. Its recorded fork is useful only if both object stores
+    // can verify it as an ancestor of the authenticated integration and head.
+    let branch_base = git_merge_base(branch_repo, merge_commit, head_oid).or_else(|| {
+        let remote_base = format!("refs/remotes/origin/{base_branch}");
+        ["refs/decapod/base", remote_base.as_str()]
+            .into_iter()
+            .filter_map(|reference| git_rev_parse(branch_repo, reference))
+            .filter_map(|tip| git_merge_base(branch_repo, &tip, head_oid))
+            .find(|fork| {
+                git_is_ancestor(main_repo, fork, merge_commit)
+                    && git_is_ancestor(main_repo, fork, base_oid)
+            })
+    });
+    let Some(branch_base) = branch_base else {
+        return false;
+    };
+    let Ok(changed_paths) = Command::new("git")
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(branch_repo)
         .args([
-            "-C",
-            branch_repo.to_str().unwrap_or("."),
-            "diff",
+            "diff-tree",
+            "--no-commit-id",
             "--name-only",
-            &format!("{branch_base}..{head_oid}"),
+            "--no-renames",
+            "-r",
+            "-z",
+            &branch_base,
+            head_oid,
         ])
         .bounded_output(CONTROL_TIMEOUT)
-        && changed.status.success()
-    {
-        let files: Vec<String> = String::from_utf8_lossy(&changed.stdout)
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty())
-            .map(str::to_string)
-            .collect();
-        if !files.is_empty() && git_commit_exists(main_repo, head_oid) {
-            let all_match = files.iter().all(|f| {
-                let b_blob = git_rev_parse(main_repo, &format!("{head_oid}:{f}"));
-                let m_blob = git_rev_parse(main_repo, &format!("{merge_commit}:{f}"));
-                b_blob == m_blob
-            });
-            if all_match {
-                return true;
-            }
-        }
+    else {
+        return false;
+    };
+    let Some(paths) = changed_paths.stdout.strip_suffix(&[0]) else {
+        return false;
+    };
+    if !changed_paths.status.success() || paths.is_empty() {
+        return false;
     }
-    false
+
+    let Some(head_entries) = git_tree_entries(branch_repo, head_oid) else {
+        return false;
+    };
+    let Some(merged_entries) = git_tree_entries(main_repo, merge_commit) else {
+        return false;
+    };
+    // Compare the mode, kind, and object ID at each changed path. Patch IDs
+    // normalize whitespace and one rebased commit need not be the whole PR.
+    paths
+        .split(|byte| *byte == 0)
+        .all(|path| !path.is_empty() && head_entries.get(path) == merged_entries.get(path))
+}
+
+fn git_tree_entries(repo: &Path, commit: &str) -> Option<HashMap<Vec<u8>, Vec<u8>>> {
+    let output = Command::new("git")
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(repo)
+        .args(["ls-tree", "--full-tree", "-r", "-z", commit])
+        .bounded_output(CONTROL_TIMEOUT)
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    if output.stdout.is_empty() {
+        return Some(HashMap::new());
+    }
+    output
+        .stdout
+        .strip_suffix(&[0])?
+        .split(|byte| *byte == 0)
+        .map(|entry| {
+            let mut fields = entry.splitn(2, |byte| *byte == b'\t');
+            let metadata = fields.next()?;
+            let path = fields.next()?;
+            Some((path.to_vec(), metadata.to_vec()))
+        })
+        .collect()
 }
 
 fn git_merge_base(repo: &Path, a: &str, b: &str) -> Option<String> {
     let out = Command::new("git")
+        .arg("--no-replace-objects")
         .args(["-C", repo.to_str().unwrap_or("."), "merge-base", a, b])
         .bounded_output(CONTROL_TIMEOUT)
         .ok()?;
