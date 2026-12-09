@@ -1113,6 +1113,11 @@
       "id": "issue-2035-verified-task-workstream",
       "summary": "Record verified task workstream admission",
       "input_digest": "sha256:52e1a216a25473bae554d524f713a31a2808131ae59d7777bb9961a18c8efc14"
+    },
+    {
+      "id": "workspace-task-budget-merge-2327",
+      "summary": "Integrate accepted lifecycle ledger and capacity changes",
+      "input_digest": "sha256:0522ef6af9f75ccc3e47bb6cd1947b0c21d2803b66299197486b94a10c167fc2"
     }
   ],
   "intents": {
