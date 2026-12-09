@@ -619,3 +619,12 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Recovering an association after a standalone branch rename
+
+When an owned standalone checkout has no matching merged pull request by branch
+name, workspace GC asks GitHub for pull requests associated with the exact local
+commit. The head and destination must belong to the same canonical repository,
+the result must be unambiguous, and the protected base must contain an accepted
+merge that contains the exact head. The resolved checkout still needs recorded
+ownership and the ordinary custody, liveness and unpublished-work checks.
