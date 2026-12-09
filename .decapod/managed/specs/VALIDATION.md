@@ -1899,6 +1899,11 @@ integration workers retain their artifact-only mode and inherit the verified R
 executor through the measured preparation dependency. No candidate receipt can
 choose the expected recipe, required suite or readiness outcome.
 
+The GitHub source-CI carrier explicitly exits when the captured base is not
+an immutable commit ID. Its policy tests exercise both the system Bash on
+macOS and current Bash, keeping rollout fallback restricted to its reviewed
+cases and preserving the executor and subject checks.
+
 The protocol is finite and provider-specific. Changed workflow/local-action
 semantics, new providers and unsupported accepted executor contracts require a
 reviewed controller adapter. Native validation retains its existing strict
