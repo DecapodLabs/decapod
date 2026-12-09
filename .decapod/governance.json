@@ -1092,6 +1092,16 @@
     "base_commit": "546940520bef8b8bf7fc69cefe08f3c0ce821787",
     "target_base": "origin/master"
   },
+  "claims": {
+    "cloud-workspace-signin-first": {
+      "statement": "Workspace status puts Cloud sign-in first for a signed-out Cloud checkout and retains local task custody guidance.",
+      "falsifier": "A signed-out Cloud checkout presents task claim before sign-in, Local gains a Cloud blocker, or Cloud creates a local datastore.",
+      "status": "supported",
+      "proof_refs": [
+        "test: isolated signed-out Cloud and Local workspace command"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "signed-out-cloud-workspace-status",
@@ -1167,6 +1177,11 @@
       "id": "workspace-cloud-auth-reviewed",
       "summary": "Bind the Cloud workspace review to the exact source",
       "input_digest": "sha256:b2e3099560a3f39ab009ca598596521f0dac4b5afda034515028078eb9561855"
+    },
+    {
+      "id": "workspace-cloud-auth-claim",
+      "summary": "Bind the independently tested workspace diagnostic claim",
+      "input_digest": "sha256:b7338e26d5e0f1e1cccd125912afae926f3f2e5f4aa4d1d8e10812e180811ed1"
     }
   ],
   "intents": {
