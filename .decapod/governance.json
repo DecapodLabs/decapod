@@ -1100,6 +1100,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    "issue-2306-v1821-scope-parity": {
+      "statement": "All 36 non-Buildkite readiness tests passed on the exact signed release source with the two controller files. The reviewed workflow pair preserves source proof obligations and rejects partial activation.",
+      "falsifier": "The controller admits a partial or foreign workflow pair, or the reviewed pair changes ordinary source proof obligations.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1122,6 +1130,11 @@
       "id": "issue-2306-v1821-base",
       "summary": "Integrate signed v0.182.1 into the paired release workflow controller candidate",
       "input_digest": "sha256:f3fc810342cd79c9ac2cb915348fa02654feeaad04cef6ccd780fefacc979a1d"
+    },
+    {
+      "id": "issue-2306-v1821-proof",
+      "summary": "Record v0.182.1 paired release workflow proof evidence",
+      "input_digest": "sha256:66fdc87efed9555a866c6d5a93317328842b918b5c125fd8bf9d80206b234015"
     }
   ],
   "intents": {
@@ -1310,34 +1323,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
-          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
-          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
-          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
+          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
+          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
+          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
-          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
-          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
-          "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
+          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
+          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
+          "spec_material_hash": "f2798e679ad7bae7bd51a2f7a83b56dd01c75a04cab7be3435d39228f9ea16e3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
-          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
-          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
+          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
+          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
-          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
-          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
-          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+          "reason": "This controller admits a reviewed workflow pair while retaining existing workflow files, source obligations, and release authority.",
+          "reviewed_code_fingerprint": "b9a7796bb75f9172ba40ba86b1afc7ce5437ec7fecf84ea0e566502c5c6e3c9f",
+          "reviewed_diff_fingerprint": "d53cbf4f9d2146404863d087e09d8c5b731968e8f523c99e5392e78b99ee25f3",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
@@ -1348,7 +1361,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796751601Z"
+      "updated_at": "1796775134Z"
     },
     "trajectory": {
       "active_boundaries": [
