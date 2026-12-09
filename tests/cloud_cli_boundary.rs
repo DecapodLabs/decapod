@@ -309,7 +309,7 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
         store.calls(),
         ["list", "add", "list", "list", "claim", "complete", "list"]
     );
-    assert_eq!(*factory.builds.lock().expect("builds lock"), 8);
+    assert_eq!(*factory.builds.lock().expect("builds lock"), 7);
     assert!(
         factory
             .identities
