@@ -1388,6 +1388,11 @@
       "id": "consent-lint-projection-.manifest.json",
       "summary": "Refresh consent source evidence in .manifest.json",
       "input_digest": "sha256:07a83365787c63ac1ca0ca6412139e492afd1ef82115e37afde7b64d48ca8fc8"
+    },
+    {
+      "id": "consent-lint-projection-ARCHITECTURE.md",
+      "summary": "Refresh consent source evidence in ARCHITECTURE.md",
+      "input_digest": "sha256:c694a8a9867c9b3d091307bc42dae459fb2ad7fc6f72bb0f4339d476d5792d48"
     }
   ],
   "intents": {
