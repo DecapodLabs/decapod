@@ -1097,6 +1097,11 @@
       "id": "workspace-inventory-plan",
       "summary": "Record authoritative workspace inventory scope",
       "input_digest": "sha256:da079fd8555b91de139c312d3a1cf90530731bba3cb946311ecf7397bc62235d"
+    },
+    {
+      "id": "issue-2035-accepted-source",
+      "summary": "Integrate accepted source for authoritative lifecycle inventory",
+      "input_digest": "sha256:b0340da105e17eddfdeeb4f6bdd07c9fd34bf502b3b133d58c4519a0dcc8b526"
     }
   ],
   "intents": {

@@ -86,9 +86,19 @@ fn preparation_research_preserves_release_boundaries_without_self_authorization(
     let proposed_text = std::str::from_utf8(proposed).unwrap();
     let accepted = include_str!("../../../../.github/workflows/release.yml");
     let artifact_jobs = "\n  # Run 'cargo dist plan'";
+    let proposal = proposed_text.split_once(artifact_jobs).unwrap().1;
+    let image_job = "  publish-decapod-image:\n";
+    let local_archives = "  # Build and packages all the platform-specific things";
+    let (before_images, proposal_with_images) = proposal.split_once(image_job).unwrap();
+    let (proposal_images, after_images) = proposal_with_images.split_once(local_archives).unwrap();
     assert_eq!(
         accepted.split_once(artifact_jobs).unwrap().1,
-        proposed_text.split_once(artifact_jobs).unwrap().1
+        format!("{before_images}{local_archives}{after_images}")
+    );
+    let accepted_images = include_str!("../../../../.github/workflows/release-images.yml");
+    assert_eq!(
+        accepted_images.split_once(image_job).unwrap().1.trim_end(),
+        proposal_images.trim_end()
     );
     let owner = |text: &str| {
         text.split_once("\n  release-owner:")
