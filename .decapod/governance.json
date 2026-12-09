@@ -1092,6 +1092,18 @@
     "base_commit": "4f9ffd6adfe2766466f985a32ae7bf2ad155626d",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2035-authoritative-inventory": {
+      "statement": "Storage reports and capacity calculations require authoritative lifecycle inventory and distinguish an absent ledger from a corrupt one.",
+      "falsifier": "A corrupt Local ledger produces an empty inventory, a storage inspection creates a database, or capacity calculation ignores an invalid lifecycle record.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_storage.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "workspace-inventory-plan",
@@ -1107,6 +1119,11 @@
       "id": "issue-2035-requalified-plan",
       "summary": "Bind lifecycle inventory scope to accepted source",
       "input_digest": "sha256:7460bf98141630e7d97594842be52799558d8897417c866d60d4a4fb93e70736"
+    },
+    {
+      "id": "issue-2035-verified-inventory",
+      "summary": "Record verified authoritative workspace inventory",
+      "input_digest": "sha256:92e85bd3583cfb731c8043dd2a9e545491ba5853d5e3894ca0b8b058d64e6f88"
     }
   ],
   "intents": {
@@ -1312,6 +1329,40 @@
         "A corrupt or inaccessible ledger yields explicit failure under storage and admission, a new empty ledger remains valid, and the Cloud path creates no project-local SQLite."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Document the authoritative inventory dependency of storage and capacity decisions.",
+          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
+          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
+          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
+          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
+          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
+          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The same lifecycle and capacity calls now propagate an explicit failure when the authoritative inventory cannot be read.",
+          "reviewed_code_fingerprint": "92b4c2b5ab2da2c88c927d3b5ada72215beba8de41ca388025942ff61d708d4b",
+          "reviewed_diff_fingerprint": "3fbb74780b2ff93738abb5531336f2607e91619ba18a64bf4109a8de857f9a8b",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve authoritative workspace inventory failures during host admission",
@@ -1320,7 +1371,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796798858Z"
+      "updated_at": "1796799366Z"
     },
     "trajectory": {
       "active_boundaries": [
