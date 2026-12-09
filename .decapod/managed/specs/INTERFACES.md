@@ -3274,3 +3274,7 @@ A successful `validate.run` returns the verified Local scope as
 scopes prove the accepted repository contract and return
 `publication_ready: false`. The same Local scope appears in the direct
 CLI validation report.
+
+## Sender-bound Cloud consent for policy transitions (#2322)
+
+`govern policy request-consent` accepts a stable operation UUID and rationale and reports the scoped request state and browser URL. `govern policy consent-status` reads the exact request through the requesting Cloud account. `govern policy consume --cloud-decision-id` verifies the settled approval as live for the current committed transition.
