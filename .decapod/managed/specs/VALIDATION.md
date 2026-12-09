@@ -3215,3 +3215,10 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Standalone Git uniqueness regression
+
+The fixture compares a clean integrated standalone clone with clones
+holding a private reference, an annotated tag absent from the canonical
+ref inventory, and a commit visible only in another branch's reflog.
+Only the clean clone is retired.
