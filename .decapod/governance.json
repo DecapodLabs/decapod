@@ -1128,6 +1128,11 @@
       "id": "sup-00-governance-journal",
       "summary": "Record supervisory re-entry (#2053/#2054) and #2277 Phase 2 governance plan, claims, and trajectory",
       "input_digest": "sha256:b5d4d8e888ab236306ec267c4adcb5cf4af3923c81cf2d405f802d8682514ada"
+    },
+    {
+      "id": "sup-23-spec-reviews",
+      "summary": "Record current-content-bound Living Spec reviews for supervisory re-entry (#2053/#2054/#2277)",
+      "input_digest": "sha256:356281d2a066217d5832f702ba0aeeb099b8cd955f241c8ec55aabf4824fc77a"
     }
   ],
   "intents": {
@@ -1167,6 +1172,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md documenting strictly read-only capture_observation_with + PRAGMA query_only SQLite reads, anti-fabrication edge semantics, P0 hygiene barrier, and #2277 Phase 2 catalog reconciliation.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "spec_material_hash": "f468b36b72e475e03724903e6f9b58f1ae38754cd7d07461b46e6ea5c5ded77e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md documenting observe.supervisory RPC/HTTP/CLI contract, SupervisoryReentryQuery/Projection fields, read_side_observation_operations catalog, and verification suites.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; no new daemon, background process, database migration, or operational deployment steps are introduced.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed against supervisory re-entry (#2053/#2054) and #2277 Phase 2 changes; observe.supervisory is strictly read-only, non-authoritative, PRAGMA query_only, and preserves all P0 #1949/#2294 boundaries without expanding trust or authority.",
+          "reviewed_code_fingerprint": "112d2cfc9c7bc07ce07d5f02a96ce1d2665f9e7cb08278fdc44aa889954c863e",
+          "reviewed_diff_fingerprint": "4afad7c5dbbeec1f92649663f2075189e581e715e15452e69dd632a9a5e90fe8",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Supervisory Re-entry Delta (#2053/#2054) & #2277 Phase 2 Read-Side Operation Coverage",
@@ -1175,7 +1214,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796786770Z"
+      "updated_at": "1796788464Z"
     },
     "trajectory": {
       "active_boundaries": [
