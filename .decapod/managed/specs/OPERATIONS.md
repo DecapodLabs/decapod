@@ -619,3 +619,13 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Integration evidence for historical standalone workspaces
+
+The existing collector verifies an authenticated merged pull request against
+its local accepted base. When the source and integration commits are in
+separate Git object stores, the clone's fork must be an ancestor of both
+the checkout and the authenticated integration. For a squash or rebase,
+each changed path must match the integration tree by type, mode, and
+object ID. Reclamation also requires ownership, current custody,
+quiescence, and a clean checkout.
