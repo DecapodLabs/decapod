@@ -1117,6 +1117,11 @@
       "id": "workspace-reserve-v01825-merge",
       "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
       "input_digest": "sha256:70a579288572fd68e34d5a25a939bd8706120596a8564ff1bc6337d751550d4a"
+    },
+    {
+      "id": "workspace-reserve-v01825-policy",
+      "summary": "Bind existing workspace evidence to the signed release base",
+      "input_digest": "sha256:565f2ebd35ded2063ab01a50d95e67df42a0f37d8b82e4ca9d6761961e8816b7"
     }
   ],
   "intents": {
@@ -1342,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796800019Z"
+      "updated_at": "1796800964Z"
     },
     "trajectory": {
       "active_boundaries": [
