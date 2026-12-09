@@ -1112,6 +1112,14 @@
       "proof_refs": [
         "tests/dactyl_consumer_qualification_166_168.rs"
       ]
+    },
+    {
+      "id": "d26-22-spec-reviews",
+      "summary": "chore(governance): bind Living Spec reviews for signed v0.182.5 (#166/#168/#2277)",
+      "input_digest": "sha256:8c289ea189553851444398b6bd3837d982f06362914ebe09036d6989d401242d",
+      "proof_refs": [
+        "tests/dactyl_consumer_qualification_166_168.rs"
+      ]
     }
   ],
   "intents": {
@@ -1151,6 +1159,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented dactyl-db =0.26.0 lockfile pin, MODULE.bazel.lock sync, and end-to-end #166/#168 refusal wiring across error, cloud_client, cloud_proof, rpc, and lib on v0.182.5.",
+          "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
+          "spec_material_hash": "bf28296291d1228e677e50a7103471c339d92450451ee16a25352995be21fa89"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented all 12 portable CloudAuthErrorCode snake_case codes, RPC failure classes, and tests/dactyl_consumer_qualification_166_168.rs consumer contract on v0.182.5.",
+          "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
+          "spec_material_hash": "e5e5a7682839ca6b474a3cee05b81ecd181f3a9f78fb7feada0794241ef0cfcf"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operator lifecycle, deployment, or runtime operational procedure changed; only generated attestation refreshed.",
+          "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
+          "spec_material_hash": "c6c8ef3d9f61ba2f96f316d21e0e63d6b80313d6ae25c94a8be11a525db2f395"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Existing fail-closed security invariants and authorization boundaries are preserved and tightened via typed refusals without changing security policy.",
+          "reviewed_code_fingerprint": "747c85f85f50b983ca0bdbb3facc92ba4d9c1f565b4829ba997fe30e078cdb3c",
+          "reviewed_diff_fingerprint": "e661cafddad50320e85f65a08ae0f471ed385c58f7c6b819ed9bc1b21c685962",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Consume dactyl-db 0.26.0 and qualify #166/#168 through Decapod CLI/RPC (#2277 Phase 3)",
@@ -1159,7 +1201,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796810575Z"
+      "updated_at": "1796810738Z"
     },
     "trajectory": {
       "active_boundaries": [
