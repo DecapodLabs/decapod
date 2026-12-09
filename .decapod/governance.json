@@ -1137,6 +1137,11 @@
       "id": "snapshot-ref-projection-INTERFACES.md",
       "summary": "Refresh native snapshot evidence in INTERFACES.md",
       "input_digest": "sha256:7c8089093e1a3868fbd72bb924bceceae623e7d95c0e1b9fc6c85665852e2d82"
+    },
+    {
+      "id": "snapshot-ref-projection-OPERATIONS.md",
+      "summary": "Refresh native snapshot evidence in OPERATIONS.md",
+      "input_digest": "sha256:05fd90a87facb3dff2860a75fbc6395f52450689ac5dd8da30e58f112bdf9726"
     }
   ],
   "intents": {
