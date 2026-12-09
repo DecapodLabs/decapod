@@ -1102,6 +1102,11 @@
       "id": "issue-2034-accepted-source",
       "summary": "Integrate the accepted release-workflow source for workspace validation",
       "input_digest": "sha256:1ee24b5a04741603cf452c578f7d82452a30dc6a218ae165f6dceededee79f16"
+    },
+    {
+      "id": "issue-2034-requalified-plan",
+      "summary": "Bind the workspace continuation scope to accepted source",
+      "input_digest": "sha256:67eae358838e9a9fef6b7f283d75ccda0b3fc4ff0cf937eb5efd796f6c2a39f9"
     }
   ],
   "intents": {
@@ -1295,7 +1300,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796797375Z"
+      "updated_at": "1796798465Z"
     },
     "trajectory": {
       "active_boundaries": [
