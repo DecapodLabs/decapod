@@ -1912,6 +1912,15 @@ fn supplemental_worker_executes_locked_rust_and_retains_failure_without_source_w
         &["commit", "-m", "require unavailable reserve"],
     );
     accept_current_base(&f);
+    let relaxed_config = accepted_config.replace("9223372036854775807", "0");
+    write_source(&f, CONFIG, relaxed_config.as_bytes());
+    run(&f.options.root, &["add", CONFIG]);
+    run(
+        &f.options.root,
+        &["commit", "-m", "explicitly accept zero reserve"],
+    );
+    let available_base = run(&f.options.root, &["rev-parse", "HEAD"]);
+
     f.options.max_input_bytes = 8 * 1024 * 1024 * 1024;
     f.options.max_files = 200_000;
     f.options.timeout = Duration::from_secs(180);
@@ -2021,7 +2030,10 @@ fn main() {
     );
     assert!(!blocked.join("rust-workers").exists());
 
-    accept_current_base(&f);
+    run(
+        &f.options.root,
+        &["update-ref", &f.options.accepted_base_ref, &available_base],
+    );
     let mut project = load_project(&f.options, &mut budget).unwrap();
     let identity = native_proof::capture_current_identity(
         &project.identity_inputs,
