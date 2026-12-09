@@ -1401,9 +1401,11 @@ pub fn run_gc_with_providers(
                 .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
         if !has_trusted_ownership {
             if options.legacy_plan {
-                report
-                    .legacy_plan
-                    .push(build_legacy_backfill_entry(&dir_path, &persisted_path));
+                report.legacy_plan.push(build_legacy_backfill_entry(
+                    &dir_path,
+                    &persisted_path,
+                    is_cloud,
+                ));
             }
             report.skipped.push(SkippedWorkspace {
                 path: persisted_path,
@@ -1444,7 +1446,7 @@ pub fn run_gc_with_providers(
             continue;
         }
 
-        if let Some((reason, detail)) = checkout_state_blocker(&dir_path) {
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path, is_cloud) {
             report.skipped.push(SkippedWorkspace {
                 path: persisted_path,
                 reason,
@@ -1569,7 +1571,7 @@ pub fn run_gc_with_providers(
             continue;
         }
 
-        if let Some((reason, detail)) = checkout_state_blocker(&dir_path) {
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path, is_cloud) {
             report.skipped.push(SkippedWorkspace {
                 path: persisted_path,
                 reason,
@@ -2795,9 +2797,9 @@ fn git_merge_base(repo: &Path, a: &str, b: &str) -> Option<String> {
 
 /// Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones.
 /// Returns `Some((reason, detail))` when the workspace MUST be preserved.
-fn checkout_state_blocker(path: &Path) -> Option<(String, String)> {
+fn checkout_state_blocker(path: &Path, is_cloud: bool) -> Option<(String, String)> {
     use workspace_storage::CheckoutStateProtection;
-    match workspace_storage::checkout_state_protection(path) {
+    match workspace_storage::checkout_state_protection(path, is_cloud) {
         Ok(None) => None,
         Ok(Some(CheckoutStateProtection::GovernanceState)) => Some((
             "workspace_governance_state".into(),
@@ -3131,7 +3133,11 @@ fn check_reflog_unique_commits(
     None
 }
 
-fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyBackfillEntry {
+fn build_legacy_backfill_entry(
+    dir_path: &Path,
+    persisted_path: &str,
+    is_cloud: bool,
+) -> LegacyBackfillEntry {
     let detected_kind = if dir_path.join(".git").is_file() {
         "linked_worktree"
     } else if dir_path.join(".git").is_dir() {
@@ -3152,7 +3158,7 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
         branch,
         has_uncommitted_or_unique_work: dirty
             || ignored_assets
-            || checkout_state_blocker(dir_path).is_some(),
+            || checkout_state_blocker(dir_path, is_cloud).is_some(),
         operator_steps: vec![
             format!(
                 "Inspect contents and git status under `{persisted_path}` (no receipt was forged)."
