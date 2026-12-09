@@ -1089,7 +1089,11 @@ pub fn run_gc_with_providers(
     };
 
     // Load unified ledger records (Local SQLite projection or Cloud machine-local ledger)
-    let ledger_records = workspace_ledger::list_resources(&canonical_main).unwrap_or_default();
+    let ledger_records = workspace_ledger::list_resources(&canonical_main).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_LEDGER_UNAVAILABLE: cannot read the authoritative workspace lifecycle inventory; workspace and build scratch resources were preserved: {error}"
+        ))
+    })?;
     let mut ledger_by_path: HashMap<PathBuf, ManagedResourceRecord> = HashMap::new();
     let mut scratch_candidates: Vec<ManagedResourceRecord> = Vec::new();
     for rec in ledger_records {
