@@ -3215,3 +3215,7 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+## Sender-bound Cloud consent for policy transitions (#2322)
+
+Verify normal CLI dispatch, exact signed request and readback, safe operation replay, rejection of mismatched subject or browser origin, and separation of stored decisions from live authority. Hosted acceptance separately observes an authorized human decision and the released CLI resuming governed work.
