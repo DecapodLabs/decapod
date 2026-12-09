@@ -2001,6 +2001,11 @@ executed Rust tests. Actual loader fallback, native worker compilation, Metal
 probe/model inference, independent backbone parity and readiness holdout proof
 remain outstanding and must run through the accepted released controller.
 
+The checkout retirement fixture uses real linked and standalone Git checkouts.
+It preserves populated and corrupt databases, sidecars, nested checkouts and
+symlinked state. A zero-byte placeholder and a pristine SQLite shell allow
+retirement, with measured allocated bytes and durable cleanup receipts.
+
 ## Supplemental Rust worker verification
 
 Generic configured Rust prerequisites must execute through the bounded physical
