@@ -1128,6 +1128,11 @@
       "id": "workspace-convergence-v01825-merge",
       "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
       "input_digest": "sha256:cad910952d5c5f14a58e6556fd8ffc629af991d819cf3f26ac29489be0410e18"
+    },
+    {
+      "id": "workspace-convergence-v01825-policy",
+      "summary": "Bind existing workspace evidence to the signed release base",
+      "input_digest": "sha256:d57b755274981ba2ec1c60a1674614529bf47f438c00fe9e788d4e909c8de92c"
     }
   ],
   "intents": {
@@ -1355,7 +1360,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796798517Z"
+      "updated_at": "1796800853Z"
     },
     "trajectory": {
       "active_boundaries": [
