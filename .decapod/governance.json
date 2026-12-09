@@ -1473,6 +1473,11 @@
       "id": "cloud-consent-reconcile-projection-546940520-INTENT.md",
       "summary": "Refresh reviewed release evidence in INTENT.md",
       "input_digest": "sha256:7e7942bac9b4d1f21bdd0261e91ad9f90d23ce1c8ed65ab49ee9879ff7a78000"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-546940520-INTERFACES.md",
+      "summary": "Refresh reviewed release evidence in INTERFACES.md",
+      "input_digest": "sha256:4cfd1142b12d89904eb1ceda6c4d9802a2d50bc6f3d98cbed22dbe0f74f9713b"
     }
   ],
   "intents": {
