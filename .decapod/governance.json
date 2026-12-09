@@ -1423,6 +1423,11 @@
       "id": "consent-lint-projection-SEMANTICS.md",
       "summary": "Refresh consent source evidence in SEMANTICS.md",
       "input_digest": "sha256:19b172d8492c0acf0027fe9355ee0034fc1497151dcd6023002118e3ea571ffc"
+    },
+    {
+      "id": "consent-lint-projection-VALIDATION.md",
+      "summary": "Refresh consent source evidence in VALIDATION.md",
+      "input_digest": "sha256:0878e4cec89603cdc4f336a5ce23cde5d81c56d1f5d708a7d688e53f7a8b7c8d"
     }
   ],
   "intents": {
