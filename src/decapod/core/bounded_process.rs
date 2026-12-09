@@ -415,7 +415,7 @@ impl BoundedCommand for Command {
         limits: ProcessLimits,
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture> {
-        self.capture_with_ceiling(None, limits, cancel, MAX_OUTPUT_BYTES)
+        self.capture_with_ceiling(None, limits, cancel, MAX_OUTPUT_BYTES, None)
     }
     fn bounded_capture_with_stdin(
         &mut self,
@@ -423,14 +423,14 @@ impl BoundedCommand for Command {
         limits: ProcessLimits,
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture> {
-        self.capture_with_ceiling(Some(stdin_bytes), limits, cancel, MAX_OUTPUT_BYTES)
+        self.capture_with_ceiling(Some(stdin_bytes), limits, cancel, MAX_OUTPUT_BYTES, None)
     }
     fn bounded_artifact_capture(
         &mut self,
         limits: ProcessLimits,
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture> {
-        self.capture_with_ceiling(None, limits, cancel, 256 * 1024 * 1024 + 64 * 1024)
+        self.capture_with_ceiling(None, limits, cancel, 256 * 1024 * 1024 + 64 * 1024, None)
     }
     fn bounded_stream_stdout(
         &mut self,
@@ -580,6 +580,19 @@ impl BoundedCommand for Command {
         }
     }
 }
+pub(crate) type ProcessCheck<'a> = &'a mut dyn FnMut() -> io::Result<()>;
+
+// The standalone Laya crate also includes this module, without controlled proofs.
+#[allow(dead_code)]
+pub(crate) fn bounded_capture_with_check(
+    command: &mut Command,
+    limits: ProcessLimits,
+    cancel: &Cancellation,
+    process_check: ProcessCheck<'_>,
+) -> io::Result<ProcessCapture> {
+    command.capture_with_ceiling(None, limits, cancel, MAX_OUTPUT_BYTES, Some(process_check))
+}
+
 trait CaptureWithCeiling {
     fn capture_with_ceiling(
         &mut self,
@@ -587,6 +600,7 @@ trait CaptureWithCeiling {
         limits: ProcessLimits,
         cancel: &Cancellation,
         ceiling: usize,
+        process_check: Option<ProcessCheck<'_>>,
     ) -> io::Result<ProcessCapture>;
 }
 impl CaptureWithCeiling for Command {
@@ -596,7 +610,9 @@ impl CaptureWithCeiling for Command {
         limits: ProcessLimits,
         cancel: &Cancellation,
         ceiling: usize,
+        process_check: Option<ProcessCheck<'_>>,
     ) -> io::Result<ProcessCapture> {
+        let mut process_check = process_check;
         if limits.timeout.is_zero()
             || limits.max_output_bytes == 0
             || limits.max_output_bytes > ceiling
@@ -611,6 +627,9 @@ impl CaptureWithCeiling for Command {
                 io::ErrorKind::Interrupted,
                 "cancelled before spawn",
             ));
+        }
+        if let Some(check) = process_check.as_mut() {
+            check()?;
         }
         #[cfg(not(unix))]
         {
@@ -687,12 +706,21 @@ impl CaptureWithCeiling for Command {
             nonblocking(&stderr)?;
             let mut out = Vec::new();
             let mut err = Vec::new();
+            let check_interval = Duration::from_millis(250);
+            let mut last_check = started;
             let termination = loop {
                 if cancel.is_cancelled() {
                     break Termination::Cancelled;
                 }
                 if started.elapsed() >= limits.timeout {
                     break Termination::TimedOut;
+                }
+                if let Some(check) = process_check.as_mut()
+                    && last_check.elapsed() >= check_interval
+                {
+                    // Returning early drops the owned group and reaps its leader.
+                    check()?;
+                    last_check = Instant::now();
                 }
                 let previous_progress = out.len() + err.len() + stdin_written;
                 if let Some(pipe) = stdin_pipe.as_mut() {
@@ -755,6 +783,11 @@ impl CaptureWithCeiling for Command {
             drop(stdin_pipe);
             child.terminate();
             let status = child.reap()?;
+            if termination == Termination::Exited
+                && let Some(check) = process_check.as_mut()
+            {
+                check()?;
+            }
             // At most a pipe's buffered data remains after group termination. We
             // never wait for EOF, so inherited writers cannot hold up cleanup.
             let noisy_out = drain_final(&mut stdout, &mut out, limits.max_output_bytes)?;
@@ -780,6 +813,43 @@ impl CaptureWithCeiling for Command {
 #[cfg(test)]
 mod artifact_budget_tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn live_process_check_terminates_and_reaps_owned_child() {
+        let directory = tempfile::tempdir().unwrap();
+        let leader = directory.path().join("leader");
+        let mut command = Command::new("/bin/sh");
+        command
+            .args([
+                "-c",
+                "printf '%s\\n' \"$$\" > \"$1\"; exec sleep 30",
+                "fixture",
+            ])
+            .arg(&leader);
+        let capture = bounded_capture_with_check(
+            &mut command,
+            ProcessLimits {
+                timeout: Duration::from_secs(10),
+                max_output_bytes: 1024,
+            },
+            &Cancellation::default(),
+            &mut || {
+                if std::fs::read_to_string(&leader).is_ok_and(|text| !text.is_empty()) {
+                    return Err(io::Error::other("fixture reserve crossed"));
+                }
+                Ok(())
+            },
+        );
+        assert_eq!(capture.unwrap_err().to_string(), "fixture reserve crossed");
+        let pid: libc::pid_t = std::fs::read_to_string(leader)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        assert_eq!(unsafe { libc::kill(pid, 0) }, -1);
+        assert_eq!(io::Error::last_os_error().raw_os_error(), Some(libc::ESRCH));
+    }
     #[test]
     fn artifact_allowance_does_not_expand_ordinary_process_capture() {
         let limits = ProcessLimits {
