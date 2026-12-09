@@ -1391,6 +1391,7 @@ fn prepare_workspace_clone(
     let workspaces_root = repo.join(".decapod").join("workspaces");
     crate::core::fs_permissions::ensure_private_dir(&workspaces_root)
         .map_err(error::DecapodError::IoError)?;
+    let _admission_lease = crate::core::workspace_lifecycle::acquire_admission_lease(repo)?;
     let admission = crate::core::workspace_capacity::admit_new_workspace(
         repo,
         &workspaces_root,
