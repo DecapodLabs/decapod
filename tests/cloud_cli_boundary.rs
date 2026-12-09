@@ -262,15 +262,14 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
         &factory,
     )
     .expect_err("a hosted claim cannot renew without a hosted write");
-    let renewal_msg = renewal.to_string();
     assert!(
-        matches!(
-            renewal,
-            DecapodError::CloudAuth(_) | DecapodError::ValidationError(_)
-        ) && (renewal_msg.contains("CLOUD_")
-            || renewal_msg.contains("Dactyl cloud")
-            || renewal_msg.contains("login")),
-        "hosted renew without bound custody / configured transport must fail closed with typed cloud error: {renewal_msg}"
+        matches!(&renewal, DecapodError::ValidationError(message)
+            if message.starts_with("CLOUD_CUSTODY_UNBOUND:")),
+        "hosted renew must reject missing custody before authentication: {renewal}"
+    );
+    assert!(
+        !todo_db.exists(),
+        "unbound renewal must not initialize SQLite"
     );
     let route = BackendRoute::Cloud {
         repository: resolve_repository_identity(project.path()).expect("fixture repository"),
