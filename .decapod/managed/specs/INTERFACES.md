@@ -1,3 +1,12 @@
+## Zero-Write Read-Only Observability RPC & Snapshot Storage Contracts (#2247)
+
+- **Process, stdin, HTTP, and library RPC surfaces (`src/decapod/lib.rs`)**:
+  - Preserves the exact `RpcResponse` JSON envelope, CLI parity with `decapod observe <subcommand>`, and fail-closed refusals (cross-scope `CROSS_SCOPE_DENIED`, untrusted branch policy, and invalid/unsupported `[repo].backend` config) across all 8 operations in `ALLOWLISTED_OBSERVE_RPC_OPS` while guaranteeing zero filesystem creation or modification on cold, warm, and active-WAL Local repositories.
+- **Internal storage primitives (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`)**:
+  - Exports `StorageLock::acquire_existing_shared_readonly(db_path, timeout) -> Result<Option<StorageLock>, DecapodError>` and `db::{ReadonlySnapshotConnection, db_connect_readonly_snapshot_bounded}` for physically zero-write read-only queries over live WAL SQLite datastores through the Dactyl `AccessMode::ReadOnly` seam.
+- **Integration verification (`tests/observability_projections.rs`)**:
+  - `issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_writes` asserts byte-identity across all non-Git files (including `decapod.db`, `decapod.db-wal`, `decapod.db-shm` offset 104, `migrations/catalog.json`, `version_counter.json`, and absence of `decapod.db.lock` / `traces.jsonl`) across cold checkouts (`--op` and `--stdin`), warm checkouts (`--op`, `--stdin`, `execute_library_rpc`, and CLI parity), active uncheckpointed WAL writers (confirming live WAL event visibility), and fail-closed cross-scope and unsupported-backend refusals.
+
 ## Supervisory Re-entry Projection & Phase 2 Read-Side Observation Contract (#2053, #2054, #2277)
 
 - **RPC & HTTP observability surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
@@ -3064,7 +3073,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `9c2c54e6158b3621b10e8cdd8b9fb3a17dcb9c7d44b25a7dfe88ee094025e605`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
