@@ -1132,6 +1132,11 @@
       "id": "cp-merge-2340-5df85b0bb",
       "summary": "chore(merge): reconcile with origin/master 5df85b0bb (#2340)",
       "input_digest": "sha256:dd0a61ea4d15e7fdbb9f36e26e972088ac36b1d50478d4b41d754d8c92cd4804"
+    },
+    {
+      "id": "cp-reviews-2340-5df85b0bb",
+      "summary": "chore(govern): refresh spec reviews after origin/master 5df85b0bb merge (#2340)",
+      "input_digest": "sha256:b9f8c3b11f3349563e167ad27e49880adc96ba0ee0f87eaf99705473c708d208"
     }
   ],
   "intents": {
@@ -1175,33 +1180,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved StorageError on dropped tasks table in ensure_execute_ready while retaining bounded read-only Local contention handling (#2340)",
-          "reviewed_code_fingerprint": "6cd955094a38281ef5ffcd7f950c3ea0d380016d573362c106b08aaf42a3a03f",
-          "reviewed_diff_fingerprint": "1bcca7bc129ed481a5b0332a4d4139623cf172e06f238176168d28d0892b3cd3",
-          "spec_material_hash": "02727c33faae8b0003b4eb3a217eabd2bf9cdde4c5e7281147108a3bfe35943b"
+          "reason": "Reconciled with origin/master 5df85b0bb preserving bounded read-only Local contention handling and StorageError on missing tasks table (#2340)",
+          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
+          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
+          "spec_material_hash": "df66b0420feac2deb47a0d76022730d713cf9ce87393e2d72fea7409baa9c75b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved StorageError contract on broken tasks projection in ensure_execute_ready (#2340)",
-          "reviewed_code_fingerprint": "6cd955094a38281ef5ffcd7f950c3ea0d380016d573362c106b08aaf42a3a03f",
-          "reviewed_diff_fingerprint": "1bcca7bc129ed481a5b0332a4d4139623cf172e06f238176168d28d0892b3cd3",
-          "spec_material_hash": "06079a9574aa78f58785dcc10541d124864e208815a0bf5756154837d80db84c"
+          "reason": "Reconciled with origin/master 5df85b0bb preserving LOCAL_STORE_READ_CONTENTION, GrantRejectionReason::LocalStoreContention, and StorageError contract (#2340)",
+          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
+          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
+          "spec_material_hash": "847d4dee27b794b885f169e6047c464f300b17ddf2567f912738a5d9cacc9675"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unchanged triage guidance after preserving StorageError on missing tasks table (#2340)",
-          "reviewed_code_fingerprint": "6cd955094a38281ef5ffcd7f950c3ea0d380016d573362c106b08aaf42a3a03f",
-          "reviewed_diff_fingerprint": "1bcca7bc129ed481a5b0332a4d4139623cf172e06f238176168d28d0892b3cd3",
-          "spec_material_hash": "665646a9fdd79f591f91750f0d72a851e773e7cb6b9fd53f6c02f4c1f15f7fe6"
+          "reason": "Reconciled with origin/master 5df85b0bb preserving Local datastore contention triage and safe readback guidance (#2340)",
+          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
+          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "RBAC, custody enforcement, session authentication, and approval requirements remain fail-closed and unchanged",
-          "reviewed_code_fingerprint": "6cd955094a38281ef5ffcd7f950c3ea0d380016d573362c106b08aaf42a3a03f",
-          "reviewed_diff_fingerprint": "1bcca7bc129ed481a5b0332a4d4139623cf172e06f238176168d28d0892b3cd3",
+          "reason": "RBAC, custody enforcement, session authentication, and approval requirements remain fail-closed and unchanged after origin/master 5df85b0bb merge (#2340)",
+          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
+          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1213,7 +1218,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796892215Z"
+      "updated_at": "1796909386Z"
     },
     "trajectory": {
       "active_boundaries": [
