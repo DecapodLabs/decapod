@@ -215,6 +215,18 @@ rpc_catalog![
         description: "Create isolated governed worktree branch",
     },
     OpMeta {
+        op: "workspace.attach",
+        read_only: false,
+        session_required: true,
+        description: "Attach an externally provisioned Git worktree into Decapod authoring custody (#2270)",
+    },
+    OpMeta {
+        op: "workspace.detach",
+        read_only: false,
+        session_required: true,
+        description: "Detach Decapod custody from an externally provisioned worktree while preserving the checkout (#2270)",
+    },
+    OpMeta {
         op: "workspace.publish",
         read_only: false,
         session_required: true,
@@ -1083,6 +1095,8 @@ pub fn profiles() -> Vec<Profile> {
                 "store.query".to_string(),
             ],
             optional_ops: vec![
+                "workspace.attach".to_string(),
+                "workspace.detach".to_string(),
                 "context.bundle.export".to_string(),
                 "context.bundle.import".to_string(),
             ],
