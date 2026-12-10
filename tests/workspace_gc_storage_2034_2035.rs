@@ -839,7 +839,7 @@ fn integrated_workspace_governance_state_controls_reclamation() {
     let write_state = |name: &str, file: &str, bytes: &[u8]| {
         let parent = data(name);
         decapod::core::fs_permissions::ensure_private_dir(&parent).unwrap();
-        decapod::core::fs_permissions::write_private(&parent.join(file), bytes).unwrap();
+        decapod::core::fs_permissions::write_private(parent.join(file), bytes).unwrap();
     };
     write_state("zero", "decapod.db", b"");
     write_state("cloud-cutover", "decapod.db", b"");
