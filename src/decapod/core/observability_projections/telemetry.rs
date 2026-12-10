@@ -7,6 +7,11 @@
 
 use crate::core::error::DecapodError;
 use crate::core::governance_document::GOVERNANCE_PATH;
+use crate::core::observability_projections::qualification::{
+    AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
+    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with,
     load_raw_governance_json_readonly,
@@ -44,6 +49,10 @@ pub struct TelemetryProjectionQuery {
     pub expected_repo_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_head_sha: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
 }
 
 impl Default for TelemetryProjectionQuery {
@@ -55,6 +64,8 @@ impl Default for TelemetryProjectionQuery {
             task_id: None,
             expected_repo_id: None,
             expected_head_sha: None,
+            expected_schema_version: None,
+            backend_profile: None,
         }
     }
 }
@@ -179,6 +190,10 @@ pub struct ExecutionTelemetryProjection {
     pub telemetry_schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
     pub snapshot: ObservationSnapshot,
     pub bucket_seconds: u64,
     pub evidence_classes_present: Vec<EvidenceOriginClass>,
@@ -715,12 +730,46 @@ pub fn aggregate_telemetry_samples(
 
     let returned_events = seen_event_ids.len();
     let total_events = samples.len();
+    let clamped_limit = query.limit.clamp(1, HARD_TELEMETRY_LIMIT);
+    let has_more = total_events > clamped_limit;
+    let endpoint_semantics = build_endpoint_semantics(
+        &snapshot,
+        "observe.telemetry",
+        "execution_telemetry",
+        query
+            .task_id
+            .as_deref()
+            .or(snapshot.worktree.head_commit.as_deref())
+            .unwrap_or("repository"),
+        "decapod::core::telemetry + events + governance_document",
+        AuthorityEvidenceClass::RecordedObservation,
+    );
+    let coverage = build_bounded_coverage(
+        &snapshot,
+        "execution_telemetry",
+        returned_events,
+        if snapshot.backend_profile == "cloud" {
+            None
+        } else {
+            Some(total_events)
+        },
+        if snapshot.backend_profile == "cloud" {
+            TotalsSemantics::Unknown
+        } else if has_more {
+            TotalsSemantics::Capped
+        } else {
+            TotalsSemantics::Exact
+        },
+        has_more,
+    );
 
     ExecutionTelemetryProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         telemetry_schema_version: "decapod.execution-telemetry.v1".to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics,
+        coverage,
         snapshot,
         bucket_seconds,
         evidence_classes_present: origin_classes.into_iter().collect(),
@@ -768,6 +817,8 @@ pub fn project_execution_telemetry(
     repo_root: &Path,
     query: &TelemetryProjectionQuery,
 ) -> Result<ExecutionTelemetryProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
     let clamped_limit = query.limit.clamp(1, HARD_TELEMETRY_LIMIT);
     let (snapshot, (timeline_proj, gov_json, retained_bytes)) =
         capture_observation_with(repo_root, |_, _| {
@@ -775,6 +826,8 @@ pub fn project_execution_telemetry(
                 after_seq: query.after_seq,
                 limit: clamped_limit,
                 stream: None,
+                expected_schema_version: query.expected_schema_version.clone(),
+                backend_profile: query.backend_profile.clone(),
             };
             let timeline = project_activity_timeline(repo_root, &timeline_q)?;
             let gov = load_raw_governance_json_readonly(repo_root);
