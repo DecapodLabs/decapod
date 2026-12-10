@@ -95,6 +95,7 @@ pub mod project_specs;
 pub mod projection;
 pub mod projection_budget;
 pub mod proof;
+pub mod proof_carrier;
 pub mod propodus;
 pub mod question_continuity;
 pub mod readiness_evidence;
