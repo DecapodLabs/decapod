@@ -1,5 +1,10 @@
 # Operations
 
+## Renewing Hosted Leases Safely Without Unbound Cloud Calls (#2336)
+
+- **Bind workspace custody before renewing or heartbeating**: In `[repo].backend = "cloud"` repositories, run `decapod workspace ensure` to establish a machine-scoped local custody record before calling `decapod todo renew [--heartbeat]`. Renewing or heartbeating without a matching local custody binding immediately fails closed with `CLOUD_CUSTODY_UNBOUND` before contacting Cloud, constructing a hosted task store, or creating `.decapod/data/decapod.db`.
+- **Reproducing the boundary check**: Run `cargo test --locked --test cloud_cli_boundary -- --test-threads=1` to verify deterministic `CLOUD_CUSTODY_UNBOUND` rejection for unbound and mismatched renewals/heartbeats alongside live Cloud authentication enforcement when a compatible binding is present.
+
 ## Inspecting Advisory Actor Autonomy Safely (#2193)
 
 - **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
@@ -594,7 +599,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
