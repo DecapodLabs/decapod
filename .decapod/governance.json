@@ -1588,6 +1588,11 @@
       "id": "cloud-consent-reconcile-projection-4f96cbd2c-VALIDATION.md",
       "summary": "Refresh reviewed release evidence in VALIDATION.md",
       "input_digest": "sha256:1dd8457142c5ec1863a448e9887029d541458d40e1f558468f3b07697c938c12"
+    },
+    {
+      "id": "cloud-consent-reconcile-reviewed-4f96cbd2c",
+      "summary": "Bind reviewed project specs to the accepted release",
+      "input_digest": "sha256:761fbd7c217c33e33b85b086b1d2eb4cbb9bf48a8fd5ade647029249fedcac85"
     }
   ],
   "intents": {
@@ -1637,24 +1642,24 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
-          "reviewed_code_fingerprint": "c00c484bbd597b240478b9c967eefa0b3d3c6bd887467e3c8b2d72ab9b8694fd",
-          "reviewed_diff_fingerprint": "bae10b3a2651de8aeb002d85504f93e7a4a349f71844242101c422f7b83dde2c",
+          "reviewed_code_fingerprint": "7fe3e0c91dd73e27aaaea910c2d7309fea754fe3f81d2828bbc9d50cb443dbcb",
+          "reviewed_diff_fingerprint": "70565be27bd9e9ae561a7a65edf97b5313b7b7490e8939f0f7816ea2eb1cbbd2",
           "spec_material_hash": "5e3a640b89890d7047091387cc4224917d8f4795d0ce79e9a45502b353c53fc2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
-          "reviewed_code_fingerprint": "c00c484bbd597b240478b9c967eefa0b3d3c6bd887467e3c8b2d72ab9b8694fd",
-          "reviewed_diff_fingerprint": "bae10b3a2651de8aeb002d85504f93e7a4a349f71844242101c422f7b83dde2c",
+          "reviewed_code_fingerprint": "7fe3e0c91dd73e27aaaea910c2d7309fea754fe3f81d2828bbc9d50cb443dbcb",
+          "reviewed_diff_fingerprint": "70565be27bd9e9ae561a7a65edf97b5313b7b7490e8939f0f7816ea2eb1cbbd2",
           "spec_material_hash": "c6854a59e7c5bf2c89f2241eb89a00dc7ac3b1e36e0c4ee53440622279bf7ede"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
-          "reviewed_code_fingerprint": "c00c484bbd597b240478b9c967eefa0b3d3c6bd887467e3c8b2d72ab9b8694fd",
-          "reviewed_diff_fingerprint": "bae10b3a2651de8aeb002d85504f93e7a4a349f71844242101c422f7b83dde2c",
+          "reviewed_code_fingerprint": "7fe3e0c91dd73e27aaaea910c2d7309fea754fe3f81d2828bbc9d50cb443dbcb",
+          "reviewed_diff_fingerprint": "70565be27bd9e9ae561a7a65edf97b5313b7b7490e8939f0f7816ea2eb1cbbd2",
           "spec_material_hash": "6c3b24a864d9dd9577b7244552c69c481c9d809a697645017dd0785e9e58166d"
         }
       ],
@@ -1666,7 +1671,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796812265Z"
+      "updated_at": "1796883378Z"
     },
     "trajectory": {
       "active_boundaries": [
