@@ -5,6 +5,11 @@
 - **Compact orientation (`tier: "minimal"`)**: Constrained-context models and native host runtimes call `decapod rpc --op context.resolve --params '{"tier":"minimal","task_id":"<id>","query":"<topic>","host_administered_duties":["session_lifecycle","workspace_isolation"]}'` (and optionally `"limit": 0`) to cut serialized JSON envelope size by more than 50% while retaining accepted intent, proof hooks, constraints, knowledge, authority, mandates, and security orientation.
 - **On-demand expansion**: When a turn needs full living spec prose or broader constitutional doctrine, follow the returned `drill_down_ops` (`context.resolve` with `"tier":"standard"` / `"tier":"full"`, or `context.capsule.query`).
 
+## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
+
+- **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
+- **Verify active claim and exact HEAD before publication**: Continued publication attempts after contention re-check the live Local claim and exact candidate `HEAD` before admitting any push or PR mutation.
+
 ## Inspecting Advisory Actor Autonomy Safely (#2193)
 
 - **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
@@ -599,7 +604,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0`
+- Repository signal fingerprint: `00a7a34c0ddd7daafc2e95db509c73b40023badbbf2f435d6f19ea224ad44552`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

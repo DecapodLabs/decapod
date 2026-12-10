@@ -1156,6 +1156,15 @@
         "decapod:0.183.0",
         "test:context_capsule_rpc"
       ]
+    },
+    {
+      "id": "chk-2274-merge-0889e9e3e",
+      "summary": "chore(merge): reconcile #2274 with origin/master 0889e9e3e (#2345/#2340)",
+      "input_digest": "sha256:b0a0a8b82a36f0ebd3f789949108fd353050536968ad413380019fa2a8768867",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
     }
   ],
   "intents": {
