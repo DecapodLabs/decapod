@@ -13062,6 +13062,7 @@ fn run_data_command(
                     merge_key,
                     on_conflict,
                     supersedes,
+                    expected_supersedes_id,
                     scope,
                 } => {
                     if kind != "knowledge" {
@@ -13083,9 +13084,20 @@ fn run_data_command(
                         expires_ts: None,
                     };
                     let result = if let Some(target_id) = supersedes.as_deref() {
-                        knowledge::supersede_knowledge(project_store, params, &scope, target_id)?
+                        knowledge::supersede_knowledge_conditional(
+                            project_store,
+                            params,
+                            &scope,
+                            target_id,
+                            expected_supersedes_id.as_deref(),
+                        )?
                     } else {
-                        knowledge::add_scoped_knowledge(project_store, params, &scope)?
+                        knowledge::add_scoped_knowledge_conditional(
+                            project_store,
+                            params,
+                            &scope,
+                            expected_supersedes_id.as_deref(),
+                        )?
                     };
                     println!(
                         "Knowledge entry {}: {} (action: {})",
@@ -16713,6 +16725,7 @@ mod rpc_handlers {
                 params.validated,
                 params.commit.as_deref(),
                 &params.artifact,
+                params.expected_revision,
                 Some(move || {
                     let report = super::run_validation_in_process_for_library(
                         &store_clone,
@@ -16750,6 +16763,7 @@ mod rpc_handlers {
                 params.validated,
                 params.commit.as_deref(),
                 &params.artifact,
+                params.expected_revision,
                 None,
             )?
         };
@@ -16763,6 +16777,24 @@ mod rpc_handlers {
                 None,
                 vec![],
                 ctx.mandates.clone(),
+            ));
+        }
+        if outcome["status"] == "conflict" && outcome["reason"] == "stale_task_revision" {
+            let expected = outcome
+                .get("expected_revision")
+                .and_then(|v| v.as_i64())
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "unknown".to_string());
+            let observed = outcome
+                .get("actual_revision")
+                .and_then(|v| v.as_i64())
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "unknown".to_string());
+            return Err(error::DecapodError::revision_conflict(
+                &params.id,
+                expected,
+                observed,
+                "re-read current task state before retrying todo.done",
             ));
         }
         let message = outcome["message"]
@@ -17595,10 +17627,24 @@ mod rpc_handlers {
                     expires_ts: field("expires_ts"),
                 };
                 let scope = field("scope").unwrap_or("root");
-                let res = if let Some(target_id) = field("supersedes_id") {
-                    knowledge::supersede_knowledge(ctx.store, params, scope, target_id)?
+                let expected_supersedes_id = field("expected_supersedes_id");
+                let res = if let Some(target_id) =
+                    field("supersedes_id").or_else(|| field("supersedes"))
+                {
+                    knowledge::supersede_knowledge_conditional(
+                        ctx.store,
+                        params,
+                        scope,
+                        target_id,
+                        expected_supersedes_id,
+                    )?
                 } else {
-                    knowledge::add_scoped_knowledge(ctx.store, params, scope)?
+                    knowledge::add_scoped_knowledge_conditional(
+                        ctx.store,
+                        params,
+                        scope,
+                        expected_supersedes_id,
+                    )?
                 };
                 let result = StoreUpsertResult {
                     id: res.id,
@@ -20577,7 +20623,12 @@ fn classify_decapod_error_for_rpc(
             } else {
                 "validation_failed".to_string()
             };
-            (code, None, None)
+            let custom_details = if code == "revision_conflict" {
+                error::DecapodError::parse_revision_conflict_details(msg)
+            } else {
+                None
+            };
+            (code, None, custom_details)
         }
         other => {
             let code = match other.storage_failure_kind() {
