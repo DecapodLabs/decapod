@@ -1105,7 +1105,7 @@
     "claim-lifecycle-boundary-2273": {
       "statement": "decapod.native-boundary.v1 BeginRun, RecordEvidence, and Finalize compose existing kernel owners deterministically in single-shot JSON-in/JSON-out calls while enforcing fail-closed prompt safety before dispatch, bounded secret-free inputs, non-authoritative host duty labels, honest host-reported evidence provenance, custody/actor conflict checks, and canonical validator proof for publication_ready/merge_authorized without bypassing per-effect admission.",
       "falsifier": "Prompt injection reaches agent.init or context.resolve; secret-bearing, malformed, or unauthorized host duty inputs pass; RecordEvidence bypasses custody/actor conflict or fabricates verified completion; or Finalize waives per-effect admission or reports publication_ready=true or merge_authorized=true without passing canonical validation.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/interop/native_boundary.rs",
         "tests/activation_conformance.rs",
@@ -1118,6 +1118,14 @@
       "id": "cp-2273-governance-init",
       "summary": "chore(governance): initialize plan, claim, and trajectory for #2273",
       "input_digest": "sha256:d5cfe1c95f8fc2e7d0a0ce5dfa6718f86f18ae4960b936afb86a1226d20eaaad",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
+    },
+    {
+      "id": "cp-2273-governance-final",
+      "summary": "chore(governance): record #2273 spec reviews, evidence, and claim support",
+      "input_digest": "sha256:3fa7c4a30913f3cc8ca69ed75a512ecb826d63eaba6f29837c60461af3f9d70a",
       "proof_refs": [
         ".decapod/governance.json"
       ]
@@ -1164,6 +1172,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented single-shot lifecycle boundary composition, gate-skip env scrubbing, and canonical validation truth evaluation for #2273",
+          "reviewed_code_fingerprint": "b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d",
+          "reviewed_diff_fingerprint": "0a227385a141d0cb00e61106584c3e0d64b6f42bc854697f1c94d800809fde38",
+          "spec_material_hash": "dd02a575027397cc68305de645ad0619a9cd4603473858c1656d39d430871e7f"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented decapod.native-boundary.v1 BeginRun, RecordEvidence, and Finalize contracts and test coverage for #2273",
+          "reviewed_code_fingerprint": "b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d",
+          "reviewed_diff_fingerprint": "0a227385a141d0cb00e61106584c3e0d64b6f42bc854697f1c94d800809fde38",
+          "spec_material_hash": "3240af2b38a49f4a9d9ad615877962b3199206f85432f9c46d126f9852e397bd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, CI workflow, or operational runtime changes; header-only v0.183.0 refresh only for #2273",
+          "reviewed_code_fingerprint": "b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d",
+          "reviewed_diff_fingerprint": "0a227385a141d0cb00e61106584c3e0d64b6f42bc854697f1c94d800809fde38",
+          "spec_material_hash": "bd35c2db83e5be170cd7d4f9364f6c964a9e0dc16cdbb1ff560a683ba986c695"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented pre-dispatch prompt safety, non-authoritative host duty allowlist, secret rejection, custody preservation, and non-waivable proof truth for #2273",
+          "reviewed_code_fingerprint": "b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d",
+          "reviewed_diff_fingerprint": "0a227385a141d0cb00e61106584c3e0d64b6f42bc854697f1c94d800809fde38",
+          "spec_material_hash": "0f3c3d8d4507e9be4ebd4ad650c059bcce2bc564d55a1ee8726c375882205237"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement #2273 deterministic single-shot lifecycle boundary",
@@ -1172,15 +1214,32 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796908482Z"
+      "updated_at": "1796908712Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bace4e93d87b364af49be6aa779a5ce54477ccb56886a48a0a261571c7b474a8",
-      "checks": [],
-      "current_phase": "planning",
+      "artifact_hash": "sha256:ad51deef74711125aa8a599c57a8a94d2f434f90596a40620cfdbc121c0077b9",
+      "checks": [
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_native_boundary",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1201,10 +1260,17 @@
             "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ": {
@@ -1229,6 +1295,33 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "tests/unit/core/native_boundary_tests.rs",
+                  "tests/activation_conformance.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo test --locked --lib native_boundary: 8 passed, 0 failed",
+                  "cargo test --locked --test activation_conformance: 3 passed, 0 failed",
+                  "cargo fmt --check and cargo clippy --locked -- -D warnings passed with zero warnings"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_test_native_boundary",
+                  "cargo_test_activation_conformance",
+                  "cargo_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1236,7 +1329,11 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo fmt --check and cargo clippy --locked -- -D warnings passed with zero warnings",
+        "cargo test --locked --lib native_boundary: 8 passed, 0 failed",
+        "cargo test --locked --test activation_conformance: 3 passed, 0 failed"
+      ],
       "inspected_files": [
         "src/decapod/core/agent_eval.rs",
         "src/decapod/core/interop/native_boundary.rs",
@@ -1246,7 +1343,15 @@
         "tests/unit/core/native_boundary_tests.rs"
       ],
       "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/activation_conformance.rs",
+        "tests/unit/core/native_boundary_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
