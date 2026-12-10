@@ -1,3 +1,11 @@
+## Indexed and Bounded Canonical Proof-History Evaluation (#2195)
+
+Keeps canonical proof-derived health correct and affordable as claims and `proof_events` histories grow, without weakening canonical proof semantics, introducing a duplicate evidence ledger, or granting authority to advisory `health_cache` entries:
+
+- **Canonical `proof_events(claim_id)` index & schema conformance (`src/decapod/core/schemas.rs`, `src/decapod/core/migration.rs`, `docs/datastore-v2/logical_contract_v1.json`)**: Adds the minimum justified canonical index `idx_proof_events_claim_id` on `proof_events(claim_id)` across fresh bootstrap (`initialize_health_db`, `record_observed_proof_for_actor`, `initialize_single_datastore_schema`) and transactional, idempotent migration `health.proof_events.claim_index.v001` (sequence `1400`, validating exact non-unique binary `claim_id` key metadata and failing closed with `HEALTH_PROOF_INDEX_INVALID` on wrong-key indexes without disturbing retained evidence). Reconciles `docs/datastore-v2/logical_contract_v1.json` and canonical `inventory_digest`; hosted PostgreSQL/Dactyl parity remains separately coordinated outside the Local SQLite store.
+- **Single-pass streaming & non-N+1 reduction (`src/decapod/core/dactyl_db.rs`, `src/decapod/plugins/health.rs`)**: Introduces `Statement::try_for_each_row` and single-pass `ProofHistory` reduction across `derive_claim_health_from_connection`, `get_all_health` (2 queries total instead of N+1), `get_autonomy_at`, and read-only `SnapshotReader::visit` inspection (`inspect_claim`, `list_health_bounded`), eliminating full-history `Vec<ProofEvent>` materialization and SQLite temp B-tree sorts while preserving numeric epoch ordering, tied-failure dominance, inclusive SLA expiry across every tied pass, and fail-closed rejection of cross-claim, malformed, future, unknown, and overflowing proofs.
+- **Explicit coverage, completeness, and subject bindings (`decapod.health.inspection.v1`, `#2195`/`#2277`/`#2239`)**: Exposes `subject`, `claim_kind`, and typed `coverage` (`exact_complete` vs `partial_bounded_limit` vs `unsupported`, `cache_authoritative: false`, `history_complete`, `scanned_proof_events`, `historical_events_superseded`, `proof_event_ids_truncated`, and page-level `is_global_total`) so independent readers never mistake a bounded scan or derived `health_cache` entry for an exact current verdict or global total; exceeding the per-claim bound fails closed as `ASSERTED` (`PROOF_HISTORY_LIMIT`).
+
 ## Actionable Local Datastore Contention for Execution Checks, Plan Approvals, Policy Grants & Claim Readback (#2340)
 
 Extends `#2110` and `#2204`'s bounded read-only Local contention handling so isolated, claimed Local worktrees sharing one `.decapod/data/decapod.db` never fail with raw `storage error: adapter error (Busy): step SQLite statement: database is locked (extended code 5)` or `BROKER_UNKNOWN` during `decapod govern plan approve`, `decapod govern plan check-execute`, `decapod govern policy grant`, `decapod todo work-claim`, `decapod todo claim-status`, or `decapod workspace publish` claim/head readback:
@@ -1710,7 +1718,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943`
+- Repository signal fingerprint: `d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
