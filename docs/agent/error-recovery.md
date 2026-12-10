@@ -275,7 +275,7 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 
 ### `RiskGate("Action requires approval")`
 - **Reason:** You are attempting a high-risk operation (e.g., handoff or policy transition).
-- **Protocol:** Present the bounded decision subject (`transition_id`/`fingerprint`, `scope`, and changed paths) to a human maintainer for out-of-band authorization. Once an independently authenticated decision receipt is issued (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), the agent consumes it via `decapod govern policy consume` and resumes execution. Humans decide; agents execute; Decapod adjudicates. Never ask a human to run terminal CLI commands or impersonate a privileged operator identity.
+- **Protocol:** Initiate a native local WebAuthn (`ES256`, `UV=1`, `UP=1`) approval ceremony via `decapod govern policy request` (works standalone/solo on desktop or headless via SSH port forwarding with zero human CLI execution, manual keygen, or Cloud dependency), or consume an independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519/WebAuthn receipt, live maintainer GitHub PR approval, or Decapod Cloud decision) and resume execution. Humans decide; agents execute; Decapod adjudicates. Never ask a human to run terminal CLI commands or impersonate a privileged operator identity.
 
 ### `WorkspaceError("Dirty tree")`
 - **Reason:** Uncommitted changes exist in a directory where a worktree is being created.
