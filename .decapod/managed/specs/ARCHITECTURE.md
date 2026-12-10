@@ -1,3 +1,10 @@
+## Hosted Lease Renewal Local Custody Preflight (#2336)
+
+- **Custody-first hosted renewal dispatch (`src/decapod/core/todo.rs`, `src/decapod/core/cloud_workspace.rs`)**:
+  - `run_cloud_todo_command_with_factory` and `run_cloud_todo_command_with_store` intercept `TodoCommand::Renew` (covering both `renew` and `renew --heartbeat`) via `dispatch_cloud_renew` after `check_cloud_todo_preflight`, validating actor and `lease_seconds` (`validate_cloud_renew_inputs`) and routing directly to `cloud_heartbeat_or_renew_lease` without constructing a `CloudTodoStoreFactory` task store or spinning up an unused Tokio runtime.
+  - `CloudCustodyStore::find_custody_for_task` shares `find_matching_custody` with `CloudCustodyStore::has_custody_candidate`, which checks machine-scoped local custody records against `(task_id, actor, is_compatible_cloud_project_id, optional repository)` before `cloud_heartbeat_or_renew_lease` calls `DactylProofControlTransport::from_context`.
+  - Missing or mismatched local bindings fail closed with `CLOUD_CUSTODY_UNBOUND` before external transport or Cloud authentication and without touching `.decapod/data/decapod.db`, while a compatible local custody candidate still enters `DactylProofControlTransport::from_context`, exact `&routed.canonical_name` lookup via `find_custody_for_task`, and `expected_generation` fencing validation.
+
 ## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
 
 - **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
@@ -2495,7 +2502,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
