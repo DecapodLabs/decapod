@@ -1147,6 +1147,11 @@
       "id": "workspace-reserve-merge-01828",
       "summary": "Integrate accepted v0.182.8 into the host reserve candidate",
       "input_digest": "sha256:3c07b0ed9221abfe105d560060125e839748895aede298e026c52877ef1212a7"
+    },
+    {
+      "id": "workspace-reserve-reviewed-01828",
+      "summary": "Review the host reserve against the accepted release",
+      "input_digest": "sha256:3bc15f69e5bb32ed2e1f6ccf1ce73694895cad11e0eb407707d40d7fd665f7a5"
     }
   ],
   "intents": {
@@ -1334,33 +1339,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
-          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
+          "reason": "The default reserve uses the existing workspace policy and admission interface.",
+          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
+          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
-          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
+          "reason": "The default reserve uses the existing workspace policy and admission interface.",
+          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
+          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The authored workspace operation section describes this candidate after integrating the accepted ledger and capacity checks.",
-          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
-          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
-          "spec_material_hash": "8390e1e37a84fb453190b8891271eb63e585daf1d24bb6cc4f4188846a966466"
+          "reason": "The candidate documents the behavior when committed workspace policy omits its disk floor.",
+          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
+          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
+          "spec_material_hash": "1913ef8cc3df0a2f48c054c54b9af9c2260440dc86570195a178d23b58501b4a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "bbea2f5e7a7ee817b8c9eda3eec95585ce3e9c1bec37bc440a60bb9faf2643d6",
-          "reviewed_diff_fingerprint": "8146b2e01df1469de660fee77e5aeb8a1eb954ef4b9d014204ee9e85df667d10",
+          "reason": "The default reserve uses the existing workspace policy and admission interface.",
+          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
+          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1372,7 +1377,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796812539Z"
+      "updated_at": "1796880860Z"
     },
     "trajectory": {
       "active_boundaries": [
