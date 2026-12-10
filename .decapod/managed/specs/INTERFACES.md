@@ -1,3 +1,13 @@
+## Plain `todo done` Durable Pre-Write Broker Receipt & Scoped Lease Conflict Contract (#2118)
+
+- **Shared delegated-grant predicate (`src/decapod/core/effective_grant.rs`)**: Exposes `pub(crate) fn task_requires_delegated_grant_on_conn(conn, task_id) -> Result<bool, DecapodError>` shared between `enforce_task_request_if_delegated` and `todo.rs::exclusive_lease_completion_gate_on_conn`.
+- **Pre-write completion denial & broker receipt (`src/decapod/core/todo.rs`, `src/main.rs`, `src/decapod/core/group_broker.rs`)**:
+  - `TodoCommand::Done` and `complete_task_for_actor` map pre-write `enforce_task_operation_if_delegated(..., "todo.done", ...)` rejections through `map_todo_done_grant_denial` to `DecapodError::MutationRejectedBeforeWrite`, appending the supported completion path (`decapod todo claim --id <id>` + `decapod todo done --id <id> --validated` after proof, or `--validated --commit <sha>` for historical proof) when custody or lease state is missing or expired (`GRANT_CUSTODY_NOT_HELD`, `GRANT_LEASE_UNSPECIFIED`, `GRANT_LEASE_EXPIRED`).
+  - Pre-transaction `PolicyDenied` failures from `update_status_with_verification` in `TodoCommand::Done` also map to `MutationRejectedBeforeWrite`, matching `TodoCommand::Archive`.
+  - Under the Unix group broker, internal child processes exit with `PRE_MUTATION_POLICY_DENIAL_EXIT`, persisting a terminal `NOT_COMMITTED` row in `request_dedupe` (`commit_marker = None`, `retry_after_ms_hint = None`, `result_envelope.error = "BROKER_POLICY_DENIED"`) instead of `BROKER_UNKNOWN`; same-ID replay returns the stored denial without re-executing the child.
+- **Exclusive-lease conflict guidance (`src/decapod/core/todo.rs::exclusive_lease_completion_gate_on_conn`)**: Scoped or delegated tasks advise completing with `--validated` after proof while holding custody (explicitly noting that yielding denies plain completion), while unscoped tasks retain `"complete with --validated after proof, or yield the lease first"` and persist completion across `todo claim -> todo yield -> todo done`.
+- **Regression coverage (`tests/group_broker.rs`)**: `yielded_scoped_task_completion_denial_is_durable_without_reexecution` and `yielded_unscoped_task_claim_yield_done_persists_completion` verify both scoped and unscoped `claim -> yield -> done` sequences through the real Unix group broker, SQLite `tasks` and `request_dedupe` state, exact-once `pre_exec` hook counts on same-ID replay, and absence of `BROKER_UNKNOWN`.
+
 ## Local Store Read Contention Diagnostics & Grant Rejection Contract (#2340)
 
 - **Core DB helper (`src/decapod/core/db.rs`)**: Exposes `pub const LOCAL_READ_CONTENTION_CODE: &str = "LOCAL_STORE_READ_CONTENTION"`, `pub const DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT: Duration`, `pub fn is_local_store_read_contention(&DecapodError) -> bool`, and `pub fn with_local_readonly_bounded<T, F>(db_path, timeout, operation, retry_guidance, f) -> Result<T, DecapodError>`.
@@ -2713,11 +2723,14 @@ cannot replace an existing UNKNOWN or committed result with NOT_COMMITTED. The
 real execution-boundary regression checks both outcomes and both retry timings,
 including the unchanged stored result and commit marker. No new operation runs
 when the same-ID outcome is already recorded.
-An explicit policy refusal before a local `todo archive` transaction returns
-`NOT_COMMITTED` with `BROKER_POLICY_DENIED`, the policy diagnostic, and no
-commit marker or retry delay. A same-ID request returns the stored denial.
-The foreground acceptance window follows the originating request budget, and
-existing per-command limits and UNKNOWN/replay handling remain in force.
+An explicit policy or delegated-grant refusal before a local `todo archive` or
+`todo done` transaction returns `NOT_COMMITTED` with `BROKER_POLICY_DENIED`,
+the typed policy or `GRANT_CUSTODY_NOT_HELD` diagnostic (including the supported
+completion path for scoped/delegated tasks), and no commit marker or retry
+delay. A same-ID request returns the stored denial without re-executing the
+child worker. The foreground acceptance window follows the originating request
+budget, and existing per-command limits and UNKNOWN/replay handling remain in
+force.
 
 `tests/group_broker.rs` declares its existing 300-second twenty-client workload
 at both the outer process boundary and broker request boundary, retains the
