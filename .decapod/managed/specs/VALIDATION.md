@@ -3226,3 +3226,10 @@ The regression checks that the eligible checkout is removed, its
 physical reclamation receipt survives, and the protected files remain.
 A separate fixture exercises a corrupt lifecycle record with Cloud
 configuration and checks that GC exits before evaluating candidates.
+
+### Standalone Git uniqueness regression
+
+The fixture compares a clean integrated standalone clone with clones
+holding a private reference, an annotated tag absent from the canonical
+ref inventory, and a commit visible only in another branch's reflog.
+Only the clean clone is retired.
