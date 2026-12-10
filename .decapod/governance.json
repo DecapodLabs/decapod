@@ -1144,6 +1144,11 @@
       "id": "ckpt-55-merge-origin-master-2345",
       "summary": "Integrate accepted origin/master (PR #2345 / #2340 + v0.183.0 Dockerfile pin) into #2322 branch",
       "input_digest": "sha256:1206c73f89e7bce8164454aefdede38f21fe8e6d3ac6b1e1423733729de7fabf"
+    },
+    {
+      "id": "ckpt-56-manifest-v01830",
+      "summary": "Refresh .manifest.json with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:6d9a86b347897b0e73b93d327a1fdc24144302b30b621c4c119967c42946c47c"
     }
   ],
   "intents": {
