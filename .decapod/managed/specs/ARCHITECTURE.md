@@ -1,3 +1,11 @@
+## Deterministic Single-Shot Lifecycle Boundary Composition (#2273)
+
+- **Zero-policy-engine composition over existing kernel owners (`src/decapod/core/interop/native_boundary.rs`)**:
+  - Extends `Boundary` on `decapod.native-boundary.v1` with `BeginRun`, `RecordEvidence`, and `Finalize`, reusing `KernelContext`, pinned `kernel_hash` integrity checks before and after execution, shared bounded deadline tracking (`remaining_timeout`), and `invoke_kernel` (which removes `DECAPOD_VALIDATE_SKIP_GIT_GATES` and `DECAPOD_VALIDATE_SKIP_TOOLING_GATES` so caller env vars cannot weaken delegated custody or validation gates).
+  - `execute_begin_run` validates inputs (`validate_begin_run`, `normalize_host_administered_duties` against `ALLOWED_HOST_ADMINISTERED_DUTIES`), executes in-process `agent_eval::evaluate_prompt` first, halts immediately on `status != Allow` with `kernel_execution_blocked = Some(true)` and zero subprocess dispatch, and otherwise invokes `rpc --op agent.init` followed by `rpc --op context.resolve` with `ContextResolveParams { task_id, query, .. }`.
+  - `execute_record_evidence` validates bounded, secret-free inputs (`bounded_repo_path`, `bounded_check_spec` via `trajectory::parse_check_spec`, `bounded_text`, `sha`, `MAX_BATCH_ITEMS = 64`) and delegates in one deterministic subprocess call to `decapod govern trajectory record` with `--modified-file`, `--check`, and `--evidence` tagged `host_reported_evidence; not independently verified completion`, never passing `--completion-claim` or `--bypass-validation`.
+  - `execute_finalize` validates inputs (`validate_finalize`), optionally runs `govern artifacts checkpoint` and `govern trajectory status`, and conditionally delegates to `decapod validate --format json`. `evaluate_canonical_validation_truth` requires exit code `0`, non-partial scope (rejecting `ci_local`, `pre_build`, `project_prerequisites`), `status == "pass"`, `publication_ready == true`, `readiness.ready == true`, `readiness.proof_ready == true`, and empty `readiness.blockers` before setting `publication_ready = true`, and additionally requires `merge_authorized == true && forge_admitted == true` before setting `merge_authorized = true`.
+
 ## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
 
 - **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
@@ -588,7 +596,7 @@ each applicable job.
 
 `assets/build/compress_constitution.rs` calls the shared source admission check before compression. The check reserves explicit binding and router identities, checks references, and requires review declarations for binding guidance. `assets/tools/constitution_history.rs` produces a reproducible chronology from immutable accepted source and a dated public release capture.
 
-The native boundary adapter delegates through literal arguments to the current kernel. The flight recorder keeps the merged acceptance observer and adds an opt-in comparison over compact observations. Each operation uses the existing governance and proof owners.
+The native boundary adapter (`src/decapod/core/interop/native_boundary.rs`) delegates through literal arguments and ordered single-shot lifecycle composition (`begin_run`, `record_evidence`, `finalize`) to the current pinned kernel while stripping gate-skip environment variables. The flight recorder keeps the merged acceptance observer and adds an opt-in comparison over compact observations. Each operation uses the existing governance, custody, and proof owners.
 
 ## Pure report projection does not authenticate proof (#1726)
 
@@ -2495,7 +2503,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
