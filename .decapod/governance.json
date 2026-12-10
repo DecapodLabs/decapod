@@ -1389,6 +1389,11 @@
       "id": "cp-2179-99-govern-final",
       "summary": "chore(govern): record #2179 claims, trajectory, spec reviews, and final checkpoint",
       "input_digest": "sha256:f4db39e5deaed3f6ec21c5f6d03c83c6c691a760ba482bf879ca0e5a4e74d0a0"
+    },
+    {
+      "id": "cp-2179-merge-cb09046fc",
+      "summary": "chore(merge): reconcile origin/master cb09046fc into #2179",
+      "input_digest": "sha256:fa1632e877fdeb282e2075cdd39ef48539fb64453375aceba2a9e70df3a0cde4"
     }
   ],
   "intents": {
