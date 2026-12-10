@@ -1,5 +1,10 @@
 # Operations
 
+## Recovering From Conditional Revision Conflicts (`REVISION_CONFLICT`, #2126)
+
+- **Observation-bound writes & safe reconciliation**: Pass `--expected-revision <N>` on `decapod todo {edit,comment,done,archive}` (or `expected_revision` on RPC `todo.done`) and `--expected-supersedes-id <ID>` on `decapod data knowledge add` (or `store.upsert`) whenever an operation depends on previously read state. On `REVISION_CONFLICT` (`resource_id`, `expected_revision`, `observed_revision`), zero state is mutated and no conflicting event is appended; re-read authoritative state (`decapod todo get --id <id>` / `todo.list` or `decapod data knowledge search|show` / `store.query`), verify the change still applies, and retry against the newly observed revision.
+- **Lost acknowledgements & Cloud boundary**: Pair conditional CLI writes with a stable `DECAPOD_GROUP_BROKER_REQUEST_ID` so lost-ack retries with the exact same payload return the original committed outcome idempotently without re-applying the mutation, while changed payloads fail closed (`BROKER_DEDUPE_PAYLOAD_MISMATCH`). Unvalidated Cloud `todo done --expected-revision` is explicitly refused (`CLOUD_CONDITIONAL_REVISION_UNSUPPORTED`); use `--validated` for remote custody-fenced revision binding.
+
 ## Inspecting Advisory Actor Autonomy Safely (#2193)
 
 - **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
