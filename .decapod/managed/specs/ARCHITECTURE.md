@@ -1,3 +1,15 @@
+## Indexed and Streamed Canonical Proof-History Storage & Evaluation (#2195)
+
+- **Canonical `proof_events(claim_id)` index & transactional migration (`src/decapod/core/schemas.rs`, `src/decapod/core/migration.rs`, `docs/datastore-v2/logical_contract_v1.json`)**:
+  - Declares `HEALTH_DB_SCHEMA_INDEX_PROOF_CLAIM` (`CREATE INDEX IF NOT EXISTS idx_proof_events_claim_id ON proof_events(claim_id)`) in `schemas.rs` and applies it in `initialize_health_db`, `record_observed_proof_for_actor`, and `initialize_single_datastore_schema`.
+  - Adds migration `health.proof_events.claim_index.v001` (`sequence = 1400`, `min_version = "0.183.0"`) executing `CREATE INDEX IF NOT EXISTS` inside an explicit transaction and validating via `pragma_index_list` + `pragma_index_xinfo` that `idx_proof_events_claim_id` is non-unique, non-partial, and keyed solely on `claim_id` (`BINARY`, ascending), failing closed with `HEALTH_PROOF_INDEX_INVALID` on mismatched indexes while preserving all retained rows.
+  - Reconciles `proof_events.indexes` and `supported_read_operations` (`health.inspect`, `health.list`, `health.autonomy`) in `docs/datastore-v2/logical_contract_v1.json` with recomputed canonical `inventory_digest`.
+- **Single-pass streaming & non-N+1 proof evaluation (`src/decapod/core/dactyl_db.rs`, `src/decapod/plugins/health.rs`)**:
+  - Adds `Statement::try_for_each_row` backed by `dactyl_db::LocalDriver::visit_rows` (returning `Err(Error::InvalidQuery)` if `!outcome.complete` and propagating decoding/transport errors immediately without allocating a `Vec<Row>`).
+  - Replaces `Vec<ProofEvent>` materialization with a single-pass `ProofHistory` reducer preserving exact numeric epoch ordering (`proof_timestamp`), cross-claim and malformed-timestamp rejection, tied-failure dominance, unknown-result rejection, SLA overflow/negative checks, inclusive expiry across all tied passes, and bounded lexicographically smallest `INSPECTION_MAX_REFERENCES` (8) `proof_event_ids` without SQL `ORDER BY event_id` temp B-trees.
+  - Eliminates N+1 queries in `get_all_health` by streaming `proof_events` once into per-claim `ProofHistory` accumulators (2 queries total instead of N+1) and streams `proof_events` via `SnapshotReader::visit` in `inspect_claim`, `list_health_bounded`, and `get_autonomy_at`.
+  - Measured on a repeatable 600-claim / 89,875-event skewed fixture (one 15,000-event hot claim + 599×125 ordinary claims): query plan changes from `SCAN proof_events` to `SEARCH proof_events USING INDEX idx_proof_events_claim_id (claim_id=?)` with no temp B-tree; cold ordinary lookup drops from 4.92 ms to 0.53 ms (9.3×), warm ordinary median drops from 3.113 ms to 0.078 ms (39.9×), full 600-claim evaluation drops from 1,940.4 ms (unindexed N+1) to 49.6 ms (single-pass streaming, 39.1×), at +1.62 MiB DB storage (6.26 MiB → 7.88 MiB).
+
 ## Bounded Read-Only Local Contention Handling Across Governance & Post-CI Claim Readback (#2340)
 
 - **Shared bounded read-only probe (`src/decapod/core/db.rs`)**: Introduces `LOCAL_READ_CONTENTION_CODE` (`"LOCAL_STORE_READ_CONTENTION"`), `DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT` (`2s`), `is_local_store_read_contention`, and `with_local_readonly_bounded`, which opens `db_connect_readonly_bounded` with `250ms` attempt caps and `25ms` backoff up to `2000ms`, verifies `storage_compaction::check_read_compatibility`, and returns a typed `LOCAL_STORE_READ_CONTENTION` diagnostic with actionable retry guidance instead of raw SQLite `Busy` or `BROKER_UNKNOWN`.
@@ -2501,7 +2513,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943`
+- Repository signal fingerprint: `d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
