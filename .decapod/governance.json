@@ -1104,12 +1104,21 @@
     "C1-exact-receipt-and-applicability": {
       "statement": "Existing decapod.observe.v1 projections qualify exact receipt/source binding (repo, task/intent/obligation, candidate/tree/base, policy, custody/grant, execution/assurance class, observed/recorded time, historical_validity, current_applicability, publication_disposition) and separate pass_result, proof, verified_completion, approval, publication, and readiness without defaulting to current HEAD or inferring verification from success strings.",
       "falsifier": "Any scenario where candidate A proof is marked currently applicable after HEAD moves to B, or same SHA with wrong policy/obligation/repo/task/grant/custody/expired health/authorization-without-execution/forged ref/success-string-only returns Ready or Applicable.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/observability_projections.rs::issue_2239_adversarial_binding_mismatch_matrix_same_sha_and_auth_without_execution",
+        "tests/observability_projections.rs::issue_2239_candidate_a_historical_proof_preserved_after_head_moves_to_b_and_retirement"
+      ]
     },
     "C2-schema-native-scoped-bounded-readonly": {
       "statement": "All 8 allowlisted observe.* projections expose schema-native endpoint semantics, stable repo+kind scoped entity IDs, typed relationship paths (intent->obligation->task->custody->effect->proof + advisory_context with join_is_not_authority=true), bounded coverage with exact/capped/unknown totals, fail-closed version and backend-profile validation with zero implicit Cloud->Local SQLite fallback, and zero mutation from inspection.",
       "falsifier": "Any cross-repo/cross-kind ID collision, implicit SQLite fallback under repo.backend=cloud, unsupported schema_version acceptance, or mutation of git tree/datastore bytes during observation.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "docs/conformance/observed-read-only-evidence-qualification-v0.183.md",
+        "tests/observability_projections.rs::issue_2239_local_and_cloud_profiles_no_implicit_fallback_nonmutating_and_budget",
+        "tests/observability_projections.rs::issue_2239_version_negotiation_scoped_identities_relationship_paths_and_capability_matrix"
+      ]
     }
   },
   "checkpoints": [
@@ -1117,6 +1126,11 @@
       "id": "chk-2239-journal-init",
       "summary": "chore(govern): initialize #2239 governance journal and plan",
       "input_digest": "sha256:34661ea071b9454d62f296d06668d6caa3e5387d8e45edb1c2ed97d4d8b0e7b7"
+    },
+    {
+      "id": "chk-2239-final-governance",
+      "summary": "chore(govern): record #2239 trajectory, spec reviews, supported claims, and final checkpoint",
+      "input_digest": "sha256:36da0cd9b62f22086a172b27e2cabd7718933c9b169bd129d690c2d374c4d5e2"
     }
   ],
   "intents": {
@@ -1160,6 +1174,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2239 in-place decapod.observe.v1 qualification architecture, exact receipt binding, historical vs current applicability separation, scoped relationship paths, and Cloud no-SQLite-fallback boundary.",
+          "reviewed_code_fingerprint": "e009628702335ef18263a6d2f6aa98cf5d30225f98d58cb898b4b30a43b5aac7",
+          "reviewed_diff_fingerprint": "27fbb52aac6a254d4e2bd0ef5a378a8855b1c7e8cb566098a5ae498060489fb3",
+          "spec_material_hash": "d3196cf0825620991dcb7e14f5d7a36a8bd8e933ed3a324f57945aac30bc85f3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2239 additive decapod.observe.v1 schema extensions, CLI/RPC/HTTP qualification query negotiation, capability matrix, and conformance suite.",
+          "reviewed_code_fingerprint": "e009628702335ef18263a6d2f6aa98cf5d30225f98d58cb898b4b30a43b5aac7",
+          "reviewed_diff_fingerprint": "27fbb52aac6a254d4e2bd0ef5a378a8855b1c7e8cb566098a5ae498060489fb3",
+          "spec_material_hash": "b118797d6dc7d3c0277127a5586d0ac7aa1be8933a7a52337f48b1a7be125979"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Only generated attestation fingerprint refreshed; #2239 qualifies existing read-only observe.* surfaces without changing operational deployment, release, or daemonless lifecycle procedures.",
+          "reviewed_code_fingerprint": "e009628702335ef18263a6d2f6aa98cf5d30225f98d58cb898b4b30a43b5aac7",
+          "reviewed_diff_fingerprint": "27fbb52aac6a254d4e2bd0ef5a378a8855b1c7e8cb566098a5ae498060489fb3",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Only generated attestation fingerprint refreshed; #2239 preserves all read-only, non-authoritative, loopback-auth, and fail-closed boundaries while adding explicit UNSUPPORTED_SCHEMA_VERSION and BACKEND_PROFILE_MISMATCH refusals.",
+          "reviewed_code_fingerprint": "e009628702335ef18263a6d2f6aa98cf5d30225f98d58cb898b4b30a43b5aac7",
+          "reviewed_diff_fingerprint": "27fbb52aac6a254d4e2bd0ef5a378a8855b1c7e8cb566098a5ae498060489fb3",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify released read-only evidence projections for exact historical and current applicability (#2239)",
@@ -1168,14 +1216,43 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796921315Z"
+      "updated_at": "1796925724Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:73fc1e71821a436f4fbff25782ab96aae2dea69eee8cbd98300f250bfa09149f",
-      "checks": [],
+      "artifact_hash": "sha256:2ddf4e75e52f7a36680bbe05347537c7dac02d8eee983075ae8fdac0311ad83d",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_observability_projections",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_supervisory_reentry_2053_2054",
+          "status": "passed"
+        },
+        {
+          "name": "released_v0_183_0_blackbox_observe_check",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1197,10 +1274,17 @@
             "intent_id": "intent:change_01M9GDDDFPYNZVRBYQDWHHE3DM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9GDDDN5D1DT37D9TK5PP3VB",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9GDDDFPYNZVRBYQDWHHE3DM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9GDDDN5D1DT37D9TK5PP3VB": {
@@ -1229,6 +1313,44 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/observability_projections/qualification.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections/specs.rs",
+                  "src/decapod/core/observability_projections/validation_plan.rs",
+                  "src/decapod/core/observability_projections/timeline.rs",
+                  "src/decapod/core/observability_projections/pr_manifest.rs",
+                  "src/decapod/core/observability_projections/workspace.rs",
+                  "src/decapod/core/observability_projections/provenance.rs",
+                  "src/decapod/core/observability_projections/telemetry.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/observability_projections.rs",
+                  "docs/conformance/observed-read-only-evidence-qualification-v0.183.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cargo_test_observability_projections",
+                  "cargo_test_datastore_contract",
+                  "cargo_test_supervisory_reentry_2053_2054",
+                  "cargo_test_agent_interop_conformance",
+                  "released_v0_183_0_blackbox_observe_check"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1250,7 +1372,26 @@
         "tests/observability_projections.rs"
       ],
       "intent_id": "intent:change_01M9GDDDFPYNZVRBYQDWHHE3DM",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/conformance/observed-read-only-evidence-qualification-v0.183.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/pr_manifest.rs",
+        "src/decapod/core/observability_projections/provenance.rs",
+        "src/decapod/core/observability_projections/qualification.rs",
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/observability_projections/specs.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/observability_projections/telemetry.rs",
+        "src/decapod/core/observability_projections/timeline.rs",
+        "src/decapod/core/observability_projections/validation_plan.rs",
+        "src/decapod/core/observability_projections/workspace.rs",
+        "src/decapod/lib.rs",
+        "tests/observability_projections.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
