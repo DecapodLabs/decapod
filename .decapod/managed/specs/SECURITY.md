@@ -1,3 +1,8 @@
+## Fail-Closed Proof Evidence Integrity and Conflict Rejection (#2196)
+
+- **Zero stale-pass authorization after unrecorded checks (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/obligation.rs`)**: Because `proof::run_proofs` persists every executed check to the canonical `verification` journal before updating `proof_events` and all health/obligation/autonomy/supervisory consumers check `find_unreconciled_proof_execution`, a refused or interrupted health write can never leave an older passing observation authoritative. Both `proof_events` and `events(assurance)` commit atomically inside one `DbBroker::with_transaction` followed by independent readback verification.
+- **Strict identity conflict and backend isolation enforcement (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/cloud_proof.rs`)**: Claim sync rejects subject/kind/provenance drift (`PROOF_CLAIM_CONFLICT`) rather than overwriting or ignoring errors; observation replay rejects payload mutation under an existing `operation_id` (`PROOF_OBSERVATION_CONFLICT`); broker mutation policy denials (`PolicyDenied`) propagate truthfully; Cloud repositories fail closed (`CLOUD_BACKEND_UNAVAILABLE`) on local proof/health SQLite paths with zero SQLite fallback; and Cloud `outcome_unknown` reconciles strictly via read-only `get_operation` rejecting mismatched `operation_id` or `fingerprint` receipts (`CLOUD_PROOF_RECEIPT_INVALID`).
+
 ## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
 
 - **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
