@@ -1,3 +1,10 @@
+## Physically Read-Only Observability RPCs and Zero-Write SQLite WAL Snapshots (#2247)
+
+Ensures every allowlisted `observe.*` RPC (`observe.specs`, `observe.timeline`, `observe.workspace`, `observe.validation_plan`, `observe.pr_manifest`, `observe.context_provenance`, `observe.telemetry`, `observe.supervisory`) over CLI `--op`, `--stdin`, HTTP, or in-process library dispatch matches `decapod observe` by leaving every non-Git repository file and SQLite sidecar (`decapod.db`, `decapod.db-wal`, `decapod.db-shm`, `decapod.db.lock`, `migrations/catalog.json`, `version_counter.json`, `traces.jsonl`) 100% byte-identical and creating zero files when `.decapod/data` is absent:
+
+- **Bypass Local startup & RPC trace appends (`src/decapod/lib.rs`)**: Routes allowlisted non-HTTP `Command::Rpc` `observe.*` requests directly to `run_rpc_command` after read-only `load_project_config_if_present` validation (bypassing `ensure_storage_dir`, startup migrations, worktree pruning, and agent presence clock-in) and guards both success and error `trace::append_trace` calls so neither normal nor refused observation RPCs create or append `.decapod/data/traces.jsonl`.
+- **Physically zero-write live-WAL SQLite snapshot reads (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`, `src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/projection_budget.rs`, `src/decapod/core/telemetry.rs`)**: Eliminates SQLite WAL reader-mark mutations at `decapod.db-shm` offset 104 and `.lock` sidecar creation by acquiring an optional `O_RDONLY` shared lock only when `decapod.db.lock` already exists, copying `decapod.db` plus any active `-wal`/`-journal` sidecars into a private temporary directory, replaying/checkpointing only the temporary copy, and opening the snapshot through Dactyl's `AccessMode::ReadOnly` + `PRAGMA query_only = ON`. Live uncheckpointed WAL events remain visible while every repository file stays byte-identical.
+
 ## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
 
 Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
@@ -1697,7 +1704,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `9c2c54e6158b3621b10e8cdd8b9fb3a17dcb9c7d44b25a7dfe88ee094025e605`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
