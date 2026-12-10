@@ -1105,12 +1105,20 @@
     "claim-2336-bound-preserves-auth": {
       "statement": "When a compatible local custody binding candidate exists for the task, actor, and repository identity, hosted renewal still requires the exact authenticated Cloud project route and fencing-generation validation.",
       "falsifier": "A compatible local custody candidate bypasses DactylProofControlTransport::from_context, skips exact routed project_id lookup, or ignores fencing-generation checks.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs::hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate",
+        "tests/cloud_lease_fencing_1809.rs::hosted_custody_heartbeat_handoff_expiry_release_and_identical_agent_label_isolation"
+      ]
     },
     "claim-2336-unbound-before-cloud": {
       "statement": "Hosted todo renew and heartbeat reject missing local workspace custody bindings with CLOUD_CUSTODY_UNBOUND before constructing a hosted task store or contacting Cloud, without creating local SQLite.",
       "falsifier": "Running hosted todo renew or renew --heartbeat without a local custody binding increments CloudTodoStoreFactory::build, returns an online auth/offline error instead of CLOUD_CUSTODY_UNBOUND, or creates .decapod/data/decapod.db.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs::hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate",
+        "tests/cloud_cli_boundary.rs::production_cli_dispatch_uses_remote_store_and_never_local_sqlite"
+      ]
     }
   },
   "checkpoints": [
@@ -1118,6 +1126,11 @@
       "id": "chk-2336-journal-init",
       "summary": "chore(govern): initialize #2336 governance plan, claims, and trajectory",
       "input_digest": "sha256:31f32402ffc49c85a341c8203760291231f994b224078608e28a300eb4327dd4"
+    },
+    {
+      "id": "chk-2336-final-governance",
+      "summary": "chore(govern): record #2336 trajectory, claims, spec reviews, and final checkpoint",
+      "input_digest": "sha256:032f488ab855808e5ba1b9cf59086f388d7a7940004efb2cad12c37a716b7def"
     }
   ],
   "intents": {
@@ -1160,6 +1173,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with custody-first hosted renewal dispatch (dispatch_cloud_renew, validate_cloud_renew_inputs, CloudCustodyStore::has_custody_candidate, find_matching_custody) before Cloud transport and task-store construction (#2336).",
+          "reviewed_code_fingerprint": "cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475",
+          "reviewed_diff_fingerprint": "551e933cb0648d1d59d45b400f226b953790cd2957e1b3c5d1367a818b5149b7",
+          "spec_material_hash": "fb3d40f81f28b076afadc0f6ec545a6b959b57d1d18982e8fe26f7a06f1d02df"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with hosted todo renew/heartbeat fail-closed CLOUD_CUSTODY_UNBOUND preflight contract and cloud_cli_boundary verification coverage (#2336).",
+          "reviewed_code_fingerprint": "cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475",
+          "reviewed_diff_fingerprint": "551e933cb0648d1d59d45b400f226b953790cd2957e1b3c5d1367a818b5149b7",
+          "spec_material_hash": "2f02103dbe0543673ae94c677cc6bf81a373cdc9fee6cc45dbac1ec0d955b3a3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with hosted lease renewal custody binding operational guidance and deterministic cloud_cli_boundary reproduction command (#2336).",
+          "reviewed_code_fingerprint": "cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475",
+          "reviewed_diff_fingerprint": "551e933cb0648d1d59d45b400f226b953790cd2957e1b3c5d1367a818b5149b7",
+          "spec_material_hash": "deb5d3c875848f5549bf31a4ebf358160998407c58aa9433a6773d0cdc2ee505"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md with fail-closed local custody preflight trust boundary, zero unauthorized Cloud probes or SQLite fallback, and preserved live Cloud authentication and fencing checks for compatible bindings (#2336).",
+          "reviewed_code_fingerprint": "cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475",
+          "reviewed_diff_fingerprint": "551e933cb0648d1d59d45b400f226b953790cd2957e1b3c5d1367a818b5149b7",
+          "spec_material_hash": "963e410a8cdd23b1ad29dfc5b0ce5e253dfc22cfa977bfa29e04293f2eae8cfa"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Reject unbound hosted lease renewal before contacting Cloud (#2336)",
@@ -1168,14 +1215,43 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796910084Z"
+      "updated_at": "1796911587Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f8db7accf291df9c5b9c519bf1f79bf77bb8c4ecc2dddc251107b6938990c863",
-      "checks": [],
+      "artifact_hash": "sha256:41fbb31389c455b0b5289c4e0b80985cfaffaad74638957b164b1dbc043d00da",
+      "checks": [
+        {
+          "name": "cargo_check_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_cli_boundary_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_command_path_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_lease_fencing_1809_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_workspace_unit_tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1197,10 +1273,17 @@
             "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9G2SQG3B31B21WQKMXRK0TV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9G2SQG3B31B21WQKMXRK0TV": {
@@ -1225,6 +1308,38 @@
                 "validation_findings": [
                   "Unbound hosted lease renewal fails in production_cli_boundary because run_cloud_todo_command_with_factory builds a task store and cloud_heartbeat_or_renew_lease contacts Cloud authentication before inspecting local CloudCustodyStore."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/cloud_cli_boundary.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo test --locked --test cloud_cli_boundary -- --test-threads=1 (6/6 passed)",
+                  "cargo test --locked --test cloud_lease_fencing_1809 -- --test-threads=1 (4/4 passed)",
+                  "cargo test --locked --test cloud_command_path (2/2 passed)",
+                  "cargo test --locked --lib cloud_workspace (10/10 passed)",
+                  "cargo clippy --locked --all-targets -- -D warnings and cargo fmt --check passed"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "cargo_check_no_default_features",
+                  "cloud_cli_boundary_tests",
+                  "cloud_lease_fencing_1809_tests",
+                  "cloud_command_path_tests",
+                  "cloud_workspace_unit_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1232,7 +1347,13 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo clippy --locked --all-targets -- -D warnings and cargo fmt --check passed",
+        "cargo test --locked --lib cloud_workspace (10/10 passed)",
+        "cargo test --locked --test cloud_cli_boundary -- --test-threads=1 (6/6 passed)",
+        "cargo test --locked --test cloud_command_path (2/2 passed)",
+        "cargo test --locked --test cloud_lease_fencing_1809 -- --test-threads=1 (4/4 passed)"
+      ],
       "inspected_files": [
         "src/decapod/core/cloud_workspace.rs",
         "src/decapod/core/dactyl_todo.rs",
@@ -1240,7 +1361,15 @@
         "tests/cloud_cli_boundary.rs"
       ],
       "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/todo.rs",
+        "tests/cloud_cli_boundary.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
