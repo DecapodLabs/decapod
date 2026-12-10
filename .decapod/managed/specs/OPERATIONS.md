@@ -1,5 +1,11 @@
 # Operations
 
+## Running Unattended Headless Governance & Cold Escalation Resume (#2271)
+
+- **Headless invocation**: Pass global `--headless` (or `DECAPOD_HEADLESS=1`) with non-TTY stdio (`Stdio::null()` or piped `--stdin`) when running unattended workers, cron passes, or external orchestrators. Interactive TTY prompts and browser opens are disabled, and reflection/escalation outputs are forced to structured JSON.
+- **Handling exit code `42` (`decapod.headless-escalation.v1`)**: Treat exit code `42` from headless `decapod govern plan reflect`, `decapod infer orientation --reflection`, or `decapod rpc --op mentor.obligations` as a typed `human_decision` or `blocked` escalation (distinct from generic error `1` and success `0`). Surface only `subject`, `required_authority`, `human_action_required`, and immutable `decision_id` to the external human decision interface (guaranteed `contains_cli_admin_noise: false`, zero Decapod CLI commands or env var handoffs) and retain `resume_handle`.
+- **Cold-process status & resumption**: In a fresh worker process, run `decapod --headless govern plan reflect --status --task-id <id>` to verify `state` (`pending`, `resolved`, `blocked`, `stale`, `unavailable`) and `authority_arrived` / `resume_ready` without mutating repository state. Once independent authority arrives (`resume_ready: true`), submit the continuation request carrying `resume_handle.expected_token` and `resume_handle.plan_ref` evidence to transition cleanly to `proceed` (exit `0`).
+
 ## Inspecting Advisory Actor Autonomy Safely (#2193)
 
 - **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
