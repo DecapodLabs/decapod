@@ -648,3 +648,7 @@ It checks that there is no active local process or unfinished Git
 operation, retains the original index in private proof storage, and
 binds its digest into the reclaim receipt. An ambiguous or unverified
 checkout remains available for recovery.
+
+Reclamation depends on Git reading the selected checkout's own repository
+and index. Inherited Git overrides preserve all resources until collection
+can inspect the checkout directly.
