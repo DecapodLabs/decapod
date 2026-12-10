@@ -1142,6 +1142,11 @@
       "id": "workspace-governance-retention-merge-01828",
       "summary": "Integrate released Decapod v0.182.8",
       "input_digest": "sha256:7c6e356ef734f56855fd25ec0e1ecb0245521ca61cd8bf29fd2cb9c23bb905b1"
+    },
+    {
+      "id": "workspace-governance-retention-reviewed-01828",
+      "summary": "Record verification against the accepted workspace safeguards",
+      "input_digest": "sha256:90dd8ec6f632fb1c0e0ac8c0bb82e6cfec59dcbde972ec7be0a02c52178dd839"
     }
   ],
   "intents": {
@@ -1252,33 +1257,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Only the fixture passes an owned path to the same API. The workspace behavior and interface described here are unchanged.",
-          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
-          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
+          "reason": "The retention guard composes with the accepted Git uniqueness checks within the existing public interfaces and custody contracts.",
+          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
+          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Only the fixture passes an owned path to the same API. The workspace behavior and interface described here are unchanged.",
-          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
-          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
+          "reason": "The retention guard composes with the accepted Git uniqueness checks within the existing public interfaces and custody contracts.",
+          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
+          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The current branch documents retention of checkout-local governance state and nested workspaces. The regression exercises the same behavior after its lint correction.",
-          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
-          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
-          "spec_material_hash": "c3fdd0dc4ab9adde99b8776f819922ca97df88410fe4598c6912de2ee6d545dc"
+          "reason": "The candidate documents how the collector preserves checkout-local governance state and nested workspaces.",
+          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
+          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
+          "spec_material_hash": "c0a54a53c826ffcbdb219066448c8dae6a8be1f770d62d844d3779c9052636d7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only the fixture passes an owned path to the same API. The workspace behavior and interface described here are unchanged.",
-          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
-          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
+          "reason": "The retention guard composes with the accepted Git uniqueness checks within the existing public interfaces and custody contracts.",
+          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
+          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1290,7 +1295,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796868491Z"
+      "updated_at": "1796880487Z"
     },
     "trajectory": {
       "active_boundaries": [
