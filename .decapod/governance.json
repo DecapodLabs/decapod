@@ -1148,6 +1148,11 @@
       "id": "workspace-index-recovery-merge-01828",
       "summary": "Integrate accepted v0.182.8 into standalone index retirement",
       "input_digest": "sha256:d2516ebcf8e2a775101efe3ae9c47afaa462841191010c1eb1b8bec123de17b8"
+    },
+    {
+      "id": "workspace-index-recovery-reviewed-01828",
+      "summary": "Bind index recovery and Git context safeguards to the accepted release",
+      "input_digest": "sha256:150aa3298a7982f72fca805b6acd2395ce58b86e71627b5d0fbf056335c66e52"
     }
   ],
   "intents": {
@@ -1357,33 +1362,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "6c07190bc6f64873ddffc5d1b33305ef478c960c70699d743a3e809ec85a7eb3",
-          "reviewed_diff_fingerprint": "2b0ea1575a8bae7ec47a2776ca52c4ef881fd1e5cbd9c4e835452c42caa0c358",
+          "reason": "The safeguarded index recovery uses the existing ownership inventory, custody fence, and retirement command.",
+          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
+          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "6c07190bc6f64873ddffc5d1b33305ef478c960c70699d743a3e809ec85a7eb3",
-          "reviewed_diff_fingerprint": "2b0ea1575a8bae7ec47a2776ca52c4ef881fd1e5cbd9c4e835452c42caa0c358",
+          "reason": "The safeguarded index recovery uses the existing ownership inventory, custody fence, and retirement command.",
+          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
+          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The authored workspace operation section describes this candidate after integrating the accepted ledger and capacity checks.",
-          "reviewed_code_fingerprint": "6c07190bc6f64873ddffc5d1b33305ef478c960c70699d743a3e809ec85a7eb3",
-          "reviewed_diff_fingerprint": "2b0ea1575a8bae7ec47a2776ca52c4ef881fd1e5cbd9c4e835452c42caa0c358",
-          "spec_material_hash": "17614b508f57a05c3b4ffe4f3236bdbe7b8f1a5cc85abe2a8bb99dd023e2b565"
+          "reason": "The candidate documents exact index recovery and preservation when the Git context is redirected.",
+          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
+          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
+          "spec_material_hash": "d6e02367ea861b69e9358d64f93092d2aa4b3d9e0a01be95d122b8234f260898"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "6c07190bc6f64873ddffc5d1b33305ef478c960c70699d743a3e809ec85a7eb3",
-          "reviewed_diff_fingerprint": "2b0ea1575a8bae7ec47a2776ca52c4ef881fd1e5cbd9c4e835452c42caa0c358",
+          "reason": "The safeguarded index recovery uses the existing ownership inventory, custody fence, and retirement command.",
+          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
+          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1395,7 +1400,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796812901Z"
+      "updated_at": "1796882970Z"
     },
     "trajectory": {
       "active_boundaries": [
