@@ -1,3 +1,11 @@
+## Deterministic Single-Shot Lifecycle Boundary for Non-Native Runtimes (#2273)
+
+Extends the cooperative host adapter (`src/decapod/core/interop/native_boundary.rs`, `decapod.native-boundary.v1`, invoked via `decapod infer boundary --input <json>`) with three deterministic, single-shot JSON-in / JSON-out lifecycle composition variants so external harnesses can administer routine Decapod lifecycle steps around model turns without LLM CLI ceremony, new policy engines, or weakened per-effect controls:
+
+- **Fail-closed run initialization (`Boundary::BeginRun`)**: Evaluates the untrusted prompt in-process via `agent_eval::evaluate_prompt` first and blocks immediately (`kernel_execution_blocked = true`, `blocked_at = "prompt_eval"`, zero downstream subprocess dispatch) whenever `status != Allow`. When allowed, delegates sequentially to existing `agent.init` and `context.resolve` (forwarding bounded `task_id` and `query`) and records explicitly allowlisted mechanical `host_administered_duties` as strictly non-authoritative (`grants_trust = false`, `grants_approval = false`, `waives_per_effect_admission = false`, `per_effect_admission_still_required = true`).
+- **Honest batch trajectory recording (`Boundary::RecordEvidence`)**: Validates bounded, secret-free `run_id`, relative `modified_files`, `name=status` `checks`, `observations`, and optional 64-hex `observation_sha256` fail-closed before delegating to one deterministic `decapod govern trajectory record` invocation tagged with `host_reported_evidence; not independently verified completion` while preserving existing worktree/actor custody checks.
+- **Truthful finalization (`Boundary::Finalize`)**: Composes optional `govern artifacts checkpoint`, optional `govern trajectory status`, and canonical `decapod validate --format json` without ever bypassing per-effect admission (`per_effect_admission_bypassed = false`), fabricating proof (`proof_fabricated = false`), or reporting `publication_ready = true` / `merge_authorized = true` unless proven by the underlying canonical validator and forge admission (`evaluate_canonical_validation_truth`).
+
 ## Actor-Attributed Advisory Health Autonomy Assessments (#2193)
 
 Ensures `decapod govern health autonomy --id <actor>` (`health::get_autonomy` / `health::get_autonomy_at`) characterizes only what is independently known about that specific actor within the current repository scope rather than attributing repository-wide claim totals to every actor:
@@ -1704,7 +1712,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
