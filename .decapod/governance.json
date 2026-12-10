@@ -1123,6 +1123,11 @@
       "id": "chk-2274-merge-45bc748eb",
       "summary": "chore(merge): reconcile 2274 with origin/master 45bc748eb",
       "input_digest": "sha256:9ffcc5df646db5bd1fa6cd3e745e40f53ac30440f7b244b5d0ae8ec34ce67780"
+    },
+    {
+      "id": "chk-2274-spec-reviews-45bc748eb",
+      "summary": "chore(govern): refresh 2274 spec reviews after origin/master 45bc748eb merge",
+      "input_digest": "sha256:c241dae05a7192ebfee65288e1cb0e8cb58a5fc47dd68da65fa83d7cc8022d17"
     }
   ],
   "intents": {
@@ -1167,33 +1172,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed ARCHITECTURE.md against final tree including v0.182.9 Dockerfile.decapod: ContextProjectionTier, handle_context_resolve deduplication, and fail-closed host_administered_duties validation.",
-          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
-          "spec_material_hash": "4d6c62241bffc50391e6ab3511c48cea7f281daacd523b322f117720d53d1dba"
+          "reason": "Verified ARCHITECTURE.md after reconciling with origin/master 45bc748eb (#2193 merged): ContextProjectionTier, handle_context_resolve deduplication, and host_administered_duties preserved.",
+          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
+          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
+          "spec_material_hash": "9381d7bf3f6918efdcf6de71b69f4b839c7c446fe2f8772f07ab0d5bda236623"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed INTERFACES.md against final tree including v0.182.9 Dockerfile.decapod: additive ContextResolveParams and ContextResolveResult contracts.",
-          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
-          "spec_material_hash": "eb1c3b8166790b6035be57e79cd5d229a22432435b9a76b8e9951795338c33b2"
+          "reason": "Verified INTERFACES.md after reconciling with origin/master 45bc748eb: additive ContextResolveParams and ContextResolveResult contracts preserved.",
+          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
+          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
+          "spec_material_hash": "207cd4e1bd5640265281025963c3242555f7029040b0892b5e7b7e751e340417"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-reviewed OPERATIONS.md against final tree including v0.182.9 Dockerfile.decapod: tier=minimal compact orientation usage and on-demand drill_down_ops.",
-          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
-          "spec_material_hash": "8e8c843ec0fd1586b7f8124e39b8d18b21469bbb216a722e366524b6d21a354c"
+          "reason": "Verified OPERATIONS.md after reconciling with origin/master 45bc748eb: tier=minimal compact orientation and drill_down_ops instructions preserved.",
+          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
+          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
+          "spec_material_hash": "cbdfec36272cd971c85674889c7ee63e8dcb19ace8cf61d000bc39baa9af956e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed SECURITY.md against final tree including v0.182.9 Dockerfile.decapod: preserves all mandates, governed_plan boundaries, resolved_authority, active authority_chain directives, and security orientation summary across all tiers.",
-          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
+          "reason": "Verified SECURITY.md after reconciling with origin/master 45bc748eb: #2274 preserves all mandates, governed_plan boundaries, resolved_authority, and security summary across tiers.",
+          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
+          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1205,7 +1210,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796901075Z"
+      "updated_at": "1796903244Z"
     },
     "trajectory": {
       "active_boundaries": [
