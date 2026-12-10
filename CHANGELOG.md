@@ -7,6 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.9](https://github.com/DecapodLabs/decapod/compare/v0.182.8...v0.182.9) - 2026-12-10
+
+### Other
+
+- Refresh .manifest.json with released Decapod v0.182.8
+- Refresh VALIDATION.md with released Decapod v0.182.8
+- Refresh SEMANTICS.md with released Decapod v0.182.8
+- Refresh SECURITY.md with released Decapod v0.182.8
+- Refresh README.md with released Decapod v0.182.8
+- Refresh OPERATIONS.md with released Decapod v0.182.8
+- Refresh INTERFACES.md with released Decapod v0.182.8
+- Refresh INTENT.md with released Decapod v0.182.8
+- Refresh ARCHITECTURE.md with released Decapod v0.182.8
+- Refresh Dockerfile.decapod with released Decapod v0.182.8
+- Review the host reserve against the accepted release
+- Preserve the default host reserve operating contract
+- Integrate accepted v0.182.8 into the host reserve candidate
+- Refresh .manifest.json against the accepted lifecycle ledger
+- Refresh VALIDATION.md against the accepted lifecycle ledger
+- Refresh SEMANTICS.md against the accepted lifecycle ledger
+- Refresh SECURITY.md against the accepted lifecycle ledger
+- Refresh README.md against the accepted lifecycle ledger
+- Refresh OPERATIONS.md against the accepted lifecycle ledger
+- Refresh INTERFACES.md against the accepted lifecycle ledger
+- Refresh INTENT.md against the accepted lifecycle ledger
+- Refresh ARCHITECTURE.md against the accepted lifecycle ledger
+- Bind workspace proof to the accepted ledger checks
+- Integrate accepted lifecycle ledger and capacity changes
+- Refresh .manifest.json with the verified v0.182.5 controller
+- Refresh Dockerfile.decapod with the verified v0.182.5 controller
+- Record the v0.182.5 workspace specification review
+- Review workspace specifications against v0.182.5
+- Refresh .manifest.json after the signed release baseline
+- Refresh VALIDATION.md after the signed release baseline
+- Refresh SEMANTICS.md after the signed release baseline
+- Refresh SECURITY.md after the signed release baseline
+- Refresh README.md after the signed release baseline
+- Refresh OPERATIONS.md after the signed release baseline
+- Refresh INTERFACES.md after the signed release baseline
+- Refresh INTENT.md after the signed release baseline
+- Refresh ARCHITECTURE.md after the signed release baseline
+- Bind existing workspace evidence to the signed release base
+- Integrate signed v0.182.5 release metadata for workspace validation
+- Refresh .manifest.json for default workspace host reserve
+- Refresh VALIDATION.md for default workspace host reserve
+- Refresh SEMANTICS.md for default workspace host reserve
+- Refresh SECURITY.md for default workspace host reserve
+- Refresh README.md for default workspace host reserve
+- Refresh OPERATIONS.md for default workspace host reserve
+- Refresh INTERFACES.md for default workspace host reserve
+- Refresh INTENT.md for default workspace host reserve
+- Refresh ARCHITECTURE.md for default workspace host reserve
+- Record tested default workspace host reserve
+- Document the effective host reserve and committed policy authority
+- Enforce a default reserve on the workspace filesystem
+- Record the default host storage reserve scope
+
 ## [0.182.8](https://github.com/DecapodLabs/decapod/compare/v0.182.7...v0.182.8) - 2026-12-10
 
 ### Other

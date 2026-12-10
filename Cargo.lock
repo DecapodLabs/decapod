@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "decapod"
-version = "0.182.8"
+version = "0.182.9"
 dependencies = [
  "anyhow",
  "async-trait",
