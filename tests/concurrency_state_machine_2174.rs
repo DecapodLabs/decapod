@@ -16,11 +16,16 @@
 use decapod::core::db::{self, Connection};
 use decapod::core::store::{Store, StoreKind};
 use decapod::core::todo::{
-    ClaimMode, claim_task, claim_task_with_lease, get_task, initialize_todo_db, renew_claim_lease,
+    ClaimMode, claim_task, claim_task_with_lease, comment_task_with_expected_revision,
+    edit_task_with_expected_revision, get_task, initialize_todo_db, renew_claim_lease,
     todo_db_path, update_status, yield_claim_lease,
 };
 use decapod::core::workspace;
 use decapod::core::workspace_lifecycle;
+use decapod::plugins::knowledge::{
+    AddKnowledgeParams, KnowledgeConflictPolicy, add_scoped_knowledge,
+    add_scoped_knowledge_conditional, get_knowledge, supersede_knowledge,
+};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fs;
@@ -2329,4 +2334,880 @@ fn prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_c
         main_repo.join("README.md").is_file() && todo_db_path(&store_root).is_file(),
         "canonical repository and .decapod/data/decapod.db must remain intact"
     );
+}
+
+// ============================================================================
+// #2126 Observation-Bound Conditional Mutation (CAS) Regressions
+// ============================================================================
+
+/// #2126 Regression A: Two concurrent clients observing the same task revision
+/// attempt incompatible conditional edits -> exactly ONE accepted effect and
+/// ONE typed `REVISION_CONFLICT` carrying `(resource_id, expected_revision, observed_revision)`;
+/// non-conflicting task work proceeds cleanly; re-observation + retry succeeds;
+/// conditional comments enforce the observed revision atomically.
+#[test]
+fn prod_2126_concurrent_conditional_todo_mutations_one_winner_one_revision_conflict() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let repo = tmp.path().join("repo");
+    fs::create_dir_all(&repo).unwrap();
+    run_git(&repo, &["init", "--quiet", "--initial-branch=master"]);
+    fs::write(repo.join("README.md"), "cas 2126\n").unwrap();
+    run_git(&repo, &["add", "README.md"]);
+    run_git(&repo, &["commit", "--quiet", "-m", "init"]);
+
+    let store_root = repo.join(".decapod/data");
+    fs::create_dir_all(&store_root).unwrap();
+    initialize_todo_db(&store_root).expect("init todo db");
+
+    let conn = Connection::open(todo_db_path(&store_root)).expect("open todo db");
+    let task_a = "feat_01m90d2126casa01";
+    let task_b = "feat_01m90d2126casb02";
+    let canonical_repo = repo.canonicalize().unwrap().to_string_lossy().to_string();
+    for (id, hash, title) in [
+        (task_a, "2126a1", "Shared Resource Alpha"),
+        (task_b, "2126b2", "Independent Resource Beta"),
+    ] {
+        conn.execute(
+            "INSERT INTO tasks(id,hash,title,status,created_at,updated_at,dir_path,scope,owner,revision)
+             VALUES(?1,?2,?3,'open','1Z','1Z',?4,'root','',0)",
+            db::params![id, hash, title, canonical_repo],
+        )
+        .expect("seed task");
+    }
+
+    let observed_rev = get_task(&store_root, task_a)
+        .unwrap()
+        .expect("task_a exists")
+        .revision;
+    assert_eq!(observed_rev, 0);
+
+    // 1. Two independent threads observe revision 0 and submit incompatible edits simultaneously.
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+    let root_1 = store_root.clone();
+    let root_2 = store_root.clone();
+    let b1 = barrier.clone();
+    let b2 = barrier.clone();
+
+    let t1 = std::thread::spawn(move || {
+        b1.wait();
+        edit_task_with_expected_revision(
+            &root_1,
+            task_a,
+            Some("Client One Title"),
+            None,
+            None,
+            None,
+            Some(observed_rev),
+        )
+    });
+    let t2 = std::thread::spawn(move || {
+        b2.wait();
+        edit_task_with_expected_revision(
+            &root_2,
+            task_a,
+            Some("Client Two Title"),
+            None,
+            None,
+            None,
+            Some(observed_rev),
+        )
+    });
+
+    let r1 = t1.join().expect("thread 1");
+    let r2 = t2.join().expect("thread 2");
+
+    let (ok_val, err_msg) = match (r1, r2) {
+        (Ok(ok), Err(err)) | (Err(err), Ok(ok)) => (ok, err.to_string()),
+        (Ok(a), Ok(b)) => panic!("both conflicting conditional edits succeeded: {a:?} and {b:?}"),
+        (Err(a), Err(b)) => panic!("both conditional edits failed: {a} and {b}"),
+    };
+
+    assert_eq!(ok_val["status"], "ok");
+    assert_eq!(ok_val["revision"], 1);
+    assert!(
+        err_msg.contains("REVISION_CONFLICT"),
+        "loser must receive REVISION_CONFLICT, got: {err_msg}"
+    );
+    assert!(
+        err_msg.contains(&format!("resource_id={task_a}"))
+            && err_msg.contains("expected_revision=0")
+            && err_msg.contains("observed_revision=1"),
+        "error must carry (resource_id, expected_revision, observed_revision): {err_msg}"
+    );
+
+    // Independently verify authoritative SQLite state & event count (zero conflicting events).
+    let (db_title, db_rev): (String, i64) = conn
+        .query_row(
+            "SELECT title, revision FROM tasks WHERE id = ?1",
+            db::params![task_a],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .expect("read task_a");
+    assert_eq!(db_rev, 1);
+    assert!(
+        db_title == "Client One Title" || db_title == "Client Two Title",
+        "unexpected winning title: {db_title}"
+    );
+    let edit_events: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM events WHERE stream = 'todo' AND subject_id = ?1 AND event_type = 'task.edit'",
+            db::params![task_a],
+            |r| r.get(0),
+        )
+        .expect("count edit events");
+    assert_eq!(
+        edit_events, 1,
+        "conflicting loser must NEVER append a task.edit event"
+    );
+
+    // 2. Non-conflicting conditional mutation on task_b proceeds cleanly.
+    let independent = edit_task_with_expected_revision(
+        &store_root,
+        task_b,
+        Some("Independent Update"),
+        None,
+        None,
+        None,
+        Some(0),
+    )
+    .expect("non-conflicting conditional edit on task_b must succeed");
+    assert_eq!(independent["status"], "ok");
+    assert_eq!(independent["revision"], 1);
+
+    // 3. Valid re-observation + retry on task_a succeeds cleanly.
+    let refreshed = get_task(&store_root, task_a).unwrap().unwrap();
+    assert_eq!(refreshed.revision, 1);
+    let retried = edit_task_with_expected_revision(
+        &store_root,
+        task_a,
+        Some("Reconciled Title Rev2"),
+        None,
+        None,
+        None,
+        Some(refreshed.revision),
+    )
+    .expect("re-observed conditional edit must succeed");
+    assert_eq!(retried["status"], "ok");
+    assert_eq!(retried["revision"], 2);
+
+    // 4. Conditional comment rejects stale revision and accepts current revision.
+    let stale_comment_err = comment_task_with_expected_revision(
+        &store_root,
+        task_a,
+        "Stale comment against rev 1",
+        Some(1),
+    )
+    .expect_err("stale conditional comment must fail closed");
+    let stale_comment_msg = stale_comment_err.to_string();
+    assert!(
+        stale_comment_msg.contains("REVISION_CONFLICT")
+            && stale_comment_msg.contains(&format!("resource_id={task_a}"))
+            && stale_comment_msg.contains("expected_revision=1")
+            && stale_comment_msg.contains("observed_revision=2"),
+        "unexpected stale comment error: {stale_comment_msg}"
+    );
+    let comment_count_after_conflict: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM events WHERE stream = 'todo' AND subject_id = ?1 AND event_type = 'task.comment'",
+            db::params![task_a],
+            |r| r.get(0),
+        )
+        .expect("count comment events");
+    assert_eq!(
+        comment_count_after_conflict, 0,
+        "stale comment must not append an event"
+    );
+
+    let fresh_comment = comment_task_with_expected_revision(
+        &store_root,
+        task_a,
+        "Fresh comment against rev 2",
+        Some(2),
+    )
+    .expect("fresh conditional comment must succeed");
+    assert_eq!(fresh_comment["status"], "ok");
+    assert_eq!(fresh_comment["revision"], 2);
+}
+
+/// #2126 Regression B: Two concurrent clients observing the same active knowledge
+/// entry attempt incompatible conditional supersessions (both merge_key +
+/// expected_supersedes_id and explicit supersedes) -> exactly ONE accepted effect
+/// and ONE typed `REVISION_CONFLICT`, prior history preserved, valid re-observation
+/// + retry succeeds.
+#[test]
+fn prod_2126_conditional_knowledge_supersession_and_merge_key_cas() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let store_root = tmp.path().join(".decapod/data");
+    fs::create_dir_all(&store_root).unwrap();
+    db::initialize_knowledge_db(&store_root).expect("init knowledge db");
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: store_root.clone(),
+    };
+
+    // Seed initial active knowledge under merge_key = "cas-policy"
+    add_scoped_knowledge(
+        &store,
+        AddKnowledgeParams {
+            id: "K_CAS_V1",
+            title: "CAS Policy v1",
+            content: "Initial policy",
+            provenance: "file:README.md",
+            claim_id: None,
+            merge_key: Some("cas-policy"),
+            conflict_policy: KnowledgeConflictPolicy::Supersede,
+            status: "active",
+            ttl_policy: "persistent",
+            expires_ts: None,
+        },
+        "root",
+    )
+    .expect("seed K_CAS_V1");
+
+    // 1. Concurrent conditional merge_key supersessions observing K_CAS_V1
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+    let s1 = store.clone();
+    let s2 = store.clone();
+    let b1 = barrier.clone();
+    let b2 = barrier.clone();
+
+    let t1 = std::thread::spawn(move || {
+        b1.wait();
+        add_scoped_knowledge_conditional(
+            &s1,
+            AddKnowledgeParams {
+                id: "K_CAS_V2A",
+                title: "CAS Policy v2A",
+                content: "Client A correction",
+                provenance: "file:README.md",
+                claim_id: None,
+                merge_key: Some("cas-policy"),
+                conflict_policy: KnowledgeConflictPolicy::Supersede,
+                status: "active",
+                ttl_policy: "persistent",
+                expires_ts: None,
+            },
+            "root",
+            Some("K_CAS_V1"),
+        )
+    });
+    let t2 = std::thread::spawn(move || {
+        b2.wait();
+        add_scoped_knowledge_conditional(
+            &s2,
+            AddKnowledgeParams {
+                id: "K_CAS_V2B",
+                title: "CAS Policy v2B",
+                content: "Client B correction",
+                provenance: "file:README.md",
+                claim_id: None,
+                merge_key: Some("cas-policy"),
+                conflict_policy: KnowledgeConflictPolicy::Supersede,
+                status: "active",
+                ttl_policy: "persistent",
+                expires_ts: None,
+            },
+            "root",
+            Some("K_CAS_V1"),
+        )
+    });
+
+    let (winner, loser_err) = match (t1.join().unwrap(), t2.join().unwrap()) {
+        (Ok(w), Err(e)) | (Err(e), Ok(w)) => (w, e.to_string()),
+        (Ok(a), Ok(b)) => {
+            panic!("both conflicting conditional knowledge writes succeeded: {a:?} and {b:?}")
+        }
+        (Err(a), Err(b)) => panic!("both conditional knowledge writes failed: {a} and {b}"),
+    };
+
+    assert_eq!(winner.action, "superseded");
+    assert_eq!(winner.superseded_ids, vec!["K_CAS_V1".to_string()]);
+    assert!(
+        loser_err.contains("REVISION_CONFLICT")
+            && loser_err.contains("resource_id=cas-policy")
+            && loser_err.contains("expected_revision=K_CAS_V1")
+            && loser_err.contains(&format!("observed_revision={}", winner.id)),
+        "expected typed REVISION_CONFLICT referencing winner {}, got: {loser_err}",
+        winner.id
+    );
+
+    // Prior history preserved; loser entry never written
+    assert_eq!(
+        get_knowledge(&store, "K_CAS_V1").unwrap().unwrap().status,
+        "superseded"
+    );
+    let loser_id = if winner.id == "K_CAS_V2A" {
+        "K_CAS_V2B"
+    } else {
+        "K_CAS_V2A"
+    };
+    assert!(
+        get_knowledge(&store, loser_id).unwrap().is_none(),
+        "rejected conditional knowledge write must not persist row {loser_id}"
+    );
+
+    // 2. Valid re-observation + conditional retry against winning ID succeeds
+    let v3 = add_scoped_knowledge_conditional(
+        &store,
+        AddKnowledgeParams {
+            id: "K_CAS_V3",
+            title: "CAS Policy v3",
+            content: "Reconciled after re-observation",
+            provenance: "file:README.md",
+            claim_id: None,
+            merge_key: Some("cas-policy"),
+            conflict_policy: KnowledgeConflictPolicy::Supersede,
+            status: "active",
+            ttl_policy: "persistent",
+            expires_ts: None,
+        },
+        "root",
+        Some(&winner.id),
+    )
+    .expect("re-observed conditional knowledge supersede must succeed");
+    assert_eq!(v3.action, "superseded");
+    assert_eq!(v3.superseded_ids, vec![winner.id.clone()]);
+
+    // 3. Explicit --supersedes double-supersession fails closed with typed REVISION_CONFLICT
+    add_scoped_knowledge(
+        &store,
+        AddKnowledgeParams {
+            id: "K_EXP_1",
+            title: "Explicit v1",
+            content: "Original",
+            provenance: "file:README.md",
+            claim_id: None,
+            merge_key: None,
+            conflict_policy: KnowledgeConflictPolicy::Merge,
+            status: "active",
+            ttl_policy: "persistent",
+            expires_ts: None,
+        },
+        "root",
+    )
+    .expect("seed K_EXP_1");
+    supersede_knowledge(
+        &store,
+        AddKnowledgeParams {
+            id: "K_EXP_2",
+            title: "Explicit v2",
+            content: "First correction",
+            provenance: "file:README.md",
+            claim_id: None,
+            merge_key: None,
+            conflict_policy: KnowledgeConflictPolicy::Merge,
+            status: "active",
+            ttl_policy: "persistent",
+            expires_ts: None,
+        },
+        "root",
+        "K_EXP_1",
+    )
+    .expect("first supersede succeeds");
+    let double_err = supersede_knowledge(
+        &store,
+        AddKnowledgeParams {
+            id: "K_EXP_3",
+            title: "Explicit v3 stale",
+            content: "Conflicting stale correction",
+            provenance: "file:README.md",
+            claim_id: None,
+            merge_key: None,
+            conflict_policy: KnowledgeConflictPolicy::Merge,
+            status: "active",
+            ttl_policy: "persistent",
+            expires_ts: None,
+        },
+        "root",
+        "K_EXP_1",
+    )
+    .expect_err("second supersede of already-superseded K_EXP_1 must fail closed")
+    .to_string();
+    assert!(
+        double_err.contains("REVISION_CONFLICT")
+            && double_err.contains("resource_id=K_EXP_1")
+            && double_err.contains("expected_revision=K_EXP_1")
+            && double_err.contains("observed_revision=K_EXP_2"),
+        "expected REVISION_CONFLICT with observed_revision=K_EXP_2, got: {double_err}"
+    );
+    assert!(get_knowledge(&store, "K_EXP_3").unwrap().is_none());
+}
+
+/// #2126 Regression C: Real `decapod` binary CLI + RPC parity across conditional
+/// `todo edit`, `todo comment`, `todo done`, `todo archive`, `todo.done` RPC,
+/// `store.upsert` knowledge (`expected_supersedes_id`), `interop.drift.check`,
+/// and lost-ack `DECAPOD_GROUP_BROKER_REQUEST_ID` idempotency vs changed-payload refusal.
+#[test]
+fn prod_2126_real_binary_cli_rpc_parity_and_ack_loss_conditional_cas() {
+    let h = ProdHarness::new();
+    let pw = h.acquire_session("agent-2126-parity");
+    let base_env = [
+        ("DECAPOD_AGENT_ID", "agent-2126-parity"),
+        ("DECAPOD_SESSION_PASSWORD", pw.as_str()),
+        ("DECAPOD_CLAIM_AUTORUN", "0"),
+    ];
+
+    // Establish constitutional awareness for RPC calls (including store.upsert)
+    run_git(&h.repo, &["checkout", "-b", "feat/test-2126-cas"]);
+    let project_check = h.run_cli(
+        &["govern", "project-check"],
+        &[
+            ("DECAPOD_AGENT_ID", "agent-2126-parity"),
+            ("DECAPOD_SESSION_PASSWORD", pw.as_str()),
+            ("DECAPOD_CLAIM_AUTORUN", "0"),
+            ("DECAPOD_VALIDATE_SKIP_TOOLING_GATES", "1"),
+            ("DECAPOD_VALIDATE_TIMEOUT_SECONDS", "30"),
+        ],
+    );
+    assert!(
+        project_check.status.success(),
+        "govern project-check failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&project_check.stdout),
+        String::from_utf8_lossy(&project_check.stderr)
+    );
+    let const_get = h.run_cli(
+        &[
+            "rpc",
+            "--op",
+            "constitution.get",
+            "--params",
+            r#"{"section":"core/DECAPOD"}"#,
+        ],
+        &base_env,
+    );
+    assert!(
+        const_get.status.success(),
+        "constitution.get failed: {}",
+        String::from_utf8_lossy(&const_get.stderr)
+    );
+    let ctx_resolve = h.run_cli(
+        &["rpc", "--op", "context.resolve", "--params", "{}"],
+        &base_env,
+    );
+    assert!(
+        ctx_resolve.status.success(),
+        "context.resolve failed: {}",
+        String::from_utf8_lossy(&ctx_resolve.stderr)
+    );
+    let init_rpc = h.run_cli(&["rpc", "--op", "agent.init", "--params", "{}"], &base_env);
+    assert!(
+        init_rpc.status.success(),
+        "agent.init failed: {}",
+        String::from_utf8_lossy(&init_rpc.stderr)
+    );
+
+    // 1. Add task via CLI and verify initial revision = 0
+    let add_out = h.run_cli(
+        &["todo", "add", "CLI/RPC CAS Task", "--format", "json"],
+        &base_env,
+    );
+    assert!(
+        add_out.status.success(),
+        "todo add failed: {}",
+        String::from_utf8_lossy(&add_out.stderr)
+    );
+    let add_json: Value = serde_json::from_slice(&add_out.stdout).expect("add json");
+    let task_id = add_json["id"].as_str().expect("task id").to_string();
+
+    let db_path = todo_db_path(&h.repo.join(".decapod/data"));
+    let conn = Connection::open(&db_path).expect("open decapod.db");
+
+    // 2. Conditional CLI edit with stable request_id -> commits revision 1
+    let edit_req_id = "req_2126_cond_edit_01";
+    let edit_env = [
+        ("DECAPOD_AGENT_ID", "agent-2126-parity"),
+        ("DECAPOD_SESSION_PASSWORD", pw.as_str()),
+        ("DECAPOD_CLAIM_AUTORUN", "0"),
+        ("DECAPOD_GROUP_BROKER_REQUEST_ID", edit_req_id),
+    ];
+    let edit_ok = h.run_cli(
+        &[
+            "todo",
+            "edit",
+            "--id",
+            &task_id,
+            "--title",
+            "Updated Rev1",
+            "--expected-revision",
+            "0",
+            "--format",
+            "json",
+        ],
+        &edit_env,
+    );
+    assert!(
+        edit_ok.status.success(),
+        "conditional todo edit failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&edit_ok.stdout),
+        String::from_utf8_lossy(&edit_ok.stderr)
+    );
+    let edit_json: Value = serde_json::from_slice(&edit_ok.stdout).expect("edit json");
+    assert_eq!(edit_json["revision"], 1);
+
+    // Lost-ack replay: same request_id + same payload -> idempotent replay, revision stays 1
+    let edit_replay = h.run_cli(
+        &[
+            "todo",
+            "edit",
+            "--id",
+            &task_id,
+            "--title",
+            "Updated Rev1",
+            "--expected-revision",
+            "0",
+            "--format",
+            "json",
+        ],
+        &edit_env,
+    );
+    assert!(
+        edit_replay.status.success(),
+        "lost-ack replay must succeed idempotently: stderr={}",
+        String::from_utf8_lossy(&edit_replay.stderr)
+    );
+    let rev_after_replay: i64 = conn
+        .query_row(
+            "SELECT revision FROM tasks WHERE id = ?1",
+            db::params![&task_id],
+            |r| r.get(0),
+        )
+        .expect("read rev");
+    assert_eq!(
+        rev_after_replay, 1,
+        "idempotent replay must not re-apply mutation or bump revision"
+    );
+
+    // Reused request_id + altered payload -> BROKER_DEDUPE_PAYLOAD_MISMATCH
+    let edit_altered = h.run_cli(
+        &[
+            "todo",
+            "edit",
+            "--id",
+            &task_id,
+            "--title",
+            "Tampered Payload",
+            "--expected-revision",
+            "0",
+            "--format",
+            "json",
+        ],
+        &edit_env,
+    );
+    assert!(!edit_altered.status.success());
+    let altered_err = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&edit_altered.stdout),
+        String::from_utf8_lossy(&edit_altered.stderr)
+    );
+    assert!(
+        altered_err.contains("BROKER_DEDUPE_PAYLOAD_MISMATCH"),
+        "expected BROKER_DEDUPE_PAYLOAD_MISMATCH, got: {altered_err}"
+    );
+
+    // 3. Stale CLI edit, comment, and done with --expected-revision 0 MUST fail closed
+    let stale_edit = h.run_cli(
+        &[
+            "todo",
+            "edit",
+            "--id",
+            &task_id,
+            "--title",
+            "Stale Overwrite",
+            "--expected-revision",
+            "0",
+        ],
+        &base_env,
+    );
+    assert!(!stale_edit.status.success());
+    let stale_edit_err = String::from_utf8_lossy(&stale_edit.stderr);
+    assert!(
+        stale_edit_err.contains("REVISION_CONFLICT")
+            && stale_edit_err.contains("expected_revision=0")
+            && stale_edit_err.contains("observed_revision=1"),
+        "expected REVISION_CONFLICT on stale edit, got: {stale_edit_err}"
+    );
+
+    let stale_done_cli = h.run_cli(
+        &["todo", "done", &task_id, "--expected-revision", "0"],
+        &base_env,
+    );
+    assert!(!stale_done_cli.status.success());
+    let stale_done_err = String::from_utf8_lossy(&stale_done_cli.stderr);
+    assert!(
+        stale_done_err.contains("REVISION_CONFLICT")
+            && stale_done_err.contains("expected_revision=0")
+            && stale_done_err.contains("observed_revision=1"),
+        "expected REVISION_CONFLICT on stale todo done, got: {stale_done_err}"
+    );
+
+    // 4. Stale RPC todo.done returns typed revision_conflict + structured details
+    let stale_rpc_params = serde_json::json!({
+        "id": task_id,
+        "expected_revision": 0,
+    })
+    .to_string();
+    let stale_rpc = h.run_cli(
+        &["rpc", "--op", "todo.done", "--params", &stale_rpc_params],
+        &base_env,
+    );
+    assert!(!stale_rpc.status.success());
+    let stale_rpc_json: Value = serde_json::from_slice(&stale_rpc.stdout).expect("stale rpc json");
+    assert_eq!(stale_rpc_json["success"], false);
+    assert_eq!(stale_rpc_json["error"]["code"], "revision_conflict");
+    assert_eq!(stale_rpc_json["error"]["details"]["resource_id"], task_id);
+    assert_eq!(stale_rpc_json["error"]["details"]["expected_revision"], 0);
+    assert_eq!(stale_rpc_json["error"]["details"]["observed_revision"], 1);
+    assert_eq!(
+        stale_rpc_json["error"]["details"]["failure_class"],
+        "stale_state_reread_required"
+    );
+    assert_eq!(stale_rpc_json["error"]["details"]["retry_safe"], false);
+
+    // Verify task is still open at revision 1 in SQLite
+    let (status_before_ok, rev_before_ok): (String, i64) = conn
+        .query_row(
+            "SELECT status, revision FROM tasks WHERE id = ?1",
+            db::params![&task_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .expect("read task");
+    assert_eq!(status_before_ok, "open");
+    assert_eq!(rev_before_ok, 1);
+
+    // 5. Valid RPC todo.done with observed expected_revision = 1 succeeds cleanly
+    let ok_rpc_params = serde_json::json!({
+        "id": task_id,
+        "expected_revision": 1,
+    })
+    .to_string();
+    let ok_rpc = h.run_cli(
+        &["rpc", "--op", "todo.done", "--params", &ok_rpc_params],
+        &base_env,
+    );
+    assert!(
+        ok_rpc.status.success(),
+        "valid conditional RPC todo.done failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&ok_rpc.stdout),
+        String::from_utf8_lossy(&ok_rpc.stderr)
+    );
+    let ok_rpc_json: Value = serde_json::from_slice(&ok_rpc.stdout).expect("ok rpc json");
+    assert_eq!(ok_rpc_json["success"], true);
+    assert_eq!(ok_rpc_json["result"]["revision"], 2);
+
+    // 6. Stale CLI comment fails closed; observed revision = 2 succeeds
+    let stale_comment_cli = h.run_cli(
+        &[
+            "todo",
+            "comment",
+            "--id",
+            &task_id,
+            "--comment",
+            "Stale comment against rev 1",
+            "--expected-revision",
+            "1",
+        ],
+        &base_env,
+    );
+    assert!(!stale_comment_cli.status.success());
+    let stale_comment_cli_err = String::from_utf8_lossy(&stale_comment_cli.stderr);
+    assert!(
+        stale_comment_cli_err.contains("REVISION_CONFLICT")
+            && stale_comment_cli_err.contains("expected_revision=1")
+            && stale_comment_cli_err.contains("observed_revision=2"),
+        "expected REVISION_CONFLICT on stale comment, got: {stale_comment_cli_err}"
+    );
+
+    let ok_comment_cli = h.run_cli(
+        &[
+            "todo",
+            "comment",
+            "--id",
+            &task_id,
+            "--comment",
+            "Fresh comment against rev 2",
+            "--expected-revision",
+            "2",
+        ],
+        &base_env,
+    );
+    assert!(
+        ok_comment_cli.status.success(),
+        "valid conditional comment failed: {}",
+        String::from_utf8_lossy(&ok_comment_cli.stderr)
+    );
+
+    // 7. CLI + RPC store.upsert knowledge parity with expected_supersedes_id
+    let k_cli_init = h.run_cli(
+        &[
+            "data",
+            "knowledge",
+            "add",
+            "--id",
+            "K_CLI_CAS_1",
+            "--title",
+            "CLI Knowledge v1",
+            "--text",
+            "Initial CLI entry",
+            "--provenance",
+            "file:README.md",
+            "--merge-key",
+            "cli-cas-key",
+            "--on-conflict",
+            "supersede",
+        ],
+        &base_env,
+    );
+    assert!(
+        k_cli_init.status.success(),
+        "CLI knowledge add failed: {}",
+        String::from_utf8_lossy(&k_cli_init.stderr)
+    );
+    let k_cli_ok = h.run_cli(
+        &[
+            "data",
+            "knowledge",
+            "add",
+            "--id",
+            "K_CLI_CAS_2",
+            "--title",
+            "CLI Knowledge v2",
+            "--text",
+            "Conditional CLI supersede",
+            "--provenance",
+            "file:README.md",
+            "--merge-key",
+            "cli-cas-key",
+            "--on-conflict",
+            "supersede",
+            "--expected-supersedes-id",
+            "K_CLI_CAS_1",
+        ],
+        &base_env,
+    );
+    assert!(
+        k_cli_ok.status.success(),
+        "CLI conditional knowledge add failed: {}",
+        String::from_utf8_lossy(&k_cli_ok.stderr)
+    );
+    let k_cli_stale = h.run_cli(
+        &[
+            "data",
+            "knowledge",
+            "add",
+            "--id",
+            "K_CLI_CAS_3",
+            "--title",
+            "CLI Knowledge v3 stale",
+            "--text",
+            "Stale conditional CLI supersede",
+            "--provenance",
+            "file:README.md",
+            "--merge-key",
+            "cli-cas-key",
+            "--on-conflict",
+            "supersede",
+            "--expected-supersedes-id",
+            "K_CLI_CAS_1",
+        ],
+        &base_env,
+    );
+    assert!(!k_cli_stale.status.success());
+    let k_cli_stale_err = String::from_utf8_lossy(&k_cli_stale.stderr);
+    assert!(
+        k_cli_stale_err.contains("REVISION_CONFLICT")
+            && k_cli_stale_err.contains("resource_id=cli-cas-key")
+            && k_cli_stale_err.contains("expected_revision=K_CLI_CAS_1")
+            && k_cli_stale_err.contains("observed_revision=K_CLI_CAS_2"),
+        "expected REVISION_CONFLICT on stale CLI knowledge add, got: {k_cli_stale_err}"
+    );
+    let k1_params = serde_json::json!({
+        "entity": "knowledge",
+        "payload": {
+            "id": "K_RPC_CAS_1",
+            "title": "RPC Knowledge v1",
+            "text": "Initial observation",
+            "provenance": "file:README.md",
+            "merge_key": "rpc-cas-key",
+            "on_conflict": "supersede"
+        }
+    })
+    .to_string();
+    let k1 = h.run_cli(
+        &["rpc", "--op", "store.upsert", "--params", &k1_params],
+        &base_env,
+    );
+    assert!(
+        k1.status.success(),
+        "k1 upsert failed: {}",
+        String::from_utf8_lossy(&k1.stderr)
+    );
+
+    let k2_params = serde_json::json!({
+        "entity": "knowledge",
+        "payload": {
+            "id": "K_RPC_CAS_2",
+            "title": "RPC Knowledge v2",
+            "text": "Conditional supersede of v1",
+            "provenance": "file:README.md",
+            "merge_key": "rpc-cas-key",
+            "on_conflict": "supersede",
+            "expected_supersedes_id": "K_RPC_CAS_1"
+        }
+    })
+    .to_string();
+    let k2 = h.run_cli(
+        &["rpc", "--op", "store.upsert", "--params", &k2_params],
+        &base_env,
+    );
+    assert!(
+        k2.status.success(),
+        "k2 conditional upsert failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&k2.stdout),
+        String::from_utf8_lossy(&k2.stderr)
+    );
+
+    let k3_stale_params = serde_json::json!({
+        "entity": "knowledge",
+        "payload": {
+            "id": "K_RPC_CAS_3",
+            "title": "RPC Knowledge v3 stale",
+            "text": "Stale supersede expecting v1",
+            "provenance": "file:README.md",
+            "merge_key": "rpc-cas-key",
+            "on_conflict": "supersede",
+            "expected_supersedes_id": "K_RPC_CAS_1"
+        }
+    })
+    .to_string();
+    let k3_stale = h.run_cli(
+        &["rpc", "--op", "store.upsert", "--params", &k3_stale_params],
+        &base_env,
+    );
+    assert!(!k3_stale.status.success());
+    let k3_json: Value = serde_json::from_slice(&k3_stale.stdout).expect("k3 stale json");
+    assert_eq!(k3_json["success"], false);
+    assert_eq!(k3_json["error"]["code"], "revision_conflict");
+    assert_eq!(k3_json["error"]["details"]["resource_id"], "rpc-cas-key");
+    assert_eq!(
+        k3_json["error"]["details"]["expected_revision"],
+        "K_RPC_CAS_1"
+    );
+    assert_eq!(
+        k3_json["error"]["details"]["observed_revision"],
+        "K_RPC_CAS_2"
+    );
+
+    // 8. Verify interop.drift.check remains 100% clean
+    let drift = h.run_cli(
+        &["rpc", "--op", "interop.drift.check", "--params", "{}"],
+        &base_env,
+    );
+    assert!(
+        drift.status.success(),
+        "interop.drift.check failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&drift.stdout),
+        String::from_utf8_lossy(&drift.stderr)
+    );
+    let drift_json: Value = serde_json::from_slice(&drift.stdout).expect("drift json");
+    assert_eq!(drift_json["success"], true);
 }
