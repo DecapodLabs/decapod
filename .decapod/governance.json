@@ -1133,6 +1133,11 @@
       "id": "chk-2271-final-gov-v01830",
       "summary": "chore(govern): record final #2271 spec reviews after v0.183.0 merge",
       "input_digest": "sha256:961331bdc7977df0ff066e3dc909fadd9b253247283886909c35399cd158dad9"
+    },
+    {
+      "id": "chk-2271-final-01830",
+      "summary": "chore(govern): record final #2271 spec reviews for v0.183.0",
+      "input_digest": "sha256:b3012ec5575cce4fada38147160a017f6690cc921fd53e28aab1f2acd1bdaffe"
     }
   ],
   "intents": {
@@ -1178,33 +1183,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified #2271 headless architecture spec against v0.183.0 merged tree.",
+          "reason": "Verified #2271 headless architecture spec against final v0.183.0 tree.",
           "reviewed_code_fingerprint": "a3f2b5dc0b5a117bbab123684ffe92f970fef94173b8e351bd343fcbb04f5a59",
-          "reviewed_diff_fingerprint": "7e748ae912596298a6c0408c7e8374bd50241abf217ce03798ad0d64cf9cbc74",
+          "reviewed_diff_fingerprint": "9612b2aee16553ae368885c0d54262af3ac20f9d6ba918ed529985d5b438122f",
           "spec_material_hash": "f7f80ac9d21dc3363da85b1ca7efb87f2016d248c635b21bc8bfccd59b15a447"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified #2271 headless CLI, RPC, and escalation JSON schema interfaces against v0.183.0 merged tree.",
+          "reason": "Verified #2271 headless CLI, RPC, and escalation JSON schema interfaces against final v0.183.0 tree.",
           "reviewed_code_fingerprint": "a3f2b5dc0b5a117bbab123684ffe92f970fef94173b8e351bd343fcbb04f5a59",
-          "reviewed_diff_fingerprint": "7e748ae912596298a6c0408c7e8374bd50241abf217ce03798ad0d64cf9cbc74",
+          "reviewed_diff_fingerprint": "9612b2aee16553ae368885c0d54262af3ac20f9d6ba918ed529985d5b438122f",
           "spec_material_hash": "667f12a8ddd5c3d06a83ed8d4fe9f00c8aec6bc4b5c61e82054db2b0c8f0dee8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified #2271 unattended headless operations and cold resume workflow against v0.183.0 merged tree.",
+          "reason": "Verified #2271 unattended headless operations and cold resume workflow against final v0.183.0 tree.",
           "reviewed_code_fingerprint": "a3f2b5dc0b5a117bbab123684ffe92f970fef94173b8e351bd343fcbb04f5a59",
-          "reviewed_diff_fingerprint": "7e748ae912596298a6c0408c7e8374bd50241abf217ce03798ad0d64cf9cbc74",
+          "reviewed_diff_fingerprint": "9612b2aee16553ae368885c0d54262af3ac20f9d6ba918ed529985d5b438122f",
           "spec_material_hash": "0cefbc909e15d717df9d3aac21ea6cd701fe30cc457f17a4d248f32b9f689a92"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified #2271 security posture on v0.183.0 merged tree: zero self-authorization, P0 #1949/#2294 CLI-noise sanitization enforced.",
+          "reason": "Verified #2271 security posture against final v0.183.0 tree: zero self-authorization, P0 #1949/#2294 CLI-noise sanitization enforced.",
           "reviewed_code_fingerprint": "a3f2b5dc0b5a117bbab123684ffe92f970fef94173b8e351bd343fcbb04f5a59",
-          "reviewed_diff_fingerprint": "7e748ae912596298a6c0408c7e8374bd50241abf217ce03798ad0d64cf9cbc74",
+          "reviewed_diff_fingerprint": "9612b2aee16553ae368885c0d54262af3ac20f9d6ba918ed529985d5b438122f",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1216,7 +1221,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796905694Z"
+      "updated_at": "1796907743Z"
     },
     "trajectory": {
       "active_boundaries": [
