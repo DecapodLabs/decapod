@@ -357,3 +357,216 @@ fn issue_2193_actor_autonomy_attributes_only_qualified_actor_evidence_and_fails_
         before_cloud
     );
 }
+
+#[test]
+fn issue_2195_bounded_inspection_exposes_coverage_subject_binding_limit_fail_closed_and_snapshot_consistency()
+ {
+    use decapod::core::db;
+    use decapod::plugins::health::{
+        BoundedHealthListOptions, ProofCoverageStatus, list_health_bounded,
+    };
+
+    let repo = TempDir::new().expect("isolated repository");
+    let root = repo.path();
+    let managed = root.join(".decapod");
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: managed.join("data"),
+    };
+    fs::create_dir_all(&store.root).expect("create isolated data directory");
+    fs::write(managed.join("config.toml"), "[repo]\nbackend = \"local\"\n")
+        .expect("set local profile");
+    health::initialize_health_db(&store.root).unwrap();
+    decapod::plugins::policy::initialize_policy_db(&store.root).unwrap();
+
+    for (id, subject, kind) in [
+        ("c-01-tied", "subject-tied", "FACT"),
+        ("c-02-capped", "subject-capped", "FACT"),
+        ("c-03-empty", "subject-empty", "TODO"),
+    ] {
+        health::add_claim(&store, id, subject, kind, "fixture-2195").unwrap();
+    }
+
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as i64;
+    let ts_old = format!("{}Z", now - 300);
+    let ts_now = format!("{}Z", now - 10);
+
+    {
+        let conn = db::Connection::open(health::health_db_path(&store.root)).unwrap();
+        // 3 superseded historical failures + 12 tied current passes (> 8 reference cap) on c-01-tied.
+        for i in 0..3 {
+            conn.execute(
+                "INSERT INTO proof_events(event_id, claim_id, ts, surface, result, sla_seconds) VALUES(?1, 'c-01-tied', ?2, 'ci', 'fail', 60)",
+                decapod::params![format!("hist-{i:02}"), ts_old],
+            )
+            .unwrap();
+        }
+        for i in (0..12).rev() {
+            conn.execute(
+                "INSERT INTO proof_events(event_id, claim_id, ts, surface, result, sla_seconds) VALUES(?1, 'c-01-tied', ?2, 'ci', 'pass', 3600)",
+                decapod::params![format!("tie-{i:02}"), ts_now],
+            )
+            .unwrap();
+        }
+        // 4097 passing rows on c-02-capped (> 4096 bounded limit) + poisoned VERIFIED cache.
+        conn.execute(
+            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<=4097)
+             INSERT INTO proof_events SELECT printf('cap-%05d', i), 'c-02-capped', ?1, 'ci', 'pass', 3600 FROM n",
+            decapod::params![ts_now],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT OR REPLACE INTO health_cache(claim_id, computed_state, reason, updated_at)
+             VALUES('c-02-capped', 'VERIFIED', 'poisoned cache', ?1)",
+            decapod::params![ts_now],
+        )
+        .unwrap();
+    }
+
+    let db_path = health::health_db_path(&store.root);
+    let wal_path = db_path.with_extension("db-wal");
+    let before = (fs::read(&db_path).unwrap(), fs::read(&wal_path).ok());
+
+    // 1. Exact complete claim exposes subject, claim_kind, superseded count, and bounded sorted IDs.
+    let tied = inspect_json(root, &["inspect", "--id", "subject-tied"]);
+    assert_eq!(tied["claim"]["claim_id"], "c-01-tied");
+    assert_eq!(tied["claim"]["subject"], "subject-tied");
+    assert_eq!(tied["claim"]["claim_kind"], "FACT");
+    assert_eq!(tied["claim"]["state"], "VERIFIED");
+    assert_eq!(tied["claim"]["applicable_proof_count"], 12);
+    assert_eq!(
+        tied["claim"]["proof_event_ids"],
+        serde_json::json!([
+            "tie-00", "tie-01", "tie-02", "tie-03", "tie-04", "tie-05", "tie-06", "tie-07"
+        ])
+    );
+    assert_eq!(tied["claim"]["coverage"]["status"], "exact_complete");
+    assert_eq!(tied["claim"]["coverage"]["history_complete"], true);
+    assert_eq!(tied["claim"]["coverage"]["cache_authoritative"], false);
+    assert_eq!(
+        tied["claim"]["coverage"]["authority_source"],
+        "canonical_proof_events"
+    );
+    assert_eq!(tied["claim"]["coverage"]["scanned_proof_events"], 15);
+    assert_eq!(tied["claim"]["coverage"]["historical_events_superseded"], 3);
+    assert_eq!(tied["claim"]["coverage"]["proof_event_ids_truncated"], true);
+
+    // 2. Claim exceeding scan bound fails closed (ASSERTED + PROOF_HISTORY_LIMIT + partial_bounded_limit)
+    //    and NEVER returns VERIFIED from partial history or poisoned health_cache.
+    let capped = inspect_json(root, &["inspect", "--id", "c-02-capped"]);
+    assert_eq!(capped["claim"]["claim_id"], "c-02-capped");
+    assert_eq!(capped["claim"]["subject"], "subject-capped");
+    assert_eq!(capped["claim"]["state"], "ASSERTED");
+    assert_eq!(capped["claim"]["reason_code"], "PROOF_HISTORY_LIMIT");
+    assert_eq!(capped["claim"]["applicable_proof_count"], 0);
+    assert_eq!(capped["claim"]["proof_event_ids"], serde_json::json!([]));
+    assert_eq!(
+        capped["claim"]["coverage"]["status"],
+        "partial_bounded_limit"
+    );
+    assert_eq!(capped["claim"]["coverage"]["history_complete"], false);
+    assert_eq!(capped["claim"]["coverage"]["cache_authoritative"], false);
+    assert_eq!(capped["claim"]["coverage"]["scanned_proof_events"], 4096);
+    assert_eq!(capped["claim"]["coverage"]["event_scan_limit"], 4096);
+
+    // 3. List exposes page-level coverage and distinguishes bounded page from global total.
+    let full_list = inspect_json(root, &["list", "--limit", "10"]);
+    assert_eq!(full_list["truncated"], false);
+    assert_eq!(full_list["coverage"]["page_complete"], true);
+    assert_eq!(full_list["coverage"]["is_global_total"], true);
+    assert_eq!(full_list["coverage"]["complete"], false);
+    assert_eq!(full_list["coverage"]["status"], "partial_bounded_limit");
+    assert_eq!(full_list["coverage"]["partial_claim_count"], 1);
+    assert_eq!(full_list["coverage"]["cache_authoritative"], false);
+
+    let filtered_list = inspect_json(root, &["list", "--kind", "FACT", "--limit", "1"]);
+    assert_eq!(filtered_list["truncated"], true);
+    assert_eq!(filtered_list["coverage"]["page_complete"], false);
+    assert_eq!(filtered_list["coverage"]["is_global_total"], false);
+    assert_eq!(filtered_list["coverage"]["complete"], false);
+
+    // Read-only CLI inspection never mutates DB bytes.
+    assert_eq!(
+        (fs::read(&db_path).unwrap(), fs::read(&wal_path).ok()),
+        before
+    );
+
+    // 4. Library bounded API enforces custom event scan cap and maintains snapshot consistency
+    //    under concurrent proof writes.
+    let custom_page = list_health_bounded(
+        &store,
+        &BoundedHealthListOptions {
+            after: None,
+            kind: Some("FACT".to_string()),
+            limit: 10,
+            max_events_per_claim: 10,
+        },
+        now,
+    )
+    .unwrap();
+    assert_eq!(custom_page.claims.len(), 2);
+    assert_eq!(custom_page.claims[0].health.state, HealthState::ASSERTED);
+    assert_eq!(
+        custom_page.claims[0].health.reason_code,
+        "PROOF_HISTORY_LIMIT"
+    );
+    assert_eq!(
+        custom_page.claims[0].coverage.status,
+        ProofCoverageStatus::PartialBoundedLimit
+    );
+    assert_eq!(custom_page.coverage.partial_claim_count, 2);
+    assert!(!custom_page.coverage.is_global_total);
+
+    let writer_db_path = health::health_db_path(&store.root);
+    let writer_ts = ts_now.clone();
+    let writer = std::thread::spawn(move || {
+        let conn = db::Connection::open(writer_db_path).unwrap();
+        for i in 0..16 {
+            let _ = conn.execute(
+                "INSERT INTO proof_events(event_id, claim_id, ts, surface, result, sla_seconds) VALUES(?1, 'c-03-empty', ?2, 'concurrent', 'pass', 3600)",
+                decapod::params![format!("conc-{i:03}"), writer_ts],
+            );
+        }
+    });
+    for _ in 0..8 {
+        let page = list_health_bounded(
+            &store,
+            &BoundedHealthListOptions {
+                after: Some("c-02-capped".to_string()),
+                kind: None,
+                limit: 4,
+                max_events_per_claim: 64,
+            },
+            now,
+        )
+        .unwrap();
+        assert_eq!(page.claims.len(), 1);
+        assert_eq!(page.claims[0].claim_id, "c-03-empty");
+        assert!(matches!(
+            page.claims[0].health.state,
+            HealthState::ASSERTED | HealthState::VERIFIED
+        ));
+        assert_eq!(
+            page.claims[0].coverage.status,
+            ProofCoverageStatus::ExactComplete
+        );
+    }
+    writer.join().unwrap();
+    // After concurrent writer completes, bounded inspection observes the verified state.
+    let final_page = list_health_bounded(
+        &store,
+        &BoundedHealthListOptions {
+            after: Some("c-02-capped".to_string()),
+            kind: None,
+            limit: 4,
+            max_events_per_claim: 64,
+        },
+        now,
+    )
+    .unwrap();
+    assert_eq!(final_page.claims[0].health.state, HealthState::VERIFIED);
+    assert_eq!(final_page.claims[0].coverage.scanned_proof_events, 16);
+}
