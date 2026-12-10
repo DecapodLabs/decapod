@@ -3233,3 +3233,7 @@ The fixture compares a clean integrated standalone clone with clones
 holding a private reference, an annotated tag absent from the canonical
 ref inventory, and a commit visible only in another branch's reflog.
 Only the clean clone is retired.
+
+## Sender-bound Cloud consent for policy transitions (#2322)
+
+Verify normal CLI dispatch, exact signed request and readback, safe operation replay, rejection of mismatched subject or browser origin, and separation of stored decisions from live authority. Hosted acceptance separately observes an authorized human decision and the released CLI resuming governed work.
