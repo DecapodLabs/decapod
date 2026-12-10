@@ -1494,6 +1494,11 @@
       "id": "ckpt-72-readme-sync2348",
       "summary": "Refresh README.md after origin/master #2348 sync (#2322)",
       "input_digest": "sha256:f752117986ebd99326461e3d09e2c07b0036e8eae78f76b5100aa79e8337b23e"
+    },
+    {
+      "id": "ckpt-73-security-sync2348",
+      "summary": "Refresh SECURITY.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:150868fb568f4a92a664f6679e995e29f391b1013335f394df4d1e37711decb6"
     }
   ],
   "intents": {
