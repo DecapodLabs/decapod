@@ -1128,6 +1128,11 @@
       "id": "chk-2356-merge-2348",
       "summary": "merge: reconcile origin/master (#2348) into #2356 with refreshed specs and checkpoint",
       "input_digest": "sha256:23411c2970265d64deb989a52bb1a5c8aec3a0e006d27aff6d05e4c1c0e7f60f"
+    },
+    {
+      "id": "chk-2356-post-merge-reviews",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2356",
+      "input_digest": "sha256:3cb3c9d49f31dde2d72463b019fcf53262cc6b6f13514f8f6514771ec7f412bd"
     }
   ],
   "intents": {
@@ -1174,34 +1179,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented structured ambient GIT_CONFIG_* validation in core::validation_history and hermetic Git override scrubbing in core::workspace (#2356).",
-          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
-          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
-          "spec_material_hash": "b6333166b33bace0084cf872b6438a68781ea2d1475fdaf88d52454a9f4bcd1c"
+          "reason": "Reconciled with origin/master (#2348) while documenting structured ambient GIT_CONFIG_* validation in core::validation_history and hermetic Git override scrubbing in core::workspace (#2356).",
+          "reviewed_code_fingerprint": "490ec616ed53ed72ee21d3cd75672026f99d3205b2698486839fd605e69dda63",
+          "reviewed_diff_fingerprint": "70b296ad39e279f0ebd719222cb90a6d96467d2649d1fac94297cc6c7197956c",
+          "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, config schema, or error-code contract changed; only generated spec fingerprint refreshed.",
-          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
-          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
-          "spec_material_hash": "847d4dee27b794b885f169e6047c464f300b17ddf2567f912738a5d9cacc9675"
+          "reason": "No public CLI, RPC, config schema, or error-code contract changed by #2356; only generated spec fingerprint refreshed after #2348 merge.",
+          "reviewed_code_fingerprint": "490ec616ed53ed72ee21d3cd75672026f99d3205b2698486839fd605e69dda63",
+          "reviewed_diff_fingerprint": "70b296ad39e279f0ebd719222cb90a6d96467d2649d1fac94297cc6c7197956c",
+          "spec_material_hash": "07c5b4dba84ff7412f7a427b48b4f1fdff8b7f60c4eab36d3a0abd7d1120907c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, storage, or operational runbook procedures changed; only generated spec fingerprint refreshed.",
-          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
-          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
+          "reason": "No deployment, storage, or operational runbook procedures changed by #2356; only generated spec fingerprint refreshed after #2348 merge.",
+          "reviewed_code_fingerprint": "490ec616ed53ed72ee21d3cd75672026f99d3205b2698486839fd605e69dda63",
+          "reviewed_diff_fingerprint": "70b296ad39e279f0ebd719222cb90a6d96467d2649d1fac94297cc6c7197956c",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented ambient Git override allowlist, fail-closed rejections, and child Git scrubbing defense-in-depth under Historical validation trust boundary (#2356).",
-          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
-          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
-          "spec_material_hash": "fae9d90d6a66f421f2dd25995a9c375853d9b249a6ed4a359db21e007eef4c79"
+          "reason": "Reconciled with origin/master (#2348) while documenting ambient Git override allowlist, fail-closed rejections, and child Git scrubbing defense-in-depth under Historical validation trust boundary (#2356).",
+          "reviewed_code_fingerprint": "490ec616ed53ed72ee21d3cd75672026f99d3205b2698486839fd605e69dda63",
+          "reviewed_diff_fingerprint": "70b296ad39e279f0ebd719222cb90a6d96467d2649d1fac94297cc6c7197956c",
+          "spec_material_hash": "b68eebd5fdd810befc4e9cfc07f406acdc212092483303776fc112513fdedbad"
         }
       ],
       "state": "APPROVED",
@@ -1212,7 +1217,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796934531Z"
+      "updated_at": "1796935335Z"
     },
     "trajectory": {
       "active_boundaries": [
