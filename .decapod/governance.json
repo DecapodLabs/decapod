@@ -1108,6 +1108,11 @@
       "id": "chk-2193-journal-init",
       "summary": "chore(govern): initialize #2193 governance journal and plan",
       "input_digest": "sha256:a81559c3bb4c67832b883fe17327bf6c5f91fde291b60a10b98deccc9529cd2d"
+    },
+    {
+      "id": "chk-2193-final-governance",
+      "summary": "chore(govern): record #2193 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:33102432310c10596e1e5ec566fe0833daff933cc3ce13b6d0f15a8f315fb3f5"
     }
   ],
   "intents": {
@@ -1148,6 +1153,40 @@
         "cargo test --locked --test health_autonomy_2193"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with read-only HealthCommand::Autonomy routing, events::ASSURANCE actor attribution, and zero-schema-change revocation.",
+          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
+          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
+          "spec_material_hash": "adc9d7f99a34a36cdba78a84f5a5f61206ea017df34ebf7b92492071132fc063"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with additive advisory-only AutonomyStatus fields, record_observed_proof_for_actor, revoke_actor_proof_evidence, and Cloud fail-closed refusal.",
+          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
+          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
+          "spec_material_hash": "447106ef13b74f5c7fa15f5ca5a1e4f78946a5e4a46460f2fedcb27f3aeb410d"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with read-only actor autonomy inspection and HEALTH_AUTONOMY_CLOUD_UNSUPPORTED boundary.",
+          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
+          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
+          "spec_material_hash": "bd35c2db83e5be170cd7d4f9364f6c964a9e0dc16cdbb1ff560a683ba986c695"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified SECURITY.md: #2193 marks autonomy strictly advisory_only=true / authoritative_grant=false and prevents repo-wide or self-asserted evidence from crediting individual actors.",
+          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
+          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Attribute health autonomy assessments to qualified actor-specific evidence (#2193)",
@@ -1156,14 +1195,23 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796897374Z"
+      "updated_at": "1796898698Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:00af05b55f4d36be767c9da41edbbd87b7545a6b60b3f7d94f6e30c237b8d8d2",
-      "checks": [],
+      "artifact_hash": "sha256:61b73da766d65dba0b7dc2307df48e99259a45af76a6982456c8826206d2b4b3",
+      "checks": [
+        {
+          "name": "health_inspection_2194_tests",
+          "status": "passed"
+        },
+        {
+          "name": "health_unit_tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1178,19 +1226,67 @@
             "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9FPTK82B1K82X7R8HH8MRX0",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9FPTK82B1K82X7R8HH8MRX0": {
+            "evidence_only": true,
+            "id": "branch_01M9FPTK82B1K82X7R8HH8MRX0",
+            "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/plugins/health.rs",
+                  "src/decapod/core/proof.rs",
+                  "tests/health_inspection_2194.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "cargo test --locked --test health_inspection_2194 passed 2/2 (2.08s) and cargo test --locked --lib plugins::health::tests passed 8/8 (0.21s), verifying actor-specific observed-execution attribution, unattributed/self-asserted/cross-scope/revoked/expired exclusion, read-only byte identity, and Cloud fail-closed refusal."
+                ],
+                "proof_refs": [
+                  "health_inspection_2194_tests",
+                  "health_unit_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo test --locked --test health_inspection_2194 passed 2/2 (2.08s) and cargo test --locked --lib plugins::health::tests passed 8/8 (0.21s), verifying actor-specific observed-execution attribution, unattributed/self-asserted/cross-scope/revoked/expired exclusion, read-only byte identity, and Cloud fail-closed refusal."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/proof.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/health_inspection_2194.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
