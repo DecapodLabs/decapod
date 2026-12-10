@@ -1,3 +1,16 @@
+## Qualified Read-Only Evidence Projection Contract & Capability Matrix (#2239)
+
+- **Additive `decapod.observe.v1` schema qualification (`src/decapod/core/observability_projections/qualification.rs`, `validation_plan.rs`, `specs.rs`, `timeline.rs`, `workspace.rs`, `pr_manifest.rs`, `provenance.rs`, `telemetry.rs`, `supervisory.rs`)**:
+  - Preserves all 8 `ALLOWLISTED_OBSERVE_RPC_OPS` and existing JSON fields (`#[serde(default)]` additive extensions) while exposing `endpoint_semantics: EndpointSemantics`, `coverage: BoundedCoverage` (`totals_semantics`: `exact` | `capped` | `unknown`, `partial_response`, typed `missing_fields` / `denial_reasons` / `staleness_reasons`), and `snapshot.backend_profile` / `snapshot.implicit_fallback_occurred`.
+  - Extends `ValidationPlanProjection` with `dispositions: EvidenceDispositions`, `applicable_receipt: ExactReceiptBinding`, `historical_receipts: Vec<ExactReceiptBinding>`, and `relationship_paths: Vec<TypedRelationshipEdge>` (also exposed on `SpecsGovernanceProjection`), and adds `publication_disposition: PublicationDisposition` on `PrManifestProjection`.
+  - Exports `build_observation_capability_matrix() -> ObservationCapabilityMatrix`, `validate_requested_schema_version`, and `resolve_and_validate_backend_profile`.
+- **CLI, RPC, and HTTP query negotiation (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/observability_projections/server.rs`)**:
+  - Extends `decapod observe validation-plan` and `GET /observe/v1/validation-plan` with optional `--subject-sha`, `--expected-repo-id`, `--expected-task-id`, `--expected-policy-revision`, `--expected-custody-holder`, `--expected-lease-generation`, `--expected-grant-ref`, `--backend-profile`, and `--schema-version` (plus `X-Decapod-Observe-Version` header on `/observe/v1/*`).
+  - Fails closed with `UNSUPPORTED_SCHEMA_VERSION` on unsupported versions, `BACKEND_PROFILE_MISMATCH` on Local/Cloud profile mismatches, and canonical blockers (`POLICY_REVISION_MISMATCH`, `OBLIGATION_UNMET`, `WRONG_REPOSITORY_SCOPE`, `WRONG_TASK_SCOPE`, `WRONG_GRANT_SCOPE`, `EXPIRED_GRANT_SCOPE`, `CUSTODY_CHANGED`, `CUSTODY_BINDING_DRIFT`, `EXPIRED_HEALTH_CLAIM`, `UNHEALTHY_CLAIM_FAILED`, `MISSING_EVIDENCE_REFERENCE`, `FORGED_OR_STALE_REFERENCE`, `UNVERIFIED_SUCCESS_STRING_REJECTED`, `AUTHORIZATION_WITHOUT_EXECUTION`) whenever exact binding or health fails.
+- **Conformance documentation & regression suite (`docs/conformance/observed-read-only-evidence-qualification-v0.183.md`, `tests/observability_projections.rs`)**:
+  - Publishes the supported operation/capability matrix, minimal versioned read-side consumer example, explicitly separated unsupported paths, and pinned released `v0.183.0` (`a4f44db8...6d0e01`) black-box measurements.
+  - Appends `issue_2239_candidate_a_historical_proof_preserved_after_head_moves_to_b_and_retirement`, `issue_2239_adversarial_binding_mismatch_matrix_same_sha_and_auth_without_execution`, `issue_2239_version_negotiation_scoped_identities_relationship_paths_and_capability_matrix`, and `issue_2239_local_and_cloud_profiles_no_implicit_fallback_nonmutating_and_budget` to the cataloged `tests/observability_projections.rs` integration suite.
+
 ## Local Store Read Contention Diagnostics & Grant Rejection Contract (#2340)
 
 - **Core DB helper (`src/decapod/core/db.rs`)**: Exposes `pub const LOCAL_READ_CONTENTION_CODE: &str = "LOCAL_STORE_READ_CONTENTION"`, `pub const DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT: Duration`, `pub fn is_local_store_read_contention(&DecapodError) -> bool`, and `pub fn with_local_readonly_bounded<T, F>(db_path, timeout, operation, retry_guidance, f) -> Result<T, DecapodError>`.
@@ -3081,8 +3094,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `e009628702335ef18263a6d2f6aa98cf5d30225f98d58cb898b4b30a43b5aac7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
