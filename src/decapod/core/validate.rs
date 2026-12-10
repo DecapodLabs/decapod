@@ -8501,16 +8501,54 @@ fn validate_gatekeeper_gate(
     }
 
     let config = crate::core::gatekeeper::GatekeeperConfig::from_repo_config(working_root);
-    let result = crate::core::gatekeeper::run_gatekeeper(working_root, &staged_paths, 0, &config)?;
+    let head_rev = std::process::Command::new("git")
+        .args(["rev-parse", "HEAD"])
+        .current_dir(working_root)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
+    let cfg_digest = std::fs::read(working_root.join(".decapod/config.toml"))
+        .map(|b| crate::core::detector_qualification::sha256_prefixed(&b))
+        .unwrap_or_default();
+    let binding = crate::core::detector_qualification::CandidateBinding {
+        repository: working_root.to_string_lossy().into_owned(),
+        base_revision: String::new(),
+        head_revision: head_rev,
+        tree_digest: String::new(),
+        configuration_digest: cfg_digest,
+    };
+    let cache_path = crate::core::detector_qualification::default_cache_path(working_root);
+    let qualified = crate::core::gatekeeper::run_gatekeeper_qualified(
+        working_root,
+        &staged_paths,
+        0,
+        &config,
+        binding,
+        Some(&cache_path),
+        false,
+    )?;
+    let result = qualified.result;
+    let evidence = qualified.evidence;
 
-    if result.passed {
+    if result.passed && evidence.permits_clean_readiness {
         pass(
             &format!(
-                "Gatekeeper: {} staged file(s) passed safety checks",
-                staged_paths.len()
+                "Gatekeeper: {} staged file(s) passed qualified safety checks (observed={} files, {} bytes)",
+                staged_paths.len(),
+                evidence.scope.observed_unit_count,
+                evidence.scope.observed_bytes,
             ),
             ctx,
         );
+    } else if !evidence.permits_clean_readiness && result.violations.is_empty() {
+        let reason = evidence
+            .blockers
+            .first()
+            .cloned()
+            .unwrap_or_else(|| "Gatekeeper coverage or qualification incomplete".to_string());
+        fail(&reason, ctx);
     } else {
         let secret_count = result
             .violations
