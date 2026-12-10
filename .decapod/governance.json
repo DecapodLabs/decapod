@@ -1104,9 +1104,10 @@
     "claim:project-check-timeout-json-and-regex-cache": {
       "statement": "Cached static regexes eliminate repeated compilation in branch task-ID extraction and health purity gates, and project-check/local validation in --format json emits structured JSON preserving completed self-heal/refresh actions and active gate details while still failing nonzero on VALIDATE_TIMEOUT_OR_LOCK.",
       "falsifier": "Branch task-ID extraction recompiles Regex::new per call or changes extracted IDs, or project-check --refresh-specs --format json emits empty stdout or drops completed refresh actions or active gate telemetry when hitting VALIDATE_TIMEOUT_OR_LOCK.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs",
+        "tests/unit/lib_worker_isolation_2236_tests.rs",
         "tests/validate_termination.rs"
       ]
     }
@@ -1121,6 +1122,11 @@
       "id": "chk-governance-init-2116",
       "summary": "chore(govern): initialize approved plan, claim, and trajectory for #2116",
       "input_digest": "sha256:05a52fd7924c8ad5c4bd8a7fbbecbe6b0fd4536c06e193ef1d57ac1bb99134fc"
+    },
+    {
+      "id": "chk-governance-final-2116",
+      "summary": "chore(govern): record supported claim, verification trajectory, and canonical spec reviews (#2116)",
+      "input_digest": "sha256:f5ace830e0ba9fc1eb1ac3f650dd809f27394dcb46b8d67499bc6ab50be90ee1"
     }
   ],
   "intents": {
@@ -1160,6 +1166,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented OnceLock static regex caching in workspace.rs/validate.rs/lib.rs, zero-fsync atomic ephemeral progress writes, in-worker refresh tracking, and ValidationTimeoutSnapshot supervision (#2116).",
+          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
+          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
+          "spec_material_hash": "899e51421de64c7f5b7aa3e930b3761c5fa5b5f59715702e0962a0a7ebd547ed"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented structured --format json timeout payload contract on VALIDATE_TIMEOUT_OR_LOCK preserving self_heal, active_gate, timeout_secs, reason_code, publication_ready=false, and report=null (#2116).",
+          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
+          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
+          "spec_material_hash": "3adb869884744b51fa8cf2d3a198058984c94368b0e2908f639f19c65396ebb0"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented bounded project-check timeout observability without per-gate temp-dir fsync overhead and preservation of completed refresh actions on timeout (#2116).",
+          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
+          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
+          "spec_material_hash": "216afdecfdc8537e2c75e171ba4c3273ce5508dcea5aa52c7a1bb527a3180a28"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No security or trust boundary changed: VALIDATE_TIMEOUT_OR_LOCK remains fail-closed with nonzero exit, publication_ready=false, and 0600 private ephemeral progress file permissions; only generated attestation fingerprint refreshed.",
+          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
+          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix project-check timeout JSON contract and repeated regex compilation (#2116)",
@@ -1168,15 +1208,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796932445Z"
+      "updated_at": "1796934801Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:028524753b90f5f211462045c33604999de171a4f602f90911364c98ee9e2d27",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:7d24dc5131e98708a2a17a01553e059c2bf4e571f0107135d72654edcebd6391",
+      "checks": [
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "validate_termination_suite",
+          "status": "passed"
+        },
+        {
+          "name": "worker_isolation_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_unit_tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1197,10 +1258,17 @@
             "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9GR32K5SZAX7PSFWP2MJZEW",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9GR32K5SZAX7PSFWP2MJZEW": {
@@ -1224,6 +1292,34 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "tests/unit/lib_worker_isolation_2236_tests.rs",
+                  "tests/validate_termination.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "workspace_unit_tests",
+                  "worker_isolation_unit_tests",
+                  "validate_termination_suite"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1240,7 +1336,18 @@
         "tests/validate_termination.rs"
       ],
       "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/lib_worker_isolation_2236_tests.rs",
+        "tests/validate_termination.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
