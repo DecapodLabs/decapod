@@ -1176,6 +1176,11 @@
         "src/decapod/core/workspace_capacity.rs",
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
+    },
+    {
+      "id": "cp-merge-2319-5df85b0bb",
+      "summary": "chore(merge): reconcile with origin/master 5df85b0bb (#2319)",
+      "input_digest": "sha256:a225f666f38798ace0dac17df6750e02109bdee798c6222561fc6d0397ea2b54"
     }
   ],
   "intents": {

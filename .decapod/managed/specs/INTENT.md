@@ -1,3 +1,10 @@
+## Actor-Attributed Advisory Health Autonomy Assessments (#2193)
+
+Ensures `decapod govern health autonomy --id <actor>` (`health::get_autonomy` / `health::get_autonomy_at`) characterizes only what is independently known about that specific actor within the current repository scope rather than attributing repository-wide claim totals to every actor:
+
+- **Strict separation of repository claim health vs individual actor evidence (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`)**: Repository claim inspection (`health inspect`, `health list`, `health get`) continues evaluating all canonical `proof_events` independently, while `get_autonomy` evaluates strictly read-only (`AccessMode::ReadOnly`, never calling `initialize_health_db` or mutating SQLite) over `proof_events` joined to canonical `events` (`stream = "assurance"`, `event_type = "health.proof.observed"`, exact `actor == actor_id`, `provenance == "observed_execution"`, matching canonical store `scope`, and not revoked via `health.proof.revoked`).
+- **Explicit advisory-only boundary & fail-closed Cloud refusal**: Marks every `AutonomyStatus` with `advisory_only = true` and `authoritative_grant = false` (no authorization consumer derives grants from autonomy tiers), returns `HEALTH_ACTOR_EVIDENCE_UNQUALIFIED` with zero individual counts when an actor has no qualified observed proof history (including legacy unattributed, self-asserted, cross-scope, revoked, or expired/stale proofs), preserves `HEALTH_ACTOR_NO_AUDIT` for unknown actors, and fails closed on Cloud repositories with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED` without opening local SQLite.
+
 ## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
 
 Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
@@ -1697,7 +1704,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2`
+- Repository signal fingerprint: `43c141dc42562a6cb45c06455bddb05b4a00b7540361330eef01ea477850f0af`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
