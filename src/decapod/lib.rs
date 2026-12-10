@@ -10342,6 +10342,7 @@ fn run_current_workbranch_readiness_with(
                             handoff.display()
                         ),
                     )],
+                    detector_evidence: Vec::new(),
                     evidence_path: handoff.parent().map(Path::to_path_buf),
                 });
             }
@@ -10499,6 +10500,7 @@ fn run_current_workbranch_readiness_with(
             "READINESS_BLOCKED",
             error.to_string(),
         )],
+        detector_evidence: Vec::new(),
         evidence_path: None,
     })
 }
@@ -11832,7 +11834,11 @@ fn run_govern_command(
                 max_diff_bytes,
                 no_secrets,
                 no_dangerous,
+                format,
             } => {
+                use crate::core::detector_qualification::{
+                    CandidateBinding, default_cache_path, sha256_prefixed,
+                };
                 use crate::core::gatekeeper;
 
                 let repo_root = workspace_root;
@@ -11859,27 +11865,110 @@ fn run_govern_command(
                 config.scan_secrets = !no_secrets;
                 config.scan_dangerous_patterns = !no_dangerous;
 
-                let result =
-                    gatekeeper::run_gatekeeper(repo_root, &check_paths, diff_bytes, &config)?;
+                let head_rev = std::process::Command::new("git")
+                    .args(["rev-parse", "HEAD"])
+                    .current_dir(repo_root)
+                    .output()
+                    .ok()
+                    .filter(|o| o.status.success())
+                    .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                    .unwrap_or_default();
+                let tree_rev = std::process::Command::new("git")
+                    .args(["rev-parse", "HEAD^{tree}"])
+                    .current_dir(repo_root)
+                    .output()
+                    .ok()
+                    .filter(|o| o.status.success())
+                    .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                    .unwrap_or_default();
+                let cfg_digest = std::fs::read(repo_root.join(".decapod/config.toml"))
+                    .map(|b| sha256_prefixed(&b))
+                    .unwrap_or_default();
+                let binding = CandidateBinding {
+                    repository: repo_root.to_string_lossy().into_owned(),
+                    base_revision: String::new(),
+                    head_revision: head_rev,
+                    tree_digest: tree_rev,
+                    configuration_digest: cfg_digest,
+                };
+                let cache_path = default_cache_path(repo_root);
+                let qualified = gatekeeper::run_gatekeeper_qualified(
+                    repo_root,
+                    &check_paths,
+                    diff_bytes,
+                    &config,
+                    binding,
+                    Some(&cache_path),
+                    false,
+                )?;
+                let result = qualified.result;
+                let evidence = qualified.evidence;
 
-                if result.passed {
+                if format == "json" {
+                    let payload = serde_json::json!({
+                        "passed": result.passed,
+                        "violation_count": result.violations.len(),
+                        "violations": result.violations.iter().map(|v| serde_json::json!({
+                            "kind": v.kind.to_string(),
+                            "path": v.path,
+                            "line": v.line,
+                            "message": v.message,
+                        })).collect::<Vec<_>>(),
+                        "evidence": evidence,
+                    });
                     println!(
-                        "Gatekeeper: all checks passed ({} input paths plus resolved source dependencies)",
-                        check_paths.len()
+                        "{}",
+                        serde_json::to_string_pretty(&payload)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else if result.passed {
+                    let qual_note = evidence
+                        .qualification
+                        .as_ref()
+                        .map(|q| {
+                            if q.reused_from_cache {
+                                "qualified(reused)"
+                            } else {
+                                "qualified(fresh)"
+                            }
+                        })
+                        .unwrap_or("unqualified");
+                    println!(
+                        "Gatekeeper: all checks passed ({} input paths plus resolved source dependencies; observed={} files, {} bytes, excluded={}, {})",
+                        check_paths.len(),
+                        evidence.scope.observed_unit_count,
+                        evidence.scope.observed_bytes,
+                        evidence.scope.excluded_units.len(),
+                        qual_note,
                     );
                 } else {
-                    println!(
-                        "Gatekeeper: {} violation(s) found:",
-                        result.violations.len()
-                    );
-                    for v in &result.violations {
-                        let loc = v.line.map(|l| format!(":{l}")).unwrap_or_default();
-                        println!("  [{}] {}{}: {}", v.kind, v.path.display(), loc, v.message);
+                    if !result.violations.is_empty() {
+                        println!(
+                            "Gatekeeper: {} violation(s) found:",
+                            result.violations.len()
+                        );
+                        for v in &result.violations {
+                            let loc = v.line.map(|l| format!(":{l}")).unwrap_or_default();
+                            println!("  [{}] {}{}: {}", v.kind, v.path.display(), loc, v.message);
+                        }
                     }
-                    return Err(error::DecapodError::ValidationError(format!(
-                        "Gatekeeper: {} violation(s)",
-                        result.violations.len()
-                    )));
+                    if !evidence.permits_clean_readiness {
+                        for blocker in &evidence.blockers {
+                            println!("  [blocker] {blocker}");
+                        }
+                    }
+                }
+
+                if !result.passed || !evidence.permits_clean_readiness {
+                    let msg =
+                        if !result.violations.is_empty() {
+                            format!("Gatekeeper: {} violation(s)", result.violations.len())
+                        } else {
+                            evidence.blockers.first().cloned().unwrap_or_else(|| {
+                                "Gatekeeper: detector readiness blocked".to_string()
+                            })
+                        };
+                    return Err(error::DecapodError::ValidationError(msg));
                 }
             }
         },
