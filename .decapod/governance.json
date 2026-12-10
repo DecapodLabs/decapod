@@ -1123,6 +1123,11 @@
       "id": "chk-2356-final-governance",
       "summary": "chore(govern): record #2356 spec reviews, claim evidence, trajectory, and final checkpoint",
       "input_digest": "sha256:95125a948f05ef6313134e9853697d5083516b5886df4e87e30a1d4eec4b4497"
+    },
+    {
+      "id": "chk-2356-merge-2348",
+      "summary": "merge: reconcile origin/master (#2348) into #2356 with refreshed specs and checkpoint",
+      "input_digest": "sha256:23411c2970265d64deb989a52bb1a5c8aec3a0e006d27aff6d05e4c1c0e7f60f"
     }
   ],
   "intents": {
