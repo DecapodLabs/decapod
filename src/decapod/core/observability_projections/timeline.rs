@@ -3,9 +3,14 @@
 
 use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
+use crate::core::observability_projections::qualification::{
+    AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
+    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
-    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with,
-    load_raw_governance_json_readonly, read_tasks_readonly, run_git_stdout_trimmed,
+    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with, is_cloud_backend,
+    load_raw_governance_json_readonly, read_tasks_readonly_for_backend, run_git_stdout_trimmed,
 };
 use crate::core::observability_projections::specs::inspect_validation_receipt_value;
 use crate::core::projection_budget::{
@@ -26,6 +31,10 @@ pub struct TimelineProjectionQuery {
     pub limit: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stream: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
 }
 
 impl Default for TimelineProjectionQuery {
@@ -34,6 +43,8 @@ impl Default for TimelineProjectionQuery {
             after_seq: 0,
             limit: default_timeline_limit(),
             stream: None,
+            expected_schema_version: None,
+            backend_profile: None,
         }
     }
 }
@@ -125,6 +136,10 @@ pub struct ActivityTimelineProjection {
     pub schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
     pub snapshot: ObservationSnapshot,
     pub history_intact: bool,
     pub witnessed_path_present: bool,
@@ -291,6 +306,9 @@ pub fn project_activity_timeline(
     repo_root: &Path,
     query: &TimelineProjectionQuery,
 ) -> Result<ActivityTimelineProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
+    let is_cloud = is_cloud_backend(repo_root);
     let limit = query.limit.clamp(1, 1024);
     let stream = query.stream.clone().unwrap_or_else(|| "todo".to_string());
 
@@ -308,15 +326,19 @@ pub fn project_activity_timeline(
                     .and_then(|t| serde_json::from_value::<TrajectoryArtifact>(t.clone()).ok())
             });
         let observed_path = load_observed_path_judgment(root);
-        let tasks = read_tasks_readonly(data_root, 256);
+        let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
 
-        let mut ev_query = EventProjectionQuery::for_stream(&stream);
-        ev_query.after_seq = query.after_seq;
-        ev_query.budget = ProjectionBudget {
-            max_rows: limit.min(256),
-            ..ProjectionBudget::default()
+        let events_page = if is_cloud {
+            None
+        } else {
+            let mut ev_query = EventProjectionQuery::for_stream(&stream);
+            ev_query.after_seq = query.after_seq;
+            ev_query.budget = ProjectionBudget {
+                max_rows: limit.min(256),
+                ..ProjectionBudget::default()
+            };
+            project_events_read_only(data_root, &ev_query).ok()
         };
-        let events_page = project_events_read_only(data_root, &ev_query).ok();
 
         Ok((doc, raw_gov, traj, observed_path, tasks, events_page))
     })?;
@@ -716,14 +738,51 @@ pub fn project_activity_timeline(
         .count();
 
     // Enforce bounded entries count
-    if entries.len() > limit {
+    let total_observed_entries = entries.len();
+    let truncated_entries = total_observed_entries > limit;
+    if truncated_entries {
         entries.truncate(limit);
     }
+
+    let endpoint_semantics = build_endpoint_semantics(
+        &snapshot,
+        "observe.timeline",
+        "activity_timeline",
+        &format!("stream:{stream}"),
+        "decapod::core::events + trajectory + validation_history",
+        if witnessed_path_present {
+            AuthorityEvidenceClass::RecordedObservation
+        } else {
+            AuthorityEvidenceClass::AgentDeclaration
+        },
+    );
+    let has_more = cursor.has_more || truncated_entries;
+    let totals_semantics = if is_cloud {
+        TotalsSemantics::Unknown
+    } else if has_more {
+        TotalsSemantics::Capped
+    } else {
+        TotalsSemantics::Exact
+    };
+    let coverage = build_bounded_coverage(
+        &snapshot,
+        format!("stream:{stream}"),
+        entries.len(),
+        if totals_semantics == TotalsSemantics::Exact {
+            Some(entries.len())
+        } else {
+            None
+        },
+        totals_semantics,
+        has_more,
+    );
 
     Ok(ActivityTimelineProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics,
+        coverage,
         snapshot,
         history_intact: findings.is_empty(),
         witnessed_path_present,
