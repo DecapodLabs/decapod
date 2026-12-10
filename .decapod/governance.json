@@ -1158,6 +1158,24 @@
         "src/decapod/core/workspace_capacity.rs",
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
+    },
+    {
+      "id": "chk-capacity-gc-2319-merge-ffbd70317",
+      "summary": "Reconcile #2319 capacity GC outcome diagnostics with accepted master ffbd70317 (PR #2329 default host reserve)",
+      "input_digest": "sha256:0ab1ee8225b8b483e787d8ad4e8eec564051ec98ec5ee731091dfb30a1e3b90c",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    },
+    {
+      "id": "chk-capacity-gc-2319-merge-ffbd70317-v2",
+      "summary": "Bind post-merge spec reviews and reconciled #2319 capacity GC diagnostics tree against master ffbd70317",
+      "input_digest": "sha256:3476fbca461a56f6058a35d7cc11e76e5c283d566f7808ecb319ccb0719aac16",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     }
   ],
   "intents": {
@@ -1201,33 +1219,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented AdmissionGcOutcome, AdmissionRetryDisposition, and admit_new_workspace_with_gc in workspace capacity architecture",
-          "reviewed_code_fingerprint": "7dd65915acfcb8e27c581e3faa4a93a4b61a292475b2e389eecf8ccc5f4bc7a9",
-          "reviewed_diff_fingerprint": "142d1fc8b60c7bb69920f123626913591cc6f5a168a586b43e63903ed6aee220",
-          "spec_material_hash": "6c884c8d7ca742c17686305026e7a4b53a62168d5632a5dab81f3ee6e01114e6"
+          "reason": "Reconciled with master ffbd70317 preserving both PR #2329 default host reserve and #2319 bounded GC outcome diagnostics",
+          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
+          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
+          "spec_material_hash": "f48bfe86faf4850f710c25fb66a14c92a6da592a5a82972372fd8a19c8008ff2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented enriched AdmissionDiagnostics fields, AdmissionGcOutcome, AdmissionRetryDisposition, and admit_new_workspace_with_gc",
-          "reviewed_code_fingerprint": "7dd65915acfcb8e27c581e3faa4a93a4b61a292475b2e389eecf8ccc5f4bc7a9",
-          "reviewed_diff_fingerprint": "142d1fc8b60c7bb69920f123626913591cc6f5a168a586b43e63903ed6aee220",
+          "reason": "Reconciled with master ffbd70317 preserving AdmissionGcOutcome, AdmissionRetryDisposition, and admit_new_workspace_with_gc",
+          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
+          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
           "spec_material_hash": "a6804ed5a2673becefef9337bbf49c8d781e5262e73b12e700ec2ff8e8fce06e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented capacity refusal triage using gc_outcome and retry_disposition",
-          "reviewed_code_fingerprint": "7dd65915acfcb8e27c581e3faa4a93a4b61a292475b2e389eecf8ccc5f4bc7a9",
-          "reviewed_diff_fingerprint": "142d1fc8b60c7bb69920f123626913591cc6f5a168a586b43e63903ed6aee220",
-          "spec_material_hash": "961d01e1fbcab84b3687185fb59d208140b733b6e4d509f3a54a8e41ca5d1ce3"
+          "reason": "Reconciled with master ffbd70317 preserving both PR #2329 host reserve operations and #2319 capacity refusal triage",
+          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
+          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
+          "spec_material_hash": "870815a272b409b5734b7dac14ffaa70fc01b9de029ad7285c30c6b47ef6a2ee"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Committed-base capacity policy authority and fail-closed limits remain unchanged; only refusal telemetry and retry guidance were enriched",
-          "reviewed_code_fingerprint": "7dd65915acfcb8e27c581e3faa4a93a4b61a292475b2e389eecf8ccc5f4bc7a9",
-          "reviewed_diff_fingerprint": "142d1fc8b60c7bb69920f123626913591cc6f5a168a586b43e63903ed6aee220",
+          "reason": "Committed-base capacity policy authority and fail-closed limits remain unchanged",
+          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
+          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1239,7 +1257,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796881507Z"
+      "updated_at": "1796883983Z"
     },
     "trajectory": {
       "active_boundaries": [

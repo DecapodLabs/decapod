@@ -23,6 +23,12 @@ use std::process::Command;
 
 pub const CAPACITY_OVERRIDE_ENV: &str = "DECAPOD_CAPACITY_OVERRIDE_AUTHORITY";
 
+const GIB: u64 = 1024 * 1024 * 1024;
+
+fn default_host_reserve(total_bytes: u64) -> u64 {
+    (total_bytes / 20).clamp(GIB / 2, 32 * GIB)
+}
+
 /// Explicit outcome of the bounded GC pass attempted during capacity admission (#2319).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -292,12 +298,24 @@ pub fn admit_new_workspace_with_gc<F>(
 where
     F: FnOnce(&Path) -> Result<workspace_gc::GcReport, DecapodError>,
 {
-    let policy = load_committed_workspace_policy(repo, base_commit)?;
+    let mut policy = load_committed_workspace_policy(repo, base_commit)?;
     let fs_stats = workspace_storage::inspect_filesystem(workspace_parent).ok();
     let isolation_mode = select_isolation_mode(&policy, for_container, fs_stats.as_ref());
+    let default_reserve = policy.min_free_bytes.is_none();
+    if default_reserve {
+        let total_bytes = match fs_stats.as_ref() {
+            Some(stats) => stats.total_bytes,
+            None => fs2::total_space(workspace_parent).map_err(|error| {
+                DecapodError::ValidationError(format!(
+                    "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not establish the default host reserve: {error}"
+                ))
+            })?,
+        };
+        policy.min_free_bytes = Some(default_host_reserve(total_bytes));
+    }
 
-    // Fast path: if no limits are configured, skip expensive storage scans while
-    // preserving exact PR #2161 disk-unavailable checks when min_free_bytes is set.
+    // A committed zero floor keeps its existing meaning. Every other default
+    // or committed floor comes from the volume that will hold this checkout.
     let has_any_budget = policy.min_free_bytes.is_some_and(|v| v > 0)
         || policy.soft_free_bytes.is_some_and(|v| v > 0)
         || policy.repo_budget_bytes.is_some_and(|v| v > 0)
@@ -465,8 +483,13 @@ where
     {
         let mut d = diag;
         d.code = "WORKSPACE_DISK_SPACE_LOW".to_string();
+        let authority = if default_reserve {
+            "the default host reserve"
+        } else {
+            "the committed workspace.min_free_bytes"
+        };
         return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available_bytes} available bytes; the committed workspace.min_free_bytes requires {required}; gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={} | diagnostics={}",
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available_bytes} available bytes; {authority} requires {required}; gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={} | diagnostics={}",
             d.gc_outcome.as_str(),
             d.gc_budget_exhausted,
             d.gc_remaining_candidates,
@@ -836,4 +859,85 @@ pub fn configure_sparse_worktree(
         )));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod host_reserve_tests {
+    use super::*;
+
+    #[test]
+    fn omitted_disk_floor_reserves_capacity_on_the_workspace_volume() {
+        assert_eq!(default_host_reserve(4 * GIB), GIB / 2);
+        assert_eq!(default_host_reserve(100 * GIB), 5 * GIB);
+        assert_eq!(default_host_reserve(1024 * GIB), 32 * GIB);
+    }
+
+    #[test]
+    fn admission_requires_storage_evidence_when_disk_floor_is_omitted() {
+        let temp = tempfile::tempdir().unwrap();
+        let repo = temp.path();
+        let git = |arguments: &[&str]| {
+            let output = Command::new("git")
+                .args(arguments)
+                .current_dir(repo)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        };
+        git(&["init", "--quiet", "--initial-branch=master"]);
+        git(&[
+            "-c",
+            "user.name=Capacity Fixture",
+            "-c",
+            "user.email=capacity@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "--quiet",
+            "--allow-empty",
+            "-m",
+            "unconfigured admission",
+        ]);
+        let missing = repo.join("unmeasurable");
+        let error = admit_new_workspace(repo, &missing, "HEAD", false, None)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("WORKSPACE_DISK_SPACE_UNAVAILABLE"),
+            "{error}"
+        );
+
+        let config = repo.join(".decapod/config.toml");
+        std::fs::create_dir_all(config.parent().unwrap()).unwrap();
+        std::fs::write(
+            &config,
+            r#"[repo]
+backend = "local"
+base_branch = "master"
+
+[workspace]
+min_free_bytes = 0
+"#,
+        )
+        .unwrap();
+        git(&["add", ".decapod/config.toml"]);
+        git(&[
+            "-c",
+            "user.name=Capacity Fixture",
+            "-c",
+            "user.email=capacity@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "--quiet",
+            "-m",
+            "commit an explicit disk floor",
+        ]);
+        let admission = admit_new_workspace(repo, &missing, "HEAD", false, None).unwrap();
+        assert_eq!(admission.policy.min_free_bytes, Some(0));
+    }
 }
