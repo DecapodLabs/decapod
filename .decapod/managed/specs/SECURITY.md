@@ -1,3 +1,13 @@
+## Single-Shot Lifecycle Boundary Non-Bypass & Non-Authority Invariants (#2273)
+
+- **Pre-dispatch prompt safety & zero trust from host labels (`src/decapod/core/interop/native_boundary.rs`)**:
+  - `Boundary::BeginRun` executes `agent_eval::evaluate_prompt` in-process before spawning any kernel subprocess; blocked prompts return immediately with `kernel_execution_blocked = Some(true)` and zero `agent.init` / `context.resolve` dispatch.
+  - `host_administered_duties` accepts only an explicit allowlist of mechanical Decapod ceremony duties (`ALLOWED_HOST_ADMINISTERED_DUTIES`), failing closed on unknown or authority-claiming labels (`NATIVE_BOUNDARY_UNSUPPORTED_HOST_DUTY`) and recording `grants_trust = false`, `grants_approval = false`, `waives_per_effect_admission = false`, and `per_effect_admission_still_required = true`.
+- **Delegated gate preservation, secret rejection, and canonical proof truth (`native_boundary.rs`)**:
+  - `invoke_kernel` removes `DECAPOD_VALIDATE_SKIP_GIT_GATES` and `DECAPOD_VALIDATE_SKIP_TOOLING_GATES` before invoking delegated commands so host process environments cannot bypass `enforce_worktree_requirement`, `todo::check_authoring` actor-custody conflict checks, or validation gates.
+  - `Boundary::RecordEvidence` rejects secret-bearing inputs (`trace::redact_string` and `db_maintenance::redact_secrets`), path traversal, absolute paths, flag prefixes, invalid check syntax, and over-budget batches fail-closed, tags every recorded entry `host_reported_evidence; not independently verified completion`, and never emits `--completion-claim` or `--bypass-validation`.
+  - `Boundary::Finalize` never waives per-effect admission or fabricates independent proof (`per_effect_admission_bypassed = false`, `proof_fabricated = false`) and refuses `publication_ready = true` or `merge_authorized = true` unless `evaluate_canonical_validation_truth` confirms passing exit code `0`, non-partial full-readiness scope, empty `readiness.blockers`, and (for merge) `forge_admitted == true`.
+
 ## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
 
 - **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
@@ -1764,7 +1774,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
