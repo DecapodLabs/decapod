@@ -3036,11 +3036,12 @@ fn check_uniqueness_preservation(
         dir_path,
         verified_base_oid.as_deref(),
         merged_head_oid.as_deref(),
+        is_standalone_clone,
     ) {
         return Some((
             "reflog_unique_commits".to_string(),
             format!(
-                "workspace HEAD reflog references unique unmerged commit {reflog_oid}; --force never discards reflog-only work"
+                "workspace reflog could not be verified redundant ({reflog_oid}); preserving reflog-only work"
             ),
         ));
     }
@@ -3163,49 +3164,49 @@ fn check_extra_local_refs(
     verified_base_oid: Option<&str>,
     merged_head_oid: Option<&str>,
 ) -> Option<String> {
-    let out = Command::new("git")
+    let unavailable = || "could not read the complete standalone Git ref inventory".to_string();
+    let Ok(output) = Command::new("git")
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(clone_dir)
         .args([
-            "-C",
-            clone_dir.to_str().unwrap_or("."),
             "for-each-ref",
-            "--format=%(refname) %(objectname)",
-            "refs/heads",
-            "refs/tags",
+            "--format=%(refname) %(objectname) %(objecttype)",
         ])
         .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !out.status.success() {
-        return None;
+    else {
+        return Some(unavailable());
+    };
+    if !output.status.success() || !output.stderr.is_empty() {
+        return Some(unavailable());
     }
+    let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
+        return Some(unavailable());
+    };
     let mut extras = Vec::new();
-    for line in String::from_utf8_lossy(&out.stdout).lines() {
-        let mut parts = line.split_whitespace();
-        let Some(refname) = parts.next() else {
-            continue;
+    for line in stdout.lines() {
+        let fields = line.split_whitespace().collect::<Vec<_>>();
+        let &[reference, oid, object_type] = fields.as_slice() else {
+            return Some(unavailable());
         };
-        let Some(oid) = parts.next() else {
-            continue;
-        };
-        if merged_head_oid.is_some_and(|h| h == oid) {
+        let locally_integrated = object_type == "commit"
+            && (reference.starts_with("refs/heads/")
+                || reference.starts_with("refs/remotes/origin/")
+                || reference == "refs/decapod/base")
+            && (merged_head_oid.is_some_and(|head| head == oid)
+                || verified_base_oid
+                    .is_some_and(|base| base == oid || git_is_ancestor(main_repo, oid, base)));
+        // Tags and custom namespaces can hold unique metadata even if they
+        // point into integrated history. Preserve them unless already mirrored.
+        if locally_integrated || git_rev_parse(main_repo, reference).as_deref() == Some(oid) {
             continue;
         }
-        if verified_base_oid.is_some_and(|b| b == oid || git_is_ancestor(main_repo, oid, b)) {
-            continue;
-        }
-        // Check if ref already exists in main_repo at the same commit
-        if git_rev_parse(main_repo, refname).as_deref() == Some(oid) {
-            continue;
-        }
-        extras.push(format!("{refname}@{:.8}", oid));
+        extras.push(format!("{reference}@{oid:.8}"));
         if extras.len() >= 4 {
             break;
         }
     }
-    if extras.is_empty() {
-        None
-    } else {
-        Some(extras.join(", "))
-    }
+    (!extras.is_empty()).then(|| extras.join(", "))
 }
 
 fn check_reflog_unique_commits(
@@ -3213,24 +3214,34 @@ fn check_reflog_unique_commits(
     dir_path: &Path,
     verified_base_oid: Option<&str>,
     merged_head_oid: Option<&str>,
+    is_standalone_clone: bool,
 ) -> Option<String> {
-    let out = Command::new("git")
-        .args([
-            "-C",
-            dir_path.to_str().unwrap_or("."),
-            "log",
-            "-g",
-            "--max-count=32",
-            "--format=%H",
-            "HEAD",
-        ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !out.status.success() {
-        return None;
+    let unavailable = || "could not read the complete workspace reflog inventory".to_string();
+    let mut command = Command::new("git");
+    command
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(dir_path)
+        .args(["log", "-g", "--max-count=129", "--format=%H"]);
+    if is_standalone_clone {
+        command.arg("--all");
+    }
+    let Ok(output) = command.arg("HEAD").bounded_output(CONTROL_TIMEOUT) else {
+        return Some(unavailable());
+    };
+    if !output.status.success() || !output.stderr.is_empty() {
+        return Some(unavailable());
+    }
+    let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
+        return Some(unavailable());
+    };
+    // A truncated history gives no uniqueness proof. Linked checkouts use
+    // their checkout-specific HEAD reflog, while clones own all their reflogs.
+    if stdout.lines().count() > 128 {
+        return Some("workspace reflog exceeds the bounded verification limit".to_string());
     }
     let mut seen = HashSet::new();
-    for line in String::from_utf8_lossy(&out.stdout).lines() {
+    for line in stdout.lines() {
         let oid = line.trim();
         if oid.is_empty() || !seen.insert(oid.to_string()) {
             continue;

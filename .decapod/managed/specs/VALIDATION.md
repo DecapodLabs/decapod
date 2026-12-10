@@ -3050,8 +3050,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c26c2b9905ef727f5422fd4b7d3ba01c5ef1fbe893dd6c40b19bcf84c6a31d47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
+- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3234,3 +3234,10 @@ The regression checks that the eligible checkout is removed, its
 physical reclamation receipt survives, and the protected files remain.
 A separate fixture exercises a corrupt lifecycle record with Cloud
 configuration and checks that GC exits before evaluating candidates.
+
+### Standalone Git uniqueness regression
+
+The fixture compares a clean integrated standalone clone with clones
+holding a private reference, an annotated tag absent from the canonical
+ref inventory, and a commit visible only in another branch's reflog.
+Only the clean clone is retired.

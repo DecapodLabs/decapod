@@ -8,6 +8,15 @@
   - Adds `PolicyCommand::Request`, `PolicyCommand::Poll`, and `PolicyCommand::Consume { cloud_request_id }` in `run_policy_cli_in_workspace` (usable by basic-trust agents without `policy.control` escalation). On Cloud-backend repositories (`DbBroker::new(&store.root).is_cloud()`), `consume_transition_receipt_in_workspace` returns `build_cloud_consumed_receipt` directly for `cloud_governance_decision` receipts without opening or mutating `.decapod/data/decapod.db`, while Local repositories and Ed25519 receipts continue persisting through `persist_verified_transition_receipt`.
   - `HostCloudRelayHandler` in `src/decapod/core/cloud_workspace.rs` allowlists `propodus_governance_agent_v1` read actions (`poll_request`, `verify_decision`, `resolve_live_decision`, `status`) on `ProofControlRead` and strictly `request_exception` on `ProofControlWrite`.
 
+## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
+
+- **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
+  - Includes `HealthCommand::Autonomy { .. }` in `HealthCommand::is_read_only_inspection()` so `decapod govern health autonomy` bypasses Local startup migrations/initialization via `run_health_inspection`, refuses Cloud profiles with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED` before opening SQLite, and evaluates Local datastores strictly through `DactylBridge::open_canonical(..., AccessMode::ReadOnly)`.
+- **Canonical `events`-backed actor attribution with zero schema changes (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`)**:
+  - Adds `health::record_observed_proof_for_actor(...)` (atomically inserting into `proof_events` and appending `events::ASSURANCE` `health.proof.observed` with `actor`, `provenance`, `scope`, `task_id`, `commit_sha`, and `proof_event_id`) and `health::revoke_actor_proof_evidence(...)` (`events::ASSURANCE` `health.proof.revoked`), reusing existing canonical tables without adding tables or a reputation service.
+  - Wires `core::proof::run_proof_plan` to record real executed proofs via `record_observed_proof_for_actor(..., "observed_execution", ...)` while leaving manual `record_proof` unattributed so self-asserted entries never grant individual actor credit.
+  - `get_autonomy` / `get_autonomy_at` joins `proof_events` against `health.proof.observed` and `health.proof.revoked`, excludes unattributed, foreign-actor, self-asserted, revoked, cross-scope, duplicate, and expired/stale events (recording explicit `ActorEvidenceUnqualifiedCounts`), and evaluates each attributed claim via canonical `evaluate_health`.
+
 ## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
 
 - **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
@@ -2496,8 +2505,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c26c2b9905ef727f5422fd4b7d3ba01c5ef1fbe893dd6c40b19bcf84c6a31d47`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
+- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -7,6 +7,213 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.183.0](https://github.com/DecapodLabs/decapod/compare/v0.182.9...v0.183.0) - 2026-12-10
+
+### Added
+
+- *(proof)* record actor-attributed observed execution proof events in health ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+
+### Fixed
+
+- *(health)* attribute autonomy assessments strictly to qualified actor-specific evidence ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+
+### Other
+
+- *(govern)* record #2193 trajectory, spec reviews, and final checkpoint
+- *(specs)* refresh VALIDATION.md for #2193
+- *(specs)* refresh SEMANTICS.md for #2193
+- *(specs)* refresh SECURITY.md for #2193
+- *(specs)* refresh README.md for #2193
+- *(specs)* update OPERATIONS.md for #2193
+- *(specs)* update INTERFACES.md for #2193
+- *(specs)* update INTENT.md for #2193
+- *(specs)* update ARCHITECTURE.md for #2193
+- *(release)* refresh Dockerfile.decapod for v0.182.9 ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+- *(specs)* update .manifest.json for #2193
+- *(health)* verify actor-attributed autonomy isolation, revocation, expiry, and Cloud fail-closed ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+- *(govern)* initialize #2193 governance journal and plan
+
+## [0.182.9](https://github.com/DecapodLabs/decapod/compare/v0.182.8...v0.182.9) - 2026-12-10
+
+### Other
+
+- Refresh .manifest.json with released Decapod v0.182.8
+- Refresh VALIDATION.md with released Decapod v0.182.8
+- Refresh SEMANTICS.md with released Decapod v0.182.8
+- Refresh SECURITY.md with released Decapod v0.182.8
+- Refresh README.md with released Decapod v0.182.8
+- Refresh OPERATIONS.md with released Decapod v0.182.8
+- Refresh INTERFACES.md with released Decapod v0.182.8
+- Refresh INTENT.md with released Decapod v0.182.8
+- Refresh ARCHITECTURE.md with released Decapod v0.182.8
+- Refresh Dockerfile.decapod with released Decapod v0.182.8
+- Review the host reserve against the accepted release
+- Preserve the default host reserve operating contract
+- Integrate accepted v0.182.8 into the host reserve candidate
+- Refresh .manifest.json against the accepted lifecycle ledger
+- Refresh VALIDATION.md against the accepted lifecycle ledger
+- Refresh SEMANTICS.md against the accepted lifecycle ledger
+- Refresh SECURITY.md against the accepted lifecycle ledger
+- Refresh README.md against the accepted lifecycle ledger
+- Refresh OPERATIONS.md against the accepted lifecycle ledger
+- Refresh INTERFACES.md against the accepted lifecycle ledger
+- Refresh INTENT.md against the accepted lifecycle ledger
+- Refresh ARCHITECTURE.md against the accepted lifecycle ledger
+- Bind workspace proof to the accepted ledger checks
+- Integrate accepted lifecycle ledger and capacity changes
+- Refresh .manifest.json with the verified v0.182.5 controller
+- Refresh Dockerfile.decapod with the verified v0.182.5 controller
+- Record the v0.182.5 workspace specification review
+- Review workspace specifications against v0.182.5
+- Refresh .manifest.json after the signed release baseline
+- Refresh VALIDATION.md after the signed release baseline
+- Refresh SEMANTICS.md after the signed release baseline
+- Refresh SECURITY.md after the signed release baseline
+- Refresh README.md after the signed release baseline
+- Refresh OPERATIONS.md after the signed release baseline
+- Refresh INTERFACES.md after the signed release baseline
+- Refresh INTENT.md after the signed release baseline
+- Refresh ARCHITECTURE.md after the signed release baseline
+- Bind existing workspace evidence to the signed release base
+- Integrate signed v0.182.5 release metadata for workspace validation
+- Refresh .manifest.json for default workspace host reserve
+- Refresh VALIDATION.md for default workspace host reserve
+- Refresh SEMANTICS.md for default workspace host reserve
+- Refresh SECURITY.md for default workspace host reserve
+- Refresh README.md for default workspace host reserve
+- Refresh OPERATIONS.md for default workspace host reserve
+- Refresh INTERFACES.md for default workspace host reserve
+- Refresh INTENT.md for default workspace host reserve
+- Refresh ARCHITECTURE.md for default workspace host reserve
+- Record tested default workspace host reserve
+- Document the effective host reserve and committed policy authority
+- Enforce a default reserve on the workspace filesystem
+- Record the default host storage reserve scope
+
+## [0.182.8](https://github.com/DecapodLabs/decapod/compare/v0.182.7...v0.182.8) - 2026-12-10
+
+### Other
+
+- Refresh .manifest.json for standalone Git history preservation
+- Refresh VALIDATION.md for standalone Git history preservation
+- Refresh SEMANTICS.md for standalone Git history preservation
+- Refresh SECURITY.md for standalone Git history preservation
+- Refresh README.md for standalone Git history preservation
+- Refresh OPERATIONS.md for standalone Git history preservation
+- Refresh INTERFACES.md for standalone Git history preservation
+- Refresh INTENT.md for standalone Git history preservation
+- Refresh ARCHITECTURE.md for standalone Git history preservation
+- Refresh Dockerfile.decapod for standalone Git history preservation
+- Record standalone Git history preservation verification
+- Preserve standalone Git proof in VALIDATION.md
+- Preserve standalone Git proof in OPERATIONS.md
+- Preserve standalone Git proof in workspace_gc_storage_2034_2035.rs
+- Integrate accepted bounded workspace reclamation
+- Refresh .manifest.json against the accepted lifecycle ledger
+- Refresh VALIDATION.md against the accepted lifecycle ledger
+- Refresh SEMANTICS.md against the accepted lifecycle ledger
+- Refresh SECURITY.md against the accepted lifecycle ledger
+- Refresh README.md against the accepted lifecycle ledger
+- Refresh OPERATIONS.md against the accepted lifecycle ledger
+- Refresh INTERFACES.md against the accepted lifecycle ledger
+- Refresh INTENT.md against the accepted lifecycle ledger
+- Refresh ARCHITECTURE.md against the accepted lifecycle ledger
+- Bind workspace proof to the accepted ledger checks
+- Integrate accepted lifecycle ledger and capacity changes
+- Refresh .manifest.json for standalone Git uniqueness
+- Refresh VALIDATION.md for standalone Git uniqueness
+- Refresh SEMANTICS.md for standalone Git uniqueness
+- Refresh SECURITY.md for standalone Git uniqueness
+- Refresh README.md for standalone Git uniqueness
+- Refresh OPERATIONS.md for standalone Git uniqueness
+- Refresh INTERFACES.md for standalone Git uniqueness
+- Refresh INTENT.md for standalone Git uniqueness
+- Refresh ARCHITECTURE.md for standalone Git uniqueness
+- Refresh Dockerfile.decapod for standalone Git uniqueness
+- Record verified standalone Git uniqueness
+- Record ref and non-HEAD reflog preservation evidence
+- Document standalone Git history retention gates
+- Preserve private standalone refs and reflog history before reclamation
+- Reproduce standalone retirement with unique Git references
+- Record standalone Git history preservation scope
+
+## [0.182.7](https://github.com/DecapodLabs/decapod/compare/v0.182.6...v0.182.7) - 2026-12-09
+
+### Other
+
+- Review GC projections with the published v0.182.6 controller
+- Refresh .manifest.json with released Decapod v0.182.6
+- Refresh Dockerfile.decapod with released Decapod v0.182.6
+- Refresh .manifest.json against the accepted v0.182.6 release
+- Refresh VALIDATION.md against the accepted v0.182.6 release
+- Refresh SEMANTICS.md against the accepted v0.182.6 release
+- Refresh SECURITY.md against the accepted v0.182.6 release
+- Refresh README.md against the accepted v0.182.6 release
+- Refresh OPERATIONS.md against the accepted v0.182.6 release
+- Refresh INTERFACES.md against the accepted v0.182.6 release
+- Refresh INTENT.md against the accepted v0.182.6 release
+- Refresh ARCHITECTURE.md against the accepted v0.182.6 release
+- Bind bounded workspace proof to the accepted release
+- Integrate the accepted v0.182.6 release into bounded workspace reconciliation
+- Refresh .manifest.json against the accepted lifecycle ledger
+- Refresh VALIDATION.md against the accepted lifecycle ledger
+- Refresh SEMANTICS.md against the accepted lifecycle ledger
+- Refresh SECURITY.md against the accepted lifecycle ledger
+- Refresh README.md against the accepted lifecycle ledger
+- Refresh OPERATIONS.md against the accepted lifecycle ledger
+- Refresh INTERFACES.md against the accepted lifecycle ledger
+- Refresh INTENT.md against the accepted lifecycle ledger
+- Refresh ARCHITECTURE.md against the accepted lifecycle ledger
+- Bind the continuation proof to the accepted ledger changes
+- Integrate the accepted lifecycle ledger checks into bounded workspace reconciliation
+- Refresh .manifest.json for compact scan candidates
+- Refresh VALIDATION.md for compact scan candidates
+- Refresh SEMANTICS.md for compact scan candidates
+- Refresh SECURITY.md for compact scan candidates
+- Refresh README.md for compact scan candidates
+- Refresh OPERATIONS.md for compact scan candidates
+- Refresh INTERFACES.md for compact scan candidates
+- Refresh INTENT.md for compact scan candidates
+- Refresh ARCHITECTURE.md for compact scan candidates
+- Review the compact bounded scan candidates
+- Keep scratch records out of checkout candidate storage
+- Refresh .manifest.json with the verified v0.182.5 controller
+- Refresh Dockerfile.decapod with the verified v0.182.5 controller
+- Record the v0.182.5 workspace specification review
+- Review workspace specifications against v0.182.5
+- Refresh .manifest.json after the signed release baseline
+- Refresh VALIDATION.md after the signed release baseline
+- Refresh SEMANTICS.md after the signed release baseline
+- Refresh SECURITY.md after the signed release baseline
+- Refresh README.md after the signed release baseline
+- Refresh OPERATIONS.md after the signed release baseline
+- Refresh INTERFACES.md after the signed release baseline
+- Refresh INTENT.md after the signed release baseline
+- Refresh ARCHITECTURE.md after the signed release baseline
+- Bind existing workspace evidence to the signed release base
+- Integrate signed v0.182.5 release metadata for workspace validation
+- Refresh .manifest.json for bounded workspace reclamation
+- Refresh VALIDATION.md for bounded workspace reclamation
+- Refresh SEMANTICS.md for bounded workspace reclamation
+- Refresh SECURITY.md for bounded workspace reclamation
+- Refresh README.md for bounded workspace reclamation
+- Refresh OPERATIONS.md for bounded workspace reclamation
+- Refresh INTERFACES.md for bounded workspace reclamation
+- Refresh INTENT.md for bounded workspace reclamation
+- Refresh ARCHITECTURE.md for bounded workspace reclamation
+- Record tested workspace scan continuation and inventory gates
+- Preserve the mixed workspace convergence proof specification
+- Bind the workspace continuation scope to accepted source
+- Integrate the accepted release-workflow source for workspace validation
+- Verify the durable receipt at the exact retired path
+- Keep unattempted scratch in bounded GC remaining counts
+- Document the mixed-inventory and Cloud failure regression
+- Document automatic workspace reclamation continuation
+- Exercise ordinary GC convergence and fail-closed Cloud inventory
+- Resume bounded GC across scratch and workspace candidates
+- Refuse workspace GC when the lifecycle inventory is unreadable
+- Record the bounded workspace reclamation scope
+
 ## [0.182.6](https://github.com/DecapodLabs/decapod/compare/v0.182.5...v0.182.6) - 2026-12-09
 
 ### Other

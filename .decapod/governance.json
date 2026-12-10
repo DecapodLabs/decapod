@@ -1134,6 +1134,11 @@
       "id": "ckpt-53-gov-sync2334",
       "summary": "Record canonical spec reviews after origin/master #2334 sync (#2322)",
       "input_digest": "sha256:b51fcd63f22e745ea75afb0aa459570040116f070353f3fc049186e1e36239d4"
+    },
+    {
+      "id": "ckpt-54-merge-origin-master-01830",
+      "summary": "Integrate accepted origin/master (v0.183.0 / PR #2349) into #2322 sender-bound Cloud consent branch",
+      "input_digest": "sha256:2f072550d5899b61438fea07dd566ff8cf37e44775dca696f2544cf960c9fcd6"
     }
   ],
   "intents": {
