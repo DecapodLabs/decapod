@@ -602,6 +602,45 @@ pub struct StorageInventoryParams {
     pub options: crate::core::storage_inventory::InventoryOptions,
 }
 
+/// Read-only single-claim health inspection parameters (`health.inspect`, #2194).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HealthInspectParams {
+    pub id: String,
+    #[serde(default)]
+    pub scope: Option<String>,
+}
+
+fn default_health_list_limit() -> usize {
+    crate::plugins::health::INSPECTION_DEFAULT_LIMIT
+}
+
+/// Read-only bounded claim health list/filter/pagination parameters (`health.list`, #2194).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct HealthListParams {
+    pub after: Option<String>,
+    pub kind: Option<String>,
+    pub state: Option<String>,
+    pub subject: Option<String>,
+    pub scope: Option<String>,
+    #[serde(default = "default_health_list_limit")]
+    pub limit: usize,
+}
+
+impl Default for HealthListParams {
+    fn default() -> Self {
+        Self {
+            after: None,
+            kind: None,
+            state: None,
+            subject: None,
+            scope: None,
+            limit: default_health_list_limit(),
+        }
+    }
+}
+
 impl Default for StorageInventoryParams {
     fn default() -> Self {
         Self {
@@ -1567,6 +1606,18 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "bounded_scan".to_string(),
             },
             Capability {
+                name: "health.inspect".to_string(),
+                description: "Read-only machine-native single-claim current-evidence health inspection without refreshing cache or mutating storage".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "health.list".to_string(),
+                description: "Bounded deterministic read-only claim health listing, filtering, and cursor pagination using one evaluation clock per snapshot".to_string(),
+                stability: "beta".to_string(),
+                cost: "bounded_scan".to_string(),
+            },
+            Capability {
                 name: "data.compact".to_string(),
                 description: "Lossless measured compaction and optional explicit page reclamation on canonical decapod.db".to_string(),
                 stability: "beta".to_string(),
@@ -2443,6 +2494,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "signup_required",
             "entitlement_denied",
             "read_only_session_denied",
+            "health_inspection_scope_denied",
         ],
     ) || contains_any(
         &msg_lc,
@@ -2553,6 +2605,9 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "inventory_unavailable",
+            "health_store_unavailable",
+            "health_store_uninitialized",
+            "health_store_invalid",
             "observe_error",
             "offline",
             "provider_unavailable",
@@ -2582,6 +2637,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "unknown_op",
             "capability_unsupported",
             "data_compact_cloud_unsupported",
+            "health_inspection_cloud_unsupported",
             "context_budget_exceeded",
             "not_implemented",
             "rpc_request_budget",
@@ -2602,6 +2658,11 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "inventory_parameters",
             "inventory_scope",
             "inventory_budget",
+            "health_inspection_parameters",
+            "health_inspection_invalid_limit",
+            "health_inspection_invalid_state",
+            "health_claim_ambiguous",
+            "health_claim_not_found",
             "db_maintenance_parameters",
             "not_found",
         ],
@@ -2629,6 +2690,8 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "schema.get"
                 | "store.query"
                 | "data.database.inspect"
+                | "health.inspect"
+                | "health.list"
                 | "interop.manifest"
                 | "interop.negotiate"
                 | "interop.project"
