@@ -590,7 +590,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259`
+- Repository signal fingerprint: `1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -629,3 +629,11 @@ stores an atomic position for the next call. Each candidate still needs
 current ownership, custody, identity, and Git evidence before reclamation.
 An unreadable lifecycle inventory aborts the pass before any candidate is
 evaluated or removed.
+
+### Standalone Git uniqueness
+
+A standalone clone owns its Git references and reflogs. The collector
+checks all of its reference namespaces, including annotations and custom
+references. It checks the clone's reflogs for commits outside accepted
+and verified integrated history. A linked checkout contributes its own
+HEAD reflog. Unreadable or incomplete history preserves the workspace.
