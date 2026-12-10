@@ -1554,6 +1554,11 @@
       "id": "ckpt-84-security-v01840",
       "summary": "Refresh SECURITY.md after origin/master v0.184.0 sync (#2322)",
       "input_digest": "sha256:b6f141c9d22fb92fe26e3b42903a17bc695af0ce0db39c1a0ae4d83091b940af"
+    },
+    {
+      "id": "ckpt-85-semantics-v01840",
+      "summary": "Refresh SEMANTICS.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:d99d5269eb95f6ed1a031526dab819c4eada1cf063c2decd18e7c1454ef04419"
     }
   ],
   "intents": {
