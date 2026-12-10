@@ -2,8 +2,15 @@
 
 Completes the agent-initiated Cloud human-consent loop so an eligible agent operating on a Cloud repository can request out-of-band human authorization without self-authorizing, without human terminal CLI commands, and without dropping lost-response reconciliation state:
 
-- **Agent-initiated consent request (`src/decapod/core/repository_policy_approval.rs::request_cloud_consent`, `src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Routes `decapod govern policy request` through the existing DPoP-signed Cloud control transport (`propodus_governance_agent_v1` `action="request_exception"` over `/functions/v1/decapod-onboarding/cloud-control`), binding exact `project_id`, `base_commit`, `candidate_commit`, `affected_commit`, `tree_oid`, `capability`, `obligation_id`, `rationale`, `consequences`, and `request_id` (`operation_id`). Returns a validated bounded HTTPS confirmation link (`consent_url`) and stable operation identifier (`request_id`/`operation_id`) for idempotent lost-response reconciliation, always setting `grant_carried = false`.
-- **Sender-bound readback, independent authority verification, and SQLite-free Cloud consumption (`src/decapod/core/repository_policy_approval.rs::{poll_cloud_consent, verify_cloud_consent_request_receipt}`, `src/decapod/plugins/policy.rs::{PolicyCommand::Poll, PolicyCommand::Consume}`)**: Adds `decapod govern policy poll --request-id <uuid>` and `decapod govern policy consume --cloud-request-id <uuid>` (alongside DPoP routing of `--cloud-lookup` and `--cloud-decision-id` via `propodus_governance_agent_v1`), independently validating current provider authority, expiry, and exact candidate binding before consumption, classifying `pending`, `authorized`, `denied`, `expired`, `superseded`, and `uncertain` outcomes distinctly, avoiding local `.decapod/data/decapod.db` writes for Cloud decisions on Cloud repositories, and preserving Local approval and historical receipt behavior unchanged.
+- **Agent-initiated consent request (`src/decapod/core/repository_policy_approval.rs::request_cloud_consent`, `src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Routes `decapod govern policy request` on Cloud repositories through the existing DPoP-signed Cloud control transport (`propodus_governance_agent_v1` `action="request_exception"` over `/functions/v1/decapod-onboarding/cloud-control`), binding exact `project_id`, `base_commit`, `candidate_commit`, `affected_commit`, `tree_oid`, `capability`, `obligation_id`, `rationale`, `consequences`, and `request_id` (`operation_id`). Returns a validated bounded HTTPS confirmation link (`consent_url`) and stable operation identifier (`request_id`/`operation_id`) for idempotent lost-response reconciliation, always setting `grant_carried = false`.
+- **Sender-bound readback, independent authority verification, and SQLite-free Cloud consumption (`src/decapod/core/repository_policy_approval.rs::{poll_cloud_consent, verify_cloud_consent_request_receipt}`, `src/decapod/plugins/policy.rs::{PolicyCommand::Poll, PolicyCommand::Consume}`)**: Adds `decapod govern policy poll --request-id <uuid>` and `decapod govern policy consume --cloud-request-id <uuid>` (alongside DPoP routing of `--cloud-lookup` and `--cloud-decision-id` via `propodus_governance_agent_v1`), independently validating current provider authority, expiry, and exact candidate binding before consumption, classifying `pending`, `authorized`, `denied`, `expired`, `superseded`, and `uncertain` outcomes distinctly, avoiding local `.decapod/data/decapod.db` writes for Cloud decisions on Cloud repositories, and preserving Local approval (including `#2294` WebAuthn and Ed25519) and historical receipt behavior unchanged.
+
+## Native Local WebAuthn Operator Authorization Workflow (#2294)
+
+Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
+
+- **Agent-initiated, human-authorized local ceremony (`src/decapod/core/local_approval.rs`, `src/decapod/plugins/policy.rs`)**: Any `basic`-trust agent runs `decapod govern policy request` to open a bounded, daemonless (`INV-DAEMONLESS`) loopback approval page (`http://localhost:<port>/approve/<request-id>` on desktop or printed with `ssh -L` instructions on headless hosts). The maintainer approves with a single hardware/OS Passkey touch (Touch ID / Windows Hello / FIDO2) requiring mandatory user presence (`UP=1`) and user verification (`UV=1`). First-run solo-local enrollment records the P-256 public key into `~/.config/decapod/maintainer-signers.json` (`webauthn_keys`, mode `0600`) only when `{base}:.decapod/repository-policy-signers.json` does not pin repository signers.
+- **Cryptographic consumption & validation re-verification (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`)**: Emits and verifies `decapod.repository-policy-approval.v2` (`ECDSA_P256_SHA256_ASN1`) receipts bound to `(scope, transition_id, base_sha, head_sha, tree_oid, challenge_nonce, origin, issued_at, expires_at <= 24h)` with monotonic `signCount` and revoked-digest replay rejection, preserving strict 5-way principal separation.
 
 ## Actionable Local Datastore Contention for Execution Checks, Plan Approvals, Policy Grants & Claim Readback (#2340)
 
@@ -1709,16 +1716,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 699 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (303), `tests/` (322)
-- Core modules: 165 | Workflows: 10 | Integration targets: 204
+- Tracked significant codebase files: 699 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (304), `tests/` (321)
+- Core modules: 166 | Workflows: 10 | Integration targets: 203
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b686f495a2f17600f7c9b6a9b6d5537a21ec91634a989564a3b7555f1033cee5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
+- Repository signal fingerprint: `4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,11 +1,17 @@
 ## Sender-Bound Cloud Consent CLI & Wire Contracts (#2322)
 
 - **CLI subcommands (`src/decapod/plugins/policy.rs::PolicyCommand`)**:
-  - `decapod govern policy request [--transition-id <64-hex>] [--scope <scope>] [--request-id|--operation-id <uuid>] [--rationale <text>] [--consequences <text>] [--expires-in-seconds <60..=86400>] [--format text|json]`: emits `CloudConsentRequestResult` (`schema = "decapod.cloud-consent-request.v1"`) with `status` (`pending | authorized | denied | expired | superseded | uncertain`), `request_id`, `operation_id`, `consent_url` (validated bounded `https://` link when confirmed), `reused_existing`, `grant_carried: false`, `reconcilable: true`, and agent-only `next_action` (zero human CLI commands).
+  - `decapod govern policy request [--transition-id <64-hex>] [--scope <scope>] [--request-id|--operation-id <uuid>] [--rationale <text>] [--consequences <text>] [--expires-in-seconds <60..=86400>] [--timeout-seconds <secs>] [--bind-port <port>] [--no-browser] [--format text|json]`: on Cloud repositories emits `CloudConsentRequestResult` (`schema = "decapod.cloud-consent-request.v1"`) with `status` (`pending | authorized | denied | expired | superseded | uncertain`), `request_id`, `operation_id`, `consent_url` (validated bounded `https://` link when confirmed), `reused_existing`, `grant_carried: false`, `reconcilable: true`, and agent-only `next_action` (zero human CLI commands); on Local repositories initiates the native local WebAuthn ceremony (`#2294`) and rejects Cloud-only `--request-id` fail-closed.
   - `decapod govern policy poll --request-id|--operation-id <uuid> [--transition-id <64-hex>] [--scope <scope>] [--format text|json]`: emits `CloudConsentPollResult` (`schema = "decapod.cloud-consent-poll.v1"`) with `status`, `live_valid`, `decision_id`, `authority_basis`, `human_decision_maker`, `denial_reason`, `decided_at`, `grant_carried: false`, and agent-only `next_action`.
   - `decapod govern policy consume --cloud-request-id|--operation-id <uuid> [--transition-id <64-hex>] [--scope <scope>] [--format text|json]`: polls through the authenticated requesting scope, independently validates live provider authority, expiry, and exact candidate binding, fails closed with typed diagnostics (`CLOUD_CONSENT_PENDING`, `CLOUD_CONSENT_DENIED`, `CLOUD_CONSENT_EXPIRED`, `CLOUD_CONSENT_SUPERSEDED`, `CLOUD_CONSENT_UNCERTAIN`, `CLOUD_CONSENT_AUTHORITY_INVALID`, `CLOUD_CONSENT_BINDING_MISMATCH`, `CLOUD_CONSENT_REQUEST_NOT_FOUND`), and emits `ConsumedTransitionReceipt` on confirmed live authorization without writing local SQLite on Cloud-backend repositories.
 - **Wire RPC contract (`src/decapod/core/repository_policy_approval.rs::cloud`)**:
   - Targets `propodus_governance_agent_v1` over DPoP `/functions/v1/decapod-onboarding/cloud-control` with actions `request_exception` (`OperationKind::Write`), `poll_request` (`OperationKind::Read`), `resolve_live_decision` (`OperationKind::Read`), and `verify_decision` (`OperationKind::Read`), preserving `propodus_governance_v1` for legacy bearer JWT verification.
+
+## Native Local WebAuthn Approval CLI & `v2` Receipt Contract (#2294)
+
+- **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Adds `decapod govern policy request [--transition-id <64-hex>] [--scope <scope>] [--rationale <text>] [--consequences <text>] [--expires-in-seconds <secs>] [--timeout-seconds <secs>] [--bind-port <port>] [--no-browser] [--format text|json]`, executable by any `basic`-trust agent. On Local repositories emits the approval URL (`http://localhost:<port>/approve/<request-id>` plus `ssh -L` hint when headless) to stderr, blocks up to `timeout_seconds`, verifies the WebAuthn `UV=1` assertion fail-closed, consumes it into `approvals`/`events`, and emits `ConsumedTransitionReceipt` (`authority_basis = "webauthn_user_verified_receipt"`, `human_decision_maker = "webauthn:<key_id>"`).
+- **Receipt & trust-store schemas (`src/decapod/core/local_approval.rs`, `src/decapod/core/repository_policy_approval.rs`)**: Extends `decapod.repository-policy-signers.v1` with optional `webauthn_keys` (`WebAuthnSignerKey { credential_id, public_key_hex, rp_id, sign_count, enrolled_at }`) and supports `decapod.repository-policy-approval.v2` (`WebAuthnSignedApproval`) in both `decapod govern policy request` and `decapod govern policy consume --receipt <path-or-json>`.
+- **Diagnostics & docs (`src/decapod/core/repository_profile.rs`, `docs/agent/{repository-readiness,error-recovery}.md`, `tests/plugins/policy.rs`)**: `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` guides agents to `decapod govern policy request` alongside `decapod govern policy consume`, verified by `local_webauthn_approval_ceremony_enrolls_verifies_consumes_and_rejects_forgeries_2294`.
 
 ## Local Store Read Contention Diagnostics & Grant Rejection Contract (#2340)
 
@@ -3090,8 +3096,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b686f495a2f17600f7c9b6a9b6d5537a21ec91634a989564a3b7555f1033cee5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
+- Repository signal fingerprint: `4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

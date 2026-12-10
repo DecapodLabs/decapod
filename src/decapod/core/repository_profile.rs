@@ -772,6 +772,26 @@ fn has_active_policy_transition_approval_for_subject(
                 }
                 continue;
             }
+            if receipt.authority_basis == crate::core::local_approval::WEBAUTHN_AUTHORITY_BASIS {
+                let Some(envelope) = receipt.signed_envelope_json.as_deref() else {
+                    continue;
+                };
+                if transition_approval::verify_signed_webauthn_subject(
+                    checkout_root,
+                    accepted_base_sha,
+                    candidate_head_sha,
+                    &receipt.decision_subject.tree_oid,
+                    POLICY_TRANSITION_SCOPE,
+                    transition_id,
+                    envelope.as_bytes(),
+                    false,
+                )
+                .unwrap_or(false)
+                {
+                    return Ok(true);
+                }
+                continue;
+            }
             if require_cryptographic_proof {
                 continue;
             }
@@ -981,7 +1001,7 @@ pub(crate) fn verify_accepted_transition(
         .map(|item| format!("{} ({})", item.path, item.reason))
         .collect();
     Err(invalid(format!(
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: repository proof policy or proof-relevant source inventory changed without an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, commands: {} -> {}, changed_paths={changed_paths:?}, proof_relevant_changed_paths={proof_relevant_summary:?}). Present the bounded decision subject to a human maintainer (for Decapod Cloud, request human consent via `decapod govern policy request` and share the bounded confirmation link) and consume the resulting independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), then rerun `decapod validate`.",
+        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: repository proof policy or proof-relevant source inventory changed without an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, commands: {} -> {}, changed_paths={changed_paths:?}, proof_relevant_changed_paths={proof_relevant_summary:?}). Initiate a native local WebAuthn approval ceremony or sender-bound Decapod Cloud consent request via `decapod govern policy request`, or consume an independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519/WebAuthn receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), then rerun `decapod validate`.",
         accepted_decl.reviewed_sources_digest,
         candidate_decl.reviewed_sources_digest,
         accepted.reviewed_commands_digest,

@@ -5,6 +5,11 @@
   - Confirmation links are validated fail-closed by `validate_consent_url` (`CLOUD_CONSENT_LINK_INVALID`), enforcing `https://`, `<= 2048` bytes, no whitespace/control chars, no embedded userinfo (`@`), no `#` fragment, no credential/grant query parameters, and exact `governance_request=<request_id>` binding.
   - Before consuming a decision from `--cloud-request-id`, Decapod verifies exact `(project_id, request_id, capability, obligation_id, base_commit, candidate_commit, affected_commit, tree_oid)`, checks non-expiry independently against the local clock, checks `current_generation_matches == true` and `live_valid == true`, and performs an independent `resolve_live_decision` check verifying `authority_expires_at > now` and matching `decision_id`. Revoked provider authority, generation rotation, candidate tampering, cross-account lookups, and lost-response `uncertain` states all fail closed without local SQLite fallback on Cloud repositories.
 
+## Native Local WebAuthn Ceremony Trust Boundaries & Anti-Forgery Guarantees (#2294)
+
+- **Hardware/OS user verification mandatory (`src/decapod/core/local_approval.rs`)**: Both first-run solo-local passkey enrollment (`parse_webauthn_attestation_p256`, flags `0x45`: `UP=1`, `UV=1`, `AT=1`) and transition approval assertions (`verify_webauthn_approval_record`, flags `0x05`: `UP=1`, `UV=1`) reject `UV=0` assertions, non-ES256 algorithms, mismatched `rpIdHash`, `crossOrigin=true`, non-localhost origins, expired or `>24h` envelopes, tampered `(scope, transition_id, base_sha, head_sha, tree_oid)`, invalid `ECDSA_P256_SHA256_ASN1` signatures, and `signCount` regressions fail-closed.
+- **Loopback CSRF, DNS-rebinding & repo-pinned signer boundaries**: `LocalApprovalSession` binds exclusively to `127.0.0.1`, validates strict `Host` (`localhost:<port>` / `127.0.0.1:<port>`), `Origin` (`http://localhost:<port>`), `Sec-Fetch-Site` (`same-origin`/`none`), and constant-time `X-Decapod-Approval-Token` headers, disables local enrollment whenever `{base}:.decapod/repository-policy-signers.json` pins repository signers, enforces bounded timeouts (`<= 600s`) with immediate socket shutdown (`INV-DAEMONLESS`), and rejects revoked receipt replay (`POLICY_APPROVAL_RECEIPT_REVOKED`).
+
 ## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
 
 - **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
@@ -1771,8 +1776,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b686f495a2f17600f7c9b6a9b6d5537a21ec91634a989564a3b7555f1033cee5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
+- Repository signal fingerprint: `4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

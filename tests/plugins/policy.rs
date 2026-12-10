@@ -1621,3 +1621,535 @@ fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_ba
         );
     }
 }
+
+#[test]
+#[allow(clippy::disallowed_types, clippy::disallowed_methods)]
+fn local_webauthn_approval_ceremony_enrolls_verifies_consumes_and_rejects_forgeries_2294() {
+    use decapod::core::cloud_dpop::base64url_encode;
+    use decapod::core::init_reconciliation::discover_source_inventory;
+    use decapod::core::local_approval::{
+        LocalApprovalConfig, LocalApprovalSession, WEBAUTHN_APPROVAL_SCHEMA,
+        WEBAUTHN_AUTHORITY_BASIS, encode_cose_p256_auth_data, encode_none_attestation_object,
+        resolve_subject, verify_webauthn_approval_record, webauthn_approval_challenge_digest,
+        webauthn_registration_challenge_digest,
+    };
+    use decapod::core::proof::ProofDef;
+    use decapod::core::readiness_profile::ProfileDeclaration;
+    use decapod::core::repository_profile::{
+        POLICY_TRANSITION_SCOPE, REQUIRED_PROFILE, RepositoryContract, RepositoryExecution,
+        SourceCoverage, command_contract_digest, repo_policy_transition_id,
+    };
+    use decapod::core::store::{Store, StoreKind};
+    use decapod::plugins::policy::{
+        ConsumedTransitionReceipt, consume_transition_receipt_in_workspace, revoke_approval_as,
+    };
+    use ring::rand::SystemRandom;
+    use ring::signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair, KeyPair};
+    use serde_json::json;
+    use sha2::{Digest, Sha256};
+    use std::collections::BTreeMap;
+    use std::fs;
+    use std::io::{Read, Write};
+    use std::net::TcpStream;
+    use std::path::Path;
+    use std::process::Command;
+    use tempfile::tempdir;
+
+    let git = |dir: &Path, args: &[&str]| -> String {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .args(args)
+            .output()
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    };
+
+    let http_exchange = |port: u16, raw_request: &str| -> (u16, String) {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("connect loopback");
+        stream.write_all(raw_request.as_bytes()).unwrap();
+        stream.flush().unwrap();
+        let mut response = String::new();
+        stream.read_to_string(&mut response).unwrap();
+        let status = response
+            .lines()
+            .next()
+            .and_then(|l| l.split_whitespace().nth(1))
+            .and_then(|s| s.parse::<u16>().ok())
+            .unwrap_or(0);
+        let body = response
+            .split_once("\r\n\r\n")
+            .map(|(_, b)| b.to_string())
+            .unwrap_or_default();
+        (status, body)
+    };
+
+    let write_repo_config =
+        |root: &Path, sources_digest: &str, cmds: &[ProofDef], contract: &RepositoryContract| {
+            let mut doc = toml::map::Map::new();
+            doc.insert("schema_version".into(), toml::Value::String("1.0.0".into()));
+            let mut init = toml::map::Map::new();
+            init.insert("diagram_style".into(), toml::Value::String("ascii".into()));
+            init.insert("entrypoints".into(), toml::Value::Array(vec![]));
+            doc.insert("init".into(), toml::Value::Table(init));
+            let mut repo = toml::map::Map::new();
+            repo.insert("base_branch".into(), toml::Value::String("main".into()));
+            repo.insert("backend".into(), toml::Value::String("local".into()));
+            doc.insert("repo".into(), toml::Value::Table(repo));
+            let mut proof = toml::map::Map::new();
+            proof.insert(
+                "required_profile".into(),
+                toml::Value::try_from(ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: sources_digest.into(),
+                })
+                .unwrap(),
+            );
+            proof.insert("commands".into(), toml::Value::try_from(cmds).unwrap());
+            proof.insert(
+                "repository_contract".into(),
+                toml::Value::try_from(contract).unwrap(),
+            );
+            doc.insert("proof".into(), toml::Value::Table(proof));
+            fs::write(
+                root.join(".decapod/config.toml"),
+                toml::to_string(&toml::Value::Table(doc)).unwrap(),
+            )
+            .unwrap();
+        };
+
+    // Setup isolated XDG_CONFIG_HOME for local maintainer-signers.json
+    let tmp = tempdir().unwrap();
+    let root = tmp.path().join("solo-repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(&root).unwrap();
+    fs::create_dir_all(&xdg).unwrap();
+    let prev_xdg = std::env::var_os("XDG_CONFIG_HOME");
+    unsafe {
+        std::env::set_var("XDG_CONFIG_HOME", &xdg);
+    }
+
+    git(&root, &["init", "-b", "main"]);
+    git(&root, &["config", "user.name", "Maintainer"]);
+    git(&root, &["config", "user.email", "maintainer@example.com"]);
+    fs::create_dir_all(root.join(".decapod/data")).unwrap();
+    fs::create_dir_all(root.join(".github/workflows")).unwrap();
+    fs::create_dir_all(root.join("scripts")).unwrap();
+    fs::write(
+        root.join(".github/workflows/ci.yml"),
+        "name: CI\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: sh scripts/verify.sh\n",
+    )
+    .unwrap();
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho ok\n").unwrap();
+
+    let cmds = vec![ProofDef {
+        name: "verify".into(),
+        command: "/bin/sh".into(),
+        args: vec!["scripts/verify.sh".into()],
+        description: "Verify".into(),
+        required: true,
+    }];
+    let mut executions = BTreeMap::new();
+    executions.insert(
+        "verify".into(),
+        RepositoryExecution {
+            program: "/bin/sh".into(),
+            toolchain_files: BTreeMap::from([("sh".into(), "/bin/sh".into())]),
+            platforms: BTreeMap::new(),
+            environment: BTreeMap::new(),
+            directory: ".".into(),
+            timeout_seconds: 60,
+        },
+    );
+    let mut contract = RepositoryContract {
+        canonical_local_target: false,
+        reviewed_commands_digest: String::new(),
+        source_coverage: vec![SourceCoverage {
+            source: ".github/workflows/ci.yml".into(),
+            commands: vec!["verify".into()],
+            ci_only: false,
+            reason: None,
+        }],
+        executions,
+        targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
+    };
+    contract.reviewed_commands_digest = command_contract_digest(&cmds, &contract).unwrap();
+    let base_digest = discover_source_inventory(&root).unwrap().digest().unwrap();
+    write_repo_config(&root, &base_digest, &cmds, &contract);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-m", "chore: accepted base"]);
+    let base_sha = git(&root, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/main", &base_sha],
+    );
+
+    git(&root, &["checkout", "-b", "agent/basic-agent/work"]);
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho v2\n").unwrap();
+    let head_digest = discover_source_inventory(&root).unwrap().digest().unwrap();
+    write_repo_config(&root, &head_digest, &cmds, &contract);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-m", "chore: update verify"]);
+    let head_sha = git(&root, &["rev-parse", "HEAD"]);
+    let tid = repo_policy_transition_id(
+        &base_sha,
+        &head_sha,
+        &base_digest,
+        &head_digest,
+        &contract.reviewed_commands_digest,
+        &contract.reviewed_commands_digest,
+    )
+    .unwrap();
+
+    let subject = resolve_subject(&root, POLICY_TRANSITION_SCOPE, Some(&tid)).unwrap();
+
+    // Generate real ECDSA P-256 keypair simulating hardware platform authenticator
+    let rng = SystemRandom::new();
+    let pkcs8 = EcdsaKeyPair::generate_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &rng).unwrap();
+    let key_pair =
+        EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, pkcs8.as_ref(), &rng).unwrap();
+    let mut pubkey_65 = [0u8; 65];
+    pubkey_65.copy_from_slice(key_pair.public_key().as_ref());
+    let cred_id = b"test-passkey-cred-id-001";
+    let cred_id_b64 = base64url_encode(cred_id);
+
+    let session = LocalApprovalSession::start(
+        &root,
+        subject.clone(),
+        LocalApprovalConfig {
+            requesting_agent: "basic-agent".into(),
+            scope: POLICY_TRANSITION_SCOPE.into(),
+            rationale: "Update verification helper".into(),
+            consequences: "Admits reviewed proof contract".into(),
+            proof_relevant_changed_paths: vec!["scripts/verify.sh".into()],
+            expires_in_seconds: 600,
+            timeout_seconds: 30,
+            bind_port: 0,
+            no_browser: true,
+        },
+    )
+    .unwrap();
+    assert!(!session.repo_signers_pinned());
+
+    let port = session.port();
+    let req_id = session.request_id().to_string();
+    let page_token = session.page_token().to_string();
+    let origin = session.origin().to_string();
+    let reg_nonce = session.registration_nonce().to_string();
+    let challenge_nonce = session.challenge_nonce().to_string();
+    let issued_at = session.issued_at();
+    let expires_at = session.expires_at();
+
+    let server_handle = std::thread::spawn(move || session.wait_for_decision());
+
+    // Negative control 1: DNS-rebinding Host header rejected
+    let (st, _) = http_exchange(
+        port,
+        &format!("GET /approve/{req_id} HTTP/1.1\r\nHost: evil.example:{port}\r\n\r\n"),
+    );
+    assert_eq!(st, 403, "foreign Host header must be rejected");
+
+    // Negative control 2: CSRF POST without X-Decapod-Approval-Token rejected
+    let (st, _) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/approve/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: {origin}\r\nContent-Length: 2\r\n\r\n{{}}"
+        ),
+    );
+    assert_eq!(st, 403, "missing approval token must be rejected");
+
+    // Negative control 3: Cross-origin POST rejected
+    let (st, _) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/approve/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: https://evil.example\r\nX-Decapod-Approval-Token: {page_token}\r\nContent-Length: 2\r\n\r\n{{}}"
+        ),
+    );
+    assert_eq!(st, 403, "cross-origin POST must be rejected");
+
+    // Negative control 4: Enrollment with UV=0 (flags=0x41) MUST fail closed
+    let reg_challenge = base64url_encode(
+        &webauthn_registration_challenge_digest(&req_id, &tid, &reg_nonce).unwrap(),
+    );
+    let reg_client_data = serde_json::to_vec(&json!({
+        "type": "webauthn.create",
+        "challenge": reg_challenge,
+        "origin": origin,
+        "crossOrigin": false
+    }))
+    .unwrap();
+    let bad_att = encode_none_attestation_object(&encode_cose_p256_auth_data(
+        "localhost",
+        0x41, // UP=1, AT=1, UV=0!
+        0,
+        cred_id,
+        &pubkey_65,
+    ));
+    let bad_enroll_body = json!({
+        "key_id": "maintainer-passkey",
+        "client_data_json": base64url_encode(&reg_client_data),
+        "attestation_object": base64url_encode(&bad_att),
+    })
+    .to_string();
+    let (st, body) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/enroll/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: {origin}\r\nSec-Fetch-Site: same-origin\r\nX-Decapod-Approval-Token: {page_token}\r\nContent-Length: {}\r\n\r\n{bad_enroll_body}",
+            bad_enroll_body.len()
+        ),
+    );
+    assert_eq!(st, 403, "UV=0 enrollment must be rejected: {body}");
+
+    // Positive: Enroll hardware-backed P-256 passkey with UP=1, UV=1, AT=1 (flags=0x45)
+    let good_att = encode_none_attestation_object(&encode_cose_p256_auth_data(
+        "localhost",
+        0x45,
+        0,
+        cred_id,
+        &pubkey_65,
+    ));
+    let enroll_body = json!({
+        "key_id": "maintainer-passkey",
+        "client_data_json": base64url_encode(&reg_client_data),
+        "attestation_object": base64url_encode(&good_att),
+    })
+    .to_string();
+    let (st, body) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/enroll/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: {origin}\r\nSec-Fetch-Site: same-origin\r\nX-Decapod-Approval-Token: {page_token}\r\nContent-Length: {}\r\n\r\n{enroll_body}",
+            enroll_body.len()
+        ),
+    );
+    assert_eq!(st, 200, "UV=1 enrollment must succeed: {body}");
+
+    // Helper to build a WebAuthn assertion payload
+    let approval_challenge = base64url_encode(
+        &webauthn_approval_challenge_digest(
+            POLICY_TRANSITION_SCOPE,
+            &tid,
+            &subject.base_sha,
+            &subject.head_sha,
+            &subject.tree_oid,
+            &challenge_nonce,
+            issued_at,
+            expires_at,
+        )
+        .unwrap(),
+    );
+    let sign_assertion = |rp_id: &str, flags: u8, sign_count: u32, cross_origin: bool| -> String {
+        let client_data = serde_json::to_vec(&json!({
+            "type": "webauthn.get",
+            "challenge": approval_challenge,
+            "origin": origin,
+            "crossOrigin": cross_origin
+        }))
+        .unwrap();
+        let mut auth_data = Vec::new();
+        auth_data.extend_from_slice(Sha256::digest(rp_id.as_bytes()).as_slice());
+        auth_data.push(flags);
+        auth_data.extend_from_slice(&sign_count.to_be_bytes());
+        let mut msg = Vec::with_capacity(auth_data.len() + 32);
+        msg.extend_from_slice(&auth_data);
+        msg.extend_from_slice(Sha256::digest(&client_data).as_slice());
+        let sig = key_pair.sign(&rng, &msg).unwrap();
+        json!({
+            "credential_id": cred_id_b64,
+            "authenticator_data": base64url_encode(&auth_data),
+            "client_data_json": base64url_encode(&client_data),
+            "signature": base64url_encode(sig.as_ref()),
+        })
+        .to_string()
+    };
+
+    // Negative control 5: UV=0 assertion MUST fail closed
+    let uv0_body = sign_assertion("localhost", 0x01, 1, false);
+    let (st, body) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/approve/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: {origin}\r\nSec-Fetch-Site: same-origin\r\nX-Decapod-Approval-Token: {page_token}\r\nContent-Length: {}\r\n\r\n{uv0_body}",
+            uv0_body.len()
+        ),
+    );
+    assert_eq!(st, 403, "UV=0 assertion must be rejected: {body}");
+
+    // Negative control 6: Wrong rpIdHash MUST fail closed
+    let wrong_rp_body = sign_assertion("evil.example", 0x05, 1, false);
+    let (st, body) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/approve/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: {origin}\r\nSec-Fetch-Site: same-origin\r\nX-Decapod-Approval-Token: {page_token}\r\nContent-Length: {}\r\n\r\n{wrong_rp_body}",
+            wrong_rp_body.len()
+        ),
+    );
+    assert_eq!(st, 403, "wrong rpIdHash must be rejected: {body}");
+
+    // Negative control 7: crossOrigin=true MUST fail closed
+    let cross_body = sign_assertion("localhost", 0x05, 1, true);
+    let (st, body) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/approve/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: {origin}\r\nSec-Fetch-Site: same-origin\r\nX-Decapod-Approval-Token: {page_token}\r\nContent-Length: {}\r\n\r\n{cross_body}",
+            cross_body.len()
+        ),
+    );
+    assert_eq!(st, 403, "crossOrigin=true must be rejected: {body}");
+
+    // Positive: Valid UV=1 & UP=1 assertion succeeds, closes server, returns verified receipt
+    let ok_body = sign_assertion("localhost", 0x05, 1, false);
+    let (st, body) = http_exchange(
+        port,
+        &format!(
+            "POST /api/v1/approve/{req_id} HTTP/1.1\r\nHost: localhost:{port}\r\nOrigin: {origin}\r\nSec-Fetch-Site: same-origin\r\nX-Decapod-Approval-Token: {page_token}\r\nContent-Length: {}\r\n\r\n{ok_body}",
+            ok_body.len()
+        ),
+    );
+    assert_eq!(
+        st, 200,
+        "valid UV=1 WebAuthn assertion must succeed: {body}"
+    );
+
+    let verified = server_handle
+        .join()
+        .expect("server thread")
+        .expect("verified WebAuthn receipt");
+    assert_eq!(verified.authority_basis, WEBAUTHN_AUTHORITY_BASIS);
+    assert_eq!(verified.human_decision_maker, "webauthn:maintainer-passkey");
+    let envelope_json = verified
+        .signed_envelope_json
+        .as_deref()
+        .expect("WebAuthn signed envelope JSON");
+    assert!(envelope_json.contains(WEBAUTHN_APPROVAL_SCHEMA));
+
+    // Verify receipt directly against signers store and reject tampered head_sha
+    let signers_bytes = fs::read(xdg.join("decapod/maintainer-signers.json")).unwrap();
+    assert!(
+        verify_webauthn_approval_record(
+            &signers_bytes,
+            envelope_json.as_bytes(),
+            &tid,
+            Some((
+                POLICY_TRANSITION_SCOPE,
+                &subject.base_sha,
+                &subject.head_sha,
+                &subject.tree_oid
+            )),
+            issued_at + 1
+        )
+        .is_some()
+    );
+    assert!(
+        verify_webauthn_approval_record(
+            &signers_bytes,
+            envelope_json.as_bytes(),
+            &tid,
+            Some((
+                POLICY_TRANSITION_SCOPE,
+                &subject.base_sha,
+                "0000000000000000000000000000000000000000",
+                &subject.tree_oid
+            )),
+            issued_at + 1
+        )
+        .is_none(),
+        "tampered head_sha must fail closed"
+    );
+
+    // Basic-trust agent consumes the v2 WebAuthn receipt and revokes/rejects replay
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: root.join(".decapod/data"),
+    };
+    let consumed: ConsumedTransitionReceipt = consume_transition_receipt_in_workspace(
+        &store,
+        &root,
+        "basic-agent",
+        Some(&tid),
+        POLICY_TRANSITION_SCOPE,
+        Some(envelope_json),
+        None,
+        false,
+        None,
+        None,
+    )
+    .expect("basic-trust agent consumes v2 WebAuthn receipt");
+    assert_eq!(consumed.authority_basis, WEBAUTHN_AUTHORITY_BASIS);
+    assert_eq!(consumed.human_decision_maker, "webauthn:maintainer-passkey");
+    assert_eq!(consumed.requesting_agent, "basic-agent");
+
+    // Revoking prevents replay fail-closed
+    assert!(revoke_approval_as(&store, &consumed.approval_id, "operator").unwrap());
+    let replay_err = consume_transition_receipt_in_workspace(
+        &store,
+        &root,
+        "basic-agent",
+        Some(&tid),
+        POLICY_TRANSITION_SCOPE,
+        Some(envelope_json),
+        None,
+        false,
+        None,
+        None,
+    )
+    .unwrap_err();
+    assert!(
+        replay_err
+            .to_string()
+            .contains("POLICY_APPROVAL_RECEIPT_REVOKED"),
+        "revoked v2 receipt replay must fail closed: {replay_err}"
+    );
+
+    // Explicit human denial shuts down ceremony cleanly
+    let deny_session = LocalApprovalSession::start(
+        &root,
+        subject.clone(),
+        LocalApprovalConfig {
+            requesting_agent: "basic-agent".into(),
+            scope: POLICY_TRANSITION_SCOPE.into(),
+            rationale: "Deny test".into(),
+            consequences: "None".into(),
+            proof_relevant_changed_paths: vec![],
+            expires_in_seconds: 600,
+            timeout_seconds: 30,
+            bind_port: 0,
+            no_browser: true,
+        },
+    )
+    .unwrap();
+    let dport = deny_session.port();
+    let dreq = deny_session.request_id().to_string();
+    let dtok = deny_session.page_token().to_string();
+    let dorig = deny_session.origin().to_string();
+    let deny_handle = std::thread::spawn(move || deny_session.wait_for_decision());
+    let deny_body = r#"{"reason":"not ready"}"#;
+    let (st, _) = http_exchange(
+        dport,
+        &format!(
+            "POST /api/v1/deny/{dreq} HTTP/1.1\r\nHost: localhost:{dport}\r\nOrigin: {dorig}\r\nSec-Fetch-Site: same-origin\r\nX-Decapod-Approval-Token: {dtok}\r\nContent-Length: {}\r\n\r\n{deny_body}",
+            deny_body.len()
+        ),
+    );
+    assert_eq!(st, 200);
+    let deny_err = deny_handle.join().unwrap().unwrap_err();
+    assert!(
+        deny_err
+            .to_string()
+            .contains("POLICY_APPROVAL_DENIED_BY_HUMAN"),
+        "expected denial error: {deny_err}"
+    );
+
+    // Restore XDG_CONFIG_HOME
+    unsafe {
+        if let Some(v) = prev_xdg {
+            std::env::set_var("XDG_CONFIG_HOME", v);
+        } else {
+            std::env::remove_var("XDG_CONFIG_HOME");
+        }
+    }
+}

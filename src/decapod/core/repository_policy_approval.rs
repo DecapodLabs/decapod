@@ -196,7 +196,11 @@ impl ApprovalInput {
 #[serde(deny_unknown_fields)]
 struct Signers {
     schema: String,
+    #[serde(default)]
     keys: BTreeMap<String, String>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    webauthn_keys: BTreeMap<String, crate::core::local_approval::WebAuthnSignerKey>,
 }
 
 #[derive(Deserialize)]
@@ -274,7 +278,7 @@ fn signed_approval_is_live(keys: &[u8], envelope: &[u8], expected_id: &str, now:
 
 /// Resolve the machine-local maintainer signer trust store path
 /// (`$XDG_CONFIG_HOME/decapod/maintainer-signers.json` or `~/.config/decapod/maintainer-signers.json`).
-fn local_maintainer_signers_path() -> Option<PathBuf> {
+pub(crate) fn local_maintainer_signers_path() -> Option<PathBuf> {
     if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
         return Some(PathBuf::from(xdg).join("decapod/maintainer-signers.json"));
     }
@@ -300,15 +304,20 @@ fn read_bounded_regular_file(path: &Path, max_bytes: u64) -> Result<Vec<u8>, Dec
     std::fs::read(path).map_err(DecapodError::IoError)
 }
 
-/// Load trusted Ed25519 signer keys.
+/// Check whether the protected base commit pins repository policy signers.
+pub(crate) fn has_repo_pinned_signers(root: &Path, base: &str) -> bool {
+    git_object(root, &["show", &format!("{base}:{SIGNERS_PATH}")]).is_ok()
+}
+
+/// Load trusted Ed25519 and WebAuthn maintainer signer keys.
 ///
 /// 1. Always checks `{base}:.decapod/repository-policy-signers.json` on the protected
 ///    base commit first. When present, only those pinned repository signers are trusted.
 /// 2. In non-`ci_local` mode only, if the repository does not pin signers on base,
 ///    falls back to the machine-local maintainer signer trust store
 ///    (`~/.config/decapod/maintainer-signers.json`), enabling local/solo repos to
-///    use Ed25519 receipts without needing Cloud.
-fn load_trusted_signers(
+///    use Ed25519 or WebAuthn (`ES256`, `UV=1`) receipts without needing Cloud.
+pub(crate) fn load_trusted_signers(
     root: &Path,
     base: &str,
     ci_local: bool,
@@ -320,7 +329,7 @@ fn load_trusted_signers(
         && let Some(local_path) = local_maintainer_signers_path()
         && local_path.exists()
     {
-        return read_bounded_regular_file(&local_path, 16 * 1024).map_err(|e| {
+        return read_bounded_regular_file(&local_path, 32 * 1024).map_err(|e| {
             invalid(format!(
                 "POLICY_APPROVAL_SIGNERS_INVALID: local maintainer signers unavailable: {e}"
             ))
@@ -379,12 +388,45 @@ pub(super) fn verify_signed(
     ci_local: bool,
 ) -> Result<bool, PlanningFailure> {
     let keys = load_trusted_signers(root, base, ci_local)?;
-    Ok(signed_approval_is_live(
-        &keys,
-        envelope,
-        transition_id,
-        time::OffsetDateTime::now_utc().unix_timestamp(),
-    ))
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    if crate::core::local_approval::is_webauthn_approval_envelope(envelope) {
+        return Ok(
+            crate::core::local_approval::verify_webauthn_approval_record(
+                &keys,
+                envelope,
+                transition_id,
+                None,
+                now,
+            )
+            .is_some(),
+        );
+    }
+    Ok(signed_approval_is_live(&keys, envelope, transition_id, now))
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn verify_signed_webauthn_subject(
+    root: &Path,
+    base: &str,
+    head: &str,
+    tree_oid: &str,
+    scope: &str,
+    transition_id: &str,
+    envelope: &[u8],
+    ci_local: bool,
+) -> Result<bool, PlanningFailure> {
+    let keys = load_trusted_signers(root, base, ci_local)?;
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    Ok(
+        crate::core::local_approval::verify_webauthn_approval_record(
+            &keys,
+            envelope,
+            transition_id,
+            Some((scope, base, head, tree_oid)),
+            now,
+        )
+        .is_some(),
+    )
 }
 
 fn resolve_repo_label(root: &Path) -> String {
@@ -514,14 +556,14 @@ pub(crate) fn verify_signed_receipt_input(
 ) -> Result<VerifiedReceiptDetails, DecapodError> {
     let trimmed = receipt_arg.trim();
     let envelope_bytes = if trimmed.starts_with('{') {
-        if trimmed.len() > 4096 {
+        if trimmed.len() > 16 * 1024 {
             return Err(DecapodError::ValidationError(
-                "POLICY_APPROVAL_ENVELOPE_INVALID: signed receipt exceeds 4096 bytes".into(),
+                "POLICY_APPROVAL_ENVELOPE_INVALID: signed receipt exceeds 16384 bytes".into(),
             ));
         }
         trimmed.as_bytes().to_vec()
     } else {
-        read_bounded_regular_file(Path::new(trimmed), 4096)?
+        read_bounded_regular_file(Path::new(trimmed), 16 * 1024)?
     };
     let envelope_str = String::from_utf8(envelope_bytes.clone()).map_err(|_| {
         DecapodError::ValidationError(
@@ -531,6 +573,32 @@ pub(crate) fn verify_signed_receipt_input(
     let keys = load_trusted_signers(root, &subject.base_sha, ci_local)
         .map_err(|e| DecapodError::ValidationError(format!("{e}")))?;
     let now = time::OffsetDateTime::now_utc().unix_timestamp();
+    if crate::core::local_approval::is_webauthn_approval_envelope(&envelope_bytes) {
+        let Some((approval, _sign_count)) =
+            crate::core::local_approval::verify_webauthn_approval_record(
+                &keys,
+                &envelope_bytes,
+                &subject.transition_id,
+                Some((
+                    scope,
+                    &subject.base_sha,
+                    &subject.head_sha,
+                    &subject.tree_oid,
+                )),
+                now,
+            )
+        else {
+            return Err(DecapodError::ValidationError(
+                "POLICY_APPROVAL_RECEIPT_INVALID: WebAuthn receipt failed cryptographic verification, UV=1/UP=1 check, trust-store check, expiry check, or exact subject binding".into(),
+            ));
+        };
+        return crate::core::local_approval::verified_receipt_from_webauthn(
+            subject,
+            scope,
+            &approval,
+            &envelope_bytes,
+        );
+    }
     let Some(approval) =
         verify_signed_approval_record(&keys, &envelope_bytes, &subject.transition_id, now)
     else {
