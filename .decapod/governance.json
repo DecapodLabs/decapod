@@ -1143,6 +1143,11 @@
       "id": "workspace-index-recovery-qualified-2327",
       "summary": "Bind workspace proof to the accepted ledger checks",
       "input_digest": "sha256:ccfd5da040561161489c6e4beaaf0219c887b5daac4e2cf163facd3f3f7b0ff5"
+    },
+    {
+      "id": "workspace-index-recovery-merge-01828",
+      "summary": "Integrate accepted v0.182.8 into standalone index retirement",
+      "input_digest": "sha256:d2516ebcf8e2a775101efe3ae9c47afaa462841191010c1eb1b8bec123de17b8"
     }
   ],
   "intents": {
