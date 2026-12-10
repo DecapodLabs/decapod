@@ -646,3 +646,13 @@ five percent of the workspace filesystem, with a 512 MiB minimum and a
 gives the bounded collector one opportunity under pressure. The reserve
 automatically scales with the volume. An explicit committed disk floor,
 including zero, continues to control the allocation.
+
+### Integration evidence for historical standalone workspaces
+
+The existing collector verifies an authenticated merged pull request against
+its local accepted base. When the source and integration commits are in
+separate Git object stores, the clone's fork must be an ancestor of both
+the checkout and the authenticated integration. For a squash or rebase,
+each changed path must match the integration tree by type, mode, and
+object ID. Reclamation also requires ownership, current custody,
+quiescence, and a clean checkout.
