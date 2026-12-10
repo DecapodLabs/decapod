@@ -1,3 +1,15 @@
+## Headless Execution Mode & Typed Escalation Interfaces (#2271)
+
+- **Global CLI flag (`src/decapod/cli.rs::Cli`, `src/decapod/core/headless.rs`)**:
+  - `decapod --headless <command>` (global clap flag, equivalent to truthy `DECAPOD_HEADLESS`): disables interactive TTY prompts and browser launches, forces structured JSON diagnostics, and enables typed headless escalation exit code `42` (`HEADLESS_ESCALATION_EXIT_CODE`) on `human_decision` and `blocked` reflection dispositions.
+- **Reflection & Cold-Resume CLI (`src/decapod/cli.rs::PlanCommand::Reflect`, `src/decapod/lib.rs`)**:
+  - `decapod govern plan reflect (--request <JSON> | --stdin | --status [--task-id <ID>]) [--format json|text]`: executes bounded reflection (`mentor::reflection::submit`) or read-only cold status inspection (`core::headless::inspect_persisted_escalation`).
+- **Typed JSON Envelopes (`src/decapod/core/headless.rs`, `src/decapod/core/rpc.rs`)**:
+  - `HeadlessEscalationEnvelope` (`schema = "decapod.headless-escalation.v1"`): `{ schema, disposition, state, reason, reason_code, decision_id, blocker_id, resume_handle, subject, required_authority, human_action_required, execution_blocked, terminal, completion_proven: false, contains_cli_admin_noise: false }`. Emitted at top-level JSON on stdout with exit code `42` for headless `govern plan reflect` and `infer orientation --reflection`, and as optional `result.headless_escalation` (omitted when non-headless) with exit code `42` for headless `rpc --op mentor.obligations`.
+  - `HeadlessResumeStatus` (`schema = "decapod.headless-resume-status.v1"`): `{ schema, has_reflection, task_id, state, disposition, authority_arrived, resume_ready, execution_blocked, terminal, completion_proven: false, resume_handle, escalation, contains_cli_admin_noise: false }` returned with exit code `0` by `govern plan reflect --status`.
+- **Backwards compatibility & qualification (`tests/headless_forge_interop_2216.rs`, `tests/infer_precision.rs`)**:
+  - Non-headless invocations preserve existing exit code `0` and legacy `OrientationPacket` / `MentorObligationsResult` shapes unchanged. Real-binary tests verify `--headless` and `DECAPOD_HEADLESS=1` with `Stdio::null()`, exit code `42`, P0 `#1949/#2294` CLI-noise sanitization, durable cold resume after independent policy approval and plan-question resolution, and legacy non-headless parity.
+
 ## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
 
 - **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
