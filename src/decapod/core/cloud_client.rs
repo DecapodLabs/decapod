@@ -2764,6 +2764,153 @@ pub fn connect_control(
     Ok((active_connector, routed, active_session.access_token))
 }
 
+/// Connect non-interactively to an already-authenticated Cloud session for
+/// authoritative read-only security evidence collection (`#2179`).
+///
+/// Unlike [`connect`] and [`connect_control`], this helper NEVER starts an
+/// interactive onboarding flow when no session is saved and NEVER opens or
+/// falls back to retained Local SQLite state.
+#[cfg(feature = "supabase-cloud")]
+pub(crate) fn connect_existing_read_only(
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+) -> Result<(dactyl_db::CloudConnector, StorageContext), DecapodError> {
+    let selected = selected_origin()?;
+    let probe_store = SessionStore::for_project(&selected, &identity.canonical_name, project_root)?;
+    let has_project_session = probe_store
+        .peek_state()
+        .ok()
+        .is_some_and(|st| st.phase != Phase::RestartRequired && st.session.is_some());
+    let has_origin_session = probe_store
+        .load_origin_session()
+        .ok()
+        .flatten()
+        .is_some_and(|s| s.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS));
+    if !has_project_session && !has_origin_session {
+        return Err(diagnostic(
+            CloudAuthStatus::Missing,
+            "No active Decapod Cloud session is available to read authoritative security evidence.",
+            "Sign in to Decapod Cloud (`decapod cloud login`) and rerun validation.",
+        ));
+    }
+
+    let (connector, _) = dactyl_db::CloudConnector::discover_with_metadata(&selected)
+        .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+    let mut connector = attach_read_retry_budget(connector);
+    if let Some(signer) = crate::core::cloud_dpop::active_request_proof_signer(
+        connector.origin(),
+        &identity.canonical_name,
+        project_root,
+    ) {
+        connector = connector.with_proof_signer(signer);
+    }
+    let store =
+        SessionStore::for_project(connector.origin(), &identity.canonical_name, project_root)?;
+    let mut guard = store.lock(LOCK_TIMEOUT)?;
+    let mut state = guard.state().clone();
+    if state.phase == Phase::RestartRequired {
+        return Err(restart_required());
+    }
+    if state.phase == Phase::Empty
+        && state.session.is_none()
+        && state.bootstrap.is_none()
+        && let Ok(Some(reused)) = store.load_origin_session()
+        && reused.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS)
+    {
+        state.session = Some(reused);
+        state.phase = Phase::Ready;
+        guard.replace(state.clone())?;
+    }
+    if state
+        .session
+        .as_ref()
+        .is_some_and(|s| s.expires_at <= now().saturating_add(REFRESH_LEAD_SECONDS))
+    {
+        let refresh = state.session.as_ref().and_then(|s| s.refresh_token.clone());
+        if let Some(refresh) = refresh {
+            let following_phase = if state.bootstrap.is_some() {
+                Phase::CheckingReadiness
+            } else {
+                Phase::Ready
+            };
+            state.phase = Phase::Refreshing;
+            guard.replace(state.clone())?;
+            let current_access_token = state
+                .session
+                .as_ref()
+                .map(|s| s.access_token.clone())
+                .unwrap_or_default();
+            let mut preserve_session_on_transient = false;
+            let refreshed = if crate::core::cloud_dpop::is_dpop_refresh_token(&refresh) {
+                refresh_device_session_with_connector(
+                    &connector,
+                    project_root,
+                    identity,
+                    &current_access_token,
+                    &refresh,
+                )
+                .map_err(|err| match err {
+                    DpopStepError::Dactyl(error) => {
+                        preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
+                        one_time_error(error, Some(&identity.canonical_name))
+                    }
+                    DpopStepError::Decapod(error) => error,
+                })
+            } else {
+                connector
+                    .refresh_session(&refresh)
+                    .map_err(|error| {
+                        preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
+                        one_time_error(error, Some(&identity.canonical_name))
+                    })
+                    .and_then(managed_session)
+            };
+            match refreshed {
+                Ok(session) => {
+                    state.session = Some(session);
+                    state.phase = following_phase;
+                    guard.replace(state.clone())?;
+                }
+                Err(error) => {
+                    if preserve_session_on_transient {
+                        state.phase = following_phase;
+                        guard.replace(state)?;
+                    } else {
+                        persist_restart(&mut guard, state)?;
+                    }
+                    return Err(error);
+                }
+            }
+        } else {
+            return Err(diagnostic(
+                CloudAuthStatus::Expired,
+                "The saved Decapod Cloud session expired without a refresh credential.",
+                RESTART,
+            ));
+        }
+    }
+    let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
+    let contributor = uses_contributor_admission(project_root);
+    let control_connector = connector.clone().with_device_gateway();
+    let result = route_project(
+        &control_connector,
+        &guard,
+        &human_session.access_token,
+        identity,
+        contributor,
+    );
+    let routed = account_result(&mut guard, result)?;
+    let (active_connector, active_session) = resolve_operational_session(
+        &connector,
+        &mut guard,
+        project_root,
+        &human_session,
+        &routed,
+    )?;
+    let storage_context = context(connector.origin(), &routed, &active_session)?;
+    Ok((active_connector, storage_context))
+}
+
 /// Perform challenge-response Ed25519 device key enrollment via `dactyl-db 0.19.0`
 /// `AccountOperation::{DeviceChallenge, DeviceEnroll}` (`#1778`, `#1878`).
 #[cfg(feature = "supabase-cloud")]
