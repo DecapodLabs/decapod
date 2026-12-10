@@ -1396,6 +1396,11 @@
       "id": "cp-2147-bind-task",
       "summary": "chore(govern): bind trajectory run to claimed task bugs_01m9gq9837cvddc5 (#2147)",
       "input_digest": "sha256:0398b2779b2ea07c55592d1840e4d3f9cd454789fc64accab7fe6c42cb43e5ff"
+    },
+    {
+      "id": "cp-2147-final-docs-reviews",
+      "summary": "chore(govern): refresh canonical spec reviews and trajectory after docs sync (#2147)",
+      "input_digest": "sha256:c3b175fad25613fa55db1bd48374fed5dd82cb65d9952274651301c4749f1a54"
     }
   ],
   "intents": {
@@ -1441,7 +1446,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented detector_qualification module, gatekeeper and publication_privacy qualification/coverage upgrades, ValidationReport detector_evidence enforcement, and observe.validation_plan auto-discovery (#2147).",
           "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
-          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "reviewed_diff_fingerprint": "065eed196e9044aea955a6ea8d18d4fd1d60d06c665712f2272514810c18b18a",
           "spec_material_hash": "ab358a202ba7bced4d8930266746b41a5f921e34f9d069a22bac8a5a2e1526ca"
         },
         {
@@ -1449,7 +1454,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented decapod.detector-qualification.v1 Rust APIs, govern gatekeeper check --format json surface, ValidationReport::apply_detector_evidence blockers, and DetectorCoverageProjection (#2147).",
           "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
-          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "reviewed_diff_fingerprint": "065eed196e9044aea955a6ea8d18d4fd1d60d06c665712f2272514810c18b18a",
           "spec_material_hash": "6d508873d67b4cfeaa4af852a4795309be3930128ef0249215f0f005253be385"
         },
         {
@@ -1457,7 +1462,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Detector qualification cache and coverage accounting reuse existing local CLI, validation_runtime, and observe.validation_plan flows without modifying operational runbooks or deployment procedures; only generated fingerprint metadata refreshed.",
           "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
-          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "reviewed_diff_fingerprint": "065eed196e9044aea955a6ea8d18d4fd1d60d06c665712f2272514810c18b18a",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
@@ -1465,7 +1470,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented fail-closed anti-false-clean detector readiness gates, candidate/ruleset staleness withdrawal, advisory vs deterministic evidence separation, and zero raw secret leakage in receipts and caches (#2147).",
           "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
-          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "reviewed_diff_fingerprint": "065eed196e9044aea955a6ea8d18d4fd1d60d06c665712f2272514810c18b18a",
           "spec_material_hash": "5c592951d6e5463420ab9fbc9a17cc8e1ddf77bd10c17b9a7e8bcc84754a8f60"
         }
       ],
@@ -1477,13 +1482,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796935491Z"
+      "updated_at": "1796937093Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Isolated worktree only; no new tests/*.rs files; zero raw secrets in receipts/logs; strict 1-file-per-commit checkpoint history."
       ],
-      "artifact_hash": "sha256:b60e296680859aced738608fe1e6358a00452ab7ff0afbfd9665c21440c8e981",
+      "artifact_hash": "sha256:138f0f6cc1033401803c757dacf2f664e2235908a1b9670aeb53b8028ce375a2",
       "checks": [
         {
           "name": "cargo_clippy",
@@ -1499,6 +1504,10 @@
         },
         {
           "name": "core_gatekeeper_81",
+          "status": "passed"
+        },
+        {
+          "name": "docs_build_sync",
           "status": "passed"
         },
         {
@@ -1545,10 +1554,17 @@
             "intent_id": "intent:run_2147_1796935287",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:run_2147_1796935287",
+            "event_id": "event:6",
+            "intent_id": "intent:run_2147_1796935287",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "run_2147_1796935287": {
@@ -1604,6 +1620,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "docs/agent/config-schema.md"
+                ],
+                "proof_refs": [
+                  "docs_build_sync"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1620,6 +1651,7 @@
       ],
       "intent_id": "intent:run_2147_1796935287",
       "modified_files": [
+        "docs/agent/config-schema.md",
         "src/decapod/cli.rs",
         "src/decapod/core/detector_qualification.rs",
         "src/decapod/core/gatekeeper.rs",
