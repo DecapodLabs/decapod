@@ -1,3 +1,11 @@
+## Single-Shot Lifecycle Boundary Contract (`decapod.native-boundary.v1`, #2273)
+
+- **Additive `Boundary` variants (`src/decapod/core/interop/native_boundary.rs`, invoked via `decapod infer boundary --input <json>`)**:
+  - `kind: "begin_run"` (`Boundary::BeginRun { prompt, task_id?, query?, host_administered_duties? }`): Runs in-process `agent_eval::evaluate_prompt(&prompt)` before any subprocess dispatch; blocks immediately (`native_exit_success: false`, `kernel_execution_blocked: true`, `blocked_at: "prompt_eval"`, `init: null`, `context: null`) when `status != "allow"`. On `"allow"`, delegates to `agent.init` and `context.resolve` and returns `{ stage: "begin_run", success, blocked_at, prompt_eval, init, context, per_effect_admission_still_required: true, host_administered_duties, host_duties_authority }` with `grants_trust: false`, `grants_approval: false`, `waives_per_effect_admission: false`, and `waives_proof: false`. Rejects non-mechanical or unknown duty labels with `NATIVE_BOUNDARY_UNSUPPORTED_HOST_DUTY`.
+  - `kind: "record_evidence"` (`Boundary::RecordEvidence { run_id, modified_files?, checks?, observations?, observation_sha256? }`): Validates bounded, secret-free inputs (`MAX_BATCH_ITEMS = 64`, relative paths only, `trajectory::parse_check_spec` check syntax, 64-hex optional SHA-256) and delegates in one call to `decapod govern trajectory record` with `--evidence "host_reported_evidence; not independently verified completion"`. Returns `{ stage: "record_evidence", success, run_id, evidence_provenance, per_effect_admission_still_required: true, trajectory }` with `publication_ready: false` and `merge_authorized: false`.
+  - `kind: "finalize"` (`Boundary::Finalize { run_id?, checkpoint_id?, summary?, validate? }`): Composes optional `govern artifacts checkpoint`, optional `govern trajectory status`, and canonical `decapod validate --format json` (default `validate = true`). Returns `{ stage: "finalize", success, verdict, blocked_at, per_effect_admission_bypassed: false, per_effect_admission_still_required: true, proof_fabricated: false, validation_executed, publication_ready, merge_authorized, checkpoint, trajectory_status, validation, recovery }`, setting `publication_ready = true` strictly when canonical full-readiness validation passes with empty blockers and `merge_authorized = true` strictly when forge admission also proves it.
+- **Verification (`tests/unit/core/native_boundary_tests.rs`, `tests/activation_conformance.rs`)**: Covers positive and duplicate invocations, prompt injection blocked pre-dispatch, unknown/authority host duty rejection, secret-bearing/malformed batch rejection, protected-branch and conflicting-actor custody refusal, and non-waivable proof truth checks.
+
 ## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
 
 - **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
@@ -684,7 +692,7 @@ For Local advisory knowledge, `valid_until` includes the earliest future
 effective start or end of an in-scope federation record as well as record
 expiry (#2051). The existing epoch-seconds value bounds temporal freshness.
 
-`infer boundary --input` accepts a bounded `decapod.native-boundary.v1` request with a host agent ID. `trace flight-recorder compare --input` reads compact outcome observations and preserves missing metrics and incomplete runs. `trace flight-recorder acceptance --capture` continues to correlate the independently captured observer inputs.
+`infer boundary --input` accepts a bounded `decapod.native-boundary.v1` request with a host agent ID, including the single-shot `begin_run`, `record_evidence`, and `finalize` lifecycle composition variants (`#2273`). `trace flight-recorder compare --input` reads compact outcome observations and preserves missing metrics and incomplete runs. `trace flight-recorder acceptance --capture` continues to correlate the independently captured observer inputs.
 
 `mentor.obligations` accepts authenticated queries before source authoring. The reflection engine verifies workspace and task custody before it updates a continuation. Its result does not grant publication authority.
 
@@ -3071,7 +3079,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `b80076a739171efbcc4937ff7c34d9481cae72de8f39c664cd7c42387d229c4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
