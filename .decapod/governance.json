@@ -1111,6 +1111,11 @@
       "id": "chk-2270-journal-init",
       "summary": "chore(govern): initialize #2270 governance journal and plan",
       "input_digest": "sha256:8ea2b838b31c972433d065f1910eac290afbccb3a6aaa02e9992369a214a323f"
+    },
+    {
+      "id": "chk-2270-final-governance",
+      "summary": "chore(govern): record #2270 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:5d4433ecf4fb7f71af61a99a4f812db117e4a0cce9842bf4b3116402a1f2fe77"
     }
   ],
   "intents": {
@@ -1155,6 +1160,40 @@
         "cargo test --locked --test interop_conformance"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with workspace.attach/detach RPC registration, session guard alignment, and native_boundary delegation.",
+          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
+          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
+          "spec_material_hash": "0bd7a4ed7881938abe21866ab78ea2da1d0d55a1fd1ef7795994f82172520cc3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with workspace.attach/detach RPC schemas, interop.manifest capability entries, and native_boundary JSON variants.",
+          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
+          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
+          "spec_material_hash": "81ebd12524aeacd77813ff7e8791f627ee089556b00c53e3519df9acb1ab7a33"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with RPC and decapod infer boundary usage for external worktree attach and detach.",
+          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
+          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
+          "spec_material_hash": "1fd1519d2695d897b5ec8ce2133cc073603d045e92c5e315a96d09e977995660"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified SECURITY.md: #2270 enforces session_required=true on workspace.attach and workspace.detach, validates bounded secret-free labels in native_boundary, preserves external worktree files on detach, and refuses decapod_managed worktree detach fail-closed.",
+          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
+          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Expose workspace.attach and workspace.detach in RPC, interop.manifest, and native_boundary (#2270)",
@@ -1163,14 +1202,27 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796899829Z"
+      "updated_at": "1796900839Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3bc8ff149f6fd4887486c90ed072fcbb5589b6c7e0390128af4ddcc0d7d6d35b",
-      "checks": [],
+      "artifact_hash": "sha256:9bc253ecfa1ebe8cd8abbbf55244a884b2180be002091e81dcfb2e9b581d2f42",
+      "checks": [
+        {
+          "name": "agent_interop_drift_detection",
+          "status": "passed"
+        },
+        {
+          "name": "external_workspace_2215_rpc_parity",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1185,19 +1237,76 @@
             "intent_id": "intent:change_01M9FS5F3J1GAEKWJDJ3A192XH",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9FS5F7JEXQBNV42KT6C301T",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9FS5F3J1GAEKWJDJ3A192XH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9FS5F7JEXQBNV42KT6C301T": {
+            "evidence_only": true,
+            "id": "branch_01M9FS5F7JEXQBNV42KT6C301T",
+            "intent_id": "intent:change_01M9FS5F3J1GAEKWJDJ3A192XH",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "src/decapod/lib.rs",
+                  "tests/external_workspace_2215.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "cargo test --locked --test external_workspace_2215 external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270 passed (39.52s), interop_conformance passed 13/13 (135.05s), and agent_interop_conformance::dispatcher_authorization_two_way_drift_detection passed 1/1."
+                ],
+                "proof_refs": [
+                  "external_workspace_2215_rpc_parity",
+                  "interop_conformance",
+                  "agent_interop_drift_detection"
+                ],
+                "scope": [
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/external_workspace_2215.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo test --locked --test external_workspace_2215 external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270 passed (39.52s), interop_conformance passed 13/13 (135.05s), and agent_interop_conformance::dispatcher_authorization_two_way_drift_detection passed 1/1."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M9FS5F3J1GAEKWJDJ3A192XH",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/interop/native_boundary.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/external_workspace_2215.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
