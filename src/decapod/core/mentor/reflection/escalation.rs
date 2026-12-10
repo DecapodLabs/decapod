@@ -130,7 +130,7 @@ pub(super) fn validate(proposal: &Proposal) -> Result<(), DecapodError> {
 
 /// Observe the existing policy owner, including its live approval ledger. This
 /// is diagnostic only; mutation must still enforce its own transactional gates.
-pub(super) fn authority_snapshot(
+pub(crate) fn authority_snapshot(
     root: &Path,
     request: Option<&AuthorityRequest>,
 ) -> Result<Value, DecapodError> {
@@ -283,6 +283,9 @@ pub(super) fn assess(
             observed_facts += 1;
         }
     }
+    let previous_human_resolved = previous.is_some_and(|p| {
+        p.human_escalation_permitted && p.reason_code == ReasonCode::ExistingHumanDependency
+    }) && !existing_human;
     if hard_authority {
         let mut gate = challenge("human_policy_authority", "Which explicit authorization permits the proposed operation under the observed policy?".into(),
             SourceRef { ref_path: PLAN_REF.into(), hash:digest(&plan_contract(plan)?)? }, true)?;
@@ -290,6 +293,7 @@ pub(super) fn assess(
         pending.insert(0, gate);
     } else if !existing_human {
         let supported_decision = authority_available
+            || previous_human_resolved
             || observed_facts > 0
                 && matches!(
                     proposal.uncertainty,
@@ -342,7 +346,7 @@ pub(super) fn assess(
         reason_code: if hard_authority { ReasonCode::MissingAuthorization }
             else if existing_human && !matches_human_question { ReasonCode::ProposedQuestionDoesNotMatchGate }
             else if existing_human { ReasonCode::ExistingHumanDependency }
-            else if authority_available { ReasonCode::AuthorityAvailable }
+            else if authority_available || previous_human_resolved { ReasonCode::AuthorityAvailable }
             else if observed_facts > 0 && matches!(proposal.uncertainty,
                 Uncertainty::DiscoverableInformation | Uncertainty::InferableDecision | Uncertainty::VerifiableUncertainty)
                 { ReasonCode::ObservedSourcePredicate }
