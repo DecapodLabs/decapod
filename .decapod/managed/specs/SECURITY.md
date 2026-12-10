@@ -1,3 +1,13 @@
+## Forge-Agnostic Proof Carrier Candidate-Cannot-Authorize-Itself Boundaries (#2272)
+
+- **Accepted-base immutability of `[proof.carrier]` (`src/decapod/core/proof_carrier.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/workspace.rs`)**:
+  - Candidate commits cannot introduce, remove, or alter `[proof.carrier]` relative to `{accepted_base}:.decapod/config.toml`; any divergence fails closed with `CARRIER_POLICY_NOT_ACCEPTED` and requires independent base-branch acceptance (`ValidationGuidance::for_human_authorization_required()`).
+  - `[proof.carrier]` cannot override `decapod.pr-readiness.v1` strict source-CI (`CARRIER_PROFILE_CONFLICT`), cannot combine with Buildkite/GitHub Actions preflights (`CARRIER_POLICY_CONFLICT`), and enforces forge-remote consistency (`CARRIER_FORGE_REMOTE_MISMATCH`) while keeping `forge_admitted = false` for non-GitHub pure-Git delivery.
+- **Accepted-base signer pinning & external executor custody**:
+  - When `git_acceptance.require_signed_commits = true`, `verify_git_acceptance` reads `allowed_signers_path` strictly from `accepted_base_sha` (`git show <base>:<path>`), writes to a private `0600` temp file, and verifies every commit in `base..head` via isolated `git verify-commit` (`GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `protocol.allow=never`); a candidate adding its own key to `.decapod/allowed_signers` fails closed with `GIT_ACCEPTANCE_SIGNATURE_FAILED`.
+  - `pinned_local_container` requires an immutable `@sha256:<64 hex>` image digest (`CARRIER_CONTAINER_IMAGE_UNPINNED`) and a canonical regular runtime outside the checkout (`CARRIER_CONTAINER_TOOL_IN_CHECKOUT`), re-measured before and after execution (`CARRIER_CONTAINER_TOOLCHAIN_CHANGED`).
+  - External carriers (`forgejo_actions`, `gitea_actions`, `gitlab_ci`, `custom_runner`) reject envelopes inside the checkout or `.git` directory (`CARRIER_PROOF_IN_CHECKOUT_REJECTED`), reject URL credentials in `endpoint_url`, require a valid `ring::signature::ED25519` signature against the accepted-base-pinned public key (`CARRIER_PROOF_SIGNATURE_INVALID`), and bind exact `repository`, `work_branch`, `accepted_base_revision`, `head_revision`, `tree_digest`, optional `expected_plan_digest`, passing `required_checks` (`exit_code == 0 && passed`), and `sha256:` `required_artifacts`.
+
 ## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
 
 - **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
@@ -1764,7 +1774,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `9e191d7cb9a3396597c7df739d8a0ff02f300e1c465caf5efafaccb4fa91d326`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
