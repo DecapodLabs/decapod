@@ -1,3 +1,14 @@
+## Cached Task-ID Regexes, Ephemeral Progress Writes, and Structured `project-check` Timeout Supervision (#2116)
+
+- **Static regex caching (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**:
+  - Caches the branch task-ID extractor pattern in `task_id_branch_regex()` (`OnceLock<Regex>`) inside `extract_task_ids_from_branch`, eliminating repeated `fancy_regex::Regex::new` compilation across `initialize_workbranch_governance`, `validate_publication_bundle_currency` -> `get_workspace_status` -> `check_authoring`, and `workspace ensure` without changing extracted ID semantics.
+  - Caches the static health-purity regex in `validate_health_purity` (`OnceLock<Regex>`) and the branch hash regex in `branch_contains_todo_ticket_id` (`OnceLock<fancy_regex::Regex>`).
+- **Zero-fsync atomic ephemeral worker progress & refresh tracking (`src/decapod/core/validate.rs`)**:
+  - Replaces double-`fsync` `write_private` writes on `DECAPOD_VALIDATE_PROGRESS_PATH` with private `0600` temp-file + `fs::rename` (`write_ephemeral_progress_file`), removing ~240 temp-directory fsyncs per validation run while maintaining atomic visibility for the parent timeout supervisor.
+  - Tracks completed in-worker spec-refresh actions (`record_validation_refresh_action`) in `ValidationProgressState` alongside `gate`, `state`, and `elapsed_ms` (reset at `run_validation_for_actor` start, updated during `validate_user_store_blank_slate`, `validate_repo_store_dogfood`, `validate_project_specs_docs`, and `validate_project_specs_layout`).
+- **Supervisor timeout snapshot capture (`src/decapod/lib.rs`)**:
+  - Parses `ValidationTimeoutSnapshot` (`read_validation_progress_snapshot`) in `run_validation_in_child_process_for_actor_and_snapshot` before removing `progress_path` on timeout or worker error, threads it through `run_validation_bounded_with_receipt_for_actor_and_snapshot`, and invokes `emit_validation_timeout_json_if_applicable` in `run_validate_command_local` so `--format json` preserves pre-worker `self_heal` actions, worker `completed_actions`, and active gate telemetry while still exiting nonzero on `VALIDATE_TIMEOUT_OR_LOCK`.
+
 ## Bounded Read-Only Local Contention Handling Across Governance & Post-CI Claim Readback (#2340)
 
 - **Shared bounded read-only probe (`src/decapod/core/db.rs`)**: Introduces `LOCAL_READ_CONTENTION_CODE` (`"LOCAL_STORE_READ_CONTENTION"`), `DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT` (`2s`), `is_local_store_read_contention`, and `with_local_readonly_bounded`, which opens `db_connect_readonly_bounded` with `250ms` attempt caps and `25ms` backoff up to `2000ms`, verifies `storage_compaction::check_read_compatibility`, and returns a typed `LOCAL_STORE_READ_CONTENTION` diagnostic with actionable retry guidance instead of raw SQLite `Busy` or `BROKER_UNKNOWN`.
