@@ -1124,24 +1124,49 @@ pub fn ensure_execute_ready(
         }
     } else {
         let db_path = crate::core::todo::todo_db_path(input.store_root);
-        let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-        for todo_id in &candidate_todo_ids {
-            let exists: Option<i64> = conn
-                .query_row(
-                    "SELECT 1 FROM tasks WHERE id = ?1 LIMIT 1",
-                    crate::core::db::params![todo_id],
-                    |row| row.get(0),
-                )
-                .optional()
-                .map_err(error::DecapodError::StorageError)?;
-            if exists.is_some() {
-                found = true;
-                break;
+        if db_path.exists() {
+            let probe = crate::core::db::with_local_readonly_bounded(
+                &db_path,
+                crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+                "govern.plan.check-execute",
+                "Retry `decapod govern plan check-execute --todo-id <id> --format json` or inspect `decapod todo work-claim --id <id> --format json` once concurrent Local datastore transactions finish.",
+                |conn| {
+                    for todo_id in &candidate_todo_ids {
+                        let exists: Option<i64> = conn
+                            .query_row(
+                                "SELECT 1 FROM tasks WHERE id = ?1 LIMIT 1",
+                                crate::core::db::params![todo_id],
+                                |row| row.get(0),
+                            )
+                            .optional()
+                            .map_err(error::DecapodError::StorageError)?;
+                        if exists.is_some() {
+                            return Ok(true);
+                        }
+                    }
+                    Ok(false)
+                },
+            );
+            match probe {
+                Ok(present) => found = present,
+                Err(err) if crate::core::db::is_local_store_read_contention(&err) => {
+                    return Err(marker_error(
+                        crate::core::db::LOCAL_READ_CONTENTION_CODE,
+                        "Execution readiness check could not read the Local datastore within its deadline due to concurrent SQLite lock contention. No governed write was admitted.",
+                        Some(json!({
+                            "kind": "local_store_contention",
+                            "operation": "govern.plan.check-execute",
+                            "todo_ids": candidate_todo_ids,
+                            "retryable": true,
+                            "detail": err.to_string(),
+                            "safe_readback": "decapod todo work-claim --id <id> --format json",
+                            "safe_retry": "decapod govern plan check-execute --todo-id <id> --format json",
+                        })),
+                    ));
+                }
+                Err(err) => return Err(err),
             }
         }
-        // The task probe is complete; do not retain its storage lease while
-        // checking plan artifacts and invoking Git for scope evidence.
-        drop(conn);
     }
     if !found {
         // A task lookup cannot determine whether the agent still holds the
@@ -1638,52 +1663,70 @@ pub fn collect_unverified_done_todos(
     if !db_path.exists() {
         return Ok(Vec::new());
     }
-    let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-    let mut stmt = conn
-        .prepare(
-            "SELECT t.id, t.revision, v.last_verified_status, v.verification_artifacts
-             FROM tasks t
-             LEFT JOIN task_verification v ON v.todo_id = t.id
-             WHERE t.status = 'done'
-             ORDER BY t.updated_at DESC",
-        )
-        .map_err(error::DecapodError::StorageError)?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, i64>(1)?,
-                row.get::<_, Option<String>>(2)?,
-                row.get::<_, Option<String>>(3)?,
-            ))
-        })
-        .map_err(error::DecapodError::StorageError)?;
-    let verifying_ids = verifying_todo_ids();
-    let mut out = Vec::new();
-    for row in rows {
-        let (id, revision, status, artifacts) = row.map_err(error::DecapodError::StorageError)?;
-        let artifacts = artifacts
-            .as_deref()
-            .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok());
-        let current_status = crate::core::todo::effective_verification_status(
-            status.as_deref(),
-            artifacts.as_ref(),
-            &id,
-            revision,
-        );
-        if current_status.is_some_and(|value| {
-            matches!(
-                value.to_ascii_lowercase().as_str(),
-                "pass" | "passed" | "verified"
-            )
-        }) {
-            continue;
-        }
-        if !verifying_ids.iter().any(|verifying_id| verifying_id == &id) {
-            out.push(id);
-        }
-    }
-    Ok(out)
+    crate::core::db::with_local_readonly_bounded(
+        &db_path,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "plan.collect_unverified_done_todos",
+        "Retry the governance readback once concurrent Local datastore transactions finish.",
+        |conn| {
+            if !conn.has_table("tasks")? {
+                return Ok(Vec::new());
+            }
+            let has_verification = conn.has_table("task_verification")?;
+            let query = if has_verification {
+                "SELECT t.id, t.revision, v.last_verified_status, v.verification_artifacts
+                 FROM tasks t
+                 LEFT JOIN task_verification v ON v.todo_id = t.id
+                 WHERE t.status = 'done'
+                 ORDER BY t.updated_at DESC"
+            } else {
+                "SELECT t.id, t.revision, NULL, NULL
+                 FROM tasks t
+                 WHERE t.status = 'done'
+                 ORDER BY t.updated_at DESC"
+            };
+            let mut stmt = conn
+                .prepare(query)
+                .map_err(error::DecapodError::StorageError)?;
+            let rows = stmt
+                .query_map([], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, i64>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, Option<String>>(3)?,
+                    ))
+                })
+                .map_err(error::DecapodError::StorageError)?;
+            let verifying_ids = verifying_todo_ids();
+            let mut out = Vec::new();
+            for row in rows {
+                let (id, revision, status, artifacts) =
+                    row.map_err(error::DecapodError::StorageError)?;
+                let artifacts = artifacts
+                    .as_deref()
+                    .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok());
+                let current_status = crate::core::todo::effective_verification_status(
+                    status.as_deref(),
+                    artifacts.as_ref(),
+                    &id,
+                    revision,
+                );
+                if current_status.is_some_and(|value| {
+                    matches!(
+                        value.to_ascii_lowercase().as_str(),
+                        "pass" | "passed" | "verified"
+                    )
+                }) {
+                    continue;
+                }
+                if !verifying_ids.iter().any(|verifying_id| verifying_id == &id) {
+                    out.push(id);
+                }
+            }
+            Ok(out)
+        },
+    )
 }
 
 pub fn count_done_todos(store_root: &Path) -> Result<usize, error::DecapodError> {
@@ -1694,17 +1737,27 @@ pub fn count_done_todos(store_root: &Path) -> Result<usize, error::DecapodError>
     if !db_path.exists() {
         return Ok(0);
     }
-    let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-    // Verification may defer only its own proof-admission check. A completed
-    // task still requires a governed plan while its proof is being refreshed.
-    let count: i64 = conn
-        .query_row(
-            "SELECT COUNT(*) FROM tasks WHERE status = 'done'",
-            [],
-            |row| row.get(0),
-        )
-        .map_err(error::DecapodError::StorageError)?;
-    Ok(count.max(0) as usize)
+    crate::core::db::with_local_readonly_bounded(
+        &db_path,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "plan.count_done_todos",
+        "Retry the governance readback once concurrent Local datastore transactions finish.",
+        |conn| {
+            if !conn.has_table("tasks")? {
+                return Ok(0);
+            }
+            // Verification may defer only its own proof-admission check. A completed
+            // task still requires a governed plan while its proof is being refreshed.
+            let count: i64 = conn
+                .query_row(
+                    "SELECT COUNT(*) FROM tasks WHERE status = 'done'",
+                    [],
+                    |row| row.get(0),
+                )
+                .map_err(error::DecapodError::StorageError)?;
+            Ok(count.max(0) as usize)
+        },
+    )
 }
 
 fn verifying_todo_ids() -> Vec<String> {

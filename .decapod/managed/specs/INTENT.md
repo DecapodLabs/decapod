@@ -1,3 +1,9 @@
+## Actionable Local Datastore Contention for Execution Checks, Plan Approvals, Policy Grants & Claim Readback (#2340)
+
+Extends `#2110` and `#2204`'s bounded read-only Local contention handling so isolated, claimed Local worktrees sharing one `.decapod/data/decapod.db` never fail with raw `storage error: adapter error (Busy): step SQLite statement: database is locked (extended code 5)` or `BROKER_UNKNOWN` during `decapod govern plan approve`, `decapod govern plan check-execute`, `decapod govern policy grant`, `decapod todo work-claim`, `decapod todo claim-status`, or `decapod workspace publish` claim/head readback:
+- **Succeed within deadline under ordinary writer contention**: Non-exclusive concurrent Local SQLite writers (`BEGIN IMMEDIATE`) no longer block read-only governance checks, plan approvals, grant queries, or claim readbacks behind startup migrations, presence clock-ins, or `ensure_schema` DDL writes.
+- **Typed contention refusal under reader-blocking locks**: Under exclusive locks (`BEGIN EXCLUSIVE`), each call fails closed within its `2000ms` bounded read-only deadline with typed `LOCAL_STORE_READ_CONTENTION` / `AUTHORING_READ_CONTENTION` / `GrantRejectionReason::LocalStoreContention` diagnostics naming the safe readback or retry path, admitting zero writes and preserving existing RBAC, custody, approval, and exact-HEAD publication checks.
+
 ## Actor-Attributed Advisory Health Autonomy Assessments (#2193)
 
 Ensures `decapod govern health autonomy --id <actor>` (`health::get_autonomy` / `health::get_autonomy_at`) characterizes only what is independently known about that specific actor within the current repository scope rather than attributing repository-wide claim totals to every actor:
@@ -1704,7 +1710,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
