@@ -3423,6 +3423,25 @@ fn canonical_local_readiness_repository(
         ),
     )
     .map_err(|_| denied())?;
+    let accepted_carrier = accepted.proof.carrier.as_ref();
+    if candidate.proof.carrier.as_ref() != accepted_carrier {
+        return Err(DecapodError::ValidationError(
+            "CARRIER_POLICY_NOT_ACCEPTED: candidate cannot introduce, remove, or modify [proof.carrier] under canonical local target".into(),
+        ));
+    }
+    let forge = if let Some(carrier) = accepted_carrier {
+        carrier
+            .validate()
+            .and_then(|()| {
+                carrier
+                    .forge
+                    .validate_remote_compatibility(&root.to_string_lossy(), true)
+            })
+            .map_err(DecapodError::ValidationError)?;
+        Some(carrier.forge.as_str().to_string())
+    } else {
+        None
+    };
     // A location-bound local identity is intentionally nonportable. Moving the
     // canonical repository or replacing its target requires fresh validation.
     let identity = crate::core::readiness_evidence::digest(&(
@@ -3435,7 +3454,7 @@ fn canonical_local_readiness_repository(
         canonical_name: format!("local-git:{identity}"),
         owner: String::new(),
         repository: String::new(),
-        forge: None,
+        forge,
         delivery_tier: DeliveryTier::LocalVerified,
         remote_url: root.to_string_lossy().into_owned(),
         local_target_root: Some(root),
@@ -3489,10 +3508,37 @@ pub(crate) fn resolve_readiness_repository(
             }
         }
     }
+    let resolved_carrier = if let Some(candidate) = &loaded_config {
+        let accepted = accepted_base_project_config(repo_root);
+        let accepted_carrier = accepted.as_ref().and_then(|c| c.proof.carrier.as_ref());
+        let candidate_carrier = candidate.proof.carrier.as_ref();
+        if candidate_carrier.is_some() || accepted_carrier.is_some() {
+            if accepted.is_none() || candidate_carrier != accepted_carrier {
+                return Err(DecapodError::ValidationError(
+                    "CARRIER_POLICY_NOT_ACCEPTED: [proof.carrier] must match accepted base policy; candidate cannot introduce, remove, or modify forge/carrier declarations".into(),
+                ));
+            }
+            if let Some(carrier) = candidate_carrier {
+                carrier.validate().map_err(DecapodError::ValidationError)?;
+            }
+        }
+        candidate_carrier.cloned()
+    } else {
+        None
+    };
     let remote = match pick_network_remote(&candidates) {
         Some(remote) => remote,
         None => {
             if let Some(local_bare) = resolve_explicit_local_git_delivery_remote(repo_root)? {
+                let declared_forge = if let Some(carrier) = &resolved_carrier {
+                    carrier
+                        .forge
+                        .validate_remote_compatibility(&local_bare.url, false)
+                        .map_err(DecapodError::ValidationError)?;
+                    Some(carrier.forge.as_str().to_string())
+                } else {
+                    None
+                };
                 let raw_digest = crate::core::readiness_evidence::digest(&(
                     "git_remote_local_bare.v1",
                     &local_bare.url,
@@ -3508,7 +3554,7 @@ pub(crate) fn resolve_readiness_repository(
                     canonical_name: format!("git-remote:{hex}"),
                     owner: String::new(),
                     repository: String::new(),
-                    forge: None,
+                    forge: declared_forge,
                     delivery_tier: DeliveryTier::GitPublished,
                     remote_url: local_bare.url,
                     local_target_root: None,
@@ -3521,6 +3567,12 @@ pub(crate) fn resolve_readiness_repository(
         }
     };
     if let Some(canonical) = crate::core::repo_identity::parse_github_repository(&remote.url) {
+        if let Some(carrier) = &resolved_carrier {
+            carrier
+                .forge
+                .validate_remote_compatibility(&remote.url, false)
+                .map_err(DecapodError::ValidationError)?;
+        }
         let identity = crate::core::repo_identity::resolve_repository_identity_from_remote(
             &format!("https://github.com/{canonical}.git"),
         )?;
@@ -3536,8 +3588,17 @@ pub(crate) fn resolve_readiness_repository(
     }
     // Non-GitHub Git remotes are supported under `repo.pr-readiness.v1` local
     // proof as Tier 2 (`git_published`); `decapod.pr-readiness.v1` and remote
-    // CI preflights remain strictly bound to reviewed forge adapters (#2216).
+    // CI preflights remain strictly bound to reviewed forge adapters (#2216/#2272).
     if repo_local_profile_eligible {
+        let declared_forge = if let Some(carrier) = &resolved_carrier {
+            carrier
+                .forge
+                .validate_remote_compatibility(&remote.url, false)
+                .map_err(DecapodError::ValidationError)?;
+            Some(carrier.forge.as_str().to_string())
+        } else {
+            None
+        };
         if let Some(candidate) = &loaded_config
             && let Some(configured_url) = candidate.repo.delivery_remote_url.as_deref()
         {
@@ -3566,7 +3627,7 @@ pub(crate) fn resolve_readiness_repository(
             canonical_name: format!("git-remote:{hex}"),
             owner: String::new(),
             repository: String::new(),
-            forge: None,
+            forge: declared_forge,
             delivery_tier: DeliveryTier::GitPublished,
             remote_url: remote.url,
             local_target_root: None,
