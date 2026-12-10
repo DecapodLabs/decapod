@@ -66,6 +66,9 @@ pub enum HealthCommand {
     Inspect {
         #[clap(long)]
         id: String,
+        /// Optional repository scope label (`repository`, `repo_<id>`, or `scope:<stable_id>`).
+        #[clap(long)]
+        scope: Option<String>,
     },
     /// List a bounded, sorted page of current claim health as JSON.
     List {
@@ -73,6 +76,15 @@ pub enum HealthCommand {
         after: Option<String>,
         #[clap(long)]
         kind: Option<String>,
+        /// Optional derived health state filter (ASSERTED, STALE, CONTRADICTED, VERIFIED).
+        #[clap(long)]
+        state: Option<String>,
+        /// Optional exact claim subject filter.
+        #[clap(long)]
+        subject: Option<String>,
+        /// Optional repository scope label (`repository`, `repo_<id>`, or `scope:<stable_id>`).
+        #[clap(long)]
+        scope: Option<String>,
         #[clap(long, default_value_t = 16)]
         limit: usize,
     },
@@ -403,17 +415,108 @@ fn derive_claim_health_from_connection(
     Ok(compute_health(claim, &events, now_secs))
 }
 
-const INSPECTION_MAX_CLAIMS: usize = 64;
+pub const HEALTH_INSPECTION_SCHEMA_VERSION: &str = "decapod.health.inspection.v1";
+pub const INSPECTION_DEFAULT_LIMIT: usize = 16;
+pub const INSPECTION_MAX_CLAIMS: usize = 64;
+const INSPECTION_MAX_SCAN_CLAIMS: usize = 128;
 const INSPECTION_MAX_PROOFS: i64 = 4096;
 const INSPECTION_MAX_REFERENCES: usize = 8;
+
+#[derive(Debug, Clone)]
+pub struct HealthInspectQuery {
+    pub id: String,
+    pub scope: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct HealthListQuery {
+    pub after: Option<String>,
+    pub kind: Option<String>,
+    pub state: Option<String>,
+    pub subject: Option<String>,
+    pub scope: Option<String>,
+    pub limit: usize,
+}
+
+enum InspectionScopeCheck {
+    Repository,
+    RepoId(String),
+    StableId(String),
+}
+
+impl InspectionScopeCheck {
+    fn label(&self) -> String {
+        match self {
+            Self::Repository => "repository".to_string(),
+            Self::RepoId(id) => id.clone(),
+            Self::StableId(id) => format!("scope:{id}"),
+        }
+    }
+}
 
 #[derive(Serialize)]
 struct ClaimInspection {
     claim_id: String,
+    subject: String,
+    kind: String,
+    matched_by: &'static str,
     #[serde(flatten)]
     health: HealthEvaluation,
+    verified: bool,
+    evidence_present: bool,
     applicable_proof_count: usize,
     proof_event_ids: Vec<String>,
+    proof_event_ids_truncated: bool,
+}
+
+fn parse_health_state_filter(raw: &str) -> Result<HealthState, error::DecapodError> {
+    match raw.trim() {
+        "ASSERTED" => Ok(HealthState::ASSERTED),
+        "STALE" => Ok(HealthState::STALE),
+        "CONTRADICTED" => Ok(HealthState::CONTRADICTED),
+        "VERIFIED" => Ok(HealthState::VERIFIED),
+        other => Err(error::DecapodError::ValidationError(format!(
+            "HEALTH_INSPECTION_INVALID_STATE: unsupported state filter '{other}'; use ASSERTED, STALE, CONTRADICTED, or VERIFIED"
+        ))),
+    }
+}
+
+fn validate_inspection_scope(
+    project_root: &Path,
+    scope: Option<&str>,
+) -> Result<InspectionScopeCheck, error::DecapodError> {
+    let Some(raw) = scope else {
+        return Ok(InspectionScopeCheck::Repository);
+    };
+    if raw.is_empty()
+        || raw.len() > 128
+        || raw.contains("..")
+        || !raw
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_.:".contains(c))
+    {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_INSPECTION_SCOPE_DENIED: scope must be 'repository', this repository's repo_<id>, or 'scope:<stable_id>'".into(),
+        ));
+    }
+    if raw == "repository" {
+        return Ok(InspectionScopeCheck::Repository);
+    }
+    let expected_repo_id = crate::core::observability_projections::compute_repo_id(project_root);
+    if raw == expected_repo_id {
+        return Ok(InspectionScopeCheck::RepoId(expected_repo_id));
+    }
+    if let Some(stable) = raw.strip_prefix("scope:") {
+        if stable.len() == 26 && stable.chars().all(|c| c.is_ascii_alphanumeric()) {
+            return Ok(InspectionScopeCheck::StableId(stable.to_string()));
+        }
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_INSPECTION_SCOPE_DENIED: invalid repository scope stable identifier".into(),
+        ));
+    }
+    Err(error::DecapodError::ValidationError(format!(
+        "HEALTH_INSPECTION_SCOPE_DENIED: scope '{raw}' is not authorized for this repository"
+    )))
 }
 
 fn snapshot_text(row: &Row, index: usize) -> Result<String, DactylError> {
@@ -421,12 +524,80 @@ fn snapshot_text(row: &Row, index: usize) -> Result<String, DactylError> {
         .get(index)
         .and_then(serde_json::Value::as_str)
         .map(str::to_owned)
-        .ok_or_else(|| DactylError::Conversion("Invalid canonical health evidence text".into()))
+        .ok_or_else(|| {
+            DactylError::Conversion(
+                "HEALTH_STORE_INVALID: invalid canonical health evidence text".into(),
+            )
+        })
+}
+
+fn map_health_snapshot_error(err: error::DecapodError) -> error::DecapodError {
+    let msg = err.to_string();
+    for known in [
+        "HEALTH_INSPECTION_CLOUD_UNSUPPORTED",
+        "HEALTH_INSPECTION_SCOPE_DENIED",
+        "HEALTH_INSPECTION_INVALID_LIMIT",
+        "HEALTH_INSPECTION_INVALID_STATE",
+        "HEALTH_INSPECTION_DISPATCH_REQUIRED",
+        "HEALTH_STORE_UNAVAILABLE",
+        "HEALTH_STORE_UNINITIALIZED",
+        "HEALTH_STORE_INVALID",
+        "HEALTH_CLAIM_AMBIGUOUS",
+        "HEALTH_CLAIM_NOT_FOUND",
+        "STORAGE_OWNER_MAINTENANCE_BLOCKED",
+    ] {
+        if msg.contains(known) {
+            return error::DecapodError::ValidationError(
+                msg.split_once(known)
+                    .map(|(_, tail)| format!("{known}{tail}"))
+                    .unwrap_or(msg),
+            );
+        }
+    }
+    error::DecapodError::ValidationError(format!(
+        "HEALTH_STORE_INVALID: canonical health datastore could not be read safely ({msg})"
+    ))
+}
+
+fn verify_snapshot_scope(
+    reader: &mut dyn SnapshotReader,
+    scope: &InspectionScopeCheck,
+) -> Result<(), DactylError> {
+    let InspectionScopeCheck::StableId(expected_stable_id) = scope else {
+        return Ok(());
+    };
+    let table_check = reader.read(
+        "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'repository_scope'",
+        &[],
+    )?;
+    if table_check.as_slice().is_empty() {
+        return Err(DactylError::Conversion(
+            "HEALTH_INSPECTION_SCOPE_DENIED: repository scope table is not initialized".into(),
+        ));
+    }
+    let rows = reader.read(
+        "SELECT stable_id FROM repository_scope WHERE repository_key = 1 LIMIT 1",
+        &[],
+    )?;
+    let observed = rows
+        .as_slice()
+        .first()
+        .and_then(|row| row.values.first())
+        .and_then(serde_json::Value::as_str);
+    if observed != Some(expected_stable_id.as_str()) {
+        return Err(DactylError::Conversion(format!(
+            "HEALTH_INSPECTION_SCOPE_DENIED: scope 'scope:{expected_stable_id}' does not match this repository"
+        )));
+    }
+    Ok(())
 }
 
 fn inspect_claim(
     reader: &mut dyn SnapshotReader,
     claim_id: String,
+    subject: String,
+    kind: String,
+    matched_by: &'static str,
     now: i64,
 ) -> Result<ClaimInspection, DactylError> {
     let rows = reader.read(
@@ -447,9 +618,15 @@ fn inspect_claim(
                 ts: snapshot_text(row, 2)?,
                 surface: snapshot_text(row, 3)?,
                 result: snapshot_text(row, 4)?,
-                sla_seconds: row.values[5].as_i64().ok_or_else(|| {
-                    DactylError::Conversion("Invalid canonical health evidence SLA".into())
-                })?,
+                sla_seconds: row
+                    .values
+                    .get(5)
+                    .and_then(serde_json::Value::as_i64)
+                    .ok_or_else(|| {
+                        DactylError::Conversion(
+                            "HEALTH_STORE_INVALID: invalid canonical health evidence SLA".into(),
+                        )
+                    })?,
             })
         })
         .collect::<Result<Vec<_>, DactylError>>()?;
@@ -466,16 +643,296 @@ fn inspect_claim(
             && proof_timestamp(&event.ts) == health.applicable_proof_at
     });
     let applicable_proof_count = applicable.clone().count();
-    let proof_event_ids = applicable
+    let proof_event_ids: Vec<String> = applicable
         .take(INSPECTION_MAX_REFERENCES)
         .map(|event| event.event_id.clone())
         .collect();
+    let proof_event_ids_truncated = applicable_proof_count > proof_event_ids.len();
+    let verified = health.state == HealthState::VERIFIED;
+    let evidence_present = applicable_proof_count > 0;
     Ok(ClaimInspection {
         claim_id,
+        subject,
+        kind,
+        matched_by,
         health,
+        verified,
+        evidence_present,
         applicable_proof_count,
         proof_event_ids,
+        proof_event_ids_truncated,
     })
+}
+
+pub fn inspect_claim_json(
+    query: &HealthInspectQuery,
+    project_root: &Path,
+    store_root: &Path,
+) -> Result<serde_json::Value, error::DecapodError> {
+    let now = crate::now_epoch_secs() as i64;
+    inspect_claim_json_at(query, project_root, store_root, now)
+}
+
+pub(crate) fn inspect_claim_json_at(
+    query: &HealthInspectQuery,
+    project_root: &Path,
+    store_root: &Path,
+    now: i64,
+) -> Result<serde_json::Value, error::DecapodError> {
+    use crate::core::dactyl::DactylBridge;
+    use serde_json::json;
+
+    if crate::core::cloud_workspace::is_cloud_project(project_root)
+        || DbBroker::new(store_root).is_cloud()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_INSPECTION_CLOUD_UNSUPPORTED: authoritative Cloud claim inspection is unavailable".into(),
+        ));
+    }
+    let scope_check = validate_inspection_scope(project_root, query.scope.as_deref())?;
+    if !health_db_path(store_root).is_file() {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_STORE_UNAVAILABLE: the Local evidence store does not exist".into(),
+        ));
+    }
+    let bridge = DactylBridge::open_canonical(store_root, AccessMode::ReadOnly)
+        .map_err(map_health_snapshot_error)?;
+    let limits = SnapshotLimits {
+        queries: 8,
+        rows: INSPECTION_MAX_PROOFS as u64 + 16,
+        result_bytes: 16 * 1024 * 1024,
+        ..SnapshotLimits::default()
+    };
+    let mut report = serde_json::Value::Null;
+    let scope_label = scope_check.label();
+    bridge
+        .inspect_snapshot(limits, &mut |reader| {
+            verify_snapshot_scope(reader, &scope_check)?;
+            let catalog = reader.read(
+                "SELECT name FROM sqlite_schema WHERE type = 'table'
+                 AND name IN ('claims','proof_events')",
+                &[],
+            )?;
+            if catalog.as_slice().len() != 2 {
+                return Err(DactylError::Conversion(
+                    "HEALTH_STORE_UNINITIALIZED: canonical health tables are unavailable".into(),
+                ));
+            }
+            let candidates = reader.read(
+                "SELECT id, subject, kind FROM claims WHERE id = ?1 OR subject = ?1
+                 ORDER BY CASE WHEN id = ?1 THEN 0 ELSE 1 END, id LIMIT 2",
+                &[Parameter::Text(query.id.clone())],
+            )?;
+            let Some(first) = candidates.as_slice().first() else {
+                return Err(DactylError::Conversion(format!(
+                    "HEALTH_CLAIM_NOT_FOUND: no claim matches '{}'",
+                    query.id
+                )));
+            };
+            let resolved = snapshot_text(first, 0)?;
+            let subject = snapshot_text(first, 1)?;
+            let kind = snapshot_text(first, 2)?;
+            let matched_by = if resolved == query.id {
+                "exact_id"
+            } else {
+                if candidates.as_slice().len() > 1 {
+                    return Err(DactylError::Conversion(format!(
+                        "HEALTH_CLAIM_AMBIGUOUS: subject '{}' identifies multiple claims; use an exact claim ID",
+                        query.id
+                    )));
+                }
+                "subject_alias"
+            };
+            report = json!({
+                "schema": HEALTH_INSPECTION_SCHEMA_VERSION,
+                "inspection_status": "ok",
+                "read_only": true,
+                "cache_refreshed": false,
+                "authoritative_readiness": false,
+                "snapshot_consistency": "single_read_transaction",
+                "scope": scope_label,
+                "evaluated_at_epoch_s": now,
+                "claim": inspect_claim(reader, resolved, subject, kind, matched_by, now)?,
+            });
+            Ok(())
+        })
+        .map_err(map_health_snapshot_error)?;
+    Ok(report)
+}
+
+pub fn list_claims_json(
+    query: &HealthListQuery,
+    project_root: &Path,
+    store_root: &Path,
+) -> Result<serde_json::Value, error::DecapodError> {
+    let now = crate::now_epoch_secs() as i64;
+    list_claims_json_at(query, project_root, store_root, now)
+}
+
+pub(crate) fn list_claims_json_at(
+    query: &HealthListQuery,
+    project_root: &Path,
+    store_root: &Path,
+    now: i64,
+) -> Result<serde_json::Value, error::DecapodError> {
+    use crate::core::dactyl::DactylBridge;
+    use serde_json::json;
+
+    if crate::core::cloud_workspace::is_cloud_project(project_root)
+        || DbBroker::new(store_root).is_cloud()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_INSPECTION_CLOUD_UNSUPPORTED: authoritative Cloud claim inspection is unavailable".into(),
+        ));
+    }
+    let scope_check = validate_inspection_scope(project_root, query.scope.as_deref())?;
+    if !(1..=INSPECTION_MAX_CLAIMS).contains(&query.limit) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "HEALTH_INSPECTION_INVALID_LIMIT: limit must be 1 through {INSPECTION_MAX_CLAIMS}"
+        )));
+    }
+    let state_filter = query
+        .state
+        .as_deref()
+        .map(parse_health_state_filter)
+        .transpose()?;
+    if !health_db_path(store_root).is_file() {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_STORE_UNAVAILABLE: the Local evidence store does not exist".into(),
+        ));
+    }
+    let bridge = DactylBridge::open_canonical(store_root, AccessMode::ReadOnly)
+        .map_err(map_health_snapshot_error)?;
+    let max_evals = if state_filter.is_some() {
+        INSPECTION_MAX_SCAN_CLAIMS
+    } else {
+        query.limit
+    };
+    let limits = SnapshotLimits {
+        queries: (max_evals + 8) as u64,
+        rows: (INSPECTION_MAX_PROOFS as u64 + 2) * (max_evals as u64)
+            + INSPECTION_MAX_SCAN_CLAIMS as u64
+            + 16,
+        result_bytes: 16 * 1024 * 1024,
+        ..SnapshotLimits::default()
+    };
+    let mut report = serde_json::Value::Null;
+    let scope_label = scope_check.label();
+    bridge
+        .inspect_snapshot(limits, &mut |reader| {
+            verify_snapshot_scope(reader, &scope_check)?;
+            let catalog = reader.read(
+                "SELECT name FROM sqlite_schema WHERE type = 'table'
+                 AND name IN ('claims','proof_events')",
+                &[],
+            )?;
+            if catalog.as_slice().len() != 2 {
+                return Err(DactylError::Conversion(
+                    "HEALTH_STORE_UNINITIALIZED: canonical health tables are unavailable".into(),
+                ));
+            }
+            let fetch_limit = if state_filter.is_some() {
+                INSPECTION_MAX_SCAN_CLAIMS + 1
+            } else {
+                query.limit + 1
+            };
+            let claims = reader.read(
+                "SELECT id, subject, kind FROM claims
+                 WHERE (?1 IS NULL OR id > ?1)
+                   AND (?2 IS NULL OR kind = ?2)
+                   AND (?3 IS NULL OR subject = ?3)
+                 ORDER BY id LIMIT ?4",
+                &[
+                    query
+                        .after
+                        .as_ref()
+                        .map_or(Parameter::Null, |value| Parameter::Text(value.clone())),
+                    query
+                        .kind
+                        .as_ref()
+                        .map_or(Parameter::Null, |value| Parameter::Text(value.clone())),
+                    query
+                        .subject
+                        .as_ref()
+                        .map_or(Parameter::Null, |value| Parameter::Text(value.clone())),
+                    Parameter::Integer(fetch_limit as i64),
+                ],
+            )?;
+
+            let (observations, truncated, scan_limited, next_after) =
+                if let Some(ref target_state) = state_filter {
+                    let has_more_candidates = claims.as_slice().len() > INSPECTION_MAX_SCAN_CLAIMS;
+                    let mut matched = Vec::with_capacity(query.limit);
+                    let mut more_matching_found = false;
+                    let mut last_scanned_id: Option<String> = None;
+
+                    for row in claims.as_slice().iter().take(INSPECTION_MAX_SCAN_CLAIMS) {
+                        let id = snapshot_text(row, 0)?;
+                        let subject = snapshot_text(row, 1)?;
+                        let kind = snapshot_text(row, 2)?;
+                        let obs =
+                            inspect_claim(reader, id.clone(), subject, kind, "exact_id", now)?;
+                        last_scanned_id = Some(id);
+                        if &obs.health.state == target_state {
+                            if matched.len() < query.limit {
+                                matched.push(obs);
+                            } else {
+                                more_matching_found = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if more_matching_found {
+                        let cursor = matched.last().map(|value| value.claim_id.clone());
+                        (matched, true, false, cursor)
+                    } else if has_more_candidates {
+                        (matched, true, true, last_scanned_id)
+                    } else {
+                        (matched, false, false, None)
+                    }
+                } else {
+                    let truncated = claims.as_slice().len() > query.limit;
+                    let observations = claims
+                        .as_slice()
+                        .iter()
+                        .take(query.limit)
+                        .map(|row| {
+                            let id = snapshot_text(row, 0)?;
+                            let subject = snapshot_text(row, 1)?;
+                            let kind = snapshot_text(row, 2)?;
+                            inspect_claim(reader, id, subject, kind, "exact_id", now)
+                        })
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let next_after = if truncated {
+                        observations.last().map(|value| value.claim_id.clone())
+                    } else {
+                        None
+                    };
+                    (observations, truncated, false, next_after)
+                };
+
+            let returned = observations.len();
+            report = json!({
+                "schema": HEALTH_INSPECTION_SCHEMA_VERSION,
+                "inspection_status": "ok",
+                "read_only": true,
+                "cache_refreshed": false,
+                "authoritative_readiness": false,
+                "snapshot_consistency": "single_read_transaction",
+                "scope": scope_label,
+                "evaluated_at_epoch_s": now,
+                "limit": query.limit,
+                "returned": returned,
+                "claims": observations,
+                "truncated": truncated,
+                "scan_limited": scan_limited,
+                "next_after": next_after,
+            });
+            Ok(())
+        })
+        .map_err(map_health_snapshot_error)?;
+    Ok(report)
 }
 
 pub(crate) fn run_health_inspection(
@@ -483,20 +940,14 @@ pub(crate) fn run_health_inspection(
     project_root: &Path,
     store_root: &Path,
 ) -> Result<(), error::DecapodError> {
-    use crate::core::dactyl::DactylBridge;
-    use serde_json::json;
-
-    if crate::core::cloud_workspace::is_cloud_project(project_root)
-        || DbBroker::new(store_root).is_cloud()
-    {
-        let msg = if matches!(command, HealthCommand::Autonomy { .. }) {
-            "HEALTH_AUTONOMY_CLOUD_UNSUPPORTED: authoritative Cloud actor autonomy evaluation is unavailable"
-        } else {
-            "HEALTH_INSPECTION_CLOUD_UNSUPPORTED: authoritative Cloud claim inspection is unavailable"
-        };
-        return Err(error::DecapodError::ValidationError(msg.into()));
-    }
     if let HealthCommand::Autonomy { id } = &command {
+        if crate::core::cloud_workspace::is_cloud_project(project_root)
+            || DbBroker::new(store_root).is_cloud()
+        {
+            return Err(error::DecapodError::ValidationError(
+                "HEALTH_AUTONOMY_CLOUD_UNSUPPORTED: authoritative Cloud actor autonomy evaluation is unavailable".into(),
+            ));
+        }
         let store = Store {
             kind: crate::core::store::StoreKind::Repo,
             root: store_root.to_path_buf(),
@@ -510,91 +961,36 @@ pub(crate) fn run_health_inspection(
         );
         return Ok(());
     }
-    if let HealthCommand::List { limit, .. } = &command
-        && !(1..=INSPECTION_MAX_CLAIMS).contains(limit)
-    {
-        return Err(error::DecapodError::ValidationError(format!(
-            "HEALTH_INSPECTION_INVALID_LIMIT: limit must be 1 through {INSPECTION_MAX_CLAIMS}"
-        )));
-    }
-    if !health_db_path(store_root).is_file() {
-        return Err(error::DecapodError::ValidationError(
-            "HEALTH_STORE_UNAVAILABLE: the Local evidence store does not exist".into(),
-        ));
-    }
-    let bridge = DactylBridge::open_canonical(store_root, AccessMode::ReadOnly)?;
-    let limits = SnapshotLimits {
-        queries: (INSPECTION_MAX_CLAIMS + 3) as u64,
-        rows: (INSPECTION_MAX_PROOFS as u64 + 2) * INSPECTION_MAX_CLAIMS as u64 + 4,
-        result_bytes: 16 * 1024 * 1024,
-        ..SnapshotLimits::default()
-    };
-    let now = crate::now_epoch_secs() as i64;
-    let mut report = serde_json::Value::Null;
-    bridge.inspect_snapshot(limits, &mut |reader| {
-        let catalog = reader.read(
-            "SELECT name FROM sqlite_schema WHERE type = 'table'
-             AND name IN ('claims','proof_events')",
-            &[],
-        )?;
-        if catalog.as_slice().len() != 2 {
-            return Err(DactylError::Conversion(
-                "HEALTH_STORE_UNINITIALIZED: canonical health tables are unavailable".into(),
+
+    let report = match command {
+        HealthCommand::Inspect { id, scope } => {
+            inspect_claim_json(&HealthInspectQuery { id, scope }, project_root, store_root)?
+        }
+        HealthCommand::List {
+            after,
+            kind,
+            state,
+            subject,
+            scope,
+            limit,
+        } => list_claims_json(
+            &HealthListQuery {
+                after,
+                kind,
+                state,
+                subject,
+                scope,
+                limit,
+            },
+            project_root,
+            store_root,
+        )?,
+        _ => {
+            return Err(error::DecapodError::ValidationError(
+                "HEALTH_INSPECTION_DISPATCH_REQUIRED".into(),
             ));
         }
-        report = match &command {
-            HealthCommand::Inspect { id } => {
-                let candidates = reader.read(
-                    "SELECT id FROM claims WHERE id = ?1 OR subject = ?1
-                     ORDER BY CASE WHEN id = ?1 THEN 0 ELSE 1 END, id LIMIT 2",
-                    &[Parameter::Text(id.clone())],
-                )?;
-                let Some(first) = candidates.as_slice().first() else {
-                    return Err(DactylError::Conversion(format!("HEALTH_CLAIM_NOT_FOUND: no claim matches '{id}'")));
-                };
-                let resolved = snapshot_text(first, 0)?;
-                if &resolved != id && candidates.as_slice().len() > 1 {
-                    return Err(DactylError::Conversion(format!(
-                        "HEALTH_CLAIM_AMBIGUOUS: subject '{id}' identifies multiple claims; use an exact claim ID"
-                    )));
-                }
-                json!({
-                    "schema":"decapod.health.inspection.v1",
-                    "evaluated_at_epoch_s":now,
-                    "claim":inspect_claim(reader, resolved, now)?,
-                })
-            }
-            HealthCommand::List { after, kind, limit } => {
-                let claims = reader.read(
-                    "SELECT id FROM claims WHERE (?1 IS NULL OR id > ?1)
-                     AND (?2 IS NULL OR kind = ?2) ORDER BY id LIMIT ?3",
-                    &[
-                        after.as_ref().map_or(Parameter::Null, |value| Parameter::Text(value.clone())),
-                        kind.as_ref().map_or(Parameter::Null, |value| Parameter::Text(value.clone())),
-                        Parameter::Integer((*limit + 1) as i64),
-                    ],
-                )?;
-                let truncated = claims.as_slice().len() > *limit;
-                let observations = claims.as_slice().iter().take(*limit)
-                    .map(|row| inspect_claim(reader, snapshot_text(row, 0)?, now))
-                    .collect::<Result<Vec<_>, _>>()?;
-                let next_after = if truncated {
-                    observations.last().map(|value| &value.claim_id)
-                } else {
-                    None
-                };
-                json!({
-                    "schema":"decapod.health.inspection.v1",
-                    "evaluated_at_epoch_s":now,
-                    "claims":observations,
-                    "truncated":truncated,
-                    "next_after":next_after,
-                })
-            }
-            _ => return Err(DactylError::Conversion("HEALTH_INSPECTION_DISPATCH_REQUIRED".into())),
-        };
-        Ok(())
-    })?;
+    };
     println!("{report}");
     Ok(())
 }
@@ -1210,20 +1606,123 @@ pub fn proof_schema() -> serde_json::Value {
     })
 }
 
+pub fn health_inspection_json_schema() -> serde_json::Value {
+    serde_json::json!({
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": HEALTH_INSPECTION_SCHEMA_VERSION,
+        "type": "object",
+        "required": [
+            "schema",
+            "inspection_status",
+            "read_only",
+            "cache_refreshed",
+            "authoritative_readiness",
+            "snapshot_consistency",
+            "scope",
+            "evaluated_at_epoch_s"
+        ],
+        "properties": {
+            "schema": { "const": HEALTH_INSPECTION_SCHEMA_VERSION },
+            "inspection_status": { "const": "ok" },
+            "read_only": { "const": true },
+            "cache_refreshed": { "const": false },
+            "authoritative_readiness": { "const": false },
+            "snapshot_consistency": { "const": "single_read_transaction" },
+            "scope": { "type": "string" },
+            "evaluated_at_epoch_s": { "type": "integer" },
+            "claim": { "$ref": "#/$defs/claim_inspection" },
+            "limit": { "type": "integer", "minimum": 1, "maximum": INSPECTION_MAX_CLAIMS },
+            "returned": { "type": "integer", "minimum": 0 },
+            "claims": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/claim_inspection" }
+            },
+            "truncated": { "type": "boolean" },
+            "scan_limited": { "type": "boolean" },
+            "next_after": { "type": ["string", "null"] }
+        },
+        "$defs": {
+            "claim_inspection": {
+                "type": "object",
+                "required": [
+                    "claim_id",
+                    "subject",
+                    "kind",
+                    "matched_by",
+                    "state",
+                    "reason_code",
+                    "reason",
+                    "applicable_proof_at",
+                    "freshness_until",
+                    "verified",
+                    "evidence_present",
+                    "applicable_proof_count",
+                    "proof_event_ids",
+                    "proof_event_ids_truncated"
+                ],
+                "properties": {
+                    "claim_id": { "type": "string" },
+                    "subject": { "type": "string" },
+                    "kind": { "type": "string" },
+                    "matched_by": { "type": "string", "enum": ["exact_id", "subject_alias"] },
+                    "state": { "type": "string", "enum": ["ASSERTED", "STALE", "CONTRADICTED", "VERIFIED"] },
+                    "reason_code": { "type": "string" },
+                    "reason": { "type": "string" },
+                    "applicable_proof_at": { "type": ["integer", "null"] },
+                    "freshness_until": { "type": ["integer", "null"] },
+                    "verified": { "type": "boolean" },
+                    "evidence_present": { "type": "boolean" },
+                    "applicable_proof_count": { "type": "integer", "minimum": 0 },
+                    "proof_event_ids": {
+                        "type": "array",
+                        "maxItems": INSPECTION_MAX_REFERENCES,
+                        "items": { "type": "string" }
+                    },
+                    "proof_event_ids_truncated": { "type": "boolean" }
+                }
+            }
+        }
+    })
+}
+
 pub fn health_schema() -> serde_json::Value {
     serde_json::json!({
         "name": "health",
-        "version": "0.2.0",
-        "description": "Health Engine: claims, proofs, system summary, and agent autonomy",
+        "version": "0.3.0",
+        "description": "Health Engine: claims, proofs, read-only claim inspection, system summary, and agent autonomy",
+        "inspection_schema": HEALTH_INSPECTION_SCHEMA_VERSION,
         "commands": [
             { "name": "claim", "parameters": ["id", "subject", "kind", "provenance"] },
             { "name": "proof", "parameters": ["claim_id", "surface", "result", "sla"] },
-            { "name": "get", "parameters": ["id"] },
+            { "name": "get", "parameters": ["id"], "description": "Human-readable health status (refreshes advisory cache)" },
+            {
+                "name": "inspect",
+                "rpc_op": "health.inspect",
+                "read_only": true,
+                "parameters": ["id", "scope"],
+                "schema": HEALTH_INSPECTION_SCHEMA_VERSION,
+                "description": "Machine-native read-only current-evidence inspection for one claim without refreshing advisory cache"
+            },
+            {
+                "name": "list",
+                "rpc_op": "health.list",
+                "read_only": true,
+                "parameters": ["after", "kind", "state", "subject", "scope", "limit"],
+                "schema": HEALTH_INSPECTION_SCHEMA_VERSION,
+                "limits": {
+                    "default_limit": INSPECTION_DEFAULT_LIMIT,
+                    "max_limit": INSPECTION_MAX_CLAIMS,
+                    "max_scan_claims": INSPECTION_MAX_SCAN_CLAIMS,
+                    "max_proofs_per_claim": INSPECTION_MAX_PROOFS,
+                    "max_proof_event_ids": INSPECTION_MAX_REFERENCES
+                },
+                "description": "Bounded deterministic read-only claim health pagination and filtering without refreshing advisory cache"
+            },
             { "name": "summary", "description": "System health overview (formerly heartbeat)" },
-            { "name": "autonomy", "parameters": ["id"], "description": "Agent autonomy tier (formerly trust)" }
+            { "name": "autonomy", "parameters": ["id"], "read_only": true, "description": "Advisory actor-attributed autonomy tier (formerly trust)" }
         ],
         "storage": ["decapod.db"],
-        "notes": "Summary consolidates heartbeat; Autonomy consolidates trust"
+        "notes": "Summary consolidates heartbeat; Autonomy consolidates trust; inspect/list derive current evidence read-only without mutating health_cache"
     })
 }
 
