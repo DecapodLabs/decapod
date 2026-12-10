@@ -629,3 +629,11 @@ stores an atomic position for the next call. Each candidate still needs
 current ownership, custody, identity, and Git evidence before reclamation.
 An unreadable lifecycle inventory aborts the pass before any candidate is
 evaluated or removed.
+
+### Standalone Git uniqueness
+
+A standalone clone owns its Git references and reflogs. The collector
+checks all of its reference namespaces, including annotations and custom
+references. It checks the clone's reflogs for commits outside accepted
+and verified integrated history. A linked checkout contributes its own
+HEAD reflog. Unreadable or incomplete history preserves the workspace.
