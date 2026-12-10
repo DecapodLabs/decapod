@@ -1573,6 +1573,11 @@
       "id": "cloud-consent-reconcile-projection-4f96cbd2c-README.md",
       "summary": "Refresh reviewed release evidence in README.md",
       "input_digest": "sha256:620758fde61ba2e1bdae8a32e4fe59c87be04ffafbecd214cb9490501089c075"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-4f96cbd2c-SECURITY.md",
+      "summary": "Refresh reviewed release evidence in SECURITY.md",
+      "input_digest": "sha256:309dc934ae2c913fd06eee0086cf72efd01f1190e5624dad96136eee2294bd4b"
     }
   ],
   "intents": {
