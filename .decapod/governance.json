@@ -1131,6 +1131,15 @@
       "id": "chk-2270-merge-5df85b0bb",
       "summary": "chore(merge): reconcile #2270 with origin/master 5df85b0bb (v0.183.0)",
       "input_digest": "sha256:45a96e432d84fa11096763582ed37db0563c9c8bc39ae11276ef6d18afbccbb4"
+    },
+    {
+      "id": "chk-2270-01830-reviews",
+      "summary": "chore(governance): record post-v0.183.0 canonical spec reviews for #2270",
+      "input_digest": "sha256:a119d9028cc472ddaa3907063d9415a915b84ccd944aa85723ebc23fed07eb78",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:interop_conformance"
+      ]
     }
   ],
   "intents": {
@@ -1179,33 +1188,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after reconciling with origin/master 45bc748eb (#2193 merged): workspace.attach/detach RPC, session guard, and native_boundary preserved.",
-          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
-          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
+          "reason": "Post-v0.183.0 refresh review confirming #2270 workspace.attach/detach RPC, capability, interop manifest, and native boundary parity",
+          "reviewed_code_fingerprint": "391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca",
+          "reviewed_diff_fingerprint": "a1a1c5941d0c3d1e67b38ba3c27cf58281e2e039162fb3018920ba0ffaf064e0",
           "spec_material_hash": "cd24c5545f033973f9e2cd8e21d93c2e1eacbff2816ea86efc282e1fb2cfa5f7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after reconciling with origin/master 45bc748eb: workspace.attach/detach RPC schemas, interop.manifest, and native_boundary variants preserved.",
-          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
-          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
+          "reason": "Post-v0.183.0 refresh review confirming #2270 workspace.attach/detach RPC, capability, interop manifest, and native boundary parity",
+          "reviewed_code_fingerprint": "391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca",
+          "reviewed_diff_fingerprint": "a1a1c5941d0c3d1e67b38ba3c27cf58281e2e039162fb3018920ba0ffaf064e0",
           "spec_material_hash": "6042f120b6021f759a30ea39b0ecef989150e00915aa65747069246e4755b503"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md after reconciling with origin/master 45bc748eb: RPC and decapod infer boundary external worktree attach/detach instructions preserved.",
-          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
-          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
+          "reason": "Post-v0.183.0 refresh review confirming #2270 workspace.attach/detach RPC, capability, interop manifest, and native boundary parity",
+          "reviewed_code_fingerprint": "391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca",
+          "reviewed_diff_fingerprint": "a1a1c5941d0c3d1e67b38ba3c27cf58281e2e039162fb3018920ba0ffaf064e0",
           "spec_material_hash": "ed0c3caf9a37db11c6979e071fc965b5d78ae35ea537d3d1fc2afdb933dc00ea"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after reconciling with origin/master 45bc748eb: #2270 preserves session_required=true and managed-worktree detach refusal.",
-          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
-          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
+          "reason": "Post-v0.183.0 refresh review confirming #2270 workspace.attach/detach RPC, capability, interop manifest, and native boundary parity",
+          "reviewed_code_fingerprint": "391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca",
+          "reviewed_diff_fingerprint": "a1a1c5941d0c3d1e67b38ba3c27cf58281e2e039162fb3018920ba0ffaf064e0",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1217,7 +1226,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796903170Z"
+      "updated_at": "1796907897Z"
     },
     "trajectory": {
       "active_boundaries": [
