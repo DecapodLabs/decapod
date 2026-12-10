@@ -2808,6 +2808,7 @@ fn init_with_from_config(
         existing_observed_path: config.proof.observed_path.clone(),
         existing_rust_workers: config.proof.rust_workers.clone(),
         existing_ci_attested: config.proof.ci_attested.clone(),
+        existing_carrier: config.proof.carrier.clone(),
         existing_github_actions_preflights: config.proof.validation_github_actions_preflights,
         existing_allow_basic_shared_claims: config.governance.allow_basic_shared_claims,
         existing_main_merge: config.governance.main_merge,
@@ -2932,6 +2933,7 @@ fn preserve_unspecified_init_options(
     init.existing_selected_work = existing.existing_selected_work;
     init.existing_observed_path = existing.existing_observed_path;
     init.existing_ci_attested = existing.existing_ci_attested;
+    init.existing_carrier = existing.existing_carrier;
     init.existing_github_actions_preflights = existing.existing_github_actions_preflights;
     init.existing_allow_basic_shared_claims = existing.existing_allow_basic_shared_claims;
     init.existing_main_merge = existing.existing_main_merge;
@@ -3043,6 +3045,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             repository_contract: init.existing_repository_contract.clone(),
             rust_workers: init.existing_rust_workers.clone(),
             ci_attested: init.existing_ci_attested.clone(),
+            carrier: init.existing_carrier.clone(),
             validation_github_actions_preflights: init.existing_github_actions_preflights,
             commands: proof_commands,
         },
@@ -4276,6 +4279,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_observed_path: None,
                             existing_rust_workers: None,
                             existing_ci_attested: None,
+                            existing_carrier: None,
                             existing_github_actions_preflights: false,
                             existing_allow_basic_shared_claims: false,
                             existing_main_merge: false,
@@ -9332,6 +9336,7 @@ pub(crate) struct ReadinessInvocation {
     snapshot_resume: Option<std::path::PathBuf>,
     snapshot_adopt: Option<String>,
     provider_artifacts: Option<std::path::PathBuf>,
+    carrier_proof: Option<std::path::PathBuf>,
     target: Option<String>,
     agent_id: Option<String>,
     allow_cli_worker_exec: bool,
@@ -9344,6 +9349,7 @@ impl Default for ReadinessInvocation {
             snapshot_resume: None,
             snapshot_adopt: None,
             provider_artifacts: None,
+            carrier_proof: None,
             target: None,
             agent_id: None,
             allow_cli_worker_exec: true,
@@ -9573,6 +9579,7 @@ fn run_validate_command_remote(
         snapshot_resume: cli.snapshot_resume,
         snapshot_adopt: cli.snapshot_adopt,
         provider_artifacts: cli.provider_artifacts,
+        carrier_proof: cli.carrier_proof,
         target: cli.target,
         agent_id: None,
         allow_cli_worker_exec: true,
@@ -9640,6 +9647,7 @@ fn run_validate_command_local(
         snapshot_resume: validate_cli.snapshot_resume.clone(),
         snapshot_adopt: validate_cli.snapshot_adopt.clone(),
         provider_artifacts: validate_cli.provider_artifacts.clone(),
+        carrier_proof: validate_cli.carrier_proof.clone(),
         target: validate_cli.target.clone(),
         agent_id: None,
         allow_cli_worker_exec: true,
@@ -9853,6 +9861,7 @@ fn run_validate_command_local(
                 "scope": outer_scope,
                 "delivery_tier": delivery_tier,
                 "forge": forge,
+                "carrier": readiness.as_ref().and_then(|r| r.carrier.as_ref()),
                 "publication_ready": readiness.as_ref().is_some_and(|r| r.publication_ready()),
                 "git_published": git_published,
                 "forge_admitted": false,
@@ -9909,7 +9918,9 @@ fn reject_remote_arguments_in_partial_scope(
     scope: ValidationScope,
     invocation: &ReadinessInvocation,
 ) -> Result<(), error::DecapodError> {
-    if !scope.requires_publication_proof() && invocation.has_snapshot_arguments() {
+    if !scope.requires_publication_proof()
+        && (invocation.has_snapshot_arguments() || invocation.carrier_proof.is_some())
+    {
         let code = if scope == ValidationScope::CiLocal {
             "CI_LOCAL_SCOPE"
         } else {
@@ -10331,6 +10342,7 @@ fn run_current_workbranch_readiness_with(
                         ),
                     )],
                     evidence_path: handoff.parent().map(Path::to_path_buf),
+                    carrier: None,
                 });
             }
             let mode = if invocation.snapshot_prepare {
@@ -10410,7 +10422,8 @@ fn run_current_workbranch_readiness_with(
                     prerequisite,
                     authorize,
                 )?
-            };
+            }
+            .with_carrier_proof(invocation.carrier_proof.clone());
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             signal_guard.restore()?;
             finalize_workbranch_readiness(
@@ -10477,6 +10490,7 @@ fn run_current_workbranch_readiness_with(
         agent_guidance: if error
             .to_string()
             .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+            || error.to_string().contains("CARRIER_POLICY_NOT_ACCEPTED")
         {
             runtime::ValidationGuidance::for_human_authorization_required()
         } else {
@@ -10488,6 +10502,7 @@ fn run_current_workbranch_readiness_with(
             error.to_string(),
         )],
         evidence_path: None,
+        carrier: None,
     })
 }
 
@@ -15947,6 +15962,7 @@ fn run_workspace_command(
                 snapshot_resume,
                 snapshot_adopt: None,
                 provider_artifacts,
+                carrier_proof: None,
                 target: None,
                 agent_id: None,
                 allow_cli_worker_exec: true,
@@ -16976,6 +16992,7 @@ mod rpc_handlers {
             snapshot_resume: params.snapshot_resume,
             snapshot_adopt: None,
             provider_artifacts: params.provider_artifacts,
+            carrier_proof: None,
             target: None,
             agent_id: Some(ctx.agent_id.to_string()),
             allow_cli_worker_exec: ctx.allow_process_session_cache,
@@ -17839,6 +17856,7 @@ mod rpc_handlers {
             snapshot_resume: params.snapshot_resume,
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
+            carrier_proof: params.carrier_proof,
             target: params.target,
             agent_id: Some(ctx.agent_id.to_string()),
             allow_cli_worker_exec: ctx.allow_process_session_cache,
@@ -17900,6 +17918,7 @@ mod rpc_handlers {
             snapshot_resume: params.snapshot_resume,
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
+            carrier_proof: params.carrier_proof,
             target: params.target,
             agent_id: Some(ctx.agent_id.to_string()),
             allow_cli_worker_exec: ctx.allow_process_session_cache,
@@ -20904,6 +20923,7 @@ fn initialize_project_library_inner(
         existing_observed_path: None,
         existing_rust_workers: None,
         existing_ci_attested: None,
+        existing_carrier: None,
         existing_github_actions_preflights: false,
         existing_allow_basic_shared_claims: false,
         existing_main_merge: false,
@@ -20931,6 +20951,7 @@ fn initialize_project_library_inner(
         init_with.existing_observed_path = config.proof.observed_path.clone();
         init_with.existing_rust_workers = config.proof.rust_workers.clone();
         init_with.existing_ci_attested = config.proof.ci_attested.clone();
+        init_with.existing_carrier = config.proof.carrier.clone();
         init_with.existing_github_actions_preflights =
             config.proof.validation_github_actions_preflights;
         init_with.existing_allow_basic_shared_claims = config.governance.allow_basic_shared_claims;
