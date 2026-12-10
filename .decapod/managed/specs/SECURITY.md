@@ -1,3 +1,8 @@
+## Fail-Closed Local Custody Preflight for Hosted Lease Renewal (#2336)
+
+- **Zero unauthorized network probes or local SQLite fallback on unbound renewal (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/todo.rs`)**: `CloudCustodyStore::has_custody_candidate` verifies that a non-symlink machine-scoped local custody record matches `(task_id, actor, is_compatible_cloud_project_id, optional repository)` before `cloud_heartbeat_or_renew_lease` initiates `DactylProofControlTransport::from_context` or `run_cloud_todo_command_with_factory` invokes `CloudTodoStoreFactory::build`. Missing or mismatched custody records fail closed with `CLOUD_CUSTODY_UNBOUND` without issuing external Cloud transport calls or initializing `.decapod/data/decapod.db`.
+- **No relaxation of server-routed authorization or fencing**: A positive `has_custody_candidate` preflight result grants zero authority by itself; renewal still requires `DactylProofControlTransport::from_context`, exact `&routed.canonical_name` project matching in `CloudCustodyStore::find_custody_for_task`, `expected_generation` fencing validation, and server-side `custody_renew_or_reconcile`.
+
 ## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
 
 - **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
@@ -1764,7 +1769,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
