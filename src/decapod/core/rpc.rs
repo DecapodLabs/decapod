@@ -203,6 +203,9 @@ pub struct TodoDoneParams {
     pub commit: Option<String>,
     #[serde(default)]
     pub artifact: Vec<String>,
+    /// Optional expected authoritative task revision for conditional CAS (#2126).
+    #[serde(default)]
+    pub expected_revision: Option<i64>,
 }
 
 /// Read-only task listing over RPC.
@@ -2489,6 +2492,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "stale",
             "state_conflict",
             "conflict",
+            "revision_conflict",
             "version_conflict",
             "custody_conflict",
             "policy_template_conflict",
@@ -2720,6 +2724,12 @@ pub fn derive_failure_recovery(
                     op: "store.query".to_string(),
                     reason: "Read fresh store state after revision or custody drift".to_string(),
                     required_params: vec!["entity".to_string()],
+                }
+            } else if op.starts_with("todo.") {
+                AllowedOp {
+                    op: "todo.list".to_string(),
+                    reason: "Re-read current task revision and state before retrying conditional mutation".to_string(),
+                    required_params: vec![],
                 }
             } else if op == "state.resolve" || op == "state.diff" {
                 AllowedOp {
