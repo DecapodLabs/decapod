@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "accepted_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -855,6 +855,271 @@
         "source_governance_blob": "325bf31fb388364f18a98767b2d250180349ef59",
         "source_tree": "93f29123b63523ba64bf9bce52d3e5b8d506cddf"
       },
+      "history-recovery:af72f1e32cb4314f5edf9f1dabb0864b434cbe48": {
+        "actor": "antigravity-2294-v2",
+        "assessment": {
+          "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+          "disposition": "unproven_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "f31e40edba8ea0f36a4bb8e33c4d3f63566f245f",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit f31e40edba8ea0f36a4bb8e33c4d3f63566f245f needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:d0df834b0e42076320f4693aba3ce4f0cd8e9f22e27675e19eb82fcc12996220",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7d2c17729bf739ced6c6ac4ebe8d30c961d20c30"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "bb6e4dfa8b198920f324d76cb6f14c384ec6894a",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit bb6e4dfa8b198920f324d76cb6f14c384ec6894a needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:eaf5740b6131d463ad39a74c1bc229aac27a9301d5c5f52596d5a2c82b7148d2",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "d3e16aba73d34663aac81dfb9406402caefb1639"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e359d74058f4d73e754201313da42738029c8024",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e359d74058f4d73e754201313da42738029c8024 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:d0dbdae4a2e286305a654c3ad2a82c273fce9f3db4494ada3ef5bc9be1c70a87",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b535cd336504b7c41aee0c3f7c0286b2c2ad5d2a"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "f97c256f14427934f12b2027ce6aa06211213958",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit f97c256f14427934f12b2027ce6aa06211213958 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:902992f944afeeaa4cee7a787efc31e8ee472c52d156839c01b93d2daea5adc8",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b83fa8a06604640eacd92f4406f6ecc17307748a"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "32b4769804b34f4b7198fa79aaf83eb24b70a5fd",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 32b4769804b34f4b7198fa79aaf83eb24b70a5fd needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:72a3997b69a3c89978c6a664756812714537acbc37a84aca7eefd0d6d561f9eb",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "96f2781998f5cf0bfecf295b7c582259ecc78038"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "d559b2a90437ecca62e7d3c530a95f29198bcd90",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit d559b2a90437ecca62e7d3c530a95f29198bcd90 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:68babe34d1a578e5ee722da2c9ef415f44d6c6bdc9a41b08762df1fcaa0514e4",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "8933c4e88f06cb1a3463b72007f9c48caf6c1d07"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "eb02ab0ac5c2b75f1f5ffe81512d0db9796a7502",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit eb02ab0ac5c2b75f1f5ffe81512d0db9796a7502 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:01fcb2dc2028958773d0270012cbbda21e7305a30980a880af5749fbf8aa20de",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "308647fc35b0702415a68a66816f13ac7f8e28e8"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "7e5ec26cc5cc343cf804f929d4237de5fb9f302e",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 7e5ec26cc5cc343cf804f929d4237de5fb9f302e needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:7e683db1e00bd8cd04b281838b6a5082741dbd7c722fb029862d7e5011c63e57",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "e7db15704b4f53d90bb0bb86071fa4f7fe31bcbf"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e524aae52545c7873647a84377d621f0ec5495ce",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e524aae52545c7873647a84377d621f0ec5495ce needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:a4e52550870ac583bcf8ad9f2305a6d0053c44391b34146bdfd025b6ffd4cdec",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "31c8b9d03c152b3a3be915df8e39ec6638914983"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "4b6d5e49ff729b2cfe32c3bd93f27f263e580205",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 4b6d5e49ff729b2cfe32c3bd93f27f263e580205 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:ed74c05a5133de9afcda42ed47058470e4c5d5620cf2165cea95a43bfe9ae7e1",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "c8b4088fb35d2a888d67fac833cb4d2d11c9edf8"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e2c3a12b6be3e4c58c90c79de0ecca47350397c7",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e2c3a12b6be3e4c58c90c79de0ecca47350397c7 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:9bfa39e3e1e89604e30d0035da48d7349b1714e27469a417ea1939a04cf82771",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "cc183f6e36c8e7847e7d0af31aae0e955e091fee"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "dd38051ac5213437a2e886cbea05eaa9d77f6802",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit dd38051ac5213437a2e886cbea05eaa9d77f6802 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:b301b5ce64e28bf3158d38d2f1da3c810ef88d611559959157c2664bcdd27f79",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "24a5c2a84c11259c04c706dbbb3ff00921a69a6c"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "9677535415865c910434001f0fd3317604024d21",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 9677535415865c910434001f0fd3317604024d21 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:d4da4fe436280346a5f973f85f84f9055f1a99901e8bb3f58c1810f8e2b1c70f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "6ac434f8d7fb9e0b55f5d3caafc8553c2fa5ee6b"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "a7d27ce8ef6133279bd7f1cc6794b28495a02b10",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit a7d27ce8ef6133279bd7f1cc6794b28495a02b10 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:877cbdbe9885ba2aaed6b06b15191ddd769b99cda5f40605ecd8db0ab41bed89",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "8033538d92b2b5ca9a03c828a9a1ffbd90c27519"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "ae5ecb0961bd75df398961cfada3844f0432e1e2",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit ae5ecb0961bd75df398961cfada3844f0432e1e2 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:ac4f6de75969b843e3d45cdbfc26e3592cc3c8dbf55034824a28a8ba02b3788f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "94877b2ad1ac4045cb24f7970d4206bf57b12710"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e18b95e5140abe0fda2338145eb3848aea25da07",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e18b95e5140abe0fda2338145eb3848aea25da07 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:69cfc5ce134975088e3febc80dc7044024324a082f0fd51fa7a6fb7453dc0b11",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "84572b79e842b5ef097f3e2cb03028c533747d41"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "437d11a4c0a64e798168f0fe283e80a71dd6944a",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 437d11a4c0a64e798168f0fe283e80a71dd6944a needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:798b7a1ddda0f4f21dc4169e72d94e57c2e93eb9537d20f77bc1f7eb523c2b3f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7abc7adde0fc3a9c751622e0667132e3371fbe5a"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0d277deeeec21d63c7316d407200ebedb90b4db3",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0d277deeeec21d63c7316d407200ebedb90b4db3 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:570150eac4264187a293f7bc715d34c83e3e15904355586e5bb103b212025fd0",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "786d3ee50143ab170620f12c6b8eeff3a95d2a15"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "b9deb84c732bb693ac4206d7670a7cb3b7245af9",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit b9deb84c732bb693ac4206d7670a7cb3b7245af9 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:f0de83f85d65ac4f1a1a11d25527407259569744eb98861140c7cdf02bfff076",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "52608c5a5241340d6583b80e8b7af74ebbc734ea"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "39a5e8e8d8b5a6d992a6e9becd99852a3d1a10dc",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 39a5e8e8d8b5a6d992a6e9becd99852a3d1a10dc needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:93601d353c904bc5b6c498b3046f10805b7c9c15edc31034695421dbf4ca328f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7355af6a71eb316ffffd0196dc71c564d5ae2785"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0afb1ea635ec05dee9d29eb7540aff8114f658dc",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0afb1ea635ec05dee9d29eb7540aff8114f658dc needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:64bd850c9a8dd5d1cfcb2ee686091354a083154eff1c3373b8eeca032f994cca",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "fa2e021515f829b2f0822758a8640bbf9cd3fe16"
+            }
+          ],
+          "head_commit": "af72f1e32cb4314f5edf9f1dabb0864b434cbe48",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "2ad6d4e2fa765c693dff948c670b7ecb754db6a3",
+            "c5b16ab5b371dc1b79e396b096bc2983a9433e09",
+            "af72f1e32cb4314f5edf9f1dabb0864b434cbe48"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+        "destination_change": "change_01M9FQZJQZW8DFDED5MQN1GTDG",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Reauthor single-file commits with per-commit Decapod-Checkpoint trailers under released v0.182.9",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "af72f1e32cb4314f5edf9f1dabb0864b434cbe48",
+        "source_governance_blob": "ab2eb9608a5755a30c1e3d5ffd08217f65ae845b",
+        "source_tree": "f270801abaea25d7b27542ad5dabd8e94cd5a3ab"
+      },
       "history-recovery:f475d0788e48185022b51c6f0db7fd2fd090430b": {
         "actor": "chatgpt-ci-source-release-proof",
         "assessment": {
@@ -1088,92 +1353,49 @@
     }
   },
   "change": {
-    "id": "change_01M9CS8V9CSJ7RBBANNM6KAZJK",
-    "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "id": "change_01M9FQZJQZW8DFDED5MQN1GTDG",
+    "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2035-default-host-reserve": {
-      "statement": "Workspace admission establishes its destination volume and enforces a default reserve whenever the committed policy omits its floor.",
-      "falsifier": "Unconfigured admission bypasses disk measurement, the reserve exceeds its documented bounds, or explicitly configured committed floors lose authority.",
+    "local-webauthn-auth-2294": {
+      "statement": "Native local WebAuthn (ES256, UV=1, UP=1) operator authorization ceremony via decapod govern policy request and decapod.repository-policy-approval.v2 receipt verification preserves 5-way principal separation without human CLI administration or Cloud dependency (#2294)",
+      "falsifier": "If UV=0 assertions, forged rpIdHash, cross-origin CSRF, tampered head_sha, revoked receipt replay, or repo-pinned local enrollment bypass verification, or if plugins_policy_tests / doc_alignment / policy_self_authorization_1776 fail",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/workspace_capacity.rs"
+        "cargo clippy --lib --bins --test plugins_policy_tests -- -D warnings: 0 warnings",
+        "cargo test --test doc_alignment: 5/5 passed",
+        "cargo test --test plugins_policy_tests: 25/25 passed",
+        "cargo test --test policy_self_authorization_1776: 9/9 passed"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "workspace-reserve-plan",
-      "summary": "Record the default host storage reserve scope",
-      "input_digest": "sha256:0170410ffafeb6f3e25065b9d42e0a841d4cb79b15c6c658b72d9352e24d0ead"
-    },
-    {
-      "id": "issue-2035-verified-host-reserve",
-      "summary": "Record tested default workspace host reserve",
-      "input_digest": "sha256:a7ad768c28f723389680298d7bb108ef5dddf5af334e9a7d09700957f93399d1"
-    },
-    {
-      "id": "workspace-reserve-v01825-merge",
-      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
-      "input_digest": "sha256:70a579288572fd68e34d5a25a939bd8706120596a8564ff1bc6337d751550d4a"
-    },
-    {
-      "id": "workspace-reserve-v01825-policy",
-      "summary": "Bind existing workspace evidence to the signed release base",
-      "input_digest": "sha256:565f2ebd35ded2063ab01a50d95e67df42a0f37d8b82e4ca9d6761961e8816b7"
-    },
-    {
-      "id": "workspace-reserve-v01825-fresh-review",
-      "summary": "Review workspace specifications against v0.182.5",
-      "input_digest": "sha256:58801183558c84f2ba7320cc2561a5b44ec94f887a61587a85a0323ad9a6a41f"
-    },
-    {
-      "id": "workspace-reserve-v01825-native-review",
-      "summary": "Record the v0.182.5 workspace specification review",
-      "input_digest": "sha256:5cecc27b5daf27962de70e4d3a9a02490731f9570fe18775c794f3990c3dc1e4"
-    },
-    {
-      "id": "workspace-reserve-merge-2327",
-      "summary": "Integrate accepted lifecycle ledger and capacity changes",
-      "input_digest": "sha256:19d47575dfbb4ca243a78932c96ace777c130e1117c15af7297d1d34c7e2ad6b"
-    },
-    {
-      "id": "workspace-reserve-qualified-2327",
-      "summary": "Bind workspace proof to the accepted ledger checks",
-      "input_digest": "sha256:5ba0cd07f084a9539143cb1e78511434413ab4bdc9ea5df379df81dce97774d9"
-    },
-    {
-      "id": "workspace-reserve-merge-01828",
-      "summary": "Integrate accepted v0.182.8 into the host reserve candidate",
-      "input_digest": "sha256:3c07b0ed9221abfe105d560060125e839748895aede298e026c52877ef1212a7"
-    },
-    {
-      "id": "workspace-reserve-reviewed-01828",
-      "summary": "Review the host reserve against the accepted release",
-      "input_digest": "sha256:3bc15f69e5bb32ed2e1f6ccf1ce73694895cad11e0eb407707d40d7fd665f7a5"
+      "id": "cp-00-init",
+      "summary": "Initialize approved plan, claim, and history recovery for #2294",
+      "input_digest": "sha256:5f56e5ad978f9d5280587e951617c7ea8100402269b3f833a5a030bbd5fc6f88"
     }
   ],
   "intents": {
-    "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK": {
+    "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/workspace_capacity.rs",
-        ".decapod/managed/specs/OPERATIONS.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+      "id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Enforce a default host storage reserve during workspace admission\n\nPreserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-      "refined_intent": "Enforce a default host storage reserve during workspace admission\n\nPreserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
+      "raw_intent": "Deliver checkpointed native local WebAuthn operator-authorization workflow (#2294)",
+      "refined_intent": "Deliver checkpointed native local WebAuthn operator-authorization workflow (#2294)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1185,218 +1407,43 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        }
-      ],
       "human_questions": [],
-      "intent": "Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
+      "intent": "Implement native local authenticated WebAuthn (ES256 UV=1) operator-authorization workflow via decapod govern policy request and decapod.repository-policy-approval.v2 receipt verification (#2294)",
       "phases": [],
       "proof_hooks": [
-        "Exercise the real admission path with an omitted floor and exact committed policies, preserving no-local isolation and explicit floor compatibility. Run the default reserve and projected headroom checks on both supported host platforms."
+        "decapod validate",
+        "cargo test --test plugins_policy_tests",
+        "cargo test --test doc_alignment"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The default reserve uses the existing workspace policy and admission interface.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The default reserve uses the existing workspace policy and admission interface.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The candidate documents the behavior when committed workspace policy omits its disk floor.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "1913ef8cc3df0a2f48c054c54b9af9c2260440dc86570195a178d23b58501b4a"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The default reserve uses the existing workspace policy and admission interface.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Enforce a default host storage reserve during workspace admission",
+      "title": "Native local WebAuthn operator authorization (#2294)",
       "todo_ids": [
-        "cicd_01m9cs36p53a91tv"
+        "cicd_01m9fqke248ptqqp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796880860Z"
+      "updated_at": "1796898581Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b670d2fbdb8e0fa77fa3721eb0783cd5ab136f9aecc8d99b04c6000f02af9e9e",
+      "artifact_hash": "sha256:772973f8d54613dc67e6f047c92251b0d8f988ce27e5b6c5527d1b90253d25c7",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
             "kind": "refined",
             "sequence": 3
           }
@@ -1410,19 +1457,18 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+      "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/OPERATIONS.md]",
-        "allow:[src/decapod/core/workspace_capacity.rs"
+        "root"
       ],
-      "run_id": "branch_01M9CS8VDN6JS6EBMG91A8WDCF",
+      "run_id": "branch_01M9FQZJWYQYW63DQE3C9A7915",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9cs36p53a91tv",
+      "task_id": "cicd_01m9fqke248ptqqp",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
