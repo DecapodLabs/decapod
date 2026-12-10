@@ -6,9 +6,28 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::io::{self, Read};
-use std::path::Path;
+use std::path::{Component, Path};
 use std::process::Command;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+
+const MAX_PROMPT_BYTES: usize = 1024 * 1024;
+const MAX_BATCH_ITEMS: usize = 64;
+const MAX_HOST_DUTIES: usize = 32;
+const HOST_REPORTED_EVIDENCE_PROVENANCE: &str =
+    "host_reported_evidence; not independently verified completion";
+const ALLOWED_HOST_ADMINISTERED_DUTIES: &[&str] = &[
+    "prompt_eval",
+    "docs_ingest",
+    "session_acquire",
+    "agent_init",
+    "context_resolve",
+    "task_claim",
+    "workspace_ensure",
+    "orientation",
+    "trajectory_record",
+    "checkpoint",
+    "validate",
+];
 
 #[derive(Debug, clap::Args)]
 pub struct Cli {
@@ -66,6 +85,36 @@ pub enum Boundary {
         run_id: String,
         checkpoint_id: String,
     },
+    BeginRun {
+        prompt: String,
+        #[serde(default)]
+        task_id: Option<String>,
+        #[serde(default)]
+        query: Option<String>,
+        #[serde(default)]
+        host_administered_duties: Option<Vec<String>>,
+    },
+    RecordEvidence {
+        run_id: String,
+        #[serde(default)]
+        modified_files: Vec<String>,
+        #[serde(default)]
+        checks: Vec<String>,
+        #[serde(default)]
+        observations: Vec<String>,
+        #[serde(default)]
+        observation_sha256: Option<String>,
+    },
+    Finalize {
+        #[serde(default)]
+        run_id: Option<String>,
+        #[serde(default)]
+        checkpoint_id: Option<String>,
+        #[serde(default)]
+        summary: Option<String>,
+        #[serde(default)]
+        validate: Option<bool>,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -87,9 +136,15 @@ pub struct Response {
 fn invalid(message: &str) -> DecapodError {
     DecapodError::ValidationError(message.into())
 }
-fn label(value: &str) -> bool {
+fn is_secret_free(value: &str) -> bool {
     crate::core::trace::redact_string(value) == value
         && crate::core::db_maintenance::redact_secrets(value) == value
+}
+fn redact_output(value: &str) -> String {
+    crate::core::db_maintenance::redact_secrets(&crate::core::trace::redact_string(value))
+}
+fn label(value: &str) -> bool {
+    is_secret_free(value)
         && !value.is_empty()
         && value.len() <= 128
         && value != "unknown"
@@ -101,23 +156,197 @@ fn label(value: &str) -> bool {
 fn sha(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
+fn bounded_text(value: &str, max_len: usize) -> bool {
+    !value.trim().is_empty()
+        && value.len() <= max_len
+        && !value.starts_with('-')
+        && !value
+            .bytes()
+            .any(|b| b == 0 || (b < 0x20 && !matches!(b, b'\n' | b'\r' | b'\t')) || b == 0x7f)
+        && is_secret_free(value)
+}
+fn bounded_repo_path(value: &str) -> bool {
+    if value.trim().is_empty()
+        || value.len() > 512
+        || value.starts_with('-')
+        || value.starts_with('/')
+        || value.starts_with('\\')
+        || value.contains('\\')
+        || value.bytes().any(|b| b < 0x20 || b == 0x7f)
+        || !is_secret_free(value)
+    {
+        return false;
+    }
+    let mut components = Path::new(value).components();
+    let mut has_component = false;
+    for component in &mut components {
+        if !matches!(component, Component::Normal(_)) {
+            return false;
+        }
+        has_component = true;
+    }
+    has_component
+}
+fn bounded_check_spec(value: &str) -> bool {
+    bounded_text(value, 256) && crate::core::trajectory::parse_check_spec(value).is_ok()
+}
+fn normalize_host_administered_duties(
+    duties: Option<&[String]>,
+) -> Result<Vec<String>, DecapodError> {
+    let Some(list) = duties else {
+        return Ok(Vec::new());
+    };
+    if list.len() > MAX_HOST_DUTIES {
+        return Err(invalid(
+            "NATIVE_BOUNDARY_HOST_DUTIES_BUDGET: host_administered_duties exceeds budget",
+        ));
+    }
+    let mut normalized = Vec::with_capacity(list.len());
+    for duty in list {
+        if !label(duty) || !ALLOWED_HOST_ADMINISTERED_DUTIES.contains(&duty.as_str()) {
+            return Err(invalid(
+                "NATIVE_BOUNDARY_UNSUPPORTED_HOST_DUTY: host_administered_duties may only declare bounded mechanical administration duties, never approval, trust, or per-effect bypass",
+            ));
+        }
+        if !normalized.contains(duty) {
+            normalized.push(duty.clone());
+        }
+    }
+    Ok(normalized)
+}
+fn host_duties_authority() -> Value {
+    json!({
+        "classification": "declared_mechanical_administration_only",
+        "grants_trust": false,
+        "grants_approval": false,
+        "waives_per_effect_admission": false,
+        "waives_proof": false,
+    })
+}
+fn validate_begin_run(
+    prompt: &str,
+    task_id: Option<&str>,
+    query: Option<&str>,
+    host_administered_duties: Option<&[String]>,
+) -> Result<Vec<String>, DecapodError> {
+    if prompt.trim().is_empty() {
+        return Err(invalid("non-empty prompt required for begin_run"));
+    }
+    if prompt.len() > MAX_PROMPT_BYTES {
+        return Err(invalid("prompt exceeds native boundary budget"));
+    }
+    if let Some(tid) = task_id
+        && !label(tid)
+    {
+        return Err(invalid("explicit bounded task_id required"));
+    }
+    if let Some(q) = query
+        && !bounded_text(q, 512)
+    {
+        return Err(invalid("bounded secret-free context query required"));
+    }
+    normalize_host_administered_duties(host_administered_duties)
+}
+fn validate_finalize(
+    run_id: Option<&str>,
+    checkpoint_id: Option<&str>,
+    summary: Option<&str>,
+    validate: Option<bool>,
+) -> Result<bool, DecapodError> {
+    if let Some(rid) = run_id
+        && !label(rid)
+    {
+        return Err(invalid("bounded secret-free trajectory run_id required"));
+    }
+    match (checkpoint_id, summary) {
+        (Some(cid), Some(sum)) => {
+            if !label(cid) {
+                return Err(invalid("bounded secret-free checkpoint_id required"));
+            }
+            if !bounded_text(sum, 512) {
+                return Err(invalid("bounded secret-free checkpoint summary required"));
+            }
+        }
+        (None, None) => {}
+        _ => {
+            return Err(invalid(
+                "finalize checkpoint requires both checkpoint_id and summary",
+            ));
+        }
+    }
+    let run_validate = validate.unwrap_or(true);
+    if !run_validate && run_id.is_none() && checkpoint_id.is_none() {
+        return Err(invalid(
+            "finalize requires at least one of run_id, checkpoint_id+summary, or validate=true",
+        ));
+    }
+    Ok(run_validate)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct FinalizeProofTruth {
+    publication_ready: bool,
+    merge_authorized: bool,
+}
+
+fn evaluate_canonical_validation_truth(
+    exit_code: Option<i32>,
+    validation_json: Option<&Value>,
+) -> FinalizeProofTruth {
+    let Some(report) = validation_json else {
+        return FinalizeProofTruth {
+            publication_ready: false,
+            merge_authorized: false,
+        };
+    };
+    let scope_allows_publication = !matches!(
+        report.get("scope").and_then(Value::as_str),
+        Some("ci_local" | "pre_build" | "project_prerequisites")
+    );
+    let publication_ready = exit_code == Some(0)
+        && scope_allows_publication
+        && report.get("status").and_then(Value::as_str) == Some("pass")
+        && report.get("publication_ready").and_then(Value::as_bool) == Some(true)
+        && report.pointer("/readiness/ready").and_then(Value::as_bool) == Some(true)
+        && report
+            .pointer("/readiness/proof_ready")
+            .and_then(Value::as_bool)
+            == Some(true)
+        && report
+            .pointer("/readiness/blockers")
+            .and_then(Value::as_array)
+            .is_some_and(|blockers| blockers.is_empty());
+    let merge_authorized = publication_ready
+        && report.get("merge_authorized").and_then(Value::as_bool) == Some(true)
+        && report.get("forge_admitted").and_then(Value::as_bool) == Some(true);
+    FinalizeProofTruth {
+        publication_ready,
+        merge_authorized,
+    }
+}
+
+fn rpc_args(op: &str, params: Value) -> Vec<String> {
+    vec![
+        "rpc".into(),
+        "--op".into(),
+        op.into(),
+        "--params".into(),
+        params.to_string(),
+    ]
+}
 
 fn arguments(boundary: &Boundary) -> Result<Vec<String>, DecapodError> {
-    let rpc = |op: &str, params: Value| {
-        vec![
-            "rpc".into(),
-            "--op".into(),
-            op.into(),
-            "--params".into(),
-            params.to_string(),
-        ]
-    };
     Ok(match boundary {
         Boundary::Prompt { .. } => {
             return Err(invalid("prompt uses the existing in-process safety owner"));
         }
-        Boundary::Initialize => rpc("agent.init", json!({})),
-        Boundary::Context { params } => rpc(
+        Boundary::BeginRun { .. } | Boundary::Finalize { .. } => {
+            return Err(invalid(
+                "composite lifecycle boundaries delegate through explicit ordered kernel steps",
+            ));
+        }
+        Boundary::Initialize => rpc_args("agent.init", json!({})),
+        Boundary::Context { params } => rpc_args(
             "context.resolve",
             serde_json::to_value(params).map_err(|_| invalid("invalid context request"))?,
         ),
@@ -168,7 +397,7 @@ fn arguments(boundary: &Boundary) -> Result<Vec<String>, DecapodError> {
             ]
         }
         Boundary::ToolAdmission { reflection } | Boundary::Escalation { reflection } => {
-            rpc("mentor.obligations", json!({"reflection": reflection}))
+            rpc_args("mentor.obligations", json!({"reflection": reflection}))
         }
         Boundary::ToolResult {
             run_id,
@@ -192,6 +421,92 @@ fn arguments(boundary: &Boundary) -> Result<Vec<String>, DecapodError> {
                 ),
             ]
         }
+        Boundary::RecordEvidence {
+            run_id,
+            modified_files,
+            checks,
+            observations,
+            observation_sha256,
+        } => {
+            if !label(run_id) {
+                return Err(invalid("bounded secret-free trajectory run_id required"));
+            }
+            if modified_files.len() > MAX_BATCH_ITEMS
+                || checks.len() > MAX_BATCH_ITEMS
+                || observations.len() > MAX_BATCH_ITEMS
+            {
+                return Err(invalid(
+                    "record_evidence batch exceeds native boundary budget",
+                ));
+            }
+            if modified_files.is_empty()
+                && checks.is_empty()
+                && observations.is_empty()
+                && observation_sha256.is_none()
+            {
+                return Err(invalid(
+                    "record_evidence requires at least one modified_file, check, observation, or observation_sha256",
+                ));
+            }
+            for file in modified_files {
+                if !bounded_repo_path(file) {
+                    return Err(invalid(
+                        "record_evidence requires bounded secret-free relative file paths",
+                    ));
+                }
+            }
+            for check in checks {
+                if !bounded_check_spec(check) {
+                    return Err(invalid(
+                        "record_evidence requires bounded secret-free checks in name=status form",
+                    ));
+                }
+            }
+            for observation in observations {
+                if !bounded_text(observation, 1024) {
+                    return Err(invalid(
+                        "record_evidence requires bounded secret-free observations",
+                    ));
+                }
+            }
+            if let Some(digest) = observation_sha256
+                && !sha(digest)
+            {
+                return Err(invalid(
+                    "record_evidence requires 64-hex observation_sha256",
+                ));
+            }
+            let mut args = vec![
+                "govern".into(),
+                "trajectory".into(),
+                "record".into(),
+                "--run-id".into(),
+                run_id.clone(),
+            ];
+            for file in modified_files {
+                args.push("--modified-file".into());
+                args.push(file.clone());
+            }
+            for check in checks {
+                args.push("--check".into());
+                args.push(check.clone());
+            }
+            for observation in observations {
+                args.push("--evidence".into());
+                args.push(format!(
+                    "host_reported_observation:{observation}; not independently verified completion"
+                ));
+            }
+            let provenance = match observation_sha256 {
+                Some(digest) => {
+                    format!("{HOST_REPORTED_EVIDENCE_PROVENANCE} (sha256:{digest})")
+                }
+                None => HOST_REPORTED_EVIDENCE_PROVENANCE.into(),
+            };
+            args.push("--evidence".into());
+            args.push(provenance);
+            args
+        }
         Boundary::Completion => vec!["validate".into(), "--format".into(), "json".into()],
         Boundary::Resume {
             run_id,
@@ -211,6 +526,468 @@ fn arguments(boundary: &Boundary) -> Result<Vec<String>, DecapodError> {
             ]
         }
     })
+}
+
+struct KernelContext<'a> {
+    kernel: &'a Path,
+    root: &'a Path,
+    agent_id: &'a str,
+    deadline: Instant,
+}
+
+struct KernelInvocation {
+    json: Option<Value>,
+    exit_code: Option<i32>,
+    redacted_stderr: String,
+}
+
+fn remaining_timeout(deadline: Instant) -> Result<Duration, DecapodError> {
+    deadline
+        .checked_duration_since(Instant::now())
+        .filter(|duration| !duration.is_zero())
+        .ok_or_else(|| {
+            invalid(
+                "NATIVE_BOUNDARY_INCOMPLETE: native boundary deadline exhausted before step completion; no success receipt",
+            )
+        })
+}
+
+fn invoke_kernel(
+    ctx: &KernelContext<'_>,
+    args: &[String],
+) -> Result<KernelInvocation, DecapodError> {
+    let timeout = remaining_timeout(ctx.deadline)?;
+    let capture = Command::new(ctx.kernel)
+        .current_dir(ctx.root)
+        .args(args)
+        // Host environment variables must never bypass delegated custody or validation gates.
+        .env_remove("DECAPOD_VALIDATE_SKIP_GIT_GATES")
+        .env_remove("DECAPOD_VALIDATE_SKIP_TOOLING_GATES")
+        .env("DECAPOD_AGENT_ID", ctx.agent_id)
+        .bounded_capture(
+            ProcessLimits {
+                timeout,
+                max_output_bytes: 1024 * 1024,
+            },
+            &Cancellation::default(),
+        )?;
+    if capture.termination != Termination::Exited {
+        return Err(invalid(
+            "NATIVE_BOUNDARY_INCOMPLETE: native process canceled, timed out or exceeded output budget; no success receipt",
+        ));
+    }
+    let stdout = String::from_utf8_lossy(&capture.output.stdout);
+    let json = serde_json::from_str::<Value>(&stdout).ok();
+    Ok(KernelInvocation {
+        json,
+        exit_code: capture.output.status.code(),
+        redacted_stderr: redact_output(&String::from_utf8_lossy(&capture.output.stderr)),
+    })
+}
+
+fn join_stderr(parts: &[String]) -> String {
+    parts
+        .iter()
+        .map(|part| part.trim())
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+struct BoundaryOutcome {
+    native_result: Value,
+    native_exit_code: Option<i32>,
+    kernel_execution_blocked: Option<bool>,
+    redacted_stderr: String,
+    publication_ready: bool,
+    merge_authorized: bool,
+}
+
+fn execute_begin_run(
+    ctx: &KernelContext<'_>,
+    prompt: &str,
+    task_id: Option<&str>,
+    query: Option<&str>,
+    host_administered_duties: Option<&[String]>,
+) -> Result<BoundaryOutcome, DecapodError> {
+    let duties = validate_begin_run(prompt, task_id, query, host_administered_duties)?;
+    let eval_result = agent_eval::evaluate_prompt(prompt);
+    let prompt_eval =
+        serde_json::to_value(&eval_result).map_err(|_| invalid("invalid safety response"))?;
+    if eval_result.status != agent_eval::EvalStatus::Allow {
+        return Ok(BoundaryOutcome {
+            native_result: json!({
+                "stage": "begin_run",
+                "success": false,
+                "blocked_at": "prompt_eval",
+                "prompt_eval": prompt_eval,
+                "init": Value::Null,
+                "context": Value::Null,
+                "per_effect_admission_still_required": true,
+                "host_administered_duties": duties,
+                "host_duties_authority": host_duties_authority(),
+            }),
+            native_exit_code: Some(1),
+            kernel_execution_blocked: Some(true),
+            redacted_stderr: String::new(),
+            publication_ready: false,
+            merge_authorized: false,
+        });
+    }
+
+    let init_args = rpc_args("agent.init", json!({}));
+    let init_inv = invoke_kernel(ctx, &init_args)?;
+    let init_ok = init_inv.exit_code == Some(0)
+        && init_inv
+            .json
+            .as_ref()
+            .is_some_and(|v| v.get("success").and_then(Value::as_bool) != Some(false));
+    let init_value = init_inv.json.unwrap_or_else(|| {
+        json!({
+            "success": false,
+            "error": init_inv.redacted_stderr,
+        })
+    });
+    if !init_ok {
+        return Ok(BoundaryOutcome {
+            native_result: json!({
+                "stage": "begin_run",
+                "success": false,
+                "blocked_at": "agent_init",
+                "prompt_eval": prompt_eval,
+                "init": init_value,
+                "context": Value::Null,
+                "per_effect_admission_still_required": true,
+                "host_administered_duties": duties,
+                "host_duties_authority": host_duties_authority(),
+            }),
+            native_exit_code: init_inv.exit_code.filter(|&c| c != 0).or(Some(1)),
+            kernel_execution_blocked: Some(true),
+            redacted_stderr: init_inv.redacted_stderr,
+            publication_ready: false,
+            merge_authorized: false,
+        });
+    }
+
+    let context_params = crate::core::rpc::ContextResolveParams {
+        task_id: task_id.map(ToString::to_string),
+        op: None,
+        touched_paths: None,
+        intent_tags: None,
+        query: query.map(ToString::to_string),
+        limit: None,
+    };
+    let context_args = rpc_args(
+        "context.resolve",
+        serde_json::to_value(&context_params).map_err(|_| invalid("invalid context request"))?,
+    );
+    let ctx_inv = invoke_kernel(ctx, &context_args)?;
+    let context_ok = ctx_inv.exit_code == Some(0)
+        && ctx_inv
+            .json
+            .as_ref()
+            .is_some_and(|v| v.get("success").and_then(Value::as_bool) != Some(false));
+    let context_value = ctx_inv.json.unwrap_or_else(|| {
+        json!({
+            "success": false,
+            "error": ctx_inv.redacted_stderr,
+        })
+    });
+    let stderr = join_stderr(&[init_inv.redacted_stderr, ctx_inv.redacted_stderr]);
+    Ok(BoundaryOutcome {
+        native_result: json!({
+            "stage": "begin_run",
+            "success": context_ok,
+            "blocked_at": (!context_ok).then_some("context_resolve"),
+            "prompt_eval": prompt_eval,
+            "init": init_value,
+            "context": context_value,
+            "per_effect_admission_still_required": true,
+            "host_administered_duties": duties,
+            "host_duties_authority": host_duties_authority(),
+        }),
+        native_exit_code: if context_ok {
+            Some(0)
+        } else {
+            ctx_inv.exit_code.filter(|&c| c != 0).or(Some(1))
+        },
+        kernel_execution_blocked: (!context_ok).then_some(true),
+        redacted_stderr: stderr,
+        publication_ready: false,
+        merge_authorized: false,
+    })
+}
+
+fn execute_record_evidence(
+    ctx: &KernelContext<'_>,
+    run_id: &str,
+    boundary: &Boundary,
+) -> Result<BoundaryOutcome, DecapodError> {
+    let args = arguments(boundary)?;
+    let inv = invoke_kernel(ctx, &args)?;
+    let ok = inv.exit_code == Some(0) && inv.json.is_some();
+    if ok {
+        Ok(BoundaryOutcome {
+            native_result: json!({
+                "stage": "record_evidence",
+                "success": true,
+                "run_id": run_id,
+                "evidence_provenance": HOST_REPORTED_EVIDENCE_PROVENANCE,
+                "per_effect_admission_still_required": true,
+                "trajectory": inv.json.unwrap_or(Value::Null),
+            }),
+            native_exit_code: Some(0),
+            kernel_execution_blocked: None,
+            redacted_stderr: inv.redacted_stderr,
+            publication_ready: false,
+            merge_authorized: false,
+        })
+    } else {
+        Ok(BoundaryOutcome {
+            native_result: json!({
+                "stage": "record_evidence",
+                "success": false,
+                "blocked_at": "trajectory_record",
+                "run_id": run_id,
+                "evidence_provenance": HOST_REPORTED_EVIDENCE_PROVENANCE,
+                "per_effect_admission_still_required": true,
+                "trajectory": inv.json.unwrap_or(Value::Null),
+                "error": inv.redacted_stderr,
+            }),
+            native_exit_code: inv.exit_code.filter(|&c| c != 0).or(Some(1)),
+            kernel_execution_blocked: Some(true),
+            redacted_stderr: inv.redacted_stderr,
+            publication_ready: false,
+            merge_authorized: false,
+        })
+    }
+}
+
+fn execute_finalize(
+    ctx: &KernelContext<'_>,
+    run_id: Option<&str>,
+    checkpoint_id: Option<&str>,
+    summary: Option<&str>,
+    validate: Option<bool>,
+) -> Result<BoundaryOutcome, DecapodError> {
+    let run_validate = validate_finalize(run_id, checkpoint_id, summary, validate)?;
+    let mut stderr_parts = Vec::new();
+    let mut checkpoint_value = Value::Null;
+    let mut trajectory_status_value = Value::Null;
+
+    if let (Some(cid), Some(sum)) = (checkpoint_id, summary) {
+        let args = vec![
+            "govern".into(),
+            "artifacts".into(),
+            "checkpoint".into(),
+            "--id".into(),
+            cid.to_string(),
+            "--summary".into(),
+            sum.to_string(),
+        ];
+        let cp_inv = invoke_kernel(ctx, &args)?;
+        stderr_parts.push(cp_inv.redacted_stderr.clone());
+        let cp_ok = cp_inv.exit_code == Some(0) && cp_inv.json.is_some();
+        checkpoint_value = cp_inv.json.unwrap_or_else(|| {
+            json!({
+                "status": "error",
+                "error": cp_inv.redacted_stderr,
+            })
+        });
+        if !cp_ok {
+            return Ok(BoundaryOutcome {
+                native_result: json!({
+                    "stage": "finalize",
+                    "success": false,
+                    "verdict": "blocked",
+                    "blocked_at": "checkpoint",
+                    "per_effect_admission_bypassed": false,
+                    "per_effect_admission_still_required": true,
+                    "proof_fabricated": false,
+                    "validation_executed": false,
+                    "publication_ready": false,
+                    "merge_authorized": false,
+                    "checkpoint": checkpoint_value,
+                    "trajectory_status": Value::Null,
+                    "validation": Value::Null,
+                    "recovery": {
+                        "required_action": "repair_checkpoint_blocker",
+                        "detail": cp_inv.redacted_stderr,
+                    },
+                }),
+                native_exit_code: cp_inv.exit_code.filter(|&c| c != 0).or(Some(1)),
+                kernel_execution_blocked: Some(true),
+                redacted_stderr: join_stderr(&stderr_parts),
+                publication_ready: false,
+                merge_authorized: false,
+            });
+        }
+    }
+
+    if let Some(rid) = run_id {
+        let args = vec![
+            "govern".into(),
+            "trajectory".into(),
+            "status".into(),
+            "--run-id".into(),
+            rid.to_string(),
+        ];
+        let traj_inv = invoke_kernel(ctx, &args)?;
+        stderr_parts.push(traj_inv.redacted_stderr.clone());
+        let traj_ok = traj_inv.exit_code == Some(0) && traj_inv.json.is_some();
+        trajectory_status_value = traj_inv.json.unwrap_or_else(|| {
+            json!({
+                "status": "error",
+                "error": traj_inv.redacted_stderr,
+            })
+        });
+        if !traj_ok {
+            return Ok(BoundaryOutcome {
+                native_result: json!({
+                    "stage": "finalize",
+                    "success": false,
+                    "verdict": "blocked",
+                    "blocked_at": "trajectory_status",
+                    "per_effect_admission_bypassed": false,
+                    "per_effect_admission_still_required": true,
+                    "proof_fabricated": false,
+                    "validation_executed": false,
+                    "publication_ready": false,
+                    "merge_authorized": false,
+                    "checkpoint": checkpoint_value,
+                    "trajectory_status": trajectory_status_value,
+                    "validation": Value::Null,
+                    "recovery": {
+                        "required_action": "inspect_trajectory_status_blocker",
+                        "detail": traj_inv.redacted_stderr,
+                    },
+                }),
+                native_exit_code: traj_inv.exit_code.filter(|&c| c != 0).or(Some(1)),
+                kernel_execution_blocked: Some(true),
+                redacted_stderr: join_stderr(&stderr_parts),
+                publication_ready: false,
+                merge_authorized: false,
+            });
+        }
+    }
+
+    if !run_validate {
+        return Ok(BoundaryOutcome {
+            native_result: json!({
+                "stage": "finalize",
+                "success": true,
+                "verdict": "unverified_no_validation_run",
+                "blocked_at": Value::Null,
+                "per_effect_admission_bypassed": false,
+                "per_effect_admission_still_required": true,
+                "proof_fabricated": false,
+                "validation_executed": false,
+                "publication_ready": false,
+                "merge_authorized": false,
+                "checkpoint": checkpoint_value,
+                "trajectory_status": trajectory_status_value,
+                "validation": Value::Null,
+                "recovery": {
+                    "required_action": "run_canonical_validation",
+                    "command": "decapod validate --format json",
+                    "detail": "Validation was not executed during finalize; run canonical validation before claiming publication readiness.",
+                },
+            }),
+            native_exit_code: Some(0),
+            kernel_execution_blocked: None,
+            redacted_stderr: join_stderr(&stderr_parts),
+            publication_ready: false,
+            merge_authorized: false,
+        });
+    }
+
+    let validate_args = vec!["validate".into(), "--format".into(), "json".into()];
+    let val_inv = invoke_kernel(ctx, &validate_args)?;
+    stderr_parts.push(val_inv.redacted_stderr.clone());
+    let truth = evaluate_canonical_validation_truth(val_inv.exit_code, val_inv.json.as_ref());
+    let validation_value = val_inv.json.unwrap_or_else(|| {
+        json!({
+            "status": "fail",
+            "publication_ready": false,
+            "error": val_inv.redacted_stderr,
+        })
+    });
+    let blockers = validation_value
+        .pointer("/readiness/blockers")
+        .cloned()
+        .unwrap_or(Value::Array(Vec::new()));
+    let agent_guidance = validation_value
+        .get("agent_guidance")
+        .cloned()
+        .or_else(|| {
+            validation_value
+                .pointer("/readiness/agent_guidance")
+                .cloned()
+        })
+        .unwrap_or(Value::Null);
+    if truth.publication_ready {
+        let recovery = if truth.merge_authorized {
+            json!({ "required_action": "none" })
+        } else {
+            json!({
+                "required_action": "obtain_independent_merge_authorization",
+                "detail": "Canonical validation proved publication readiness, not independent merge authorization.",
+            })
+        };
+        Ok(BoundaryOutcome {
+            native_result: json!({
+                "stage": "finalize",
+                "success": true,
+                "verdict": "publication_ready",
+                "blocked_at": Value::Null,
+                "per_effect_admission_bypassed": false,
+                "per_effect_admission_still_required": true,
+                "proof_fabricated": false,
+                "validation_executed": true,
+                "publication_ready": true,
+                "merge_authorized": truth.merge_authorized,
+                "checkpoint": checkpoint_value,
+                "trajectory_status": trajectory_status_value,
+                "validation": validation_value,
+                "recovery": recovery,
+            }),
+            native_exit_code: Some(0),
+            kernel_execution_blocked: None,
+            redacted_stderr: join_stderr(&stderr_parts),
+            publication_ready: true,
+            merge_authorized: truth.merge_authorized,
+        })
+    } else {
+        Ok(BoundaryOutcome {
+            native_result: json!({
+                "stage": "finalize",
+                "success": false,
+                "verdict": "blocked",
+                "blocked_at": "validate",
+                "per_effect_admission_bypassed": false,
+                "per_effect_admission_still_required": true,
+                "proof_fabricated": false,
+                "validation_executed": true,
+                "publication_ready": false,
+                "merge_authorized": false,
+                "checkpoint": checkpoint_value,
+                "trajectory_status": trajectory_status_value,
+                "validation": validation_value,
+                "recovery": {
+                    "required_action": "repair_validation_blockers_and_rerun",
+                    "command": "decapod validate --format json",
+                    "blockers": blockers,
+                    "agent_guidance": agent_guidance,
+                    "detail": val_inv.redacted_stderr,
+                },
+            }),
+            native_exit_code: val_inv.exit_code.filter(|&c| c != 0).or(Some(1)),
+            kernel_execution_blocked: Some(true),
+            redacted_stderr: join_stderr(&stderr_parts),
+            publication_ready: false,
+            merge_authorized: false,
+        })
+    }
 }
 
 fn kernel_hash(path: &Path) -> io::Result<String> {
@@ -239,6 +1016,13 @@ pub fn execute(root: &Path, request: Request) -> Result<Response, DecapodError> 
     }
     let kernel = std::env::current_exe()?;
     let before = kernel_hash(&kernel)?;
+    let deadline = Instant::now() + Duration::from_secs(request.timeout_seconds);
+    let ctx = KernelContext {
+        kernel: &kernel,
+        root,
+        agent_id: &request.agent_id,
+        deadline,
+    };
     let boundary = match &request.boundary {
         Boundary::Prompt { .. } => "prompt",
         Boundary::Initialize => "initialize",
@@ -251,72 +1035,103 @@ pub fn execute(root: &Path, request: Request) -> Result<Response, DecapodError> 
         Boundary::Escalation { .. } => "escalation",
         Boundary::Completion => "completion",
         Boundary::Resume { .. } => "resume",
+        Boundary::BeginRun { .. } => "begin_run",
+        Boundary::RecordEvidence { .. } => "record_evidence",
+        Boundary::Finalize { .. } => "finalize",
     }
     .to_string();
-    let (native_result, native_exit_code, stderr) = if let Boundary::Prompt { text } =
-        &request.boundary
-    {
-        if text.len() > 1024 * 1024 {
-            return Err(invalid("prompt exceeds native boundary budget"));
+
+    let outcome = match &request.boundary {
+        Boundary::Prompt { text } => {
+            if text.len() > MAX_PROMPT_BYTES {
+                return Err(invalid("prompt exceeds native boundary budget"));
+            }
+            let result = agent_eval::evaluate_prompt(text);
+            let code = if result.status == agent_eval::EvalStatus::Allow {
+                0
+            } else {
+                1
+            };
+            let native_result =
+                serde_json::to_value(result).map_err(|_| invalid("invalid safety response"))?;
+            let kernel_execution_blocked = native_result
+                .pointer("/result/reflection/execution_blocked")
+                .and_then(Value::as_bool);
+            BoundaryOutcome {
+                native_result,
+                native_exit_code: Some(code),
+                kernel_execution_blocked,
+                redacted_stderr: String::new(),
+                publication_ready: false,
+                merge_authorized: false,
+            }
         }
-        let result = agent_eval::evaluate_prompt(text);
-        let code = if result.status == agent_eval::EvalStatus::Allow {
-            0
-        } else {
-            1
-        };
-        (
-            serde_json::to_value(result).map_err(|_| invalid("invalid safety response"))?,
-            Some(code),
-            String::new(),
-        )
-    } else {
-        let args = arguments(&request.boundary)?;
-        let capture = Command::new(&kernel)
-            .current_dir(root)
-            .args(args)
-            .env("DECAPOD_AGENT_ID", &request.agent_id)
-            .bounded_capture(
-                ProcessLimits {
-                    timeout: Duration::from_secs(request.timeout_seconds),
-                    max_output_bytes: 1024 * 1024,
-                },
-                &Cancellation::default(),
-            )?;
-        if capture.termination != Termination::Exited {
-            return Err(invalid(
-                "NATIVE_BOUNDARY_INCOMPLETE: native process canceled, timed out or exceeded output budget; no success receipt",
-            ));
+        Boundary::BeginRun {
+            prompt,
+            task_id,
+            query,
+            host_administered_duties,
+        } => execute_begin_run(
+            &ctx,
+            prompt,
+            task_id.as_deref(),
+            query.as_deref(),
+            host_administered_duties.as_deref(),
+        )?,
+        Boundary::RecordEvidence { run_id, .. } => {
+            execute_record_evidence(&ctx, run_id, &request.boundary)?
         }
-        let stdout = String::from_utf8_lossy(&capture.output.stdout);
-        let value = serde_json::from_str(&stdout).map_err(|_| invalid("NATIVE_BOUNDARY_INVALID_RESPONSE: preserve native diagnostics privately; no structured kernel response"))?;
-        (
-            value,
-            capture.output.status.code(),
-            crate::core::trace::redact_string(&String::from_utf8_lossy(&capture.output.stderr)),
-        )
+        Boundary::Finalize {
+            run_id,
+            checkpoint_id,
+            summary,
+            validate,
+        } => execute_finalize(
+            &ctx,
+            run_id.as_deref(),
+            checkpoint_id.as_deref(),
+            summary.as_deref(),
+            *validate,
+        )?,
+        _ => {
+            let args = arguments(&request.boundary)?;
+            let inv = invoke_kernel(&ctx, &args)?;
+            let native_result = inv.json.ok_or_else(|| {
+                invalid(
+                    "NATIVE_BOUNDARY_INVALID_RESPONSE: preserve native diagnostics privately; no structured kernel response",
+                )
+            })?;
+            let kernel_execution_blocked = native_result
+                .pointer("/result/reflection/execution_blocked")
+                .and_then(Value::as_bool);
+            BoundaryOutcome {
+                native_result,
+                native_exit_code: inv.exit_code,
+                kernel_execution_blocked,
+                redacted_stderr: inv.redacted_stderr,
+                publication_ready: false,
+                merge_authorized: false,
+            }
+        }
     };
     if kernel_hash(&kernel)? != before {
         return Err(invalid(
             "NATIVE_BOUNDARY_KERNEL_CHANGED: retry with one pinned kernel",
         ));
     }
-    let kernel_execution_blocked = native_result
-        .pointer("/result/reflection/execution_blocked")
-        .and_then(Value::as_bool);
     Ok(Response {
         schema_version: "decapod.native-boundary-result.v1",
         agent_id: request.agent_id,
         boundary,
         kernel_sha256: before,
-        native_exit_success: native_exit_code == Some(0),
-        native_exit_code,
-        kernel_execution_blocked,
-        native_result,
-        redacted_stderr: stderr,
-        publication_ready: false,
-        merge_authorized: false,
-        limitations: "Cooperative caller must invoke every boundary and deliver returned context before tool use. Native exit status is an observation, not completion/admission authority. Host tool-result digests are declarations; this adapter does not execute arbitrary tools, authenticate human intent, intercept unrestricted shell/forge actions, or prove model delivery. Existing native owners retain custody, reflection, proof and resume decisions.",
+        native_exit_success: outcome.native_exit_code == Some(0),
+        native_exit_code: outcome.native_exit_code,
+        kernel_execution_blocked: outcome.kernel_execution_blocked,
+        native_result: outcome.native_result,
+        redacted_stderr: outcome.redacted_stderr,
+        publication_ready: outcome.publication_ready,
+        merge_authorized: outcome.merge_authorized,
+        limitations: "Cooperative caller must invoke every boundary and deliver returned context before tool use. Native exit status is an observation, not completion/admission authority. Host tool-result digests and batch evidence declarations are host-reported, not independent execution proof; this adapter does not execute arbitrary tools, authenticate human intent, intercept unrestricted shell/forge actions, bypass per-effect admission, or prove model delivery. Existing native owners retain custody, reflection, proof and resume decisions.",
     })
 }
 
