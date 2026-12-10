@@ -1,3 +1,9 @@
+## Actionable Local Datastore Contention for Execution Checks, Plan Approvals, Policy Grants & Claim Readback (#2340)
+
+Extends `#2110` and `#2204`'s bounded read-only Local contention handling so isolated, claimed Local worktrees sharing one `.decapod/data/decapod.db` never fail with raw `storage error: adapter error (Busy): step SQLite statement: database is locked (extended code 5)` or `BROKER_UNKNOWN` during `decapod govern plan approve`, `decapod govern plan check-execute`, `decapod govern policy grant`, `decapod todo work-claim`, `decapod todo claim-status`, or `decapod workspace publish` claim/head readback:
+- **Succeed within deadline under ordinary writer contention**: Non-exclusive concurrent Local SQLite writers (`BEGIN IMMEDIATE`) no longer block read-only governance checks, plan approvals, grant queries, or claim readbacks behind startup migrations, presence clock-ins, or `ensure_schema` DDL writes.
+- **Typed contention refusal under reader-blocking locks**: Under exclusive locks (`BEGIN EXCLUSIVE`), each call fails closed within its `2000ms` bounded read-only deadline with typed `LOCAL_STORE_READ_CONTENTION` / `AUTHORING_READ_CONTENTION` / `GrantRejectionReason::LocalStoreContention` diagnostics naming the safe readback or retry path, admitting zero writes and preserving existing RBAC, custody, approval, and exact-HEAD publication checks.
+
 ## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
 
 Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
@@ -1697,7 +1703,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `358dce312da31b56551e8520c54545eea1ac2407b43d60f306adae747e4f7c35`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,9 @@
+## Bounded Read-Only Local Contention Handling Across Governance & Post-CI Claim Readback (#2340)
+
+- **Shared bounded read-only probe (`src/decapod/core/db.rs`)**: Introduces `LOCAL_READ_CONTENTION_CODE` (`"LOCAL_STORE_READ_CONTENTION"`), `DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT` (`2s`), `is_local_store_read_contention`, and `with_local_readonly_bounded`, which opens `db_connect_readonly_bounded` with `250ms` attempt caps and `25ms` backoff up to `2000ms`, verifies `storage_compaction::check_read_compatibility`, and returns a typed `LOCAL_STORE_READ_CONTENTION` diagnostic with actionable retry guidance instead of raw SQLite `Busy` or `BROKER_UNKNOWN`.
+- **Zero spurious startup DDL/presence writes (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**: Adds `"work-claim"` to `todo_argv_is_mutating`'s read-only allowlist, expands `is_workspace_file_operation` to include `PlanCommand::{Approve, CheckExecute, Status}`, `PolicyCommand::{Grant, Eval}`, `TodoCommand::{WorkClaim, ClaimStatus}`, `WorkspaceCommand::Publish`, and RPC `"policy.grant.explain"`, and moves `initialize_todo_db`/`initialize_policy_db` inside `if !observing` in `plugins/policy.rs`.
+- **Read-only governance, grant & single-snapshot claim readback (`src/decapod/plan_governance.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/authoring.rs`)**: Converts `ensure_execute_ready` (and `collect_unverified_done_todos`/`count_done_todos`), `evaluate_effective_grant` (Layers 3 & 4), `enforce_task_request_if_delegated`, `find_active_task_for_checkout`, `enforce_shared_resource_available`, `claim_status`, and `get_work_claim_local` (collapsed from 4 read-write `broker.with_conn` + `ensure_schema` calls to 1 read-only snapshot) to `with_local_readonly_bounded` without altering RBAC, custody, approval, or exact-HEAD publication semantics.
+
 ## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
 
 - **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
@@ -2486,7 +2492,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `358dce312da31b56551e8520c54545eea1ac2407b43d60f306adae747e4f7c35`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
