@@ -1385,6 +1385,11 @@
       "id": "cp-spec-reviews-2294",
       "summary": "Record canonical spec reviews for #2294 native local WebAuthn authorization",
       "input_digest": "sha256:870e0f826f0bd2942e266ad1c04224467de2a3171545ecbd895b981cf4502095"
+    },
+    {
+      "id": "chk_merge_2347",
+      "summary": "Reconciled origin/master (#2347) specs, manifest, and canonical spec reviews for #2294",
+      "input_digest": "sha256:7d7e5ea41cb323bb10ccde246d6348a111ad268d1283b5abecb88effea33022e"
     }
   ],
   "intents": {
@@ -1430,33 +1435,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with local_approval.rs COSE/CBOR verifier and daemonless loopback ceremony architecture (#2294)",
-          "reviewed_code_fingerprint": "4c2140e8c2123ab3cd2cf47be9217f4f7b37a65e72b7ae22f7fc7562f81c3b78",
-          "reviewed_diff_fingerprint": "43a5e036476e1d49bdc6f6d564204be88c92be46a4f33ae75874a1e9da5d0dbc",
-          "spec_material_hash": "480ccd73cfd87d4fe1976c48223be3bcd61be76d7479bb2953c9b9452eb9484c"
+          "reason": "Reconciled #2294 and #2193 architecture specs cleanly with refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
+          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
+          "spec_material_hash": "5b314ab2b87af1f998cb85cac222189c2eaaefc7af67f4c1db9e16c26b241805"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with decapod govern policy request CLI and v2 WebAuthn receipt schema (#2294)",
-          "reviewed_code_fingerprint": "4c2140e8c2123ab3cd2cf47be9217f4f7b37a65e72b7ae22f7fc7562f81c3b78",
-          "reviewed_diff_fingerprint": "43a5e036476e1d49bdc6f6d564204be88c92be46a4f33ae75874a1e9da5d0dbc",
-          "spec_material_hash": "22326b57d2521d4b49db9303fc6697f307611690e0e437c20a2cc5aa180d3d7d"
+          "reason": "Reconciled #2294 and #2193 interface specs cleanly with refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
+          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
+          "spec_material_hash": "80e10c9979eaa917b2f34ed11719574964437db61c63727129d4a2374a55560f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No runtime operational topology changes beyond daemonless loopback ceremony documented in ARCHITECTURE.md and SECURITY.md (#2294)",
-          "reviewed_code_fingerprint": "4c2140e8c2123ab3cd2cf47be9217f4f7b37a65e72b7ae22f7fc7562f81c3b78",
-          "reviewed_diff_fingerprint": "43a5e036476e1d49bdc6f6d564204be88c92be46a4f33ae75874a1e9da5d0dbc",
-          "spec_material_hash": "1913ef8cc3df0a2f48c054c54b9af9c2260440dc86570195a178d23b58501b4a"
+          "reason": "No runtime operational topology changes beyond daemonless loopback ceremony documented in ARCHITECTURE.md and SECURITY.md (#2294).",
+          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
+          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
+          "spec_material_hash": "bd35c2db83e5be170cd7d4f9364f6c964a9e0dc16cdbb1ff560a683ba986c695"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with WebAuthn UV=1/UP=1, rpIdHash, CSRF/DNS-rebinding, and repo-pinned signer boundaries (#2294)",
-          "reviewed_code_fingerprint": "4c2140e8c2123ab3cd2cf47be9217f4f7b37a65e72b7ae22f7fc7562f81c3b78",
-          "reviewed_diff_fingerprint": "43a5e036476e1d49bdc6f6d564204be88c92be46a4f33ae75874a1e9da5d0dbc",
+          "reason": "Updated SECURITY.md with WebAuthn UV=1/UP=1, rpIdHash, CSRF/DNS-rebinding, and repo-pinned signer boundaries (#2294) after origin/master merge.",
+          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
+          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
           "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
@@ -1468,7 +1473,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796899755Z"
+      "updated_at": "1796904144Z"
     },
     "trajectory": {
       "active_boundaries": [
