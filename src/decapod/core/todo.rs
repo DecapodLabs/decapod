@@ -5982,6 +5982,19 @@ fn exclusive_lease_proof_gate_on_conn(
         }
         return Ok(None);
     }
+    let requires_delegated_grant =
+        crate::core::effective_grant::task_requires_delegated_grant_on_conn(conn, task_id)?;
+    let message = if requires_delegated_grant {
+        format!(
+            "Task {task_id} holds an exclusive lease ({}) on a scoped or delegated task; complete with --validated after proof while holding custody (yielding the lease denies plain completion)",
+            lifecycle.as_str()
+        )
+    } else {
+        format!(
+            "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof, or yield the lease first",
+            lifecycle.as_str()
+        )
+    };
     Ok(Some(serde_json::json!({
         "ts": now_iso(),
         "cmd": "todo.done",
@@ -5991,15 +6004,32 @@ fn exclusive_lease_proof_gate_on_conn(
         "result": {
             "status": "conflict",
             "resolution": "proof_required",
-            "message": format!(
-                "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof, or yield the lease first",
-                lifecycle.as_str()
-            ),
+            "message": message,
             "lease_lifecycle": lifecycle.as_str(),
             "assigned_to": assigned_to,
             "last_verified_status": effective
         }
     })))
+}
+
+fn map_todo_done_grant_denial(task_id: &str, error: error::DecapodError) -> error::DecapodError {
+    match error {
+        error::DecapodError::ValidationError(reason)
+        | error::DecapodError::PolicyDenied(reason) => {
+            let detail = if reason.starts_with("GRANT_CUSTODY_NOT_HELD:")
+                || reason.starts_with("GRANT_LEASE_UNSPECIFIED:")
+                || reason.starts_with("GRANT_LEASE_EXPIRED:")
+            {
+                format!(
+                    "{reason}; scoped or delegated tasks require active exclusive custody to complete — reclaim custody with `decapod todo claim --id {task_id}` and complete with `decapod todo done --id {task_id} --validated` after proof (or `decapod todo done --id {task_id} --validated --commit <sha>` for historical proof)"
+                )
+            } else {
+                reason
+            };
+            error::DecapodError::MutationRejectedBeforeWrite(detail)
+        }
+        other => other,
+    }
 }
 
 #[cfg(test)]
@@ -10309,7 +10339,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     &task_id,
                     None,
                     &[],
-                )?;
+                )
+                .map_err(|error| map_todo_done_grant_denial(&task_id, error))?;
                 if crate::plan_governance::load_plan(&project_root)?.is_some() {
                     crate::plan_governance::ensure_execute_ready(
                         crate::plan_governance::ExecuteCheckInput {
@@ -10388,7 +10419,14 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     "task.done",
                     serde_json::json!({}),
                     prepared.as_ref(),
-                )?
+                )
+                .map_err(|error| match error {
+                    // The broker policy gate runs before entering the task transaction.
+                    error::DecapodError::PolicyDenied(reason) => {
+                        error::DecapodError::MutationRejectedBeforeWrite(reason)
+                    }
+                    other => other,
+                })?
             };
             if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
                 out["completion"] = "historical_validation".into();
@@ -11006,7 +11044,8 @@ where
             task_id,
             None,
             &[],
-        )?;
+        )
+        .map_err(|error| map_todo_done_grant_denial(task_id, error))?;
         if crate::plan_governance::load_plan(&project_root)?.is_some() {
             crate::plan_governance::ensure_execute_ready(
                 crate::plan_governance::ExecuteCheckInput {
