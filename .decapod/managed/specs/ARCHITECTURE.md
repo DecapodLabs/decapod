@@ -1,3 +1,14 @@
+## Physically Zero-Write Read-Only Observability RPC Dispatch and Ephemeral SQLite Snapshot Isolation (#2247)
+
+- **Early read-only RPC dispatch & trace suppression (`src/decapod/lib.rs`)**:
+  - Adds `is_allowlisted_readonly_observe_rpc(op)` backed by `core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS`.
+  - Adds an early `Command::Rpc(rpc_cli)` match arm in `run()` before the shared Local startup fallback (`ensure_storage_dir`, `migration::check_and_migrate_with_backup_report`, `workspace::prune_stale_worktree_config`, `todo::clock_in_agent_presence`), validating `.decapod/config.toml` read-only via `load_project_config_if_present(&workspace_root)?` so invalid/unsupported backend configurations still fail closed with zero writes before invoking `run_rpc_command`.
+  - Guards both `trace::append_trace` call sites (`emit_rpc_error_response` and `dispatch_rpc_request_internal`) with `if !is_allowlisted_readonly_observe_rpc(&request.op)` so CLI `--op`, `--stdin`, HTTP loopback, and `execute_library_rpc` observation calls never write `.decapod/data/traces.jsonl`.
+- **Zero-write SQLite live-WAL snapshot seam (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`)**:
+  - Adds `StorageLock::acquire_existing_shared_readonly(db_path, timeout) -> Result<Option<Self>, DecapodError>` opening `*.lock` strictly with `File::open` (`O_RDONLY`, returning `Ok(None)` on `NotFound`) while preserving `STORAGE_LOCK_TIMEOUT` contention detection against active exclusive maintenance locks.
+  - Adds `ReadonlySnapshotConnection` (wrapping `dactyl_db`-backed `Connection` + `tempfile::TempDir` with `Deref<Target = Connection>`) and `db::db_connect_readonly_snapshot_bounded(db_path, timeout)` which copies `decapod.db` plus any active `-wal`/`-journal` sidecars into a private temp directory, performs temp-copy-only WAL passive checkpointing / journal recovery, and opens the temp copy via Dactyl `AccessMode::ReadOnly`.
+  - Wires `observability_projections::snapshot::open_sqlite_readonly`, `projection_budget::project_events_read_only`, and `telemetry::collect_workspace_diagnostic_telemetry` onto `db_connect_readonly_snapshot_bounded`, eliminating `decapod.db-shm` offset-104 reader-mark mutations and `decapod.db.lock` creation while preserving visibility of newly committed uncheckpointed WAL events.
+
 ## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
 
 - **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
@@ -2486,7 +2497,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `9c2c54e6158b3621b10e8cdd8b9fb3a17dcb9c7d44b25a7dfe88ee094025e605`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
