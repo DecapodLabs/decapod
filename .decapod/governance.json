@@ -1165,6 +1165,15 @@
         "decapod:0.183.0",
         "test:context_capsule_rpc"
       ]
+    },
+    {
+      "id": "chk-2274-reviews-0889e9e3e",
+      "summary": "chore(governance): record post-merge (0889e9e3e) canonical spec reviews for #2274",
+      "input_digest": "sha256:fb985ea4916bafd1bc99c02f4c51be6d1f33a53fc187e6f23c1ec498cc3ec5cb",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
     }
   ],
   "intents": {
@@ -1209,33 +1218,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
-          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
-          "spec_material_hash": "9381d7bf3f6918efdcf6de71b69f4b839c7c446fe2f8772f07ab0d5bda236623"
+          "reason": "Post-merge (0889e9e3e) canonical review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
+          "reviewed_code_fingerprint": "00a7a34c0ddd7daafc2e95db509c73b40023badbbf2f435d6f19ea224ad44552",
+          "reviewed_diff_fingerprint": "f2a6a650df3d6486b021d1d31cdba1e63899101342d8bec237ca55b5ed310816",
+          "spec_material_hash": "c0882b21de108fda01cf236444812717bb26e39a1543ddf113457a6cbfdc1908"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
-          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
-          "spec_material_hash": "207cd4e1bd5640265281025963c3242555f7029040b0892b5e7b7e751e340417"
+          "reason": "Post-merge (0889e9e3e) canonical review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
+          "reviewed_code_fingerprint": "00a7a34c0ddd7daafc2e95db509c73b40023badbbf2f435d6f19ea224ad44552",
+          "reviewed_diff_fingerprint": "f2a6a650df3d6486b021d1d31cdba1e63899101342d8bec237ca55b5ed310816",
+          "spec_material_hash": "b07432e22b82de2bf01984e2ffd8d789884d4b8ff39c6b3bda8fab7ab2f6a29f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
-          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
-          "spec_material_hash": "cbdfec36272cd971c85674889c7ee63e8dcb19ace8cf61d000bc39baa9af956e"
+          "reason": "Post-merge (0889e9e3e) canonical review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
+          "reviewed_code_fingerprint": "00a7a34c0ddd7daafc2e95db509c73b40023badbbf2f435d6f19ea224ad44552",
+          "reviewed_diff_fingerprint": "f2a6a650df3d6486b021d1d31cdba1e63899101342d8bec237ca55b5ed310816",
+          "spec_material_hash": "f42f87c4148a3e6dcb194c5610ee047b8cb6c2d3fa61b466a21f3a50bc32149a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Tiered context projections in context.resolve (#2274) preserve all security mandates, session enforcement, and authority boundaries unchanged; no material SECURITY.md prose change needed.",
-          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
+          "reason": "Post-merge (0889e9e3e) review: #2274 preserves all security mandates, session enforcement, and authority boundaries unchanged; no material SECURITY.md prose change needed.",
+          "reviewed_code_fingerprint": "00a7a34c0ddd7daafc2e95db509c73b40023badbbf2f435d6f19ea224ad44552",
+          "reviewed_diff_fingerprint": "f2a6a650df3d6486b021d1d31cdba1e63899101342d8bec237ca55b5ed310816",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1247,7 +1256,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796915938Z"
+      "updated_at": "1796921072Z"
     },
     "trajectory": {
       "active_boundaries": [
