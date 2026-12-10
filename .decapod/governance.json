@@ -1538,6 +1538,11 @@
       "id": "cloud-consent-reconcile-prose-4f96cbd2c-VALIDATION",
       "summary": "Preserve the authored contract in VALIDATION",
       "input_digest": "sha256:76b5af3d83e3af9384e30f5c7a582f3f7176c275fee3a1acbc060dfac9536792"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-4f96cbd2c-.manifest.json",
+      "summary": "Refresh reviewed release evidence in .manifest.json",
+      "input_digest": "sha256:e83401929538ca8267e4ff39c93b2eb568b848e2de0013629fd29d3324a3548c"
     }
   ],
   "intents": {
