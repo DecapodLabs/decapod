@@ -1137,6 +1137,11 @@
       "id": "workspace-governance-retention-merge-2332",
       "summary": "Integrate accepted standalone Git history protection",
       "input_digest": "sha256:8948e71d126a4565c754d11b7597a9c1f1eaf298841d3bc92393d0f928b87416"
+    },
+    {
+      "id": "workspace-governance-retention-merge-01828",
+      "summary": "Integrate released Decapod v0.182.8",
+      "input_digest": "sha256:7c6e356ef734f56855fd25ec0e1ecb0245521ca61cd8bf29fd2cb9c23bb905b1"
     }
   ],
   "intents": {

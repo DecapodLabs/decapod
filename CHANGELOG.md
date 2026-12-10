@@ -7,6 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.8](https://github.com/DecapodLabs/decapod/compare/v0.182.7...v0.182.8) - 2026-12-10
+
+### Other
+
+- Refresh .manifest.json for standalone Git history preservation
+- Refresh VALIDATION.md for standalone Git history preservation
+- Refresh SEMANTICS.md for standalone Git history preservation
+- Refresh SECURITY.md for standalone Git history preservation
+- Refresh README.md for standalone Git history preservation
+- Refresh OPERATIONS.md for standalone Git history preservation
+- Refresh INTERFACES.md for standalone Git history preservation
+- Refresh INTENT.md for standalone Git history preservation
+- Refresh ARCHITECTURE.md for standalone Git history preservation
+- Refresh Dockerfile.decapod for standalone Git history preservation
+- Record standalone Git history preservation verification
+- Preserve standalone Git proof in VALIDATION.md
+- Preserve standalone Git proof in OPERATIONS.md
+- Preserve standalone Git proof in workspace_gc_storage_2034_2035.rs
+- Integrate accepted bounded workspace reclamation
+- Refresh .manifest.json against the accepted lifecycle ledger
+- Refresh VALIDATION.md against the accepted lifecycle ledger
+- Refresh SEMANTICS.md against the accepted lifecycle ledger
+- Refresh SECURITY.md against the accepted lifecycle ledger
+- Refresh README.md against the accepted lifecycle ledger
+- Refresh OPERATIONS.md against the accepted lifecycle ledger
+- Refresh INTERFACES.md against the accepted lifecycle ledger
+- Refresh INTENT.md against the accepted lifecycle ledger
+- Refresh ARCHITECTURE.md against the accepted lifecycle ledger
+- Bind workspace proof to the accepted ledger checks
+- Integrate accepted lifecycle ledger and capacity changes
+- Refresh .manifest.json for standalone Git uniqueness
+- Refresh VALIDATION.md for standalone Git uniqueness
+- Refresh SEMANTICS.md for standalone Git uniqueness
+- Refresh SECURITY.md for standalone Git uniqueness
+- Refresh README.md for standalone Git uniqueness
+- Refresh OPERATIONS.md for standalone Git uniqueness
+- Refresh INTERFACES.md for standalone Git uniqueness
+- Refresh INTENT.md for standalone Git uniqueness
+- Refresh ARCHITECTURE.md for standalone Git uniqueness
+- Refresh Dockerfile.decapod for standalone Git uniqueness
+- Record verified standalone Git uniqueness
+- Record ref and non-HEAD reflog preservation evidence
+- Document standalone Git history retention gates
+- Preserve private standalone refs and reflog history before reclamation
+- Reproduce standalone retirement with unique Git references
+- Record standalone Git history preservation scope
+
 ## [0.182.7](https://github.com/DecapodLabs/decapod/compare/v0.182.6...v0.182.7) - 2026-12-09
 
 ### Other
