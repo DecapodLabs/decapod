@@ -5,6 +5,11 @@
 - **Self-hosted forge readiness (Forgejo, Gitea, GitLab, bare SSH Git)**: Declare `[proof.carrier]` (`schema = "decapod.proof-carrier.v1"`, `forge`, `executor`, and `[proof.carrier.git_acceptance]`) alongside `[proof.required_profile]` (`repo.pr-readiness.v1`) and `[proof.repository_contract]` on the accepted base branch. Running plain `decapod validate --format json` establishes `publication_ready = true` under honest `delivery_tier = "git_published"` (`forge_admitted = false`) without requiring `gh`, GitHub Actions, or Buildkite, and writes `git-acceptance.json` (plus `carrier-container.json` or `carrier-proof-verified.json`) into the private evidence directory.
 - **External runner proof supply**: For `forgejo_actions`, `gitea_actions`, `gitlab_ci`, or `custom_runner` carriers, supply the runner's Ed25519-signed `CarrierProofEnvelope` from a path strictly outside the repository checkout via `--carrier-proof <FILE>`, `DECAPOD_CARRIER_PROOF_PATH`, or an accepted external `attestation_file`. Inside Forgejo Actions (`FORGEJO_ACTIONS=true`), Gitea Actions (`GITEA_ACTIONS=true`), or GitLab CI (`GITLAB_CI=true`), `decapod validate` runs bounded `ci_local` checks (`publication_ready = false`) rather than self-certifying publication readiness.
 
+## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
+
+- **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
+- **Verify active claim and exact HEAD before publication**: Continued publication attempts after contention re-check the live Local claim and exact candidate `HEAD` before admitting any push or PR mutation.
+
 ## Inspecting Advisory Actor Autonomy Safely (#2193)
 
 - **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
@@ -599,8 +604,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `129f343552b13619d3231364735ad782135dc1af27ef5c6f38af2035261df809`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
+- Repository signal fingerprint: `4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

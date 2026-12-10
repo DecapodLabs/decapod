@@ -1122,6 +1122,11 @@
       "id": "chk-2272-final-gov",
       "summary": "chore(govern): record #2272 trajectory, supported claim, spec reviews, and final checkpoint",
       "input_digest": "sha256:12e34bbd0979fb1ac3e91eac73f9dfaeccefac32d4a34ea88ae3fec02099fa44"
+    },
+    {
+      "id": "chk-2272-merge-0889e9e3e",
+      "summary": "chore(merge): reconcile with origin/master 0889e9e3e (#2272)",
+      "input_digest": "sha256:521cf181bd13d7afafdfbb19991713fbe9a47f71e3f44fbe0f0f5609a8e61595"
     }
   ],
   "intents": {
