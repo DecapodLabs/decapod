@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.184.0](https://github.com/DecapodLabs/decapod/compare/v0.183.0...v0.184.0) - 2026-12-10
+
+### Added
+
+- *(cli)* add basic-trust decapod govern policy request command ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(validate)* re-verify consumed WebAuthn receipts and guide policy request ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* verify v2 WebAuthn ES256 receipts alongside v1 Ed25519 signers ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(core)* export local_approval module ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* add native local WebAuthn ES256 UV=1 approval ceremony ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+
+### Fixed
+
+- *(plan)* preserve StorageError on missing tasks table in ensure_execute_ready ([#2340](https://github.com/DecapodLabs/decapod/pull/2340))
+- *(local)* return actionable contention from execution checks, grants, and claim readback ([#2340](https://github.com/DecapodLabs/decapod/pull/2340))
+
+### Other
+
+- *(govern)* record post-merge canonical spec reviews for #2294
+- reconcile origin/master ([#2345](https://github.com/DecapodLabs/decapod/pull/2345)) into #2294 with checkpoint
+- *(govern)* refresh canonical spec reviews after v0.183.0 projections
+- *(govern)* refresh spec reviews after origin/master 5df85b0bb merge ([#2340](https://github.com/DecapodLabs/decapod/pull/2340))
+- *(managed)* pin Dockerfile.decapod to v0.183.0 ([#2340](https://github.com/DecapodLabs/decapod/pull/2340))
+- *(merge)* reconcile with origin/master 5df85b0bb ([#2340](https://github.com/DecapodLabs/decapod/pull/2340))
+- *(specs)* refresh .manifest.json pin for v0.183.0
+- *(release)* refresh Dockerfile.decapod pin for v0.183.0
+- reconcile origin/master (v0.183.0) into #2294 with checkpoint
+- reconcile origin/master ([#2347](https://github.com/DecapodLabs/decapod/pull/2347)) into #2294 with checkpoint
+- *(governance)* record canonical spec reviews and checkpoint for #2294
+- *(governance)* record trajectory and final checkpoint for #2294
+- *(decapod)* pin managed Dockerfile to released Decapod v0.182.9 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* refresh managed spec manifest for v0.182.9 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* refresh VALIDATION.md attestation ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* refresh SEMANTICS.md attestation ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* refresh specs README.md attestation ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* refresh OPERATIONS.md attestation ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* document WebAuthn UV=1 and loopback CSRF security boundaries ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* document govern policy request and v2 receipt interfaces ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* document local WebAuthn ceremony architecture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* document native local WebAuthn authorization intent ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(agent)* update RiskGate recovery guidance with decapod govern policy request ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(agent)* document native local WebAuthn policy request workflow ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* add WebAuthn UV=1 ceremony positive and negative-control tests ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(governance)* initialize approved plan, claim, and recovery for #2294
+
 ## [0.183.0](https://github.com/DecapodLabs/decapod/compare/v0.182.9...v0.183.0) - 2026-12-10
 
 ### Added

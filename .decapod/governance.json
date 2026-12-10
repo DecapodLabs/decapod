@@ -1133,6 +1133,11 @@
       "id": "chk-2356-post-merge-reviews",
       "summary": "chore(govern): record post-merge canonical spec reviews for #2356",
       "input_digest": "sha256:3cb3c9d49f31dde2d72463b019fcf53262cc6b6f13514f8f6514771ec7f412bd"
+    },
+    {
+      "id": "chk-2356-merge-v01840",
+      "summary": "merge: reconcile origin/master (v0.184.0 #2355) into #2356 with refreshed specs and checkpoint",
+      "input_digest": "sha256:41741492899c5548c3556ed69d405d2206e2472ed0ed7c188244348779250ca4"
     }
   ],
   "intents": {
