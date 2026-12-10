@@ -5,6 +5,10 @@
 - **RPC / Interop negotiation**: External orchestrators discover `rpc:workspace.attach` and `rpc:workspace.detach` via `decapod rpc --op interop.manifest`, verify zero guard drift via `interop.drift.check`, and bind/release custody via `decapod rpc --op workspace.attach --params '{"task_id":"<id>","external_ref":"<ref>"}'` and `decapod rpc --op workspace.detach --params '{}'`.
 - **Cooperative native boundary**: Hosts using `decapod.native-boundary.v1` invoke `decapod infer boundary --input <json>` with `boundary.kind = "workspace_attach"` or `"workspace_detach"`. Detach releases custody without deleting or mutating external worktree files and fails closed on Decapod-managed worktrees.
 
+## Inspecting Advisory Actor Autonomy Safely (#2193)
+
+- **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
+
 ## Managing Workspace Storage, Post-Merge GC, Dactyl 0.24.0 Cleanup Drivers, and Legacy Backfill (#2034, #2035)
 
 - **Inspect physical storage & amplification**: Run `decapod workspace storage --json` (or RPC `workspace.storage`) to inspect allocated physical bytes (`blocks * 512`), apparent vs shared/COW bytes, hardlink deduplication, and all nine #2035 categories without modifying repository state.
@@ -595,7 +599,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c`
+- Repository signal fingerprint: `77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

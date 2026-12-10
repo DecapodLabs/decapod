@@ -5,6 +5,13 @@ Completes external orchestrator parity atop `#2215` by exposing `workspace.attac
 - **Negotiated catalog & zero authorization drift (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `rpc:workspace.attach` and `rpc:workspace.detach` with `session_required = true` (strictly aligned with `interop.drift.check` and `rpc_op_bypasses_session`), reusing `workspace::attach_external_workspace` and `workspace::detach_external_workspace` without weakening protected-branch, symlink, Cloud, or `decapod_managed` worktree boundaries.
 - **Cooperative host boundary (`src/decapod/core/interop/native_boundary.rs`)**: Adds `Boundary::WorkspaceAttach` (`workspace_attach`) and `Boundary::WorkspaceDetach` (`workspace_detach`) with bounded secret-free label validation so external orchestrators and embedded runtimes can attach and detach externally provisioned Git worktrees through one uniform contract while preserving external worktree files on detach.
 
+## Actor-Attributed Advisory Health Autonomy Assessments (#2193)
+
+Ensures `decapod govern health autonomy --id <actor>` (`health::get_autonomy` / `health::get_autonomy_at`) characterizes only what is independently known about that specific actor within the current repository scope rather than attributing repository-wide claim totals to every actor:
+
+- **Strict separation of repository claim health vs individual actor evidence (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`)**: Repository claim inspection (`health inspect`, `health list`, `health get`) continues evaluating all canonical `proof_events` independently, while `get_autonomy` evaluates strictly read-only (`AccessMode::ReadOnly`, never calling `initialize_health_db` or mutating SQLite) over `proof_events` joined to canonical `events` (`stream = "assurance"`, `event_type = "health.proof.observed"`, exact `actor == actor_id`, `provenance == "observed_execution"`, matching canonical store `scope`, and not revoked via `health.proof.revoked`).
+- **Explicit advisory-only boundary & fail-closed Cloud refusal**: Marks every `AutonomyStatus` with `advisory_only = true` and `authoritative_grant = false` (no authorization consumer derives grants from autonomy tiers), returns `HEALTH_ACTOR_EVIDENCE_UNQUALIFIED` with zero individual counts when an actor has no qualified observed proof history (including legacy unattributed, self-asserted, cross-scope, revoked, or expired/stale proofs), preserves `HEALTH_ACTOR_NO_AUDIT` for unknown actors, and fails closed on Cloud repositories with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED` without opening local SQLite.
+
 ## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
 
 Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
@@ -1704,7 +1711,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c`
+- Repository signal fingerprint: `77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

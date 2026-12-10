@@ -7,6 +7,13 @@
   - `{"kind": "workspace_attach", "task_id": "<id>", "external_ref": "<optional-label>"}` and `{"kind": "workspace_detach"}` under `decapod.native-boundary.v1` (`decapod infer boundary --input <file>`).
 - **Conformance coverage (`tests/external_workspace_2215.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**: `external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270` verifies `interop.manifest` advertisement, clean `interop.drift.check`, RPC attach/detach preserving external worktree files, `decapod infer boundary` round-trip, and fail-closed refusal on managed worktrees.
 
+## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
+
+- **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
+- **Rust APIs (`src/decapod/plugins/health.rs`)**: Exports `get_autonomy_at(store, actor_id, now_secs)`, `record_observed_proof_for_actor(...)`, `revoke_actor_proof_evidence(...)`, and `ActorEvidenceUnqualifiedCounts`.
+- **CLI & fail-closed contracts (`decapod govern health autonomy --id <actor>`)**: Executes read-only without mutating `.decapod/data/decapod.db`, fails closed with `HEALTH_ACTOR_NO_AUDIT` for unknown actors, returns `HEALTH_ACTOR_EVIDENCE_UNQUALIFIED` with zero counts when no qualified actor-attributed proofs exist, and fails closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED` on `[repo].backend = "cloud"`.
+- **Verification (`tests/health_inspection_2194.rs`, `tests/unit/plugins/health_tests.rs`)**: Covers unknown actors, two actors with distinct histories, unattributed legacy proofs, self-asserted provenance, cross-scope proofs, duplicate passes, SLA expiry, revocation, observed failures, read-only byte-identity, and Cloud refusal.
+
 ## Supervisory Re-entry Projection & Phase 2 Read-Side Observation Contract (#2053, #2054, #2277)
 
 - **RPC & HTTP observability surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
@@ -3073,7 +3080,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c`
+- Repository signal fingerprint: `77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
