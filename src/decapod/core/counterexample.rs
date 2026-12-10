@@ -1720,6 +1720,7 @@ mod tests {
             ],
             blockers: vec![],
             evidence_path: None,
+            carrier: None,
             completed_evidence: None,
         }
     }
