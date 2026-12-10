@@ -2039,3 +2039,303 @@ fn standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs() {
         "tag"
     );
 }
+
+struct DelayedPrProvider {
+    delay: Duration,
+    by_branch: HashMap<String, Result<Option<PrMetadata>, String>>,
+}
+
+impl PrMergeProvider for DelayedPrProvider {
+    fn lookup_pr(
+        &self,
+        _repo_slug: &str,
+        branch: &str,
+        _head_oid: &str,
+    ) -> Result<Option<PrMetadata>, DecapodError> {
+        if !self.delay.is_zero() {
+            std::thread::sleep(self.delay);
+        }
+        match self.by_branch.get(branch) {
+            Some(Ok(pr)) => Ok(pr.clone()),
+            Some(Err(msg)) => Err(DecapodError::ValidationError(msg.clone())),
+            None => Ok(None),
+        }
+    }
+}
+
+#[test]
+fn final_slow_clone_is_preserved_and_can_retry_after_budget_expiry() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let accepted = git(&root, &["rev-parse", "master"]);
+    let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/master", &accepted],
+    );
+    // Seed inherited lightweight and annotated tags so the clone mirrors a real
+    // repository ref inventory during batched canonical ref comparison.
+    for idx in 0..25 {
+        git(
+            &root,
+            &["update-ref", &format!("refs/tags/v0.180.{idx}"), &accepted],
+        );
+    }
+    git(
+        &root,
+        &[
+            "-c",
+            "tag.gpgsign=false",
+            "tag",
+            "-am",
+            "annotated release tag",
+            "v0.181.0",
+        ],
+    );
+
+    let branch = "agent/fixture/slow-final";
+    let clone = create_registered_clone(&root, "clone-slow-final", branch);
+    let clone_canonical = clone.canonicalize().unwrap();
+    let repo = workspace_ledger::canonical_repo_id(&root);
+    let pr = PrMetadata {
+        repo: repo.clone(),
+        number: 2281,
+        state: "MERGED".into(),
+        merged: true,
+        is_draft: false,
+        head_oid: accepted.clone(),
+        head_repo: Some(repo),
+        base_ref: "master".into(),
+        merge_commit_oid: Some(accepted.clone()),
+        merged_at: Some("2026-12-08T00:00:00Z".into()),
+        observation_digest: Some(format!("sha256:{}", "a".repeat(64))),
+    };
+
+    let slow_provider = DelayedPrProvider {
+        delay: Duration::from_millis(120),
+        by_branch: HashMap::from([(branch.to_string(), Ok(Some(pr.clone())))]),
+    };
+
+    // 1. Bounded dry-run exceeding max_wall_clock on the single final candidate
+    //    must report budget_exhausted=true, remaining_candidates=1, and zero partial results.
+    let dry = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: true,
+            max_wall_clock: Some(Duration::from_millis(40)),
+            ..Default::default()
+        },
+        Some(&slow_provider),
+        None,
+    )
+    .unwrap();
+    assert!(
+        dry.budget_exhausted,
+        "single slow candidate must report budget_exhausted=true: {dry:?}"
+    );
+    assert_eq!(dry.remaining_candidates, 1, "{dry:?}");
+    assert_eq!(dry.evaluated_candidates, 0, "{dry:?}");
+    assert!(dry.would_reclaim.is_empty(), "{dry:?}");
+    assert!(dry.reclaimed.is_empty(), "{dry:?}");
+    assert!(dry.skipped.is_empty(), "{dry:?}");
+    assert_eq!(dry.physical_bytes_reclaimed, 0);
+    assert_eq!(dry.apparent_bytes_reclaimed, 0);
+    assert!(clone.exists());
+
+    // 2. Bounded apply exceeding max_wall_clock must defer cleanup, preserve the clone,
+    //    and leave its ledger state unmutated for safe retry.
+    let deferred = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            max_wall_clock: Some(Duration::from_millis(40)),
+            ..Default::default()
+        },
+        Some(&slow_provider),
+        None,
+    )
+    .unwrap();
+    assert!(
+        deferred.budget_exhausted,
+        "apply pass on single slow candidate must report budget_exhausted=true: {deferred:?}"
+    );
+    assert_eq!(deferred.remaining_candidates, 1, "{deferred:?}");
+    assert_eq!(deferred.evaluated_candidates, 0, "{deferred:?}");
+    assert!(deferred.reclaimed.is_empty(), "{deferred:?}");
+    assert!(deferred.skipped.is_empty(), "{deferred:?}");
+    assert_eq!(deferred.physical_bytes_reclaimed, 0);
+    assert_eq!(deferred.apparent_bytes_reclaimed, 0);
+    assert!(
+        clone.exists(),
+        "timed-out clone must remain preserved on disk"
+    );
+    let preserved_rec = workspace_ledger::list_resources(&root)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.canonical_path == clone_canonical)
+        .expect("ledger record must remain present");
+    assert_eq!(preserved_rec.state, ManagedResourceState::Active);
+    assert!(preserved_rec.reclaim_receipt.is_none());
+
+    // 3. Adding a unique local branch blocks reclamation on retry (preserving uniqueness checks).
+    let unique_commit = git(
+        &clone,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &accepted,
+            "-m",
+            "unique local branch work",
+        ],
+    );
+    git(
+        &clone,
+        &[
+            "update-ref",
+            "refs/heads/unique-retry-guard",
+            &unique_commit,
+        ],
+    );
+
+    let fast_provider = DelayedPrProvider {
+        delay: Duration::ZERO,
+        by_branch: HashMap::from([(branch.to_string(), Ok(Some(pr)))]),
+    };
+    let blocked = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            max_wall_clock: Some(Duration::from_secs(10)),
+            ..Default::default()
+        },
+        Some(&fast_provider),
+        None,
+    )
+    .unwrap();
+    assert!(!blocked.budget_exhausted, "{blocked:?}");
+    assert_eq!(blocked.remaining_candidates, 0, "{blocked:?}");
+    assert_eq!(blocked.evaluated_candidates, 1, "{blocked:?}");
+    assert!(blocked.reclaimed.is_empty(), "{blocked:?}");
+    assert!(
+        blocked
+            .skipped
+            .iter()
+            .any(|s| s.reason == "extra_local_refs"),
+        "unique local ref must block reclamation on retry: {blocked:?}"
+    );
+    assert!(clone.exists());
+
+    // 4. Removing the unique ref lets the retry reclaim the exact clone with a receipt,
+    //    while preserving the canonical checkout.
+    git(
+        &clone,
+        &["update-ref", "-d", "refs/heads/unique-retry-guard"],
+    );
+    let reclaimed = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            max_wall_clock: Some(Duration::from_secs(10)),
+            ..Default::default()
+        },
+        Some(&fast_provider),
+        None,
+    )
+    .unwrap();
+    assert!(!reclaimed.budget_exhausted, "{reclaimed:?}");
+    assert_eq!(reclaimed.remaining_candidates, 0, "{reclaimed:?}");
+    assert_eq!(reclaimed.evaluated_candidates, 1, "{reclaimed:?}");
+    assert_eq!(reclaimed.reclaimed.len(), 1, "{reclaimed:?}");
+    assert!(reclaimed.reclaimed[0].receipt_id.is_some());
+    assert!(reclaimed.reclaimed[0].cleanup_effect_digest.is_some());
+    assert!(reclaimed.physical_bytes_reclaimed > 0);
+    assert!(
+        !clone.exists(),
+        "eligible retry must reclaim the exact clone"
+    );
+    assert!(
+        root.join("README.md").is_file(),
+        "canonical checkout must be preserved"
+    );
+    assert!(
+        root.join(".decapod/data/decapod.db").is_file(),
+        "canonical ledger must be preserved"
+    );
+
+    let final_rec = workspace_ledger::list_resources(&root)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.canonical_path == clone_canonical)
+        .expect("reclaimed ledger record must remain queryable");
+    assert_eq!(final_rec.state, ManagedResourceState::Reclaimed);
+    let receipt = final_rec
+        .reclaim_receipt
+        .expect("reclaim receipt must be persisted");
+    assert!(receipt.physical_bytes_reclaimed > 0);
+    receipt
+        .cleanup_effect_receipt
+        .expect("cleanup effect receipt must be sealed")
+        .validate()
+        .expect("cleanup effect receipt must validate");
+}
+
+#[test]
+fn expired_budget_defers_single_scratch_candidate_and_recovers_on_retry() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+
+    let scratch = temp.path().join("scratch-budget-2281");
+    fs::create_dir_all(&scratch).unwrap();
+    fs::write(scratch.join("artifact.rlib"), vec![0x55u8; 64 * 1024]).unwrap();
+    let mut rec = workspace_ledger::register_build_scratch_resource(
+        &root,
+        &scratch,
+        ToolKind::Cargo,
+        Some("bugs_2281_scratch".to_string()),
+        None,
+    )
+    .unwrap();
+    rec.owner.owner_pid = Some(999_999);
+    workspace_ledger::register_resource(&root, rec).unwrap();
+
+    // Zero wall-clock budget defers the single scratch candidate with no partial totals or deletion.
+    let deferred = workspace_gc::run_gc(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            include_scratch: true,
+            max_wall_clock: Some(Duration::ZERO),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(deferred.budget_exhausted, "{deferred:?}");
+    assert_eq!(deferred.remaining_candidates, 1, "{deferred:?}");
+    assert_eq!(deferred.evaluated_candidates, 0, "{deferred:?}");
+    assert!(deferred.reclaimed.is_empty(), "{deferred:?}");
+    assert_eq!(deferred.physical_bytes_reclaimed, 0);
+    assert!(scratch.exists(), "deferred scratch must remain intact");
+
+    // Subsequent pass with budget reclaims cleanly.
+    let reclaimed = workspace_gc::run_gc(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            include_scratch: true,
+            max_wall_clock: Some(Duration::from_secs(10)),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(!reclaimed.budget_exhausted, "{reclaimed:?}");
+    assert_eq!(reclaimed.remaining_candidates, 0, "{reclaimed:?}");
+    assert_eq!(reclaimed.reclaimed.len(), 1, "{reclaimed:?}");
+    assert!(!scratch.exists(), "eligible retry must reclaim scratch");
+}
