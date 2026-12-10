@@ -1,3 +1,13 @@
+## Bounded Machine-Native Read-Only Claim Health Inspection Architecture (#2194)
+
+- **Shared single-snapshot read-only primitives (`src/decapod/plugins/health.rs`)**:
+  - Extracts `inspect_claim_json` / `inspect_claim_json_at` and `list_claims_json` / `list_claims_json_at` shared by both CLI (`run_health_inspection`) and RPC (`execute_health_inspection_rpc` / `run_health_inspection_rpc`).
+  - Evaluates all claims inside one `DactylBridge::open_canonical(store_root, AccessMode::ReadOnly)` deferred read transaction (`bridge.inspect_snapshot`) against one `evaluated_at_epoch_s` clock per request, never querying or modifying `health_cache`, initializing tables, or acquiring write custody.
+  - Supports deterministic `ORDER BY id` cursor pagination (`after`, `limit` `1..=64`) with SQL-pushed `kind`/`subject` filters and bounded `state` scan (`INSPECTION_MAX_SCAN_CLAIMS = 128`, `INSPECTION_MAX_PROOFS = 4096`, `INSPECTION_MAX_REFERENCES = 8`) emitting `truncated`, `scan_limited`, and forward-progress `next_after`.
+- **Early pre-startup RPC dispatch & zero-drift registration (`src/decapod/lib.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`)**:
+  - Dispatches `health.inspect` and `health.list` in `lib.rs::run()` before startup migrations, session/presence writes, and worktree maintenance (covering `--op`, `--stdin`, and HTTP RPC `http_rpc_handler_with_limits` uniformly) as well as inside `dispatch_rpc_request_internal`.
+  - Registers both operations with `read_only: true, session_required: false` in `core::interop::OP_META`/`RPC_OPS`, `core::rpc::generate_capabilities()`, `core::rpc::is_read_only_rpc_op()`, and `lib.rs` session/worktree/mandate allowlists, keeping `interop.drift.check` and `advertised_rpc_sessions_match_the_actual_entry_guards` drift-free.
+
 ## Bounded Read-Only Local Contention Handling Across Governance & Post-CI Claim Readback (#2340)
 
 - **Shared bounded read-only probe (`src/decapod/core/db.rs`)**: Introduces `LOCAL_READ_CONTENTION_CODE` (`"LOCAL_STORE_READ_CONTENTION"`), `DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT` (`2s`), `is_local_store_read_contention`, and `with_local_readonly_bounded`, which opens `db_connect_readonly_bounded` with `250ms` attempt caps and `25ms` backoff up to `2000ms`, verifies `storage_compaction::check_read_compatibility`, and returns a typed `LOCAL_STORE_READ_CONTENTION` diagnostic with actionable retry guidance instead of raw SQLite `Busy` or `BROKER_UNKNOWN`.
