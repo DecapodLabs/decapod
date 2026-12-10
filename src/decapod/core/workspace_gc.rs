@@ -1151,6 +1151,15 @@ fn collect_workspaces(
     cloud_resolver: Option<&dyn CloudCustodyResolver>,
     automatic_debounce: Option<u64>,
 ) -> Result<GcReport, DecapodError> {
+    // A redirected Git observation cannot establish which checkout data is safe to retire.
+    if std::env::vars_os()
+        .any(|(name, value)| crate::core::validation_history::ambient_git_override(&name, &value))
+    {
+        return Err(DecapodError::ValidationError(
+            "WORKSPACE_GIT_CONTEXT_UNSAFE: workspace reclamation requires the checkout's own Git repository and index. Clear inherited Git overrides and retry.".into(),
+        ));
+    }
+
     let started = Instant::now();
     let main_repo = workspace::get_main_repo_root(repo_root)?;
     let canonical_main = main_repo.canonicalize().map_err(DecapodError::IoError)?;
