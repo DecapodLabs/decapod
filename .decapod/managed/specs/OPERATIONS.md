@@ -228,13 +228,6 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
-Checkout retirement preserves populated or unreadable checkout-local governance
-stores, any database sidecars, and nested managed workspaces. The collector
-checks again immediately before removal. An empty state directory, a zero-byte
-placeholder, and a verified pristine SQLite shell remain eligible when the
-checkout passes the existing ownership, integration and quiescence checks.
-Cloud retirement preserves any checkout-local database file without opening it.
-
 ## Validation and publication
 
 When source and required governance material are ready, the agent enters the
@@ -597,7 +590,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e`
+- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -644,3 +637,12 @@ checks all of its reference namespaces, including annotations and custom
 references. It checks the clone's reflogs for commits outside accepted
 and verified integrated history. A linked checkout contributes its own
 HEAD reflog. Unreadable or incomplete history preserves the workspace.
+
+### Default workspace host reserve
+
+When committed workspace policy omits its disk floor, admission reserves
+five percent of the workspace filesystem, with a 512 MiB minimum and a
+32 GiB maximum. Admission checks available bytes on the destination and
+gives the bounded collector one opportunity under pressure. The reserve
+automatically scales with the volume. An explicit committed disk floor,
+including zero, continues to control the allocation.

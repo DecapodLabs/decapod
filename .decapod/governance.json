@@ -1147,6 +1147,11 @@
       "id": "workspace-governance-retention-reviewed-01828",
       "summary": "Record verification against the accepted workspace safeguards",
       "input_digest": "sha256:90dd8ec6f632fb1c0e0ac8c0bb82e6cfec59dcbde972ec7be0a02c52178dd839"
+    },
+    {
+      "id": "workspace-retention-integrate-2329",
+      "summary": "Integrate the accepted workspace reserve into checkout-data retention",
+      "input_digest": "sha256:bf26be91f3f7637a492da1def5f343a876d1eeef6906a845cc9bd7f5d452f363"
     }
   ],
   "intents": {
