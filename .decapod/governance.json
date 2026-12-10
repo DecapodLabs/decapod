@@ -1484,6 +1484,11 @@
       "id": "ckpt-70-interfaces-sync2348",
       "summary": "Refresh INTERFACES.md after origin/master #2348 sync (#2322)",
       "input_digest": "sha256:7cdbc894da70110048e504fe4dc471f6f9b808a634bd7737e9835bc6d78b1cc3"
+    },
+    {
+      "id": "ckpt-71-ops-sync2348",
+      "summary": "Refresh OPERATIONS.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:09680bf7e47f3c6e157e71a59a822181ed86c1d9d1f2196e905fbb9c3e2fe1cc"
     }
   ],
   "intents": {
