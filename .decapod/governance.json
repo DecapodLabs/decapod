@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+    "accepted_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -128,6 +128,14 @@
       "claim:claim-2163-continuity": {
         "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+        "status": "open"
+      },
+      "claim:claim-local-contention-2340": {
+        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
+        "proof_refs": [
+          "tests/concurrent_worktree_integration_1469.rs"
+        ],
+        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1088,76 +1096,71 @@
     }
   },
   "change": {
-    "id": "change_01M9FE7GEGGC0X26QHKZR4GW9X",
-    "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+    "id": "change_bugs_01m9gbdwetzn4ay5_2281",
+    "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-local-contention-2340": {
-      "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
-      "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
-      "status": "open",
+    "claim-2281-batched-ref-uniqueness": {
+      "statement": "Standalone clone extra-ref verification loads canonical main-repo refs in a single batched for-each-ref call and checks exact (refname, objectname) matches before per-ref ancestry checks, while preserving every unique branch, annotated tag, and custom ref.",
+      "falsifier": "Standalone clone GC spawns per-ref git rev-parse calls for inherited tags/refs or fails to preserve an unmirrored branch, annotated tag, or custom ref namespace.",
+      "status": "supported",
       "proof_refs": [
-        "tests/concurrent_worktree_integration_1469.rs"
+        "src/decapod/core/workspace_gc.rs#load_canonical_refs",
+        "tests/workspace_gc_storage_2034_2035.rs#final_slow_clone_is_preserved_and_can_retry_after_budget_expiry",
+        "tests/workspace_gc_storage_2034_2035.rs#standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs"
+      ]
+    },
+    "claim-2281-cooperative-byte-scan": {
+      "statement": "Cooperative deadline-bounded directory byte measurement and ignored-asset scans abort cleanly on deadline expiration and return None so callers defer the candidate without partial byte totals or false-clean classification.",
+      "falsifier": "Directory byte traversal or ignored-asset scanning continues past an expired deadline or returns partial/empty results that permit unsafe reclamation.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_storage.rs#cooperative_directory_byte_scan_defers_without_partial_totals_after_deadline"
+      ]
+    },
+    "claim-2281-single-candidate-budget": {
+      "statement": "Bounded workspace GC carries one shared wall-clock deadline through planning, defers an over-budget candidate (including a single final candidate) without deleting it or emitting partial bytes, and reports budget_exhausted=true with truthful remaining_candidates.",
+      "falsifier": "A single expensive standalone clone exceeding max_wall_clock during merge verification, ref scanning, or directory byte accounting either gets reclaimed/reported as would_reclaim, reports budget_exhausted=false, reports remaining_candidates=0, or fails to recover on retry.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs#expired_budget_defers_single_scratch_candidate_and_recovers_on_retry",
+        "tests/workspace_gc_storage_2034_2035.rs#final_slow_clone_is_preserved_and_can_retry_after_budget_expiry"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-local-contention-2340",
-      "summary": "Return actionable Local contention from execution checks, plan approvals, policy grants, and post-CI claim readback (#2340)",
-      "input_digest": "sha256:6f737d5c3e41be2d7ea368bae33293b6a1f08c30b3c466907bdfc829228d3307",
-      "proof_refs": [
-        "tests/concurrent_worktree_integration_1469.rs"
-      ]
-    },
-    {
-      "id": "chk-local-contention-2340-v2",
-      "summary": "Return actionable Local contention from execution checks, plan approvals, policy grants, and post-CI claim readback with v0.182.9 release projections (#2340)",
-      "input_digest": "sha256:8d7cd7817b1aec53c81624fa00f29171d46524e1d03f667cecb636a69b065144",
-      "proof_refs": [
-        "tests/concurrent_worktree_integration_1469.rs"
-      ]
-    },
-    {
-      "id": "chk-local-contention-2340-fix-query-error",
-      "summary": "Preserve StorageError on dropped tasks table in ensure_execute_ready (#2340)",
-      "input_digest": "sha256:b04c61e5c6753488a67a74d188368d3f9712f62a328413c2ee402b7ebcf23128",
-      "proof_refs": [
-        "tests/concurrent_worktree_integration_1469.rs",
-        "tests/unit/plan_governance_tests.rs"
-      ]
-    },
-    {
-      "id": "cp-merge-2340-5df85b0bb",
-      "summary": "chore(merge): reconcile with origin/master 5df85b0bb (#2340)",
-      "input_digest": "sha256:dd0a61ea4d15e7fdbb9f36e26e972088ac36b1d50478d4b41d754d8c92cd4804"
-    },
-    {
-      "id": "cp-reviews-2340-5df85b0bb",
-      "summary": "chore(govern): refresh spec reviews after origin/master 5df85b0bb merge (#2340)",
-      "input_digest": "sha256:b9f8c3b11f3349563e167ad27e49880adc96ba0ee0f87eaf99705473c708d208"
+      "id": "chk-2281-init",
+      "summary": "chore(govern): initialize #2281 plan, trajectory, and claims",
+      "input_digest": "sha256:eb79d5502161754ea6bf72c457455b18a53c9be86c67609d6c11e2d2fc81e43a"
     }
   ],
   "intents": {
-    "intent:change_01M9FE7GEGGC0X26QHKZR4GW9X": {
+    "intent:run_bugs_01m9gbdwetzn4ay5_2281": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "isolated_worktree",
+        "strict_1_file_per_commit",
+        "no_new_integration_test_files"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        ".decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9FE7GEGGC0X26QHKZR4GW9X",
+      "id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Return actionable Local contention from execution checks and publication grants (#2340)",
-      "refined_intent": "Return actionable Local contention from execution checks and publication grants (#2340)",
+      "raw_intent": "Fix DecapodLabs/decapod#2281: Make the daemonless workspace GC wall-clock limit cover a single expensive candidate",
+      "refined_intent": "Carry one shared wall-clock deadline through bounded workspace GC planning, batch canonical ref comparison in standalone clone uniqueness checks, enforce cooperative deadlines in recursive directory byte accounting and ignored-asset scans, report budget_exhausted and remaining_candidates truthfully including with a single candidate, and preserve unresolved candidates for safe retry.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1170,171 +1173,71 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use bounded read-only Local SQLite probes with typed LOCAL_STORE_READ_CONTENTION / GrantRejectionReason::LocalStoreContention diagnostics and skip startup DDL/presence writes on read-only/file-backed governance commands so claimed worktrees succeed under non-exclusive writers or return actionable retry guidance under exclusive locks (#2340)",
+      "intent": "Carry one shared wall-clock deadline through bounded workspace GC planning, batch canonical ref comparison in standalone clone uniqueness checks, enforce cooperative deadlines in recursive directory byte accounting and ignored-asset scans, report budget_exhausted and remaining_candidates truthfully including with a single candidate, and preserve unresolved candidates for safe retry.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --locked --features supabase-cloud --lib core::workspace_storage::lifecycle_inventory_tests",
+        "cargo test --locked --features supabase-cloud --test workspace_gc_storage_2034_2035 -- --test-threads=1",
+        "cargo clippy --locked --features supabase-cloud --all-targets -- -D warnings"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master 5df85b0bb preserving bounded read-only Local contention handling and StorageError on missing tasks table (#2340)",
-          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
-          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
-          "spec_material_hash": "df66b0420feac2deb47a0d76022730d713cf9ce87393e2d72fea7409baa9c75b"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master 5df85b0bb preserving LOCAL_STORE_READ_CONTENTION, GrantRejectionReason::LocalStoreContention, and StorageError contract (#2340)",
-          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
-          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
-          "spec_material_hash": "847d4dee27b794b885f169e6047c464f300b17ddf2567f912738a5d9cacc9675"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with origin/master 5df85b0bb preserving Local datastore contention triage and safe readback guidance (#2340)",
-          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
-          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
-          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "RBAC, custody enforcement, session authentication, and approval requirements remain fail-closed and unchanged after origin/master 5df85b0bb merge (#2340)",
-          "reviewed_code_fingerprint": "4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943",
-          "reviewed_diff_fingerprint": "36a5eb16bc4e9e23f373e6cabc9383f728f80a3afd7b45dc0891aa49f4e02eaa",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Return actionable Local contention from execution checks, plan approvals, policy grants, and post-CI claim readback (#2340)",
+      "title": "Fix #2281: Make daemonless workspace GC wall-clock limit cover a single expensive candidate",
       "todo_ids": [
-        "code_01m9fdzxnr59bzf5"
+        "bugs_01m9gbdwetzn4ay5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796909386Z"
+      "updated_at": "1796926637Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "isolated_worktree",
+        "no_new_integration_test_files",
+        "strict_1_file_per_commit"
       ],
-      "artifact_hash": "sha256:b8dd3235bcc2ce5b6761e10035e9d3ab937039e04aa91352997ba7e6c8539181",
-      "checks": [
-        {
-          "name": "cargo_test_local_contention_2340",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:9450b1402f7f8d6485b1edb5ac216e90d294ed1c4d28ba990ed763ef1fdf1054",
+      "checks": [],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9FE7GEGGC0X26QHKZR4GW9X",
+            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9FE7GEGGC0X26QHKZR4GW9X",
+            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M9FE7GK9TQJSZ0CNH8FQX6WE",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M9FE7GEGGC0X26QHKZR4GW9X",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M9FE7GK9TQJSZ0CNH8FQX6WE": {
-            "evidence_only": true,
-            "id": "branch_01M9FE7GK9TQJSZ0CNH8FQX6WE",
-            "intent_id": "intent:change_01M9FE7GEGGC0X26QHKZR4GW9X",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/authoring.rs",
-                  "src/decapod/core/db.rs",
-                  "src/decapod/plan_governance.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/db.rs",
-                  "src/decapod/lib.rs",
-                  "src/decapod/plan_governance.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/authoring.rs",
-                  "src/decapod/core/todo.rs",
-                  "tests/concurrent_worktree_integration_1469.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md"
-                ],
-                "proof_refs": [
-                  "cargo_test_local_contention_2340"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
-      "destination": "pull request",
+      "destination": "PullRequest",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/authoring.rs",
-        "src/decapod/core/db.rs",
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/plan_governance.rs",
-        "src/decapod/plugins/policy.rs"
-      ],
-      "intent_id": "intent:change_01M9FE7GEGGC0X26QHKZR4GW9X",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "src/decapod/core/authoring.rs",
-        "src/decapod/core/db.rs",
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plan_governance.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/concurrent_worktree_integration_1469.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+      "modified_files": [],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "run_id": "branch_01M9FE7GK9TQJSZ0CNH8FQX6WE",
+      "run_id": "run_bugs_01m9gbdwetzn4ay5_2281",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9fdzxnr59bzf5",
+      "task_id": "bugs_01m9gbdwetzn4ay5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
