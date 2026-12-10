@@ -10132,7 +10132,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             Err(error @ error::DecapodError::CloudAuth(_)) => {
                 if (matches!(cli.format, OutputFormat::Json)
                     || !std::io::stdin().is_terminal()
-                    || std::env::var_os("DECAPOD_HEADLESS").is_some()
+                    || crate::core::headless::is_headless()
                     || std::env::var_os("GITHUB_ACTIONS").is_some())
                     && let error::DecapodError::CloudAuth(diagnostic) = &error
                 {
