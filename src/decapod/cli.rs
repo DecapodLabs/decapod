@@ -4155,6 +4155,12 @@ pub enum ProofSubCommand {
     },
     /// Show proof configuration and results
     List,
+    /// Reconcile executed proof observations from the verification journal into authoritative health evidence
+    Reconcile {
+        /// Optional specific operation/event ID to reconcile
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]
