@@ -228,13 +228,6 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
-Checkout retirement preserves populated or unreadable checkout-local governance
-stores, any database sidecars, and nested managed workspaces. The collector
-checks again immediately before removal. An empty state directory, a zero-byte
-placeholder, and a verified pristine SQLite shell remain eligible when the
-checkout passes the existing ownership, integration and quiescence checks.
-Cloud retirement preserves any checkout-local database file without opening it.
-
 ## Validation and publication
 
 When source and required governance material are ready, the agent enters the
@@ -597,7 +590,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb`
+- Repository signal fingerprint: `1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -636,3 +629,11 @@ stores an atomic position for the next call. Each candidate still needs
 current ownership, custody, identity, and Git evidence before reclamation.
 An unreadable lifecycle inventory aborts the pass before any candidate is
 evaluated or removed.
+
+### Standalone Git uniqueness
+
+A standalone clone owns its Git references and reflogs. The collector
+checks all of its reference namespaces, including annotations and custom
+references. It checks the clone's reflogs for commits outside accepted
+and verified integrated history. A linked checkout contributes its own
+HEAD reflog. Unreadable or incomplete history preserves the workspace.

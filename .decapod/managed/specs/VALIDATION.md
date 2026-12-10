@@ -2001,11 +2001,6 @@ executed Rust tests. Actual loader fallback, native worker compilation, Metal
 probe/model inference, independent backbone parity and readiness holdout proof
 remain outstanding and must run through the accepted released controller.
 
-The checkout retirement fixture uses real linked and standalone Git checkouts.
-It preserves populated and corrupt databases, sidecars, nested checkouts and
-symlinked state. A zero-byte placeholder and a pristine SQLite shell allow
-retirement, with measured allocated bytes and durable cleanup receipts.
-
 ## Supplemental Rust worker verification
 
 Generic configured Rust prerequisites must execute through the bounded physical
@@ -3047,7 +3042,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb`
+- Repository signal fingerprint: `1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3231,3 +3226,10 @@ The regression checks that the eligible checkout is removed, its
 physical reclamation receipt survives, and the protected files remain.
 A separate fixture exercises a corrupt lifecycle record with Cloud
 configuration and checks that GC exits before evaluating candidates.
+
+### Standalone Git uniqueness regression
+
+The fixture compares a clean integrated standalone clone with clones
+holding a private reference, an annotated tag absent from the canonical
+ref inventory, and a commit visible only in another branch's reflog.
+Only the clean clone is retired.

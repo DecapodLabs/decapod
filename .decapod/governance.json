@@ -1132,6 +1132,11 @@
       "id": "issue-2034-retention-fixture-rereview",
       "summary": "Review workspace specs for the corrected regression fixture",
       "input_digest": "sha256:8d2c111ab1a3a09e502036ddc37affc806d06f8b5a95ef500986b7089b92a560"
+    },
+    {
+      "id": "workspace-governance-retention-merge-2332",
+      "summary": "Integrate accepted standalone Git history protection",
+      "input_digest": "sha256:8948e71d126a4565c754d11b7597a9c1f1eaf298841d3bc92393d0f928b87416"
     }
   ],
   "intents": {

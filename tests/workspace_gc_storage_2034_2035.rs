@@ -2129,3 +2129,131 @@ fn workspace_gc_reports_corrupt_cloud_inventory_before_evaluation() {
     assert!(workspace.join("keep").is_file());
     assert!(!repo.join(".decapod/data/decapod.db").exists());
 }
+
+#[test]
+fn standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let accepted = git(&root, &["rev-parse", "HEAD"]);
+    let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/master", &accepted],
+    );
+    let annotated_branch = "agent/fixture/unpublished-annotation";
+    git(&root, &["tag", "-am", "retain annotation", "local-review"]);
+    let annotated = create_registered_clone(&root, "unpublished-annotation", annotated_branch);
+    git(&root, &["tag", "-d", "local-review"]);
+    let reflog_branch = "agent/fixture/reflog-only";
+    let reflog = create_registered_clone(&root, "reflog-only", reflog_branch);
+    let custom_branch = "agent/fixture/custom-ref";
+    let custom = create_registered_clone(&root, "custom-ref", custom_branch);
+    let clean_branch = "agent/fixture/clean";
+    let clean = create_registered_clone(&root, "clean", clean_branch);
+
+    let external = git(
+        &custom,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &accepted,
+            "-m",
+            "private custom ref",
+        ],
+    );
+    git(&custom, &["update-ref", "refs/review/keep", &external]);
+
+    let orphan = git(
+        &reflog,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &accepted,
+            "-m",
+            "private branch history",
+        ],
+    );
+    git(
+        &reflog,
+        &[
+            "update-ref",
+            "--create-reflog",
+            "refs/heads/review-history",
+            &orphan,
+        ],
+    );
+    git(
+        &reflog,
+        &["update-ref", "refs/heads/review-history", &accepted],
+    );
+    assert_eq!(git(&reflog, &["rev-parse", "HEAD"]), accepted);
+    assert_eq!(
+        git(&reflog, &["rev-parse", "refs/heads/review-history@{1}"]),
+        orphan
+    );
+
+    let repo = workspace_ledger::canonical_repo_id(&root);
+    let provider = StubPrProvider {
+        by_branch: [annotated_branch, reflog_branch, custom_branch, clean_branch]
+            .into_iter()
+            .map(|branch| {
+                (
+                    branch.to_string(),
+                    Ok(Some(PrMetadata {
+                        repo: repo.clone(),
+                        number: 42,
+                        state: "MERGED".into(),
+                        merged: true,
+                        is_draft: false,
+                        head_oid: accepted.clone(),
+                        head_repo: Some(repo.clone()),
+                        base_ref: "master".into(),
+                        merge_commit_oid: Some(accepted.clone()),
+                        merged_at: Some("2026-12-03T00:00:00Z".into()),
+                        observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                    })),
+                )
+            })
+            .collect(),
+    };
+    let dry = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: true,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(dry.would_reclaim.len(), 1, "{dry:?}");
+    assert!(dry.would_reclaim[0].path.ends_with("/clean"));
+    let applied = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
+    assert!(!clean.exists());
+    assert_eq!(git(&custom, &["rev-parse", "refs/review/keep"]), external);
+    assert_eq!(
+        git(&reflog, &["rev-parse", "refs/heads/review-history@{1}"]),
+        orphan
+    );
+    assert_eq!(
+        git(&annotated, &["cat-file", "-t", "refs/tags/local-review"]),
+        "tag"
+    );
+}
