@@ -1112,6 +1112,11 @@
       "id": "chk-2247-final-governance",
       "summary": "chore(govern): record #2247 trajectory, spec reviews, and final checkpoint",
       "input_digest": "sha256:91dc047683dd7a631671fb98ba2de9693efcb283a7ba6498b1ab292bb54b0a34"
+    },
+    {
+      "id": "cp-merge-2247-5df85b0bb",
+      "summary": "chore(merge): reconcile with origin/master 5df85b0bb (#2247)",
+      "input_digest": "sha256:fea53cc16ded65692a9528949b2251757df7f4c09117863083180ba30b7e9109"
     }
   ],
   "intents": {

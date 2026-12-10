@@ -5,6 +5,13 @@ Ensures every allowlisted `observe.*` RPC (`observe.specs`, `observe.timeline`, 
 - **Bypass Local startup & RPC trace appends (`src/decapod/lib.rs`)**: Routes allowlisted non-HTTP `Command::Rpc` `observe.*` requests directly to `run_rpc_command` after read-only `load_project_config_if_present` validation (bypassing `ensure_storage_dir`, startup migrations, worktree pruning, and agent presence clock-in) and guards both success and error `trace::append_trace` calls so neither normal nor refused observation RPCs create or append `.decapod/data/traces.jsonl`.
 - **Physically zero-write live-WAL SQLite snapshot reads (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`, `src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/projection_budget.rs`, `src/decapod/core/telemetry.rs`)**: Eliminates SQLite WAL reader-mark mutations at `decapod.db-shm` offset 104 and `.lock` sidecar creation by acquiring an optional `O_RDONLY` shared lock only when `decapod.db.lock` already exists, copying `decapod.db` plus any active `-wal`/`-journal` sidecars into a private temporary directory, replaying/checkpointing only the temporary copy, and opening the snapshot through Dactyl's `AccessMode::ReadOnly` + `PRAGMA query_only = ON`. Live uncheckpointed WAL events remain visible while every repository file stays byte-identical.
 
+## Actor-Attributed Advisory Health Autonomy Assessments (#2193)
+
+Ensures `decapod govern health autonomy --id <actor>` (`health::get_autonomy` / `health::get_autonomy_at`) characterizes only what is independently known about that specific actor within the current repository scope rather than attributing repository-wide claim totals to every actor:
+
+- **Strict separation of repository claim health vs individual actor evidence (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`)**: Repository claim inspection (`health inspect`, `health list`, `health get`) continues evaluating all canonical `proof_events` independently, while `get_autonomy` evaluates strictly read-only (`AccessMode::ReadOnly`, never calling `initialize_health_db` or mutating SQLite) over `proof_events` joined to canonical `events` (`stream = "assurance"`, `event_type = "health.proof.observed"`, exact `actor == actor_id`, `provenance == "observed_execution"`, matching canonical store `scope`, and not revoked via `health.proof.revoked`).
+- **Explicit advisory-only boundary & fail-closed Cloud refusal**: Marks every `AutonomyStatus` with `advisory_only = true` and `authoritative_grant = false` (no authorization consumer derives grants from autonomy tiers), returns `HEALTH_ACTOR_EVIDENCE_UNQUALIFIED` with zero individual counts when an actor has no qualified observed proof history (including legacy unattributed, self-asserted, cross-scope, revoked, or expired/stale proofs), preserves `HEALTH_ACTOR_NO_AUDIT` for unknown actors, and fails closed on Cloud repositories with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED` without opening local SQLite.
+
 ## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
 
 Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
@@ -1704,7 +1711,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9c2c54e6158b3621b10e8cdd8b9fb3a17dcb9c7d44b25a7dfe88ee094025e605`
+- Repository signal fingerprint: `a3ab80a510d6735d3f0761785fcc635270c811130676491520649ea92cc4a706`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
