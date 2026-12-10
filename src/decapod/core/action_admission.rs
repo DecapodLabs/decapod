@@ -51,6 +51,10 @@ pub const PERSISTED_ADMISSION_RECORD_SCHEMA: &str = "decapod.persisted-admission
 pub const KERNEL_EXECUTION_WITNESS_SCHEMA: &str = "decapod.kernel-execution-witness.v1";
 pub const DURABLE_FLOW_TAINT_SCHEMA: &str = "decapod.durable-flow-taint.v1";
 pub const SECURITY_READINESS_SCHEMA: &str = "decapod.security-readiness.v1";
+pub const CLOUD_SECURITY_EVIDENCE_SCHEMA: &str = "decapod.cloud-security-evidence.v1";
+
+#[cfg(feature = "supabase-cloud")]
+const MAX_CLOUD_RECEIPT_STREAM_PAGES: usize = 64;
 
 const ACTION_NONCE_DEDUPE_PREFIX: &str = "action_admission_nonce:";
 const ACTION_DECISION_DEDUPE_PREFIX: &str = "action_admission_decision:";
@@ -4823,7 +4827,7 @@ fn append_dactyl_action_receipt_mirror(
             dactyl_db::ActionReceiptStatus::OutcomeUnknown
         }
     };
-    let stream_id = format!("action-receipts:{}/{}", policy.org_id, policy.repo_id);
+    let stream_id = action_receipt_stream_id(&policy.org_id, &policy.repo_id);
     let source_custody = format!(
         "{}:{}:{}:gen={}",
         receipt.principal_id, policy.org_id, policy.repo_id, policy.active_custody_generation
@@ -4963,9 +4967,13 @@ pub struct SecurityReadinessReport {
     pub ready: bool,
     pub enforcement_profile: String,
     pub policy_source: String,
-    /// The hosted route has no authoritative action-evidence inspection contract.
+    /// The hosted route could not supply authoritative action security evidence.
     #[serde(default)]
     pub cloud_evidence_unavailable: bool,
+    /// Authoritative source used to load security evidence (`local_sqlite`,
+    /// `cloud_receipt_stream`, or `cloud_unavailable`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_source: Option<String>,
     pub minimum_qualification: Option<BoundaryQualification>,
     pub require_causal_witness: bool,
     pub require_forge_protection: bool,
@@ -5036,6 +5044,66 @@ pub struct MediatedActionOutcome {
     pub witness: Option<KernelExecutionWitness>,
     pub receipt: Option<ActionEffectReceipt>,
     pub governed_ready: bool,
+}
+
+/// Canonical Dactyl action receipt stream identifier for a repository's
+/// action admission, witness, reconciliation, and durable taint records (`#2179`).
+pub fn action_receipt_stream_id(org_id: &str, repo_id: &str) -> String {
+    format!("action-receipts:{org_id}/{repo_id}")
+}
+
+/// Typed security evidence payload carried inside Dactyl's hash-chained
+/// `ActionReceiptEnvelope.payload` on Cloud-backed repositories (`#2179`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "record_kind", rename_all = "snake_case")]
+pub enum CloudSecurityEvidencePayload {
+    ActionAdmission {
+        schema_version: String,
+        admission: Box<PersistedAdmissionRecord>,
+    },
+    ExecutionClaim {
+        schema_version: String,
+        admitted_digest: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        worktree_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        task_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        operation_id: Option<String>,
+    },
+    ExecutionWitness {
+        schema_version: String,
+        witness: Box<KernelExecutionWitness>,
+    },
+    ReconcileReceipt {
+        schema_version: String,
+        receipt: Box<ActionEffectReceipt>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        admission: Option<Box<PersistedAdmissionRecord>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        witness: Option<Box<KernelExecutionWitness>>,
+    },
+    FlowTaint {
+        schema_version: String,
+        taint: Box<DurableFlowTaintRecord>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        task_id: Option<String>,
+    },
+}
+
+impl CloudSecurityEvidencePayload {
+    pub fn to_json_value(&self) -> Result<serde_json::Value, DecapodError> {
+        serde_json::to_value(self).map_err(|err| {
+            DecapodError::ValidationError(format!(
+                "failed to encode cloud security evidence payload: {err}"
+            ))
+        })
+    }
+}
+
+/// Compute the deterministic integrity digest for a `KernelExecutionWitness`.
+pub fn compute_kernel_execution_witness_digest(witness: &KernelExecutionWitness) -> String {
+    recompute_witness_digest(witness)
 }
 
 fn recompute_witness_digest(w: &KernelExecutionWitness) -> String {
@@ -5190,6 +5258,591 @@ fn current_git_head_sha(project_root: &Path) -> Option<String> {
     None
 }
 
+#[derive(Default)]
+struct LoadedSecurityEvidence {
+    persisted_admissions: BTreeMap<String, PersistedAdmissionRecord>,
+    persisted_claims: BTreeSet<String>,
+    persisted_witnesses: BTreeMap<String, KernelExecutionWitness>,
+    persisted_receipts: BTreeMap<String, ActionEffectReceipt>,
+    active_taint_labels: BTreeSet<String>,
+    untyped_adverse_receipts: Vec<CloudEnvelopeFinding>,
+    untyped_unresolved_receipts: Vec<CloudEnvelopeFinding>,
+}
+
+struct CloudEnvelopeFinding {
+    policy_decision_ref: String,
+    attempt_id: String,
+    sequence: u64,
+    status: dactyl_db::ActionReceiptStatus,
+    detail: String,
+    worktree_id: Option<String>,
+    task_id: Option<String>,
+}
+
+fn load_local_security_evidence(
+    store_root: &Path,
+    org_id: &str,
+    repo_id: &str,
+    worktree_id: &str,
+    task_id: Option<&str>,
+) -> Result<LoadedSecurityEvidence, DecapodError> {
+    let mut loaded = LoadedSecurityEvidence::default();
+    let db_path = store_root.join(schemas::LOCAL_DB_NAME);
+    if !db_path.exists() {
+        return Ok(loaded);
+    }
+
+    let taint_wt_key = format!(
+        "{ACTION_FLOW_TAINT_DEDUPE_PREFIX}{}",
+        compute_flow_taint_scope_hash(org_id, repo_id, worktree_id)
+    );
+    let taint_task_key = task_id.map(str::trim).filter(|s| !s.is_empty()).map(|tid| {
+        format!(
+            "{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{}",
+            compute_flow_taint_scope_hash(org_id, repo_id, tid)
+        )
+    });
+
+    let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
+    let has_dedupe_table: bool = conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_dedupe')",
+            [],
+            |row| row.get::<_, i64>(0),
+        )
+        .map(|v| v != 0)
+        .unwrap_or(false);
+    let rows: Vec<(String, String)> = if has_dedupe_table {
+        let mut stmt = conn.prepare(
+            "SELECT request_id, result_envelope FROM request_dedupe
+             WHERE request_id LIKE 'action_%'",
+        )?;
+        let iter = stmt.query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?;
+        let mut out = Vec::new();
+        for item in iter {
+            out.push(item?);
+        }
+        out
+    } else {
+        Vec::new()
+    };
+
+    for (req_id, envelope) in rows {
+        if let Some(admitted_digest) = req_id.strip_prefix(ACTION_DECISION_DEDUPE_PREFIX) {
+            if let Ok(rec) = serde_json::from_str::<PersistedAdmissionRecord>(&envelope)
+                && rec.org_id == org_id
+                && rec.repo_id == repo_id
+            {
+                loaded
+                    .persisted_admissions
+                    .insert(admitted_digest.to_string(), rec);
+            }
+        } else if let Some(admitted_digest) = req_id.strip_prefix(ACTION_EXEC_CLAIM_DEDUPE_PREFIX) {
+            loaded.persisted_claims.insert(admitted_digest.to_string());
+        } else if let Some(admitted_digest) = req_id.strip_prefix(ACTION_EXEC_WITNESS_DEDUPE_PREFIX)
+        {
+            if let Ok(w) = serde_json::from_str::<KernelExecutionWitness>(&envelope)
+                && w.witness_digest == recompute_witness_digest(&w)
+                && w.exit_code == 0
+            {
+                loaded
+                    .persisted_witnesses
+                    .insert(admitted_digest.to_string(), w);
+            }
+        } else if let Some(admitted_digest) = req_id.strip_prefix(ACTION_RECONCILE_DEDUPE_PREFIX) {
+            if let Ok(r) = serde_json::from_str::<ActionEffectReceipt>(&envelope) {
+                loaded
+                    .persisted_receipts
+                    .insert(admitted_digest.to_string(), r);
+            }
+        } else if (req_id == taint_wt_key || taint_task_key.as_deref() == Some(req_id.as_str()))
+            && let Ok(taint) = serde_json::from_str::<DurableFlowTaintRecord>(&envelope)
+        {
+            loaded.active_taint_labels.extend(taint.labels);
+        }
+    }
+
+    Ok(loaded)
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn envelope_optional_str(envelope: &dactyl_db::ActionReceiptEnvelope, key: &str) -> Option<String> {
+    envelope
+        .payload
+        .get(key)
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn ingest_cloud_receipt_envelope(
+    loaded: &mut LoadedSecurityEvidence,
+    envelope: &dactyl_db::ActionReceiptEnvelope,
+    org_id: &str,
+    repo_id: &str,
+    worktree_id: &str,
+    task_id: Option<&str>,
+) {
+    use dactyl_db::ActionReceiptStatus;
+
+    let payload_wt = envelope_optional_str(envelope, "worktree_id");
+    let payload_task = envelope_optional_str(envelope, "task_id");
+
+    if envelope.payload.get("record_kind").is_some() {
+        match serde_json::from_value::<CloudSecurityEvidencePayload>(envelope.payload.clone()) {
+            Ok(CloudSecurityEvidencePayload::ActionAdmission {
+                schema_version,
+                admission,
+            }) => {
+                let admission = *admission;
+                if schema_version == CLOUD_SECURITY_EVIDENCE_SCHEMA
+                    && admission.org_id == org_id
+                    && admission.repo_id == repo_id
+                    && admission.admitted_digest == envelope.policy_decision_ref
+                {
+                    loaded
+                        .persisted_admissions
+                        .insert(admission.admitted_digest.clone(), admission);
+                }
+            }
+            Ok(CloudSecurityEvidencePayload::ExecutionClaim {
+                schema_version,
+                admitted_digest,
+                worktree_id: rec_wt,
+                task_id: rec_task,
+                operation_id,
+            }) => {
+                if schema_version == CLOUD_SECURITY_EVIDENCE_SCHEMA
+                    && admitted_digest == envelope.policy_decision_ref
+                {
+                    loaded.persisted_claims.insert(admitted_digest.clone());
+                    loaded.untyped_unresolved_receipts.push(CloudEnvelopeFinding {
+                        policy_decision_ref: admitted_digest,
+                        attempt_id: operation_id.unwrap_or_else(|| envelope.attempt_id.clone()),
+                        sequence: envelope.sequence,
+                        status: envelope.status,
+                        detail: format!(
+                            "Cloud execution claim at sequence {} (status={}) lacks a verified reconciled completion",
+                            envelope.sequence,
+                            envelope.status.as_str()
+                        ),
+                        worktree_id: rec_wt,
+                        task_id: rec_task,
+                    });
+                }
+            }
+            Ok(CloudSecurityEvidencePayload::ExecutionWitness {
+                schema_version,
+                witness,
+            }) => {
+                let witness = *witness;
+                if schema_version == CLOUD_SECURITY_EVIDENCE_SCHEMA
+                    && witness.admitted_digest == envelope.policy_decision_ref
+                {
+                    if envelope.status == ActionReceiptStatus::Completed
+                        && witness.witness_digest == recompute_witness_digest(&witness)
+                        && witness.exit_code == 0
+                    {
+                        loaded
+                            .persisted_witnesses
+                            .insert(witness.admitted_digest.clone(), witness);
+                    } else if matches!(
+                        envelope.status,
+                        ActionReceiptStatus::Failed | ActionReceiptStatus::Denied
+                    ) {
+                        loaded.untyped_adverse_receipts.push(CloudEnvelopeFinding {
+                            policy_decision_ref: envelope.policy_decision_ref.clone(),
+                            attempt_id: envelope.attempt_id.clone(),
+                            sequence: envelope.sequence,
+                            status: envelope.status,
+                            detail: format!(
+                                "Cloud execution witness at sequence {} reported adverse status '{}'",
+                                envelope.sequence,
+                                envelope.status.as_str()
+                            ),
+                            worktree_id: payload_wt,
+                            task_id: payload_task,
+                        });
+                    } else if matches!(
+                        envelope.status,
+                        ActionReceiptStatus::Started
+                            | ActionReceiptStatus::TimedOut
+                            | ActionReceiptStatus::Interrupted
+                            | ActionReceiptStatus::OutcomeUnknown
+                    ) {
+                        loaded
+                            .persisted_claims
+                            .insert(witness.admitted_digest.clone());
+                        loaded.untyped_unresolved_receipts.push(CloudEnvelopeFinding {
+                            policy_decision_ref: envelope.policy_decision_ref.clone(),
+                            attempt_id: envelope.attempt_id.clone(),
+                            sequence: envelope.sequence,
+                            status: envelope.status,
+                            detail: format!(
+                                "Cloud execution witness at sequence {} has unresolved status '{}'",
+                                envelope.sequence,
+                                envelope.status.as_str()
+                            ),
+                            worktree_id: payload_wt,
+                            task_id: payload_task,
+                        });
+                    }
+                }
+            }
+            Ok(CloudSecurityEvidencePayload::ReconcileReceipt {
+                schema_version,
+                receipt,
+                admission,
+                witness,
+            }) => {
+                let receipt = *receipt;
+                let admission = admission.map(|a| *a);
+                let witness = witness.map(|w| *w);
+                if schema_version != CLOUD_SECURITY_EVIDENCE_SCHEMA {
+                    return;
+                }
+                let admitted_digest = receipt
+                    .admitted_digest
+                    .clone()
+                    .unwrap_or_else(|| envelope.policy_decision_ref.clone());
+                if admitted_digest != envelope.policy_decision_ref {
+                    return;
+                }
+                let bundled_wt = admission
+                    .as_ref()
+                    .map(|a| a.worktree_id.clone())
+                    .or(payload_wt);
+                let bundled_task = admission
+                    .as_ref()
+                    .and_then(|a| a.task_id.clone())
+                    .or(payload_task);
+                if let Some(adm) = admission
+                    && adm.org_id == org_id
+                    && adm.repo_id == repo_id
+                    && adm.admitted_digest == admitted_digest
+                {
+                    loaded
+                        .persisted_admissions
+                        .insert(adm.admitted_digest.clone(), adm);
+                }
+                if let Some(wit) = witness
+                    && wit.admitted_digest == admitted_digest
+                    && envelope.status == ActionReceiptStatus::Completed
+                    && wit.witness_digest == recompute_witness_digest(&wit)
+                    && wit.exit_code == 0
+                {
+                    loaded
+                        .persisted_witnesses
+                        .insert(wit.admitted_digest.clone(), wit);
+                }
+                let claims_verified = receipt.governed_ready
+                    || receipt.reconciliation_status == ReconciliationStatus::GovernedVerified;
+                if claims_verified {
+                    if envelope.status == ActionReceiptStatus::Completed {
+                        loaded
+                            .persisted_receipts
+                            .insert(admitted_digest.to_string(), receipt);
+                    } else if matches!(
+                        envelope.status,
+                        ActionReceiptStatus::Failed | ActionReceiptStatus::Denied
+                    ) {
+                        loaded.untyped_adverse_receipts.push(CloudEnvelopeFinding {
+                            policy_decision_ref: admitted_digest.to_string(),
+                            attempt_id: envelope.attempt_id.clone(),
+                            sequence: envelope.sequence,
+                            status: envelope.status,
+                            detail: format!(
+                                "Cloud receipt at sequence {} claims governed_ready but envelope status is adverse ('{}')",
+                                envelope.sequence,
+                                envelope.status.as_str()
+                            ),
+                            worktree_id: bundled_wt,
+                            task_id: bundled_task,
+                        });
+                    } else {
+                        loaded.untyped_unresolved_receipts.push(CloudEnvelopeFinding {
+                            policy_decision_ref: admitted_digest.to_string(),
+                            attempt_id: envelope.attempt_id.clone(),
+                            sequence: envelope.sequence,
+                            status: envelope.status,
+                            detail: format!(
+                                "Cloud receipt at sequence {} claims governed_ready but envelope status is non-terminal ('{}')",
+                                envelope.sequence,
+                                envelope.status.as_str()
+                            ),
+                            worktree_id: bundled_wt,
+                            task_id: bundled_task,
+                        });
+                    }
+                } else {
+                    let is_adverse_status = matches!(
+                        receipt.reconciliation_status,
+                        ReconciliationStatus::PostAdmissionMutation
+                            | ReconciliationStatus::UngovernedBypass
+                            | ReconciliationStatus::UnverifiedProvenance
+                    );
+                    let receipt_digest = receipt.receipt_digest.clone();
+                    let rec_status = receipt.reconciliation_status;
+                    loaded
+                        .persisted_receipts
+                        .insert(admitted_digest.to_string(), receipt);
+                    if is_adverse_status
+                        || matches!(
+                            envelope.status,
+                            ActionReceiptStatus::Failed | ActionReceiptStatus::Denied
+                        )
+                    {
+                        loaded.untyped_adverse_receipts.push(CloudEnvelopeFinding {
+                            policy_decision_ref: admitted_digest.to_string(),
+                            attempt_id: envelope.attempt_id.clone(),
+                            sequence: envelope.sequence,
+                            status: envelope.status,
+                            detail: format!(
+                                "Cloud adverse security receipt '{receipt_digest}' at sequence {} (reconciliation_status={rec_status:?}, envelope_status={})",
+                                envelope.sequence,
+                                envelope.status.as_str()
+                            ),
+                            worktree_id: bundled_wt,
+                            task_id: bundled_task,
+                        });
+                    } else if matches!(
+                        envelope.status,
+                        ActionReceiptStatus::Started
+                            | ActionReceiptStatus::TimedOut
+                            | ActionReceiptStatus::Interrupted
+                            | ActionReceiptStatus::OutcomeUnknown
+                    ) {
+                        loaded.untyped_unresolved_receipts.push(CloudEnvelopeFinding {
+                            policy_decision_ref: admitted_digest.to_string(),
+                            attempt_id: envelope.attempt_id.clone(),
+                            sequence: envelope.sequence,
+                            status: envelope.status,
+                            detail: format!(
+                                "Cloud unresolved security receipt '{receipt_digest}' at sequence {} (reconciliation_status={rec_status:?}, envelope_status={})",
+                                envelope.sequence,
+                                envelope.status.as_str()
+                            ),
+                            worktree_id: bundled_wt,
+                            task_id: bundled_task,
+                        });
+                    }
+                }
+            }
+            Ok(CloudSecurityEvidencePayload::FlowTaint {
+                schema_version,
+                taint,
+                task_id: rec_task_id,
+            }) => {
+                let taint = *taint;
+                if schema_version == CLOUD_SECURITY_EVIDENCE_SCHEMA
+                    && taint.org_id == org_id
+                    && taint.repo_id == repo_id
+                {
+                    let wt_match = taint.worktree_id == worktree_id;
+                    let task_match = task_id
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .is_some_and(|tid| rec_task_id.as_deref() == Some(tid));
+                    if wt_match || task_match {
+                        loaded.active_taint_labels.extend(taint.labels);
+                    }
+                }
+            }
+            Err(_) => {
+                // Malformed typed payload can never manufacture positive proof,
+                // while adverse or unresolved envelopes remain fail-closed.
+                if matches!(
+                    envelope.status,
+                    ActionReceiptStatus::Failed | ActionReceiptStatus::Denied
+                ) {
+                    loaded.untyped_adverse_receipts.push(CloudEnvelopeFinding {
+                        policy_decision_ref: envelope.policy_decision_ref.clone(),
+                        attempt_id: envelope.attempt_id.clone(),
+                        sequence: envelope.sequence,
+                        status: envelope.status,
+                        detail: format!(
+                            "Cloud action receipt at sequence {} reported adverse status '{}'",
+                            envelope.sequence,
+                            envelope.status.as_str()
+                        ),
+                        worktree_id: payload_wt,
+                        task_id: payload_task,
+                    });
+                } else if matches!(
+                    envelope.status,
+                    ActionReceiptStatus::Started
+                        | ActionReceiptStatus::TimedOut
+                        | ActionReceiptStatus::Interrupted
+                        | ActionReceiptStatus::OutcomeUnknown
+                ) {
+                    loaded
+                        .untyped_unresolved_receipts
+                        .push(CloudEnvelopeFinding {
+                            policy_decision_ref: envelope.policy_decision_ref.clone(),
+                            attempt_id: envelope.attempt_id.clone(),
+                            sequence: envelope.sequence,
+                            status: envelope.status,
+                            detail: format!(
+                                "Cloud action receipt at sequence {} has unresolved status '{}'",
+                                envelope.sequence,
+                                envelope.status.as_str()
+                            ),
+                            worktree_id: payload_wt,
+                            task_id: payload_task,
+                        });
+                }
+            }
+        }
+        return;
+    }
+
+    // Legacy or external Dactyl receipt envelopes: never manufacture positive
+    // proof, but preserve adverse and unresolved receipt detection.
+    let adverse_reconcile_status = envelope
+        .payload
+        .get("reconciliation_status")
+        .and_then(|v| serde_json::from_value::<ReconciliationStatus>(v.clone()).ok())
+        .is_some_and(|status| {
+            matches!(
+                status,
+                ReconciliationStatus::PostAdmissionMutation
+                    | ReconciliationStatus::UngovernedBypass
+                    | ReconciliationStatus::UnverifiedProvenance
+            )
+        });
+    if adverse_reconcile_status
+        || matches!(
+            envelope.status,
+            ActionReceiptStatus::Failed | ActionReceiptStatus::Denied
+        )
+    {
+        loaded.untyped_adverse_receipts.push(CloudEnvelopeFinding {
+            policy_decision_ref: envelope.policy_decision_ref.clone(),
+            attempt_id: envelope.attempt_id.clone(),
+            sequence: envelope.sequence,
+            status: envelope.status,
+            detail: format!(
+                "Cloud action receipt at sequence {} (attempt '{}') reported adverse status '{}'",
+                envelope.sequence,
+                envelope.attempt_id,
+                envelope.status.as_str()
+            ),
+            worktree_id: payload_wt,
+            task_id: payload_task,
+        });
+    } else if matches!(
+        envelope.status,
+        ActionReceiptStatus::Started
+            | ActionReceiptStatus::TimedOut
+            | ActionReceiptStatus::Interrupted
+            | ActionReceiptStatus::OutcomeUnknown
+    ) {
+        loaded
+            .untyped_unresolved_receipts
+            .push(CloudEnvelopeFinding {
+                policy_decision_ref: envelope.policy_decision_ref.clone(),
+                attempt_id: envelope.attempt_id.clone(),
+                sequence: envelope.sequence,
+                status: envelope.status,
+                detail: format!(
+                    "Cloud action receipt at sequence {} (attempt '{}') has unresolved status '{}'",
+                    envelope.sequence,
+                    envelope.attempt_id,
+                    envelope.status.as_str()
+                ),
+                worktree_id: payload_wt,
+                task_id: payload_task,
+            });
+    }
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn load_cloud_security_evidence(
+    canonical_root: &Path,
+    org_id: &str,
+    repo_id: &str,
+    worktree_id: &str,
+    task_id: Option<&str>,
+) -> Result<LoadedSecurityEvidence, DecapodError> {
+    let identity = crate::core::repo_identity::resolve_repository_identity(canonical_root)?;
+    let (connector, storage_context) =
+        crate::core::cloud_client::connect_existing_read_only(canonical_root, &identity)?;
+    let bridge = crate::core::dactyl::DactylBridge::from_connector_and_context(
+        &connector,
+        &storage_context,
+        dactyl_db::AccessMode::ReadOnly,
+    )?;
+
+    let stream_id = action_receipt_stream_id(org_id, repo_id);
+    let mut cursor = dactyl_db::ReceiptCursor::start(stream_id.clone());
+    let mut loaded = LoadedSecurityEvidence::default();
+
+    for _page_idx in 0..MAX_CLOUD_RECEIPT_STREAM_PAGES {
+        let page = bridge.stream_action_receipts(&cursor)?;
+        if page.stream_id != stream_id {
+            return Err(DecapodError::ValidationError(format!(
+                "Cloud security evidence stream_id mismatch: expected '{stream_id}', got '{}'",
+                page.stream_id
+            )));
+        }
+        for envelope in &page.items {
+            ingest_cloud_receipt_envelope(
+                &mut loaded,
+                envelope,
+                org_id,
+                repo_id,
+                worktree_id,
+                task_id,
+            );
+        }
+        if !page.has_more {
+            return Ok(loaded);
+        }
+        let Some(last) = page.items.last() else {
+            return Err(DecapodError::ValidationError(
+                "Cloud security evidence stream indicated has_more=true with an empty page"
+                    .to_string(),
+            ));
+        };
+        let next = page
+            .next_cursor
+            .clone()
+            .unwrap_or_else(|| page.resume_cursor(&cursor));
+        if next.stream_id != stream_id
+            || next.after_sequence <= cursor.after_sequence
+            || next.last_envelope_digest.as_deref() != Some(last.envelope_digest.as_str())
+        {
+            return Err(DecapodError::ValidationError(
+                "Cloud security evidence pagination cursor regressed or mismatched last envelope digest"
+                    .to_string(),
+            ));
+        }
+        cursor = next;
+    }
+
+    Err(DecapodError::ValidationError(format!(
+        "Cloud security evidence stream '{stream_id}' exceeded maximum bounded page limit ({MAX_CLOUD_RECEIPT_STREAM_PAGES})"
+    )))
+}
+
+#[cfg(not(feature = "supabase-cloud"))]
+fn load_cloud_security_evidence(
+    _canonical_root: &Path,
+    _org_id: &str,
+    _repo_id: &str,
+    _worktree_id: &str,
+    _task_id: Option<&str>,
+) -> Result<LoadedSecurityEvidence, DecapodError> {
+    Err(DecapodError::NotImplemented(
+        "Cloud security evidence reads require a build with the supabase-cloud capability"
+            .to_string(),
+    ))
+}
+
 /// Verify security policy compliance, anti-downgrade, durable flow taint, causal execution
 /// witnesses, reconciled receipts, and the four-question composite invariant for the current
 /// repository candidate (#2145).
@@ -5259,97 +5912,54 @@ pub fn verify_security_readiness_for_candidate(
     };
     let require_causal_witness = effective_cfg.security.effective_require_causal_witness();
 
-    // Local action receipts belong to the Local backend, including when the
-    // checkout is cutting over to Cloud and the main checkout remains Local.
-    let cloud_evidence_unavailable = effective_cfg.repo.effective_backend().is_cloud()
+    // Backend-aware security evidence routing (#2179):
+    // Local repositories read `.decapod/data/decapod.db`. Cloud repositories
+    // (including a Cloud cutover worktree linked to a Local main checkout) read
+    // exclusively from Dactyl's hash-chain-verified Cloud action receipt stream
+    // and NEVER open or modify retained Local SQLite bytes.
+    let is_cloud_backend = effective_cfg.repo.effective_backend().is_cloud()
         || crate::core::cloud_workspace::is_cloud_project(&canonical_root);
-    if cloud_evidence_unavailable && require_causal_witness {
-        blockers.push(SecurityReadinessBlocker {
-            code: "SECURITY_CLOUD_EVIDENCE_UNAVAILABLE".to_string(),
-            detail: "The current Cloud contract cannot supply the required action execution witnesses and reconciliation receipts.".to_string(),
-            recovery: "Use an authoritative Cloud security evidence capability before validating this mandatory security profile.".to_string(),
-        });
-    }
-    let db_path = store_root.join(schemas::LOCAL_DB_NAME);
-
-    let mut persisted_admissions: BTreeMap<String, PersistedAdmissionRecord> = BTreeMap::new();
-    let mut persisted_claims: BTreeSet<String> = BTreeSet::new();
-    let mut persisted_witnesses: BTreeMap<String, KernelExecutionWitness> = BTreeMap::new();
-    let mut persisted_receipts: BTreeMap<String, ActionEffectReceipt> = BTreeMap::new();
-    let mut active_taint_labels: BTreeSet<String> = BTreeSet::new();
-
-    if !cloud_evidence_unavailable && db_path.exists() {
-        let taint_wt_key = format!(
-            "{ACTION_FLOW_TAINT_DEDUPE_PREFIX}{}",
-            compute_flow_taint_scope_hash(&org_id, &repo_id, &worktree_id)
-        );
-        let taint_task_key = task_id.map(str::trim).filter(|s| !s.is_empty()).map(|tid| {
-            format!(
-                "{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{}",
-                compute_flow_taint_scope_hash(&org_id, &repo_id, tid)
-            )
-        });
-
-        let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-        let has_dedupe_table: bool = conn
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_dedupe')",
-                [],
-                |row| row.get::<_, i64>(0),
-            )
-            .map(|v| v != 0)
-            .unwrap_or(false);
-        let rows: Vec<(String, String)> = if has_dedupe_table {
-            let mut stmt = conn.prepare(
-                "SELECT request_id, result_envelope FROM request_dedupe
-                 WHERE request_id LIKE 'action_%'",
-            )?;
-            let iter = stmt.query_map([], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-            })?;
-            let mut out = Vec::new();
-            for item in iter {
-                out.push(item?);
-            }
-            out
-        } else {
-            Vec::new()
-        };
-
-        for (req_id, envelope) in rows {
-            if let Some(admitted_digest) = req_id.strip_prefix(ACTION_DECISION_DEDUPE_PREFIX) {
-                if let Ok(rec) = serde_json::from_str::<PersistedAdmissionRecord>(&envelope)
-                    && rec.org_id == org_id
-                    && rec.repo_id == repo_id
-                {
-                    persisted_admissions.insert(admitted_digest.to_string(), rec);
+    let (loaded, cloud_evidence_unavailable, evidence_source) = if is_cloud_backend {
+        match load_cloud_security_evidence(
+            &canonical_root,
+            &org_id,
+            &repo_id,
+            &worktree_id,
+            task_id,
+        ) {
+            Ok(evidence) => (evidence, false, Some("cloud_receipt_stream".to_string())),
+            Err(err) => {
+                if require_causal_witness {
+                    blockers.push(SecurityReadinessBlocker {
+                        code: "SECURITY_CLOUD_EVIDENCE_UNAVAILABLE".to_string(),
+                        detail: format!(
+                            "Authoritative Cloud security evidence could not be loaded: {err}"
+                        ),
+                        recovery: "Ensure an authenticated Decapod Cloud session and reachable Dactyl action receipt stream (`dactyl_receipt_stream_v1`) are available before validating this mandatory security profile.".to_string(),
+                    });
                 }
-            } else if let Some(admitted_digest) =
-                req_id.strip_prefix(ACTION_EXEC_CLAIM_DEDUPE_PREFIX)
-            {
-                persisted_claims.insert(admitted_digest.to_string());
-            } else if let Some(admitted_digest) =
-                req_id.strip_prefix(ACTION_EXEC_WITNESS_DEDUPE_PREFIX)
-            {
-                if let Ok(w) = serde_json::from_str::<KernelExecutionWitness>(&envelope)
-                    && w.witness_digest == recompute_witness_digest(&w)
-                    && w.exit_code == 0
-                {
-                    persisted_witnesses.insert(admitted_digest.to_string(), w);
-                }
-            } else if let Some(admitted_digest) =
-                req_id.strip_prefix(ACTION_RECONCILE_DEDUPE_PREFIX)
-            {
-                if let Ok(r) = serde_json::from_str::<ActionEffectReceipt>(&envelope) {
-                    persisted_receipts.insert(admitted_digest.to_string(), r);
-                }
-            } else if (req_id == taint_wt_key || taint_task_key.as_deref() == Some(req_id.as_str()))
-                && let Ok(taint) = serde_json::from_str::<DurableFlowTaintRecord>(&envelope)
-            {
-                active_taint_labels.extend(taint.labels);
+                (
+                    LoadedSecurityEvidence::default(),
+                    true,
+                    Some("cloud_unavailable".to_string()),
+                )
             }
         }
-    }
+    } else {
+        (
+            load_local_security_evidence(store_root, &org_id, &repo_id, &worktree_id, task_id)?,
+            false,
+            Some("local_sqlite".to_string()),
+        )
+    };
+
+    let persisted_admissions = loaded.persisted_admissions;
+    let persisted_claims = loaded.persisted_claims;
+    let persisted_witnesses = loaded.persisted_witnesses;
+    let persisted_receipts = loaded.persisted_receipts;
+    let active_taint_labels = loaded.active_taint_labels;
+    let untyped_adverse_receipts = loaded.untyped_adverse_receipts;
+    let untyped_unresolved_receipts = loaded.untyped_unresolved_receipts;
 
     // Index verified authoritative (receipt, witness) pairs by target path -> latest verified entries.
     let mut verified_target_witnesses: BTreeMap<
@@ -5455,6 +6065,7 @@ pub fn verify_security_readiness_for_candidate(
         let has_valid_reconcile = persisted_receipts.get(claimed_digest).is_some_and(|r| {
             r.governed_ready
                 && r.provenance.authoritative
+                && !r.provenance.simulated_profile
                 && r.reconciliation_status == ReconciliationStatus::GovernedVerified
         });
         if !has_valid_reconcile {
@@ -5514,6 +6125,104 @@ pub fn verify_security_readiness_for_candidate(
                     recovery: "Remediate the affected target(s) through admitted confined execution (`decapod action write` / `decapod action exec`) and reconcile.".to_string(),
                 });
             }
+        }
+    }
+
+    for finding in &untyped_unresolved_receipts {
+        if persisted_admissions.contains_key(&finding.policy_decision_ref)
+            && persisted_claims.contains(&finding.policy_decision_ref)
+        {
+            continue;
+        }
+        if finding
+            .worktree_id
+            .as_deref()
+            .is_some_and(|wt| wt != worktree_id)
+        {
+            continue;
+        }
+        if task_id
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .is_some_and(|tid| finding.task_id.as_deref().is_some_and(|ft| ft != tid))
+        {
+            continue;
+        }
+        let has_valid_reconcile = persisted_receipts
+            .get(&finding.policy_decision_ref)
+            .is_some_and(|r| {
+                r.governed_ready
+                    && r.provenance.authoritative
+                    && !r.provenance.simulated_profile
+                    && r.reconciliation_status == ReconciliationStatus::GovernedVerified
+            });
+        if !has_valid_reconcile {
+            blockers.push(SecurityReadinessBlocker {
+                code: "SECURITY_UNRECONCILED_EXECUTION".to_string(),
+                detail: format!(
+                    "{} (decision_ref='{}', attempt='{}', sequence={}, status={})",
+                    finding.detail,
+                    finding.policy_decision_ref,
+                    finding.attempt_id,
+                    finding.sequence,
+                    finding.status.as_str()
+                ),
+                recovery: "Reconcile the unresolved Cloud execution receipt or re-apply the affected change through admitted confined execution.".to_string(),
+            });
+        }
+    }
+
+    for finding in &untyped_adverse_receipts {
+        if persisted_admissions.contains_key(&finding.policy_decision_ref)
+            && persisted_receipts
+                .get(&finding.policy_decision_ref)
+                .is_some_and(|r| {
+                    matches!(
+                        r.reconciliation_status,
+                        ReconciliationStatus::PostAdmissionMutation
+                            | ReconciliationStatus::UngovernedBypass
+                            | ReconciliationStatus::UnverifiedProvenance
+                    )
+                })
+        {
+            continue;
+        }
+        if finding
+            .worktree_id
+            .as_deref()
+            .is_some_and(|wt| wt != worktree_id)
+        {
+            continue;
+        }
+        if task_id
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .is_some_and(|tid| finding.task_id.as_deref().is_some_and(|ft| ft != tid))
+        {
+            continue;
+        }
+        let all_remediated = persisted_admissions
+            .get(&finding.policy_decision_ref)
+            .is_some_and(|adm| {
+                !adm.canonical_targets.is_empty()
+                    && adm
+                        .canonical_targets
+                        .iter()
+                        .all(|t| witnessed_files.contains(t))
+            });
+        if !all_remediated {
+            blockers.push(SecurityReadinessBlocker {
+                code: "SECURITY_ADVERSE_RECEIPT".to_string(),
+                detail: format!(
+                    "{} (decision_ref='{}', attempt='{}', sequence={}, status={})",
+                    finding.detail,
+                    finding.policy_decision_ref,
+                    finding.attempt_id,
+                    finding.sequence,
+                    finding.status.as_str()
+                ),
+                recovery: "Remediate the adverse Cloud security receipt through admitted confined execution and verified reconciliation.".to_string(),
+            });
         }
     }
 
@@ -5608,6 +6317,7 @@ pub fn verify_security_readiness_for_candidate(
         enforcement_profile: profile.as_str().to_string(),
         policy_source,
         cloud_evidence_unavailable,
+        evidence_source,
         minimum_qualification: min_qual,
         require_causal_witness,
         require_forge_protection: effective_cfg.security.require_forge_protection,
