@@ -590,7 +590,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1f17c499ec32bd2f745c2656ac5ab517beb4553c787e9813dd28edc9f1522b3a`
+- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -620,12 +620,29 @@ When the Linux Bazel setup target changes, review and record the new complete so
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
 
-### Integration evidence for historical standalone workspaces
+### Continuation for automatic workspace reclamation
 
-The existing collector verifies an authenticated merged pull request against
-its local accepted base. When the source and integration commits are in
-separate Git object stores, the clone's fork must be an ancestor of both
-the checkout and the authenticated integration. For a squash or rebase,
-each changed path must match the integration tree by type, mode, and
-object ID. Reclamation also requires ownership, current custody,
-quiescence, and a clean checkout.
+Ordinary client calls resume the bounded scan after the last candidate it
+reached, across owned build scratch and managed workspace entries. The
+project collector lease serializes apply passes, and the maintenance state
+stores an atomic position for the next call. Each candidate still needs
+current ownership, custody, identity, and Git evidence before reclamation.
+An unreadable lifecycle inventory aborts the pass before any candidate is
+evaluated or removed.
+
+### Standalone Git uniqueness
+
+A standalone clone owns its Git references and reflogs. The collector
+checks all of its reference namespaces, including annotations and custom
+references. It checks the clone's reflogs for commits outside accepted
+and verified integrated history. A linked checkout contributes its own
+HEAD reflog. Unreadable or incomplete history preserves the workspace.
+
+### Default workspace host reserve
+
+When committed workspace policy omits its disk floor, admission reserves
+five percent of the workspace filesystem, with a 512 MiB minimum and a
+32 GiB maximum. Admission checks available bytes on the destination and
+gives the bounded collector one opportunity under pressure. The reserve
+automatically scales with the volume. An explicit committed disk floor,
+including zero, continues to control the allocation.

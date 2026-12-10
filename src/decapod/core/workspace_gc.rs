@@ -40,6 +40,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -944,6 +945,24 @@ pub struct GcReport {
 }
 
 impl GcReport {
+    fn empty(trigger: &str, dry_run: bool) -> Self {
+        Self {
+            dry_run,
+            trigger: trigger.to_string(),
+            debounced: false,
+            budget_exhausted: false,
+            evaluated_candidates: 0,
+            remaining_candidates: 0,
+            elapsed_ms: 0,
+            physical_bytes_reclaimed: 0,
+            apparent_bytes_reclaimed: 0,
+            reclaimed: Vec::new(),
+            would_reclaim: Vec::new(),
+            skipped: Vec::new(),
+            legacy_plan: Vec::new(),
+        }
+    }
+
     pub fn into_prune_report(self) -> WorkspacePruneReport {
         let pruned = self
             .reclaimed
@@ -973,6 +992,70 @@ struct AssignedTodoRef {
     hash: String,
 }
 
+// A position only orders the next scan. Current ledger, ownership, custody,
+// and Git evidence must still authorize every candidate reached after it.
+#[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+enum GcPosition {
+    Scratch(String),
+    Checkout {
+        priority: u8,
+        modified: u64,
+        name: Vec<u8>,
+    },
+}
+
+enum GcCandidate {
+    Scratch(Box<ManagedResourceRecord>),
+    Checkout {
+        path: PathBuf,
+        file_type: fs::FileType,
+        mtime: u64,
+    },
+}
+
+#[derive(Deserialize, Serialize)]
+struct GcProgress {
+    version: u8,
+    last_attempt: GcPosition,
+}
+
+impl GcProgress {
+    fn load(path: &Path) -> Result<Option<GcPosition>, DecapodError> {
+        let file = match fs_permissions::open_private_file(path, fs::OpenOptions::new().read(true))
+        {
+            Ok(file) => file,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(progress_io_error("read", error)),
+        };
+        let mut bytes = Vec::new();
+        file.take(64 * 1024)
+            .read_to_end(&mut bytes)
+            .map_err(|error| progress_io_error("read", error))?;
+        // An invalid scheduling hint grants no authority. Restart the scan using
+        // current evidence and replace the hint after the first attempted item.
+        Ok(serde_json::from_slice::<Self>(&bytes)
+            .ok()
+            .filter(|progress| progress.version == 1)
+            .map(|progress| progress.last_attempt))
+    }
+
+    fn save(path: &Path, last_attempt: GcPosition) -> Result<(), DecapodError> {
+        let bytes = serde_json::to_vec(&Self {
+            version: 1,
+            last_attempt,
+        })
+        .map_err(|error| progress_io_error("encode", error.into()))?;
+        fs_permissions::write_private(path, bytes)
+            .map_err(|error| progress_io_error("persist", error))
+    }
+}
+
+fn progress_io_error(operation: &str, error: io::Error) -> DecapodError {
+    DecapodError::ValidationError(format!(
+        "WORKSPACE_GC_PROGRESS_UNAVAILABLE: could not {operation} bounded GC continuation: {error}"
+    ))
+}
+
 /// Bounded, debounced daemonless auto-reconciler invoked from CLI/RPC hooks
 /// (`todo`, `workspace ensure`, `agent.init`, `validate`, `container`, capacity admission).
 pub fn reconcile_bounded(
@@ -981,23 +1064,15 @@ pub fn reconcile_bounded(
     force_bypass_debounce: bool,
 ) -> Result<GcReport, DecapodError> {
     let main_repo = workspace::get_main_repo_root(repo_root)?;
-    let debounce_secs = configured_debounce_seconds(&main_repo);
-    if !force_bypass_debounce && debounce_secs > 0 && is_debounced(&main_repo, debounce_secs) {
-        return Ok(GcReport {
-            dry_run: false,
-            trigger: trigger.to_string(),
-            debounced: true,
-            budget_exhausted: false,
-            evaluated_candidates: 0,
-            remaining_candidates: 0,
-            elapsed_ms: 0,
-            physical_bytes_reclaimed: 0,
-            apparent_bytes_reclaimed: 0,
-            reclaimed: Vec::new(),
-            would_reclaim: Vec::new(),
-            skipped: Vec::new(),
-            legacy_plan: Vec::new(),
-        });
+    let debounce_secs = if force_bypass_debounce {
+        0
+    } else {
+        configured_debounce_seconds(&main_repo)
+    };
+    if debounce_secs > 0 && is_debounced(&main_repo, debounce_secs) {
+        let mut report = GcReport::empty(trigger, false);
+        report.debounced = true;
+        return Ok(report);
     }
 
     let options = GcOptions {
@@ -1013,13 +1088,19 @@ pub fn reconcile_bounded(
         trigger: trigger.to_string(),
         cloud_custody_store: None,
     };
-    let report = run_gc(&main_repo, &options)?;
-    record_debounce_stamp(&main_repo);
-    Ok(report)
+    run_gc_inner(&main_repo, &options, Some(debounce_secs))
 }
 
 /// Run the unified GC controller with default providers.
 pub fn run_gc(repo_root: &Path, options: &GcOptions) -> Result<GcReport, DecapodError> {
+    run_gc_inner(repo_root, options, None)
+}
+
+fn run_gc_inner(
+    repo_root: &Path,
+    options: &GcOptions,
+    automatic_debounce: Option<u64>,
+) -> Result<GcReport, DecapodError> {
     let started = Instant::now();
     let main_repo = workspace::get_main_repo_root(repo_root)?;
     let repository = crate::core::repo_identity::resolve_repository_identity(&main_repo)
@@ -1043,13 +1124,14 @@ pub fn run_gc(repo_root: &Path, options: &GcOptions) -> Result<GcReport, Decapod
             .and_then(|budget| started.checked_add(budget)),
     });
     let resolver = DefaultCloudCustodyResolver;
-    run_gc_with_providers(
+    collect_workspaces(
         repo_root,
         options,
         provider
             .as_ref()
             .map(|provider| provider as &dyn PrMergeProvider),
         Some(&resolver),
+        automatic_debounce,
     )
 }
 
@@ -1059,6 +1141,16 @@ pub fn run_gc_with_providers(
     options: &GcOptions,
     pr_provider: Option<&dyn PrMergeProvider>,
     cloud_resolver: Option<&dyn CloudCustodyResolver>,
+) -> Result<GcReport, DecapodError> {
+    collect_workspaces(repo_root, options, pr_provider, cloud_resolver, None)
+}
+
+fn collect_workspaces(
+    repo_root: &Path,
+    options: &GcOptions,
+    pr_provider: Option<&dyn PrMergeProvider>,
+    cloud_resolver: Option<&dyn CloudCustodyResolver>,
+    automatic_debounce: Option<u64>,
 ) -> Result<GcReport, DecapodError> {
     let started = Instant::now();
     let main_repo = workspace::get_main_repo_root(repo_root)?;
@@ -1073,60 +1165,72 @@ pub fn run_gc_with_providers(
         .clone()
         .or_else(|| std::env::current_dir().ok());
 
-    let mut report = GcReport {
-        dry_run: options.dry_run,
-        trigger: options.trigger.clone(),
-        debounced: false,
-        budget_exhausted: false,
-        evaluated_candidates: 0,
-        remaining_candidates: 0,
-        elapsed_ms: 0,
-        physical_bytes_reclaimed: 0,
-        apparent_bytes_reclaimed: 0,
-        reclaimed: Vec::new(),
-        would_reclaim: Vec::new(),
-        skipped: Vec::new(),
-        legacy_plan: Vec::new(),
-    };
+    let mut report = GcReport::empty(&options.trigger, options.dry_run);
 
-    // Load unified ledger records (Local SQLite projection or Cloud machine-local ledger)
-    let ledger_records = workspace_ledger::list_resources(&canonical_main).unwrap_or_default();
+    // One apply pass owns the project's scan and continuation. Ownership
+    // leases and generation fences still govern individual effects.
+    let _collector = if options.dry_run {
+        None
+    } else {
+        Some(workspace_lifecycle::acquire_named_lease(
+            &canonical_main,
+            "workspace-gc-collector",
+        )?)
+    };
+    if let Some(seconds) = automatic_debounce
+        && seconds > 0
+        && is_debounced(&canonical_main, seconds)
+    {
+        report.debounced = true;
+        return Ok(report);
+    }
+    let progress_path = if automatic_debounce.is_some() {
+        let stamp = debounce_stamp_path(&canonical_main).ok_or_else(|| {
+            DecapodError::ValidationError(
+                "WORKSPACE_GC_PROGRESS_UNAVAILABLE: cannot locate the active backend's maintenance state".into(),
+            )
+        })?;
+        Some(stamp.with_file_name("workspace-gc.cursor.json"))
+    } else {
+        None
+    };
+    let checkpoint = progress_path
+        .as_deref()
+        .map(GcProgress::load)
+        .transpose()?
+        .flatten();
+
+    let ledger_records = workspace_ledger::list_resources(&canonical_main).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_LEDGER_UNAVAILABLE: cannot read the authoritative workspace lifecycle inventory; workspace and build scratch resources were preserved: {error}"
+        ))
+    })?;
     let mut ledger_by_path: HashMap<PathBuf, ManagedResourceRecord> = HashMap::new();
-    let mut scratch_candidates: Vec<ManagedResourceRecord> = Vec::new();
+    let mut candidates = Vec::new();
     for rec in ledger_records {
         if rec.state == ManagedResourceState::Reclaimed {
             continue;
         }
         if rec.kind.is_build_scratch() {
-            scratch_candidates.push(rec);
+            if options.include_scratch {
+                candidates.push((
+                    GcPosition::Scratch(rec.resource_id.clone()),
+                    GcCandidate::Scratch(Box::new(rec)),
+                ));
+            }
         } else {
             let norm = normalize_path_for_compare(&rec.canonical_path);
             ledger_by_path.insert(norm, rec);
         }
     }
 
-    // Phase 1 (highest pressure priority): Early reclamation of finished BuildScratch dirs
-    if options.include_scratch {
-        reclaim_build_scratch_candidates(
-            &canonical_main,
-            &scratch_candidates,
-            options,
-            cutoff_epoch,
-            started,
-            &mut report,
-        );
-    }
-
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
-    if !workspaces_dir.is_dir() {
-        report.elapsed_ms = started.elapsed().as_millis() as u64;
-        return Ok(report);
-    }
-
-    if workspaces_dir
-        .canonicalize()
-        .map_err(DecapodError::IoError)?
-        != canonical_main.join(".decapod").join("workspaces")
+    let has_workspaces = workspaces_dir.is_dir();
+    if has_workspaces
+        && workspaces_dir
+            .canonicalize()
+            .map_err(DecapodError::IoError)?
+            != canonical_main.join(".decapod").join("workspaces")
     {
         return Err(DecapodError::ValidationError(
             "WORKSPACE_OWNERSHIP_UNVERIFIED: managed workspace parent resolves outside the repository; no workspaces were removed".into(),
@@ -1134,23 +1238,28 @@ pub fn run_gc_with_providers(
     }
 
     // 1) Index all current git worktrees ONCE (preserving PR #2072!)
-    let worktrees = load_worktree_index(&main_repo)?;
+    let worktrees = if has_workspaces {
+        load_worktree_index(&main_repo)?
+    } else {
+        HashMap::new()
+    };
 
     // 2) Load Local tasks ONCE outside the candidate loop (skip SQLite in Cloud mode!)
     let store_root = main_repo.join(".decapod").join("data");
-    let tasks = if !is_cloud && store_root.exists() {
+    let tasks = if has_workspaces && !is_cloud && store_root.exists() {
         todo::list_tasks(&store_root, None, None, None, None, None)?
     } else {
         vec![]
     };
-    let external_worktree_ids: HashSet<String> = if !is_cloud && store_root.exists() {
-        todo::list_externally_provisioned_bindings(&store_root)?
-            .into_iter()
-            .map(|binding| binding.worktree_id)
-            .collect()
-    } else {
-        HashSet::new()
-    };
+    let external_worktree_ids: HashSet<String> =
+        if has_workspaces && !is_cloud && store_root.exists() {
+            todo::list_externally_provisioned_bindings(&store_root)?
+                .into_iter()
+                .map(|binding| binding.worktree_id)
+                .collect()
+        } else {
+            HashSet::new()
+        };
     let active_refs: Vec<AssignedTodoRef> = tasks
         .iter()
         .filter(|task| {
@@ -1173,50 +1282,90 @@ pub fn run_gc_with_providers(
     let default_resolver = DefaultCloudCustodyResolver;
     let effective_cloud_resolver = cloud_resolver.unwrap_or(&default_resolver);
 
-    // 3) Enumerate & pressure-order candidate directories under .decapod/workspaces/
-    let mut entries: Vec<(u8, u64, PathBuf, fs::FileType)> = Vec::new();
-    for entry in fs::read_dir(&workspaces_dir).map_err(DecapodError::IoError)? {
-        let entry = entry.map_err(DecapodError::IoError)?;
-        let dir_path = entry.path();
-        let file_type = entry.file_type().map_err(DecapodError::IoError)?;
-        if !file_type.is_dir() && !file_type.is_symlink() {
-            continue;
+    // Include scratch in the same ring so a full batch of active scratch
+    // cannot consume every pass before checkout reconciliation starts.
+    if has_workspaces {
+        for entry in fs::read_dir(&workspaces_dir).map_err(DecapodError::IoError)? {
+            let entry = entry.map_err(DecapodError::IoError)?;
+            let dir_path = entry.path();
+            let file_type = entry.file_type().map_err(DecapodError::IoError)?;
+            if !file_type.is_dir() && !file_type.is_symlink() {
+                continue;
+            }
+            if dir_path.file_name().and_then(|n| n.to_str()) == Some(".staging") {
+                continue;
+            }
+            let norm = normalize_path_for_compare(&dir_path);
+            let priority = match ledger_by_path.get(&norm).map(|r| r.state) {
+                Some(ManagedResourceState::ReclaimEligible) => 0,
+                Some(ManagedResourceState::CustodyReconciled) => 1,
+                Some(ManagedResourceState::MergedObserved) => 2,
+                Some(ManagedResourceState::Active) => 3,
+                _ => 4,
+            };
+            let mtime = entry
+                .metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                .map(|d| d.as_secs())
+                .unwrap_or(u64::MAX);
+            candidates.push((
+                GcPosition::Checkout {
+                    priority,
+                    modified: mtime,
+                    name: entry.file_name().as_encoded_bytes().to_vec(),
+                },
+                GcCandidate::Checkout {
+                    path: dir_path,
+                    file_type,
+                    mtime,
+                },
+            ));
         }
-        if dir_path.file_name().and_then(|n| n.to_str()) == Some(".staging") {
-            continue;
-        }
-        let norm = normalize_path_for_compare(&dir_path);
-        let priority = match ledger_by_path.get(&norm).map(|r| r.state) {
-            Some(ManagedResourceState::ReclaimEligible) => 0,
-            Some(ManagedResourceState::CustodyReconciled) => 1,
-            Some(ManagedResourceState::MergedObserved) => 2,
-            Some(ManagedResourceState::Active) => 3,
-            _ => 4,
-        };
-        let mtime = entry
-            .metadata()
-            .ok()
-            .and_then(|m| m.modified().ok())
-            .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-            .map(|d| d.as_secs())
-            .unwrap_or(u64::MAX);
-        entries.push((priority, mtime, dir_path, file_type));
     }
-    // Pressure-ordered: ready-to-reclaim first, then oldest mtime first
-    entries.sort_by(|a, b| {
-        a.0.cmp(&b.0)
-            .then_with(|| a.1.cmp(&b.1))
-            .then_with(|| a.2.cmp(&b.2))
-    });
+    candidates.sort_unstable_by(|left, right| left.0.cmp(&right.0));
+    if let Some(position) = &checkpoint {
+        let next = candidates.partition_point(|(key, _)| key <= position);
+        if next < candidates.len() {
+            candidates.rotate_left(next);
+        }
+    }
 
     let base_branch = workspace::resolve_base_branch(&main_repo, None);
-    let total_entries = entries.len();
-    for (idx, (_prio, mtime, dir_path, file_type)) in entries.into_iter().enumerate() {
+    let total_entries = candidates.len();
+    let mut last_attempt = None;
+    for (idx, (key, candidate)) in candidates.into_iter().enumerate() {
         if budget_exceeded(started, report.evaluated_candidates, options) {
             report.budget_exhausted = true;
             report.remaining_candidates = total_entries.saturating_sub(idx);
             break;
         }
+        let (dir_path, file_type, mtime) = match candidate {
+            GcCandidate::Scratch(record) => {
+                let previous_count = report.evaluated_candidates;
+                reclaim_build_scratch_candidates(
+                    &canonical_main,
+                    std::slice::from_ref(record.as_ref()),
+                    options,
+                    cutoff_epoch,
+                    started,
+                    &mut report,
+                );
+                if report.evaluated_candidates == previous_count {
+                    report.remaining_candidates = total_entries.saturating_sub(idx);
+                    break;
+                }
+                last_attempt = Some(key);
+                continue;
+            }
+            GcCandidate::Checkout {
+                path,
+                file_type,
+                mtime,
+            } => (path, file_type, mtime),
+        };
+        last_attempt = Some(key);
         report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
 
         if let Some(cutoff) = cutoff_epoch
@@ -1729,11 +1878,23 @@ pub fn run_gc_with_providers(
         });
     }
 
-    if !options.dry_run {
+    if has_workspaces && !options.dry_run {
         let _ = workspace::prune_stale_worktree_config(repo_root);
+    }
+    if let Some(path) = progress_path {
+        if let Some(position) = last_attempt {
+            GcProgress::save(&path, position)?;
+        }
+        record_debounce_stamp(&canonical_main);
     }
 
     report.elapsed_ms = started.elapsed().as_millis() as u64;
+    if options
+        .max_wall_clock
+        .is_some_and(|budget| started.elapsed() >= budget)
+    {
+        report.budget_exhausted = true;
+    }
     Ok(report)
 }
 
@@ -2918,11 +3079,12 @@ fn check_uniqueness_preservation(
         dir_path,
         verified_base_oid.as_deref(),
         merged_head_oid.as_deref(),
+        is_standalone_clone,
     ) {
         return Some((
             "reflog_unique_commits".to_string(),
             format!(
-                "workspace HEAD reflog references unique unmerged commit {reflog_oid}; --force never discards reflog-only work"
+                "workspace reflog could not be verified redundant ({reflog_oid}); preserving reflog-only work"
             ),
         ));
     }
@@ -3045,49 +3207,49 @@ fn check_extra_local_refs(
     verified_base_oid: Option<&str>,
     merged_head_oid: Option<&str>,
 ) -> Option<String> {
-    let out = Command::new("git")
+    let unavailable = || "could not read the complete standalone Git ref inventory".to_string();
+    let Ok(output) = Command::new("git")
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(clone_dir)
         .args([
-            "-C",
-            clone_dir.to_str().unwrap_or("."),
             "for-each-ref",
-            "--format=%(refname) %(objectname)",
-            "refs/heads",
-            "refs/tags",
+            "--format=%(refname) %(objectname) %(objecttype)",
         ])
         .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !out.status.success() {
-        return None;
+    else {
+        return Some(unavailable());
+    };
+    if !output.status.success() || !output.stderr.is_empty() {
+        return Some(unavailable());
     }
+    let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
+        return Some(unavailable());
+    };
     let mut extras = Vec::new();
-    for line in String::from_utf8_lossy(&out.stdout).lines() {
-        let mut parts = line.split_whitespace();
-        let Some(refname) = parts.next() else {
-            continue;
+    for line in stdout.lines() {
+        let fields = line.split_whitespace().collect::<Vec<_>>();
+        let &[reference, oid, object_type] = fields.as_slice() else {
+            return Some(unavailable());
         };
-        let Some(oid) = parts.next() else {
-            continue;
-        };
-        if merged_head_oid.is_some_and(|h| h == oid) {
+        let locally_integrated = object_type == "commit"
+            && (reference.starts_with("refs/heads/")
+                || reference.starts_with("refs/remotes/origin/")
+                || reference == "refs/decapod/base")
+            && (merged_head_oid.is_some_and(|head| head == oid)
+                || verified_base_oid
+                    .is_some_and(|base| base == oid || git_is_ancestor(main_repo, oid, base)));
+        // Tags and custom namespaces can hold unique metadata even if they
+        // point into integrated history. Preserve them unless already mirrored.
+        if locally_integrated || git_rev_parse(main_repo, reference).as_deref() == Some(oid) {
             continue;
         }
-        if verified_base_oid.is_some_and(|b| b == oid || git_is_ancestor(main_repo, oid, b)) {
-            continue;
-        }
-        // Check if ref already exists in main_repo at the same commit
-        if git_rev_parse(main_repo, refname).as_deref() == Some(oid) {
-            continue;
-        }
-        extras.push(format!("{refname}@{:.8}", oid));
+        extras.push(format!("{reference}@{oid:.8}"));
         if extras.len() >= 4 {
             break;
         }
     }
-    if extras.is_empty() {
-        None
-    } else {
-        Some(extras.join(", "))
-    }
+    (!extras.is_empty()).then(|| extras.join(", "))
 }
 
 fn check_reflog_unique_commits(
@@ -3095,24 +3257,34 @@ fn check_reflog_unique_commits(
     dir_path: &Path,
     verified_base_oid: Option<&str>,
     merged_head_oid: Option<&str>,
+    is_standalone_clone: bool,
 ) -> Option<String> {
-    let out = Command::new("git")
-        .args([
-            "-C",
-            dir_path.to_str().unwrap_or("."),
-            "log",
-            "-g",
-            "--max-count=32",
-            "--format=%H",
-            "HEAD",
-        ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !out.status.success() {
-        return None;
+    let unavailable = || "could not read the complete workspace reflog inventory".to_string();
+    let mut command = Command::new("git");
+    command
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(dir_path)
+        .args(["log", "-g", "--max-count=129", "--format=%H"]);
+    if is_standalone_clone {
+        command.arg("--all");
+    }
+    let Ok(output) = command.arg("HEAD").bounded_output(CONTROL_TIMEOUT) else {
+        return Some(unavailable());
+    };
+    if !output.status.success() || !output.stderr.is_empty() {
+        return Some(unavailable());
+    }
+    let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
+        return Some(unavailable());
+    };
+    // A truncated history gives no uniqueness proof. Linked checkouts use
+    // their checkout-specific HEAD reflog, while clones own all their reflogs.
+    if stdout.lines().count() > 128 {
+        return Some("workspace reflog exceeds the bounded verification limit".to_string());
     }
     let mut seen = HashSet::new();
-    for line in String::from_utf8_lossy(&out.stdout).lines() {
+    for line in stdout.lines() {
         let oid = line.trim();
         if oid.is_empty() || !seen.insert(oid.to_string()) {
             continue;

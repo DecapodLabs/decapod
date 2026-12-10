@@ -1143,6 +1143,11 @@
       "id": "workspace-historical-qualified-2327",
       "summary": "Bind workspace proof to the accepted ledger checks",
       "input_digest": "sha256:b3a64c0246446bcba48230ab079001643ae65593ab26637ea53c186e56a2bdb5"
+    },
+    {
+      "id": "workspace-historical-merge-2329",
+      "summary": "Integrate accepted workspace safeguards into historical Git retirement",
+      "input_digest": "sha256:eeac619bae7ccdd08d5c9fc30c03a135bcf85ece2d984fb41f7a41be650eda89"
     }
   ],
   "intents": {
