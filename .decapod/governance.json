@@ -1164,6 +1164,11 @@
       "id": "ckpt-59-interfaces-v01830",
       "summary": "Refresh INTERFACES.md with v0.183.0 after origin/master sync (#2322)",
       "input_digest": "sha256:1777eddc0c7444e6c84ec442e758fc97d1f6862197452d62e1051c2439a019fd"
+    },
+    {
+      "id": "ckpt-60-ops-v01830",
+      "summary": "Refresh OPERATIONS.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:e1210c76442ccd0653f88d8208d1e01017ad50bd2c33e8646b723f50b541878d"
     }
   ],
   "intents": {
