@@ -10,18 +10,37 @@ pub(crate) enum ValidationScope {
 
 impl ValidationScope {
     pub(crate) fn public_validate() -> Self {
-        Self::from_provider_flags(
+        Self::from_provider_env(
             std::env::var("GITHUB_ACTIONS").ok().as_deref(),
             std::env::var("BUILDKITE").ok().as_deref(),
+            std::env::var("FORGEJO_ACTIONS").ok().as_deref(),
+            std::env::var("GITEA_ACTIONS").ok().as_deref(),
+            std::env::var("GITLAB_CI").ok().as_deref(),
         )
     }
 
-    fn from_provider_flags(github: Option<&str>, buildkite: Option<&str>) -> Self {
-        if github == Some("true") || buildkite == Some("true") {
+    fn from_provider_env(
+        github: Option<&str>,
+        buildkite: Option<&str>,
+        forgejo: Option<&str>,
+        gitea: Option<&str>,
+        gitlab: Option<&str>,
+    ) -> Self {
+        if github == Some("true")
+            || buildkite == Some("true")
+            || forgejo == Some("true")
+            || gitea == Some("true")
+            || gitlab == Some("true")
+        {
             Self::CiLocal
         } else {
             Self::PublicationReadiness
         }
+    }
+
+    #[cfg(test)]
+    fn from_provider_flags(github: Option<&str>, buildkite: Option<&str>) -> Self {
+        Self::from_provider_env(github, buildkite, None, None, None)
     }
 
     pub(crate) fn label(self) -> &'static str {
@@ -70,6 +89,16 @@ mod tests {
             (Some("false"), Some("true")),
         ] {
             let scope = Scope::from_provider_flags(github, buildkite);
+            assert_eq!(scope.label(), "ci_local");
+            assert!(!scope.requires_publication_proof());
+            assert!(!scope.records_receipt());
+        }
+        for (forgejo, gitea, gitlab) in [
+            (Some("true"), None, None),
+            (None, Some("true"), None),
+            (None, None, Some("true")),
+        ] {
+            let scope = Scope::from_provider_env(None, None, forgejo, gitea, gitlab);
             assert_eq!(scope.label(), "ci_local");
             assert!(!scope.requires_publication_proof());
             assert!(!scope.records_receipt());
