@@ -2040,6 +2040,42 @@ fn standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs() {
     );
 }
 
+#[test]
+fn workspace_gc_preserves_staged_changes_with_an_inherited_index_override() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    let clone = create_registered_clone(&root, "alternate-index", "agent/fixture/alternate-index");
+    let readme = clone.join("README.md");
+    let committed = fs::read(&readme).unwrap();
+    fs::write(&readme, b"unpublished staged contents\n").unwrap();
+    git(&clone, &["add", "README.md"]);
+    fs::write(&readme, committed).unwrap();
+
+    let index_path = clone.join(".git/index");
+    let original_index = fs::read(&index_path).unwrap();
+    let alternate_index = temp.path().join("alternate-index");
+    fs::copy(root.join(".git/index"), &alternate_index).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .current_dir(&root)
+        .env("XDG_CONFIG_HOME", temp.path().join("machine"))
+        .env("DECAPOD_AGENT_ID", "fixture-ambient-git")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .env_remove("DECAPOD_SESSION_PASSWORD")
+        .env("GIT_INDEX_FILE", alternate_index)
+        .args(["workspace", "gc", "--apply", "--json"])
+        .output()
+        .expect("run the workspace collector with an inherited alternate index");
+    assert!(!result.status.success());
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    assert!(stderr.contains("WORKSPACE_GIT_CONTEXT_UNSAFE"), "{stderr}");
+    assert_eq!(fs::read(index_path).unwrap(), original_index);
+    assert_eq!(
+        git(&clone, &["show", ":README.md"]),
+        "unpublished staged contents"
+    );
+}
+
 #[cfg(unix)]
 #[test]
 fn standalone_retirement_preserves_proof_for_exact_index_overlap() {
