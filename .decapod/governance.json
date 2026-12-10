@@ -1108,6 +1108,11 @@
       "id": "chk-2274-journal-init",
       "summary": "chore(govern): initialize #2274 governance journal and plan",
       "input_digest": "sha256:b6adbd7cffb5270c3f0d0141c3a7b01b06784042b88328855366fd8c3d07dbd9"
+    },
+    {
+      "id": "chk-2274-final-governance",
+      "summary": "chore(govern): record #2274 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:a18cd576d67ef0074a45ed24cf83d7e5b99b845e41b7ee9e1db34f1d0b0e0a7e"
     }
   ],
   "intents": {
@@ -1148,6 +1153,40 @@
         "cargo test --locked --lib context_resolve"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with ContextProjectionTier, handle_context_resolve deduplication, and fail-closed host_administered_duties validation.",
+          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
+          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "spec_material_hash": "4d6c62241bffc50391e6ab3511c48cea7f281daacd523b322f117720d53d1dba"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with additive ContextResolveParams (tier, host_administered_duties) and ContextResolveResult (tier, omitted_sections, drill_down_ops, runtime_administered_duties) contracts.",
+          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
+          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "spec_material_hash": "eb1c3b8166790b6035be57e79cd5d229a22432435b9a76b8e9951795338c33b2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with tier=minimal compact orientation usage and on-demand drill_down_ops expansion.",
+          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
+          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "spec_material_hash": "8e8c843ec0fd1586b7f8124e39b8d18b21469bbb216a722e366524b6d21a354c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified SECURITY.md: #2274 preserves all mandates, governed_plan boundaries, resolved_authority, active authority_chain directives, and security orientation summary across every tier and rejects secret-bearing host_administered_duties fail-closed.",
+          "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
+          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Tiered minimal governance context projections for context.resolve (#2274)",
@@ -1156,14 +1195,23 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796898861Z"
+      "updated_at": "1796899444Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ee024b82002bffabd4bb638e1232bc5032ac6d84a0a131f847344f94ad55f431",
-      "checks": [],
+      "artifact_hash": "sha256:cbf086ed42fcad781a9eaa68233f62e3821ca725c6e330fd6cde85d3cc16c82b",
+      "checks": [
+        {
+          "name": "context_capsule_rpc_tests",
+          "status": "passed"
+        },
+        {
+          "name": "rpc_golden_vectors_tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1178,19 +1226,67 @@
             "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9FR7RGYMJGPFR5R1BX05FQT",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9FR7RGYMJGPFR5R1BX05FQT": {
+            "evidence_only": true,
+            "id": "branch_01M9FR7RGYMJGPFR5R1BX05FQT",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/context_capsule_rpc.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "cargo test --locked --test context_capsule_rpc passed 9/9 (57.70s) and cargo test --locked --test rpc_golden_vectors passed 6/6 (0.00s), proving minimal tier reduces serialized envelope by >50% while retaining governed_plan, mandates, allowed_next_ops, resolved_authority, canonical_paths, knowledge, and security, honoring limit=0, deduplicating host_administered_duties, and failing closed on invalid tiers/duties."
+                ],
+                "proof_refs": [
+                  "context_capsule_rpc_tests",
+                  "rpc_golden_vectors_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo test --locked --test context_capsule_rpc passed 9/9 (57.70s) and cargo test --locked --test rpc_golden_vectors passed 6/6 (0.00s), proving minimal tier reduces serialized envelope by >50% while retaining governed_plan, mandates, allowed_next_ops, resolved_authority, canonical_paths, knowledge, and security, honoring limit=0, deduplicating host_administered_duties, and failing closed on invalid tiers/duties."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/context_capsule_rpc.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
