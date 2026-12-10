@@ -1110,6 +1110,11 @@
       "id": "chk-2294-local-webauthn",
       "summary": "Implement native local WebAuthn ES256 UV=1 operator authorization ceremony, v2 receipt verification, tests, docs, and living specs (#2294)",
       "input_digest": "sha256:f0de83f85d65ac4f1a1a11d25527407259569744eb98861140c7cdf02bfff076"
+    },
+    {
+      "id": "chk-2294-v01829-refresh",
+      "summary": "Refresh manifest with released Decapod v0.182.9 before full validation (#2294)",
+      "input_digest": "sha256:93601d353c904bc5b6c498b3046f10805b7c9c15edc31034695421dbf4ca328f"
     }
   ],
   "intents": {
