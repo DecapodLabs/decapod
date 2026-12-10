@@ -1127,6 +1127,11 @@
       "id": "issue-2034-governance-retention-reviewed-2337",
       "summary": "Record checkout-local governance retention verification",
       "input_digest": "sha256:c985439a4d322af99da23f2611311d2a371987dd3e80c540346e545d8910d7d7"
+    },
+    {
+      "id": "issue-2034-retention-fixture-rereview",
+      "summary": "Review workspace specs for the corrected regression fixture",
+      "input_digest": "sha256:8d2c111ab1a3a09e502036ddc37affc806d06f8b5a95ef500986b7089b92a560"
     }
   ],
   "intents": {
@@ -1237,33 +1242,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
-          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
-          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
+          "reason": "Only the fixture passes an owned path to the same API. The workspace behavior and interface described here are unchanged.",
+          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
+          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
-          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
-          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
+          "reason": "Only the fixture passes an owned path to the same API. The workspace behavior and interface described here are unchanged.",
+          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
+          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document retention of checkout-local database and nested workspace state.",
-          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
-          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
+          "reason": "The current branch documents retention of checkout-local governance state and nested workspaces. The regression exercises the same behavior after its lint correction.",
+          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
+          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
           "spec_material_hash": "c3fdd0dc4ab9adde99b8776f819922ca97df88410fe4598c6912de2ee6d545dc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
-          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
-          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
+          "reason": "Only the fixture passes an owned path to the same API. The workspace behavior and interface described here are unchanged.",
+          "reviewed_code_fingerprint": "f482a91a14bf7ee94822bd52da2806f3e63dc246776824bc89a1a81ba73a50bb",
+          "reviewed_diff_fingerprint": "f8203a1f02ae79a44b1b08c2bbefb787e2aa71f22f74c142b60ba382c2f204b7",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1275,7 +1280,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796867469Z"
+      "updated_at": "1796868491Z"
     },
     "trajectory": {
       "active_boundaries": [
