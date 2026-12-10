@@ -1104,9 +1104,11 @@
     "claim-2118-durable-completion-denial": {
       "statement": "Plain todo done on a yielded scoped/delegated Local task produces a final NOT_COMMITTED broker receipt (commit_marker=None, retry_after_ms_hint=None, error=BROKER_POLICY_DENIED) with GRANT_CUSTODY_NOT_HELD and supported completion path guidance, never BROKER_UNKNOWN, does not re-execute on same-ID replay, preserves task state and worktree custody checks, while an unscoped yielded task completes cleanly via claim->yield->done.",
       "falsifier": "Real Unix group broker test running todo claim -> todo yield -> todo done on both scoped and unscoped tasks emits BROKER_UNKNOWN, records status!=NOT_COMMITTED or non-null commit_marker on denial, invokes the broker child more than once on same-ID replay, mutates denied task state, or fails to persist unscoped completion.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
-        "tests/group_broker.rs"
+        "tests/group_broker.rs::archive_policy_denial_is_durable_without_reexecution",
+        "tests/group_broker.rs::yielded_scoped_task_completion_denial_is_durable_without_reexecution",
+        "tests/group_broker.rs::yielded_unscoped_task_claim_yield_done_persists_completion"
       ]
     }
   },
@@ -1115,6 +1117,11 @@
       "id": "chk-2118-00-journal-init",
       "summary": "chore(govern): initialize #2118 governance journal, approved plan, trajectory, and claim",
       "input_digest": "sha256:043fb61b0bdacd26a7546321b27381ec628d671ecdc19969c79aff9381cb37a7"
+    },
+    {
+      "id": "chk-2118-final-governance",
+      "summary": "chore(govern): record #2118 trajectory, supported claim, spec reviews, and final checkpoint",
+      "input_digest": "sha256:9d5c1f9fd0182fcdb393b62a0d931f04e604105850ec466ed5e63745f0a9377e"
     }
   ],
   "intents": {
@@ -1160,6 +1167,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated Broker caller custody section to document todo.done pre-write delegated-grant and policy denial mapping to MutationRejectedBeforeWrite / PRE_MUTATION_POLICY_DENIAL_EXIT / NOT_COMMITTED and shared task_requires_delegated_grant_on_conn predicate for #2118.",
+          "reviewed_code_fingerprint": "10b534cd56bbaa2346105d07443a6cfb23a8ca864f18b7f329d41514ef769bb2",
+          "reviewed_diff_fingerprint": "e91be6bfd9411a3e6b38504fcbed66ff800a5cb1a4cb160692c316c10ecdd70a",
+          "spec_material_hash": "91aca38a94f4a4060b4a3172dc1268568adde89951a11ddb84d977a24c0b5ed7"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2118 todo.done pre-write broker receipt (NOT_COMMITTED / BROKER_POLICY_DENIED with GRANT_CUSTODY_NOT_HELD supported completion path), scoped vs unscoped exclusive-lease conflict messages, and group_broker.rs regression tests.",
+          "reviewed_code_fingerprint": "10b534cd56bbaa2346105d07443a6cfb23a8ca864f18b7f329d41514ef769bb2",
+          "reviewed_diff_fingerprint": "e91be6bfd9411a3e6b38504fcbed66ff800a5cb1a4cb160692c316c10ecdd70a",
+          "spec_material_hash": "233b161557ebe74a00121e953d23e065bd2a04eb2c6a0039439e16a046890aa5"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Only machine-generated fingerprint metadata refreshed by specs.refresh; #2118 does not change operational runbooks, deployment topology, or maintenance procedures.",
+          "reviewed_code_fingerprint": "10b534cd56bbaa2346105d07443a6cfb23a8ca864f18b7f329d41514ef769bb2",
+          "reviewed_diff_fingerprint": "e91be6bfd9411a3e6b38504fcbed66ff800a5cb1a4cb160692c316c10ecdd70a",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Only machine-generated fingerprint metadata refreshed by specs.refresh; #2118 preserves all existing worktree authoring custody, session authentication, and delegated grant enforcement boundaries unchanged.",
+          "reviewed_code_fingerprint": "10b534cd56bbaa2346105d07443a6cfb23a8ca864f18b7f329d41514ef769bb2",
+          "reviewed_diff_fingerprint": "e91be6bfd9411a3e6b38504fcbed66ff800a5cb1a4cb160692c316c10ecdd70a",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix #2118: durable NOT_COMMITTED broker receipt on plain todo done after exclusive lease yield",
@@ -1168,16 +1209,41 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796924539Z"
+      "updated_at": "1796924640Z"
     },
     "trajectory": {
       "active_boundaries": [
         "preserve ordinary worktree authoring custody checks",
         "strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:bf0d4d44620ee5c5374d0d73d5ab21c6a41cfe401f876d27e88b6b1447c2cbbe",
-      "checks": [],
-      "current_phase": "plan",
+      "artifact_hash": "sha256:4cb77d3f863958d43bb0fba64076fb6370b5755a8aed2fdfd62a0c6b7ebe1f21",
+      "checks": [
+        {
+          "name": "cargo_clippy_targeted",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "integration_group_broker_2118",
+          "status": "passed"
+        },
+        {
+          "name": "unit_core_effective_grant",
+          "status": "passed"
+        },
+        {
+          "name": "unit_core_group_broker",
+          "status": "passed"
+        },
+        {
+          "name": "unit_core_todo",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
@@ -1198,10 +1264,17 @@
             "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run_2118_bugs_01m9gdbhv8ps1a3r",
+            "event_id": "event:5",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "run_2118_bugs_01m9gdbhv8ps1a3r": {
@@ -1230,6 +1303,34 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verify",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Focused real-broker integration tests (3/3: yielded_scoped_task_completion_denial_is_durable_without_reexecution, yielded_unscoped_task_claim_yield_done_persists_completion, archive_policy_denial_is_durable_without_reexecution) and unit suites (core::effective_grant 7/7, core::group_broker 17/17, core::todo 95/95) plus cargo fmt --check and cargo clippy --lib --bins --test group_broker -- -D warnings all passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_targeted",
+                  "unit_core_effective_grant",
+                  "unit_core_group_broker",
+                  "unit_core_todo",
+                  "integration_group_broker_2118"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/*",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1237,7 +1338,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Focused real-broker integration tests (3/3: yielded_scoped_task_completion_denial_is_durable_without_reexecution, yielded_unscoped_task_claim_yield_done_persists_completion, archive_policy_denial_is_durable_without_reexecution) and unit suites (core::effective_grant 7/7, core::group_broker 17/17, core::todo 95/95) plus cargo fmt --check and cargo clippy --lib --bins --test group_broker -- -D warnings all passed."
+      ],
       "inspected_files": [
         "src/decapod/core/effective_grant.rs",
         "src/decapod/core/error.rs",
@@ -1248,7 +1351,13 @@
         "tests/group_broker.rs"
       ],
       "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "tests/group_broker.rs"
+      ],
       "repo_scope": [
         ".decapod/managed/specs/*",
         "src/decapod/core/effective_grant.rs",
