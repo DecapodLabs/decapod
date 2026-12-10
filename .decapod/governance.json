@@ -1579,6 +1579,11 @@
       "id": "ckpt-89-manifest-v01840",
       "summary": "Refresh .manifest.json for official Decapod v0.184.0 (#2322)",
       "input_digest": "sha256:21d043b883d7524e8f10b9655e8e24d8b8dc7a551abf95526ccabb4c3dd6299c"
+    },
+    {
+      "id": "ckpt-90-gov-reviews-v01840",
+      "summary": "Record current-HEAD canonical spec reviews after v0.184.0 Dockerfile and manifest refresh (#2322)",
+      "input_digest": "sha256:ce02496acef268ea9aa4ef2332cca8cfb8c3e4bc6b0048b3f2bba88364a65f6d"
     }
   ],
   "intents": {
@@ -1623,33 +1628,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for unified PolicyCommand::Request dispatch (Cloud DPoP sender-bound consent #2322 and Local WebAuthn #2294), SQLite-free Cloud consume receipts, and HostCloudRelayHandler isolation after origin/master v0.184.0 sync.",
+          "reason": "Updated ARCHITECTURE.md for unified PolicyCommand::Request dispatch (Cloud DPoP sender-bound consent #2322 and Local WebAuthn #2294), SQLite-free Cloud consume receipts, and HostCloudRelayHandler isolation; verified after v0.184.0 Dockerfile and manifest refresh.",
           "reviewed_code_fingerprint": "7fa191f6cd7bebf0f54c8b1dd1190f32ea4f81f58745656429d1e6dec1bb006c",
-          "reviewed_diff_fingerprint": "8a1f22070dcd33af3da74d12b90b12f2cb5e736cf91c1eacae276f859c8dcc0f",
+          "reviewed_diff_fingerprint": "4bb392a0d84521c8bdc2df6a30cdb09a534a52b3704911bc0155c660c1994c11",
           "spec_material_hash": "efb2398a0ac5abd23121daef86eee9c8eb8db5037dfb77b01c73239d4aad34d6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for unified govern policy request CLI flags across Cloud (#2322) and Local WebAuthn (#2294), poll/consume contracts, and propodus_governance_agent_v1 DPoP routing after origin/master v0.184.0 sync.",
+          "reason": "Updated INTERFACES.md for unified govern policy request CLI flags across Cloud (#2322) and Local WebAuthn (#2294), poll/consume contracts, and propodus_governance_agent_v1 DPoP routing; verified after v0.184.0 Dockerfile and manifest refresh.",
           "reviewed_code_fingerprint": "7fa191f6cd7bebf0f54c8b1dd1190f32ea4f81f58745656429d1e6dec1bb006c",
-          "reviewed_diff_fingerprint": "8a1f22070dcd33af3da74d12b90b12f2cb5e736cf91c1eacae276f859c8dcc0f",
+          "reviewed_diff_fingerprint": "4bb392a0d84521c8bdc2df6a30cdb09a534a52b3704911bc0155c660c1994c11",
           "spec_material_hash": "99bb337cb02c360ec49dd7c8a0e78adcc7ad3b277e7300af45f1df507b67e20a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md after origin/master v0.184.0 sync: preserved #2334/#2193/#2340/#2294 operational documentation; #2322 adds no runtime operator/CLI deployment procedure changes beyond existing Cloud DPoP onboarding and zero human CLI governance paths.",
+          "reason": "Reviewed OPERATIONS.md after v0.184.0 sync and Dockerfile/manifest refresh: preserved #2334/#2193/#2340/#2294 operational documentation; #2322 adds no runtime operator/CLI deployment procedure changes beyond existing Cloud DPoP onboarding and zero human CLI governance paths.",
           "reviewed_code_fingerprint": "7fa191f6cd7bebf0f54c8b1dd1190f32ea4f81f58745656429d1e6dec1bb006c",
-          "reviewed_diff_fingerprint": "8a1f22070dcd33af3da74d12b90b12f2cb5e736cf91c1eacae276f859c8dcc0f",
+          "reviewed_diff_fingerprint": "4bb392a0d84521c8bdc2df6a30cdb09a534a52b3704911bc0155c660c1994c11",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md preserving both #2322 sender-bound Cloud consent isolation (DPoP Ed25519 binding, grant_carried=false, independent authority/expiry verification) and #2294 Local WebAuthn UV=1 trust boundaries after origin/master v0.184.0 sync.",
+          "reason": "Updated SECURITY.md preserving both #2322 sender-bound Cloud consent isolation (DPoP Ed25519 binding, grant_carried=false, independent authority/expiry verification) and #2294 Local WebAuthn UV=1 trust boundaries; verified after v0.184.0 Dockerfile and manifest refresh.",
           "reviewed_code_fingerprint": "7fa191f6cd7bebf0f54c8b1dd1190f32ea4f81f58745656429d1e6dec1bb006c",
-          "reviewed_diff_fingerprint": "8a1f22070dcd33af3da74d12b90b12f2cb5e736cf91c1eacae276f859c8dcc0f",
+          "reviewed_diff_fingerprint": "4bb392a0d84521c8bdc2df6a30cdb09a534a52b3704911bc0155c660c1994c11",
           "spec_material_hash": "dad93f6e6ff45e322d31f0d7b4fd5f6fb02e87005f48cb7db8528d39db8e3c14"
         }
       ],
@@ -1661,7 +1666,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796939680Z"
+      "updated_at": "1796944949Z"
     },
     "trajectory": {
       "active_boundaries": [
