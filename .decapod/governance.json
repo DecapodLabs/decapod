@@ -1361,12 +1361,22 @@
     "claim-2179-cloud-evidence-read": {
       "statement": "Cloud security readiness reads admissions, execution claims, witnesses, receipts, and durable flow taint from Dactyl's authoritative hash-chain-verified Cloud action receipt stream without ever opening retained repository SQLite.",
       "falsifier": "Any Cloud security readiness call opens or mutates retained .decapod/data/decapod.db, fails due to corrupt retained SQLite bytes, or fails to qualify valid current Cloud receipts and witnesses.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/dactyl.rs",
+        "tests/cloud_security_evidence_2179.rs"
+      ]
     },
     "claim-2179-fail-closed-and-local-controls": {
       "statement": "Missing, stale, tampered, adverse, unresolved, or unloadable Cloud security evidence is explicitly refused when required without manufacturing positive proof, while Local security evidence, accepted security profile, and anti-downgrade checks remain preserved.",
       "falsifier": "Unloadable/stale/adverse/unresolved Cloud evidence passes a mandatory security profile, candidate security downgrade is accepted, or Local SQLite security evidence and negative controls regress.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/cloud_security_evidence_2179.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1374,6 +1384,11 @@
       "id": "cp-2179-00-govern-init",
       "summary": "chore(govern): initialize plan, claims, and trajectory for #2179",
       "input_digest": "sha256:81d712dfbbec3fbd5b78e60ffe84b082a7b909b323fc8da80d86203829670a92"
+    },
+    {
+      "id": "cp-2179-99-govern-final",
+      "summary": "chore(govern): record #2179 claims, trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:f4db39e5deaed3f6ec21c5f6d03c83c6c691a760ba482bf879ca0e5a4e74d0a0"
     }
   ],
   "intents": {
@@ -1415,6 +1430,40 @@
         "cargo test --test action_admission_2031"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated Security lifecycle integration section with backend-aware Cloud security evidence routing, DactylBridge action receipt streaming, and non-interactive connect_existing_read_only architecture (#2179).",
+          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
+          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "spec_material_hash": "5dcb19661980d20170cae9e7283f14e32a67c052c52f6b2067959317be4531be"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated Cloud security evidence interface section with CloudSecurityEvidencePayload schema, action_receipt_stream_id, DactylBridge receipt stream APIs, evidence_source field, and fail-closed refusal contract (#2179).",
+          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
+          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "spec_material_hash": "8998ffc4bab0fca4cbaefad82eb09f062b35496cb3c2b831759ddfd0176af118"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational runbook, deployment, or CLI workflow procedures changed in #2179; only generated spec fingerprint refreshed.",
+          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
+          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated Cloud security evidence isolation and verification section documenting hash-chain-verified streaming, anti-spoofing, anti-downgrade, adverse/unresolved receipt handling, and Local negative controls (#2179).",
+          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
+          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "spec_material_hash": "5b134e5579f4f1e3e9c7e905f800f77f4a23285a0310b69a36ed93a8a555b3b6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Read Cloud security evidence without opening retained repository SQLite (#2179)",
@@ -1423,14 +1472,39 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796935408Z"
+      "updated_at": "1796935582Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8971f9873a58ed87374cbab94fd806c59bfe5a8267e46c99167016035c857521",
-      "checks": [],
+      "artifact_hash": "sha256:bfc40f0b9655ae1aabbf3d020a1e38cb50f47659b4392fe4f46c4906c6eb7cff",
+      "checks": [
+        {
+          "name": "action_admission_2031",
+          "status": "passed"
+        },
+        {
+          "name": "action_admission_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_security_evidence_2179_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_security_evidence_2179_supabase_cloud",
+          "status": "passed"
+        }
+      ],
       "custody": {
         "events": [
           {
@@ -1444,18 +1518,78 @@
             "intent_id": "intent:run_2179_cloud_security",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_2179_cloud_security",
+            "event_id": "event:4",
+            "intent_id": "intent:run_2179_cloud_security",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run_2179_cloud_security": {
+            "evidence_only": true,
+            "id": "run_2179_cloud_security",
+            "intent_id": "intent:run_2179_cloud_security",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/dactyl.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/validate.rs",
+                  "tests/cloud_security_evidence_2179.rs",
+                  "src/decapod/core/dactyl.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "tests/cloud_security_evidence_2179.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cloud_security_evidence_2179_supabase_cloud",
+                  "cloud_security_evidence_2179_no_default_features",
+                  "action_admission_2031",
+                  "action_admission_unit_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/dactyl.rs",
+        "src/decapod/core/validate.rs",
+        "tests/cloud_security_evidence_2179.rs"
+      ],
       "intent_id": "intent:run_2179_cloud_security",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/dactyl.rs",
+        "tests/cloud_security_evidence_2179.rs"
+      ],
       "repo_scope": [
         "root"
       ],
