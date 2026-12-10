@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "accepted_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,92 +1088,47 @@
     }
   },
   "change": {
-    "id": "change_01M9CS8V9CSJ7RBBANNM6KAZJK",
-    "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "id": "change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
+    "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2035-default-host-reserve": {
-      "statement": "Workspace admission establishes its destination volume and enforces a default reserve whenever the committed policy omits its floor.",
-      "falsifier": "Unconfigured admission bypasses disk measurement, the reserve exceeds its documented bounds, or explicitly configured committed floors lose authority.",
-      "status": "supported",
+    "claim-context-tiers-2274": {
+      "statement": "context.resolve honors tier=minimal|standard|full (defaulting to standard for backward compatibility), significantly reduces serialized JSON bytes in minimal tier by deduplicating fragments and omitting verbose excerpts/schema boilerplate, strictly preserves accepted intent, required obligations, custody/scope, unresolved decisions, and proof constraints, and emits omitted_sections and drill_down_ops for explicit drill-down.",
+      "falsifier": "tier=minimal fails to reduce serialized response bytes compared to standard, drops mandatory obligations/intent/scope/proof constraints, accepts invalid tier strings silently, or alters default standard-tier compatibility.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/workspace_capacity.rs"
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "workspace-reserve-plan",
-      "summary": "Record the default host storage reserve scope",
-      "input_digest": "sha256:0170410ffafeb6f3e25065b9d42e0a841d4cb79b15c6c658b72d9352e24d0ead"
-    },
-    {
-      "id": "issue-2035-verified-host-reserve",
-      "summary": "Record tested default workspace host reserve",
-      "input_digest": "sha256:a7ad768c28f723389680298d7bb108ef5dddf5af334e9a7d09700957f93399d1"
-    },
-    {
-      "id": "workspace-reserve-v01825-merge",
-      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
-      "input_digest": "sha256:70a579288572fd68e34d5a25a939bd8706120596a8564ff1bc6337d751550d4a"
-    },
-    {
-      "id": "workspace-reserve-v01825-policy",
-      "summary": "Bind existing workspace evidence to the signed release base",
-      "input_digest": "sha256:565f2ebd35ded2063ab01a50d95e67df42a0f37d8b82e4ca9d6761961e8816b7"
-    },
-    {
-      "id": "workspace-reserve-v01825-fresh-review",
-      "summary": "Review workspace specifications against v0.182.5",
-      "input_digest": "sha256:58801183558c84f2ba7320cc2561a5b44ec94f887a61587a85a0323ad9a6a41f"
-    },
-    {
-      "id": "workspace-reserve-v01825-native-review",
-      "summary": "Record the v0.182.5 workspace specification review",
-      "input_digest": "sha256:5cecc27b5daf27962de70e4d3a9a02490731f9570fe18775c794f3990c3dc1e4"
-    },
-    {
-      "id": "workspace-reserve-merge-2327",
-      "summary": "Integrate accepted lifecycle ledger and capacity changes",
-      "input_digest": "sha256:19d47575dfbb4ca243a78932c96ace777c130e1117c15af7297d1d34c7e2ad6b"
-    },
-    {
-      "id": "workspace-reserve-qualified-2327",
-      "summary": "Bind workspace proof to the accepted ledger checks",
-      "input_digest": "sha256:5ba0cd07f084a9539143cb1e78511434413ab4bdc9ea5df379df81dce97774d9"
-    },
-    {
-      "id": "workspace-reserve-merge-01828",
-      "summary": "Integrate accepted v0.182.8 into the host reserve candidate",
-      "input_digest": "sha256:3c07b0ed9221abfe105d560060125e839748895aede298e026c52877ef1212a7"
-    },
-    {
-      "id": "workspace-reserve-reviewed-01828",
-      "summary": "Review the host reserve against the accepted release",
-      "input_digest": "sha256:3bc15f69e5bb32ed2e1f6ccf1ce73694895cad11e0eb407707d40d7fd665f7a5"
+      "id": "chk-2274-journal-init",
+      "summary": "chore(govern): initialize #2274 governance journal and plan",
+      "input_digest": "sha256:b6adbd7cffb5270c3f0d0141c3a7b01b06784042b88328855366fd8c3d07dbd9"
     }
   ],
   "intents": {
-    "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK": {
+    "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/workspace_capacity.rs",
-        ".decapod/managed/specs/OPERATIONS.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+      "id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Enforce a default host storage reserve during workspace admission\n\nPreserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-      "refined_intent": "Enforce a default host storage reserve during workspace admission\n\nPreserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
+      "raw_intent": "Add tiered minimal governance context projection to context.resolve (#2274)",
+      "refined_intent": "Add tiered minimal governance context projection to context.resolve (#2274)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1185,218 +1140,42 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Enforce a default host storage reserve during workspace admission | Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-          "owner": "codex-workspace-reserve",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        }
-      ],
       "human_questions": [],
-      "intent": "Preserve a bounded fraction of the actual workspace filesystem when committed policy provides no disk floor. Enforce that cushion in existing workspace admission, after giving the existing bounded GC an opportunity to reclaim proved resources. Honor an explicit committed floor and keep current isolation and custody checks.",
-      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
+      "intent": "Add explicit tier (minimal|standard|full) support to context.resolve RPC so constrained/small-window models and native runtimes can request a compact projection without duplicated fragments, verbose spec prose, or internal schema boilerplate while preserving accepted intent, required obligations, custody/scope, unresolved decisions, proof requirements, and explicit omitted_sections + drill_down_ops (#2274).",
       "phases": [],
       "proof_hooks": [
-        "Exercise the real admission path with an omitted floor and exact committed policies, preserving no-local isolation and explicit floor compatibility. Run the default reserve and projected headroom checks on both supported host platforms."
+        "cargo test --locked --test rpc_contracts",
+        "cargo test --locked --lib context_resolve"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The default reserve uses the existing workspace policy and admission interface.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The default reserve uses the existing workspace policy and admission interface.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The candidate documents the behavior when committed workspace policy omits its disk floor.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "1913ef8cc3df0a2f48c054c54b9af9c2260440dc86570195a178d23b58501b4a"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The default reserve uses the existing workspace policy and admission interface.",
-          "reviewed_code_fingerprint": "fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75",
-          "reviewed_diff_fingerprint": "6fff8eed9a6bcdc6e7d44342702a658aff254c4cbc92eaf7ac964fdfe2266249",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Enforce a default host storage reserve during workspace admission",
+      "title": "Tiered minimal governance context projections for context.resolve (#2274)",
       "todo_ids": [
-        "cicd_01m9cs36p53a91tv"
+        "feat_01m9fr1vk10bnf99"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796880860Z"
+      "updated_at": "1796898861Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b670d2fbdb8e0fa77fa3721eb0783cd5ab136f9aecc8d99b04c6000f02af9e9e",
+      "artifact_hash": "sha256:ee024b82002bffabd4bb638e1232bc5032ac6d84a0a131f847344f94ad55f431",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
             "kind": "refined",
             "sequence": 3
           }
@@ -1410,19 +1189,18 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CS8V9CSJ7RBBANNM6KAZJK",
+      "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/OPERATIONS.md]",
-        "allow:[src/decapod/core/workspace_capacity.rs"
+        "root"
       ],
-      "run_id": "branch_01M9CS8VDN6JS6EBMG91A8WDCF",
+      "run_id": "branch_01M9FR7RGYMJGPFR5R1BX05FQT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9cs36p53a91tv",
+      "task_id": "feat_01m9fr1vk10bnf99",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
