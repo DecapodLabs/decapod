@@ -1105,7 +1105,7 @@
     "claim:conditional-observation-bound-cas-2126": {
       "statement": "Revision-dependent todo (edit, comment, done, archive, todo.done RPC) and knowledge (supersedes, merge_key expected_supersedes_id, store.upsert) mutations enforce caller-supplied expected revisions atomically inside the authoritative SQLite transaction, failing closed with typed REVISION_CONFLICT carrying (resource_id, expected_revision, observed_revision) without mutating state or appending conflicting events, while preserving backwards compatibility when omitted and explicitly rejecting unsupported Cloud unvalidated conditional done.",
       "falsifier": "Two clients observing the same task or knowledge revision both succeed on incompatible conditional mutations, a stale expected revision mutates SQLite state or appends events, an unsupported Cloud conditional write claims CAS enforcement, or omitted expected_revision breaks existing callers.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/cloud_command_path.rs",
         "tests/concurrency_state_machine_2174.rs"
@@ -1117,8 +1117,36 @@
       "id": "chk-2126-journal-init",
       "summary": "chore(govern): initialize #2126 governance journal and plan",
       "input_digest": "sha256:8a9d2b5a02da6c2f0f8522fedc04fa142c8e54413073d7c908754d9385310c13"
+    },
+    {
+      "id": "chk-2126-final-governance",
+      "summary": "chore(govern): record #2126 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:dfea9ab019d5d368e2ca527e480e213457c196c514208d28524a79b95e7374d7"
     }
   ],
+  "intents": {
+    "intent:run_2126_cas_v1": {
+      "acceptance_criteria": [],
+      "assumptions": [],
+      "boundaries": [
+        "Current claimed task and isolated work branch"
+      ],
+      "constraints": [
+        "root"
+      ],
+      "created_sequence": 1,
+      "id": "intent:run_2126_cas_v1",
+      "instruction_origin": {
+        "source_ref": "caller:unverified"
+      },
+      "out_of_scope": [],
+      "proof_requirements": [],
+      "raw_intent": "Implement Decapod #2126: Bind revision-dependent governed mutations to current resource observations",
+      "refined_intent": "Bind revision-dependent todo and knowledge mutations across CLI and RPC to caller-observed authoritative revisions inside the authoritative SQLite transaction boundary, failing closed with typed REVISION_CONFLICT on mismatch while preserving backwards compatibility, CLI/RPC parity, and explicit Cloud fail-closed boundaries.",
+      "status": "refined",
+      "updated_sequence": 3
+    }
+  },
   "sections": {
     "plan": {
       "constraints": {
@@ -1136,6 +1164,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with #2126 transactional SQLite CAS enforcement in todo and knowledge, shared REVISION_CONFLICT codec, and Cloud fail-closed boundaries.",
+          "reviewed_code_fingerprint": "a94b746f136ed4a41294a09b8a36b1f4eea88d3c2c32e9a0144ba4cede4a9910",
+          "reviewed_diff_fingerprint": "21fb4688b260b11b3627fd507754ec97783108749762e8dc4411d21b222cb785",
+          "spec_material_hash": "9e169f936e3d4a29b78bcb5990c4bd9b2a0663e3cc55476e566a8d6aa308f3d5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with --expected-revision, --expected-supersedes-id, TodoDoneParams.expected_revision, store.upsert expected_supersedes_id, typed revision_conflict RPC details, and #2126 test coverage.",
+          "reviewed_code_fingerprint": "a94b746f136ed4a41294a09b8a36b1f4eea88d3c2c32e9a0144ba4cede4a9910",
+          "reviewed_diff_fingerprint": "21fb4688b260b11b3627fd507754ec97783108749762e8dc4411d21b222cb785",
+          "spec_material_hash": "6190730768b7e6293191082f841b40ea5eb4f565aa0bc1761d142ab7a38a2250"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with REVISION_CONFLICT re-observation recovery, lost-ack DECAPOD_GROUP_BROKER_REQUEST_ID pairing, and CLOUD_CONDITIONAL_REVISION_UNSUPPORTED boundary.",
+          "reviewed_code_fingerprint": "a94b746f136ed4a41294a09b8a36b1f4eea88d3c2c32e9a0144ba4cede4a9910",
+          "reviewed_diff_fingerprint": "21fb4688b260b11b3627fd507754ec97783108749762e8dc4411d21b222cb785",
+          "spec_material_hash": "8fcab17708aed63d2d0dc7043dc685c20653524c48f20a013b6da02802d1b85f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified SECURITY.md: #2126 preserves policy and authorization checks ahead of revision disclosure, enforces conditional checks atomically inside SQLite transactions, and refuses unvalidated Cloud conditional writes fail-closed without bypassing custody or grant gates.",
+          "reviewed_code_fingerprint": "a94b746f136ed4a41294a09b8a36b1f4eea88d3c2c32e9a0144ba4cede4a9910",
+          "reviewed_diff_fingerprint": "21fb4688b260b11b3627fd507754ec97783108749762e8dc4411d21b222cb785",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Bind revision-dependent governed mutations to current resource observations (#2126)",
@@ -1144,7 +1206,144 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796905700Z"
+      "updated_at": "1796907848Z"
+    },
+    "trajectory": {
+      "active_boundaries": [
+        "Current claimed task and isolated work branch"
+      ],
+      "artifact_hash": "sha256:e87e737f8d4f082c3a95d895ac27e20427f149dc9e69e1115666a924c54bb2a8",
+      "checks": [
+        {
+          "name": "agent_rpc_suite_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_and_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cli_contracts_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_command_path_tests",
+          "status": "passed"
+        },
+        {
+          "name": "concurrency_state_machine_2174_tests",
+          "status": "passed"
+        },
+        {
+          "name": "error_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "knowledge_unit_tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
+      "custody": {
+        "events": [
+          {
+            "event_id": "event:2",
+            "intent_id": "intent:run_2126_cas_v1",
+            "kind": "created",
+            "sequence": 2
+          },
+          {
+            "event_id": "event:3",
+            "intent_id": "intent:run_2126_cas_v1",
+            "kind": "refined",
+            "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_2126_cas_v1",
+            "event_id": "event:4",
+            "intent_id": "intent:run_2126_cas_v1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          }
+        ],
+        "knowledge_candidates": [],
+        "next_sequence": 4,
+        "schema_version": "1.1.0",
+        "trajectories": {
+          "run_2126_cas_v1": {
+            "evidence_only": true,
+            "id": "run_2126_cas_v1",
+            "intent_id": "intent:run_2126_cas_v1",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/error.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/cloud_context.rs",
+                  "src/decapod/lib.rs",
+                  "tests/cloud_command_path.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Local cargo test passed 66/66 across cloud_command_path (3/3), concurrency_state_machine_2174 (8/8 including 3 new #2126 concurrent SQLite, knowledge CAS, real-binary CLI/RPC parity, lost-ack dedupe, and interop.drift.check regressions), plugins::knowledge::tests (15/15), core::error::tests (7/7), agent_rpc_suite (7/7), and cli_contracts (26/26), plus cargo fmt --check and cargo clippy --locked -- -D warnings."
+                ],
+                "proof_refs": [
+                  "cloud_command_path_tests",
+                  "concurrency_state_machine_2174_tests",
+                  "knowledge_unit_tests",
+                  "error_unit_tests",
+                  "agent_rpc_suite_tests",
+                  "cli_contracts_tests",
+                  "cargo_clippy_and_fmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
+      },
+      "declared_commands": [],
+      "destination": "pull request",
+      "evidence": [
+        "Local cargo test passed 66/66 across cloud_command_path (3/3), concurrency_state_machine_2174 (8/8 including 3 new #2126 concurrent SQLite, knowledge CAS, real-binary CLI/RPC parity, lost-ack dedupe, and interop.drift.check regressions), plugins::knowledge::tests (15/15), core::error::tests (7/7), agent_rpc_suite (7/7), and cli_contracts (26/26), plus cargo fmt --check and cargo clippy --locked -- -D warnings."
+      ],
+      "inspected_files": [],
+      "intent_id": "intent:run_2126_cas_v1",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/cloud_context.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "tests/cloud_command_path.rs",
+        "tests/concurrency_state_machine_2174.rs"
+      ],
+      "repo_scope": [
+        "root"
+      ],
+      "run_id": "run_2126_cas_v1",
+      "schema_version": "1.1.0",
+      "shortcut_risk_signals": [],
+      "task_id": "feat_01m9fwkewe0abhhs",
+      "tool_calls": [],
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
