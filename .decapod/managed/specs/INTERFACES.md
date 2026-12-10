@@ -1,3 +1,9 @@
+## Hosted Lease Renewal & Heartbeat Preflight Contract (#2336)
+
+- **CLI & Rust dispatch contract (`src/decapod/core/todo.rs`, `src/decapod/core/cloud_workspace.rs`)**: `decapod todo renew --id <id> [--agent <actor>] [--lease-seconds <60..=86400>] [--heartbeat]` under `[repo].backend = "cloud"` dispatches through `dispatch_cloud_renew` before `CloudTodoStoreFactory::build`, validating actor identity and TTL (`validate_cloud_renew_inputs`) and checking `CloudCustodyStore::has_custody_candidate` before `DactylProofControlTransport::from_context`.
+- **Fail-closed error contract**: Unbound or mismatched checkouts return `DecapodError::ValidationError("CLOUD_CUSTODY_UNBOUND: ...")` deterministically without external transport, online authentication, hosted task-store construction, or `.decapod/data/decapod.db` creation; compatible local custody bindings continue to require live Cloud authentication, exact routed `project_id` lookup, and fencing-generation verification.
+- **Verification (`tests/cloud_cli_boundary.rs`)**: `production_cli_dispatch_uses_remote_store_and_never_local_sqlite` and `hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate` cover unbound `renew` and `renew --heartbeat`, mismatched actor/repository bindings, zero `CloudTodoStoreFactory::build` calls, zero SQLite initialization, and live Cloud auth progression for compatible local custody records.
+
 ## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
 
 - **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
@@ -3071,7 +3077,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `cb0eb490f7296f1a7f1e23e147daef691801fa5223872d2ef9129c44ef2ae475`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
