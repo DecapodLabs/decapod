@@ -1394,6 +1394,11 @@
       "id": "cp-2179-merge-cb09046fc",
       "summary": "chore(merge): reconcile origin/master cb09046fc into #2179",
       "input_digest": "sha256:fa1632e877fdeb282e2075cdd39ef48539fb64453375aceba2a9e70df3a0cde4"
+    },
+    {
+      "id": "cp-2179-postmerge-govern",
+      "summary": "chore(govern): refresh canonical spec reviews after origin/master cb09046fc merge (#2179)",
+      "input_digest": "sha256:99c331575251218ec905022003a35100e0416ad60db74a0d87efbd4a86e4dca5"
     }
   ],
   "intents": {
@@ -1440,32 +1445,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated Security lifecycle integration section with backend-aware Cloud security evidence routing, DactylBridge action receipt streaming, and non-interactive connect_existing_read_only architecture (#2179).",
-          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
-          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
+          "reviewed_diff_fingerprint": "794c748b0b9921a706926e9f0c5c20be24754d501f54ed69fd9f459098ae3bf9",
           "spec_material_hash": "5dcb19661980d20170cae9e7283f14e32a67c052c52f6b2067959317be4531be"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated Cloud security evidence interface section with CloudSecurityEvidencePayload schema, action_receipt_stream_id, DactylBridge receipt stream APIs, evidence_source field, and fail-closed refusal contract (#2179).",
-          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
-          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
+          "reviewed_diff_fingerprint": "794c748b0b9921a706926e9f0c5c20be24754d501f54ed69fd9f459098ae3bf9",
           "spec_material_hash": "8998ffc4bab0fca4cbaefad82eb09f062b35496cb3c2b831759ddfd0176af118"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational runbook, deployment, or CLI workflow procedures changed in #2179; only generated spec fingerprint refreshed.",
-          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
-          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
+          "reviewed_diff_fingerprint": "794c748b0b9921a706926e9f0c5c20be24754d501f54ed69fd9f459098ae3bf9",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated Cloud security evidence isolation and verification section documenting hash-chain-verified streaming, anti-spoofing, anti-downgrade, adverse/unresolved receipt handling, and Local negative controls (#2179).",
-          "reviewed_code_fingerprint": "692a6126db1951f1fc3f55d902495003c7cc0be3f511e69cce657f9af8198bad",
-          "reviewed_diff_fingerprint": "0a63ac7de35b96ff7acd37931d8d1489d0ebf52a960c76d4f6170ce542a54054",
+          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
+          "reviewed_diff_fingerprint": "794c748b0b9921a706926e9f0c5c20be24754d501f54ed69fd9f459098ae3bf9",
           "spec_material_hash": "5b134e5579f4f1e3e9c7e905f800f77f4a23285a0310b69a36ed93a8a555b3b6"
         }
       ],
@@ -1477,7 +1482,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796935582Z"
+      "updated_at": "1796939531Z"
     },
     "trajectory": {
       "active_boundaries": [
