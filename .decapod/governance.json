@@ -1409,6 +1409,11 @@
       "id": "chk-2281-merge-fddec3789",
       "summary": "merge: reconcile origin/master (fddec3789) into #2281 with checkpoint",
       "input_digest": "sha256:60e48b5f71f0de4197a970765bbfe468fa2ee7b082df04f1a1a730a1abd54ee4"
+    },
+    {
+      "id": "chk-2281-post-merge-reviews",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2281",
+      "input_digest": "sha256:a81f9c96fbe1e5d82e797530fa6df948b413edd1fcd842c3a2678ef34a18171f"
     }
   ],
   "intents": {
@@ -1461,34 +1466,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented shared wall-clock deadline propagation, lazy CheckoutEvaluationContext, BudgetExpired deferral enums, batched load_canonical_refs, and cooperative directory byte/ignored-asset scans (#2281)",
-          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
-          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
-          "spec_material_hash": "209a2f70da85805ce897f0fdcd6f87b2163b59e637c90d76ea72d46d71907b0b"
+          "reason": "Reconciled with origin/master fddec3789 preserving cooperative single-candidate workspace GC budgeting, lazy CheckoutEvaluationContext, batched canonical ref checks, and cooperative byte scans (#2281)",
+          "reviewed_code_fingerprint": "bcf3c05df1e9e554368e9c569480e9a4a95f9c2a9e7aca80375aba86f181fa3e",
+          "reviewed_diff_fingerprint": "ec585eb6ea92c2b0ab18d7b59bc55f7d37b80669a9a279a4734c6a30e582d6bb",
+          "spec_material_hash": "53040201e8a2d5a233e7610176994c2662ec71302cf1ace461a4a45c3e9d4441"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented cooperative deadline storage scan APIs (measure_directory_bytes_until, find_ignored_nonreproducible_assets_until, worktree_is_dirty_with_timeout), truthful single-candidate GcReport accounting, and #2281 regression coverage",
-          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
-          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
-          "spec_material_hash": "02f5e7a5e8b700fda297b110e292a62cc5118df9f849d4ab178461317a491f68"
+          "reason": "Reconciled with origin/master fddec3789 preserving cooperative deadline storage scan APIs, truthful single-candidate GcReport accounting, and #2281 regression contracts",
+          "reviewed_code_fingerprint": "bcf3c05df1e9e554368e9c569480e9a4a95f9c2a9e7aca80375aba86f181fa3e",
+          "reviewed_diff_fingerprint": "ec585eb6ea92c2b0ab18d7b59bc55f7d37b80669a9a279a4734c6a30e582d6bb",
+          "spec_material_hash": "de7d9c17869523888cc978272b02b2106de4a7b1faa6947c60bcf7bf311b2090"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented single-candidate wall-clock overrun reporting, safe deferral without partial bytes or cursor loss, and unbounded operator GC retry guidance (#2281)",
-          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
-          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
+          "reason": "Reconciled with origin/master fddec3789 preserving single-candidate workspace GC deferral and safe unbounded operator retry guidance (#2281)",
+          "reviewed_code_fingerprint": "bcf3c05df1e9e554368e9c569480e9a4a95f9c2a9e7aca80375aba86f181fa3e",
+          "reviewed_diff_fingerprint": "ec585eb6ea92c2b0ab18d7b59bc55f7d37b80669a9a279a4734c6a30e582d6bb",
           "spec_material_hash": "26bfa0ac5321c5195b41331e0739f5caab56544bfa5dc9546460fb7d62411ef2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Workspace ownership verification, directory identity checks, authenticated merge requirements, uniqueness preservation, Cloud fail-closed custody, and cleanup effect-receipt security boundaries are unchanged (#2281)",
-          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
-          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Workspace ownership verification, directory identity checks, authenticated merge requirements, uniqueness preservation, Cloud fail-closed custody, and cleanup effect-receipt security boundaries remain unchanged after origin/master fddec3789 merge (#2281)",
+          "reviewed_code_fingerprint": "bcf3c05df1e9e554368e9c569480e9a4a95f9c2a9e7aca80375aba86f181fa3e",
+          "reviewed_diff_fingerprint": "ec585eb6ea92c2b0ab18d7b59bc55f7d37b80669a9a279a4734c6a30e582d6bb",
+          "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
       "state": "APPROVED",
@@ -1499,7 +1504,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796926730Z"
+      "updated_at": "1796935297Z"
     },
     "trajectory": {
       "active_boundaries": [
