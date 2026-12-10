@@ -1397,6 +1397,11 @@
       "id": "chk-merge-reconcile-fddec3789-2116",
       "summary": "merge: reconcile origin/master (fddec3789) into #2116 with checkpoint",
       "input_digest": "sha256:ec8cc92f42a82002232dfd963a225c9e799070937f46bb4d90f79ac897ae86e4"
+    },
+    {
+      "id": "chk-spec-reviews-post-merge-2116",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2116",
+      "input_digest": "sha256:1f49a895f2c17e2785a95e9c6ff4ab91812714b0394f717e5056bd86ec5f6d9e"
     }
   ],
   "intents": {
@@ -1440,34 +1445,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented OnceLock static regex caching in workspace.rs/validate.rs/lib.rs, zero-fsync atomic ephemeral progress writes, in-worker refresh tracking, and ValidationTimeoutSnapshot supervision (#2116).",
-          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
-          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
-          "spec_material_hash": "899e51421de64c7f5b7aa3e930b3761c5fa5b5f59715702e0962a0a7ebd547ed"
+          "reason": "Post-merge review after fddec3789: retains #2294 WebAuthn architecture and documents #2116 OnceLock static regex caching, zero-fsync ephemeral progress writes, and ValidationTimeoutSnapshot supervision.",
+          "reviewed_code_fingerprint": "d7a217e7f28027c8bf2c7a455f65d9f163b8dc3e60289960a80febf23a9517c6",
+          "reviewed_diff_fingerprint": "9708de2c3a81befc15d88f5a18fa9d47684e530c5785bc05c164f349ca5e2516",
+          "spec_material_hash": "5275c2de75f10d34ca03b2406ae120626b848cfaffc2bc3f82a8081c27ad57c3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented structured --format json timeout payload contract on VALIDATE_TIMEOUT_OR_LOCK preserving self_heal, active_gate, timeout_secs, reason_code, publication_ready=false, and report=null (#2116).",
-          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
-          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
-          "spec_material_hash": "3adb869884744b51fa8cf2d3a198058984c94368b0e2908f639f19c65396ebb0"
+          "reason": "Post-merge review after fddec3789: retains #2294 policy request interfaces and documents #2116 structured --format json timeout contract on VALIDATE_TIMEOUT_OR_LOCK.",
+          "reviewed_code_fingerprint": "d7a217e7f28027c8bf2c7a455f65d9f163b8dc3e60289960a80febf23a9517c6",
+          "reviewed_diff_fingerprint": "9708de2c3a81befc15d88f5a18fa9d47684e530c5785bc05c164f349ca5e2516",
+          "spec_material_hash": "8125947358502ff40641d91c42d4756426eab961b3276580f310bd044354d98d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented bounded project-check timeout observability without per-gate temp-dir fsync overhead and preservation of completed refresh actions on timeout (#2116).",
-          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
-          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
+          "reason": "Post-merge review after fddec3789: documents #2116 bounded project-check timeout observability without per-gate temp-dir fsync overhead and preserved self_heal refresh actions.",
+          "reviewed_code_fingerprint": "d7a217e7f28027c8bf2c7a455f65d9f163b8dc3e60289960a80febf23a9517c6",
+          "reviewed_diff_fingerprint": "9708de2c3a81befc15d88f5a18fa9d47684e530c5785bc05c164f349ca5e2516",
           "spec_material_hash": "216afdecfdc8537e2c75e171ba4c3273ce5508dcea5aa52c7a1bb527a3180a28"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security or trust boundary changed: VALIDATE_TIMEOUT_OR_LOCK remains fail-closed with nonzero exit, publication_ready=false, and 0600 private ephemeral progress file permissions; only generated attestation fingerprint refreshed.",
-          "reviewed_code_fingerprint": "f32f3083175557f0b2d91cb8fd251d90f4978e4c10a084737307afa38eff28d4",
-          "reviewed_diff_fingerprint": "2f83024ad6e39b20a5381e474d4da0dfd8dab36834dca88030299c3876e917bc",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Post-merge review after fddec3789: preserves origin/master SECURITY.md verbatim aside from generated attestation fingerprint; #2116 does not alter security or trust boundaries.",
+          "reviewed_code_fingerprint": "d7a217e7f28027c8bf2c7a455f65d9f163b8dc3e60289960a80febf23a9517c6",
+          "reviewed_diff_fingerprint": "9708de2c3a81befc15d88f5a18fa9d47684e530c5785bc05c164f349ca5e2516",
+          "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
       "state": "APPROVED",
@@ -1478,7 +1483,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796934801Z"
+      "updated_at": "1796935312Z"
     },
     "trajectory": {
       "active_boundaries": [
