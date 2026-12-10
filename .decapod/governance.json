@@ -1138,6 +1138,15 @@
       "id": "chk-2274-spec-reviews-5df85b0bb",
       "summary": "chore(govern): refresh #2274 spec reviews after origin/master 5df85b0bb merge",
       "input_digest": "sha256:f975ba48b66fc35212a8b4702fa74286bab9df07186a24bbb2c83c99ee43da96"
+    },
+    {
+      "id": "chk-2274-01830-reviews",
+      "summary": "chore(governance): record post-v0.183.0 canonical spec reviews for #2274",
+      "input_digest": "sha256:a05db7b04195e88bca90812c9dbf95b0c87c5ad2ca1b7f4af205c3c2ab98f96c",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
     }
   ],
   "intents": {
@@ -1182,33 +1191,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): ContextProjectionTier and handle_context_resolve unchanged.",
+          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
           "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
+          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
           "spec_material_hash": "9381d7bf3f6918efdcf6de71b69f4b839c7c446fe2f8772f07ab0d5bda236623"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): ContextResolveParams/Result contracts unchanged.",
+          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
           "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
+          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
           "spec_material_hash": "207cd4e1bd5640265281025963c3242555f7029040b0892b5e7b7e751e340417"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): tier=minimal usage unchanged.",
+          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
           "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
+          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
           "spec_material_hash": "cbdfec36272cd971c85674889c7ee63e8dcb19ace8cf61d000bc39baa9af956e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): mandates and authority preservation unchanged.",
+          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
           "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
-          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
+          "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1220,7 +1229,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796905619Z"
+      "updated_at": "1796907895Z"
     },
     "trajectory": {
       "active_boundaries": [
