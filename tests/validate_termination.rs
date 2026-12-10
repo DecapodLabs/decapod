@@ -1745,3 +1745,89 @@ fn single_file_trailer_is_accepted_by_checkpoint_cli() {
     assert_eq!(report["history_proven"], true);
     assert_eq!(report["verified_commits"].as_array().unwrap().len(), 2);
 }
+
+#[test]
+fn project_check_json_timeout_preserves_self_heal_and_typed_blocker() {
+    let (_tmp, dir, password) = setup_repo();
+
+    // Mutate OVERRIDE.md so pre-worker self-heal records a real refresh action
+    // before the supervised worker hits VALIDATE_TIMEOUT_OR_LOCK under contention.
+    let override_path = dir.join(".decapod").join("OVERRIDE.md");
+    let mut override_body = fs::read_to_string(&override_path).expect("read OVERRIDE.md");
+    override_body.push_str("\n<!-- drift-for-2116-timeout-json-test -->\n");
+    fs::write(&override_path, override_body).expect("write drifted OVERRIDE.md");
+
+    let db_path = dir.join(".decapod").join("data").join("decapod.db");
+    assert!(db_path.exists(), "todo db should exist before lock test");
+    let conn = Connection::open(&db_path).expect("open todo db");
+    conn.execute_batch("BEGIN EXCLUSIVE;")
+        .expect("acquire exclusive lock");
+
+    let out = run_decapod(
+        &dir,
+        &[
+            "govern",
+            "project-check",
+            "--refresh-specs",
+            "--format",
+            "json",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", "unknown"),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+            ("DECAPOD_VALIDATE_TIMEOUT_SECS", "2"),
+        ],
+    );
+
+    conn.execute_batch("ROLLBACK;").expect("release lock");
+
+    assert!(
+        !out.status.success(),
+        "project-check --format json must still exit nonzero on VALIDATE_TIMEOUT_OR_LOCK"
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("VALIDATE_TIMEOUT_OR_LOCK"),
+        "stderr must retain typed VALIDATE_TIMEOUT_OR_LOCK marker; got: {stderr}"
+    );
+
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        !stdout.trim().is_empty(),
+        "project-check --format json must emit structured JSON on timeout instead of empty stdout"
+    );
+    let payload: Value =
+        serde_json::from_str(&stdout).expect("stdout must be valid JSON on timeout");
+    assert_eq!(payload["status"], "fail");
+    assert_eq!(payload["scope"], "project_prerequisites");
+    assert_eq!(payload["publication_ready"], false);
+    assert_eq!(payload["error_code"], "VALIDATE_TIMEOUT_OR_LOCK");
+    assert_eq!(payload["timeout_secs"], 2);
+    assert!(
+        matches!(
+            payload["reason_code"].as_str(),
+            Some("timeout_acquiring_lock" | "timeout_running_validations")
+        ),
+        "unexpected reason_code in timeout JSON: {payload}"
+    );
+    assert!(
+        payload["error"]
+            .as_str()
+            .is_some_and(|msg| msg.contains("VALIDATE_TIMEOUT_OR_LOCK")),
+        "error field should preserve VALIDATE_TIMEOUT_OR_LOCK message: {payload}"
+    );
+    assert!(
+        payload["report"].is_null(),
+        "timeout JSON must not fabricate a passing report: {payload}"
+    );
+    let self_heal = payload["self_heal"]
+        .as_array()
+        .expect("self_heal must be a JSON array");
+    assert!(
+        self_heal
+            .iter()
+            .any(|item| item["action"] == "heal_override_checksum"),
+        "completed pre-worker refresh actions must be preserved on timeout; got: {payload}"
+    );
+}
