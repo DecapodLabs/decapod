@@ -940,6 +940,9 @@ pub enum TodoCommand {
         /// File path(s) to hash for drift detection. Defaults to AGENTS.md when --validated is set.
         #[clap(long = "artifact")]
         artifact: Vec<String>,
+        /// Require the task to be at this exact authoritative revision before completing (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Archive a task (keeps audit trail).
     Archive {
@@ -949,6 +952,9 @@ pub enum TodoCommand {
         /// Task ID positional fallback.
         #[clap(value_name = "ID")]
         id_positional: Option<String>,
+        /// Require the task to be at this exact authoritative revision before archiving (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Add a comment to a task (audit-only event).
     Comment {
@@ -956,6 +962,9 @@ pub enum TodoCommand {
         id: String,
         #[clap(long)]
         comment: String,
+        /// Require the task to be at this exact authoritative revision before commenting (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Edit a task's title, description, owner, or category.
     Edit {
@@ -969,6 +978,9 @@ pub enum TodoCommand {
         owner: Option<String>,
         #[clap(long)]
         category: Option<String>,
+        /// Require the task to be at this exact authoritative revision before editing (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Claim a task for active work (prevents other agents from interfering).
     Claim {
@@ -2849,6 +2861,7 @@ fn run_worker_loop(
                     "task.done",
                     serde_json::json!({"reason":"worker_loop_execution", "actor":agent_id}),
                     Some(&proof),
+                    None,
                 )?;
                 let passed = done.get("status").and_then(|v| v.as_str()) == Some("ok");
                 (done, if passed { "ok" } else { "error" }, None)
@@ -4139,6 +4152,7 @@ pub fn update_status(
         event_type,
         payload,
         None,
+        None,
     )
 }
 
@@ -4157,6 +4171,7 @@ pub(crate) fn complete_prepared_task_for_test(
         "task.done",
         serde_json::json!({}),
         Some(proof),
+        None,
     )
 }
 
@@ -4170,7 +4185,16 @@ fn update_status_with_verification(
     event_type: &str,
     payload: JsonValue,
     verification: Option<&verify::PreparedTodoVerification>,
+    caller_expected_revision: Option<i64>,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(exp) = caller_expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
+    let effective_expected_revision = caller_expected_revision.unwrap_or(expected_revision);
     let ts = now_iso();
     let intent_ref = format!("intent:{}:{}", event_type, crate::core::ulid::new_ulid());
     let root = &store.root;
@@ -4198,7 +4222,7 @@ fn update_status_with_verification(
         );
         obj.insert(
             "expected_revision".to_string(),
-            serde_json::json!(expected_revision),
+            serde_json::json!(effective_expected_revision),
         );
         obj.insert(
             "expected_status".to_string(),
@@ -4240,14 +4264,24 @@ fn update_status_with_verification(
                     "id": id,
                 }));
             };
-            if actual_status != expected_status || actual_revision != expected_revision {
+            if let Some(exp) = caller_expected_revision
+                && actual_revision != exp
+            {
+                return Err(error::DecapodError::revision_conflict(
+                    id,
+                    exp,
+                    actual_revision,
+                    "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                ));
+            }
+            if actual_status != expected_status || actual_revision != effective_expected_revision {
                 return Ok(serde_json::json!({
                     "status": "conflict",
                     "reason": "stale_task_revision",
                     "id": id,
                     "expected_status": expected_status,
                     "actual_status": actual_status,
-                    "expected_revision": expected_revision,
+                    "expected_revision": effective_expected_revision,
                     "actual_revision": actual_revision,
                 }));
             }
@@ -4259,6 +4293,16 @@ fn update_status_with_verification(
                     return Ok(gate);
                 }
                 if let Some(proof) = verification {
+                    if let Some(exp) = caller_expected_revision
+                        && proof.expected_revision() != exp
+                    {
+                        return Err(error::DecapodError::revision_conflict(
+                            id,
+                            exp,
+                            proof.expected_revision(),
+                            "completion proof was prepared against a different revision; re-read task state and re-verify",
+                        ));
+                    }
                     if !proof.matches_task(id, actual_revision, &actual_status) {
                         return Ok(serde_json::json!({
                             "status": "conflict", "reason": "stale_completion_proof", "id": id
@@ -4282,15 +4326,37 @@ fn update_status_with_verification(
                  completed_at = CASE WHEN ?1 = 'done' THEN ?2 ELSE completed_at END,
                  closed_at = CASE WHEN ?1 = 'archived' THEN ?2 ELSE closed_at END
              WHERE id = ?3 AND status = ?4 AND revision = ?5",
-                crate::core::db::params![new_status, ts, id, expected_status, expected_revision],
+                crate::core::db::params![
+                    new_status,
+                    ts,
+                    id,
+                    expected_status,
+                    effective_expected_revision
+                ],
             )?;
             if changed != 1 {
+                if let Some(exp) = caller_expected_revision {
+                    let observed: Option<i64> = conn
+                        .query_row("SELECT revision FROM tasks WHERE id = ?1", [id], |row| {
+                            row.get(0)
+                        })
+                        .optional()
+                        .map_err(error::DecapodError::StorageError)?;
+                    return Err(error::DecapodError::revision_conflict(
+                        id,
+                        exp,
+                        observed
+                            .map(|v| v.to_string())
+                            .unwrap_or_else(|| "concurrent_update".to_string()),
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
                 return Ok(serde_json::json!({
                     "status": "conflict",
                     "reason": "stale_task_revision",
                     "id": id,
                     "expected_status": expected_status,
-                    "expected_revision": expected_revision,
+                    "expected_revision": effective_expected_revision,
                 }));
             }
 
@@ -4318,7 +4384,7 @@ fn update_status_with_verification(
                 )?;
             }
 
-            let new_revision = expected_revision + 1;
+            let new_revision = effective_expected_revision + 1;
             if let Some(obj) = payload.as_object_mut() {
                 obj.insert(
                     "previous_status".to_string(),
@@ -4448,30 +4514,78 @@ pub fn comment_task(
     id: &str,
     comment: &str,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    comment_task_with_expected_revision(root, id, comment, None)
+}
+
+pub fn comment_task_with_expected_revision(
+    root: &Path,
+    id: &str,
+    comment: &str,
+    expected_revision: Option<i64>,
+) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(exp) = expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
     let ts = now_iso();
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
 
-    broker.with_conn(&db_path, "decapod", None, "todo.comment", |conn| {
-        ensure_schema(conn)?;
-        write_task_comment_event(
-            root,
-            conn,
-            id,
-            "decapod",
-            comment,
-            serde_json::json!({}),
-            &ts,
-        )
-    })?;
+    let observed_revision =
+        broker.with_transaction(&db_path, "decapod", None, "todo.comment", |conn| {
+            ensure_schema(conn)?;
+            let mut payload_extra = serde_json::json!({});
+            let observed = if let Some(exp) = expected_revision {
+                let current_rev: Option<i64> = conn
+                    .query_row("SELECT revision FROM tasks WHERE id = ?1", [id], |row| {
+                        row.get(0)
+                    })
+                    .optional()
+                    .map_err(error::DecapodError::StorageError)?;
+                let Some(observed_rev) = current_rev else {
+                    return Err(error::DecapodError::NotFound(format!(
+                        "Task {id} not found"
+                    )));
+                };
+                if observed_rev != exp {
+                    return Err(error::DecapodError::revision_conflict(
+                        id,
+                        exp,
+                        observed_rev,
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
+                payload_extra = serde_json::json!({ "expected_revision": exp });
+                Some(observed_rev)
+            } else {
+                None
+            };
+            write_task_comment_event(
+                root,
+                conn,
+                id,
+                "decapod",
+                comment,
+                payload_extra,
+                &ts,
+            )?;
+            Ok(observed)
+        })?;
 
-    Ok(serde_json::json!({
+    let mut out = serde_json::json!({
         "ts": ts,
         "cmd": "todo.comment",
         "status": "ok",
         "root": root.to_string_lossy(),
         "id": id,
-    }))
+    });
+    if let Some(rev) = observed_revision {
+        out["revision"] = serde_json::json!(rev);
+    }
+    Ok(out)
 }
 
 pub fn edit_task(
@@ -4482,6 +4596,25 @@ pub fn edit_task(
     owner: Option<&str>,
     category: Option<&str>,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    edit_task_with_expected_revision(root, id, title, description, owner, category, None)
+}
+
+pub fn edit_task_with_expected_revision(
+    root: &Path,
+    id: &str,
+    title: Option<&str>,
+    description: Option<&str>,
+    owner: Option<&str>,
+    category: Option<&str>,
+    expected_revision: Option<i64>,
+) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(exp) = expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
     let parsed_owners = owner.map(parse_owners_input);
     if parsed_owners.as_ref().is_some_and(|owners| {
         owners
@@ -4504,7 +4637,7 @@ pub fn edit_task(
     let db_path = todo_db_path(root);
     let actor = mutation_actor(None);
 
-    let changed = with_task_journal(
+    let (changed, new_revision) = with_task_journal(
         &broker,
         &db_path,
         &actor,
@@ -4532,6 +4665,32 @@ pub fn edit_task(
                 }
             }
 
+            // Read authoritative revision inside the same SQLite transaction boundary (#2126).
+            let current_rev: Option<i64> = conn
+                .query_row("SELECT revision FROM tasks WHERE id = ?1", [id], |row| {
+                    row.get(0)
+                })
+                .optional()
+                .map_err(error::DecapodError::StorageError)?;
+            let Some(observed_rev) = current_rev else {
+                if expected_revision.is_some() {
+                    return Err(error::DecapodError::NotFound(format!(
+                        "Task {id} not found"
+                    )));
+                }
+                return Ok((0usize, None));
+            };
+            if let Some(exp) = expected_revision
+                && observed_rev != exp
+            {
+                return Err(error::DecapodError::revision_conflict(
+                    id,
+                    exp,
+                    observed_rev,
+                    "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                ));
+            }
+
             // Build update fields and track what changed
             let mut updates = vec![];
             let mut params: Vec<Box<dyn ToSql>> = vec![];
@@ -4552,31 +4711,41 @@ pub fn edit_task(
             }
 
             if updates.is_empty() && owner.is_none() {
-                return Ok(0usize);
+                return Ok((0usize, None));
             }
 
             let changed = if updates.is_empty() {
                 conn.execute(
-                    "UPDATE tasks SET updated_at = ?, revision = revision + 1 WHERE id = ?",
-                    crate::core::db::params![ts, id],
+                    "UPDATE tasks SET updated_at = ?, revision = revision + 1 WHERE id = ? AND revision = ?",
+                    crate::core::db::params![ts, id, observed_rev],
                 )?
             } else {
-                // Always update updated_at
+                // Always update updated_at and enforce revision CAS predicate
                 let sql = format!(
-                    "UPDATE tasks SET {}, updated_at = ?, revision = revision + 1 WHERE id = ?",
+                    "UPDATE tasks SET {}, updated_at = ?, revision = revision + 1 WHERE id = ? AND revision = ?",
                     updates.join(", ")
                 );
                 params.push(Box::new(ts.clone()));
                 params.push(Box::new(id.to_string()));
+                params.push(Box::new(observed_rev));
                 conn.execute(
                     &sql,
                     crate::core::db::params_from_iter(params.iter().map(|p| p.as_ref())),
                 )?
             };
             if changed == 0 {
-                return Ok(0usize);
+                if let Some(exp) = expected_revision {
+                    return Err(error::DecapodError::revision_conflict(
+                        id,
+                        exp,
+                        "concurrent_update",
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
+                return Ok((0usize, None));
             }
 
+            let updated_rev = observed_rev + 1;
             // Create edit event
             let mut payload = serde_json::Map::new();
             if let Some(t) = title {
@@ -4591,6 +4760,10 @@ pub fn edit_task(
             if let Some(c) = category {
                 payload.insert("category".to_string(), serde_json::json!(c));
             }
+            if let Some(exp) = expected_revision {
+                payload.insert("expected_revision".to_string(), serde_json::json!(exp));
+            }
+            payload.insert("revision".to_string(), serde_json::json!(updated_rev));
 
             let ev = TodoEvent {
                 ts: ts.clone(),
@@ -4609,17 +4782,21 @@ pub fn edit_task(
                 set_task_owners(root, conn, id, &owner_list, &actor, &ts)?;
             }
 
-            Ok(changed)
+            Ok((changed, Some(updated_rev)))
         },
     )?;
 
-    Ok(serde_json::json!({
+    let mut out = serde_json::json!({
         "ts": ts,
         "cmd": "todo.edit",
         "status": if changed > 0 { "ok" } else { "not_found" },
         "root": root.to_string_lossy(),
         "id": id,
-    }))
+    });
+    if let Some(rev) = new_revision {
+        out["revision"] = serde_json::json!(rev);
+    }
+    Ok(out)
 }
 
 fn cache_put_claim_status(
@@ -8133,10 +8310,10 @@ pub fn schema() -> serde_json::Value {
             { "name": "list", "parameters": ["status", "scope", "tags", "title_search", "dir"] },
             { "name": "get", "parameters": ["id"] },
             { "name": "show", "parameters": ["id"] },
-            { "name": "done", "parameters": ["id", "validated", "artifact", "commit"] },
-            { "name": "archive", "parameters": ["id"] },
-            { "name": "comment", "parameters": ["id", "comment"] },
-            { "name": "edit", "parameters": ["id", "title", "description", "owner", "category"] },
+            { "name": "done", "parameters": ["id", "validated", "artifact", "commit", "expected_revision"] },
+            { "name": "archive", "parameters": ["id", "expected_revision"] },
+            { "name": "comment", "parameters": ["id", "comment", "expected_revision"] },
+            { "name": "edit", "parameters": ["id", "title", "description", "owner", "category", "expected_revision"] },
             { "name": "claim", "parameters": ["id", "agent", "mode", "lease_seconds", "intent_anchor"] },
             { "name": "claim-status", "parameters": ["id"] },
             { "name": "work-claim", "parameters": ["id"] },
@@ -8165,7 +8342,7 @@ pub fn schema() -> serde_json::Value {
         "task_columns": [
             "id", "hash", "title", "description", "tags", "owner", "status", "created_at", "updated_at",
             "priority", "depends_on", "blocks", "category", "assigned_to", "parent_task_id", "one_shot",
-            "lease_expires_at", "lease_generation", "lease_lifecycle", "intent_anchor"
+            "lease_expires_at", "lease_generation", "lease_lifecycle", "intent_anchor", "revision"
         ],
         "id_format": "<type4>_<16-alnum>",
         "hash_format": "first 6 chars after '<type4>_'",
@@ -9527,8 +9704,16 @@ async fn run_cloud_todo_command_with_store_async(
             validated,
             artifact,
             commit,
+            expected_revision,
         } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo done")?;
+            if let Some(exp) = *expected_revision
+                && exp < 0
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "expected_revision must be >= 0, got {exp}"
+                )));
+            }
             if *validated {
                 let current = store
                     .get_task(&task_id)
@@ -9537,11 +9722,12 @@ async fn run_cloud_todo_command_with_store_async(
                     .ok_or_else(|| {
                         error::DecapodError::ValidationError(format!("Task {task_id} not found"))
                     })?;
+                let bound_revision = expected_revision.unwrap_or(i64::from(current.version));
                 let submission = build_cloud_proof_capture_request(
                     root,
                     repo_id,
                     &task_id,
-                    i64::from(current.version),
+                    bound_revision,
                     i64::from(current.version),
                     artifact,
                     commit.as_deref(),
@@ -9584,7 +9770,7 @@ async fn run_cloud_todo_command_with_store_async(
                     let receipt = crate::core::cloud_proof::submit_capture(
                         &transport,
                         &routed.canonical_name,
-                        i64::from(current.version),
+                        bound_revision,
                         &submission,
                     )?;
                     let attestation_id = receipt
@@ -9619,6 +9805,12 @@ async fn run_cloud_todo_command_with_store_async(
                         submission.operation_id
                     )));
                 }
+            }
+            if expected_revision.is_some() {
+                return Err(error::DecapodError::NotImplemented(
+                    "CLOUD_CONDITIONAL_REVISION_UNSUPPORTED: cloud unvalidated todo done cannot atomically enforce --expected-revision; use --validated or inspect current cloud task state"
+                        .to_string(),
+                ));
             }
             let task = store
                 .complete_task(&task_id, actor, String::new())
@@ -10237,8 +10429,16 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             validated,
             artifact,
             commit,
+            expected_revision,
         } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo done")?;
+            if let Some(exp) = *expected_revision
+                && exp < 0
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "expected_revision must be >= 0, got {exp}"
+                )));
+            }
             let project_root = workspace_root.to_path_buf();
             if commit.is_none() {
                 crate::core::effective_grant::enforce_task_operation_if_delegated(
@@ -10299,6 +10499,16 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 error::DecapodError::ValidationError(format!("Task {task_id} not found"))
             })?;
             let mut out = if commit.is_some() && current.status == "done" {
+                if let Some(exp) = *expected_revision
+                    && current.revision != exp
+                {
+                    return Err(error::DecapodError::revision_conflict(
+                        &task_id,
+                        exp,
+                        current.revision,
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
                 let proof = prepared.as_ref().ok_or_else(|| {
                     error::DecapodError::ValidationError(
                         "Historical completion proof is missing".into(),
@@ -10328,6 +10538,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     "task.done",
                     serde_json::json!({}),
                     prepared.as_ref(),
+                    *expected_revision,
                 )?
             };
             if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
@@ -10356,12 +10567,16 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             }
             out
         }
-        TodoCommand::Archive { id, id_positional } => {
+        TodoCommand::Archive {
+            id,
+            id_positional,
+            expected_revision,
+        } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo archive")?;
             let current = get_task_local(root, &task_id)?.ok_or_else(|| {
                 error::DecapodError::ValidationError(format!("Task {task_id} not found"))
             })?;
-            let out = update_status(
+            let out = update_status_with_verification(
                 store,
                 &task_id,
                 current.revision,
@@ -10369,6 +10584,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 "archived",
                 "task.archive",
                 serde_json::json!({}),
+                None,
+                *expected_revision,
             )
             .map_err(|error| match error {
                 // Archive has a single mutation; its broker policy gate runs
@@ -10384,20 +10601,26 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             }
             out
         }
-        TodoCommand::Comment { id, comment } => comment_task(root, id, comment)?,
+        TodoCommand::Comment {
+            id,
+            comment,
+            expected_revision,
+        } => comment_task_with_expected_revision(root, id, comment, *expected_revision)?,
         TodoCommand::Edit {
             id,
             title,
             description,
             owner,
             category,
-        } => edit_task(
+            expected_revision,
+        } => edit_task_with_expected_revision(
             root,
             id,
             title.as_deref(),
             description.as_deref(),
             owner.as_deref(),
             category.as_deref(),
+            *expected_revision,
         )?,
         TodoCommand::Claim {
             id,
@@ -10908,11 +11131,19 @@ pub(crate) fn complete_task_for_actor<F>(
     validated: bool,
     commit: Option<&str>,
     artifact: &[String],
+    expected_revision: Option<i64>,
     in_process_validator: Option<F>,
 ) -> Result<serde_json::Value, error::DecapodError>
 where
     F: FnOnce() -> Result<(bool, String), error::DecapodError>,
 {
+    if let Some(exp) = expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
     let root = &store.root;
     if let Some((cloud, identity)) = cloud_runtime(root)? {
         let project_root = project_root_from_store_root(root)?;
@@ -10924,6 +11155,7 @@ where
             validated,
             commit: commit.map(str::to_string),
             artifact: artifact.to_vec(),
+            expected_revision,
         };
         return run_cloud_todo_command_with_factory(
             &project_root,
@@ -10993,6 +11225,16 @@ where
     let current = get_task_local(root, task_id)?
         .ok_or_else(|| error::DecapodError::ValidationError(format!("Task {task_id} not found")))?;
     let mut out = if commit.is_some() && current.status == "done" {
+        if let Some(exp) = expected_revision
+            && current.revision != exp
+        {
+            return Err(error::DecapodError::revision_conflict(
+                task_id,
+                exp,
+                current.revision,
+                "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+            ));
+        }
         let proof = prepared.as_ref().ok_or_else(|| {
             error::DecapodError::ValidationError("Historical completion proof is missing".into())
         })?;
@@ -11023,6 +11265,7 @@ where
             "task.done",
             serde_json::json!({ "actor": actor }),
             prepared.as_ref(),
+            expected_revision,
         )?
     };
     if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
@@ -11074,6 +11317,7 @@ pub(crate) fn prepare_validated_done_handoff(
         validated: true,
         artifact,
         commit,
+        ..
     } = &cli.command
     else {
         return Ok(None);
