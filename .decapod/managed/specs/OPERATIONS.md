@@ -637,3 +637,14 @@ checks all of its reference namespaces, including annotations and custom
 references. It checks the clone's reflogs for commits outside accepted
 and verified integrated history. A linked checkout contributes its own
 HEAD reflog. Unreadable or incomplete history preserves the workspace.
+
+### Standalone index recovery during retirement
+
+The collector may retire an owned standalone clone with a staged-delete
+and untracked overlap when it can verify the exact integrated checkout.
+All deleted paths must have the same on-disk files, modes and Git objects
+as the verified commit, and all other tracked files must also match.
+It checks that there is no active local process or unfinished Git
+operation, retains the original index in private proof storage, and
+binds its digest into the reclaim receipt. An ambiguous or unverified
+checkout remains available for recovery.
