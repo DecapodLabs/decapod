@@ -1559,6 +1559,11 @@
       "id": "ckpt-85-semantics-v01840",
       "summary": "Refresh SEMANTICS.md after origin/master v0.184.0 sync (#2322)",
       "input_digest": "sha256:d99d5269eb95f6ed1a031526dab819c4eada1cf063c2decd18e7c1454ef04419"
+    },
+    {
+      "id": "ckpt-86-validation-v01840",
+      "summary": "Refresh VALIDATION.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:5bc64356cf6799ac7db054a402b9d2e2970b3028ac883b4c34ef0fdf0670591a"
     }
   ],
   "intents": {
