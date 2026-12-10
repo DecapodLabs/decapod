@@ -5129,6 +5129,8 @@ fn is_cloud_file_only_command(
                     | "session.renew"
                     | "workspace.status"
                     | "workspace.ensure"
+                    | "workspace.attach"
+                    | "workspace.detach"
                     | "workspace.publish"
                     | "todo.add"
                     | "todo.claim"
@@ -5426,6 +5428,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.attach"
+            | "workspace.detach"
             | "todo.add"
             | "todo.claim"
             | "workspace.gc"
@@ -11538,6 +11542,8 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.attach"
+            | "workspace.detach"
             | "workspace.gc"
             | "workspace.storage"
             | "context.resolve"
@@ -16965,6 +16971,80 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_workspace_attach(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: WorkspaceAttachParams = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+
+        let report = workspace::attach_external_workspace(
+            ctx.project_root,
+            &params.task_id,
+            params.external_ref.as_deref(),
+            ctx.agent_id,
+        )?;
+        let allowed_ops = workspace::get_allowed_ops(&report.workspace);
+        let payload = serde_json::json!({
+            "status": if report.workspace.can_work { "ok" } else { "pending" },
+            "ownership_kind": report.binding.ownership_kind,
+            "task_id": report.binding.task_id,
+            "agent_id": report.binding.agent_id,
+            "lease_generation": report.binding.lease_generation,
+            "branch": report.binding.branch,
+            "repository_id": report.binding.repository_id,
+            "worktree_id": report.binding.worktree_id,
+            "external_ref": report.binding.external_ref,
+            "worktree_path": report.workspace.git.worktree_path,
+            "can_work": report.workspace.can_work,
+            "blockers": report.workspace.blockers,
+            "required_actions": report.workspace.required_actions,
+        });
+
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![format!(".git/refs/heads/{}", report.binding.branch)],
+            None,
+            allowed_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_workspace_detach(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let _params: WorkspaceDetachParams = if ctx.request.params.is_null() {
+            WorkspaceDetachParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone())
+                .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?
+        };
+
+        let report = workspace::detach_external_workspace(ctx.project_root, ctx.agent_id)?;
+        let payload = serde_json::json!({
+            "status": "ok",
+            "detached": report.detached,
+            "worktree_path": report.worktree_path,
+            "branch": report.branch,
+            "task_id": report.task_id,
+            "ownership_kind": report.ownership_kind,
+            "worktree_preserved": report.worktree_preserved,
+        });
+
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_workspace_publish(
         ctx: &RpcCtx,
     ) -> Result<RpcResponse, error::DecapodError> {
@@ -21480,6 +21560,8 @@ fn dispatch_rpc_request_internal(
         "session.renew" => rpc_handlers::handle_session_renew(&rpc_ctx),
         "workspace.status" => rpc_handlers::handle_workspace_status(&rpc_ctx),
         "workspace.ensure" => rpc_handlers::handle_workspace_ensure(&rpc_ctx),
+        "workspace.attach" => rpc_handlers::handle_workspace_attach(&rpc_ctx),
+        "workspace.detach" => rpc_handlers::handle_workspace_detach(&rpc_ctx),
         "workspace.publish" => rpc_handlers::handle_workspace_publish(&rpc_ctx),
         "todo.add" => rpc_handlers::handle_todo_add(&rpc_ctx),
         "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
@@ -22087,7 +22169,8 @@ fn run_preflight_command(
             required_capsules.push("interfaces/TESTING");
             if workspace_status.git.is_protected {}
         }
-        "workspace.ensure" | "workspace.status" | "workspace.gc" | "workspace.storage" => {
+        "workspace.ensure" | "workspace.attach" | "workspace.detach" | "workspace.status"
+        | "workspace.gc" | "workspace.storage" => {
             required_capsules.push("core/DECAPOD");
             required_capsules.push("core/PLUGINS");
         }
