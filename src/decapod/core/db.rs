@@ -198,6 +198,122 @@ pub fn db_connect_readonly_bounded(
     .map_err(error::DecapodError::StorageError)
 }
 
+/// A physically zero-write read-only SQLite connection backed by an ephemeral
+/// copy in a private OS temp directory (#2247).
+///
+/// Opening a live WAL-mode SQLite database directly in read-only mode can still
+/// write reader-mark bytes into `decapod.db-shm` (e.g. offset 104) or create
+/// `decapod.db.lock`. Copying the database and any active `-wal`/`-journal`
+/// sidecars into a private `TempDir` under an optional `O_RDONLY` shared lock
+/// preserves live WAL visibility while leaving every repository file and SQLite
+/// sidecar 100% byte-identical.
+pub struct ReadonlySnapshotConnection {
+    conn: Connection,
+    _scratch: tempfile::TempDir,
+}
+
+impl std::ops::Deref for ReadonlySnapshotConnection {
+    type Target = Connection;
+
+    fn deref(&self) -> &Self::Target {
+        &self.conn
+    }
+}
+
+fn make_snapshot_file_owner_rw(path: &Path) -> Result<(), error::DecapodError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+            .map_err(error::DecapodError::IoError)?;
+    }
+    #[cfg(not(unix))]
+    {
+        let mut perms = fs::metadata(path)
+            .map_err(error::DecapodError::IoError)?
+            .permissions();
+        perms.set_readonly(false);
+        fs::set_permissions(path, perms).map_err(error::DecapodError::IoError)?;
+    }
+    Ok(())
+}
+
+fn copy_optional_sqlite_sidecar(
+    db_path: &Path,
+    suffix: &str,
+    dst_path: &Path,
+) -> Result<bool, error::DecapodError> {
+    let sidecar = PathBuf::from(format!("{}{suffix}", db_path.to_string_lossy()));
+    match fs::copy(&sidecar, dst_path) {
+        Ok(_) => {
+            make_snapshot_file_owner_rw(dst_path)?;
+            Ok(true)
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(err) => Err(error::DecapodError::IoError(err)),
+    }
+}
+
+/// Open a physically zero-write read-only snapshot of `db_path` within `timeout`
+/// (#2247).
+///
+/// Never creates `*.lock`, never modifies `decapod.db`, `decapod.db-wal`, or
+/// `decapod.db-shm`, and still observes newly committed uncheckpointed WAL
+/// frames by replaying the copied sidecar inside a private temporary directory
+/// before opening the snapshot via Dactyl's `AccessMode::ReadOnly`.
+pub fn db_connect_readonly_snapshot_bounded(
+    db_path: &Path,
+    timeout: Duration,
+) -> Result<ReadonlySnapshotConnection, error::DecapodError> {
+    let bounded = timeout.max(Duration::from_millis(1));
+    storage_preflight_for_db(db_path, false)?;
+    let existing_lock = StorageLock::acquire_existing_shared_readonly(db_path, bounded)?;
+
+    let scratch = tempfile::Builder::new()
+        .prefix("decapod-ro-snapshot-")
+        .tempdir()
+        .map_err(error::DecapodError::IoError)?;
+    let tmp_db = scratch.path().join("snapshot.db");
+    let tmp_wal = scratch.path().join("snapshot.db-wal");
+    let tmp_journal = scratch.path().join("snapshot.db-journal");
+
+    fs::copy(db_path, &tmp_db).map_err(error::DecapodError::IoError)?;
+    make_snapshot_file_owner_rw(&tmp_db)?;
+    let had_wal = copy_optional_sqlite_sidecar(db_path, "-wal", &tmp_wal)?;
+    let had_journal = copy_optional_sqlite_sidecar(db_path, "-journal", &tmp_journal)?;
+    drop(existing_lock);
+
+    if had_wal || had_journal {
+        // Recover the private temporary copy only so newly committed WAL or hot
+        // journal frames are visible without touching any repository file.
+        let rw_conn = Connection::open_with_options_and_storage_lock(
+            &tmp_db,
+            dactyl_db::AccessMode::ReadWrite,
+            bounded,
+            None,
+        )
+        .map_err(error::DecapodError::StorageError)?;
+        if had_wal {
+            let _ = rw_conn.execute("PRAGMA wal_checkpoint(PASSIVE)", []);
+        } else {
+            let _ = rw_conn.query_row("SELECT 1", [], |row| row.get::<_, i64>(0));
+        }
+        drop(rw_conn);
+    }
+
+    let conn = Connection::open_with_options_and_storage_lock(
+        &tmp_db,
+        dactyl_db::AccessMode::ReadOnly,
+        bounded,
+        None,
+    )
+    .map_err(error::DecapodError::StorageError)?;
+    Ok(ReadonlySnapshotConnection {
+        conn,
+        _scratch: scratch,
+    })
+}
+
 /// Discover live foreground ownership before taking any physical datastore lock.
 /// Transport errors never fall through to another local execution attempt.
 fn owner_connection(
