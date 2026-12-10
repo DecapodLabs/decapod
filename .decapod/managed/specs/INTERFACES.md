@@ -1,3 +1,14 @@
+## Forge-Agnostic Proof Carrier Configuration, CLI, RPC & Evidence Interfaces (#2272)
+
+- **Configuration schema (`src/decapod/core/proof.rs::ProjectProofConfig`, `src/decapod/core/proof_carrier.rs`, `src/decapod/cli.rs::InitConfig`)**:
+  - Adds optional `[proof.carrier]` (`ProofCarrierConfig`, `#[serde(deny_unknown_fields)]`, preserved across `decapod init` via `existing_carrier`) with `schema = "decapod.proof-carrier.v1"`, `forge` (`github|forgejo|gitea|gitlab|self_hosted_git|local_git`), `executor` (`pinned_local_command|pinned_local_container|forgejo_actions|gitea_actions|gitlab_ci|custom_runner`), `[proof.carrier.git_acceptance]`, optional `[proof.carrier.container]`, and optional `[proof.carrier.external_runner]`. Documented in `core::proof::schema()`.
+- **CLI & RPC surfaces (`src/decapod/cli.rs::ValidateCli`, `src/decapod/core/rpc.rs::ValidateRunParams`, `src/decapod/lib.rs`)**:
+  - Adds optional `--carrier-proof <FILE>` on `decapod validate` (and `carrier_proof` on RPC `validate.run`, plus fallback `DECAPOD_CARRIER_PROOF_PATH` or accepted `external_runner.attestation_file`), rejected in partial `ci_local` and `project_prerequisites` scopes.
+  - Exposes `carrier` (`CarrierReadinessSummary`: `schema`, `forge`, `executor`, `policy_digest`, `git_acceptance`, optional `container_measurement`, optional `external_proof`) on `ValidationReport` (omitted when absent) and `decapod validate --format json` alongside `delivery_tier`, `forge`, `publication_ready`, `git_published`, and `forge_admitted`.
+  - Recognizes `FORGEJO_ACTIONS=true`, `GITEA_ACTIONS=true`, and `GITLAB_CI=true` in `ValidationScope::public_validate()` as `scope = "ci_local"` (`publication_ready = false`), and discovers `.forgejo/workflows/*` and `.gitea/workflows/*` in `init_reconciliation::discover_source_inventory`.
+- **Verification suites (`src/decapod/core/proof_carrier.rs`, `src/decapod/validation_scope.rs`, `src/decapod/core/init_reconciliation/tests.rs`, `tests/headless_forge_interop_2216.rs`)**:
+  - Covers config validation, candidate mutation refusal (`CARRIER_POLICY_NOT_ACCEPTED`), real SSH-signed commit verification + rogue-signer rejection, pinned container runtime measurement + in-checkout binary rejection, Ed25519 external `CarrierProofEnvelope` verification + negative controls, Forgejo/Gitea workflow discovery, and real-binary end-to-end `decapod validate --format json` readiness without `gh` or GitHub/Buildkite.
+
 ## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
 
 - **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
@@ -3071,7 +3082,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `9e191d7cb9a3396597c7df739d8a0ff02f300e1c465caf5efafaccb4fa91d326`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
