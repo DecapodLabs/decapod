@@ -1147,6 +1147,15 @@
         "decapod:0.183.0",
         "test:context_capsule_rpc"
       ]
+    },
+    {
+      "id": "chk-2274-security-review-fix",
+      "summary": "chore(governance): record honest unchanged-with-reason SECURITY.md spec review for #2274",
+      "input_digest": "sha256:03189bb5829390e13feec38b1522bea080b0df4eaa357df2265f9f34a43e4a37",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
     }
   ],
   "intents": {
@@ -1213,9 +1222,9 @@
           "spec_material_hash": "cbdfec36272cd971c85674889c7ee63e8dcb19ace8cf61d000bc39baa9af956e"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-v0.183.0 refresh review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract",
+          "reason": "Tiered context projections in context.resolve (#2274) preserve all security mandates, session enforcement, and authority boundaries unchanged; no material SECURITY.md prose change needed.",
           "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
           "reviewed_diff_fingerprint": "7337def47f31b837c0670a7211301a8dc7d93e97fbe3c213cf1572da6ce83642",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
@@ -1229,7 +1238,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796907895Z"
+      "updated_at": "1796915938Z"
     },
     "trajectory": {
       "active_boundaries": [
