@@ -121,8 +121,17 @@ pub fn run_health_cli(store: &Store, cli: HealthCli) -> Result<(), error::Decapo
             println!("Proof recorded for: {claim_id}");
         }
         HealthCommand::Get { id } => {
-            let (state, reason) = get_health(store, &id)?;
-            println!("Claim: {id}\nHealth: {state:?}\nReason: {reason}");
+            let read = get_health_with_projection_status(store, &id)?;
+            println!(
+                "Claim: {}\nHealth: {:?}\nReason: {}",
+                read.claim_id, read.state, read.reason
+            );
+            if let Some(degradation) = read.projection_degradation {
+                eprintln!(
+                    "Warning: ancillary projection '{}' degraded (authoritative evidence complete): {}",
+                    degradation.projection, degradation.error
+                );
+            }
         }
         HealthCommand::Inspect { .. } | HealthCommand::List { .. } => {
             return Err(error::DecapodError::ValidationError(
@@ -374,6 +383,93 @@ fn claim_from_row(row: &db::Row<'_>) -> db::Result<Claim> {
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ClaimSyncOutcome {
+    Created,
+    AlreadyExistsIdempotent,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProofObservationWriteOutcome {
+    Recorded,
+    AlreadyRecordedIdempotent,
+}
+
+#[derive(Debug, Clone)]
+pub struct ObservedProofRecordInput<'a> {
+    pub operation_id: &'a str,
+    pub actor_id: &'a str,
+    pub claim_id: &'a str,
+    pub ts: &'a str,
+    pub surface: &'a str,
+    pub result: &'a str,
+    pub sla_seconds: i64,
+    pub provenance: &'a str,
+    pub scope: Option<&'a str>,
+    pub task_id: Option<&'a str>,
+    pub commit_sha: Option<&'a str>,
+    pub proof_definition_digest: Option<&'a str>,
+    pub authority: Option<&'a str>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct HealthProjectionDegradation {
+    pub projection: String,
+    pub authoritative_complete: bool,
+    pub degraded: bool,
+    pub error: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HealthReadResult {
+    pub claim_id: String,
+    pub state: HealthState,
+    pub reason: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub projection_degradation: Option<HealthProjectionDegradation>,
+}
+
+fn reject_cloud_health_store(store: &Store) -> Result<(), error::DecapodError> {
+    if DbBroker::new(&store.root).is_cloud() {
+        return Err(error::DecapodError::NotImplemented(
+            "CLOUD_BACKEND_UNAVAILABLE: health claims and proof_events remain local-only without SQLite fallback in Cloud mode"
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Look up the newest executed proof observation in the canonical `verification`
+/// event journal for `claim_id` that has not yet been durably recorded in
+/// `proof_events`. When present, stale passing rows in `proof_events` must not
+/// satisfy `VERIFIED` health or obligation readiness (#2196).
+pub(crate) fn find_unreconciled_proof_execution(
+    conn: &db::Connection,
+    claim_id: &str,
+) -> Result<Option<(String, String)>, error::DecapodError> {
+    if !conn.has_table("events")? || !conn.has_table("proof_events")? {
+        return Ok(None);
+    }
+    conn.query_row(
+        "SELECT e.event_id, e.ts
+         FROM events e
+         LEFT JOIN proof_events pe ON pe.event_id = e.event_id
+         WHERE e.stream = 'verification'
+           AND e.event_type = 'proof.executed'
+           AND e.subject_kind = 'claim'
+           AND e.subject_id = ?1
+           AND pe.event_id IS NULL
+         ORDER BY e.seq DESC, e.event_id DESC
+         LIMIT 1",
+        params![claim_id],
+        |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+    )
+    .optional()
+    .map_err(error::DecapodError::StorageError)
+}
+
 fn derive_claim_health_from_connection(
     conn: &db::Connection,
     claim: &Claim,
@@ -383,6 +479,16 @@ fn derive_claim_health_from_connection(
         return Ok((
             HealthState::ASSERTED,
             "Proof events table is missing".to_string(),
+        ));
+    }
+    if let Some((unreconciled_event_id, unreconciled_ts)) =
+        find_unreconciled_proof_execution(conn, &claim.id)?
+    {
+        return Ok((
+            HealthState::ASSERTED,
+            format!(
+                "PROOF_OBSERVATION_UNRECORDED: executed proof observation '{unreconciled_event_id}' (at {unreconciled_ts}) is recorded in the verification journal but missing from authoritative health proof_events; stale prior passes cannot satisfy readiness until reconciled via `decapod govern proof reconcile`"
+            ),
         ));
     }
     let mut stmt = conn.prepare(
@@ -428,7 +534,41 @@ fn inspect_claim(
     reader: &mut dyn SnapshotReader,
     claim_id: String,
     now: i64,
+    has_events: bool,
 ) -> Result<ClaimInspection, DactylError> {
+    if has_events {
+        let unreconciled = reader.read(
+            "SELECT e.event_id, e.ts
+             FROM events e
+             LEFT JOIN proof_events pe ON pe.event_id = e.event_id
+             WHERE e.stream = 'verification'
+               AND e.event_type = 'proof.executed'
+               AND e.subject_kind = 'claim'
+               AND e.subject_id = ?1
+               AND pe.event_id IS NULL
+             ORDER BY e.seq DESC, e.event_id DESC
+             LIMIT 1",
+            &[Parameter::Text(claim_id.clone())],
+        )?;
+        if let Some(row) = unreconciled.as_slice().first() {
+            let unrec_id = snapshot_text(row, 0)?;
+            let unrec_ts = snapshot_text(row, 1)?;
+            return Ok(ClaimInspection {
+                claim_id,
+                health: HealthEvaluation {
+                    state: HealthState::ASSERTED,
+                    reason_code: "PROOF_OBSERVATION_UNRECORDED",
+                    reason: format!(
+                        "Executed proof observation '{unrec_id}' (at {unrec_ts}) is recorded in the verification journal but missing from authoritative health proof_events; reconcile via `decapod govern proof reconcile`"
+                    ),
+                    applicable_proof_at: None,
+                    freshness_until: None,
+                },
+                applicable_proof_count: 0,
+                proof_event_ids: vec![unrec_id],
+            });
+        }
+    }
     let rows = reader.read(
         "SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events
          WHERE claim_id = ?1 ORDER BY event_id LIMIT ?2",
@@ -524,7 +664,7 @@ pub(crate) fn run_health_inspection(
     }
     let bridge = DactylBridge::open_canonical(store_root, AccessMode::ReadOnly)?;
     let limits = SnapshotLimits {
-        queries: (INSPECTION_MAX_CLAIMS + 3) as u64,
+        queries: (INSPECTION_MAX_CLAIMS * 2 + 4) as u64,
         rows: (INSPECTION_MAX_PROOFS as u64 + 2) * INSPECTION_MAX_CLAIMS as u64 + 4,
         result_bytes: 16 * 1024 * 1024,
         ..SnapshotLimits::default()
@@ -534,10 +674,21 @@ pub(crate) fn run_health_inspection(
     bridge.inspect_snapshot(limits, &mut |reader| {
         let catalog = reader.read(
             "SELECT name FROM sqlite_schema WHERE type = 'table'
-             AND name IN ('claims','proof_events')",
+             AND name IN ('claims','proof_events','events')",
             &[],
         )?;
-        if catalog.as_slice().len() != 2 {
+        let mut has_claims = false;
+        let mut has_proof_events = false;
+        let mut has_events = false;
+        for row in catalog.as_slice() {
+            match snapshot_text(row, 0)?.as_str() {
+                "claims" => has_claims = true,
+                "proof_events" => has_proof_events = true,
+                "events" => has_events = true,
+                _ => {}
+            }
+        }
+        if !has_claims || !has_proof_events {
             return Err(DactylError::Conversion(
                 "HEALTH_STORE_UNINITIALIZED: canonical health tables are unavailable".into(),
             ));
@@ -561,7 +712,7 @@ pub(crate) fn run_health_inspection(
                 json!({
                     "schema":"decapod.health.inspection.v1",
                     "evaluated_at_epoch_s":now,
-                    "claim":inspect_claim(reader, resolved, now)?,
+                    "claim":inspect_claim(reader, resolved, now, has_events)?,
                 })
             }
             HealthCommand::List { after, kind, limit } => {
@@ -576,7 +727,7 @@ pub(crate) fn run_health_inspection(
                 )?;
                 let truncated = claims.as_slice().len() > *limit;
                 let observations = claims.as_slice().iter().take(*limit)
-                    .map(|row| inspect_claim(reader, snapshot_text(row, 0)?, now))
+                    .map(|row| inspect_claim(reader, snapshot_text(row, 0)?, now, has_events))
                     .collect::<Result<Vec<_>, _>>()?;
                 let next_after = if truncated {
                     observations.last().map(|value| &value.claim_id)
@@ -658,6 +809,7 @@ pub fn add_claim(
     kind: &str,
     provenance: &str,
 ) -> Result<(), error::DecapodError> {
+    reject_cloud_health_store(store)?;
     crate::core::storage_contracts::validate_health_claim_write(id, subject, kind, provenance)?;
     let broker = DbBroker::new(&store.root);
     let db_path = health_db_path(&store.root);
@@ -672,6 +824,60 @@ pub fn add_claim(
     })
 }
 
+/// Synchronize a proof claim durably, distinguishing expected idempotent
+/// duplicates from mismatched claim identity/provenance (`PROOF_CLAIM_CONFLICT`),
+/// invalid claim inputs (`PROOF_CLAIM_INVALID`), policy/scope denials, and
+/// storage failures (#2196).
+pub fn ensure_claim(
+    store: &Store,
+    actor: &str,
+    id: &str,
+    subject: &str,
+    kind: &str,
+    provenance: &str,
+) -> Result<ClaimSyncOutcome, error::DecapodError> {
+    reject_cloud_health_store(store)?;
+    if id.trim().is_empty() || subject.trim().is_empty() || kind.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "PROOF_CLAIM_INVALID: claim id, subject, and kind must be non-empty".into(),
+        ));
+    }
+    crate::core::storage_contracts::validate_health_claim_write(id, subject, kind, provenance)?;
+    let actor = actor.trim();
+    let effective_actor = if actor.is_empty() { "decapod" } else { actor };
+    let broker = DbBroker::new(&store.root);
+    let db_path = health_db_path(&store.root);
+    let now = now_iso();
+
+    broker.with_transaction(&db_path, effective_actor, None, "health.claim_sync", |conn| {
+        conn.execute(schemas::HEALTH_DB_SCHEMA_CLAIMS, [])?;
+        let existing = conn
+            .query_row(
+                "SELECT id, subject, kind, provenance, created_at FROM claims WHERE id = ?1",
+                params![id],
+                claim_from_row,
+            )
+            .optional()?;
+        if let Some(existing) = existing {
+            if existing.subject == subject
+                && existing.kind == kind
+                && existing.provenance == provenance
+            {
+                return Ok(ClaimSyncOutcome::AlreadyExistsIdempotent);
+            }
+            return Err(error::DecapodError::ValidationError(format!(
+                "PROOF_CLAIM_CONFLICT: existing claim '{id}' (subject='{}', kind='{}', provenance='{}') disagrees with requested definition (subject='{subject}', kind='{kind}', provenance='{provenance}')",
+                existing.subject, existing.kind, existing.provenance
+            )));
+        }
+        conn.execute(
+            "INSERT INTO claims(id, subject, kind, provenance, created_at) VALUES(?1, ?2, ?3, ?4, ?5)",
+            params![id, subject, kind, provenance, now],
+        )?;
+        Ok(ClaimSyncOutcome::Created)
+    })
+}
+
 pub fn record_proof(
     store: &Store,
     claim_id: &str,
@@ -679,6 +885,7 @@ pub fn record_proof(
     result: &str,
     sla: i64,
 ) -> Result<(), error::DecapodError> {
+    reject_cloud_health_store(store)?;
     crate::core::storage_contracts::validate_health_proof_write(claim_id, surface, result)?;
     let broker = DbBroker::new(&store.root);
     let db_path = health_db_path(&store.root);
@@ -693,9 +900,212 @@ pub fn record_proof(
     })
 }
 
+/// Durably record or idempotently reconcile an observed proof execution using a
+/// caller-supplied stable `operation_id` inside one SQLite transaction, followed
+/// by independent readback verification (#2196).
+///
+/// - Same `operation_id` with identical payload -> `AlreadyRecordedIdempotent`.
+/// - Same `operation_id` with conflicting payload -> `PROOF_OBSERVATION_CONFLICT`.
+/// - Missing/storage/policy errors -> propagated truthfully; never swallowed.
+pub fn record_observed_proof_with_operation_id(
+    store: &Store,
+    input: &ObservedProofRecordInput<'_>,
+) -> Result<ProofObservationWriteOutcome, error::DecapodError> {
+    reject_cloud_health_store(store)?;
+    let op_id = input.operation_id.trim();
+    if op_id.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "PROOF_OBSERVATION_INVALID: operation_id must be non-empty".into(),
+        ));
+    }
+    crate::core::storage_contracts::validate_health_proof_write(
+        input.claim_id,
+        input.surface,
+        input.result,
+    )?;
+    if !matches!(input.result, "pass" | "fail") {
+        return Err(error::DecapodError::ValidationError(format!(
+            "PROOF_OBSERVATION_INVALID: proof result must be 'pass' or 'fail', got '{}'",
+            input.result
+        )));
+    }
+    if proof_timestamp(input.ts).is_none() {
+        return Err(error::DecapodError::ValidationError(format!(
+            "PROOF_OBSERVATION_INVALID: invalid proof timestamp '{}'",
+            input.ts
+        )));
+    }
+    if input.sla_seconds < 0 {
+        return Err(error::DecapodError::ValidationError(format!(
+            "PROOF_OBSERVATION_INVALID: sla_seconds must be non-negative, got {}",
+            input.sla_seconds
+        )));
+    }
+    let actor = input.actor_id.trim();
+    if actor.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_ACTOR_REQUIRED: actor_id must be non-empty".into(),
+        ));
+    }
+    let broker = DbBroker::new(&store.root);
+    let db_path = health_db_path(&store.root);
+    let effective_scope = input
+        .scope
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
+        .unwrap_or_else(|| canonical_store_scope(&store.root));
+    let mut attr_event = serde_json::json!({
+        "event_id": format!("ev_obs_{op_id}"),
+        "ts": input.ts,
+        "event_type": "health.proof.observed",
+        "actor": actor,
+        "subject_kind": "claim",
+        "subject_id": input.claim_id,
+        "operation_id": op_id,
+        "proof_event_id": op_id,
+        "claim_id": input.claim_id,
+        "surface": input.surface,
+        "result": input.result,
+        "sla_seconds": input.sla_seconds,
+        "provenance": input.provenance,
+        "scope": effective_scope,
+        "task_id": input.task_id,
+        "commit_sha": input.commit_sha,
+    });
+    if let Some(digest) = input.proof_definition_digest
+        && let Some(obj) = attr_event.as_object_mut()
+    {
+        obj.insert(
+            "proof_definition_digest".to_string(),
+            serde_json::json!(digest),
+        );
+    }
+    if let Some(authority) = input.authority
+        && let Some(obj) = attr_event.as_object_mut()
+    {
+        obj.insert("authority".to_string(), serde_json::json!(authority));
+    }
+
+    let outcome = broker.with_transaction(
+        &db_path,
+        actor,
+        None,
+        "health.proof_observed",
+        |conn| {
+            conn.execute(schemas::HEALTH_DB_SCHEMA_CLAIMS, [])?;
+            conn.execute(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS, [])?;
+            events::ensure_tables(conn)?;
+
+            let existing = conn
+                .query_row(
+                    "SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events WHERE event_id = ?1",
+                    params![op_id],
+                    |row| {
+                        Ok(ProofEvent {
+                            event_id: row.get(0)?,
+                            claim_id: row.get(1)?,
+                            ts: row.get(2)?,
+                            surface: row.get(3)?,
+                            result: row.get(4)?,
+                            sla_seconds: row.get(5)?,
+                        })
+                    },
+                )
+                .optional()?;
+
+            let write_outcome = if let Some(existing) = existing {
+                if existing.claim_id != input.claim_id
+                    || existing.ts != input.ts
+                    || existing.surface != input.surface
+                    || existing.result != input.result
+                    || existing.sla_seconds != input.sla_seconds
+                {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "PROOF_OBSERVATION_CONFLICT: observation '{op_id}' already exists in proof_events with conflicting payload (existing: claim='{}', ts='{}', surface='{}', result='{}', sla={}; incoming: claim='{}', ts='{}', surface='{}', result='{}', sla={})",
+                        existing.claim_id,
+                        existing.ts,
+                        existing.surface,
+                        existing.result,
+                        existing.sla_seconds,
+                        input.claim_id,
+                        input.ts,
+                        input.surface,
+                        input.result,
+                        input.sla_seconds
+                    )));
+                }
+                ProofObservationWriteOutcome::AlreadyRecordedIdempotent
+            } else {
+                conn.execute(
+                    "INSERT INTO proof_events(event_id, claim_id, ts, surface, result, sla_seconds) VALUES(?1, ?2, ?3, ?4, ?5, ?6)",
+                    params![
+                        op_id,
+                        input.claim_id,
+                        input.ts,
+                        input.surface,
+                        input.result,
+                        input.sla_seconds
+                    ],
+                )?;
+                ProofObservationWriteOutcome::Recorded
+            };
+
+            events::append_on_conn(conn, events::ASSURANCE, &attr_event).map_err(|err| {
+                if err.to_string().contains("EVENT_ID_CONFLICT") {
+                    error::DecapodError::ValidationError(format!(
+                        "PROOF_OBSERVATION_CONFLICT: assurance attribution for observation '{op_id}' conflicts with existing canonical record ({err})"
+                    ))
+                } else {
+                    err
+                }
+            })?;
+            Ok(write_outcome)
+        },
+    )?;
+
+    // Independent readback on a fresh read connection to verify durable commit.
+    let readback = crate::core::pool::global_pool().with_read(&db_path, |conn| {
+        conn.query_row(
+            "SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events WHERE event_id = ?1",
+            params![op_id],
+            |row| {
+                Ok(ProofEvent {
+                    event_id: row.get(0)?,
+                    claim_id: row.get(1)?,
+                    ts: row.get(2)?,
+                    surface: row.get(3)?,
+                    result: row.get(4)?,
+                    sla_seconds: row.get(5)?,
+                })
+            },
+        )
+        .optional()
+        .map_err(error::DecapodError::StorageError)
+    })?;
+    match readback {
+        Some(row)
+            if row.claim_id == input.claim_id
+                && row.ts == input.ts
+                && row.surface == input.surface
+                && row.result == input.result
+                && row.sla_seconds == input.sla_seconds =>
+        {
+            Ok(outcome)
+        }
+        Some(row) => Err(error::DecapodError::ValidationError(format!(
+            "PROOF_OBSERVATION_CONFLICT: independent readback for '{op_id}' disagreed with recorded payload (claim='{}', result='{}')",
+            row.claim_id, row.result
+        ))),
+        None => Err(error::DecapodError::ValidationError(format!(
+            "PROOF_OBSERVATION_UNRECORDED: independent readback could not verify committed proof_events row for '{op_id}'"
+        ))),
+    }
+}
+
 /// Record a proof event alongside canonical actor-attributed evidence in the
 /// `events` table (`stream = "assurance"`, `event_type = "health.proof.observed"`)
-/// within the same transaction (#2193).
+/// within the same transaction (#2193, #2196).
 ///
 /// Only `provenance == "observed_execution"` qualifies for actor autonomy
 /// assessments; self-asserted or unattributed proofs remain excluded from
@@ -713,53 +1123,25 @@ pub fn record_observed_proof_for_actor(
     task_id: Option<&str>,
     commit_sha: Option<&str>,
 ) -> Result<String, error::DecapodError> {
-    crate::core::storage_contracts::validate_health_proof_write(claim_id, surface, result)?;
-    let actor = actor_id.trim();
-    if actor.is_empty() {
-        return Err(error::DecapodError::ValidationError(
-            "HEALTH_ACTOR_REQUIRED: actor_id must be non-empty".into(),
-        ));
-    }
-    let broker = DbBroker::new(&store.root);
-    let db_path = health_db_path(&store.root);
-    let now = now_iso();
     let event_id = crate::core::ulid::new_ulid();
-    let effective_scope = scope
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(ToOwned::to_owned)
-        .unwrap_or_else(|| canonical_store_scope(&store.root));
-    let event_id_ret = event_id.clone();
-
-    broker.with_conn(&db_path, actor, None, "health.proof_observed", move |conn| {
-        conn.execute(schemas::HEALTH_DB_SCHEMA_CLAIMS, [])?;
-        conn.execute(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS, [])?;
-        events::ensure_tables(conn)?;
-        conn.execute(
-            "INSERT INTO proof_events(event_id, claim_id, ts, surface, result, sla_seconds) VALUES(?1, ?2, ?3, ?4, ?5, ?6)",
-            params![event_id, claim_id, now, surface, result, sla],
-        )?;
-        let attr_event = serde_json::json!({
-            "event_id": format!("ev_obs_{event_id}"),
-            "ts": now,
-            "event_type": "health.proof.observed",
-            "actor": actor,
-            "subject_kind": "claim",
-            "subject_id": claim_id,
-            "proof_event_id": event_id,
-            "claim_id": claim_id,
-            "surface": surface,
-            "result": result,
-            "sla_seconds": sla,
-            "provenance": provenance,
-            "scope": effective_scope,
-            "task_id": task_id,
-            "commit_sha": commit_sha,
-        });
-        events::append_on_conn(conn, events::ASSURANCE, &attr_event)?;
-        Ok(())
-    })?;
-    Ok(event_id_ret)
+    let now = now_iso();
+    let input = ObservedProofRecordInput {
+        operation_id: &event_id,
+        actor_id,
+        claim_id,
+        ts: &now,
+        surface,
+        result,
+        sla_seconds: sla,
+        provenance,
+        scope,
+        task_id,
+        commit_sha,
+        proof_definition_digest: None,
+        authority: None,
+    };
+    let _ = record_observed_proof_with_operation_id(store, &input)?;
+    Ok(event_id)
 }
 
 /// Record an immutable revocation for a previously attributed actor proof event (#2193).
@@ -797,15 +1179,19 @@ pub fn revoke_actor_proof_evidence(
     )
 }
 
-pub fn get_health(
+/// Derive current authoritative health and attempt a best-effort update of the
+/// ancillary `health_cache` projection. If the non-authoritative `health_cache`
+/// write fails while authoritative evidence is complete, report the projection
+/// degradation truthfully without failing or falsely blocking verified reads (#2196).
+pub fn get_health_with_projection_status(
     store: &Store,
     claim_id: &str,
-) -> Result<(HealthState, String), error::DecapodError> {
+) -> Result<HealthReadResult, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
     let db_path = health_db_path(&store.root);
 
-    // This read also refreshes the non-authoritative health cache, so it must
-    // use a write connection. Do not classify it as a pure `.get` operation.
+    // This read also attempts to refresh the non-authoritative health cache, so
+    // it uses a write connection. Do not classify it as a pure `.get` operation.
     broker.with_conn(&db_path, "decapod", None, "health.inspect", |conn| {
         use std::time::{SystemTime, UNIX_EPOCH};
         let now = SystemTime::now()
@@ -819,14 +1205,36 @@ pub fn get_health(
                 ))
             })?;
 
-        // Update cache (non-authoritative)
-        conn.execute(
+        // Update ancillary cache (non-authoritative projection). Failure here
+        // degrades only the cache projection and must not fail authoritative reads.
+        let projection_degradation = match conn.execute(
             "INSERT OR REPLACE INTO health_cache(claim_id, computed_state, reason, updated_at) VALUES(?1, ?2, ?3, ?4)",
             params![resolved_id, format!("{:?}", state), reason, format!("{now}Z")],
-        )?;
+        ) {
+            Ok(_) => None,
+            Err(err) => Some(HealthProjectionDegradation {
+                projection: "health_cache".to_string(),
+                authoritative_complete: true,
+                degraded: true,
+                error: format!("HEALTH_CACHE_PROJECTION_DEGRADED: {err}"),
+            }),
+        };
 
-        Ok((state, reason))
+        Ok(HealthReadResult {
+            claim_id: resolved_id,
+            state,
+            reason,
+            projection_degradation,
+        })
     })
+}
+
+pub fn get_health(
+    store: &Store,
+    claim_id: &str,
+) -> Result<(HealthState, String), error::DecapodError> {
+    let read = get_health_with_projection_status(store, claim_id)?;
+    Ok((read.state, read.reason))
 }
 
 pub fn get_all_health(
@@ -991,6 +1399,7 @@ pub fn get_autonomy_at(
     let mut proof_rows: Vec<ProofEvent> = Vec::new();
     let mut attributions: HashMap<String, ObservedProofAttribution> = HashMap::new();
     let mut revoked_ids: HashSet<String> = HashSet::new();
+    let mut unreconciled_claims: HashSet<String> = HashSet::new();
 
     bridge.inspect_snapshot(limits, &mut |reader| {
         let tables = reader.read(
@@ -1072,6 +1481,22 @@ pub fn get_autonomy_at(
                     })?,
                 });
             }
+            if has_events {
+                let unrec_rows = reader.read(
+                    "SELECT DISTINCT e.subject_id
+                     FROM events e
+                     LEFT JOIN proof_events pe ON pe.event_id = e.event_id
+                     WHERE e.stream = 'verification'
+                       AND e.event_type = 'proof.executed'
+                       AND e.subject_kind = 'claim'
+                       AND e.subject_id IS NOT NULL
+                       AND pe.event_id IS NULL",
+                    &[],
+                )?;
+                for row in unrec_rows.as_slice() {
+                    unreconciled_claims.insert(snapshot_text(row, 0)?);
+                }
+            }
         }
         Ok(())
     })?;
@@ -1126,6 +1551,10 @@ pub fn get_autonomy_at(
     let mut attributed_claims = Vec::new();
 
     for (claim_id, claim_events) in actor_claims {
+        if unreconciled_claims.contains(&claim_id) {
+            unqualified.expired_or_stale += 1;
+            continue;
+        }
         let eval = evaluate_health(&claim_id, &claim_events, now_secs);
         match eval.state {
             HealthState::VERIFIED => {
