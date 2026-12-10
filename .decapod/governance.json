@@ -1104,7 +1104,7 @@
     "claim-proof-history-index-2195": {
       "statement": "Canonical proof_events(claim_id) indexing, transactional migration, single-pass streaming evaluation (try_for_each_row / SnapshotReader::visit), non-N+1 full-list reduction, and bounded inspection with explicit coverage/completeness and subject bindings preserve exact canonical proof semantics and never confer VERIFIED from partial history or derived health_cache.",
       "falsifier": "Any query plan falls back to SCAN proof_events or TEMP B-TREE on claim_id lookup; any malformed/future/overflow/unknown/cross-claim/tied proof history differs from reference semantics; bounded limit returns VERIFIED instead of typed PROOF_HISTORY_LIMIT + partial_bounded_limit; migration fails idempotency/rollback/invalid-index checks; or logical_contract_v1.json drifts from runtime schema.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/datastore_contract.rs",
         "tests/health_inspection_2194.rs",
@@ -1118,6 +1118,11 @@
       "id": "chk-2195-journal-init",
       "summary": "chore(govern): initialize #2195 governance journal, plan, and claim",
       "input_digest": "sha256:bcff3beed1bc06605a3dc3f042b77260bff4d78a1df087da2b4d0e26288fdf0a"
+    },
+    {
+      "id": "chk-2195-final-governance",
+      "summary": "chore(govern): record #2195 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:fde0369512e5c6db752892ed5613ae2bf66f16fb8b6f5a9eb3df7406a0a4b6ef"
     }
   ],
   "legacy_digests": {
