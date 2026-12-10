@@ -1115,6 +1115,11 @@
       "id": "chk-2294-v01829-refresh",
       "summary": "Refresh manifest with released Decapod v0.182.9 before full validation (#2294)",
       "input_digest": "sha256:93601d353c904bc5b6c498b3046f10805b7c9c15edc31034695421dbf4ca328f"
+    },
+    {
+      "id": "chk-2294-dockerfile-v01829",
+      "summary": "Pin managed Dockerfile to v0.182.9 and run full validation (#2294)",
+      "input_digest": "sha256:64bd850c9a8dd5d1cfcb2ee686091354a083154eff1c3373b8eeca032f994cca"
     }
   ],
   "intents": {
