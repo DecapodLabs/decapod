@@ -1143,6 +1143,11 @@
       "id": "chk-2356-post-v01840-reviews",
       "summary": "chore(govern): record post-v0.184.0 canonical spec reviews for #2356",
       "input_digest": "sha256:55ad09ffc5338ef7a9766301e9e4fefe852615a02806554d7c53bf883bde6113"
+    },
+    {
+      "id": "chk-2356-v01840-reviews",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.184.0 projections (#2356)",
+      "input_digest": "sha256:3bbf27bfa0bbb5a6837480b40aa60acc623ec1f98c01608115958c0847c80c4a"
     }
   ],
   "intents": {
@@ -1189,33 +1194,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master (v0.184.0 #2355) while documenting structured ambient GIT_CONFIG_* validation in core::validation_history and hermetic Git override scrubbing in core::workspace (#2356).",
+          "reason": "Verified against v0.184.0 projections while documenting structured ambient GIT_CONFIG_* validation in core::validation_history and hermetic Git override scrubbing in core::workspace (#2356).",
           "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "7d6d7222d20e57dcd76894f96a246e93bd7fd5ffa3f6634169f034eaca7242ba",
+          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
           "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, config schema, or error-code contract changed by #2356; only generated spec fingerprint refreshed after v0.184.0 merge.",
+          "reason": "No public CLI, RPC, config schema, or error-code contract changed by #2356; only generated spec fingerprint and v0.184.0 projections refreshed.",
           "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "7d6d7222d20e57dcd76894f96a246e93bd7fd5ffa3f6634169f034eaca7242ba",
+          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
           "spec_material_hash": "07c5b4dba84ff7412f7a427b48b4f1fdff8b7f60c4eab36d3a0abd7d1120907c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, storage, or operational runbook procedures changed by #2356; only generated spec fingerprint refreshed after v0.184.0 merge.",
+          "reason": "No deployment, storage, or operational runbook procedures changed by #2356; only generated spec fingerprint and v0.184.0 projections refreshed.",
           "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "7d6d7222d20e57dcd76894f96a246e93bd7fd5ffa3f6634169f034eaca7242ba",
+          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled with origin/master (v0.184.0 #2355) while documenting ambient Git override allowlist, fail-closed rejections, and child Git scrubbing defense-in-depth under Historical validation trust boundary (#2356).",
+          "reason": "Verified against v0.184.0 projections while documenting ambient Git override allowlist, fail-closed rejections, and child Git scrubbing defense-in-depth under Historical validation trust boundary (#2356).",
           "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "7d6d7222d20e57dcd76894f96a246e93bd7fd5ffa3f6634169f034eaca7242ba",
+          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
           "spec_material_hash": "b68eebd5fdd810befc4e9cfc07f406acdc212092483303776fc112513fdedbad"
         }
       ],
@@ -1227,7 +1232,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796939427Z"
+      "updated_at": "1796941252Z"
     },
     "trajectory": {
       "active_boundaries": [
