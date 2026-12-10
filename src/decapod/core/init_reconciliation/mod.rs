@@ -59,6 +59,10 @@ pub(crate) const SOURCE_DIRECTORIES: &[&str] = &[
     ".github/workflows",
     ".github/actions",
     ".github/scripts",
+    ".forgejo/workflows",
+    ".forgejo/actions",
+    ".gitea/workflows",
+    ".gitea/actions",
     ".buildkite",
     ".circleci",
     ".gitlab",
@@ -373,6 +377,8 @@ pub fn discover_source_inventory(root: &Path) -> Result<SourceInventory, Decapod
 
 pub(crate) fn is_workflow(path: &str) -> bool {
     path.starts_with(".github/workflows/")
+        || path.starts_with(".forgejo/workflows/")
+        || path.starts_with(".gitea/workflows/")
         || path.starts_with(".buildkite/")
         || path.starts_with(".circleci/")
         || path.starts_with(".gitlab/")
