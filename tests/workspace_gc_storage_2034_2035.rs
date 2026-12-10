@@ -2039,3 +2039,112 @@ fn standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs() {
         "tag"
     );
 }
+
+#[test]
+fn standalone_rebase_requires_exact_integrated_tree_entries() {
+    for equivalent in [true, false] {
+        let fixture = tempdir().unwrap();
+        let root = fixture.path().join("repo");
+        init_fixture_repo(&root);
+        git(
+            &root,
+            &["remote", "add", "origin", "https://github.com/example/repo"],
+        );
+        let fork = git(&root, &["rev-parse", "HEAD"]);
+        let branch = "agent/historical/rebased";
+        let clone = create_registered_clone(&root, "historical-rebased", branch);
+        let clone_git = clone.join(".git");
+        assert!(clone_git.is_dir() && !clone_git.join("objects/info/alternates").exists());
+
+        fs::write(clone.join("script.txt"), "one  two\n").unwrap();
+        git(&clone, &["add", "script.txt"]);
+        git(&clone, &["commit", "-qm", "first review commit"]);
+        fs::write(clone.join("second.txt"), [0, 1, 2, 3]).unwrap();
+        git(&clone, &["add", "second.txt"]);
+        git(&clone, &["commit", "-qm", "second review commit"]);
+        let head = git(&clone, &["rev-parse", "HEAD"]);
+
+        fs::write(root.join("unrelated.txt"), "accepted base work\n").unwrap();
+        git(&root, &["add", "unrelated.txt"]);
+        git(&root, &["commit", "-qm", "independent accepted change"]);
+        if equivalent {
+            fs::write(root.join("script.txt"), "one  two\n").unwrap();
+            git(&root, &["add", "script.txt"]);
+            git(&root, &["commit", "-qm", "rebased first review commit"]);
+            fs::write(root.join("second.txt"), [0, 1, 2, 3]).unwrap();
+            git(&root, &["add", "second.txt"]);
+            git(&root, &["commit", "-qm", "rebased second review commit"]);
+        } else {
+            // Stable patch-id ignores whitespace. Preserve a checkout whose
+            // byte-for-byte reviewed result was changed by a squash.
+            git(&clone, &["update-ref", "refs/decapod/base", &fork]);
+            fs::write(root.join("script.txt"), "one two\n").unwrap();
+            fs::write(root.join("second.txt"), [0, 1, 2, 3]).unwrap();
+            git(&root, &["add", "script.txt", "second.txt"]);
+            git(
+                &root,
+                &["commit", "-qm", "squash with different file bytes"],
+            );
+        }
+        let integrated = git(&root, &["rev-parse", "HEAD"]);
+        git(
+            &root,
+            &["update-ref", "refs/remotes/origin/master", &integrated],
+        );
+
+        let repo = workspace_ledger::canonical_repo_id(&root);
+        let provider = StubPrProvider {
+            by_branch: HashMap::from([(
+                branch.to_string(),
+                Ok(Some(PrMetadata {
+                    repo: repo.clone(),
+                    number: 42,
+                    state: "MERGED".into(),
+                    merged: true,
+                    is_draft: false,
+                    head_oid: head,
+                    head_repo: Some(repo),
+                    base_ref: "master".into(),
+                    merge_commit_oid: Some(integrated),
+                    merged_at: Some("2026-12-03T00:00:00Z".into()),
+                    observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                })),
+            )]),
+        };
+        let path = clone.canonicalize().unwrap();
+        let original_bytes = workspace_storage::measure_directory_bytes(&clone).physical_bytes;
+        let report = workspace_gc::run_gc_with_providers(
+            &root,
+            &GcOptions {
+                dry_run: false,
+                force: true,
+                ..Default::default()
+            },
+            Some(&provider),
+            None,
+        )
+        .unwrap();
+        if equivalent {
+            assert_eq!(report.reclaimed.len(), 1, "{report:?}");
+            assert_eq!(report.physical_bytes_reclaimed, original_bytes);
+            assert!(
+                !clone.exists(),
+                "the entire clone and its Git database remain"
+            );
+            assert!(
+                workspace_ledger::list_resources(&root)
+                    .unwrap()
+                    .iter()
+                    .any(|resource| {
+                        resource.canonical_path == path
+                            && resource.state == ManagedResourceState::Reclaimed
+                            && resource.reclaim_receipt.is_some()
+                    })
+            );
+        } else {
+            assert!(report.reclaimed.is_empty(), "{report:?}");
+            assert_eq!(fs::read(clone.join("script.txt")).unwrap(), b"one  two\n");
+            assert!(clone_git.is_dir());
+        }
+    }
+}
