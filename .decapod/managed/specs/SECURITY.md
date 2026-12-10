@@ -1,3 +1,8 @@
+## Read-Only Claim Health Scope Isolation, Cache Non-Authority & Cloud Fail-Closed Guard (#2194)
+
+- **Repository scope & read-only custody boundary (`src/decapod/plugins/health.rs`, `src/decapod/lib.rs`)**: `health.inspect` and `health.list` (CLI, stdin/`--op` RPC, and HTTP RPC) dispatch before startup migrations and session/worktree writes, open `.decapod/data/decapod.db` strictly with `AccessMode::ReadOnly`, validate optional `scope` against `"repository"`, `compute_repo_id(project_root)`, or `repository_scope.stable_id` (`scope:<stable_id>`), and reject foreign, malformed, or path-traversal scopes fail-closed with `HEALTH_INSPECTION_SCOPE_DENIED` without mutating storage.
+- **Poisoned-cache resistance & Cloud fail-closed isolation**: Advisory `health_cache` rows are never read or refreshed during inspection (dropped or poisoned `health_cache` cannot forge `VERIFIED` state), inspection outputs explicitly declare `authoritative_readiness: false`, and Cloud projects fail closed with `HEALTH_INSPECTION_CLOUD_UNSUPPORTED` before opening any retained Local SQLite store.
+
 ## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
 
 - **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
