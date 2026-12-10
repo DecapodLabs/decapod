@@ -88,7 +88,7 @@ fn governance(root: &Path) -> Result<(String, String, Value), DecapodError> {
     ))
 }
 
-fn ambient_git_override(name: &OsStr, value: &OsStr) -> bool {
+pub(super) fn ambient_git_override(name: &OsStr, value: &OsStr) -> bool {
     // The reviewed source runner disables ambient config with these exact
     // values. No path normalization or broader Git-config exception is safe.
     const INERT_HARDENING: &[(&str, &str)] = &[
