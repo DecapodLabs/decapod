@@ -1361,8 +1361,11 @@
     "claim-2147-controls-and-coverage": {
       "statement": "Required safety-critical detectors (gatekeeper.safety, validation.publication_privacy) qualify their real traversal/matching path with synthetic known-bad positive and clean controls (cached across unchanged ruleset/version/coverage keys), record explicit checked/unchecked/excluded/unknown scope without leaking raw secrets, and fail closed on misconfigured roots, unexpectedly empty coverage, incomplete scope, failed controls, or interrupted execution.",
       "falsifier": "A required detector passes readiness or returns Clean when given a misconfigured root, unexpectedly empty coverage, missing/unreadable files, failed positive control, interrupted run, or raw secret leakage in receipts.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
+        "cargo test --locked --lib core::detector_qualification",
+        "cargo test --locked --lib core::gatekeeper",
+        "cargo test --locked --lib core::validation_runtime::publication_privacy",
         "cargo test --locked --test security_guarantee_assurance_1964",
         "decapod validate"
       ]
@@ -1370,8 +1373,9 @@
     "claim-2147-invalidation-and-findings": {
       "statement": "Changed candidate identity or detector applicability withdraws stale acceptance while unchanged valid evidence remains usable, deterministic detector evidence remains distinct from advisory model review, and review findings retain rejected hypotheses while admitting independently scoped evidence-based challenges.",
       "falsifier": "Stale detector evidence remains accepted after candidate head/tree/config or detector ruleset changes, or fresh model context alone overrides a rejected hypothesis or substitutes for deterministic detector proof.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
+        "cargo test --locked --lib validation_report_apply_detector_evidence_blocks_false_clean_and_stale_2147",
         "cargo test --locked --test security_guarantee_assurance_1964",
         "decapod validate"
       ]
@@ -1382,6 +1386,11 @@
       "id": "cp-2147-00-init",
       "summary": "chore(govern): initialize plan, claims, and trajectory for #2147",
       "input_digest": "sha256:ec3423cdb5795bc6e6eed3f4c2c813e82056f1f414678166d3d1403b15c9c776"
+    },
+    {
+      "id": "cp-2147-final-reviews",
+      "summary": "chore(govern): record canonical spec reviews, supported claims, and trajectory evidence (#2147)",
+      "input_digest": "sha256:41d589e54fd0fb23321765310f425eb9799640e1aca172e1c23cf6f776a731c9"
     }
   ],
   "intents": {
@@ -1421,6 +1430,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented detector_qualification module, gatekeeper and publication_privacy qualification/coverage upgrades, ValidationReport detector_evidence enforcement, and observe.validation_plan auto-discovery (#2147).",
+          "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
+          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "spec_material_hash": "ab358a202ba7bced4d8930266746b41a5f921e34f9d069a22bac8a5a2e1526ca"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented decapod.detector-qualification.v1 Rust APIs, govern gatekeeper check --format json surface, ValidationReport::apply_detector_evidence blockers, and DetectorCoverageProjection (#2147).",
+          "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
+          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "spec_material_hash": "6d508873d67b4cfeaa4af852a4795309be3930128ef0249215f0f005253be385"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Detector qualification cache and coverage accounting reuse existing local CLI, validation_runtime, and observe.validation_plan flows without modifying operational runbooks or deployment procedures; only generated fingerprint metadata refreshed.",
+          "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
+          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented fail-closed anti-false-clean detector readiness gates, candidate/ruleset staleness withdrawal, advisory vs deterministic evidence separation, and zero raw secret leakage in receipts and caches (#2147).",
+          "reviewed_code_fingerprint": "70e0fe4bd935d929edc7ff14b86d8864a6a15eb9aa8480ad10ea8351117f2144",
+          "reviewed_diff_fingerprint": "7b67b9efb12255d1642ac2ee50f6052772e7c096d5f025e12dd7ae7993c03cae",
+          "spec_material_hash": "5c592951d6e5463420ab9fbc9a17cc8e1ddf77bd10c17b9a7e8bcc84754a8f60"
+        }
+      ],
       "state": "EXECUTING",
       "stop_conditions": [],
       "title": "Qualify required detectors with positive controls and explicit observed coverage (#2147)",
@@ -1429,14 +1472,47 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796935318Z"
+      "updated_at": "1796935491Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Isolated worktree only; no new tests/*.rs files; zero raw secrets in receipts/logs; strict 1-file-per-commit checkpoint history."
       ],
-      "artifact_hash": "sha256:9ae722433d73188ac5075da09eab5bbdd3bbb892717fa08eea810b21af4730da",
-      "checks": [],
+      "artifact_hash": "sha256:8ee4c3f8fd262b103e958b07abb98298a0a81626f8023154d5eb5134f4d43fbb",
+      "checks": [
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "core_detector_qualification_5",
+          "status": "passed"
+        },
+        {
+          "name": "core_gatekeeper_81",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections_11",
+          "status": "passed"
+        },
+        {
+          "name": "publication_privacy_4",
+          "status": "passed"
+        },
+        {
+          "name": "security_guarantee_assurance_2147",
+          "status": "passed"
+        },
+        {
+          "name": "validation_runtime_detector_2147",
+          "status": "passed"
+        }
+      ],
       "custody": {
         "events": [
           {
@@ -1457,10 +1533,17 @@
             "intent_id": "intent:run_2147_1796935287",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run_2147_1796935287",
+            "event_id": "event:5",
+            "intent_id": "intent:run_2147_1796935287",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "run_2147_1796935287": {
@@ -1484,6 +1567,38 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/detector_qualification.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/gatekeeper.rs",
+                  "src/decapod/core/validation_runtime/publication_privacy.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/observability_projections/validation_plan.rs",
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/security_guarantee_assurance_1964.rs"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "core_detector_qualification_5",
+                  "core_gatekeeper_81",
+                  "publication_privacy_4",
+                  "validation_runtime_detector_2147",
+                  "observability_projections_11",
+                  "security_guarantee_assurance_2147"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1499,7 +1614,19 @@
         "tests/security_guarantee_assurance_1964.rs"
       ],
       "intent_id": "intent:run_2147_1796935287",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/detector_qualification.rs",
+        "src/decapod/core/gatekeeper.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/validation_plan.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/publication_privacy.rs",
+        "src/decapod/lib.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ],
       "repo_scope": [
         "root"
       ],
