@@ -2001,11 +2001,6 @@ executed Rust tests. Actual loader fallback, native worker compilation, Metal
 probe/model inference, independent backbone parity and readiness holdout proof
 remain outstanding and must run through the accepted released controller.
 
-The checkout retirement fixture uses real linked and standalone Git checkouts.
-It preserves populated and corrupt databases, sidecars, nested checkouts and
-symlinked state. A zero-byte placeholder and a pristine SQLite shell allow
-retirement, with measured allocated bytes and durable cleanup receipts.
-
 ## Supplemental Rust worker verification
 
 Generic configured Rust prerequisites must execute through the bounded physical
@@ -3047,7 +3042,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a`
+- Repository signal fingerprint: `71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3220,3 +3215,14 @@ The accepted-executor fixture copies both released workflow definitions
 into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
+
+### Mixed workspace reclamation
+
+The convergence fixture gives the collector 32 live build outputs and
+more than 100 workspaces, including 32 dirty linked worktrees that
+precede an eligible checkout. It holds a competing collector lease and
+then makes ordinary agent initialization calls in separate processes.
+The regression checks that the eligible checkout is removed, its
+physical reclamation receipt survives, and the protected files remain.
+A separate fixture exercises a corrupt lifecycle record with Cloud
+configuration and checks that GC exits before evaluating candidates.

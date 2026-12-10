@@ -1112,6 +1112,11 @@
       "id": "issue-2034-governance-retention-reviewed",
       "summary": "Record checkout-local governance retention verification",
       "input_digest": "sha256:bab1bece6217e88319233dd29e12481e0fbf9d5f72929cc72a08c12203ffdccd"
+    },
+    {
+      "id": "workspace-governance-retention-merge-2337",
+      "summary": "Integrate accepted bounded workspace reclamation",
+      "input_digest": "sha256:a35d4d117d128eb8292c29ebe99bc5e5212cf11eb5f9d5a3bf683483bc90534b"
     }
   ],
   "intents": {
