@@ -1,3 +1,15 @@
+## First-Class Headless Mode, Typed Escalation Envelopes & Durable Cold Resume (#2271)
+
+- **Process-wide headless coordination (`src/decapod/core/headless.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - Adds a thread-safe `AtomicBool` backing global `--headless` (`Cli.headless`) unified with truthy `DECAPOD_HEADLESS` via `core::headless::is_headless()`, replacing ad-hoc `std::env::var_os("DECAPOD_HEADLESS")` checks across `lib.rs`, `core/propodus.rs`, and `core/todo.rs` without unsafe `std::env::set_var` mutation in Rust 2024.
+- **Deterministic typed escalation & P0 `#1949/#2294` hygiene barrier (`src/decapod/core/headless.rs`, `src/decapod/core/mentor/reflection.rs`, `src/decapod/core/mentor/reflection/escalation.rs`)**:
+  - `build_headless_escalation` constructs `HeadlessEscalationEnvelope` (`schema = "decapod.headless-escalation.v1"`) with deterministic SHA-256 `decision_id` and `blocker_id`, durable `ResumeHandle` (`task_id`, `submission_id`, `expected_token`, `context_digest`, `custody_digest`, `round`, `remaining_rounds`, `plan_ref`), `EscalationSubject`, `RequiredAuthority` (`self_authorization_permitted = false`), and sanitized `human_action_required`.
+  - `contains_cli_admin_noise` and `sanitize_human_text` strip any forbidden human-facing Decapod CLI commands, env vars (`DECAPOD_AGENT_ID`, `DECAPOD_SESSION_PASSWORD`, `DECAPOD_HEADLESS`), operator impersonation, or receipt-ID relay text and attest `contains_cli_admin_noise = false` across the serialized envelope.
+  - `should_escalate_headless` triggers `DecapodError::DiagnosticExit(HEADLESS_ESCALATION_EXIT_CODE)` (`42`) across `govern plan reflect`, `infer orientation --reflection`, and `rpc --op mentor.obligations` only when headless mode is active and reflection reaches `Disposition::HumanDecision` or `Disposition::Blocked`.
+- **Cold-process readback & authority-arrival continuation (`src/decapod/core/headless.rs::inspect_persisted_escalation`, `src/decapod/core/mentor/reflection/escalation.rs`)**:
+  - Reads `.decapod/governance.json` without mutating state (`PlanCommand::Reflect { status: true, .. }` allowed read-only), checks live custody, governing context, live policy approval (`escalation::authority_snapshot`), and remaining plan human gates, and emits `HeadlessResumeStatus` (`decapod.headless-resume-status.v1`) classifying `pending`, `resolved`, `blocked`, `stale`, or `unavailable`.
+  - Extends `escalation::assess` so a previously permitted `ReasonCode::ExistingHumanDependency` cleanly transitions to `Disposition::Proceed` (`ReasonCode::AuthorityAvailable`) once the governing human question or spec review gate is independently resolved, matching live policy approval resumption without weakening `hard_authority` or routine-question gates.
+
 ## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
 
 - **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
