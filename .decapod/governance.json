@@ -1574,6 +1574,11 @@
       "id": "ckpt-88-dockerfile-v01840",
       "summary": "Refresh Dockerfile.decapod pin to official Decapod v0.184.0 (#2322)",
       "input_digest": "sha256:c04a1864b98fad1312f334c34987920bf0b951b213e73aa390a148bc07f564b8"
+    },
+    {
+      "id": "ckpt-89-manifest-v01840",
+      "summary": "Refresh .manifest.json for official Decapod v0.184.0 (#2322)",
+      "input_digest": "sha256:21d043b883d7524e8f10b9655e8e24d8b8dc7a551abf95526ccabb4c3dd6299c"
     }
   ],
   "intents": {
