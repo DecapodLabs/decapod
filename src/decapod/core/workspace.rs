@@ -27,6 +27,7 @@ use std::collections::{HashMap, HashSet};
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 
 #[path = "workspace_publication.rs"]
 mod publication;
@@ -4185,13 +4186,21 @@ pub(crate) fn publish_workspace_with_options(
     })
 }
 
+fn task_id_branch_regex() -> &'static Regex {
+    static TASK_ID_BRANCH_REGEX: OnceLock<Regex> = OnceLock::new();
+    TASK_ID_BRANCH_REGEX.get_or_init(|| {
+        Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}")
+            .expect("static regex")
+    })
+}
+
 pub fn extract_task_ids_from_branch(branch: &str) -> Vec<String> {
     // A task-shaped actor name belongs to the owner of a managed branch.
     // Keep the existing extractor for legacy unscoped refs.
     let scoped = branch.strip_prefix("agent/");
     let managed_topic = scoped.and_then(|scoped| scoped.split_once('/').map(|(_, topic)| topic));
     let topic = managed_topic.or(scoped).unwrap_or(branch);
-    let re = Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}").expect("static regex");
+    let re = task_id_branch_regex();
     let is_generated_id = |id: &str| {
         id.split_once(['_', '-']).is_some_and(|(_, body)| {
             // New TODO IDs use the first 16 characters of a Crockford ULID.
