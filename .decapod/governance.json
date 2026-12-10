@@ -1464,6 +1464,11 @@
       "id": "ckpt-66-merge-origin-master-2348",
       "summary": "Integrate accepted origin/master (PR #2348 / #2294 native local WebAuthn) and unify PolicyCommand::Request across Cloud and Local backends (#2322)",
       "input_digest": "sha256:a8c000059bdb031d88eada9141bf06f0fe903c3f1f37dbbef32b17b25ca5b7da"
+    },
+    {
+      "id": "ckpt-67-manifest-sync2348",
+      "summary": "Refresh .manifest.json after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:e8498058d122456f3fa497747849c3ac1284f3f4cf8c214b3b5ee238d38d7749"
     }
   ],
   "intents": {
