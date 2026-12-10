@@ -381,3 +381,79 @@ fn proof_transitions_reject_mismatched_subject_stale_fingerprint_and_self_escala
             .contains("CLOUD_PROOF_RECEIPT_INVALID")
     );
 }
+
+#[test]
+fn issue_2196_cloud_ambiguous_post_send_and_scope_denial_and_conflict_reconciliation() {
+    let op_id = new_uuid_v4().expect("uuid");
+    let req = sample_capture_request(&op_id);
+    let transport = MockTransport::new();
+
+    // 1. Ambiguous post-send OutcomeUnknown where readback reports found=false ->
+    //    surfaces CLOUD_OUTCOME_UNKNOWN with stable operation_id and ZERO write retries.
+    transport.push_write(Err(classify_control_status(
+        None,
+        "outcome_unknown",
+        "socket reset after request dispatch",
+        true,
+    )));
+    transport.push_read(Ok(json!({ "found": false })));
+    let unknown_err = submit_capture(&transport, "DecapodLabs/decapod", 1, &req).unwrap_err();
+    let msg = unknown_err.to_string();
+    assert!(msg.contains("CLOUD_OUTCOME_UNKNOWN"), "{msg}");
+    assert!(msg.contains(&op_id), "{msg}");
+    assert_eq!(transport.writes.borrow().len(), 1);
+    assert_eq!(transport.reads.borrow().len(), 1);
+
+    // 2. Ambiguous post-send OutcomeUnknown where readback returns conflicting fingerprint ->
+    //    fails closed with CLOUD_PROOF_RECEIPT_INVALID (never accepts mismatched evidence).
+    transport.push_write(Err(classify_control_status(
+        None,
+        "outcome_unknown",
+        "connection dropped",
+        true,
+    )));
+    transport.push_read(Ok(json!({
+        "found": true,
+        "receipt": {
+            "state": "captured",
+            "operation_id": op_id,
+            "fingerprint": format!("sha256:{}", "0".repeat(64)),
+        }
+    })));
+    let mismatch_err = submit_capture(&transport, "DecapodLabs/decapod", 1, &req).unwrap_err();
+    assert!(
+        mismatch_err
+            .to_string()
+            .contains("CLOUD_PROOF_RECEIPT_INVALID"),
+        "{mismatch_err}"
+    );
+    assert_eq!(transport.writes.borrow().len(), 2);
+
+    // 3. Scope denial (403) surfaces CLOUD_ENTITLEMENT_DENIED without local fallback or replay.
+    transport.push_write(Err(classify_control_status(
+        Some(403),
+        "scope_denied",
+        "proof capture scope denied",
+        false,
+    )));
+    let scope_err = submit_capture(&transport, "DecapodLabs/decapod", 1, &req).unwrap_err();
+    assert!(
+        scope_err.to_string().contains("CLOUD_ENTITLEMENT_DENIED"),
+        "{scope_err}"
+    );
+    assert_eq!(transport.writes.borrow().len(), 3);
+
+    // 4. Conflicting payload on same operation_id (409) surfaces CLOUD_PROOF_CONFLICT.
+    transport.push_write(Err(classify_control_status(
+        Some(409),
+        "idempotency_conflict",
+        "payload digest disagrees with prior operation",
+        false,
+    )));
+    let conflict_err = submit_capture(&transport, "DecapodLabs/decapod", 1, &req).unwrap_err();
+    assert!(
+        conflict_err.to_string().contains("CLOUD_PROOF_CONFLICT"),
+        "{conflict_err}"
+    );
+    assert_eq!(transport.writes.borrow().len(), 4);
+}
