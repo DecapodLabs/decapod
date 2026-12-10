@@ -10,6 +10,7 @@
 
 pub mod pr_manifest;
 pub mod provenance;
+pub mod qualification;
 pub mod server;
 pub mod snapshot;
 pub mod specs;
@@ -28,6 +29,16 @@ pub use provenance::{
     ConsultationResponseMetadata, ContextProvenanceProjection, ContextProvenanceQuery,
     IntentProvenanceSummary, ProvenancePagination, RedactedConsultationRecord,
     project_context_provenance, redact_provenance_text,
+};
+pub use qualification::{
+    ApprovalDisposition, AuthorityEvidenceClass, BoundedCoverage, CompletionDisposition,
+    CurrentApplicability, DiagnosticCategory, EndpointSemantics, EvidenceDispositions,
+    ExactReceiptBinding, HistoricalValidity, OBSERVE_QUALIFICATION_SCHEMA_VERSION,
+    ObservationCapabilityEntry, ObservationCapabilityMatrix, PassResultDisposition,
+    ProofDisposition, PublicationDisposition, SUPPORTED_OBSERVE_SCHEMA_VERSIONS, ScopedEntityRef,
+    TotalsSemantics, TypedObservationDiagnostic, TypedRelationshipEdge,
+    build_observation_capability_matrix, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
 };
 pub use server::{
     ALLOWLISTED_OBSERVE_RPC_OPS, ObserveServeOptions, ReadProjectionAccessPolicy,
