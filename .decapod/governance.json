@@ -1096,18 +1096,20 @@
     "claim:bounded-evidence-ref-resolution-2127": {
       "statement": "observe.evidence_ref resolves typed logical resource references (historical_revision, governance_claim, validation_receipt, source_anchor, claim, proof_event, decision, knowledge, federation_node, task) with canonical repo/scope isolation, explicit typed outcomes (resolved, denied, stale, superseded, partial, unavailable, unsupported), and invariant reference_is_not_authority=true / reference_is_not_proof=true without mutating Git or SQLite/WAL/SHM bytes.",
       "falsifier": "Any reference or digest grants authority or satisfies proof, equal IDs across kinds/tenants collide, wrong scope/revoked authority/secret path/malformed ref resolves, or read-only invocation mutates SQLite/WAL/SHM or working tree.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
+        "tests/observability_projections.rs::cli_observe_subcommands_and_rpc_ops_end_to_end",
         "tests/observability_projections.rs::issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit"
       ]
     },
     "claim:evidence-ref-contract-interop-parity-2127": {
       "statement": "observe.evidence_ref is consistently registered across ALLOWLISTED_OBSERVE_RPC_OPS, interop::RPC_OPS, static_capabilities, lib.rs RPC/CLI dispatch, and docs/datastore-v2/logical_contract_v1.json with honest local_support=implemented_operational and non-overclaimed cloud_support.",
       "falsifier": "Any two-way dispatcher/manifest/session drift or datastore logical_contract_v1.json 1-to-1 allowlist mismatch occurs.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/agent_interop_conformance.rs::dispatcher_authorization_two_way_drift_detection",
-        "tests/datastore_contract.rs::logical_schema_inventory_is_structurally_valid_and_matches_runtime_core"
+        "tests/datastore_contract.rs::logical_schema_inventory_is_structurally_valid_and_matches_runtime_core",
+        "tests/interop_conformance.rs"
       ]
     }
   },
@@ -1121,6 +1123,11 @@
       "id": "evref-10-merge-origin-master",
       "summary": "Merge origin/master (45bc748eb) and reconcile governance journal",
       "input_digest": "sha256:5c2ac65112923780bf54d9b694b0e59bf928e0a7852e483cd20ccb2bf0bf528f"
+    },
+    {
+      "id": "evref-20-final-governance",
+      "summary": "Record #2127 trajectory, supported claims, and current-content-bound Living Spec reviews",
+      "input_digest": "sha256:83b90d77bbfe89dd9d2cbd569550c2261c83a5f845bf0e49f78e9d3b76dc0f83"
     }
   ],
   "intents": {
@@ -1226,6 +1233,40 @@
         "cargo test --test agent_interop_conformance dispatcher_authorization_two_way_drift_detection"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented strictly read-only evidence_ref.rs 7-step fail-closed admission pipeline, historical revision predecessor diffing, and logical_contract_v1.json reconciliation for #2127.",
+          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
+          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "spec_material_hash": "9ada9f06bb7144baa136e51c7e0682b789c43db2d02ed79002043beaa62a53e0"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented observe.evidence_ref RPC/HTTP/CLI contracts, EvidenceRefQuery/ResolvedEvidenceRef schemas, 7 typed outcomes, and verification suites for #2127.",
+          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
+          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "spec_material_hash": "5164992871c16d8f91f1a375ec8987cfc0a7129e3cf51bd6f1c1fa70e09c9ac5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented compact handle discovery, bounded readback, historical accepted-branch inspection, and honest local-vs-cloud boundary reporting for #2127.",
+          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
+          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "spec_material_hash": "3049ac38c03535fa84d8f35a37030599c0df40b883901e89086a9ccb8e775433"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed SECURITY.md against final tree: observe.evidence_ref is strictly read-only, non-authoritative, enforces secret-path/traversal/storage-key/cross-scope/revocation fail-closed boundaries, and introduces no new privilege escalation or security model change.",
+          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
+          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Resolve bounded evidence references through governed interfaces (#2127)",
@@ -1234,15 +1275,41 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796902297Z"
+      "updated_at": "1796905446Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Strictly read-only non-authoritative observe.evidence_ref; zero SQLite/WAL/SHM/Git mutation; reference_is_not_authority=true and reference_is_not_proof=true"
       ],
-      "artifact_hash": "sha256:f052b3074594d0e0b08a9fa7fc6a773fec8b1e303f530cb01ba0eb172a88f4da",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:a46ad513b79297f49ecaaf9876a38a2ebefc7cb4f53098d9f204ffb23f182409",
+      "checks": [
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "clippy",
+          "status": "passed"
+        },
+        {
+          "name": "datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "fmt",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1256,24 +1323,121 @@
             "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9FVBVPETCARW9RY5XPGVSNH",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9FVBVPETCARW9RY5XPGVSNH": {
+            "evidence_only": true,
+            "id": "branch_01M9FVBVPETCARW9RY5XPGVSNH",
+            "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
+            "steps": [
+              {
+                "action": "validation",
+                "command": "cargo fmt --check",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections/provenance.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/datastore_contract.rs",
+                  "tests/observability_projections.rs",
+                  "src/decapod/core/observability_projections/evidence_ref.rs",
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/observability_projections.rs",
+                  "tests/observability_projections.rs: 12 passed, 0 failed (including issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit and cli_observe_subcommands_and_rpc_ops_end_to_end)",
+                  "tests/datastore_contract.rs: 6 passed, 0 failed (1-to-1 ALLOWLISTED_OBSERVE_RPC_OPS and logical_contract_v1.json inventory_digest verified)",
+                  "tests/interop_conformance.rs: 13 passed, 0 failed; tests/agent_interop_conformance.rs::dispatcher_authorization_two_way_drift_detection: 1 passed, 0 failed",
+                  "cargo fmt --check and cargo clippy --lib --bins --test observability_projections -- -D warnings passed with 0 warnings"
+                ],
+                "proof_refs": [
+                  "observability_projections",
+                  "datastore_contract",
+                  "interop_conformance",
+                  "agent_interop_conformance",
+                  "clippy",
+                  "fmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo clippy --lib --bins --test observability_projections -- -D warnings",
+        "cargo fmt --check",
+        "cargo test --test agent_interop_conformance dispatcher_authorization_two_way_drift_detection",
+        "cargo test --test datastore_contract",
+        "cargo test --test interop_conformance",
+        "cargo test --test observability_projections"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "cargo fmt --check and cargo clippy --lib --bins --test observability_projections -- -D warnings passed with 0 warnings",
+        "tests/datastore_contract.rs: 6 passed, 0 failed (1-to-1 ALLOWLISTED_OBSERVE_RPC_OPS and logical_contract_v1.json inventory_digest verified)",
+        "tests/interop_conformance.rs: 13 passed, 0 failed; tests/agent_interop_conformance.rs::dispatcher_authorization_two_way_drift_detection: 1 passed, 0 failed",
+        "tests/observability_projections.rs: 12 passed, 0 failed (including issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit and cli_observe_subcommands_and_rpc_ops_end_to_end)"
+      ],
+      "inspected_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/provenance.rs",
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/datastore_contract.rs",
+        "tests/observability_projections.rs"
+      ],
       "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
-      "modified_files": [],
+      "modified_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/evidence_ref.rs",
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/observability_projections.rs"
+      ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run full decapod validate against exact candidate commit and open PR"
       ],
       "repo_scope": [
-        "root"
+        "root",
+        "src/decapod/core/observability_projections/,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/cli.rs,src/decapod/lib.rs,docs/datastore-v2/logical_contract_v1.json,tests/observability_projections.rs"
       ],
       "run_id": "branch_01M9FVBVPETCARW9RY5XPGVSNH",
       "schema_version": "1.1.0",
