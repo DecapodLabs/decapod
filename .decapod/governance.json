@@ -1118,6 +1118,11 @@
       "id": "chk-2196-journal-init",
       "summary": "chore(govern): initialize #2196 governance journal and approved plan",
       "input_digest": "sha256:3365d1f5017027c2e4686010c754f85c71ac67a2fcbcd22de94565641f5973b5"
+    },
+    {
+      "id": "chk-2196-final-governance",
+      "summary": "chore(govern): record #2196 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:fc069e7817a820d31ef079cde7ee16bd2269846a8fee0bc43162a0eb5c1d7bbb"
     }
   ],
   "intents": {
@@ -1173,6 +1178,40 @@
         "cargo test --test health_inspection_2194"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented canonical two-surface proof persistence in decapod.db, unreconciled-observation guard across health/obligation/supervisory consumers, and ancillary health_cache degradation isolation for #2196.",
+          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
+          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
+          "spec_material_hash": "578ad3d85a5d7ef94a23e40bbb27deff259a2f2ef21baa2bd7b4c8f050b7b432"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented govern proof reconcile CLI subcommand, typed PROOF_OBSERVATION_UNRECORDED / PROOF_CLAIM_CONFLICT / PROOF_OBSERVATION_CONFLICT / HEALTH_CACHE_PROJECTION_DEGRADED contracts, Rust APIs, and RPC UnknownOutcome classification for #2196.",
+          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
+          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
+          "spec_material_hash": "323b25eb1c1230e16e9700b16de5d31ce610933d7e78cb5f8ab1c5ee20d621a9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented operator and agent recovery steps for PROOF_OBSERVATION_UNRECORDED via zero-rerun govern proof reconcile, Cloud fail-closed/get_operation boundaries, and non-blocking health_cache degradation for #2196.",
+          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
+          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
+          "spec_material_hash": "1a7e69010ef7c69a0c6c407bb36df69ebeb15c37f74bf47782a46af94367bf40"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented fail-closed proof evidence integrity preventing stale-pass survival after unrecorded checks, transactional proof_events+assurance commits with independent readback, strict claim/observation conflict rejection, and Cloud backend isolation for #2196.",
+          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
+          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
+          "spec_material_hash": "65207ecace3c8b83836b826952856cfb559ab3b5ab0d356553b397cb6b1f9b0d"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Surface proof evidence-persistence failures and reconcile executed checks durably (#2196)",
@@ -1181,7 +1220,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796923574Z"
+      "updated_at": "1796924043Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1189,8 +1228,34 @@
         "No new tests/*.rs files; append integration tests to tests/health_inspection_2194.rs",
         "Strict 1-file-per-commit history with matching Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:f361590bc824abf642e5fa00085f6c50dc81b17e4384437b99508188e4c435fe",
-      "checks": [],
+      "artifact_hash": "sha256:3f394b50862b0aefd3e60bde173635fbe4690658f062a6270779dd4284054a45",
+      "checks": [
+        {
+          "name": "cargo-clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "integration-health-inspection-2194",
+          "status": "passed"
+        },
+        {
+          "name": "unit-core-cloud-proof",
+          "status": "passed"
+        },
+        {
+          "name": "unit-core-proof",
+          "status": "passed"
+        },
+        {
+          "name": "unit-plugins-health",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1204,18 +1269,108 @@
             "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_2196_bugs_01m9gb9xdw6yysrc",
+            "event_id": "event:4",
+            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run_2196_bugs_01m9gb9xdw6yysrc": {
+            "evidence_only": true,
+            "id": "run_2196_bugs_01m9gb9xdw6yysrc",
+            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/plugins/health.rs",
+                  "src/decapod/core/obligation.rs",
+                  "src/decapod/core/events.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/events.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/health.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/proof.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/health_tests.rs",
+                  "tests/unit/core/cloud_proof_tests.rs",
+                  "tests/health_inspection_2194.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "cargo-clippy",
+                  "unit-core-proof",
+                  "unit-plugins-health",
+                  "unit-core-cloud-proof",
+                  "integration-health-inspection-2194"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/events.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/health.rs",
+                  "tests/health_inspection_2194.rs",
+                  "tests/unit/core/cloud_proof_tests.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/health_tests.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/events.rs",
+        "src/decapod/core/obligation.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/plugins/health.rs"
+      ],
       "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/events.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/unit/core/cloud_proof_tests.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/health_tests.rs"
+      ],
       "repo_scope": [
         ".decapod/managed/specs/",
         "src/decapod/cli.rs",
