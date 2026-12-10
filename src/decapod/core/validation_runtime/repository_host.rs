@@ -14,6 +14,7 @@ pub struct RepositoryHost<'a> {
     local_target_root: Option<PathBuf>,
     git_remote_url: Option<String>,
     remote_url: String,
+    carrier_proof: Option<PathBuf>,
     project_check: PrerequisiteCallback<'a>,
     authorize: NativeAuthorizer<'a>,
     authorized_commands: BTreeMap<CheckKey, AuthorizedRepositoryProof>,
@@ -127,6 +128,7 @@ impl<'a> RepositoryHost<'a> {
             local_target_root: None,
             git_remote_url: None,
             remote_url,
+            carrier_proof: None,
             project_check: Box::new(project_check),
             authorize: Box::new(authorize),
             authorized_commands: BTreeMap::new(),
@@ -161,6 +163,7 @@ impl<'a> RepositoryHost<'a> {
             local_target_root: None,
             git_remote_url: Some(remote_url.clone()),
             remote_url,
+            carrier_proof: None,
             project_check: Box::new(project_check),
             authorize: Box::new(authorize),
             authorized_commands: BTreeMap::new(),
@@ -192,10 +195,16 @@ impl<'a> RepositoryHost<'a> {
             remote_url: root.to_string_lossy().into_owned(),
             local_target_root: Some(root),
             git_remote_url: None,
+            carrier_proof: None,
             project_check: Box::new(project_check),
             authorize: Box::new(authorize),
             authorized_commands: BTreeMap::new(),
         })
+    }
+
+    pub(crate) fn with_carrier_proof(mut self, path: Option<PathBuf>) -> Self {
+        self.carrier_proof = path;
+        self
     }
 
     fn query_target(
@@ -291,6 +300,14 @@ impl<'a> RepositoryHost<'a> {
 }
 
 impl Host for RepositoryHost<'_> {
+    fn carrier_proof_path(&self) -> Option<&Path> {
+        self.carrier_proof.as_deref()
+    }
+
+    fn target_remote_url(&self) -> Option<&str> {
+        Some(self.remote_url.as_str())
+    }
+
     fn project_check(&mut self, budget: &RuntimeBudget<'_>) -> io::Result<ProjectPrerequisites> {
         (self.project_check)(budget)
     }
@@ -1011,6 +1028,7 @@ mod tests {
                 repository_contract: Some(contract),
                 ci_attested: None,
                 rust_workers: None,
+                carrier: None,
             },
             sources,
             executor: None,
@@ -1210,6 +1228,7 @@ mod tests {
                 repository_contract: Some(contract),
                 ci_attested: None,
                 rust_workers: None,
+                carrier: None,
             },
             sources,
             executor: None,
