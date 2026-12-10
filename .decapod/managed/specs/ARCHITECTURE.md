@@ -1,3 +1,12 @@
+## Bounded Read-Only Evidence Reference Resolution Architecture (#2127)
+
+- **Strictly read-only multi-store resolver (`src/decapod/core/observability_projections/evidence_ref.rs`)**:
+  - Reuses `capture_observation_with`, `open_sqlite_readonly` (`db_connect_readonly_bounded` with `AccessMode::ReadOnly` + `PRAGMA query_only = ON`), `load_raw_governance_json_readonly`, `read_source_anchor`, `validate_repo_bounded_path`, `is_secret_sensitive_path`, `run_git_readonly` (`GIT_OPTIONAL_LOCKS=0`, `--no-optional-locks`), and `redact_provenance_text` — preserving exact byte-identity on `.decapod/data/decapod.db`, `-wal`, `-shm`, and Git working-tree state.
+  - Enforces a deterministic 7-step fail-closed admission pipeline in `resolve_single_ref`: (1) authority revocation and required-actor checks (`AUTHORITY_REVOKED`, `AUTHORITY_MISSING`), (2) supported local transport and remote-URI rejection (`UNSUPPORTED_TRANSPORT`, `UNSUPPORTED_REMOTE_URI`), (3) subject validation rejecting empty/NUL/control/traversal/SQLite-path inputs (`INVALID_REFERENCE`, `STORAGE_KEY_OR_PATH_DENIED`), (4) canonical `repo_id` and `tenant_id` isolation (`CROSS_SCOPE_DENIED`, `CROSS_TENANT_DENIED`), (5) read-only purpose allowlist (`PURPOSE_DENIED`), (6) logical `EvidenceRefKind` parsing and `allowed_kinds` gating (`UNSUPPORTED_KIND`, `KIND_NOT_AUTHORIZED`), and (7) kind-isolated dispatch with `ByteAccounting` (`full_source_bytes` vs compact `returned_bytes`), redacted excerpts, bounded authorized `related_refs`, and RFC3339/epoch TTL comparison (`parse_timestamp_epoch_secs`).
+  - `resolve_historical_revision` inspects immutable `<commit>:.decapod/governance.json` and predecessor `<parent>:.decapod/governance.json` blobs via `git show` / `git rev-list --parents` / `git merge-base --is-ancestor` / `git rev-parse --is-shallow-repository` to report `governance_unchanged_from_predecessor`, `superseded_by_accepted_tip`, `REF_ADVANCED_SUPERSEDED`, and `REWRITTEN_REF_DETECTED` without requiring an active task or worktree.
+- **Control-plane & logical contract reconciliation (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `docs/datastore-v2/logical_contract_v1.json`)**:
+  - Registers `observe.evidence_ref` across `ALLOWLISTED_OBSERVE_RPC_OPS`, `interop::RPC_OPS`, `static_capabilities()`, `lib.rs` read-only/sessionless/mandate allowlists, CLI `ObserveCommand::EvidenceRef`, and authenticated loopback HTTP (`GET /observe/v1/evidence-ref` + `POST /rpc/v1`), reconciling all 7 canonical SQLite tables read (`claims`, `proof_events`, `decisions`, `knowledge`, `nodes`, `node_edges`, `tasks`) and recomputing `logical_contract_v1.json` `inventory_digest` with zero new tables.
+
 ## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
 
 - **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
@@ -2495,8 +2504,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
