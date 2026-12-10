@@ -79,3 +79,35 @@ fn config_deny_rules_flag_authored_source_without_self_flagging_config_toml() {
     assert!(err.contains("governance.publication_deny_identifiers rule #1"));
     assert!(!err.contains(TEST_IDENTIFIER));
 }
+
+#[test]
+fn publication_privacy_qualification_controls_cache_and_redact_literals() {
+    let dir = tempfile::tempdir().unwrap();
+    let cache = dir.path().join("privacy-qual-cache.json");
+    let rules = [Rule {
+        source: RuleSource::Config,
+        line: 1,
+        literal: TEST_IDENTIFIER.to_owned(),
+    }];
+
+    let first = qualify_detector(&rules, Some(&cache)).unwrap();
+    assert!(first.positive_control_detected);
+    assert!(first.clean_control_clean);
+    assert!(!first.reused_from_cache);
+    let serialized = serde_json::to_string(&first).unwrap();
+    assert!(!serialized.contains(TEST_IDENTIFIER));
+
+    let second = qualify_detector(&rules, Some(&cache)).unwrap();
+    assert!(second.reused_from_cache);
+    assert_eq!(second.qualification_digest, first.qualification_digest);
+
+    // Changing the ruleset invalidates reuse and runs fresh controls.
+    let updated_rules = [Rule {
+        source: RuleSource::Config,
+        line: 1,
+        literal: "another.private:identifier".to_owned(),
+    }];
+    let third = qualify_detector(&updated_rules, Some(&cache)).unwrap();
+    assert!(!third.reused_from_cache);
+    assert_ne!(third.qualification_digest, first.qualification_digest);
+}
