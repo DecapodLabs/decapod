@@ -637,3 +637,12 @@ checks all of its reference namespaces, including annotations and custom
 references. It checks the clone's reflogs for commits outside accepted
 and verified integrated history. A linked checkout contributes its own
 HEAD reflog. Unreadable or incomplete history preserves the workspace.
+
+### Default workspace host reserve
+
+When committed workspace policy omits its disk floor, admission reserves
+five percent of the workspace filesystem, with a 512 MiB minimum and a
+32 GiB maximum. Admission checks available bytes on the destination and
+gives the bounded collector one opportunity under pressure. The reserve
+automatically scales with the volume. An explicit committed disk floor,
+including zero, continues to control the allocation.
