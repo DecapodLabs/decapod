@@ -17020,70 +17020,143 @@ mod rpc_handlers {
         let params: ContextResolveParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
-        let limit = params.limit.unwrap_or(5);
+        let tier = params.tier.unwrap_or_default();
+        let mut runtime_administered_duties = Vec::new();
+        if let Some(duties) = params.host_administered_duties.as_ref() {
+            if duties.len() > 32 {
+                return Err(error::DecapodError::ValidationError(
+                    "Invalid params: host_administered_duties supports at most 32 entries".into(),
+                ));
+            }
+            for raw in duties {
+                let duty = raw.trim();
+                if duty.is_empty()
+                    || duty.len() > 96
+                    || duty.chars().any(|c| c.is_control())
+                    || core::trace::redact_string(duty) != duty
+                    || core::db_maintenance::redact_secrets(duty) != duty
+                {
+                    return Err(error::DecapodError::ValidationError(
+                        "Invalid params: host_administered_duties entries must be bounded, non-empty, secret-free labels".into(),
+                    ));
+                }
+                if !runtime_administered_duties
+                    .iter()
+                    .any(|existing| existing == duty)
+                {
+                    runtime_administered_duties.push(duty.to_string());
+                }
+            }
+        }
+
+        let limit = match tier {
+            ContextProjectionTier::Minimal => params.limit.unwrap_or(1).min(2),
+            ContextProjectionTier::Standard => params.limit.unwrap_or(5),
+            ContextProjectionTier::Full => params
+                .limit
+                .unwrap_or(docs::MAX_CONTEXT_FRAGMENTS)
+                .min(docs::MAX_CONTEXT_FRAGMENTS),
+        };
         let authority = core::org_overlay::resolve_authority_chain(ctx.project_root)?;
         let resolved_authority = authority.evidence;
 
         let touched_vec = params.touched_paths.clone().unwrap_or_default();
         let tags_vec = params.intent_tags.clone().unwrap_or_default();
-        let context = docs::resolve_scoped_context(
+        let mut context = docs::resolve_scoped_context(
             ctx.project_root,
             params.query.as_deref(),
             params.op.as_deref(),
             &touched_vec,
             &tags_vec,
-            limit,
+            limit.max(1),
             None,
         );
-        let fragments = context.fragments;
-        let scoped_fragments = fragments.clone();
+        let mut omitted_sections = Vec::new();
+        let mut fragments = context.fragments;
+        if tier == ContextProjectionTier::Minimal && params.limit == Some(0) {
+            if !fragments.is_empty() {
+                for fragment in &fragments {
+                    context
+                        .selection
+                        .excluded
+                        .insert(fragment.r#ref.clone(), "tier_minimal_limit_zero".into());
+                }
+                *context
+                    .selection
+                    .excluded_counts
+                    .entry("tier_minimal_limit_zero".into())
+                    .or_default() += fragments.len();
+            }
+            fragments.clear();
+            context.selection.context_bytes = 0;
+            context.selection.selected.clear();
+            context.selection.advisory_status = "omitted_by_minimal_tier".into();
+            omitted_sections.push("fragments".to_string());
+        }
 
         let local_specs = core::project_specs::local_project_specs_context(ctx.project_root);
+        let security_summary = core::action_admission::build_security_orientation_summary(
+            ctx.project_root,
+            &ctx.store.root,
+            None,
+        )
+        .ok()
+        .map(|s| s.to_capsule_text());
 
-        let result = ContextResolveResult {
-            governed_plan: governed_plan_context(ctx.project_root, params.task_id.as_deref())?,
-            selection: context.selection,
-            knowledge: knowledge::resolve_context(
-                ctx.store,
-                ctx.project_root,
-                params.query.as_deref(),
-                params.task_id.as_deref(),
-                &touched_vec,
-                None,
-            )?,
-            fragments: fragments.clone(),
+        let (
             scoped_fragments,
-            local_project_specs: LocalProjectSpecs {
-                canonical_paths: local_specs.canonical_paths.clone(),
-                constitution_refs: local_specs.constitution_refs.clone(),
-                intent: local_specs.intent.clone(),
-                architecture: local_specs.architecture.clone(),
-                interfaces: local_specs.interfaces.clone(),
-                validation: local_specs.validation.clone(),
-                update_guidance: Some(local_specs.update_guidance.clone()),
-            },
-            resolved_authority: resolved_authority.clone(),
-            authority_chain: Some(authority.chain.clone()),
-        };
-        let response = success_response(
-            ctx.request.id.clone(),
-            ctx.request.op.clone(),
-            ctx.request.params.clone(),
-            Some(serde_json::to_value(result).unwrap()),
-            vec![],
-            Some(ContextCapsule {
-                fragments,
-                resolved_authority,
-                authority_chain: Some(authority.chain),
+            local_project_specs,
+            result_authority_chain,
+            context_capsule,
+            drill_down_ops,
+        ) = if tier == ContextProjectionTier::Minimal {
+            omitted_sections.push("scoped_fragments".to_string());
+            omitted_sections.push("local_project_specs.prose".to_string());
+            omitted_sections.push("context_capsule.duplicated_prose".to_string());
+            let result_authority_chain = if authority.chain.directives.is_empty() {
+                omitted_sections.push("authority_chain".to_string());
+                None
+            } else {
+                Some(authority.chain.clone())
+            };
+            let minimal_capsule = security_summary.map(|security| ContextCapsule {
+                fragments: vec![],
+                resolved_authority: vec![],
+                authority_chain: None,
+                spec: None,
+                architecture: None,
+                security: Some(security),
+                standards: None,
+            });
+            let drill_down_ops = vec![
+                    "decapod rpc --op context.resolve --params '{\"tier\":\"standard\"}'"
+                        .to_string(),
+                    "decapod rpc --op context.resolve --params '{\"tier\":\"full\"}'".to_string(),
+                    "decapod rpc --op context.capsule.query --params '{\"topic\":\"<topic>\",\"scope\":\"specs\"}'".to_string(),
+                ];
+            (
+                vec![],
+                LocalProjectSpecs {
+                    canonical_paths: local_specs.canonical_paths.clone(),
+                    constitution_refs: local_specs.constitution_refs.clone(),
+                    intent: None,
+                    architecture: None,
+                    interfaces: None,
+                    validation: None,
+                    update_guidance: None,
+                },
+                result_authority_chain,
+                minimal_capsule,
+                drill_down_ops,
+            )
+        } else {
+            let full_capsule = Some(ContextCapsule {
+                fragments: fragments.clone(),
+                resolved_authority: resolved_authority.clone(),
+                authority_chain: Some(authority.chain.clone()),
                 spec: local_specs.intent.clone(),
                 architecture: local_specs.architecture.clone(),
-                security: core::action_admission::build_security_orientation_summary(
-                    ctx.project_root,
-                    &ctx.store.root,
-                    None,
-                )
-                .ok()
-                .map(|s| s.to_capsule_text()),
+                security: security_summary,
                 standards: Some({
                     let mut m = std::collections::HashMap::new();
                     m.insert(
@@ -17098,7 +17171,52 @@ mod rpc_handlers {
                     );
                     m
                 }),
-            }),
+            });
+            (
+                fragments.clone(),
+                LocalProjectSpecs {
+                    canonical_paths: local_specs.canonical_paths.clone(),
+                    constitution_refs: local_specs.constitution_refs.clone(),
+                    intent: local_specs.intent.clone(),
+                    architecture: local_specs.architecture.clone(),
+                    interfaces: local_specs.interfaces.clone(),
+                    validation: local_specs.validation.clone(),
+                    update_guidance: Some(local_specs.update_guidance.clone()),
+                },
+                Some(authority.chain.clone()),
+                full_capsule,
+                vec![],
+            )
+        };
+
+        let result = ContextResolveResult {
+            tier: Some(tier),
+            governed_plan: governed_plan_context(ctx.project_root, params.task_id.as_deref())?,
+            selection: context.selection,
+            knowledge: knowledge::resolve_context(
+                ctx.store,
+                ctx.project_root,
+                params.query.as_deref(),
+                params.task_id.as_deref(),
+                &touched_vec,
+                None,
+            )?,
+            fragments,
+            scoped_fragments,
+            local_project_specs,
+            resolved_authority,
+            authority_chain: result_authority_chain,
+            omitted_sections,
+            drill_down_ops,
+            runtime_administered_duties,
+        };
+        let response = success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(result).unwrap()),
+            vec![],
+            context_capsule,
             vec![
                 AllowedOp {
                     op: "store.upsert".to_string(),
