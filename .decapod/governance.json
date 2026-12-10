@@ -1133,6 +1133,11 @@
       "id": "chk-2274-merge-5df85b0bb",
       "summary": "chore(merge): reconcile #2274 with origin/master 5df85b0bb (v0.183.0)",
       "input_digest": "sha256:0b34357c1a2ffc1c353dee3ad567302223ca0ffa4ae448c1dbc2477cace0a1ba"
+    },
+    {
+      "id": "chk-2274-spec-reviews-5df85b0bb",
+      "summary": "chore(govern): refresh #2274 spec reviews after origin/master 5df85b0bb merge",
+      "input_digest": "sha256:f975ba48b66fc35212a8b4702fa74286bab9df07186a24bbb2c83c99ee43da96"
     }
   ],
   "intents": {
@@ -1177,33 +1182,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after reconciling with origin/master 45bc748eb (#2193 merged): ContextProjectionTier, handle_context_resolve deduplication, and host_administered_duties preserved.",
-          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
-          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
+          "reason": "Verified ARCHITECTURE.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): ContextProjectionTier and handle_context_resolve unchanged.",
+          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
+          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
           "spec_material_hash": "9381d7bf3f6918efdcf6de71b69f4b839c7c446fe2f8772f07ab0d5bda236623"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after reconciling with origin/master 45bc748eb: additive ContextResolveParams and ContextResolveResult contracts preserved.",
-          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
-          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
+          "reason": "Verified INTERFACES.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): ContextResolveParams/Result contracts unchanged.",
+          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
+          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
           "spec_material_hash": "207cd4e1bd5640265281025963c3242555f7029040b0892b5e7b7e751e340417"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md after reconciling with origin/master 45bc748eb: tier=minimal compact orientation and drill_down_ops instructions preserved.",
-          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
-          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
+          "reason": "Verified OPERATIONS.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): tier=minimal usage unchanged.",
+          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
+          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
           "spec_material_hash": "cbdfec36272cd971c85674889c7ee63e8dcb19ace8cf61d000bc39baa9af956e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after reconciling with origin/master 45bc748eb: #2274 preserves all mandates, governed_plan boundaries, resolved_authority, and security summary across tiers.",
-          "reviewed_code_fingerprint": "3323515c5710a88a8887ce00ea8d8d0640e211f9e420e27f7494b75144846cfb",
-          "reviewed_diff_fingerprint": "0edb5250b53a2e232a1dd281f158c3652ae468d418ed046164e2a018f95b18fb",
+          "reason": "Verified SECURITY.md after zero-conflict merge of origin/master 5df85b0bb (v0.183.0): mandates and authority preservation unchanged.",
+          "reviewed_code_fingerprint": "89998c4c4fba0337301d199e2707608d8d73b6cb82a6853b5c0eff83b26b43a0",
+          "reviewed_diff_fingerprint": "3e80f62202d304c0394973f311982ece5bf7c35e5c8375d505c86226badb6f8a",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1215,7 +1220,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796903244Z"
+      "updated_at": "1796905619Z"
     },
     "trajectory": {
       "active_boundaries": [
