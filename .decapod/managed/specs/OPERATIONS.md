@@ -590,7 +590,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8`
+- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -637,3 +637,12 @@ checks all of its reference namespaces, including annotations and custom
 references. It checks the clone's reflogs for commits outside accepted
 and verified integrated history. A linked checkout contributes its own
 HEAD reflog. Unreadable or incomplete history preserves the workspace.
+
+### Default workspace host reserve
+
+When committed workspace policy omits its disk floor, admission reserves
+five percent of the workspace filesystem, with a 512 MiB minimum and a
+32 GiB maximum. Admission checks available bytes on the destination and
+gives the bounded collector one opportunity under pressure. The reserve
+automatically scales with the volume. An explicit committed disk floor,
+including zero, continues to control the allocation.
