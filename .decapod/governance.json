@@ -1412,6 +1412,11 @@
       "id": "chk-spec-reviews-cb09046fc-2116",
       "summary": "chore(govern): record post-merge canonical spec reviews after cb09046fc (#2116)",
       "input_digest": "sha256:8e369b1d7a8cd5761c0c92058ee53c034dde4db8672252a330729f355f1c38af"
+    },
+    {
+      "id": "chk-spec-reviews-01840-2116",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.184.0 projections (#2116)",
+      "input_digest": "sha256:eba5707176501119bbd344dbb2763a2f2ab17827f6597b77861f5fd5c4d2ffff"
     }
   ],
   "intents": {
@@ -1455,33 +1460,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge review after cb09046fc (v0.184.0): retains all origin/master architecture and documents #2116 OnceLock static regex caching, zero-fsync ephemeral progress writes, and ValidationTimeoutSnapshot supervision.",
+          "reason": "Post-v0.184.0 projection review: retains origin/master architecture and documents #2116 OnceLock static regex caching, zero-fsync ephemeral progress writes, and ValidationTimeoutSnapshot supervision.",
           "reviewed_code_fingerprint": "4d38fb5179d3e58b65632bdac2577df74243bc10a68d9d3bdc0fb642477215bf",
-          "reviewed_diff_fingerprint": "519dfaeebb35ef3f078e000153f03f2bcf34b3f33fb6d317441a6d12a30f08ab",
+          "reviewed_diff_fingerprint": "56bb58ca2eb7e5ffe3b8ffc14573c83532ba754f2958de3c6473727de0341671",
           "spec_material_hash": "5275c2de75f10d34ca03b2406ae120626b848cfaffc2bc3f82a8081c27ad57c3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge review after cb09046fc (v0.184.0): documents #2116 structured --format json timeout contract on VALIDATE_TIMEOUT_OR_LOCK.",
+          "reason": "Post-v0.184.0 projection review: documents #2116 structured --format json timeout contract on VALIDATE_TIMEOUT_OR_LOCK.",
           "reviewed_code_fingerprint": "4d38fb5179d3e58b65632bdac2577df74243bc10a68d9d3bdc0fb642477215bf",
-          "reviewed_diff_fingerprint": "519dfaeebb35ef3f078e000153f03f2bcf34b3f33fb6d317441a6d12a30f08ab",
+          "reviewed_diff_fingerprint": "56bb58ca2eb7e5ffe3b8ffc14573c83532ba754f2958de3c6473727de0341671",
           "spec_material_hash": "8125947358502ff40641d91c42d4756426eab961b3276580f310bd044354d98d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge review after cb09046fc (v0.184.0): documents #2116 bounded project-check timeout observability without per-gate temp-dir fsync overhead and preserved self_heal refresh actions.",
+          "reason": "Post-v0.184.0 projection review: documents #2116 bounded project-check timeout observability without per-gate temp-dir fsync overhead and preserved self_heal refresh actions.",
           "reviewed_code_fingerprint": "4d38fb5179d3e58b65632bdac2577df74243bc10a68d9d3bdc0fb642477215bf",
-          "reviewed_diff_fingerprint": "519dfaeebb35ef3f078e000153f03f2bcf34b3f33fb6d317441a6d12a30f08ab",
+          "reviewed_diff_fingerprint": "56bb58ca2eb7e5ffe3b8ffc14573c83532ba754f2958de3c6473727de0341671",
           "spec_material_hash": "216afdecfdc8537e2c75e171ba4c3273ce5508dcea5aa52c7a1bb527a3180a28"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge review after cb09046fc (v0.184.0): preserves origin/master SECURITY.md verbatim aside from generated attestation fingerprint; #2116 does not alter security or trust boundaries.",
+          "reason": "Post-v0.184.0 projection review: preserves origin/master SECURITY.md verbatim aside from generated attestation fingerprint; #2116 does not alter security or trust boundaries.",
           "reviewed_code_fingerprint": "4d38fb5179d3e58b65632bdac2577df74243bc10a68d9d3bdc0fb642477215bf",
-          "reviewed_diff_fingerprint": "519dfaeebb35ef3f078e000153f03f2bcf34b3f33fb6d317441a6d12a30f08ab",
+          "reviewed_diff_fingerprint": "56bb58ca2eb7e5ffe3b8ffc14573c83532ba754f2958de3c6473727de0341671",
           "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
@@ -1493,7 +1498,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796939412Z"
+      "updated_at": "1796941287Z"
     },
     "trajectory": {
       "active_boundaries": [
