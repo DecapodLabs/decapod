@@ -3233,3 +3233,10 @@ The fixture compares a clean integrated standalone clone with clones
 holding a private reference, an annotated tag absent from the canonical
 ref inventory, and a commit visible only in another branch's reflog.
 Only the clean clone is retired.
+
+### Recoverable standalone Git index regression
+
+The disposable clone fixture stages 1,016 deletions and leaves the same
+paths on disk. Reclamation removes the exact clone and retains its
+original index. The same overlap with one different file preserves the
+second clone and its unique bytes.
