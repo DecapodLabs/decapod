@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.183.0](https://github.com/DecapodLabs/decapod/compare/v0.182.9...v0.183.0) - 2026-12-10
+
+### Added
+
+- *(proof)* record actor-attributed observed execution proof events in health ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+
+### Fixed
+
+- *(health)* attribute autonomy assessments strictly to qualified actor-specific evidence ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+
+### Other
+
+- *(govern)* record #2193 trajectory, spec reviews, and final checkpoint
+- *(specs)* refresh VALIDATION.md for #2193
+- *(specs)* refresh SEMANTICS.md for #2193
+- *(specs)* refresh SECURITY.md for #2193
+- *(specs)* refresh README.md for #2193
+- *(specs)* update OPERATIONS.md for #2193
+- *(specs)* update INTERFACES.md for #2193
+- *(specs)* update INTENT.md for #2193
+- *(specs)* update ARCHITECTURE.md for #2193
+- *(release)* refresh Dockerfile.decapod for v0.182.9 ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+- *(specs)* update .manifest.json for #2193
+- *(health)* verify actor-attributed autonomy isolation, revocation, expiry, and Cloud fail-closed ([#2193](https://github.com/DecapodLabs/decapod/pull/2193))
+- *(govern)* initialize #2193 governance journal and plan
+
 ## [0.182.9](https://github.com/DecapodLabs/decapod/compare/v0.182.8...v0.182.9) - 2026-12-10
 
 ### Other

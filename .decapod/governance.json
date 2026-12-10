@@ -1101,6 +1101,18 @@
     "base_commit": "45bc748eb3ec13cef2a82ecd200099c3d9fc0850",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:headless-escalation-2271": {
+      "statement": "First-class headless mode (--headless or DECAPOD_HEADLESS=1) emits deterministic decapod.headless-escalation.v1 JSON envelopes with exit code 42 on human_decision and blocked dispositions, enforces P0 #1949/#2294 CLI-noise hygiene, supports cold-process resume after independent authority arrives, and preserves non-headless exit codes and payloads.",
+      "falsifier": "Headless reflection blocks on TTY, exits 0 or 1 instead of 42 on human_decision/blocked, leaks CLI admin commands/env vars/receipt-ID relay text, fails cold resume after independent approval, or changes non-headless exit codes/payloads.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/headless.rs",
+        "tests/headless_forge_interop_2216.rs",
+        "tests/infer_precision.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "chk-2271-init-scope",
@@ -1111,6 +1123,11 @@
       "id": "chk-2271-final-gov",
       "summary": "chore(govern): record #2271 trajectory, spec reviews, and final checkpoint",
       "input_digest": "sha256:350d6f9b441392905e850f8c4bc23de6d7927e80f678dbb6301d34019f1cf00e"
+    },
+    {
+      "id": "chk-2271-merge-v01830",
+      "summary": "Merge origin/master v0.183.0 into #2271 headless escalation candidate",
+      "input_digest": "sha256:2b689edfdade73820d38ea985dda644b1c39977b5c4c57a06ef7b4400865bb7f"
     }
   ],
   "intents": {
