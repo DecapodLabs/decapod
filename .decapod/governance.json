@@ -1123,6 +1123,11 @@
       "id": "workspace-unique-git-qualified-2327",
       "summary": "Bind workspace proof to the accepted ledger checks",
       "input_digest": "sha256:10397c6ea27d362eef83a2942db8c751eeb2cb4e15db368de460e2ac2acf77d6"
+    },
+    {
+      "id": "workspace-unique-git-merge-2337",
+      "summary": "Integrate accepted bounded workspace reclamation",
+      "input_digest": "sha256:01d2332f00b2becdbba3d2678534c9f0872bf68010cd457bdc5a2791ebcd1e36"
     }
   ],
   "intents": {

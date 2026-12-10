@@ -3042,7 +3042,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dd710a5ab96d60d530d035c0478ee512c8adda980e6ff995e00b16ad7e76f352`
+- Repository signal fingerprint: `71f0995775921a0f4aa4b598b957dbcccf0128956c24b24fa790437d45e0d259`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3216,9 +3216,13 @@ into its repository. The Bazel release policy test declares the image
 workflow as a compile input and runfile. These tests cover the same tag
 ownership and publication graph through Cargo and sandboxed integration.
 
-### Standalone Git uniqueness regression
+### Mixed workspace reclamation
 
-The fixture compares a clean integrated standalone clone with clones
-holding a private reference, an annotated tag absent from the canonical
-ref inventory, and a commit visible only in another branch's reflog.
-Only the clean clone is retired.
+The convergence fixture gives the collector 32 live build outputs and
+more than 100 workspaces, including 32 dirty linked worktrees that
+precede an eligible checkout. It holds a competing collector lease and
+then makes ordinary agent initialization calls in separate processes.
+The regression checks that the eligible checkout is removed, its
+physical reclamation receipt survives, and the protected files remain.
+A separate fixture exercises a corrupt lifecycle record with Cloud
+configuration and checks that GC exits before evaluating candidates.
