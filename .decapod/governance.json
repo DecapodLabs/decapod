@@ -1519,6 +1519,11 @@
       "id": "ckpt-77-merge-v01840",
       "summary": "Integrate accepted origin/master (PR #2355 / chore: release v0.184.0) into #2322 branch",
       "input_digest": "sha256:98df7b7313f595905ebd1ad2e1f07eb09e2c09e322f1d9997c09c27f18770bd1"
+    },
+    {
+      "id": "ckpt-78-manifest-v01840",
+      "summary": "Refresh .manifest.json after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:fa7b3459669361313b0ab9f198ccaea8015ab8ed79f716af6e1aeee9f4450311"
     }
   ],
   "intents": {
