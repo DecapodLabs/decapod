@@ -1104,17 +1104,33 @@
     "claim-2194-bounded-pagination-epistemics": {
       "statement": "Bounded deterministic claim listing supports kind/subject/state filtering and cursor pagination with one evaluation clock per snapshot, explicit truncation/continuation, and explicit distinction between inspection success, VERIFIED evidence, and publication readiness.",
       "falsifier": "Pagination skips/duplicates claims, exceeds configured bounds, lacks explicit truncation/continuation, or conflates stale/contradicted inspection data with readiness.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/health_inspection_2194.rs::issue_2194_rpc_capabilities_schemas_states_filters_scope_readonly_and_cloud_parity",
+        "tests/observability_projections.rs",
+        "tests/unit/plugins/health_tests.rs::bounded_state_filter_scan_makes_forward_progress_without_skipping_claims"
+      ]
     },
     "claim-2194-readonly-scope-cloud": {
       "statement": "Read-only claim inspection never initializes/migrates tables, refreshes health_cache, acquires write custody, or mutates DB/WAL bytes; missing/uninitialized/corrupted storage, ambiguous subjects, denied scope, and Cloud mode fail closed with distinct typed codes.",
       "falsifier": "Any inspection invocation mutates DB/WAL bytes, recreates dropped health_cache, succeeds on denied scope or Cloud backend, or collapses distinct error classes.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/datastore_contract.rs",
+        "tests/health_inspection_2194.rs::claim_inspection_uses_current_evidence_without_refreshing_the_cache",
+        "tests/health_inspection_2194.rs::issue_2194_rpc_capabilities_schemas_states_filters_scope_readonly_and_cloud_parity"
+      ]
     },
     "claim-2194-rpc-discovery": {
       "statement": "Read-only claim health inspection is discoverable via capabilities, data schema, schema.get, and interop manifest, and executable over CLI, RPC (--op/--stdin), and HTTP RPC without drift.",
       "falsifier": "interop.drift.check reports drift, capabilities/schemas omit health.inspect or health.list, or CLI/RPC/HTTP responses diverge.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/lib.rs::advertised_rpc_sessions_match_the_actual_entry_guards",
+        "tests/agent_interop_conformance.rs",
+        "tests/health_inspection_2194.rs::issue_2194_rpc_capabilities_schemas_states_filters_scope_readonly_and_cloud_parity",
+        "tests/interop_conformance.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1122,6 +1138,11 @@
       "id": "chk-2194-journal-init",
       "summary": "chore(govern): initialize #2194 governance journal, plan, and claims",
       "input_digest": "sha256:4f32603f5fef93ea51a398f3a8a6019192e7dd503482fc32d6059b8b909b6200"
+    },
+    {
+      "id": "chk-2194-final-governance",
+      "summary": "chore(govern): record #2194 spec reviews, supported claims, trajectory, and final checkpoint",
+      "input_digest": "sha256:872fe768966f83da9a72da139d6f7cf0a42e4c148ba3d5d60749bbb6465fbae1"
     }
   ],
   "intents": {
@@ -1171,6 +1192,40 @@
         "cargo test --test observability_projections"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2194 single-snapshot read-only health inspection primitives, bounded state-filter scan cursor pagination, and pre-startup RPC dispatch.",
+          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
+          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
+          "spec_material_hash": "0f6f23152d10048efe46f9f9d2bc1d9e061e04afd64d02a1b85457f0ffeec531"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2194 health.inspect/health.list CLI/RPC/HTTP contracts, health_schema/schema.get/capabilities discovery, additive decapod.health.inspection.v1 fields, and typed error codes.",
+          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
+          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
+          "spec_material_hash": "20243ec0a9e6cfbc4b82c667ac846ea51c952e023c5116e3de10fb5af40b2f72"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented #2194 operational usage of read-only claim health inspection, bounded continuation cursors, and epistemic distinction between inspection status and publication readiness.",
+          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
+          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
+          "spec_material_hash": "419edefe4b5eb5e1883d61dff1111bb12cb8100b0693d88470da7b181be47e10"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented #2194 repository scope enforcement (HEALTH_INSPECTION_SCOPE_DENIED), zero write custody/cache mutation, poisoned-cache resistance, and Cloud fail-closed isolation.",
+          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
+          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
+          "spec_material_hash": "455ee78eae6de68e9e92482111183866e8bdb370b6c8f8c0dc7829506a72a81a"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Resolve #2194: Expose bounded machine-native read-only claim health inspection across CLI, RPC, capabilities, and schemas",
@@ -1179,14 +1234,52 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796923178Z"
+      "updated_at": "1796923409Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Isolated worktree on origin/master 0889e9e3e; zero new tests/*.rs files; strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:0ff97ee494ad4b9878fd2145b67502ef7b97863e4993a42bb42b5cecb6f50038",
-      "checks": [],
+      "artifact_hash": "sha256:1f7ff33e92d11bd9a0e5fe1c858269747edc1a22e67bf4649ae4dd62eafeb53d",
+      "checks": [
+        {
+          "name": "advertised_rpc_sessions_guard",
+          "status": "passed"
+        },
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "health_inspection_2194",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_health_tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1200,18 +1293,89 @@
             "intent_id": "intent:run_2194_health_inspect",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_2194_health_inspect",
+            "event_id": "event:4",
+            "intent_id": "intent:run_2194_health_inspect",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run_2194_health_inspect": {
+            "evidence_only": true,
+            "id": "run_2194_health_inspect",
+            "intent_id": "intent:run_2194_health_inspect",
+            "steps": [
+              {
+                "action": "validation",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/plugins/health.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/plugins/health_tests.rs",
+                  "tests/health_inspection_2194.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Real-binary E2E suite health_inspection_2194 (3/3), plugins::health::tests (9/9), advertised_rpc_sessions_match_the_actual_entry_guards (1/1), observability_projections, datastore_contract, interop_conformance, agent_interop_conformance (14/14), cargo fmt --check, and cargo clippy --all-targets -- -D warnings all passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "plugins_health_tests",
+                  "advertised_rpc_sessions_guard",
+                  "health_inspection_2194",
+                  "observability_projections",
+                  "datastore_contract",
+                  "interop_conformance",
+                  "agent_interop_conformance"
+                ],
+                "scope": [
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plugins/health.rs",
+                  "tests/health_inspection_2194.rs",
+                  "tests/unit/plugins/health_tests.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "evidence": [],
+      "evidence": [
+        "Real-binary E2E suite health_inspection_2194 (3/3), plugins::health::tests (9/9), advertised_rpc_sessions_match_the_actual_entry_guards (1/1), observability_projections, datastore_contract, interop_conformance, agent_interop_conformance (14/14), cargo fmt --check, and cargo clippy --all-targets -- -D warnings all passed."
+      ],
       "inspected_files": [],
       "intent_id": "intent:run_2194_health_inspect",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/unit/plugins/health_tests.rs"
+      ],
+      "next_transitions": [
+        "Verify checkpoints and run full decapod validate"
+      ],
       "repo_scope": [
         "src/decapod/core/interop.rs",
         "src/decapod/core/rpc.rs",
