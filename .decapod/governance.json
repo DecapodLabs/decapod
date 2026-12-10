@@ -1391,6 +1391,11 @@
       "id": "cp-2147-final-reviews",
       "summary": "chore(govern): record canonical spec reviews, supported claims, and trajectory evidence (#2147)",
       "input_digest": "sha256:41d589e54fd0fb23321765310f425eb9799640e1aca172e1c23cf6f776a731c9"
+    },
+    {
+      "id": "cp-2147-bind-task",
+      "summary": "chore(govern): bind trajectory run to claimed task bugs_01m9gq9837cvddc5 (#2147)",
+      "input_digest": "sha256:0398b2779b2ea07c55592d1840e4d3f9cd454789fc64accab7fe6c42cb43e5ff"
     }
   ],
   "intents": {
@@ -1478,7 +1483,7 @@
       "active_boundaries": [
         "Isolated worktree only; no new tests/*.rs files; zero raw secrets in receipts/logs; strict 1-file-per-commit checkpoint history."
       ],
-      "artifact_hash": "sha256:8ee4c3f8fd262b103e958b07abb98298a0a81626f8023154d5eb5134f4d43fbb",
+      "artifact_hash": "sha256:b60e296680859aced738608fe1e6358a00452ab7ff0afbfd9665c21440c8e981",
       "checks": [
         {
           "name": "cargo_clippy",
@@ -1633,6 +1638,7 @@
       "run_id": "run_2147_1796935287",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
+      "task_id": "bugs_01m9gq9837cvddc5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
