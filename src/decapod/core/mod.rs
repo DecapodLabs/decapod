@@ -78,6 +78,7 @@ pub mod interop;
 pub mod interview;
 pub(crate) mod jev_history;
 pub(crate) mod json;
+pub mod local_approval;
 pub mod mentor;
 pub mod migration;
 pub mod mooring;
