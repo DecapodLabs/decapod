@@ -22,6 +22,12 @@ use std::path::{Component, Path, PathBuf};
     disable_version_flag = true
 )]
 pub(crate) struct Cli {
+    /// Run in first-class headless / non-interactive mode (equivalent to DECAPOD_HEADLESS=1):
+    /// disables TTY prompts, forces structured JSON diagnostics, and emits typed
+    /// `decapod.headless-escalation.v1` envelopes with exit code 42 on `human_decision` / `blocked`.
+    #[clap(long, global = true)]
+    pub headless: bool,
+
     #[clap(subcommand)]
     pub command: Command,
 }
@@ -2491,6 +2497,24 @@ pub(crate) enum PlanCommand {
         human_decision_scope: Option<String>,
         #[clap(long)]
         resumes_after: Option<String>,
+    },
+    /// Run bounded pre-execution reflection / escalation or inspect persisted headless resume state (#2271)
+    Reflect {
+        /// Bounded reflection request JSON (task_id, submission_id, op, touched_paths, escalation, etc.)
+        #[clap(long, conflicts_with_all = ["stdin", "status"])]
+        request: Option<String>,
+        /// Read the bounded reflection request JSON from stdin
+        #[clap(long, conflicts_with_all = ["request", "status"])]
+        stdin: bool,
+        /// Inspect persisted reflection / headless escalation state and resume handle without mutating
+        #[clap(long, conflicts_with_all = ["request", "stdin"])]
+        status: bool,
+        /// Optional task ID filter when inspecting persisted state with --status
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Output format: 'json' or 'text' (headless mode forces 'json')
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
     },
 }
 
