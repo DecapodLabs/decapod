@@ -1116,6 +1116,11 @@
       "id": "evref-00-governance-init",
       "summary": "Record #2127 bounded evidence reference governance plan and claims",
       "input_digest": "sha256:bf8c6cf3f44101d7566db014f0cb2a247a8464ff42eb530dfd84e795158b4f28"
+    },
+    {
+      "id": "evref-10-merge-origin-master",
+      "summary": "Merge origin/master (45bc748eb) and reconcile governance journal",
+      "input_digest": "sha256:5c2ac65112923780bf54d9b694b0e59bf928e0a7852e483cd20ccb2bf0bf528f"
     }
   ],
   "intents": {
