@@ -1128,6 +1128,11 @@
       "id": "evref-20-final-governance",
       "summary": "Record #2127 trajectory, supported claims, and current-content-bound Living Spec reviews",
       "input_digest": "sha256:83b90d77bbfe89dd9d2cbd569550c2261c83a5f845bf0e49f78e9d3b76dc0f83"
+    },
+    {
+      "id": "evref-21-merge-v01830",
+      "summary": "Merge origin/master (5df85b0bb, release v0.183.0)",
+      "input_digest": "sha256:bb019ed8f2b631a270c9414c31038fc5b4651ff54a4764637666d9e728feeb68"
     }
   ],
   "intents": {
