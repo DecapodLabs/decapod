@@ -4967,6 +4967,7 @@ fn todo_argv_is_mutating(argv: &[String]) -> bool {
             | "categories"
             | "ownerships"
             | "claim-status"
+            | "work-claim"
             | "presence"
             | "list-owners"
             | "expertise"
@@ -5042,16 +5043,27 @@ fn is_workspace_file_operation(
     matches!(
         command,
         Command::Workspace(WorkspaceCli {
-            command: WorkspaceCommand::Status,
+            command: WorkspaceCommand::Status | WorkspaceCommand::Publish { .. },
         }) | Command::Govern(GovernCli {
             command: GovernCommand::Artifacts(ArtifactsCli {
                 command: ArtifactsCommand::Checkpoint { .. },
             }) | GovernCommand::Plan(PlanCli {
-                command: PlanCommand::ReviewSpec { .. },
+                command: PlanCommand::ReviewSpec { .. }
+                    | PlanCommand::Approve
+                    | PlanCommand::CheckExecute { .. }
+                    | PlanCommand::Status,
+            }) | GovernCommand::Policy(policy::PolicyCli {
+                command: policy::PolicyCommand::Grant { .. } | policy::PolicyCommand::Eval { .. },
             }),
         })
-    ) || matches!(command, Command::Rpc(_))
-        && rpc_request.is_some_and(|request| request.op == "workspace.status")
+    ) || matches!(command, Command::Todo(todo_cli) if todo::is_readonly_claim_command(todo_cli))
+        || (matches!(command, Command::Rpc(_))
+            && rpc_request.is_some_and(|request| {
+                matches!(
+                    request.op.as_str(),
+                    "workspace.status" | "policy.grant.explain"
+                )
+            }))
 }
 
 fn is_storage_independent_command(command: &Command) -> bool {

@@ -5,6 +5,12 @@ Completes external orchestrator parity atop `#2215` by exposing `workspace.attac
 - **Negotiated catalog & zero authorization drift (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `rpc:workspace.attach` and `rpc:workspace.detach` with `session_required = true` (strictly aligned with `interop.drift.check` and `rpc_op_bypasses_session`), reusing `workspace::attach_external_workspace` and `workspace::detach_external_workspace` without weakening protected-branch, symlink, Cloud, or `decapod_managed` worktree boundaries.
 - **Cooperative host boundary (`src/decapod/core/interop/native_boundary.rs`)**: Adds `Boundary::WorkspaceAttach` (`workspace_attach`) and `Boundary::WorkspaceDetach` (`workspace_detach`) with bounded secret-free label validation so external orchestrators and embedded runtimes can attach and detach externally provisioned Git worktrees through one uniform contract while preserving external worktree files on detach.
 
+## Actionable Local Datastore Contention for Execution Checks, Plan Approvals, Policy Grants & Claim Readback (#2340)
+
+Extends `#2110` and `#2204`'s bounded read-only Local contention handling so isolated, claimed Local worktrees sharing one `.decapod/data/decapod.db` never fail with raw `storage error: adapter error (Busy): step SQLite statement: database is locked (extended code 5)` or `BROKER_UNKNOWN` during `decapod govern plan approve`, `decapod govern plan check-execute`, `decapod govern policy grant`, `decapod todo work-claim`, `decapod todo claim-status`, or `decapod workspace publish` claim/head readback:
+- **Succeed within deadline under ordinary writer contention**: Non-exclusive concurrent Local SQLite writers (`BEGIN IMMEDIATE`) no longer block read-only governance checks, plan approvals, grant queries, or claim readbacks behind startup migrations, presence clock-ins, or `ensure_schema` DDL writes.
+- **Typed contention refusal under reader-blocking locks**: Under exclusive locks (`BEGIN EXCLUSIVE`), each call fails closed within its `2000ms` bounded read-only deadline with typed `LOCAL_STORE_READ_CONTENTION` / `AUTHORING_READ_CONTENTION` / `GrantRejectionReason::LocalStoreContention` diagnostics naming the safe readback or retry path, admitting zero writes and preserving existing RBAC, custody, approval, and exact-HEAD publication checks.
+
 ## Actor-Attributed Advisory Health Autonomy Assessments (#2193)
 
 Ensures `decapod govern health autonomy --id <actor>` (`health::get_autonomy` / `health::get_autonomy_at`) characterizes only what is independently known about that specific actor within the current repository scope rather than attributing repository-wide claim totals to every actor:
@@ -1711,7 +1717,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca`
+- Repository signal fingerprint: `b578cd98945441de5030ecdb48eb8d11fc3597fa83580c5f8f078d23a260b258`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

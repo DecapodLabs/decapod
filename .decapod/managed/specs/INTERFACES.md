@@ -7,6 +7,16 @@
   - `{"kind": "workspace_attach", "task_id": "<id>", "external_ref": "<optional-label>"}` and `{"kind": "workspace_detach"}` under `decapod.native-boundary.v1` (`decapod infer boundary --input <file>`).
 - **Conformance coverage (`tests/external_workspace_2215.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**: `external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270` verifies `interop.manifest` advertisement, clean `interop.drift.check`, RPC attach/detach preserving external worktree files, `decapod infer boundary` round-trip, and fail-closed refusal on managed worktrees.
 
+## Local Store Read Contention Diagnostics & Grant Rejection Contract (#2340)
+
+- **Core DB helper (`src/decapod/core/db.rs`)**: Exposes `pub const LOCAL_READ_CONTENTION_CODE: &str = "LOCAL_STORE_READ_CONTENTION"`, `pub const DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT: Duration`, `pub fn is_local_store_read_contention(&DecapodError) -> bool`, and `pub fn with_local_readonly_bounded<T, F>(db_path, timeout, operation, retry_guidance, f) -> Result<T, DecapodError>`.
+- **Effective grant rejection variant (`src/decapod/core/effective_grant.rs`)**: Adds `GrantRejectionReason::LocalStoreContention { store, operation, detail, retry_guidance }` (serialized as `"code": "local_store_contention"`, classified as `GrantDecision::Unproven` in `decision_class()`, and rendered with `LOCAL_STORE_READ_CONTENTION` in `summary()`).
+- **CLI & marker outputs (`src/decapod/plan_governance.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `decapod govern plan check-execute --todo-id <id> --format json` emits `LOCAL_STORE_READ_CONTENTION` marker JSON (`retryable: true`, `safe_readback`, `safe_retry`) under exclusive lock contention instead of raw SQLite `Busy`.
+  - `decapod govern policy grant ... --format json` emits `decision: "unproven"` with `"code": "local_store_contention"` and `retry_guidance` under exclusive lock contention instead of raw SQLite `Busy`.
+  - `decapod todo work-claim --id <id> --format json` and `decapod todo claim-status --id <id> --format json` execute via a single read-only Local snapshot and emit `LOCAL_STORE_READ_CONTENTION` (never `BROKER_UNKNOWN` or raw `Busy`) on exclusive lock timeout.
+- **Regression suite (`tests/concurrent_worktree_integration_1469.rs`)**: `execution_checks_grants_and_claim_readback_handle_local_contention_2340` exercises two claimed worktrees across `BEGIN IMMEDIATE`, `BEGIN EXCLUSIVE`, cross-actor custody RBAC refusal (`custody_not_held`), and post-rollback recovery including `workspace publish --dry-run` exact `head_oid` verification.
+
 ## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
 
 - **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
@@ -3080,7 +3090,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca`
+- Repository signal fingerprint: `b578cd98945441de5030ecdb48eb8d11fc3597fa83580c5f8f078d23a260b258`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

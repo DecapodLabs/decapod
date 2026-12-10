@@ -1149,6 +1149,15 @@
         "decapod:0.183.0",
         "test:external_workspace_2215"
       ]
+    },
+    {
+      "id": "chk-2270-merge-0889e9e3e",
+      "summary": "chore(merge): reconcile #2270 with origin/master 0889e9e3e (#2345/#2340)",
+      "input_digest": "sha256:c343c416d9bef13c6e882b230157f52317b3722221650c0e0d4a2d616694b400",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:external_workspace_2215"
+      ]
     }
   ],
   "intents": {

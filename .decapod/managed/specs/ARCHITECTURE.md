@@ -4,6 +4,12 @@
 - **Dispatcher & guard parity (`src/decapod/lib.rs`)**: Wires `rpc_handlers::handle_workspace_attach` and `rpc_handlers::handle_workspace_detach` directly to `workspace::attach_external_workspace` and `workspace::detach_external_workspace`, adds both ops to `is_cloud_file_only_command`, `rpc_op_requires_worktree` exemptions (because attach runs before binding and detach validates worktree ownership directly), `rpc_op_skips_mandate_enforcement`, and preflight classification, while keeping them OUT of `rpc_op_bypasses_session` so dispatcher session enforcement matches `interop.drift.check` 1-to-1.
 - **Native boundary adapter (`src/decapod/core/interop/native_boundary.rs`)**: Extends `Boundary` with `WorkspaceAttach { task_id, external_ref }` (`"workspace_attach"`) and `WorkspaceDetach` (`"workspace_detach"`), validating bounded secret-free labels before delegating directly to `decapod rpc --op workspace.{attach,detach}`.
 
+## Bounded Read-Only Local Contention Handling Across Governance & Post-CI Claim Readback (#2340)
+
+- **Shared bounded read-only probe (`src/decapod/core/db.rs`)**: Introduces `LOCAL_READ_CONTENTION_CODE` (`"LOCAL_STORE_READ_CONTENTION"`), `DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT` (`2s`), `is_local_store_read_contention`, and `with_local_readonly_bounded`, which opens `db_connect_readonly_bounded` with `250ms` attempt caps and `25ms` backoff up to `2000ms`, verifies `storage_compaction::check_read_compatibility`, and returns a typed `LOCAL_STORE_READ_CONTENTION` diagnostic with actionable retry guidance instead of raw SQLite `Busy` or `BROKER_UNKNOWN`.
+- **Zero spurious startup DDL/presence writes (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**: Adds `"work-claim"` to `todo_argv_is_mutating`'s read-only allowlist, expands `is_workspace_file_operation` to include `PlanCommand::{Approve, CheckExecute, Status}`, `PolicyCommand::{Grant, Eval}`, `TodoCommand::{WorkClaim, ClaimStatus}`, `WorkspaceCommand::Publish`, and RPC `"policy.grant.explain"`, and moves `initialize_todo_db`/`initialize_policy_db` inside `if !observing` in `plugins/policy.rs`.
+- **Read-only governance, grant & single-snapshot claim readback (`src/decapod/plan_governance.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/authoring.rs`)**: Converts `ensure_execute_ready` (and `collect_unverified_done_todos`/`count_done_todos`), `evaluate_effective_grant` (Layers 3 & 4), `enforce_task_request_if_delegated`, `find_active_task_for_checkout`, `enforce_shared_resource_available`, `claim_status`, and `get_work_claim_local` (collapsed from 4 read-write `broker.with_conn` + `ensure_schema` calls to 1 read-only snapshot) to `with_local_readonly_bounded` without altering RBAC, custody, approval, or exact-HEAD publication semantics.
+
 ## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
 
 - **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
@@ -2501,7 +2507,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca`
+- Repository signal fingerprint: `b578cd98945441de5030ecdb48eb8d11fc3597fa83580c5f8f078d23a260b258`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
