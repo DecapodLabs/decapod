@@ -50,6 +50,12 @@ pub enum Boundary {
     Workspace {
         branch: String,
     },
+    WorkspaceAttach {
+        task_id: String,
+        #[serde(default)]
+        external_ref: Option<String>,
+    },
+    WorkspaceDetach,
     ToolAdmission {
         reflection: reflection::Request,
     },
@@ -167,6 +173,25 @@ fn arguments(boundary: &Boundary) -> Result<Vec<String>, DecapodError> {
                 branch.clone(),
             ]
         }
+        Boundary::WorkspaceAttach {
+            task_id,
+            external_ref,
+        } => {
+            if !label(task_id) {
+                return Err(invalid("explicit task id required for workspace attach"));
+            }
+            if let Some(ext) = external_ref.as_deref()
+                && !label(ext)
+            {
+                return Err(invalid("external_ref must be a bounded secret-free label"));
+            }
+            let mut params = json!({ "task_id": task_id });
+            if let Some(ext) = external_ref {
+                params["external_ref"] = json!(ext);
+            }
+            rpc("workspace.attach", params)
+        }
+        Boundary::WorkspaceDetach => rpc("workspace.detach", json!({})),
         Boundary::ToolAdmission { reflection } | Boundary::Escalation { reflection } => {
             rpc("mentor.obligations", json!({"reflection": reflection}))
         }
@@ -246,6 +271,8 @@ pub fn execute(root: &Path, request: Request) -> Result<Response, DecapodError> 
         Boundary::CreateTask { .. } => "create_task",
         Boundary::ClaimTask { .. } => "claim_task",
         Boundary::Workspace { .. } => "workspace",
+        Boundary::WorkspaceAttach { .. } => "workspace_attach",
+        Boundary::WorkspaceDetach => "workspace_detach",
         Boundary::ToolAdmission { .. } => "tool_admission",
         Boundary::ToolResult { .. } => "tool_result",
         Boundary::Escalation { .. } => "escalation",
