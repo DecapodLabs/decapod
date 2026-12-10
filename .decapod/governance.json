@@ -1104,10 +1104,11 @@
     "claim-ambient-git-config-2356": {
       "statement": "validation_history accepts well-formed ambient GIT_CONFIG_COUNT/KEY_*/VALUE_* vectors containing only exact benign harness safety defaults (safe.bareRepository=explicit, credential.interactive=never|false, core.fsmonitor=false, core.hooksPath=/dev/null, gc.auto=0, maintenance.auto=false, submodule.recurse=false) while continuing to reject fail-closed any repository/object/remote/signing/hook-path/malformed/orphan/mixed Git overrides, and workspace readiness Git helpers scrub ambient Git config/redirect variables before spawning child git commands.",
       "falsifier": "Any safe Copilot CLI ambient GIT_CONFIG_* set fails decapod validate with VALIDATION_HISTORY or breaks bare delivery remote inspection, OR any non-allowlisted key, unsafe value, malformed GIT_CONFIG_COUNT, orphan KEY/VALUE, GIT_CONFIG_PARAMETERS, or GIT_DIR/GIT_WORK_TREE override is accepted.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/validation_history.rs",
         "src/decapod/core/workspace.rs",
+        "tests/unit/core/workspace_tests.rs",
         "tests/workunit_verified_proof_1660.rs"
       ]
     }
@@ -1117,6 +1118,11 @@
       "id": "chk-2356-journal-init",
       "summary": "chore(govern): initialize #2356 governance journal, plan, and claim",
       "input_digest": "sha256:7f8eb939faae473f970463d0a6b6bb21ca9f27739591a92961286c529da8c16e"
+    },
+    {
+      "id": "chk-2356-final-governance",
+      "summary": "chore(govern): record #2356 spec reviews, claim evidence, trajectory, and final checkpoint",
+      "input_digest": "sha256:95125a948f05ef6313134e9853697d5083516b5886df4e87e30a1d4eec4b4497"
     }
   ],
   "intents": {
@@ -1159,6 +1165,40 @@
         "cargo test --test workunit_verified_proof_1660"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented structured ambient GIT_CONFIG_* validation in core::validation_history and hermetic Git override scrubbing in core::workspace (#2356).",
+          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
+          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
+          "spec_material_hash": "b6333166b33bace0084cf872b6438a68781ea2d1475fdaf88d52454a9f4bcd1c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No public CLI, RPC, config schema, or error-code contract changed; only generated spec fingerprint refreshed.",
+          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
+          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
+          "spec_material_hash": "847d4dee27b794b885f169e6047c464f300b17ddf2567f912738a5d9cacc9675"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, storage, or operational runbook procedures changed; only generated spec fingerprint refreshed.",
+          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
+          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented ambient Git override allowlist, fail-closed rejections, and child Git scrubbing defense-in-depth under Historical validation trust boundary (#2356).",
+          "reviewed_code_fingerprint": "275eaa1f91531ff8cbd799f8653cb2eec0ac35a2c199516dffe52fb3f482ef57",
+          "reviewed_diff_fingerprint": "c46fed50e6a251d418ccce6aec87a45a67841cb05cfa2d0f4cbc0bc61ef0b11c",
+          "spec_material_hash": "fae9d90d6a66f421f2dd25995a9c375853d9b249a6ed4a359db21e007eef4c79"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix #2356: accept benign harness ambient GIT_CONFIG_* defaults and scrub readiness Git subprocesses",
@@ -1167,15 +1207,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796932147Z"
+      "updated_at": "1796934531Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4f8c30eb95efb0d69b51b47b27ad682a7ddecb6cda5f3f184f1d1ed41f22d67e",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:aaded2cc18cd11366307f270fd6c9583792cb4db93156751aca24016b716fdff",
+      "checks": [
+        {
+          "name": "cargo-clippy-all-targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "e2e-workunit-verified-proof-1660-2356",
+          "status": "passed"
+        },
+        {
+          "name": "unit-validation-history",
+          "status": "passed"
+        },
+        {
+          "name": "unit-workspace",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1196,10 +1257,17 @@
             "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9GQNWH06B9HPEJMGT5ZQTRS": {
@@ -1221,6 +1289,31 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/workspace.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "tests/workunit_verified_proof_1660.rs",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  "cargo test --lib core::validation_history (37 passed, 0 failed), cargo test --lib core::workspace (passed), cargo test --test workunit_verified_proof_1660 ambient_safe_harness_git_config_passes_validate_while_unsafe_overrides_fail_2356 (passed), cargo fmt --check (clean), cargo clippy --all-targets -- -D warnings (clean)"
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "cargo-clippy-all-targets",
+                  "unit-validation-history",
+                  "unit-workspace",
+                  "e2e-workunit-verified-proof-1660-2356"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1228,14 +1321,23 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo test --lib core::validation_history (37 passed, 0 failed), cargo test --lib core::workspace (passed), cargo test --test workunit_verified_proof_1660 ambient_safe_harness_git_config_passes_validate_while_unsafe_overrides_fail_2356 (passed), cargo fmt --check (clean), cargo clippy --all-targets -- -D warnings (clean)"
+      ],
       "inspected_files": [
         "src/decapod/core/validation_history.rs",
         "src/decapod/core/workspace.rs",
         "tests/workunit_verified_proof_1660.rs"
       ],
       "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/core/workspace.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/workunit_verified_proof_1660.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
