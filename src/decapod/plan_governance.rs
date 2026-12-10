@@ -1131,9 +1131,6 @@ pub fn ensure_execute_ready(
                 "govern.plan.check-execute",
                 "Retry `decapod govern plan check-execute --todo-id <id> --format json` or inspect `decapod todo work-claim --id <id> --format json` once concurrent Local datastore transactions finish.",
                 |conn| {
-                    if !conn.has_table("tasks")? {
-                        return Ok(false);
-                    }
                     for todo_id in &candidate_todo_ids {
                         let exists: Option<i64> = conn
                             .query_row(
