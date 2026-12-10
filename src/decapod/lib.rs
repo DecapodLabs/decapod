@@ -4582,6 +4582,20 @@ pub fn run() -> Result<(), error::DecapodError> {
             };
             verify::run_verify_cli(&project_store, &workspace_root, verify_cli)?;
         }
+        Command::Rpc(rpc_cli)
+            if !rpc_cli.http_server
+                && predecoded_rpc_request
+                    .as_ref()
+                    .is_some_and(|request| is_allowlisted_readonly_observe_rpc(&request.op)) =>
+        {
+            // Read-only observability RPCs must match `decapod observe` and never
+            // initialize `.decapod/data`, run startup migrations, refresh agent
+            // presence, prune worktrees, or append RPC trace records (#2247).
+            let workspace_root = decapod_root_option?;
+            // Still fail closed on invalid/unsupported project config before dispatch.
+            let _ = load_project_config_if_present(&workspace_root)?;
+            run_rpc_command(rpc_cli, &workspace_root, predecoded_rpc_request)?;
+        }
         Command::Session(session_cli) => {
             run_session_command(session_cli)?;
         }
@@ -20631,27 +20645,33 @@ fn emit_rpc_error_response(
             rpc_err.details = Some(custom);
         }
     }
-    let trace_event = trace::TraceEvent {
-        trace_id: request.id.clone(),
-        ts: crate::core::time::now_epoch_z(),
-        actor: agent_id.to_string(),
-        op: request.op.clone(),
-        request: serde_json::to_value(&core::rpc::RpcRequest {
+    if !is_allowlisted_readonly_observe_rpc(&request.op) {
+        let trace_event = trace::TraceEvent {
+            trace_id: request.id.clone(),
+            ts: crate::core::time::now_epoch_z(),
+            actor: agent_id.to_string(),
             op: request.op.clone(),
-            params: safe_params,
-            id: request.id.clone(),
-            session: None,
-        })
-        .unwrap_or(serde_json::Value::Null),
-        response: core::cloud_admin::redact_json_value(
-            &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
-        ),
-    };
-    let _ = trace::append_trace(project_root, trace_event);
+            request: serde_json::to_value(&core::rpc::RpcRequest {
+                op: request.op.clone(),
+                params: safe_params,
+                id: request.id.clone(),
+                session: None,
+            })
+            .unwrap_or(serde_json::Value::Null),
+            response: core::cloud_admin::redact_json_value(
+                &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
+            ),
+        };
+        let _ = trace::append_trace(project_root, trace_event);
+    }
     if emit_stdout {
         println!("{}", serde_json::to_string_pretty(&response).unwrap());
     }
     err
+}
+
+fn is_allowlisted_readonly_observe_rpc(op: &str) -> bool {
+    core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS.contains(&op)
 }
 
 pub use core::library_seam::{
@@ -21575,19 +21595,21 @@ fn dispatch_rpc_request_internal(
         }
     };
 
-    let mut traced_request = request.clone();
-    traced_request.params = core::cloud_admin::redact_json_value(&traced_request.params);
-    let trace_event = trace::TraceEvent {
-        trace_id: request.id.clone(),
-        ts: crate::core::time::now_epoch_z(),
-        actor: agent_id.to_string(),
-        op: request.op.clone(),
-        request: serde_json::to_value(&traced_request).unwrap_or(serde_json::Value::Null),
-        response: core::cloud_admin::redact_json_value(
-            &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
-        ),
-    };
-    let _ = trace::append_trace(project_root, trace_event);
+    if !is_allowlisted_readonly_observe_rpc(&request.op) {
+        let mut traced_request = request.clone();
+        traced_request.params = core::cloud_admin::redact_json_value(&traced_request.params);
+        let trace_event = trace::TraceEvent {
+            trace_id: request.id.clone(),
+            ts: crate::core::time::now_epoch_z(),
+            actor: agent_id.to_string(),
+            op: request.op.clone(),
+            request: serde_json::to_value(&traced_request).unwrap_or(serde_json::Value::Null),
+            response: core::cloud_admin::redact_json_value(
+                &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
+            ),
+        };
+        let _ = trace::append_trace(project_root, trace_event);
+    }
 
     core::library_seam::check_cancelled_post_effect(cancelled, op_is_mutating)?;
     Ok(response)
