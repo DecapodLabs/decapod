@@ -1122,6 +1122,11 @@
       "id": "workspace-governance-retention-plan-2337",
       "summary": "Bind retention work to accepted bounded reclamation",
       "input_digest": "sha256:23193e867355dcdf17989d691def811eeb3a7e651976779617149527a2df4397"
+    },
+    {
+      "id": "issue-2034-governance-retention-reviewed-2337",
+      "summary": "Record checkout-local governance retention verification",
+      "input_digest": "sha256:c985439a4d322af99da23f2611311d2a371987dd3e80c540346e545d8910d7d7"
     }
   ],
   "intents": {
@@ -1233,32 +1238,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
-          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
-          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
+          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
+          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
-          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
-          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
+          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
+          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Document retention of checkout-local database and nested workspace state.",
-          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
-          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
-          "spec_material_hash": "a585bd836a143692c9e9a96bc6dd5e48b482e6ec2ee457d0e16682229789a106"
+          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
+          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
+          "spec_material_hash": "c3fdd0dc4ab9adde99b8776f819922ca97df88410fe4598c6912de2ee6d545dc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The existing collector observes the checkout-local store before applying removal. Its ownership, integration and public interface contracts remain stable.",
-          "reviewed_code_fingerprint": "ca89244c38fdaa0c5f104af6a2fc99a72637ee6b984d26078ab63b42a94bb16a",
-          "reviewed_diff_fingerprint": "3a5a85637289ca8f81bda7b02dec10082b87d6b2ff38cede5cbeb7b65f86ac19",
+          "reviewed_code_fingerprint": "83ad36c059449496294e926a2bf878b942499f234da108a78b1f9769b2da8305",
+          "reviewed_diff_fingerprint": "bad9424c26c87d826e7008723d11b8e5b221d4b274226c82413a075e27ca0409",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1270,7 +1275,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796866585Z"
+      "updated_at": "1796867469Z"
     },
     "trajectory": {
       "active_boundaries": [
