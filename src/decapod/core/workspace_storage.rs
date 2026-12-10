@@ -21,7 +21,26 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
+use std::time::{Duration, Instant};
 use walkdir::WalkDir;
+
+fn remaining_command_timeout(deadline: Option<Instant>) -> Option<Duration> {
+    match deadline {
+        Some(limit) => {
+            let remaining = limit.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                None
+            } else {
+                Some(remaining.min(CONTROL_TIMEOUT))
+            }
+        }
+        None => Some(CONTROL_TIMEOUT),
+    }
+}
+
+fn deadline_expired(deadline: Option<Instant>) -> bool {
+    deadline.is_some_and(|limit| Instant::now() >= limit)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -223,29 +242,56 @@ pub struct IgnoredAssetFinding {
 
 /// Read the exact set of git-tracked relative paths (`git ls-files -z`) inside `checkout_root`.
 pub fn git_tracked_files(checkout_root: &Path) -> HashSet<PathBuf> {
+    git_tracked_files_until(checkout_root, None).unwrap_or_default()
+}
+
+/// Read the exact set of git-tracked relative paths (`git ls-files -z`) inside `checkout_root`,
+/// returning `None` if the cooperative `deadline` expires before completion.
+pub fn git_tracked_files_until(
+    checkout_root: &Path,
+    deadline: Option<Instant>,
+) -> Option<HashSet<PathBuf>> {
+    let timeout = remaining_command_timeout(deadline)?;
     let mut tracked = HashSet::new();
-    let Ok(output) = Command::new("git")
+    let output = match Command::new("git")
         .args([
             "-C",
             checkout_root.to_str().unwrap_or("."),
             "ls-files",
             "-z",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-    else {
-        return tracked;
+        .bounded_output(timeout)
+    {
+        Ok(output) => output,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                None
+            } else {
+                Some(tracked)
+            };
+        }
     };
     if !output.status.success() {
-        return tracked;
+        return if deadline_expired(deadline) {
+            None
+        } else {
+            Some(tracked)
+        };
     }
     for slice in output.stdout.split(|b| *b == 0) {
+        if deadline_expired(deadline) {
+            return None;
+        }
         if slice.is_empty() {
             continue;
         }
         let s = String::from_utf8_lossy(slice);
         tracked.insert(PathBuf::from(s.as_ref()));
     }
-    tracked
+    if deadline_expired(deadline) {
+        return None;
+    }
+    Some(tracked)
 }
 
 /// Measure physical and apparent bytes of a single directory tree without following symlinks,
@@ -255,15 +301,42 @@ pub fn measure_directory_bytes(root: &Path) -> DirectoryByteUsage {
     measure_directory_bytes_with_seen(root, &mut seen)
 }
 
+/// Measure physical and apparent bytes of a single directory tree without following symlinks,
+/// deduplicating hardlinks by `(st_dev, st_ino)`, stopping cooperatively if `deadline` expires.
+///
+/// Returns `None` when `deadline` expires before traversal finishes so callers can defer the
+/// candidate without emitting partial byte totals.
+pub fn measure_directory_bytes_until(
+    root: &Path,
+    deadline: Option<Instant>,
+) -> Option<DirectoryByteUsage> {
+    let mut seen = HashSet::<(u64, u64)>::new();
+    measure_directory_bytes_with_seen_until(root, &mut seen, deadline)
+}
+
 pub fn measure_directory_bytes_with_seen(
     root: &Path,
     seen_inodes: &mut HashSet<(u64, u64)>,
 ) -> DirectoryByteUsage {
+    measure_directory_bytes_with_seen_until(root, seen_inodes, None).unwrap_or_default()
+}
+
+pub fn measure_directory_bytes_with_seen_until(
+    root: &Path,
+    seen_inodes: &mut HashSet<(u64, u64)>,
+    deadline: Option<Instant>,
+) -> Option<DirectoryByteUsage> {
+    if deadline_expired(deadline) {
+        return None;
+    }
     let mut usage = DirectoryByteUsage::default();
     if !root.exists() {
-        return usage;
+        return Some(usage);
     }
     for entry in WalkDir::new(root).follow_links(false).into_iter().flatten() {
+        if deadline_expired(deadline) {
+            return None;
+        }
         let Ok(meta) = entry.metadata() else {
             continue;
         };
@@ -280,7 +353,10 @@ pub fn measure_directory_bytes_with_seen(
         usage.hardlink_deduped_bytes = usage.hardlink_deduped_bytes.saturating_add(deduped);
         usage.file_count = usage.file_count.saturating_add(1);
     }
-    usage
+    if deadline_expired(deadline) {
+        return None;
+    }
+    Some(usage)
 }
 
 #[cfg(unix)]
@@ -570,13 +646,27 @@ fn is_reproducible_build_output(comps: &[String], has_js_or_web_marker: bool) ->
 /// Find ignored/untracked non-reproducible assets inside a checkout so GC can
 /// protect them (signing keys, offline models, evidence, user data).
 pub fn find_ignored_nonreproducible_assets(checkout_root: &Path) -> Vec<IgnoredAssetFinding> {
-    let mut findings = Vec::new();
-    let tracked = git_tracked_files(checkout_root);
-    let has_js = checkout_root.join("package.json").is_file();
+    find_ignored_nonreproducible_assets_until(checkout_root, None).unwrap_or_default()
+}
 
+/// Find ignored/untracked non-reproducible assets inside a checkout while honoring a
+/// cooperative `deadline`.
+///
+/// Returns `None` if `deadline` expires before the scan completes so callers fail closed
+/// by deferring the candidate rather than treating an interrupted scan as clean.
+pub fn find_ignored_nonreproducible_assets_until(
+    checkout_root: &Path,
+    deadline: Option<Instant>,
+) -> Option<Vec<IgnoredAssetFinding>> {
+    if deadline_expired(deadline) {
+        return None;
+    }
+    let mut findings = Vec::new();
+    let timeout = remaining_command_timeout(deadline)?;
     // Ask git for ignored files (`git status --ignored=matching --porcelain=1 -z` or
-    // `git ls-files --others --ignored --exclude-standard -z`) so we inspect ignored trees accurately.
-    let Ok(output) = Command::new("git")
+    // `git ls-files --others --ignored --exclude-standard -z`) first so clean checkouts
+    // with zero ignored entries do not pay for a full tracked-file listing.
+    let output = match Command::new("git")
         .args([
             "-C",
             checkout_root.to_str().unwrap_or("."),
@@ -586,16 +676,32 @@ pub fn find_ignored_nonreproducible_assets(checkout_root: &Path) -> Vec<IgnoredA
             "--exclude-standard",
             "-z",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-    else {
-        return findings;
+        .bounded_output(timeout)
+    {
+        Ok(output) => output,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                None
+            } else {
+                Some(findings)
+            };
+        }
     };
-    if !output.status.success() {
-        return findings;
+    if deadline_expired(deadline) {
+        return None;
     }
+    if !output.status.success() || output.stdout.is_empty() {
+        return Some(findings);
+    }
+
+    let tracked = git_tracked_files_until(checkout_root, deadline)?;
+    let has_js = checkout_root.join("package.json").is_file();
 
     let mut seen_inodes = HashSet::new();
     for raw in output.stdout.split(|b| *b == 0) {
+        if deadline_expired(deadline) {
+            return None;
+        }
         if raw.is_empty() {
             continue;
         }
@@ -637,7 +743,10 @@ pub fn find_ignored_nonreproducible_assets(checkout_root: &Path) -> Vec<IgnoredA
             }
         }
     }
-    findings
+    if deadline_expired(deadline) {
+        return None;
+    }
+    Some(findings)
 }
 
 /// Measure category breakdown for a single checkout (excluding `.decapod/workspaces/`).
@@ -998,5 +1107,34 @@ mod lifecycle_inventory_tests {
         assert!(error.contains("WORKSPACE_LEDGER_UNAVAILABLE"), "{error}");
         assert!(workspace.join("file").is_file());
         assert_eq!(fs::read(ledger).unwrap(), b"not a SQLite database");
+    }
+
+    #[test]
+    fn cooperative_directory_byte_scan_defers_without_partial_totals_after_deadline() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("tree");
+        fs::create_dir_all(root.join("nested")).unwrap();
+        fs::write(root.join("a.bin"), vec![0xAAu8; 8192]).unwrap();
+        fs::write(root.join("nested/b.bin"), vec![0xBBu8; 8192]).unwrap();
+
+        let expired = Instant::now()
+            .checked_sub(Duration::from_millis(1))
+            .unwrap_or_else(Instant::now);
+        assert!(
+            measure_directory_bytes_until(&root, Some(expired)).is_none(),
+            "expired deadline must defer without returning partial byte totals"
+        );
+        assert!(
+            find_ignored_nonreproducible_assets_until(&root, Some(expired)).is_none(),
+            "expired deadline must defer ignored-asset scanning without returning false-clean empty results"
+        );
+
+        let expected = measure_directory_bytes(&root);
+        let within =
+            measure_directory_bytes_until(&root, Some(Instant::now() + Duration::from_secs(30)))
+                .expect("generous deadline must complete directory byte scan");
+        assert_eq!(within, expected);
+        assert_eq!(within.file_count, 2);
+        assert!(within.apparent_bytes >= 16_384);
     }
 }
