@@ -1126,6 +1126,11 @@
       "id": "chk-2270-spec-reviews-45bc748eb",
       "summary": "chore(govern): refresh 2270 spec reviews after origin/master 45bc748eb merge",
       "input_digest": "sha256:824855c9578d59fc779f3206b30e5286d330e2bdad2155e26b3b962ef0d4c2ed"
+    },
+    {
+      "id": "chk-2270-merge-5df85b0bb",
+      "summary": "chore(merge): reconcile #2270 with origin/master 5df85b0bb (v0.183.0)",
+      "input_digest": "sha256:45a96e432d84fa11096763582ed37db0563c9c8bc39ae11276ef6d18afbccbb4"
     }
   ],
   "intents": {
