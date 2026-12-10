@@ -4173,6 +4173,12 @@ pub fn run() -> Result<(), error::DecapodError> {
         return run_storage_inventory_rpc(&root, request);
     }
     if let Some(request) = predecoded_rpc_request.as_ref()
+        && matches!(request.op.as_str(), "health.inspect" | "health.list")
+    {
+        let root = find_decapod_project_root(&std::env::current_dir()?)?;
+        return run_health_inspection_rpc(&root, request);
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
         && request.op == "data.compact"
     {
         let root = find_decapod_project_root(&std::env::current_dir()?)?;
@@ -5184,6 +5190,8 @@ fn is_cloud_file_only_command(
                     | "interop.rules.taxonomy"
                     | "interop.overlap.classify"
                     | "constitution.overlay.status"
+                    | "health.inspect"
+                    | "health.list"
                     | "observe.specs"
                     | "observe.timeline"
                     | "observe.workspace"
@@ -5481,6 +5489,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "health.inspect"
+            | "health.list"
             | "observe.specs"
             | "observe.timeline"
             | "observe.workspace"
@@ -5597,6 +5607,8 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "health.inspect"
+            | "health.list"
             | "observe.specs"
             | "observe.timeline"
             | "observe.workspace"
@@ -11585,6 +11597,8 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "health.inspect"
+            | "health.list"
             | "observe.specs"
             | "observe.timeline"
             | "observe.workspace"
@@ -13508,6 +13522,138 @@ fn run_storage_inventory_rpc(
         ));
     }
     Ok(())
+}
+
+fn extract_health_inspection_error(error: &error::DecapodError) -> (&'static str, String) {
+    let raw = error.to_string();
+    let known_codes = [
+        "HEALTH_INSPECTION_CLOUD_UNSUPPORTED",
+        "HEALTH_INSPECTION_SCOPE_DENIED",
+        "HEALTH_INSPECTION_PARAMETERS",
+        "HEALTH_INSPECTION_INVALID_LIMIT",
+        "HEALTH_INSPECTION_INVALID_STATE",
+        "HEALTH_STORE_UNAVAILABLE",
+        "HEALTH_STORE_UNINITIALIZED",
+        "HEALTH_STORE_INVALID",
+        "HEALTH_CLAIM_AMBIGUOUS",
+        "HEALTH_CLAIM_NOT_FOUND",
+        "STORAGE_OWNER_MAINTENANCE_BLOCKED",
+    ];
+    for code in known_codes {
+        if let Some((_, tail)) = raw.split_once(code) {
+            let detail = tail.trim_start_matches([':', ' ']).trim();
+            let msg = if detail.is_empty() {
+                code.to_string()
+            } else {
+                detail.to_string()
+            };
+            return (code, msg);
+        }
+    }
+    ("HEALTH_STORE_INVALID", raw)
+}
+
+fn execute_health_inspection_rpc(
+    project_root: &Path,
+    request: &core::rpc::RpcRequest,
+) -> Result<serde_json::Value, (&'static str, String)> {
+    let store_root = find_governance_root(project_root).join(".decapod/data");
+    match request.op.as_str() {
+        "health.inspect" => {
+            let params: core::rpc::HealthInspectParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    (
+                        "HEALTH_INSPECTION_PARAMETERS",
+                        format!("invalid health.inspect parameters: {e}"),
+                    )
+                })?;
+            health::inspect_claim_json(
+                &health::HealthInspectQuery {
+                    id: params.id,
+                    scope: params.scope,
+                },
+                project_root,
+                &store_root,
+            )
+            .map_err(|e| extract_health_inspection_error(&e))
+        }
+        "health.list" => {
+            let params: core::rpc::HealthListParams = if request.params.is_null() {
+                core::rpc::HealthListParams::default()
+            } else {
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    (
+                        "HEALTH_INSPECTION_PARAMETERS",
+                        format!("invalid health.list parameters: {e}"),
+                    )
+                })?
+            };
+            health::list_claims_json(
+                &health::HealthListQuery {
+                    after: params.after,
+                    kind: params.kind,
+                    state: params.state,
+                    subject: params.subject,
+                    scope: params.scope,
+                    limit: params.limit,
+                },
+                project_root,
+                &store_root,
+            )
+            .map_err(|e| extract_health_inspection_error(&e))
+        }
+        other => Err((
+            "HEALTH_INSPECTION_PARAMETERS",
+            format!("unsupported health inspection op '{other}'"),
+        )),
+    }
+}
+
+fn run_health_inspection_rpc(
+    project_root: &Path,
+    request: &core::rpc::RpcRequest,
+) -> Result<(), error::DecapodError> {
+    match execute_health_inspection_rpc(project_root, request) {
+        Ok(report) => {
+            let response = core::rpc::success_response(
+                request.id.clone(),
+                request.op.clone(),
+                request.params.clone(),
+                Some(report),
+                vec![],
+                None,
+                vec![],
+                vec![],
+            );
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&response).map_err(|_| {
+                    error::DecapodError::ValidationError("HEALTH_INSPECTION_ENCODING".into())
+                })?
+            );
+            Ok(())
+        }
+        Err((code, message)) => {
+            let response = core::rpc::error_response(
+                request.id.clone(),
+                request.op.clone(),
+                request.params.clone(),
+                code.to_string(),
+                message.clone(),
+                None,
+                vec![],
+            );
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&response).map_err(|_| {
+                    error::DecapodError::ValidationError("HEALTH_INSPECTION_ENCODING".into())
+                })?
+            );
+            Err(error::DecapodError::ValidationError(format!(
+                "{code}: {message}"
+            )))
+        }
+    }
 }
 
 fn is_governed_db_maintenance_rpc_op(op: &str) -> bool {
@@ -17487,6 +17633,22 @@ mod rpc_handlers {
                 vec![],
                 ctx.mandates.clone(),
             )),
+            Some("health_inspection") => Ok(success_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                Some(
+                    serde_json::to_value(SchemaGetResult {
+                        schema_version: health::HEALTH_INSPECTION_SCHEMA_VERSION.to_string(),
+                        json_schema: health::health_inspection_json_schema(),
+                    })
+                    .unwrap(),
+                ),
+                vec![],
+                None,
+                vec![],
+                ctx.mandates.clone(),
+            )),
             _ => Ok(error_response(
                 ctx.request.id.clone(),
                 ctx.request.op.clone(),
@@ -20400,6 +20562,17 @@ fn parse_rpc_request(cli: &RpcCli) -> Result<core::rpc::RpcRequest, error::Decap
                     error::DecapodError::ValidationError("Invalid inventory parameters".into())
                 })?
                 .unwrap_or(serde_json::json!({}))
+        } else if matches!(op.as_str(), "health.inspect" | "health.list") {
+            cli.params
+                .as_ref()
+                .map(|params| core::json::unique_value(params.as_bytes()))
+                .transpose()
+                .map_err(|_| {
+                    error::DecapodError::ValidationError(
+                        "HEALTH_INSPECTION_PARAMETERS: invalid JSON parameters".into(),
+                    )
+                })?
+                .unwrap_or(serde_json::json!({}))
         } else if is_governed_db_maintenance_rpc_op(&op) {
             cli.params
                 .as_ref()
@@ -21536,6 +21709,29 @@ fn dispatch_rpc_request_internal(
         "interop.rules.taxonomy" => rpc_handlers::handle_interop_rules_taxonomy(&rpc_ctx),
         "interop.overlap.classify" => rpc_handlers::handle_interop_overlap_classify(&rpc_ctx),
         "constitution.overlay.status" => rpc_handlers::handle_constitution_overlay_status(&rpc_ctx),
+        "health.inspect" | "health.list" => {
+            match execute_health_inspection_rpc(project_root, request) {
+                Ok(report) => Ok(core::rpc::success_response(
+                    request.id.clone(),
+                    request.op.clone(),
+                    request.params.clone(),
+                    Some(report),
+                    vec![],
+                    None,
+                    vec![],
+                    vec![],
+                )),
+                Err((code, message)) => Ok(core::rpc::error_response(
+                    request.id.clone(),
+                    request.op.clone(),
+                    request.params.clone(),
+                    code.to_string(),
+                    message,
+                    None,
+                    vec![],
+                )),
+            }
+        }
         "observe.specs"
         | "observe.timeline"
         | "observe.workspace"
