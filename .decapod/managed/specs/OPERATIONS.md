@@ -1,5 +1,10 @@
 # Operations
 
+## Bounded Single-Candidate Workspace GC Deferral and Safe Retry (#2281)
+
+- **Truthful overrun reporting & deferral**: When bounded `workspace_gc::reconcile_bounded` (default `1,500 ms` wall-clock budget) or `decapod workspace gc` with `max_wall_clock` runs out of planning budget on a slow candidate (including a single standalone clone or scratch directory), the controller preserves the candidate on disk and in the ledger, reports `budget_exhausted: true` with `remaining_candidates >= 1` and zero partial reclaimed bytes, and leaves the candidate recoverable on the next pass without advancing past it.
+- **Retry & unbounded operator reclamation**: Operators encountering repeated bounded deferral on a very large repository or slow forge response can run an explicit unbounded `decapod workspace gc --dry-run --json` followed by `decapod workspace gc --apply` (which retains full identity, merge authentication, custody, uniqueness, and cleanup effect-receipt verification). Note that cooperative byte traversal checks the deadline between directory entries, so an individual blocking filesystem call or already-admitted cleanup removal may still complete past the planning deadline while reporting `budget_exhausted: true`.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
