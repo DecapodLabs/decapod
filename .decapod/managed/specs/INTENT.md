@@ -1,3 +1,10 @@
+## Externally Provisioned Workspace Attach/Detach RPC, `interop.manifest`, and `native_boundary` Parity (#2270)
+
+Completes external orchestrator parity atop `#2215` by exposing `workspace.attach` and `workspace.detach` through the canonical JSON-RPC dispatcher, `static_capabilities`, `interop.manifest` (`governed-task-execution` profile optional ops), and cooperative `native_boundary` (`decapod infer boundary`):
+
+- **Negotiated catalog & zero authorization drift (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `rpc:workspace.attach` and `rpc:workspace.detach` with `session_required = true` (strictly aligned with `interop.drift.check` and `rpc_op_bypasses_session`), reusing `workspace::attach_external_workspace` and `workspace::detach_external_workspace` without weakening protected-branch, symlink, Cloud, or `decapod_managed` worktree boundaries.
+- **Cooperative host boundary (`src/decapod/core/interop/native_boundary.rs`)**: Adds `Boundary::WorkspaceAttach` (`workspace_attach`) and `Boundary::WorkspaceDetach` (`workspace_detach`) with bounded secret-free label validation so external orchestrators and embedded runtimes can attach and detach externally provisioned Git worktrees through one uniform contract while preserving external worktree files on detach.
+
 ## Supervisory Re-entry Delta, Bounded Actionable Human Dependencies, and Phase 2 Read-Side Observation Coverage (#2053, #2054, #2277)
 
 Enables an engineer returning after unattended multi-agent execution to reconstruct material engineering choices, changed assumptions, invalidated evidence, and irreducible human dependencies from an explicitly selected prior observation baseline — without chat history, new databases, schedulers, presence cursors, urgency scores, or human CLI administration:
@@ -1697,7 +1704,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
