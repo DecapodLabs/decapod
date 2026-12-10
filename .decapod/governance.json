@@ -1149,6 +1149,11 @@
       "id": "ckpt-56-manifest-v01830",
       "summary": "Refresh .manifest.json with v0.183.0 after origin/master sync (#2322)",
       "input_digest": "sha256:6d9a86b347897b0e73b93d327a1fdc24144302b30b621c4c119967c42946c47c"
+    },
+    {
+      "id": "ckpt-57-arch-v01830",
+      "summary": "Refresh ARCHITECTURE.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:4978a6bf3c2da6b8e9f68df61085b639a862c1693d3b95eba1f5973406dedf1d"
     }
   ],
   "intents": {
