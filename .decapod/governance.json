@@ -1469,6 +1469,11 @@
       "id": "ckpt-67-manifest-sync2348",
       "summary": "Refresh .manifest.json after origin/master #2348 sync (#2322)",
       "input_digest": "sha256:e8498058d122456f3fa497747849c3ac1284f3f4cf8c214b3b5ee238d38d7749"
+    },
+    {
+      "id": "ckpt-68-arch-sync2348",
+      "summary": "Refresh ARCHITECTURE.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:755a594ed986aba78511dbc872e49a8f1fc5b827df02ba8ab3ad1748f24bee47"
     }
   ],
   "intents": {
