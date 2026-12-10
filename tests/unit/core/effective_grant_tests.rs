@@ -969,6 +969,7 @@ fn readiness_reports_a_refused_publication_grant() {
             proof_ready: true,
             scope: READINESS_SCOPE,
             blockers: Vec::new(),
+            detector_evidence: Vec::new(),
             evidence_path: None,
             completed_evidence: None,
             observed_path: crate::core::trajectory::path::Judgment::unavailable(false, "Fixture"),
