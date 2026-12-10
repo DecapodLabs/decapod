@@ -1154,6 +1154,11 @@
       "id": "ckpt-57-arch-v01830",
       "summary": "Refresh ARCHITECTURE.md with v0.183.0 after origin/master sync (#2322)",
       "input_digest": "sha256:4978a6bf3c2da6b8e9f68df61085b639a862c1693d3b95eba1f5973406dedf1d"
+    },
+    {
+      "id": "ckpt-58-intent-v01830",
+      "summary": "Refresh INTENT.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:da249bf76f1661e360e22707708859279abb590fabe4b0ba4b295fc74993c3b0"
     }
   ],
   "intents": {
