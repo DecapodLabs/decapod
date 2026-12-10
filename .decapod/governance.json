@@ -1117,6 +1117,11 @@
       "id": "workspace-governance-retention-merge-2337",
       "summary": "Integrate accepted bounded workspace reclamation",
       "input_digest": "sha256:a35d4d117d128eb8292c29ebe99bc5e5212cf11eb5f9d5a3bf683483bc90534b"
+    },
+    {
+      "id": "workspace-governance-retention-plan-2337",
+      "summary": "Bind retention work to accepted bounded reclamation",
+      "input_digest": "sha256:23193e867355dcdf17989d691def811eeb3a7e651976779617149527a2df4397"
     }
   ],
   "intents": {
@@ -1265,7 +1270,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796822301Z"
+      "updated_at": "1796866585Z"
     },
     "trajectory": {
       "active_boundaries": [
