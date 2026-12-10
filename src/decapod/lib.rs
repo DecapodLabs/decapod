@@ -550,7 +550,7 @@ fn print_cloud_auth_json_if_needed(
 ) {
     if format == Some("json")
         || !io::stdin().is_terminal()
-        || std::env::var_os("DECAPOD_HEADLESS").is_some()
+        || core::headless::is_headless()
         || std::env::var_os("GITHUB_ACTIONS").is_some()
     {
         let resolved = diagnostic.clone().with_resolved_failure_class();
@@ -571,7 +571,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             let interactive_login = format != "json"
                 && io::stdin().is_terminal()
                 && io::stdout().is_terminal()
-                && std::env::var_os("DECAPOD_HEADLESS").is_none()
+                && !core::headless::is_headless()
                 && std::env::var_os("GITHUB_ACTIONS").is_none();
             if interactive_login {
                 bootstrap_cloud_session_interactive(&project_root, restart, false)?;
@@ -3881,6 +3881,9 @@ pub fn run() -> Result<(), error::DecapodError> {
     }
     let command_line = Cli::command().get_matches();
     let parsed_cli = Cli::from_arg_matches(&command_line).unwrap_or_else(|error| error.exit());
+    if parsed_cli.headless {
+        core::headless::set_cli_headless(true);
+    }
     let command = match parsed_cli.command {
         Command::Eval(eval_cli) => return core::agent_eval::run_agent_eval_cli(eval_cli),
         Command::Analyze(analyze_cli) => return core::analyze::run_analyze_cli(analyze_cli),
@@ -4188,7 +4191,10 @@ pub fn run() -> Result<(), error::DecapodError> {
     {
         return run_cloud_admin_rpc(&std::env::current_dir()?, request);
     }
-    let cli = Cli { command };
+    let cli = Cli {
+        headless: parsed_cli.headless,
+        command,
+    };
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let current_dir = std::env::current_dir()?;
     let decapod_root_option = find_decapod_project_root(&current_dir);
@@ -5230,7 +5236,10 @@ fn command_requires_worktree(command: &Command) -> bool {
             command:
                 GovernCommand::Policy(_)
                 | GovernCommand::Plan(PlanCli {
-                    command: PlanCommand::Status | PlanCommand::DeliveryHandoff { .. },
+                    command:
+                        PlanCommand::Status
+                        | PlanCommand::DeliveryHandoff { .. }
+                        | PlanCommand::Reflect { status: true, .. },
                 })
                 | GovernCommand::Workunit(WorkunitCli {
                     command:
@@ -13016,6 +13025,77 @@ fn run_plan_command(
             )?;
             println!("{}", serde_json::to_string_pretty(&summary).unwrap());
         }
+        PlanCommand::Reflect {
+            request,
+            stdin,
+            status,
+            task_id,
+            format,
+        } => {
+            if status {
+                let resume_status =
+                    core::headless::inspect_persisted_escalation(project_root, task_id.as_deref())?;
+                if format == "text" && !core::headless::is_headless() {
+                    println!(
+                        "Reflection status: has_reflection={} state={:?} authority_arrived={} resume_ready={}",
+                        resume_status.has_reflection,
+                        resume_status.state,
+                        resume_status.authority_arrived,
+                        resume_status.resume_ready
+                    );
+                } else {
+                    println!("{}", serde_json::to_string_pretty(&resume_status).unwrap());
+                }
+                return Ok(());
+            }
+            let raw_input = if stdin {
+                use std::io::Read;
+                let mut buf = String::new();
+                io::stdin()
+                    .take(128 * 1024 + 1)
+                    .read_to_string(&mut buf)
+                    .map_err(error::DecapodError::IoError)?;
+                if buf.len() > 128 * 1024 {
+                    return Err(error::DecapodError::ValidationError(
+                        "REFLECTION_INPUT_LIMIT: stdin reflection request exceeds 128 KiB".into(),
+                    ));
+                }
+                buf
+            } else if let Some(req) = request {
+                req
+            } else {
+                return Err(error::DecapodError::ValidationError(
+                    "REFLECTION_INPUT_REQUIRED: specify --request <json>, --stdin, or --status"
+                        .into(),
+                ));
+            };
+            let parsed: core::mentor::reflection::Request = serde_json::from_str(&raw_input)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("Invalid reflection: {e}"))
+                })?;
+            let outcome = core::mentor::reflection::submit(project_root, &parsed)?;
+            if core::headless::should_escalate_headless(&outcome) {
+                let plan = plan_governance::load_plan(project_root)?.ok_or_else(|| {
+                    error::DecapodError::ValidationError("REFLECTION_PLAN_REQUIRED".into())
+                })?;
+                let envelope = core::headless::build_headless_escalation(&plan, &outcome, None)?;
+                println!("{}", serde_json::to_string_pretty(&envelope).unwrap());
+                return Err(error::DecapodError::DiagnosticExit(
+                    core::headless::HEADLESS_ESCALATION_EXIT_CODE,
+                ));
+            }
+            if format == "text" && !core::headless::is_headless() {
+                println!(
+                    "Reflection: {:?}; {} rounds remain",
+                    outcome.disposition, outcome.remaining_rounds
+                );
+                if let Some(ref challenge) = outcome.challenge {
+                    println!("Challenge {}: {}", challenge.id, challenge.question);
+                }
+            } else {
+                println!("{}", serde_json::to_string_pretty(&outcome).unwrap());
+            }
+        }
     }
 
     Ok(())
@@ -18307,6 +18387,19 @@ mod rpc_handlers {
             standards: None,
         };
 
+        let headless_escalation = if let Some(outcome) = reflection.as_ref()
+            && core::headless::should_escalate_headless(outcome)
+        {
+            let plan = plan_governance::load_plan(ctx.project_root)?.ok_or_else(|| {
+                error::DecapodError::ValidationError("REFLECTION_PLAN_REQUIRED".into())
+            })?;
+            Some(core::headless::build_headless_escalation(
+                &plan, outcome, None,
+            )?)
+        } else {
+            None
+        };
+
         let mut response = success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -18315,6 +18408,7 @@ mod rpc_handlers {
                 serde_json::to_value(MentorObligationsResult {
                     obligations: obligations.clone(),
                     reflection: reflection.clone(),
+                    headless_escalation,
                 })
                 .unwrap(),
             ),
@@ -21654,6 +21748,18 @@ fn run_rpc_command(
     )?;
 
     println!("{}", serde_json::to_string_pretty(&response).unwrap());
+    if request.op == "mentor.obligations"
+        && core::headless::is_headless()
+        && response
+            .result
+            .as_ref()
+            .and_then(|result| result.get("headless_escalation"))
+            .is_some()
+    {
+        return Err(error::DecapodError::DiagnosticExit(
+            core::headless::HEADLESS_ESCALATION_EXIT_CODE,
+        ));
+    }
     rpc_validation_exit_status(&request.op, response.success)
 }
 
@@ -22651,6 +22757,16 @@ fn run_infer_orientation(
             ));
         }
         let outcome = crate::core::mentor::reflection::submit(project_root, &request)?;
+        if core::headless::should_escalate_headless(&outcome) {
+            let plan = plan_governance::load_plan(project_root)?.ok_or_else(|| {
+                error::DecapodError::ValidationError("REFLECTION_PLAN_REQUIRED".into())
+            })?;
+            let envelope = core::headless::build_headless_escalation(&plan, &outcome, None)?;
+            println!("{}", serde_json::to_string_pretty(&envelope).unwrap());
+            return Err(error::DecapodError::DiagnosticExit(
+                core::headless::HEADLESS_ESCALATION_EXIT_CODE,
+            ));
+        }
         packet.next_action = outcome.next_action.clone();
         packet.reflection = Some(outcome);
     }
