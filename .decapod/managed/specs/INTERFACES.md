@@ -1,3 +1,9 @@
+## Native Local WebAuthn Approval CLI & `v2` Receipt Contract (#2294)
+
+- **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Adds `decapod govern policy request [--transition-id <64-hex>] [--scope <scope>] [--rationale <text>] [--consequences <text>] [--expires-in-seconds <secs>] [--timeout-seconds <secs>] [--bind-port <port>] [--no-browser] [--format text|json]`, executable by any `basic`-trust agent. Emits the approval URL (`http://localhost:<port>/approve/<request-id>` plus `ssh -L` hint when headless) to stderr, blocks up to `timeout_seconds`, verifies the WebAuthn `UV=1` assertion fail-closed, consumes it into `approvals`/`events`, and emits `ConsumedTransitionReceipt` (`authority_basis = "webauthn_user_verified_receipt"`, `human_decision_maker = "webauthn:<key_id>"`).
+- **Receipt & trust-store schemas (`src/decapod/core/local_approval.rs`, `src/decapod/core/repository_policy_approval.rs`)**: Extends `decapod.repository-policy-signers.v1` with optional `webauthn_keys` (`WebAuthnSignerKey { credential_id, public_key_hex, rp_id, sign_count, enrolled_at }`) and supports `decapod.repository-policy-approval.v2` (`WebAuthnSignedApproval`) in both `decapod govern policy request` and `decapod govern policy consume --receipt <path-or-json>`.
+- **Diagnostics & docs (`src/decapod/core/repository_profile.rs`, `docs/agent/{repository-readiness,error-recovery}.md`, `tests/plugins/policy.rs`)**: `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` guides agents to `decapod govern policy request` alongside `decapod govern policy consume`, verified by `local_webauthn_approval_ceremony_enrolls_verifies_consumes_and_rejects_forgeries_2294`.
+
 ## Supervisory Re-entry Projection & Phase 2 Read-Side Observation Contract (#2053, #2054, #2277)
 
 - **RPC & HTTP observability surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
@@ -3064,8 +3070,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `4c2140e8c2123ab3cd2cf47be9217f4f7b37a65e72b7ae22f7fc7562f81c3b78`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
