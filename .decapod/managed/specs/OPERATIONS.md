@@ -228,6 +228,13 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
+Checkout retirement preserves populated or unreadable checkout-local governance
+stores, any database sidecars, and nested managed workspaces. The collector
+checks again immediately before removal. An empty state directory, a zero-byte
+placeholder, and a verified pristine SQLite shell remain eligible when the
+checkout passes the existing ownership, integration and quiescence checks.
+Cloud retirement preserves any checkout-local database file without opening it.
+
 ## Validation and publication
 
 When source and required governance material are ready, the agent enters the
