@@ -4,6 +4,16 @@
 - **Receipt & trust-store schemas (`src/decapod/core/local_approval.rs`, `src/decapod/core/repository_policy_approval.rs`)**: Extends `decapod.repository-policy-signers.v1` with optional `webauthn_keys` (`WebAuthnSignerKey { credential_id, public_key_hex, rp_id, sign_count, enrolled_at }`) and supports `decapod.repository-policy-approval.v2` (`WebAuthnSignedApproval`) in both `decapod govern policy request` and `decapod govern policy consume --receipt <path-or-json>`.
 - **Diagnostics & docs (`src/decapod/core/repository_profile.rs`, `docs/agent/{repository-readiness,error-recovery}.md`, `tests/plugins/policy.rs`)**: `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` guides agents to `decapod govern policy request` alongside `decapod govern policy consume`, verified by `local_webauthn_approval_ceremony_enrolls_verifies_consumes_and_rejects_forgeries_2294`.
 
+## Local Store Read Contention Diagnostics & Grant Rejection Contract (#2340)
+
+- **Core DB helper (`src/decapod/core/db.rs`)**: Exposes `pub const LOCAL_READ_CONTENTION_CODE: &str = "LOCAL_STORE_READ_CONTENTION"`, `pub const DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT: Duration`, `pub fn is_local_store_read_contention(&DecapodError) -> bool`, and `pub fn with_local_readonly_bounded<T, F>(db_path, timeout, operation, retry_guidance, f) -> Result<T, DecapodError>`.
+- **Effective grant rejection variant (`src/decapod/core/effective_grant.rs`)**: Adds `GrantRejectionReason::LocalStoreContention { store, operation, detail, retry_guidance }` (serialized as `"code": "local_store_contention"`, classified as `GrantDecision::Unproven` in `decision_class()`, and rendered with `LOCAL_STORE_READ_CONTENTION` in `summary()`).
+- **CLI & marker outputs (`src/decapod/plan_governance.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `decapod govern plan check-execute --todo-id <id> --format json` emits `LOCAL_STORE_READ_CONTENTION` marker JSON (`retryable: true`, `safe_readback`, `safe_retry`) under exclusive lock contention instead of raw SQLite `Busy`.
+  - `decapod govern policy grant ... --format json` emits `decision: "unproven"` with `"code": "local_store_contention"` and `retry_guidance` under exclusive lock contention instead of raw SQLite `Busy`.
+  - `decapod todo work-claim --id <id> --format json` and `decapod todo claim-status --id <id> --format json` execute via a single read-only Local snapshot and emit `LOCAL_STORE_READ_CONTENTION` (never `BROKER_UNKNOWN` or raw `Busy`) on exclusive lock timeout.
+- **Regression suite (`tests/concurrent_worktree_integration_1469.rs`)**: `execution_checks_grants_and_claim_readback_handle_local_contention_2340` exercises two claimed worktrees across `BEGIN IMMEDIATE`, `BEGIN EXCLUSIVE`, cross-actor custody RBAC refusal (`custody_not_held`), and post-rollback recovery including `workspace publish --dry-run` exact `head_oid` verification.
+
 ## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
 
 - **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
@@ -3077,7 +3087,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd`
+- Repository signal fingerprint: `4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
