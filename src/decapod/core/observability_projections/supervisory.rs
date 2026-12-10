@@ -699,6 +699,33 @@ fn query_sqlite_facts(
         ))
     }) {
         for (claim_id, subject, _kind, _prov, _created) in rows.filter_map(Result::ok) {
+            if let Ok(Some((unrec_id, unrec_ts))) =
+                crate::plugins::health::find_unreconciled_proof_execution(conn, &claim_id)
+            {
+                let reason =
+                    format!("proof_observation_unrecorded(event_id={unrec_id},ts={unrec_ts})");
+                claim_applicability.insert(
+                    claim_id.clone(),
+                    (
+                        ProofApplicability::Unknown,
+                        reason.clone(),
+                        format!("sqlite:events/{unrec_id}"),
+                    ),
+                );
+                out.proof_changes.push(ProofApplicabilityDelta {
+                    subject_kind: "claim".to_string(),
+                    subject_id: subject,
+                    claim_id: Some(claim_id),
+                    previous_applicability: None,
+                    current_applicability: ProofApplicability::Unknown,
+                    invalidated_or_stale: true,
+                    reason,
+                    evidence_ref: format!("sqlite:events/{unrec_id}"),
+                    bound_commit: None,
+                    current_head: head_commit.map(ToOwned::to_owned),
+                });
+                continue;
+            }
             let latest: Option<(String, String, String, String, i64)> = conn
                 .query_row(
                     "SELECT event_id, ts, surface, result, sla_seconds
