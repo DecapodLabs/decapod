@@ -1113,6 +1113,11 @@
       "id": "chk-2274-final-governance",
       "summary": "chore(govern): record #2274 trajectory, spec reviews, and final checkpoint",
       "input_digest": "sha256:a18cd576d67ef0074a45ed24cf83d7e5b99b845e41b7ee9e1db34f1d0b0e0a7e"
+    },
+    {
+      "id": "chk-2274-spec-reviews-post-dockerfile",
+      "summary": "chore(govern): refresh #2274 spec reviews after v0.182.9 Dockerfile projection",
+      "input_digest": "sha256:40a65d464e4c3fd3c9991763b7539d73538f18f3fa5039a0ee18037a7dec4f4c"
     }
   ],
   "intents": {
@@ -1157,33 +1162,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with ContextProjectionTier, handle_context_resolve deduplication, and fail-closed host_administered_duties validation.",
+          "reason": "Re-reviewed ARCHITECTURE.md against final tree including v0.182.9 Dockerfile.decapod: ContextProjectionTier, handle_context_resolve deduplication, and fail-closed host_administered_duties validation.",
           "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
           "spec_material_hash": "4d6c62241bffc50391e6ab3511c48cea7f281daacd523b322f117720d53d1dba"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with additive ContextResolveParams (tier, host_administered_duties) and ContextResolveResult (tier, omitted_sections, drill_down_ops, runtime_administered_duties) contracts.",
+          "reason": "Re-reviewed INTERFACES.md against final tree including v0.182.9 Dockerfile.decapod: additive ContextResolveParams and ContextResolveResult contracts.",
           "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
           "spec_material_hash": "eb1c3b8166790b6035be57e79cd5d229a22432435b9a76b8e9951795338c33b2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with tier=minimal compact orientation usage and on-demand drill_down_ops expansion.",
+          "reason": "Re-reviewed OPERATIONS.md against final tree including v0.182.9 Dockerfile.decapod: tier=minimal compact orientation usage and on-demand drill_down_ops.",
           "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
           "spec_material_hash": "8e8c843ec0fd1586b7f8124e39b8d18b21469bbb216a722e366524b6d21a354c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md: #2274 preserves all mandates, governed_plan boundaries, resolved_authority, active authority_chain directives, and security orientation summary across every tier and rejects secret-bearing host_administered_duties fail-closed.",
+          "reason": "Re-reviewed SECURITY.md against final tree including v0.182.9 Dockerfile.decapod: preserves all mandates, governed_plan boundaries, resolved_authority, active authority_chain directives, and security orientation summary across all tiers.",
           "reviewed_code_fingerprint": "48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5",
-          "reviewed_diff_fingerprint": "c66a89335be00b60f3d4f5ad9d5548bce11984852a1bd3c981974d07f80bbf22",
+          "reviewed_diff_fingerprint": "c537b9a4f8beaafda8755ecdd2a5b5e64a251d96f0629afe9baefdbc6b285a8e",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1195,7 +1200,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796899444Z"
+      "updated_at": "1796901075Z"
     },
     "trajectory": {
       "active_boundaries": [
