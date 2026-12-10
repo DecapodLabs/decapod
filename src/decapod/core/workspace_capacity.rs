@@ -23,6 +23,80 @@ use std::process::Command;
 
 pub const CAPACITY_OVERRIDE_ENV: &str = "DECAPOD_CAPACITY_OVERRIDE_AUTHORITY";
 
+/// Explicit outcome of the bounded GC pass attempted during capacity admission (#2319).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AdmissionGcOutcome {
+    /// Bounded GC was not invoked (pressure did not require GC, or Cloud cutover skipped Local GC).
+    #[default]
+    NotInvoked,
+    /// Bounded GC skipped work because debounce was active.
+    Debounced,
+    /// Bounded GC hit its wall-clock or candidate budget before evaluating all candidates.
+    BudgetExhausted,
+    /// Bounded GC completed within budget and found no eligible reclaimable workspaces/scratch.
+    NoEligibleWork,
+    /// Bounded GC reclaimed one or more resources and completed within budget.
+    Reclaimed,
+    /// Bounded GC returned an error instead of completing normally.
+    Error,
+}
+
+impl AdmissionGcOutcome {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::NotInvoked => "not_invoked",
+            Self::Debounced => "debounced",
+            Self::BudgetExhausted => "budget_exhausted",
+            Self::NoEligibleWork => "no_eligible_work",
+            Self::Reclaimed => "reclaimed",
+            Self::Error => "error",
+        }
+    }
+}
+
+/// Actionable retry guidance when capacity admission refuses a new workspace (#2319).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AdmissionRetryDisposition {
+    /// Bounded GC exhausted its deadline/candidate budget; retrying admission or running `decapod workspace prune` can reclaim remaining eligible work.
+    RetryAfterGcBudgetExhausted,
+    /// Bounded GC failed (e.g. transient lock/storage error); inspect `gc_error` and retry once the underlying condition clears.
+    RetryAfterGcError,
+    /// Bounded GC was debounced; retry admission or run explicit `decapod workspace prune`.
+    RetryAfterGcDebounced,
+    /// Bounded GC reclaimed some resources while additional reclaimable bytes remain; retrying admission or pruning can recover.
+    RetryAfterPartialReclamation,
+    /// Bounded GC completed within budget with no remaining eligible work; admission stays refused until live work is merged/completed/removed or capacity limits change.
+    #[default]
+    ManualActionRequired,
+    /// Local GC was skipped on a Cloud cutover; reconcile workspace capacity on the accepted checkout before retrying.
+    ReconcileAcceptedCheckout,
+}
+
+impl AdmissionRetryDisposition {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::RetryAfterGcBudgetExhausted => "retry_after_gc_budget_exhausted",
+            Self::RetryAfterGcError => "retry_after_gc_error",
+            Self::RetryAfterGcDebounced => "retry_after_gc_debounced",
+            Self::RetryAfterPartialReclamation => "retry_after_partial_reclamation",
+            Self::ManualActionRequired => "manual_action_required",
+            Self::ReconcileAcceptedCheckout => "reconcile_accepted_checkout",
+        }
+    }
+
+    pub fn is_retryable(self) -> bool {
+        matches!(
+            self,
+            Self::RetryAfterGcBudgetExhausted
+                | Self::RetryAfterGcError
+                | Self::RetryAfterGcDebounced
+                | Self::RetryAfterPartialReclamation
+        )
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdmissionDiagnostics {
     pub code: String,
@@ -42,6 +116,28 @@ pub struct AdmissionDiagnostics {
     pub uncertain_bytes: u64,
     pub gc_invoked: bool,
     pub gc_reclaimed_bytes: u64,
+    #[serde(default)]
+    pub gc_outcome: AdmissionGcOutcome,
+    #[serde(default)]
+    pub gc_budget_exhausted: bool,
+    #[serde(default)]
+    pub gc_evaluated_candidates: usize,
+    #[serde(default)]
+    pub gc_remaining_candidates: usize,
+    #[serde(default)]
+    pub gc_elapsed_ms: u64,
+    #[serde(default)]
+    pub gc_reclaimed_count: usize,
+    #[serde(default)]
+    pub gc_skipped_count: usize,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gc_skipped_reasons: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gc_error: Option<String>,
+    #[serde(default)]
+    pub retry_disposition: AdmissionRetryDisposition,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub retry_guidance: String,
     pub override_authority_required: Option<String>,
 }
 
@@ -50,6 +146,9 @@ pub struct AdmissionDecision {
     pub isolation_mode: IsolationMode,
     pub gc_invoked: bool,
     pub gc_reclaimed_bytes: u64,
+    pub gc_outcome: AdmissionGcOutcome,
+    pub gc_budget_exhausted: bool,
+    pub gc_elapsed_ms: u64,
     pub forecast_bytes: u64,
     pub policy: WorkspaceConfigSection,
 }
@@ -169,6 +268,30 @@ pub fn admit_new_workspace(
     for_container: bool,
     workstream_id: Option<&str>,
 ) -> Result<AdmissionDecision, DecapodError> {
+    admit_new_workspace_with_gc(
+        repo,
+        workspace_parent,
+        base_commit,
+        for_container,
+        workstream_id,
+        |target_repo| workspace_gc::reconcile_bounded(target_repo, "capacity.admission", true),
+    )
+}
+
+/// Admit a new workspace allocation using a caller-supplied bounded GC executor (#2319).
+/// Preserves all committed capacity limits while allowing deterministic instrumentation
+/// and testing of GC budget exhaustion, GC errors, and non-eligible refusals.
+pub fn admit_new_workspace_with_gc<F>(
+    repo: &Path,
+    workspace_parent: &Path,
+    base_commit: &str,
+    for_container: bool,
+    workstream_id: Option<&str>,
+    gc_runner: F,
+) -> Result<AdmissionDecision, DecapodError>
+where
+    F: FnOnce(&Path) -> Result<workspace_gc::GcReport, DecapodError>,
+{
     let policy = load_committed_workspace_policy(repo, base_commit)?;
     let fs_stats = workspace_storage::inspect_filesystem(workspace_parent).ok();
     let isolation_mode = select_isolation_mode(&policy, for_container, fs_stats.as_ref());
@@ -185,6 +308,9 @@ pub fn admit_new_workspace(
             isolation_mode,
             gc_invoked: false,
             gc_reclaimed_bytes: 0,
+            gc_outcome: AdmissionGcOutcome::NotInvoked,
+            gc_budget_exhausted: false,
+            gc_elapsed_ms: 0,
             forecast_bytes: 0,
             policy,
         });
@@ -211,6 +337,9 @@ pub fn admit_new_workspace(
             isolation_mode,
             gc_invoked: false,
             gc_reclaimed_bytes: 0,
+            gc_outcome: AdmissionGcOutcome::NotInvoked,
+            gc_budget_exhausted: false,
+            gc_elapsed_ms: 0,
             forecast_bytes: 0,
             policy,
         });
@@ -236,12 +365,44 @@ pub fn admit_new_workspace(
 
     let mut gc_invoked = false;
     let mut gc_reclaimed_bytes = 0u64;
+    let mut gc_outcome = AdmissionGcOutcome::NotInvoked;
+    let mut gc_budget_exhausted = false;
+    let mut gc_evaluated_candidates = 0usize;
+    let mut gc_remaining_candidates = 0usize;
+    let mut gc_elapsed_ms = 0u64;
+    let mut gc_reclaimed_count = 0usize;
+    let mut gc_skipped_count = 0usize;
+    let mut gc_skipped_reasons: Vec<String> = Vec::new();
+    let mut gc_error: Option<String> = None;
+
     // The accepted checkout owns reclamation. A Cloud cutover still measures
     // host capacity and denies over-budget allocation without running Local GC.
     if needs_gc && !cloud_cutover {
         gc_invoked = true;
-        if let Ok(gc_report) = workspace_gc::reconcile_bounded(repo, "capacity.admission", true) {
-            gc_reclaimed_bytes = gc_report.physical_bytes_reclaimed;
+        match gc_runner(repo) {
+            Ok(gc_report) => {
+                gc_reclaimed_bytes = gc_report.physical_bytes_reclaimed;
+                gc_budget_exhausted = gc_report.budget_exhausted;
+                gc_evaluated_candidates = gc_report.evaluated_candidates;
+                gc_remaining_candidates = gc_report.remaining_candidates;
+                gc_elapsed_ms = gc_report.elapsed_ms;
+                gc_reclaimed_count = gc_report.reclaimed.len();
+                gc_skipped_count = gc_report.skipped.len();
+                let mut reasons: std::collections::BTreeSet<String> =
+                    std::collections::BTreeSet::new();
+                for skipped in &gc_report.skipped {
+                    let trimmed = skipped.reason.trim();
+                    if !trimmed.is_empty() {
+                        reasons.insert(trimmed.to_string());
+                    }
+                }
+                gc_skipped_reasons = reasons.into_iter().take(16).collect();
+                gc_outcome = classify_gc_report_outcome(&gc_report);
+            }
+            Err(error) => {
+                gc_outcome = AdmissionGcOutcome::Error;
+                gc_error = Some(error.to_string());
+            }
         }
         // Re-measure after bounded GC pass
         available_bytes = fs2::available_space(workspace_parent).map_err(|error| {
@@ -253,6 +414,18 @@ pub fn admit_new_workspace(
         active_workspaces = count_active_workspaces(repo, &storage);
         workstream_bytes = measure_workstream_bytes(repo, workstream_id, &storage, cloud_cutover)?;
     }
+
+    let (retry_disposition, retry_guidance) = classify_retry_disposition(
+        cloud_cutover,
+        gc_outcome,
+        gc_elapsed_ms,
+        gc_evaluated_candidates,
+        gc_remaining_candidates,
+        gc_reclaimed_count,
+        gc_skipped_count,
+        &gc_skipped_reasons,
+        storage.totals.reclaimable_bytes,
+    );
 
     let diag = AdmissionDiagnostics {
         code: String::new(),
@@ -272,6 +445,17 @@ pub fn admit_new_workspace(
         uncertain_bytes: storage.totals.uncertain_bytes,
         gc_invoked,
         gc_reclaimed_bytes,
+        gc_outcome,
+        gc_budget_exhausted,
+        gc_evaluated_candidates,
+        gc_remaining_candidates,
+        gc_elapsed_ms,
+        gc_reclaimed_count,
+        gc_skipped_count,
+        gc_skipped_reasons,
+        gc_error,
+        retry_disposition,
+        retry_guidance,
         override_authority_required: policy.override_authority.clone(),
     };
 
@@ -282,7 +466,11 @@ pub fn admit_new_workspace(
         let mut d = diag;
         d.code = "WORKSPACE_DISK_SPACE_LOW".to_string();
         return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available_bytes} available bytes; the committed workspace.min_free_bytes requires {required} | diagnostics={}",
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available_bytes} available bytes; the committed workspace.min_free_bytes requires {required}; gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={} | diagnostics={}",
+            d.gc_outcome.as_str(),
+            d.gc_budget_exhausted,
+            d.gc_remaining_candidates,
+            d.retry_disposition.as_str(),
             serde_json::to_string(&d).unwrap_or_default()
         )));
     }
@@ -297,11 +485,15 @@ pub fn admit_new_workspace(
         let mut d = diag;
         d.code = "WORKSPACE_CAPACITY_EXCEEDED".to_string();
         return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_CAPACITY_EXCEEDED: projected repository physical bytes ({} + {forecast_bytes}) exceed committed workspace.repo_budget_bytes ({budget}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} | diagnostics={}",
+            "WORKSPACE_CAPACITY_EXCEEDED: projected repository physical bytes ({} + {forecast_bytes}) exceed committed workspace.repo_budget_bytes ({budget}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={} | diagnostics={}",
             storage.totals.physical_bytes,
             storage.totals.live_bytes,
             storage.totals.reclaimable_bytes,
             storage.totals.uncertain_bytes,
+            d.gc_outcome.as_str(),
+            d.gc_budget_exhausted,
+            d.gc_remaining_candidates,
+            d.retry_disposition.as_str(),
             serde_json::to_string(&d).unwrap_or_default()
         )));
     }
@@ -314,10 +506,14 @@ pub fn admit_new_workspace(
         let mut d = diag;
         d.code = "WORKSPACE_CAPACITY_EXCEEDED".to_string();
         return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_CAPACITY_EXCEEDED: projected workstream physical bytes ({workstream_bytes} + {forecast_bytes}) exceed committed workspace.workstream_budget_bytes ({budget}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} | diagnostics={}",
+            "WORKSPACE_CAPACITY_EXCEEDED: projected workstream physical bytes ({workstream_bytes} + {forecast_bytes}) exceed committed workspace.workstream_budget_bytes ({budget}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={} | diagnostics={}",
             storage.totals.live_bytes,
             storage.totals.reclaimable_bytes,
             storage.totals.uncertain_bytes,
+            d.gc_outcome.as_str(),
+            d.gc_budget_exhausted,
+            d.gc_remaining_candidates,
+            d.retry_disposition.as_str(),
             serde_json::to_string(&d).unwrap_or_default()
         )));
     }
@@ -330,10 +526,14 @@ pub fn admit_new_workspace(
         let mut d = diag;
         d.code = "WORKSPACE_CAPACITY_EXCEEDED".to_string();
         return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_CAPACITY_EXCEEDED: active managed workspaces ({active_workspaces}) reached committed workspace.max_concurrent_workspaces ({max_ws}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} | diagnostics={}",
+            "WORKSPACE_CAPACITY_EXCEEDED: active managed workspaces ({active_workspaces}) reached committed workspace.max_concurrent_workspaces ({max_ws}); live_bytes={} reclaimable_bytes={} uncertain_bytes={} gc_outcome={} gc_budget_exhausted={} gc_remaining_candidates={} retry_disposition={} | diagnostics={}",
             storage.totals.live_bytes,
             storage.totals.reclaimable_bytes,
             storage.totals.uncertain_bytes,
+            d.gc_outcome.as_str(),
+            d.gc_budget_exhausted,
+            d.gc_remaining_candidates,
+            d.retry_disposition.as_str(),
             serde_json::to_string(&d).unwrap_or_default()
         )));
     }
@@ -342,9 +542,90 @@ pub fn admit_new_workspace(
         isolation_mode,
         gc_invoked,
         gc_reclaimed_bytes,
+        gc_outcome,
+        gc_budget_exhausted,
+        gc_elapsed_ms,
         forecast_bytes,
         policy,
     })
+}
+
+fn classify_gc_report_outcome(report: &workspace_gc::GcReport) -> AdmissionGcOutcome {
+    if report.debounced {
+        AdmissionGcOutcome::Debounced
+    } else if report.budget_exhausted
+        && (report.remaining_candidates > 0
+            || (report.reclaimed.is_empty() && report.physical_bytes_reclaimed == 0))
+    {
+        AdmissionGcOutcome::BudgetExhausted
+    } else if !report.reclaimed.is_empty() || report.physical_bytes_reclaimed > 0 {
+        AdmissionGcOutcome::Reclaimed
+    } else {
+        AdmissionGcOutcome::NoEligibleWork
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn classify_retry_disposition(
+    cloud_cutover: bool,
+    gc_outcome: AdmissionGcOutcome,
+    gc_elapsed_ms: u64,
+    gc_evaluated_candidates: usize,
+    gc_remaining_candidates: usize,
+    gc_reclaimed_count: usize,
+    gc_skipped_count: usize,
+    gc_skipped_reasons: &[String],
+    reclaimable_bytes: u64,
+) -> (AdmissionRetryDisposition, String) {
+    match gc_outcome {
+        AdmissionGcOutcome::NotInvoked if cloud_cutover => (
+            AdmissionRetryDisposition::ReconcileAcceptedCheckout,
+            "Local bounded GC is skipped during Cloud cutover; reconcile or prune eligible workspaces on the accepted checkout and retry admission.".to_string(),
+        ),
+        AdmissionGcOutcome::NotInvoked => (
+            AdmissionRetryDisposition::ManualActionRequired,
+            "Bounded GC was not invoked; inspect workspace capacity budgets and active workspaces before retrying.".to_string(),
+        ),
+        AdmissionGcOutcome::Debounced => (
+            AdmissionRetryDisposition::RetryAfterGcDebounced,
+            "Bounded GC was debounced before reclaiming capacity; retry admission or run `decapod workspace prune`.".to_string(),
+        ),
+        AdmissionGcOutcome::BudgetExhausted => (
+            AdmissionRetryDisposition::RetryAfterGcBudgetExhausted,
+            format!(
+                "Bounded GC exhausted its deadline/candidate budget after {gc_elapsed_ms}ms (evaluated={gc_evaluated_candidates}, remaining={gc_remaining_candidates}, reclaimed={gc_reclaimed_count}); retry admission or run `decapod workspace prune` to reclaim remaining eligible work."
+            ),
+        ),
+        AdmissionGcOutcome::Error => (
+            AdmissionRetryDisposition::RetryAfterGcError,
+            "Bounded GC returned an error during admission; inspect `gc_error`, resolve the underlying lock or storage condition, and retry admission or run `decapod workspace prune`.".to_string(),
+        ),
+        AdmissionGcOutcome::Reclaimed if reclaimable_bytes > 0 => (
+            AdmissionRetryDisposition::RetryAfterPartialReclamation,
+            format!(
+                "Bounded GC reclaimed {gc_reclaimed_count} resource(s) and {reclaimable_bytes} reclaimable bytes remain; retry admission or run `decapod workspace prune`."
+            ),
+        ),
+        AdmissionGcOutcome::Reclaimed => (
+            AdmissionRetryDisposition::ManualActionRequired,
+            format!(
+                "Bounded GC completed within budget and reclaimed {gc_reclaimed_count} resource(s), but committed capacity limits remain exceeded; merge/complete live workspaces or adjust committed capacity policy."
+            ),
+        ),
+        AdmissionGcOutcome::NoEligibleWork => {
+            let guidance = if gc_skipped_reasons.is_empty() {
+                format!(
+                    "Bounded GC completed within budget ({gc_elapsed_ms}ms, evaluated={gc_evaluated_candidates}, skipped={gc_skipped_count}) with no eligible reclaimable work; merge/complete live workspaces or adjust committed capacity policy."
+                )
+            } else {
+                format!(
+                    "Bounded GC completed within budget ({gc_elapsed_ms}ms, evaluated={gc_evaluated_candidates}, skipped={gc_skipped_count}, reasons={}) with no eligible reclaimable work; resolve preserved workspace blockers or adjust committed capacity policy.",
+                    gc_skipped_reasons.join(",")
+                )
+            };
+            (AdmissionRetryDisposition::ManualActionRequired, guidance)
+        }
+    }
 }
 
 fn pressure_exceeds_policy(

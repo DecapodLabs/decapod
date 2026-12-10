@@ -1120,6 +1120,8 @@ fn test_capacity_budgets_auto_gc_before_denial_and_n_agent_waves_convergence() {
     assert!(msg.contains("reclaimable_bytes"), "{msg}");
     assert!(msg.contains("live_bytes"), "{msg}");
     assert!(msg.contains("uncertain_bytes"), "{msg}");
+    assert!(msg.contains("gc_outcome="), "{msg}");
+    assert!(msg.contains("retry_disposition="), "{msg}");
 }
 
 #[test]
@@ -2038,4 +2040,319 @@ fn standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs() {
         git(&annotated, &["cat-file", "-t", "refs/tags/local-review"]),
         "tag"
     );
+}
+
+fn parse_admission_diagnostics(
+    err: &decapod::core::error::DecapodError,
+) -> workspace_capacity::AdmissionDiagnostics {
+    let msg = err.to_string();
+    let (_, payload) = msg
+        .split_once(" | diagnostics=")
+        .unwrap_or_else(|| panic!("expected structured diagnostics in error: {msg}"));
+    serde_json::from_str(payload)
+        .unwrap_or_else(|e| panic!("failed to parse AdmissionDiagnostics JSON ({e}): {payload}"))
+}
+
+fn setup_two_workspace_capacity_fixture(main_repo: &Path) -> (String, PathBuf) {
+    init_fixture_repo(main_repo);
+    fs::write(
+        main_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[workspace]\nmax_concurrent_workspaces = 2\nmin_free_bytes = 1\n",
+    )
+    .unwrap();
+    git(main_repo, &["add", ".decapod/config.toml"]);
+    git(
+        main_repo,
+        &["commit", "-qm", "set max_concurrent_workspaces=2"],
+    );
+    let base_oid = git(main_repo, &["rev-parse", "master"]);
+    let workspaces_dir = main_repo.join(".decapod/workspaces");
+    (base_oid, workspaces_dir)
+}
+
+#[test]
+fn capacity_admission_reports_gc_budget_exhaustion_and_admits_on_retry_2319() {
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("cap-budget-2319");
+    let (base_oid, workspaces_dir) = setup_two_workspace_capacity_fixture(&main_repo);
+
+    let _w1 = create_registered_worktree(&main_repo, "cap-2319-m1", "agent/cap2319/m1");
+    let _w2 = create_registered_worktree(&main_repo, "cap-2319-m2", "agent/cap2319/m2");
+
+    // Exhaust the bounded GC wall-clock deadline while leaving both reclaimable worktrees intact.
+    let err = workspace_capacity::admit_new_workspace_with_gc(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+        |repo| {
+            workspace_gc::run_gc(
+                repo,
+                &GcOptions {
+                    dry_run: false,
+                    max_wall_clock: Some(Duration::from_nanos(1)),
+                    max_candidates: Some(32),
+                    trigger: "capacity.admission".to_string(),
+                    ..Default::default()
+                },
+            )
+        },
+    )
+    .expect_err("exhausted bounded GC must still enforce committed max_concurrent_workspaces=2");
+
+    let msg = err.to_string();
+    assert!(msg.contains("WORKSPACE_CAPACITY_EXCEEDED"), "{msg}");
+    assert!(msg.contains("gc_outcome=budget_exhausted"), "{msg}");
+    assert!(msg.contains("gc_budget_exhausted=true"), "{msg}");
+    assert!(
+        msg.contains("retry_disposition=retry_after_gc_budget_exhausted"),
+        "{msg}"
+    );
+
+    let diag = parse_admission_diagnostics(&err);
+    assert!(diag.gc_invoked);
+    assert_eq!(diag.gc_reclaimed_bytes, 0);
+    assert_eq!(
+        diag.gc_outcome,
+        workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+    );
+    assert!(diag.gc_budget_exhausted);
+    assert!(diag.gc_remaining_candidates >= 2, "{diag:?}");
+    assert!(diag.gc_error.is_none());
+    assert_eq!(
+        diag.retry_disposition,
+        workspace_capacity::AdmissionRetryDisposition::RetryAfterGcBudgetExhausted
+    );
+    assert!(diag.retry_disposition.is_retryable());
+    assert!(
+        diag.retry_guidance.contains("decapod workspace prune"),
+        "{}",
+        diag.retry_guidance
+    );
+
+    // Retrying with the default bounded GC deadline reclaims both merged worktrees and admits.
+    let admitted = workspace_capacity::admit_new_workspace(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+    )
+    .expect("retry after budget exhaustion must reclaim merged worktrees and admit");
+    assert!(admitted.gc_invoked);
+    assert!(admitted.gc_reclaimed_bytes > 0);
+    assert!(
+        matches!(
+            admitted.gc_outcome,
+            workspace_capacity::AdmissionGcOutcome::Reclaimed
+                | workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+        ),
+        "unexpected admitted gc_outcome: {:?}",
+        admitted.gc_outcome
+    );
+}
+
+#[test]
+fn capacity_admission_reports_gc_error_without_swallowing_and_recovers_on_retry_2319() {
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("cap-error-2319");
+    let (base_oid, workspaces_dir) = setup_two_workspace_capacity_fixture(&main_repo);
+
+    let _w1 = create_registered_worktree(&main_repo, "cap-err-m1", "agent/caperr/m1");
+    let _w2 = create_registered_worktree(&main_repo, "cap-err-m2", "agent/caperr/m2");
+
+    let err = workspace_capacity::admit_new_workspace_with_gc(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+        |_repo| {
+            Err(decapod::core::error::DecapodError::ValidationError(
+                "WORKSPACE_GC_PROGRESS_UNAVAILABLE: simulated transient lock contention".into(),
+            ))
+        },
+    )
+    .expect_err("GC failure must fail closed against committed max_concurrent_workspaces=2");
+
+    let msg = err.to_string();
+    assert!(msg.contains("WORKSPACE_CAPACITY_EXCEEDED"), "{msg}");
+    assert!(msg.contains("gc_outcome=error"), "{msg}");
+    assert!(
+        msg.contains("retry_disposition=retry_after_gc_error"),
+        "{msg}"
+    );
+
+    let diag = parse_admission_diagnostics(&err);
+    assert!(diag.gc_invoked);
+    assert_eq!(diag.gc_reclaimed_bytes, 0);
+    assert_eq!(
+        diag.gc_outcome,
+        workspace_capacity::AdmissionGcOutcome::Error
+    );
+    assert!(!diag.gc_budget_exhausted);
+    assert!(
+        diag.gc_error
+            .as_deref()
+            .is_some_and(|e| e.contains("simulated transient lock contention")),
+        "{diag:?}"
+    );
+    assert_eq!(
+        diag.retry_disposition,
+        workspace_capacity::AdmissionRetryDisposition::RetryAfterGcError
+    );
+    assert!(diag.retry_disposition.is_retryable());
+
+    // Once the transient GC failure clears, normal admission reclaims and succeeds.
+    let admitted = workspace_capacity::admit_new_workspace(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+    )
+    .expect("retry after GC error clears must reclaim and admit");
+    assert!(admitted.gc_invoked);
+    assert!(admitted.gc_reclaimed_bytes > 0);
+    assert!(
+        matches!(
+            admitted.gc_outcome,
+            workspace_capacity::AdmissionGcOutcome::Reclaimed
+                | workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+        ),
+        "unexpected admitted gc_outcome: {:?}",
+        admitted.gc_outcome
+    );
+}
+
+#[test]
+fn capacity_admission_distinguishes_no_eligible_work_and_parallel_recovery_2319() {
+    // 1. Safe refusal when active live worktrees are genuinely non-reclaimable.
+    let tmp_live = tempdir().unwrap();
+    let live_repo = tmp_live.path().join("cap-live-2319");
+    let (base_oid, workspaces_dir) = setup_two_workspace_capacity_fixture(&live_repo);
+
+    let live1 = create_registered_worktree(&live_repo, "cap-live-1", "agent/caplive/l1");
+    fs::write(live1.join("a.txt"), "live1\n").unwrap();
+    git(&live1, &["add", "a.txt"]);
+    git(&live1, &["commit", "-qm", "live1"]);
+    let live2 = create_registered_worktree(&live_repo, "cap-live-2", "agent/caplive/l2");
+    fs::write(live2.join("b.txt"), "live2\n").unwrap();
+    git(&live2, &["add", "b.txt"]);
+    git(&live2, &["commit", "-qm", "live2"]);
+
+    // 1. Safe refusal when active live worktrees are genuinely non-reclaimable.
+    // Use an explicit generous wall-clock budget so parallel test host contention
+    // cannot turn the no-eligible-work control into a budget-exhausted pass.
+    let err = workspace_capacity::admit_new_workspace_with_gc(
+        &live_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+        |repo| {
+            workspace_gc::run_gc(
+                repo,
+                &GcOptions {
+                    dry_run: false,
+                    max_wall_clock: Some(Duration::from_secs(30)),
+                    max_candidates: Some(32),
+                    trigger: "capacity.admission".to_string(),
+                    ..Default::default()
+                },
+            )
+        },
+    )
+    .expect_err("unmerged live workspaces must never be reclaimed");
+    let diag = parse_admission_diagnostics(&err);
+    assert!(diag.gc_invoked);
+    assert_eq!(diag.gc_reclaimed_bytes, 0);
+    assert_eq!(
+        diag.gc_outcome,
+        workspace_capacity::AdmissionGcOutcome::NoEligibleWork
+    );
+    assert!(!diag.gc_budget_exhausted);
+    assert_eq!(diag.gc_evaluated_candidates, 2, "{diag:?}");
+    assert_eq!(diag.gc_remaining_candidates, 0, "{diag:?}");
+    assert!(diag.gc_error.is_none());
+    assert_eq!(
+        diag.retry_disposition,
+        workspace_capacity::AdmissionRetryDisposition::ManualActionRequired
+    );
+    assert!(!diag.retry_disposition.is_retryable());
+
+    // 2. Parallel instrumentation across 4 concurrent fixtures verifying truthful diagnostics
+    //    on budget expiry and eventual admission on retry.
+    let mut handles = Vec::new();
+    for worker in 0..4usize {
+        handles.push(std::thread::spawn(move || {
+            let tmp = tempdir().unwrap();
+            let repo = tmp.path().join(format!("parallel-cap-{worker}"));
+            let (oid, ws_dir) = setup_two_workspace_capacity_fixture(&repo);
+            let _m1 = create_registered_worktree(
+                &repo,
+                &format!("p-{worker}-m1"),
+                &format!("agent/p{worker}/m1"),
+            );
+            let _m2 = create_registered_worktree(
+                &repo,
+                &format!("p-{worker}-m2"),
+                &format!("agent/p{worker}/m2"),
+            );
+
+            if worker % 2 == 0 {
+                let first_err = workspace_capacity::admit_new_workspace_with_gc(
+                    &repo,
+                    &ws_dir,
+                    &oid,
+                    false,
+                    None,
+                    |r| {
+                        workspace_gc::run_gc(
+                            r,
+                            &GcOptions {
+                                dry_run: false,
+                                max_wall_clock: Some(Duration::from_nanos(1)),
+                                max_candidates: Some(32),
+                                trigger: "capacity.admission".to_string(),
+                                ..Default::default()
+                            },
+                        )
+                    },
+                )
+                .unwrap_err();
+                let d = parse_admission_diagnostics(&first_err);
+                assert_eq!(
+                    d.gc_outcome,
+                    workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+                );
+                assert!(d.retry_disposition.is_retryable());
+            }
+
+            // Bounded retry loop using the production admission entrypoint.
+            let mut admitted = None;
+            for _attempt in 0..3 {
+                match workspace_capacity::admit_new_workspace(&repo, &ws_dir, &oid, false, None) {
+                    Ok(decision) => {
+                        admitted = Some(decision);
+                        break;
+                    }
+                    Err(retry_err) => {
+                        let d = parse_admission_diagnostics(&retry_err);
+                        assert!(
+                            d.retry_disposition.is_retryable(),
+                            "parallel reclaimable fixture produced non-retryable refusal: {d:?}"
+                        );
+                    }
+                }
+            }
+            let decision = admitted.expect("parallel reclaimable fixture must eventually admit");
+            assert!(decision.gc_invoked);
+            assert!(decision.gc_reclaimed_bytes > 0);
+        }));
+    }
+    for handle in handles {
+        handle.join().expect("parallel capacity worker panicked");
+    }
 }
