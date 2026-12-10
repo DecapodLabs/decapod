@@ -274,3 +274,125 @@ fn public_health_get_and_list_use_current_proofs_and_cache_resolved_ids() {
         .unwrap();
     assert_eq!(cached_id, "proof");
 }
+
+#[test]
+fn issue_2196_ancillary_health_cache_degradation_does_not_block_verified_completion() {
+    use crate::core::obligation;
+
+    let dir = tempdir().unwrap();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: dir.path().to_path_buf(),
+    };
+    initialize_health_db(&store.root).unwrap();
+    obligation::initialize_obligation_db(&store.root).unwrap();
+    policy::initialize_policy_db(&store.root).unwrap();
+
+    assert_eq!(
+        ensure_claim(
+            &store,
+            "agent-2196",
+            "proof.cache-test",
+            "cache-test",
+            "REQUIRED",
+            ".decapod/config.toml"
+        )
+        .unwrap(),
+        ClaimSyncOutcome::Created
+    );
+    assert_eq!(
+        ensure_claim(
+            &store,
+            "agent-2196",
+            "proof.cache-test",
+            "cache-test",
+            "REQUIRED",
+            ".decapod/config.toml"
+        )
+        .unwrap(),
+        ClaimSyncOutcome::AlreadyExistsIdempotent
+    );
+    let conflict = ensure_claim(
+        &store,
+        "agent-2196",
+        "proof.cache-test",
+        "cache-test",
+        "REQUIRED",
+        ".decapod/proofs.toml",
+    )
+    .unwrap_err();
+    assert!(
+        conflict.to_string().contains("PROOF_CLAIM_CONFLICT"),
+        "{conflict}"
+    );
+
+    let invalid = ensure_claim(&store, "agent-2196", " ", "subj", "REQUIRED", "prov").unwrap_err();
+    assert!(
+        invalid.to_string().contains("PROOF_CLAIM_INVALID"),
+        "{invalid}"
+    );
+
+    let now = crate::core::time::now_epoch_z();
+    let input = ObservedProofRecordInput {
+        operation_id: "op-cache-test-01",
+        actor_id: "agent-2196",
+        claim_id: "proof.cache-test",
+        ts: &now,
+        surface: "cargo test",
+        result: "pass",
+        sla_seconds: 3600,
+        provenance: "observed_execution",
+        scope: None,
+        task_id: None,
+        commit_sha: Some("deadbeef"),
+        proof_definition_digest: Some("sha256:abc"),
+        authority: Some(".decapod/config.toml"),
+    };
+    assert_eq!(
+        record_observed_proof_with_operation_id(&store, &input).unwrap(),
+        ProofObservationWriteOutcome::Recorded
+    );
+    assert_eq!(
+        record_observed_proof_with_operation_id(&store, &input).unwrap(),
+        ProofObservationWriteOutcome::AlreadyRecordedIdempotent
+    );
+
+    let obl_id = obligation::add_obligation(
+        &store,
+        "intent:cache-boundary",
+        "medium",
+        "",
+        "proof.cache-test",
+    )
+    .unwrap();
+    obligation::complete_obligation(&store, &obl_id, "commit-root-1").unwrap();
+
+    // Inject failure ONLY on the ancillary non-authoritative health_cache projection.
+    let conn = db::Connection::open(health_db_path(&store.root)).unwrap();
+    conn.execute(
+        "CREATE TRIGGER reject_health_cache BEFORE INSERT ON health_cache BEGIN SELECT RAISE(ABORT, 'injected_cache_failure'); END",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+
+    // Authoritative read still returns VERIFIED and truthfully reports projection degradation.
+    let read = get_health_with_projection_status(&store, "proof.cache-test").unwrap();
+    assert_eq!(read.state, HealthState::VERIFIED);
+    let deg = read
+        .projection_degradation
+        .expect("ancillary projection degradation must be reported");
+    assert_eq!(deg.projection, "health_cache");
+    assert!(deg.authoritative_complete);
+    assert!(deg.degraded);
+    assert!(
+        deg.error.contains("HEALTH_CACHE_PROJECTION_DEGRADED"),
+        "{}",
+        deg.error
+    );
+
+    // Obligation readiness remains MET (never falsely blocked by ancillary cache degradation).
+    let obl_status = obligation::derive_obligation_status(&store, &obl_id).unwrap();
+    assert!(obl_status.proofs_satisfied);
+    assert_eq!(obl_status.derived_status, obligation::ObligationStatus::Met);
+}
