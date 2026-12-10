@@ -1101,6 +1101,14 @@
         "src/decapod/core/workspace_gc.rs",
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
+    },
+    "issue-2034-unique-git": {
+      "statement": "The retirement collector preserves standalone clones with private refs, tag objects, or reflog-only history while allowing integrated clean clones to retire.",
+      "falsifier": "The fixture deletes a clone with private history or fails to retire the otherwise eligible integrated clone.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1128,6 +1136,11 @@
       "id": "workspace-unique-git-merge-2337",
       "summary": "Integrate accepted bounded workspace reclamation",
       "input_digest": "sha256:01d2332f00b2becdbba3d2678534c9f0872bf68010cd457bdc5a2791ebcd1e36"
+    },
+    {
+      "id": "issue-2034-unique-git-reviewed-2337",
+      "summary": "Record standalone Git history preservation verification",
+      "input_digest": "sha256:e49746378b7658e1894774f2fd51334a3a2487042400f840c4a9f245558a1c9d"
     }
   ],
   "intents": {
@@ -1317,33 +1330,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "dd710a5ab96d60d530d035c0478ee512c8adda980e6ff995e00b16ad7e76f352",
-          "reviewed_diff_fingerprint": "0a7e96bff52b2d010e9f6fc2fa7693233a0bba11daa30f4520ec320ca7d86593",
+          "reason": "The existing collector verifies standalone Git refs and reflogs before removal within the existing public interfaces and custody boundaries.",
+          "reviewed_code_fingerprint": "1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8",
+          "reviewed_diff_fingerprint": "cb31ffa61b68feb078b6ec95d52a08548a3f390deff0af19227460ca78448169",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "dd710a5ab96d60d530d035c0478ee512c8adda980e6ff995e00b16ad7e76f352",
-          "reviewed_diff_fingerprint": "0a7e96bff52b2d010e9f6fc2fa7693233a0bba11daa30f4520ec320ca7d86593",
+          "reason": "The existing collector verifies standalone Git refs and reflogs before removal within the existing public interfaces and custody boundaries.",
+          "reviewed_code_fingerprint": "1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8",
+          "reviewed_diff_fingerprint": "cb31ffa61b68feb078b6ec95d52a08548a3f390deff0af19227460ca78448169",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The authored workspace operation section describes this candidate after integrating the accepted ledger and capacity checks.",
-          "reviewed_code_fingerprint": "dd710a5ab96d60d530d035c0478ee512c8adda980e6ff995e00b16ad7e76f352",
-          "reviewed_diff_fingerprint": "0a7e96bff52b2d010e9f6fc2fa7693233a0bba11daa30f4520ec320ca7d86593",
-          "spec_material_hash": "a63f5aca87b26f6742c2092e77c25882128679b1065dd9d4f94a50920db8ec7b"
+          "reason": "Document preservation of unique references and reflog-only history.",
+          "reviewed_code_fingerprint": "1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8",
+          "reviewed_diff_fingerprint": "cb31ffa61b68feb078b6ec95d52a08548a3f390deff0af19227460ca78448169",
+          "spec_material_hash": "67e15c904683e8e9ed3413616f41bc11afe217fcb63220c59d035216f4758206"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "dd710a5ab96d60d530d035c0478ee512c8adda980e6ff995e00b16ad7e76f352",
-          "reviewed_diff_fingerprint": "0a7e96bff52b2d010e9f6fc2fa7693233a0bba11daa30f4520ec320ca7d86593",
+          "reason": "The existing collector verifies standalone Git refs and reflogs before removal within the existing public interfaces and custody boundaries.",
+          "reviewed_code_fingerprint": "1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8",
+          "reviewed_diff_fingerprint": "cb31ffa61b68feb078b6ec95d52a08548a3f390deff0af19227460ca78448169",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1355,7 +1368,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796812462Z"
+      "updated_at": "1796868726Z"
     },
     "trajectory": {
       "active_boundaries": [
