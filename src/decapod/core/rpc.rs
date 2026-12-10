@@ -274,6 +274,22 @@ pub struct WorkspacePublishResult {
 }
 
 // Context Subsystem
+/// Explicit projection tier for `context.resolve` (#2274).
+///
+/// Context tiers are bounded projections of the same semantic contract, never
+/// different governance realities: `Minimal` trims redundant copies and verbose
+/// spec prose for constrained/small-window models while retaining accepted
+/// intent, obligations, authority, custody/scope, proof hooks, and drill-down
+/// pointers.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ContextProjectionTier {
+    Minimal,
+    #[default]
+    Standard,
+    Full,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ContextResolveParams {
     #[serde(default)]
@@ -283,10 +299,16 @@ pub struct ContextResolveParams {
     pub intent_tags: Option<Vec<String>>,
     pub query: Option<String>,
     pub limit: Option<usize>,
+    #[serde(default)]
+    pub tier: Option<ContextProjectionTier>,
+    #[serde(default)]
+    pub host_administered_duties: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ContextResolveResult {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tier: Option<ContextProjectionTier>,
     pub governed_plan: GovernedPlanContext,
     #[serde(default)]
     pub knowledge: crate::plugins::knowledge::KnowledgeContext,
@@ -298,6 +320,12 @@ pub struct ContextResolveResult {
     pub selection: crate::core::docs::ContextSelection,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authority_chain: Option<crate::core::org_overlay::AuthorityChainProvenance>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub omitted_sections: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drill_down_ops: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub runtime_administered_duties: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
