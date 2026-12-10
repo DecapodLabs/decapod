@@ -1,5 +1,10 @@
 # Operations
 
+## Attaching & Detaching Externally Provisioned Worktrees via RPC and Native Boundary (#2270)
+
+- **RPC / Interop negotiation**: External orchestrators discover `rpc:workspace.attach` and `rpc:workspace.detach` via `decapod rpc --op interop.manifest`, verify zero guard drift via `interop.drift.check`, and bind/release custody via `decapod rpc --op workspace.attach --params '{"task_id":"<id>","external_ref":"<ref>"}'` and `decapod rpc --op workspace.detach --params '{}'`.
+- **Cooperative native boundary**: Hosts using `decapod.native-boundary.v1` invoke `decapod infer boundary --input <json>` with `boundary.kind = "workspace_attach"` or `"workspace_detach"`. Detach releases custody without deleting or mutating external worktree files and fails closed on Decapod-managed worktrees.
+
 ## Managing Workspace Storage, Post-Merge GC, Dactyl 0.24.0 Cleanup Drivers, and Legacy Backfill (#2034, #2035)
 
 - **Inspect physical storage & amplification**: Run `decapod workspace storage --json` (or RPC `workspace.storage`) to inspect allocated physical bytes (`blocks * 512`), apparent vs shared/COW bytes, hardlink deduplication, and all nine #2035 categories without modifying repository state.
@@ -590,7 +595,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
