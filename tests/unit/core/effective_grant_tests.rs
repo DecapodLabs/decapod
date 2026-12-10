@@ -977,6 +977,7 @@ fn readiness_reports_a_refused_publication_grant() {
             agent_guidance: ValidationGuidance::for_outcome(true),
             stage_dispositions: Vec::new(),
             laya_readiness: None,
+            carrier: None,
         };
         crate::finalize_workbranch_readiness(&store, root, actor, None, &mut report);
         report
