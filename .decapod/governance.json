@@ -1405,6 +1405,11 @@
       "id": "chk_merge_2345",
       "summary": "Reconciled origin/master (#2345) into #2294 with refreshed manifest, specs, and canonical spec reviews",
       "input_digest": "sha256:bdcb0f59e87d7e53acbdc0e1a767e34530481601ea598f6820dc928074b3fb62"
+    },
+    {
+      "id": "chk_post_merge_2345_spec_reviews",
+      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2345) diff fingerprint",
+      "input_digest": "sha256:20501258885a807db0d5c5475ecfde015c1df37a5f8b227bd8ff3fef08c15b07"
     }
   ],
   "intents": {
@@ -1450,17 +1455,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled origin/master (#2345) and #2294 architecture specs cleanly with refreshed codebase attestation.",
+          "reason": "Verified #2294 architecture specs against post-merge diff with origin/master (#2345).",
           "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "2c09cbf760e44a00fa3acbb2262020b6160692a24f4d4812c8b0c76473b16120",
+          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
           "spec_material_hash": "f5fce096666dbca06c380b43f25fe594ce3e7eef3371ce44affd837f41588382"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled origin/master (#2345) and #2294 interface specs cleanly with refreshed codebase attestation.",
+          "reason": "Verified #2294 interface specs against post-merge diff with origin/master (#2345).",
           "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "2c09cbf760e44a00fa3acbb2262020b6160692a24f4d4812c8b0c76473b16120",
+          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
           "spec_material_hash": "07c5b4dba84ff7412f7a427b48b4f1fdff8b7f60c4eab36d3a0abd7d1120907c"
         },
         {
@@ -1468,15 +1473,15 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No runtime operational topology changes beyond daemonless loopback ceremony documented in ARCHITECTURE.md and SECURITY.md (#2294).",
           "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "2c09cbf760e44a00fa3acbb2262020b6160692a24f4d4812c8b0c76473b16120",
+          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2294 security guarantees after origin/master (#2345) merge.",
+          "reason": "Verified #2294 security specs against post-merge diff with origin/master (#2345).",
           "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "2c09cbf760e44a00fa3acbb2262020b6160692a24f4d4812c8b0c76473b16120",
+          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
           "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
@@ -1488,7 +1493,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796921152Z"
+      "updated_at": "1796928263Z"
     },
     "trajectory": {
       "active_boundaries": [
