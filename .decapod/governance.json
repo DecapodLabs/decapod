@@ -1174,6 +1174,11 @@
       "id": "ckpt-61-readme-v01830",
       "summary": "Refresh README.md with v0.183.0 after origin/master sync (#2322)",
       "input_digest": "sha256:ba14eb673abd3b6da98dfc383a194be0aa5c69b497cf791d4de2dd9de041829e"
+    },
+    {
+      "id": "ckpt-62-security-v01830",
+      "summary": "Refresh SECURITY.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:da85b4d9b5ca7f738f5772830ae30085b031a13f053dbef9db77b555516a38d4"
     }
   ],
   "intents": {
