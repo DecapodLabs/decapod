@@ -5352,13 +5352,15 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
 }
 
 fn branch_contains_todo_ticket_id(branch: &str) -> bool {
+    static TODO_HASH_REGEX: std::sync::OnceLock<fancy_regex::Regex> = std::sync::OnceLock::new();
     let branch = branch.to_ascii_lowercase();
     if branch.contains("r_") {
         return true;
     }
-    if let Ok(hash_re) = fancy_regex::Regex::new(r"todo-[a-z0-9]{6}(\b|-|$)")
-        && hash_re.is_match(&branch).unwrap_or(false)
-    {
+    let hash_re = TODO_HASH_REGEX.get_or_init(|| {
+        fancy_regex::Regex::new(r"todo-[a-z0-9]{6}(\b|-|$)").expect("static regex")
+    });
+    if hash_re.is_match(&branch).unwrap_or(false) {
         return true;
     }
     let chars: Vec<char> = branch.chars().collect();
@@ -8914,11 +8916,95 @@ fn changelog_mentions_schema_or_interface(changelog_raw: &str) -> bool {
     unreleased.contains("schema") || unreleased.contains("interface")
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct ValidationHealAction {
     action: String,
     outcome: String,
     detail: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+struct ValidationTimeoutSnapshot {
+    #[serde(default)]
+    gate: Option<String>,
+    #[serde(default)]
+    state: Option<String>,
+    #[serde(default)]
+    elapsed_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    completed_actions: Vec<ValidationHealAction>,
+}
+
+fn read_validation_progress_snapshot(progress_path: &Path) -> Option<ValidationTimeoutSnapshot> {
+    let raw = fs::read_to_string(progress_path).ok()?;
+    serde_json::from_str::<ValidationTimeoutSnapshot>(&raw).ok()
+}
+
+fn format_validation_progress_hint(snapshot: Option<&ValidationTimeoutSnapshot>) -> String {
+    let Some(snapshot) = snapshot else {
+        return String::new();
+    };
+    let (Some(gate), Some(state)) = (snapshot.gate.as_deref(), snapshot.state.as_deref()) else {
+        return String::new();
+    };
+    let elapsed = snapshot
+        .elapsed_ms
+        .map(|ms| format!(", elapsed {ms}ms"))
+        .unwrap_or_default();
+    format!(" Active gate: {gate} ({state}{elapsed}).")
+}
+
+fn emit_validation_timeout_json_if_applicable(
+    format: &str,
+    scope: ValidationScope,
+    workspace_root: &Path,
+    heal_actions: &mut Vec<ValidationHealAction>,
+    snapshot: &ValidationTimeoutSnapshot,
+    err: &error::DecapodError,
+) {
+    if format != "json" {
+        return;
+    }
+    let error::DecapodError::ValidationError(message) = err else {
+        return;
+    };
+    if !message.contains("VALIDATE_TIMEOUT_OR_LOCK") {
+        return;
+    }
+    for action in &snapshot.completed_actions {
+        if !heal_actions.contains(action) {
+            heal_actions.push(action.clone());
+        }
+    }
+    let resolved_repo = core::workspace::resolve_readiness_repository(workspace_root).ok();
+    let delivery_tier = resolved_repo
+        .as_ref()
+        .map(|repo| repo.delivery_tier)
+        .unwrap_or(core::workspace::DeliveryTier::LocalVerified);
+    let forge = resolved_repo
+        .as_ref()
+        .and_then(|repo| repo.forge.as_deref());
+    let payload = serde_json::json!({
+        "status": "fail",
+        "scope": scope.label(),
+        "delivery_tier": delivery_tier,
+        "forge": forge,
+        "publication_ready": false,
+        "git_published": false,
+        "forge_admitted": false,
+        "error_code": "VALIDATE_TIMEOUT_OR_LOCK",
+        "reason_code": classify_validate_failure_reason(message),
+        "error": message,
+        "timeout_secs": validate_timeout_secs(),
+        "active_gate": snapshot.gate,
+        "active_gate_state": snapshot.state,
+        "active_gate_elapsed_ms": snapshot.elapsed_ms,
+        "self_heal": heal_actions,
+        "report": serde_json::Value::Null,
+    });
+    if let Ok(encoded) = serde_json::to_string_pretty(&payload) {
+        println!("{encoded}");
+    }
 }
 
 fn should_scaffold_validation_surfaces(project_root: &Path) -> bool {
@@ -9749,7 +9835,8 @@ fn run_validate_command_local(
         heal_actions.push(action);
     }
 
-    let mut report = run_validation_bounded_with_receipt(
+    let mut timeout_snapshot = ValidationTimeoutSnapshot::default();
+    let mut report = match run_validation_bounded_with_receipt_and_snapshot(
         &store,
         governance_root,
         workspace_root,
@@ -9757,7 +9844,21 @@ fn run_validate_command_local(
         true,
         validate_cli.projections,
         scope.records_receipt(),
-    )?;
+        Some(&mut timeout_snapshot),
+    ) {
+        Ok(report) => report,
+        Err(err) => {
+            emit_validation_timeout_json_if_applicable(
+                &validate_cli.format,
+                scope,
+                workspace_root,
+                &mut heal_actions,
+                &timeout_snapshot,
+                &err,
+            );
+            return Err(err);
+        }
+    };
     for _ in 0..2 {
         if report.fail_count == 0 {
             break;
@@ -9767,7 +9868,8 @@ fn run_validate_command_local(
             break;
         }
         heal_actions.append(&mut round_actions);
-        report = run_validation_bounded_with_receipt(
+        timeout_snapshot = ValidationTimeoutSnapshot::default();
+        report = match run_validation_bounded_with_receipt_and_snapshot(
             &store,
             governance_root,
             workspace_root,
@@ -9775,7 +9877,21 @@ fn run_validate_command_local(
             true,
             validate_cli.projections,
             scope.records_receipt(),
-        )?;
+            Some(&mut timeout_snapshot),
+        ) {
+            Ok(report) => report,
+            Err(err) => {
+                emit_validation_timeout_json_if_applicable(
+                    &validate_cli.format,
+                    scope,
+                    workspace_root,
+                    &mut heal_actions,
+                    &timeout_snapshot,
+                    &err,
+                );
+                return Err(err);
+            }
+        };
     }
 
     restrict_ci_local_report(scope, &mut report);
@@ -10838,8 +10954,31 @@ fn run_validation_bounded_with_receipt(
     projections: bool,
     record_receipt: bool,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
+    run_validation_bounded_with_receipt_and_snapshot(
+        store,
+        governance_root,
+        workspace_root,
+        verbose,
+        refresh_specs,
+        projections,
+        record_receipt,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_validation_bounded_with_receipt_and_snapshot(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    record_receipt: bool,
+    timeout_snapshot_out: Option<&mut ValidationTimeoutSnapshot>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
     let actor = current_agent_id();
-    run_validation_bounded_with_receipt_for_actor(
+    run_validation_bounded_with_receipt_for_actor_and_snapshot(
         store,
         governance_root,
         workspace_root,
@@ -10850,6 +10989,7 @@ fn run_validation_bounded_with_receipt(
         record_receipt,
         true,
         None,
+        timeout_snapshot_out,
     )
 }
 
@@ -10866,11 +11006,40 @@ fn run_validation_bounded_with_receipt_for_actor(
     allow_cli_worker_exec: bool,
     cancelled: Option<&std::sync::atomic::AtomicBool>,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
+    run_validation_bounded_with_receipt_for_actor_and_snapshot(
+        store,
+        governance_root,
+        workspace_root,
+        agent_id,
+        verbose,
+        refresh_specs,
+        projections,
+        record_receipt,
+        allow_cli_worker_exec,
+        cancelled,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_validation_bounded_with_receipt_for_actor_and_snapshot(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    agent_id: &str,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    record_receipt: bool,
+    allow_cli_worker_exec: bool,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+    timeout_snapshot_out: Option<&mut ValidationTimeoutSnapshot>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
     core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
     let timeout_secs = validate_timeout_secs();
     let started = std::time::Instant::now();
-    let result = run_validation_in_child_process_for_actor(
+    let result = run_validation_in_child_process_for_actor_and_snapshot(
         store,
         governance_root,
         workspace_root,
@@ -10881,6 +11050,7 @@ fn run_validation_bounded_with_receipt_for_actor(
         std::time::Duration::from_secs(timeout_secs),
         allow_cli_worker_exec,
         cancelled,
+        timeout_snapshot_out,
     )
     .map_err(normalize_validate_error);
     let result = result.map_err(|err| {
@@ -11048,7 +11218,7 @@ fn build_validation_worker_command(
 /// Fix for #2236: isolate worker identity from ambient host env, require explicit
 /// request actor pinning, refuse unsupported embedded-host self-exec, and enforce
 /// cooperative cancellation during child supervision.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, dead_code)]
 fn run_validation_in_child_process_for_actor(
     store: &Store,
     governance_root: &Path,
@@ -11060,6 +11230,35 @@ fn run_validation_in_child_process_for_actor(
     timeout: std::time::Duration,
     allow_cli_worker_exec: bool,
     cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
+    run_validation_in_child_process_for_actor_and_snapshot(
+        store,
+        governance_root,
+        workspace_root,
+        agent_id,
+        verbose,
+        refresh_specs,
+        projections,
+        timeout,
+        allow_cli_worker_exec,
+        cancelled,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_validation_in_child_process_for_actor_and_snapshot(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    agent_id: &str,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    timeout: std::time::Duration,
+    allow_cli_worker_exec: bool,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+    timeout_snapshot_out: Option<&mut ValidationTimeoutSnapshot>,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
     if !allow_cli_worker_exec {
@@ -11088,6 +11287,12 @@ fn run_validation_in_child_process_for_actor(
     match supervise_piped_child_with_cancellation(child, timeout, cancelled)? {
         PipedChildOutput::Exited { stdout, stderr } => {
             let result = decode_validation_worker_output(&stdout, &stderr);
+            if result.is_err()
+                && let Some(out) = timeout_snapshot_out
+                && let Some(snapshot) = read_validation_progress_snapshot(&progress_path)
+            {
+                *out = snapshot;
+            }
             let _ = fs::remove_file(&progress_path);
             result
         }
@@ -11098,20 +11303,11 @@ fn run_validation_in_child_process_for_actor(
             ))
         }
         PipedChildOutput::TimedOut => {
-            let progress_hint = fs::read_to_string(&progress_path)
-                .ok()
-                .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
-                .and_then(|value| {
-                    let gate = value.get("gate")?.as_str()?;
-                    let state = value.get("state")?.as_str()?;
-                    let elapsed = value
-                        .get("elapsed_ms")
-                        .and_then(serde_json::Value::as_u64)
-                        .map(|ms| format!(", elapsed {ms}ms"))
-                        .unwrap_or_default();
-                    Some(format!(" Active gate: {gate} ({state}{elapsed})."))
-                })
-                .unwrap_or_default();
+            let snapshot = read_validation_progress_snapshot(&progress_path);
+            let progress_hint = format_validation_progress_hint(snapshot.as_ref());
+            if let (Some(out), Some(snapshot)) = (timeout_snapshot_out, snapshot) {
+                *out = snapshot;
+            }
             let _ = fs::remove_file(&progress_path);
             Err(error::DecapodError::ValidationError(format!(
                 "VALIDATE_TIMEOUT_OR_LOCK: validate exceeded timeout ({}s). Terminated to preserve proof-gate liveness.{}",
