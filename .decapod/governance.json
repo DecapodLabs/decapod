@@ -1121,6 +1121,11 @@
       "id": "chk-2270-merge-45bc748eb",
       "summary": "chore(merge): reconcile 2270 with origin/master 45bc748eb",
       "input_digest": "sha256:6974c0cc369d5b96599bc00a02ccc85d1be227759bd221caa10161749db9b06f"
+    },
+    {
+      "id": "chk-2270-spec-reviews-45bc748eb",
+      "summary": "chore(govern): refresh 2270 spec reviews after origin/master 45bc748eb merge",
+      "input_digest": "sha256:824855c9578d59fc779f3206b30e5286d330e2bdad2155e26b3b962ef0d4c2ed"
     }
   ],
   "intents": {
@@ -1169,33 +1174,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with workspace.attach/detach RPC registration, session guard alignment, and native_boundary delegation.",
-          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
-          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
-          "spec_material_hash": "0bd7a4ed7881938abe21866ab78ea2da1d0d55a1fd1ef7795994f82172520cc3"
+          "reason": "Verified ARCHITECTURE.md after reconciling with origin/master 45bc748eb (#2193 merged): workspace.attach/detach RPC, session guard, and native_boundary preserved.",
+          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
+          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
+          "spec_material_hash": "cd24c5545f033973f9e2cd8e21d93c2e1eacbff2816ea86efc282e1fb2cfa5f7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with workspace.attach/detach RPC schemas, interop.manifest capability entries, and native_boundary JSON variants.",
-          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
-          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
-          "spec_material_hash": "81ebd12524aeacd77813ff7e8791f627ee089556b00c53e3519df9acb1ab7a33"
+          "reason": "Verified INTERFACES.md after reconciling with origin/master 45bc748eb: workspace.attach/detach RPC schemas, interop.manifest, and native_boundary variants preserved.",
+          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
+          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
+          "spec_material_hash": "6042f120b6021f759a30ea39b0ecef989150e00915aa65747069246e4755b503"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with RPC and decapod infer boundary usage for external worktree attach and detach.",
-          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
-          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
-          "spec_material_hash": "1fd1519d2695d897b5ec8ce2133cc073603d045e92c5e315a96d09e977995660"
+          "reason": "Verified OPERATIONS.md after reconciling with origin/master 45bc748eb: RPC and decapod infer boundary external worktree attach/detach instructions preserved.",
+          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
+          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
+          "spec_material_hash": "ed0c3caf9a37db11c6979e071fc965b5d78ae35ea537d3d1fc2afdb933dc00ea"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md: #2270 enforces session_required=true on workspace.attach and workspace.detach, validates bounded secret-free labels in native_boundary, preserves external worktree files on detach, and refuses decapod_managed worktree detach fail-closed.",
-          "reviewed_code_fingerprint": "f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c",
-          "reviewed_diff_fingerprint": "1c8aaa8277eb9385899486d97942d096699d190d6a13e3bf76a30bdc44cc7481",
+          "reason": "Verified SECURITY.md after reconciling with origin/master 45bc748eb: #2270 preserves session_required=true and managed-worktree detach refusal.",
+          "reviewed_code_fingerprint": "77fd653e3d4108a8e2411b988ebc199b5b93aba636463f9a77d32025ec66aa1e",
+          "reviewed_diff_fingerprint": "ddef1a806af954bb1fcbf981ccd2702c93fa2cf2509ddc661b379692b3828ede",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1207,7 +1212,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796900839Z"
+      "updated_at": "1796903170Z"
     },
     "trajectory": {
       "active_boundaries": [
