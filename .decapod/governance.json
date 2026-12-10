@@ -1128,6 +1128,11 @@
       "id": "chk-2274-spec-reviews-45bc748eb",
       "summary": "chore(govern): refresh 2274 spec reviews after origin/master 45bc748eb merge",
       "input_digest": "sha256:c241dae05a7192ebfee65288e1cb0e8cb58a5fc47dd68da65fa83d7cc8022d17"
+    },
+    {
+      "id": "chk-2274-merge-5df85b0bb",
+      "summary": "chore(merge): reconcile #2274 with origin/master 5df85b0bb (v0.183.0)",
+      "input_digest": "sha256:0b34357c1a2ffc1c353dee3ad567302223ca0ffa4ae448c1dbc2477cace0a1ba"
     }
   ],
   "intents": {
