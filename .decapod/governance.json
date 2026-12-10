@@ -1395,6 +1395,11 @@
       "id": "chk_merge_v01830",
       "summary": "Reconciled origin/master (v0.183.0 #2349) into #2294 with refreshed manifest and spec reviews",
       "input_digest": "sha256:1cd27b6addbe96dce4f369b73d24a18c31ebc29c6030fb25586ad04c0b1f474a"
+    },
+    {
+      "id": "chk_v01830_spec_reviews",
+      "summary": "Record fresh canonical spec reviews after v0.183.0 Dockerfile and manifest refresh (#2294)",
+      "input_digest": "sha256:f0bec7e61e6ce4e15452a5c6b59aba2182cf2ce91b9f30accef5b77cac9d6e8a"
     }
   ],
   "intents": {
@@ -1440,17 +1445,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled origin/master v0.183.0 release metadata with #2294 architecture specs.",
+          "reason": "Verified #2294 architecture specs against current diff after v0.183.0 Dockerfile/manifest refresh.",
           "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
-          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
+          "reviewed_diff_fingerprint": "521c20fc1acd77ff273ec4088af85d379838590ac206b37f69faf297ec2ba4b2",
           "spec_material_hash": "5b314ab2b87af1f998cb85cac222189c2eaaefc7af67f4c1db9e16c26b241805"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled origin/master v0.183.0 release metadata with #2294 interface specs.",
+          "reason": "Verified #2294 interface specs against current diff after v0.183.0 Dockerfile/manifest refresh.",
           "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
-          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
+          "reviewed_diff_fingerprint": "521c20fc1acd77ff273ec4088af85d379838590ac206b37f69faf297ec2ba4b2",
           "spec_material_hash": "80e10c9979eaa917b2f34ed11719574964437db61c63727129d4a2374a55560f"
         },
         {
@@ -1458,15 +1463,15 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No runtime operational topology changes beyond daemonless loopback ceremony documented in ARCHITECTURE.md and SECURITY.md (#2294).",
           "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
-          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
+          "reviewed_diff_fingerprint": "521c20fc1acd77ff273ec4088af85d379838590ac206b37f69faf297ec2ba4b2",
           "spec_material_hash": "bd35c2db83e5be170cd7d4f9364f6c964a9e0dc16cdbb1ff560a683ba986c695"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2294 security specs after origin/master v0.183.0 merge.",
+          "reason": "Verified #2294 security specs against current diff after v0.183.0 Dockerfile/manifest refresh.",
           "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
-          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
+          "reviewed_diff_fingerprint": "521c20fc1acd77ff273ec4088af85d379838590ac206b37f69faf297ec2ba4b2",
           "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
@@ -1478,7 +1483,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796905662Z"
+      "updated_at": "1796910048Z"
     },
     "trajectory": {
       "active_boundaries": [
