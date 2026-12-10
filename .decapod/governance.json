@@ -1474,6 +1474,11 @@
       "id": "ckpt-68-arch-sync2348",
       "summary": "Refresh ARCHITECTURE.md after origin/master #2348 sync (#2322)",
       "input_digest": "sha256:755a594ed986aba78511dbc872e49a8f1fc5b827df02ba8ab3ad1748f24bee47"
+    },
+    {
+      "id": "ckpt-69-intent-sync2348",
+      "summary": "Refresh INTENT.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:f0f0a01c0cd50ffb53c48627523dc04d4209efdb0be8be9106e5ca185b128cbc"
     }
   ],
   "intents": {
