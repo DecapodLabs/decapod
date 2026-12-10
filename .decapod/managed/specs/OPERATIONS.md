@@ -590,7 +590,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c00c484bbd597b240478b9c967eefa0b3d3c6bd887467e3c8b2d72ab9b8694fd`
+- Repository signal fingerprint: `1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -619,3 +619,21 @@ When the Linux Bazel setup target changes, review and record the new complete so
 ## Targeted initialization of existing agent entrypoints
 
 Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared AGENTS.md contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use --all to adopt all supported entrypoints.
+
+### Continuation for automatic workspace reclamation
+
+Ordinary client calls resume the bounded scan after the last candidate it
+reached, across owned build scratch and managed workspace entries. The
+project collector lease serializes apply passes, and the maintenance state
+stores an atomic position for the next call. Each candidate still needs
+current ownership, custody, identity, and Git evidence before reclamation.
+An unreadable lifecycle inventory aborts the pass before any candidate is
+evaluated or removed.
+
+### Standalone Git uniqueness
+
+A standalone clone owns its Git references and reflogs. The collector
+checks all of its reference namespaces, including annotations and custom
+references. It checks the clone's reflogs for commits outside accepted
+and verified integrated history. A linked checkout contributes its own
+HEAD reflog. Unreadable or incomplete history preserves the workspace.

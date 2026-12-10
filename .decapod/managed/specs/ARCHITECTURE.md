@@ -2486,7 +2486,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c00c484bbd597b240478b9c967eefa0b3d3c6bd887467e3c8b2d72ab9b8694fd`
+- Repository signal fingerprint: `1f00f841e38d0ec3548c2c7a806c9f3a885267e3d911cda01616db3baf9eacd8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2698,7 +2698,3 @@ A missing, uninitialized ledger represents an empty inventory. Unreadable
 records, malformed events and unexpected filesystem types block storage
 and workstream capacity calculations. Reconciliation preserves resources
 until the authoritative inventory can be read.
-
-## Sender-bound Cloud consent for policy transitions (#2322)
-
-`repository_policy_approval::cloud_consent` binds the accepted and candidate configuration, tree and transition to the existing sender-bound control transport. The transport writes `request_exception` and reads `poll_request` through the agent route. The signed live resolver supplies the approval to the existing policy gate.

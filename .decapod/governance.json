@@ -1508,6 +1508,11 @@
       "id": "cloud-consent-reconcile-reviewed-546940520",
       "summary": "Bind reviewed project specs to the accepted release",
       "input_digest": "sha256:c367fa1a5992ed16e44e7c0937180d4f07519979a70063b8931a8180233649dd"
+    },
+    {
+      "id": "cloud-consent-reconcile-4f96cbd2c",
+      "summary": "Reconcile the branch with the accepted Decapod release",
+      "input_digest": "sha256:796f08c2688f8f0f5b9ed1d792b30424a510d9e8d174d7f63cd49764860560a5"
     }
   ],
   "intents": {
