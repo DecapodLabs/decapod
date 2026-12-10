@@ -1,5 +1,11 @@
 # Operations
 
+## Recovering Unrecorded Proof Observations Without Rerunning Commands (#2196)
+
+- **Distinguish persistence failure from test failure**: When `decapod govern proof run` exits with `PROOF_OBSERVATION_UNRECORDED`, inspect the emitted `execution_verdict`, `operation_id`, `journal_event_id`, and `persistence_failure_kind` before taking action. Stale prior `proof_events` passes are automatically blocked from satisfying `govern health inspect|get` or `obligation verify` while an unreconciled execution remains in the canonical `verification` journal.
+- **Reconcile durably after clearing storage/policy faults**: Resolve the underlying SQLite lock, IO, or policy condition and run `decapod govern proof reconcile` (optionally scoped with `--operation-id <ID>`). Reconciliation replays the exact original execution observation, timestamp, actor, candidate commit, and proof definition digest into `proof_events` + `events(assurance)` with independent readback and zero command re-execution. Re-running `reconcile` is idempotent (`already_recorded`), while conflicting payloads fail closed (`PROOF_OBSERVATION_CONFLICT`).
+- **Cloud & ancillary projection boundaries**: Under `[repo].backend = "cloud"`, local `govern proof run|reconcile` refuse with `CLOUD_BACKEND_UNAVAILABLE` without touching local SQLite; hosted Cloud `CLOUD_OUTCOME_UNKNOWN` captures reconcile via read-only `get_operation` rather than blind write replay. If `govern health get` emits a `HEALTH_CACHE_PROJECTION_DEGRADED` warning, authoritative `proof_events` and obligation readiness remain unaffected.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
