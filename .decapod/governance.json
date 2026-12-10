@@ -1390,6 +1390,11 @@
       "id": "chk_merge_2347",
       "summary": "Reconciled origin/master (#2347) specs, manifest, and canonical spec reviews for #2294",
       "input_digest": "sha256:7d7e5ea41cb323bb10ccde246d6348a111ad268d1283b5abecb88effea33022e"
+    },
+    {
+      "id": "chk_merge_v01830",
+      "summary": "Reconciled origin/master (v0.183.0 #2349) into #2294 with refreshed manifest and spec reviews",
+      "input_digest": "sha256:1cd27b6addbe96dce4f369b73d24a18c31ebc29c6030fb25586ad04c0b1f474a"
     }
   ],
   "intents": {
@@ -1435,33 +1440,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled #2294 and #2193 architecture specs cleanly with refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
-          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
+          "reason": "Reconciled origin/master v0.183.0 release metadata with #2294 architecture specs.",
+          "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
+          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
           "spec_material_hash": "5b314ab2b87af1f998cb85cac222189c2eaaefc7af67f4c1db9e16c26b241805"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled #2294 and #2193 interface specs cleanly with refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
-          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
+          "reason": "Reconciled origin/master v0.183.0 release metadata with #2294 interface specs.",
+          "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
+          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
           "spec_material_hash": "80e10c9979eaa917b2f34ed11719574964437db61c63727129d4a2374a55560f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No runtime operational topology changes beyond daemonless loopback ceremony documented in ARCHITECTURE.md and SECURITY.md (#2294).",
-          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
-          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
+          "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
+          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
           "spec_material_hash": "bd35c2db83e5be170cd7d4f9364f6c964a9e0dc16cdbb1ff560a683ba986c695"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with WebAuthn UV=1/UP=1, rpIdHash, CSRF/DNS-rebinding, and repo-pinned signer boundaries (#2294) after origin/master merge.",
-          "reviewed_code_fingerprint": "9ba41ddfaa47488e604a2aa9dff24bf29646cde895c7aaaa4b43fd5ac5d54fe2",
-          "reviewed_diff_fingerprint": "88326e621504685e1786a106cad858043352ffb59c684b143d9dda01581d8912",
+          "reason": "Verified #2294 security specs after origin/master v0.183.0 merge.",
+          "reviewed_code_fingerprint": "5c37af4de2716c980ce2a0971aa5d0c7071508fe71b21d7e921cf2c8d8fd51cd",
+          "reviewed_diff_fingerprint": "0935c2213cefaea7a6899bb6a746c869a92f9bb416c2161dee465ff4b8a09c06",
           "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
@@ -1473,7 +1478,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796904144Z"
+      "updated_at": "1796905662Z"
     },
     "trajectory": {
       "active_boundaries": [
