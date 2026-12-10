@@ -1140,6 +1140,15 @@
         "decapod:0.183.0",
         "test:interop_conformance"
       ]
+    },
+    {
+      "id": "chk-2270-security-review-fix",
+      "summary": "chore(governance): record honest unchanged-with-reason SECURITY.md spec review for #2270",
+      "input_digest": "sha256:5e8afdd29d7183d4b3071d91a6b01a72fc93f075d78317cadf8469eb7d2dce12",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:external_workspace_2215"
+      ]
     }
   ],
   "intents": {
@@ -1210,9 +1219,9 @@
           "spec_material_hash": "ed0c3caf9a37db11c6979e071fc965b5d78ae35ea537d3d1fc2afdb933dc00ea"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-v0.183.0 refresh review confirming #2270 workspace.attach/detach RPC, capability, interop manifest, and native boundary parity",
+          "reason": "workspace.attach and workspace.detach RPC/native-boundary wiring (#2270) preserves all session authentication, managed-worktree refusal, and custody security invariants unchanged; no material SECURITY.md prose change needed.",
           "reviewed_code_fingerprint": "391d0e6918c8cc420c18f7945955c1ab59bb13ac595c3a1d9305691ee9296eca",
           "reviewed_diff_fingerprint": "a1a1c5941d0c3d1e67b38ba3c27cf58281e2e039162fb3018920ba0ffaf064e0",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
@@ -1226,7 +1235,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796907897Z"
+      "updated_at": "1796915984Z"
     },
     "trajectory": {
       "active_boundaries": [
