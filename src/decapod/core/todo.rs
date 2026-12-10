@@ -9093,6 +9093,9 @@ fn run_cloud_todo_command_with_factory<F: CloudTodoStoreFactory>(
 ) -> Result<JsonValue, error::DecapodError> {
     // Reject unsupported claim and renewal parameters before connector work.
     check_cloud_todo_preflight(root, command)?;
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
+    }
     let mut operation = cloud_add_request(command)
         .map(|payload| {
             OperationRecord::new(
@@ -9668,6 +9671,50 @@ fn resolve_cloud_repo_roots(
     (project_root, main_repo, toplevel)
 }
 
+fn validate_cloud_renew_inputs(
+    agent_id: &str,
+    lease_seconds: Option<u64>,
+) -> Result<u64, error::DecapodError> {
+    if authoring::is_missing_or_unknown_actor(agent_id) {
+        return Err(authoring::authoring_actor_required_error());
+    }
+    let ttl = lease_seconds.unwrap_or(DEFAULT_CLAIM_LEASE_SECS);
+    if !(60..=86400).contains(&ttl) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "CLOUD_LEASE_TTL_INVALID: lease_seconds must be in 60..=86400, got {ttl}"
+        )));
+    }
+    Ok(ttl)
+}
+
+fn dispatch_cloud_renew(
+    root: &Path,
+    command: &TodoCommand,
+) -> Option<Result<JsonValue, error::DecapodError>> {
+    let TodoCommand::Renew {
+        id,
+        agent,
+        lease_seconds,
+        heartbeat,
+    } = command
+    else {
+        return None;
+    };
+    let fallback_actor = env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    let effective_actor = agent.as_deref().unwrap_or(&fallback_actor);
+    if let Err(error) = validate_cloud_renew_inputs(effective_actor, *lease_seconds) {
+        return Some(Err(error));
+    }
+    Some(cloud_heartbeat_or_renew_lease(
+        root,
+        id,
+        effective_actor,
+        *lease_seconds,
+        None,
+        *heartbeat,
+    ))
+}
+
 #[cfg(feature = "supabase-cloud")]
 fn cloud_heartbeat_or_renew_lease(
     root: &Path,
@@ -9682,15 +9729,7 @@ fn cloud_heartbeat_or_renew_lease(
         CLOUD_TASK_REVISION_ENV, CLOUD_WORKSPACE_ID_ENV, CloudCustodyStore,
         RelayProofControlTransport, custody_renew_or_reconcile, is_container_relay_active,
     };
-    if authoring::is_missing_or_unknown_actor(agent_id) {
-        return Err(authoring::authoring_actor_required_error());
-    }
-    let ttl = lease_seconds.unwrap_or(DEFAULT_CLAIM_LEASE_SECS);
-    if !(60..=86400).contains(&ttl) {
-        return Err(error::DecapodError::ValidationError(format!(
-            "CLOUD_LEASE_TTL_INVALID: lease_seconds must be in 60..=86400, got {ttl}"
-        )));
-    }
+    let ttl = validate_cloud_renew_inputs(agent_id, lease_seconds)?;
     let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
     if is_container_relay_active() {
         let relay = RelayProofControlTransport::from_env()?;
@@ -9757,13 +9796,21 @@ fn cloud_heartbeat_or_renew_lease(
     }
 
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
+    let custody_store = CloudCustodyStore::machine()?;
+    let unbound = || {
+        error::DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
+        ))
+    };
+    if !custody_store.has_custody_candidate(&main_repo, &toplevel, &identity, id, agent_id)? {
+        return Err(unbound());
+    }
     let config_root =
         crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
     let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
         config_root,
         &identity,
     )?;
-    let custody_store = CloudCustodyStore::machine()?;
     let mut record = custody_store
         .find_custody_for_task(
             &main_repo,
@@ -9772,11 +9819,7 @@ fn cloud_heartbeat_or_renew_lease(
             id,
             Some(agent_id),
         )?
-        .ok_or_else(|| {
-            error::DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
-            ))
-        })?;
+        .ok_or_else(unbound)?;
     if let Some(exp) = expected_generation
         && record.fencing_generation != Some(exp)
     {
@@ -9817,11 +9860,12 @@ fn cloud_heartbeat_or_renew_lease(
 fn cloud_heartbeat_or_renew_lease(
     _root: &Path,
     _id: &str,
-    _agent_id: &str,
-    _lease_seconds: Option<u64>,
+    agent_id: &str,
+    lease_seconds: Option<u64>,
     _expected_generation: Option<i64>,
     _heartbeat: bool,
 ) -> Result<JsonValue, error::DecapodError> {
+    let _ = validate_cloud_renew_inputs(agent_id, lease_seconds)?;
     Err(error::DecapodError::NotImplemented(
         "CLOUD_CAPABILITY_DISABLED: hosted lease renewal requires supabase-cloud".into(),
     ))
@@ -9992,6 +10036,10 @@ pub fn run_cloud_todo_command_with_store(
     command: &TodoCommand,
     store: &dyn TodoStore,
 ) -> Result<JsonValue, error::DecapodError> {
+    check_cloud_todo_preflight(root, command)?;
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
+    }
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
