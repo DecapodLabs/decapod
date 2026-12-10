@@ -1424,6 +1424,11 @@
       "id": "chk-2281-post-merge-v01840-reviews",
       "summary": "chore(govern): record post-merge canonical spec reviews for v0.184.0 (#2281)",
       "input_digest": "sha256:6b768a841eae1bd75421f2c9b458670f5e7dfb2e7780d38dde70e53228b2f66f"
+    },
+    {
+      "id": "chk-2281-v01840-reviews",
+      "summary": "chore(govern): refresh canonical spec reviews for v0.184.0 projections (#2281)",
+      "input_digest": "sha256:9b4b422700da80b887ff6bca296695a7180704a84fbd547340ddc26e89bd196b"
     }
   ],
   "intents": {
@@ -1476,33 +1481,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master cb09046fc (v0.184.0) preserving cooperative single-candidate workspace GC budgeting, lazy CheckoutEvaluationContext, batched canonical ref checks, and cooperative byte scans (#2281)",
+          "reason": "Verified against v0.184.0 projections preserving cooperative single-candidate workspace GC budgeting, lazy CheckoutEvaluationContext, batched canonical ref checks, and cooperative byte scans (#2281)",
           "reviewed_code_fingerprint": "e28c8c32d4adcd83f8eac90dbc7990c7e8955a11387566c80557dcbcb5a6a67c",
-          "reviewed_diff_fingerprint": "7ee1bc9afa7a53ebba38641c69e3863fc1fca16d9b61cccc391d2846e986f94f",
+          "reviewed_diff_fingerprint": "ff4db338c55aff1815e2f2687761df169e918d9d1ba47181378151045eeb6d7e",
           "spec_material_hash": "53040201e8a2d5a233e7610176994c2662ec71302cf1ace461a4a45c3e9d4441"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master cb09046fc (v0.184.0) preserving cooperative deadline storage scan APIs, truthful single-candidate GcReport accounting, and #2281 regression contracts",
+          "reason": "Verified against v0.184.0 projections preserving cooperative deadline storage scan APIs, truthful single-candidate GcReport accounting, and #2281 regression contracts",
           "reviewed_code_fingerprint": "e28c8c32d4adcd83f8eac90dbc7990c7e8955a11387566c80557dcbcb5a6a67c",
-          "reviewed_diff_fingerprint": "7ee1bc9afa7a53ebba38641c69e3863fc1fca16d9b61cccc391d2846e986f94f",
+          "reviewed_diff_fingerprint": "ff4db338c55aff1815e2f2687761df169e918d9d1ba47181378151045eeb6d7e",
           "spec_material_hash": "de7d9c17869523888cc978272b02b2106de4a7b1faa6947c60bcf7bf311b2090"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with origin/master cb09046fc (v0.184.0) preserving single-candidate workspace GC deferral and safe unbounded operator retry guidance (#2281)",
+          "reason": "Verified against v0.184.0 projections preserving single-candidate workspace GC deferral and safe unbounded operator retry guidance (#2281)",
           "reviewed_code_fingerprint": "e28c8c32d4adcd83f8eac90dbc7990c7e8955a11387566c80557dcbcb5a6a67c",
-          "reviewed_diff_fingerprint": "7ee1bc9afa7a53ebba38641c69e3863fc1fca16d9b61cccc391d2846e986f94f",
+          "reviewed_diff_fingerprint": "ff4db338c55aff1815e2f2687761df169e918d9d1ba47181378151045eeb6d7e",
           "spec_material_hash": "26bfa0ac5321c5195b41331e0739f5caab56544bfa5dc9546460fb7d62411ef2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Workspace ownership verification, directory identity checks, authenticated merge requirements, uniqueness preservation, Cloud fail-closed custody, and cleanup effect-receipt security boundaries remain unchanged after origin/master cb09046fc (v0.184.0) merge (#2281)",
+          "reason": "Workspace ownership verification, directory identity checks, authenticated merge requirements, uniqueness preservation, Cloud fail-closed custody, and cleanup effect-receipt security boundaries remain unchanged for v0.184.0 (#2281)",
           "reviewed_code_fingerprint": "e28c8c32d4adcd83f8eac90dbc7990c7e8955a11387566c80557dcbcb5a6a67c",
-          "reviewed_diff_fingerprint": "7ee1bc9afa7a53ebba38641c69e3863fc1fca16d9b61cccc391d2846e986f94f",
+          "reviewed_diff_fingerprint": "ff4db338c55aff1815e2f2687761df169e918d9d1ba47181378151045eeb6d7e",
           "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
         }
       ],
@@ -1514,7 +1519,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796939473Z"
+      "updated_at": "1796941275Z"
     },
     "trajectory": {
       "active_boundaries": [
