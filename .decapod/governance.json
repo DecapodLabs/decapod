@@ -1411,6 +1411,11 @@
       "id": "cp-2147-reviews-cb09046fc",
       "summary": "chore(govern): refresh canonical spec reviews after origin/master cb09046fc merge (#2147)",
       "input_digest": "sha256:c03500cad12e091cde2c7cb11dcec06de8b7d9fdba1a170f661507a21397de71"
+    },
+    {
+      "id": "cp-2147-reviews-v01840",
+      "summary": "chore(govern): refresh canonical spec reviews for Decapod v0.184.0 projections (#2147)",
+      "input_digest": "sha256:abc60eb0c86ac255ff9d3b7798ca3a5eef3f539a282b7691035523f652b10e9c"
     }
   ],
   "intents": {
@@ -1454,33 +1459,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented detector_qualification module, gatekeeper and publication_privacy qualification/coverage upgrades, ValidationReport detector_evidence enforcement, and observe.validation_plan auto-discovery after cb09046fc merge (#2147).",
+          "reason": "Documented detector_qualification module, gatekeeper and publication_privacy qualification/coverage upgrades, ValidationReport detector_evidence enforcement, and observe.validation_plan auto-discovery on v0.184.0 (#2147).",
           "reviewed_code_fingerprint": "fd0944340a2640c5b83dee46aff82a146164e29df4ccd859fe2610c38f5a2a97",
-          "reviewed_diff_fingerprint": "ea58433e95a7ab8e947865b6844cf2ae99ee9cd0ee1c9aff017cf360c7f7542f",
+          "reviewed_diff_fingerprint": "b939a799b98a076778ff926368decb38dc6909cdccdd9783f1ade9bb56e6b83e",
           "spec_material_hash": "ab358a202ba7bced4d8930266746b41a5f921e34f9d069a22bac8a5a2e1526ca"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod.detector-qualification.v1 Rust APIs, govern gatekeeper check --format json surface, ValidationReport::apply_detector_evidence blockers, and DetectorCoverageProjection after cb09046fc merge (#2147).",
+          "reason": "Documented decapod.detector-qualification.v1 Rust APIs, govern gatekeeper check --format json surface, ValidationReport::apply_detector_evidence blockers, and DetectorCoverageProjection on v0.184.0 (#2147).",
           "reviewed_code_fingerprint": "fd0944340a2640c5b83dee46aff82a146164e29df4ccd859fe2610c38f5a2a97",
-          "reviewed_diff_fingerprint": "ea58433e95a7ab8e947865b6844cf2ae99ee9cd0ee1c9aff017cf360c7f7542f",
+          "reviewed_diff_fingerprint": "b939a799b98a076778ff926368decb38dc6909cdccdd9783f1ade9bb56e6b83e",
           "spec_material_hash": "6d508873d67b4cfeaa4af852a4795309be3930128ef0249215f0f005253be385"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Detector qualification cache and coverage accounting reuse existing local CLI, validation_runtime, and observe.validation_plan flows without modifying operational runbooks or deployment procedures; only generated fingerprint metadata refreshed.",
+          "reason": "Detector qualification cache and coverage accounting reuse existing local CLI, validation_runtime, and observe.validation_plan flows without modifying operational runbooks or deployment procedures; only generated v0.184.0 fingerprint metadata refreshed.",
           "reviewed_code_fingerprint": "fd0944340a2640c5b83dee46aff82a146164e29df4ccd859fe2610c38f5a2a97",
-          "reviewed_diff_fingerprint": "ea58433e95a7ab8e947865b6844cf2ae99ee9cd0ee1c9aff017cf360c7f7542f",
+          "reviewed_diff_fingerprint": "b939a799b98a076778ff926368decb38dc6909cdccdd9783f1ade9bb56e6b83e",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed anti-false-clean detector readiness gates, candidate/ruleset staleness withdrawal, advisory vs deterministic evidence separation, and zero raw secret leakage after cb09046fc merge (#2147).",
+          "reason": "Documented fail-closed anti-false-clean detector readiness gates, candidate/ruleset staleness withdrawal, advisory vs deterministic evidence separation, and zero raw secret leakage on v0.184.0 (#2147).",
           "reviewed_code_fingerprint": "fd0944340a2640c5b83dee46aff82a146164e29df4ccd859fe2610c38f5a2a97",
-          "reviewed_diff_fingerprint": "ea58433e95a7ab8e947865b6844cf2ae99ee9cd0ee1c9aff017cf360c7f7542f",
+          "reviewed_diff_fingerprint": "b939a799b98a076778ff926368decb38dc6909cdccdd9783f1ade9bb56e6b83e",
           "spec_material_hash": "5c592951d6e5463420ab9fbc9a17cc8e1ddf77bd10c17b9a7e8bcc84754a8f60"
         }
       ],
@@ -1492,7 +1497,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796939474Z"
+      "updated_at": "1796941396Z"
     },
     "trajectory": {
       "active_boundaries": [
