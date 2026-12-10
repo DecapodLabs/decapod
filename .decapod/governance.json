@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+    "accepted_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -128,6 +128,15 @@
       "claim:claim-2163-continuity": {
         "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+        "status": "open"
+      },
+      "claim:claim-actor-autonomy-2193": {
+        "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
+        "proof_refs": [
+          "tests/health_autonomy_2193.rs",
+          "tests/unit/plugins/health_tests.rs"
+        ],
+        "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1088,35 +1097,30 @@
     }
   },
   "change": {
-    "id": "change_01M9FPTK3P1FVECATSRXYFA0XE",
-    "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+    "id": "change_01M9G14CANVCYW6191A96Y70KN",
+    "base_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-actor-autonomy-2193": {
-      "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
-      "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
+    "claim:forge-agnostic-proof-carrier": {
+      "statement": "Kernel [proof.carrier] (decapod.proof-carrier.v1) separates source-of-truth Git acceptance (target ref, fast-forward ancestry, clean tree, and accepted-base-pinned signed commits) from forge-specific PR/CI APIs and supports Forgejo, Gitea, GitLab, self-hosted Git, and pinned local/external proof executors without weakening candidate-cannot-authorize-itself custody or fabricating forge_admitted.",
+      "falsifier": "A candidate commit can introduce or mutate [proof.carrier], forge an unsigned or checkout-resident carrier proof envelope, sign commits with a candidate-modified allowed_signers file, use an unpinned mutable container tag, or bypass decapod.pr-readiness.v1 strict profile.",
       "status": "open",
       "proof_refs": [
-        "tests/health_autonomy_2193.rs",
-        "tests/unit/plugins/health_tests.rs"
+        "src/decapod/core/proof_carrier.rs",
+        "tests/headless_forge_interop_2216.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2193-journal-init",
-      "summary": "chore(govern): initialize #2193 governance journal and plan",
-      "input_digest": "sha256:a81559c3bb4c67832b883fe17327bf6c5f91fde291b60a10b98deccc9529cd2d"
-    },
-    {
-      "id": "chk-2193-final-governance",
-      "summary": "chore(govern): record #2193 trajectory, spec reviews, and final checkpoint",
-      "input_digest": "sha256:33102432310c10596e1e5ec566fe0833daff933cc3ce13b6d0f15a8f315fb3f5"
+      "id": "chk-2272-00-gov-init",
+      "summary": "chore(govern): record approved plan, claim, and initial trajectory (#2272)",
+      "input_digest": "sha256:5de08f3b5eac272940db1686678dff4376cd4c9d4a8eba05b12d8f4e832b64cc"
     }
   ],
   "intents": {
-    "intent:change_01M9FPTK3P1FVECATSRXYFA0XE": {
+    "intent:change_01M9G14CANVCYW6191A96Y70KN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1126,14 +1130,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
+      "id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Attribute health autonomy assessments strictly to qualified actor-specific evidence (#2193)",
-      "refined_intent": "Attribute health autonomy assessments strictly to qualified actor-specific evidence (#2193)",
+      "raw_intent": "Implement forge-agnostic validation and proof carriers (#2272)",
+      "refined_intent": "Implement forge-agnostic validation and proof carriers (#2272)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1146,91 +1150,49 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Repair health::get_autonomy so actor autonomy assessments are strictly advisory, read-only, fail closed on unsupported Cloud scopes, never attribute repo-wide or unattributed/self-asserted/expired/revoked/cross-scope claims to an actor (returning HEALTH_ACTOR_EVIDENCE_UNQUALIFIED and zero individual counts), and attribute observed proof executions cleanly to the executing actor (#2193).",
+      "intent": "Define a forge-agnostic kernel proof/executor carrier contract ([proof.carrier] schema decapod.proof-carrier.v1) separating source-of-truth Git acceptance (target ref, fast-forward ancestry, clean tree, accepted-base-pinned SSH commit signatures) from forge-specific PR/CI APIs, supporting Forgejo/Gitea/GitLab/self-hosted Git/local Git forges and pluggable independent proof executors (pinned local command, pinned digest-locked OCI container, Forgejo/Gitea Actions, GitLab CI, and custom Ed25519-attested runners) with candidate-cannot-authorize-itself acceptance enforcement and first-class decapod validate readiness.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --lib plugins::health::tests",
-        "cargo test --locked --test health_autonomy_2193"
+        "decapod validate",
+        "cargo test --lib core::proof_carrier",
+        "cargo test --test headless_forge_interop_2216"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with read-only HealthCommand::Autonomy routing, events::ASSURANCE actor attribution, and zero-schema-change revocation.",
-          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
-          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
-          "spec_material_hash": "adc9d7f99a34a36cdba78a84f5a5f61206ea017df34ebf7b92492071132fc063"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with additive advisory-only AutonomyStatus fields, record_observed_proof_for_actor, revoke_actor_proof_evidence, and Cloud fail-closed refusal.",
-          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
-          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
-          "spec_material_hash": "447106ef13b74f5c7fa15f5ca5a1e4f78946a5e4a46460f2fedcb27f3aeb410d"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with read-only actor autonomy inspection and HEALTH_AUTONOMY_CLOUD_UNSUPPORTED boundary.",
-          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
-          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
-          "spec_material_hash": "bd35c2db83e5be170cd7d4f9364f6c964a9e0dc16cdbb1ff560a683ba986c695"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md: #2193 marks autonomy strictly advisory_only=true / authoritative_grant=false and prevents repo-wide or self-asserted evidence from crediting individual actors.",
-          "reviewed_code_fingerprint": "fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123",
-          "reviewed_diff_fingerprint": "28a9c2eef3509afe669de8d77ed0089939d3ddc83edda21c8749956c481a5521",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Attribute health autonomy assessments to qualified actor-specific evidence (#2193)",
+      "title": "Forge-agnostic validation and proof carriers (#2272)",
       "todo_ids": [
-        "cicd_01m9fphb46hhbv5x"
+        "feat_01m9g0tfe8adkb1d"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796898698Z"
+      "updated_at": "1796908434Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:61b73da766d65dba0b7dc2307df48e99259a45af76a6982456c8826206d2b4b3",
-      "checks": [
-        {
-          "name": "health_inspection_2194_tests",
-          "status": "passed"
-        },
-        {
-          "name": "health_unit_tests",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:942880d68c1b5a7f142866031712f3b0d1740912dca891317c64e46519ead40d",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
+            "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
+            "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9FPTK82B1K82X7R8HH8MRX0",
+            "detail": "trajectory:branch_01M9G14CFVJR5THGD24ZHCATPM",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
+            "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1239,28 +1201,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9FPTK82B1K82X7R8HH8MRX0": {
+          "branch_01M9G14CFVJR5THGD24ZHCATPM": {
             "evidence_only": true,
-            "id": "branch_01M9FPTK82B1K82X7R8HH8MRX0",
-            "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
+            "id": "branch_01M9G14CFVJR5THGD24ZHCATPM",
+            "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/health.rs",
                   "src/decapod/core/proof.rs",
-                  "tests/health_inspection_2194.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "cargo test --locked --test health_inspection_2194 passed 2/2 (2.08s) and cargo test --locked --lib plugins::health::tests passed 8/8 (0.21s), verifying actor-specific observed-execution attribution, unattributed/self-asserted/cross-scope/revoked/expired exclusion, read-only byte identity, and Cloud fail-closed refusal."
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/repository_host.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "src/decapod/validation_scope.rs",
+                  "tests/headless_forge_interop_2216.rs"
                 ],
-                "proof_refs": [
-                  "health_inspection_2194_tests",
-                  "health_unit_tests"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
@@ -1273,30 +1231,28 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "cargo test --locked --test health_inspection_2194 passed 2/2 (2.08s) and cargo test --locked --lib plugins::health::tests passed 8/8 (0.21s), verifying actor-specific observed-execution attribution, unattributed/self-asserted/cross-scope/revoked/expired exclusion, read-only byte identity, and Cloud fail-closed refusal."
-      ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9FPTK3P1FVECATSRXYFA0XE",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
+      "evidence": [],
+      "inspected_files": [
+        "src/decapod/core/init_reconciliation/mod.rs",
         "src/decapod/core/proof.rs",
-        "src/decapod/plugins/health.rs",
-        "tests/health_inspection_2194.rs"
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/validation_scope.rs",
+        "tests/headless_forge_interop_2216.rs"
       ],
+      "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9FPTK82B1K82X7R8HH8MRX0",
+      "run_id": "branch_01M9G14CFVJR5THGD24ZHCATPM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9fphb46hhbv5x",
+      "task_id": "feat_01m9g0tfe8adkb1d",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
