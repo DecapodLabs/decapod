@@ -1134,6 +1134,11 @@
       "id": "chk-2281-init",
       "summary": "chore(govern): initialize #2281 plan, trajectory, and claims",
       "input_digest": "sha256:eb79d5502161754ea6bf72c457455b18a53c9be86c67609d6c11e2d2fc81e43a"
+    },
+    {
+      "id": "chk-2281-final-governance",
+      "summary": "chore(govern): record #2281 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:e0408e5b615359ed188edbf698605c389fa94d364312c5fe24e89d040fb01fdf"
     }
   ],
   "intents": {
@@ -1182,6 +1187,40 @@
         "cargo clippy --locked --features supabase-cloud --all-targets -- -D warnings"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented shared wall-clock deadline propagation, lazy CheckoutEvaluationContext, BudgetExpired deferral enums, batched load_canonical_refs, and cooperative directory byte/ignored-asset scans (#2281)",
+          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
+          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
+          "spec_material_hash": "209a2f70da85805ce897f0fdcd6f87b2163b59e637c90d76ea72d46d71907b0b"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented cooperative deadline storage scan APIs (measure_directory_bytes_until, find_ignored_nonreproducible_assets_until, worktree_is_dirty_with_timeout), truthful single-candidate GcReport accounting, and #2281 regression coverage",
+          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
+          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
+          "spec_material_hash": "02f5e7a5e8b700fda297b110e292a62cc5118df9f849d4ab178461317a491f68"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented single-candidate wall-clock overrun reporting, safe deferral without partial bytes or cursor loss, and unbounded operator GC retry guidance (#2281)",
+          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
+          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
+          "spec_material_hash": "26bfa0ac5321c5195b41331e0739f5caab56544bfa5dc9546460fb7d62411ef2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Workspace ownership verification, directory identity checks, authenticated merge requirements, uniqueness preservation, Cloud fail-closed custody, and cleanup effect-receipt security boundaries are unchanged (#2281)",
+          "reviewed_code_fingerprint": "6b204490d5c7052f08d99a0152346f63db54e0addb3fa90dbaa70be754ff4c49",
+          "reviewed_diff_fingerprint": "0ff870b5a5cc68d29c9a1cbca93e47c568e759b652d337db6841c4521e80b32c",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fix #2281: Make daemonless workspace GC wall-clock limit cover a single expensive candidate",
@@ -1190,7 +1229,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796926637Z"
+      "updated_at": "1796926730Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1198,8 +1237,33 @@
         "no_new_integration_test_files",
         "strict_1_file_per_commit"
       ],
-      "artifact_hash": "sha256:9450b1402f7f8d6485b1edb5ac216e90d294ed1c4d28ba990ed763ef1fdf1054",
-      "checks": [],
+      "artifact_hash": "sha256:b26a11499f56b3b3d7d4d4b744b21d9775e0b06fc226a717ba5dbfdc0a025c2c",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "spec_reviews_all_four",
+          "status": "passed"
+        },
+        {
+          "name": "specs_refresh",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_gc_storage_integration_tests",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_storage_unit_tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "verification",
       "custody": {
         "events": [
@@ -1214,19 +1278,89 @@
             "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_bugs_01m9gbdwetzn4ay5_2281",
+            "event_id": "event:4",
+            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run_bugs_01m9gbdwetzn4ay5_2281": {
+            "evidence_only": true,
+            "id": "run_bugs_01m9gbdwetzn4ay5_2281",
+            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "src/decapod/core/bounded_process.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "workspace_storage_unit_tests",
+                  "workspace_gc_storage_integration_tests",
+                  "specs_refresh",
+                  "spec_reviews_all_four"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "PullRequest",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/bounded_process.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ],
       "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ],
       "repo_scope": [
         ".decapod/managed/specs/",
         "src/decapod/core/workspace.rs",
