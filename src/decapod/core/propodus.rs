@@ -891,7 +891,7 @@ fn complete_cloud_onboarding<T: PropodusTransport>(
 ) -> Result<auth::CloudCredential, PropodusClientError> {
     let interactive = std::io::stdin().is_terminal()
         && std::env::var_os("GITHUB_ACTIONS").is_none()
-        && std::env::var_os("DECAPOD_HEADLESS").is_none();
+        && !crate::core::headless::is_headless();
     complete_cloud_onboarding_with_mode(
         config,
         identity,
@@ -1158,7 +1158,7 @@ fn public_request<T: PropodusTransport>(
 }
 
 fn try_open_browser(url: &str) {
-    if std::env::var_os("DECAPOD_HEADLESS").is_some() {
+    if crate::core::headless::is_headless() {
         return;
     }
     let (program, args): (&str, &[&str]) = if cfg!(target_os = "macos") {
