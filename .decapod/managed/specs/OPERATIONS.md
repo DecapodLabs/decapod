@@ -1,5 +1,10 @@
 # Operations
 
+## Inspecting Claim Health Read-Only via CLI and RPC (#2194)
+
+- **Machine-native read-only inspection**: Run `decapod govern health inspect --id <id> [--scope <scope>]` / `decapod rpc --op health.inspect --params '{"id":"<id>"}'` or `decapod govern health list [--after <id>] [--kind <kind>] [--state <state>] [--subject <subject>] [--scope <scope>] [--limit <1..=64>]` / `decapod rpc --op health.list --params '{...}'` to evaluate current proof-derived claim health inside one read-only SQLite snapshot without touching `health_cache`, creating tables, or acquiring write custody.
+- **Interpreting inspection vs readiness**: A `STALE`, `CONTRADICTED`, or `ASSERTED` result exits `0` (RPC `success: true`, `inspection_status: "ok"`) with `verified: false` and `authoritative_readiness: false`; valid inspection data never substitutes for `decapod validate` or publication approval. Follow `next_after` when `truncated: true` (including `scan_limited: true` under `--state` filtering) to paginate deterministically without context flooding.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
