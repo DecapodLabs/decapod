@@ -1375,6 +1375,11 @@
       "id": "cp-00-init",
       "summary": "Initialize approved plan, claim, and history recovery for #2294",
       "input_digest": "sha256:5f56e5ad978f9d5280587e951617c7ea8100402269b3f833a5a030bbd5fc6f88"
+    },
+    {
+      "id": "cp-final-2294",
+      "summary": "Final verified checkpoint before full decapod validate (#2294)",
+      "input_digest": "sha256:040abfb46f611d2c15074eedc4ed1889addf61545e2bbc847c22fef2fbc7a27c"
     }
   ],
   "intents": {
@@ -1430,8 +1435,25 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:772973f8d54613dc67e6f047c92251b0d8f988ce27e5b6c5527d1b90253d25c7",
-      "checks": [],
+      "artifact_hash": "sha256:d115a4c9197a48f8d6e61256ac918ac45709a1ccaed51a38e6e95575e132e5a8",
+      "checks": [
+        {
+          "name": "cargo-clippy",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_policy_tests",
+          "status": "passed"
+        },
+        {
+          "name": "policy_self_authorization_1776",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1446,19 +1468,75 @@
             "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9FQZJWYQYW63DQE3C9A7915",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9FQZJWYQYW63DQE3C9A7915": {
+            "evidence_only": true,
+            "id": "branch_01M9FQZJWYQYW63DQE3C9A7915",
+            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/core/local_approval.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "tests/plugins/policy.rs",
+                  "docs/agent/repository-readiness.md",
+                  "docs/agent/error-recovery.md"
+                ],
+                "proof_refs": [
+                  "cargo-clippy",
+                  "plugins_policy_tests",
+                  "doc_alignment",
+                  "policy_self_authorization_1776"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/plugins/policy.rs"
+      ],
       "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
-      "modified_files": [],
+      "modified_files": [
+        "docs/agent/error-recovery.md",
+        "docs/agent/repository-readiness.md",
+        "src/decapod/core/local_approval.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/plugins/policy.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
