@@ -25,10 +25,15 @@
 use crate::core::db::Connection;
 use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GovernanceDocument};
+use crate::core::observability_projections::qualification::{
+    AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
+    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, TaskRecordView, capture_observation_with,
-    load_raw_governance_json_readonly, open_sqlite_readonly, read_tasks_readonly, run_git_readonly,
-    run_git_stdout_trimmed, sha256_hex,
+    is_cloud_backend, load_raw_governance_json_readonly, open_sqlite_readonly,
+    read_tasks_readonly_for_backend, run_git_readonly, run_git_stdout_trimmed, sha256_hex,
 };
 use crate::core::observability_projections::specs::{
     PaginationMetadata, ReceiptIntegrityProjection, extract_intent_lineage,
@@ -75,6 +80,10 @@ pub struct SupervisoryReentryQuery {
     /// Bounded page size (clamped 1..=256).
     #[serde(default = "default_supervisory_limit")]
     pub limit: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
 }
 
 impl Default for SupervisoryReentryQuery {
@@ -88,6 +97,8 @@ impl Default for SupervisoryReentryQuery {
             scope_filter: None,
             offset: 0,
             limit: DEFAULT_SUPERVISORY_LIMIT,
+            expected_schema_version: None,
+            backend_profile: None,
         }
     }
 }
@@ -401,6 +412,10 @@ pub struct SupervisoryReentryProjection {
     pub projection_schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
     pub no_fabricated_causal_links: bool,
     pub no_human_cli_instructions: bool,
     pub snapshot: ObservationSnapshot,
@@ -1755,6 +1770,9 @@ pub fn project_supervisory_reentry(
     repo_root: &Path,
     query: &SupervisoryReentryQuery,
 ) -> Result<SupervisoryReentryProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
+    let is_cloud = is_cloud_backend(repo_root);
     let now_epoch = parse_epoch_z(&time::now_epoch_z()).unwrap_or(0);
 
     let (snapshot, mid) = capture_observation_with(repo_root, |root, data_root| {
@@ -1890,17 +1908,27 @@ pub fn project_supervisory_reentry(
         }
 
         // 2. Read canonical SQLite state strictly read-only (`PRAGMA query_only = ON`).
-        let mut sql_facts = match open_sqlite_readonly(data_root) {
-            Ok(Some(conn)) => query_sqlite_facts(&conn, query, head_commit.as_deref(), now_epoch),
-            Ok(None) => SqliteSupervisoryFacts {
+        //    Never consult local SQLite in Cloud mode (zero implicit backend fallback).
+        let mut sql_facts = if is_cloud {
+            SqliteSupervisoryFacts {
                 db_present: false,
                 ..SqliteSupervisoryFacts::default()
-            },
-            Err(err) => SqliteSupervisoryFacts {
-                db_present: true,
-                read_error: Some(err),
-                ..SqliteSupervisoryFacts::default()
-            },
+            }
+        } else {
+            match open_sqlite_readonly(data_root) {
+                Ok(Some(conn)) => {
+                    query_sqlite_facts(&conn, query, head_commit.as_deref(), now_epoch)
+                }
+                Ok(None) => SqliteSupervisoryFacts {
+                    db_present: false,
+                    ..SqliteSupervisoryFacts::default()
+                },
+                Err(err) => SqliteSupervisoryFacts {
+                    db_present: true,
+                    read_error: Some(err),
+                    ..SqliteSupervisoryFacts::default()
+                },
+            }
         };
 
         // Check SQLite event history completeness against `since_seq`.
@@ -2121,7 +2149,7 @@ pub fn project_supervisory_reentry(
         }
 
         // 4. Classify tasks for non-human summary and collect governance human dependencies.
-        let tasks = read_tasks_readonly(data_root, 512);
+        let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 512);
         classify_tasks_for_summary(&tasks, &mut sql_facts.non_human);
         collect_governance_human_dependencies(
             &GovernanceDependencyInputs {
@@ -2233,11 +2261,41 @@ pub fn project_supervisory_reentry(
     let (human_deps_page, human_deps_pagination) =
         paginate(&mid.human_deps, query.offset, query.limit);
 
+    let endpoint_semantics = build_endpoint_semantics(
+        &snapshot,
+        "observe.supervisory",
+        "supervisory_reentry",
+        query
+            .task_id
+            .as_deref()
+            .or(snapshot.worktree.head_commit.as_deref())
+            .unwrap_or("repository"),
+        "decapod::core::observability_projections::supervisory",
+        AuthorityEvidenceClass::RecordedObservation,
+    );
+    let total_items = decisions_pagination.total + human_deps_pagination.total;
+    let returned_items = decisions_page.len() + human_deps_page.len();
+    let has_more = decisions_pagination.has_more || human_deps_pagination.has_more;
+    let coverage = build_bounded_coverage(
+        &snapshot,
+        "supervisory_reentry",
+        returned_items,
+        if is_cloud { None } else { Some(total_items) },
+        if is_cloud {
+            TotalsSemantics::Unknown
+        } else {
+            TotalsSemantics::Exact
+        },
+        has_more,
+    );
+
     Ok(SupervisoryReentryProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         projection_schema_version: SUPERVISORY_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics,
+        coverage,
         no_fabricated_causal_links: true,
         no_human_cli_instructions: true,
         snapshot,
