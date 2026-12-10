@@ -4680,18 +4680,43 @@ fn claim_status(root: &Path, id: &str) -> Result<serde_json::Value, error::Decap
     }
 
     let broker = DbBroker::new(root);
-    let result = broker.with_conn(&db_path, "decapod", None, "todo.claim.status", |conn| {
-        ensure_schema(conn)?;
-        let row: Option<(String, String, String)> = conn
-            .query_row(
-                "SELECT status, assigned_to, updated_at FROM tasks WHERE id = ?1",
-                crate::core::db::params![id],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-            )
-            .optional()
-            .map_err(error::DecapodError::StorageError)?;
-        Ok(row)
-    })?;
+    let result = if broker.is_cloud() {
+        broker.with_conn(&db_path, "decapod", None, "todo.claim.status", |conn| {
+            ensure_schema(conn)?;
+            let row: Option<(String, String, String)> = conn
+                .query_row(
+                    "SELECT status, assigned_to, updated_at FROM tasks WHERE id = ?1",
+                    crate::core::db::params![id],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .optional()
+                .map_err(error::DecapodError::StorageError)?;
+            Ok(row)
+        })?
+    } else if !db_path.exists() {
+        None
+    } else {
+        crate::core::db::with_local_readonly_bounded(
+            &db_path,
+            crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+            "todo.claim-status",
+            "Retry `decapod todo claim-status --id <id> --format json` once concurrent Local datastore transactions finish.",
+            |conn| {
+                if !conn.has_table("tasks")? {
+                    return Ok(None);
+                }
+                let row: Option<(String, String, String)> = conn
+                    .query_row(
+                        "SELECT status, assigned_to, updated_at FROM tasks WHERE id = ?1",
+                        crate::core::db::params![id],
+                        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                    )
+                    .optional()
+                    .map_err(error::DecapodError::StorageError)?;
+                Ok(row)
+            },
+        )?
+    };
     if let Some((status, assigned_to, updated_at)) = result {
         cache_put_claim_status(&db_path, id, &status, &assigned_to, &updated_at);
         return Ok(serde_json::json!({
@@ -7358,37 +7383,91 @@ pub fn get_work_claim(
     root: &Path,
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
+    if !DbBroker::new(root).is_cloud() {
+        return get_work_claim_local(root, id);
+    }
     if let Some(task) = get_task(root, id)? {
-        if DbBroker::new(root).is_cloud() {
-            return Ok(Some(work_claim::from_todo_with_lease(
-                &task,
-                &WorkClaimVerification::default(),
-                None,
-                None,
-                Some(&now_iso()),
-            )));
-        }
-        return get_work_claim_local_with_task(root, id, task);
+        return Ok(Some(work_claim::from_todo_with_lease(
+            &task,
+            &WorkClaimVerification::default(),
+            None,
+            None,
+            Some(&now_iso()),
+        )));
     }
     Ok(None)
+}
+
+fn load_task_on_conn(
+    conn: &crate::core::db::Connection,
+    id: &str,
+) -> Result<Option<Task>, error::DecapodError> {
+    if !conn.has_table("tasks")? {
+        return Ok(None);
+    }
+    let mut stmt = conn.prepare("SELECT id,hash,title,description,tags,owner,due,ref,status,created_at,updated_at,completed_at,closed_at,dir_path,scope,parent_task_id,priority,depends_on,blocks,category,component,assigned_to,assigned_at,one_shot,revision FROM tasks WHERE id = ?1")?;
+    let mut rows = stmt.query(crate::core::db::params![id])?;
+    if let Some(row) = rows.next()? {
+        let task_id: String = row.get(0)?;
+        let owners = if conn.has_table("task_owners")? {
+            fetch_task_owners(conn, &task_id)?
+        } else {
+            Vec::new()
+        };
+        let comments = if conn.has_table("task_comments")? {
+            fetch_task_comments(conn, &task_id)?
+        } else {
+            Vec::new()
+        };
+        let tags_fallback: String = row.get(4)?;
+        let tags = if conn.has_table("task_tags")? {
+            load_task_tags(conn, &task_id, &tags_fallback)?
+        } else {
+            tags_fallback
+        };
+        Ok(Some(Task {
+            id: task_id,
+            hash: row.get(1)?,
+            title: row.get(2)?,
+            description: row.get(3)?,
+            tags,
+            owner: primary_owner_from_owners(&owners)
+                .unwrap_or_else(|| row.get(5).unwrap_or_default()),
+            due: row.get(6)?,
+            r#ref: row.get(7)?,
+            status: row.get(8)?,
+            created_at: row.get(9)?,
+            updated_at: row.get(10)?,
+            completed_at: row.get(11)?,
+            closed_at: row.get(12)?,
+            dir_path: row.get(13)?,
+            scope: row.get(14)?,
+            parent_task_id: row.get(15)?,
+            priority: row.get(16)?,
+            depends_on: row.get(17)?,
+            blocks: row.get(18)?,
+            category: row.get(19)?,
+            component: row.get(20)?,
+            assigned_to: row.get(21).unwrap_or_default(),
+            assigned_at: row.get(22)?,
+            owners,
+            comments,
+            one_shot: row.get(23).unwrap_or(0),
+            revision: row.get(24).unwrap_or(0),
+        }))
+    } else {
+        Ok(None)
+    }
 }
 
 pub(crate) fn get_work_claim_local(
     root: &Path,
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
-    let Some(task) = get_task_local(root, id)? else {
+    let db_path = todo_db_path(root);
+    if !db_path.exists() {
         return Ok(None);
-    };
-    get_work_claim_local_with_task(root, id, task)
-}
-
-fn get_work_claim_local_with_task(
-    root: &Path,
-    id: &str,
-    task: Task,
-) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
-    let verification = get_work_claim_verification_local(root, id)?;
+    }
     let trajectory_id = std::env::current_dir()
         .ok()
         .and_then(|dir| crate::core::store::find_decapod_project_root(&dir).ok())
@@ -7400,78 +7479,59 @@ fn get_work_claim_local_with_task(
             (trajectory.task_id.as_deref() == Some(id)).then_some(trajectory.run_id)
         });
     let ts = now_iso();
-    let lease_expires_at = get_task_lease_expires_at_local(root, id)?;
-    let mut claim = work_claim::from_todo_with_lease(
-        &task,
-        &verification,
-        trajectory_id,
-        lease_expires_at,
-        Some(&ts),
-    );
-    let broker = DbBroker::new(root);
-    let db_path = todo_db_path(root);
-    let dependency_readiness = broker.with_conn(
+    crate::core::db::with_local_readonly_bounded(
         &db_path,
-        "decapod",
-        None,
-        "todo.work-claim.dependencies",
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "todo.work-claim",
+        "Retry `decapod todo work-claim --id <id> --format json` after concurrent Local datastore transactions finish.",
         |conn| {
-            ensure_schema(conn)?;
-            load_dependency_readiness(conn, id)
+            let Some(task) = load_task_on_conn(conn, id)? else {
+                return Ok(None);
+            };
+            let verification = if conn.has_table("task_verification")? {
+                let row: Option<(Option<String>, Option<String>)> = conn
+                    .query_row(
+                        "SELECT last_verified_status, verification_artifacts
+                         FROM task_verification WHERE todo_id = ?1",
+                        crate::core::db::params![id],
+                        |row| Ok((row.get(0)?, row.get(1)?)),
+                    )
+                    .optional()
+                    .map_err(error::DecapodError::StorageError)?;
+                match row {
+                    Some((last_verified_status, artifacts)) => WorkClaimVerification {
+                        last_verified_status,
+                        verification_artifacts: artifacts
+                            .as_deref()
+                            .filter(|raw| !raw.trim().is_empty())
+                            .and_then(|raw| serde_json::from_str(raw).ok()),
+                    },
+                    None => WorkClaimVerification::default(),
+                }
+            } else {
+                WorkClaimVerification::default()
+            };
+            let lease_expires_at = conn
+                .query_row(
+                    "SELECT lease_expires_at FROM tasks WHERE id = ?1",
+                    crate::core::db::params![id],
+                    |row| row.get::<_, Option<String>>(0),
+                )
+                .optional()
+                .map(|opt| opt.flatten())
+                .map_err(error::DecapodError::StorageError)?;
+            let mut claim = work_claim::from_todo_with_lease(
+                &task,
+                &verification,
+                trajectory_id.clone(),
+                lease_expires_at,
+                Some(&ts),
+            );
+            let dependency_readiness = load_dependency_readiness(conn, id)?;
+            work_claim::apply_dependency_readiness(&mut claim, dependency_readiness);
+            Ok(Some(claim))
         },
-    )?;
-    work_claim::apply_dependency_readiness(&mut claim, dependency_readiness);
-    Ok(Some(claim))
-}
-
-fn get_work_claim_verification_local(
-    root: &Path,
-    id: &str,
-) -> Result<WorkClaimVerification, error::DecapodError> {
-    let broker = DbBroker::new(root);
-    let db_path = todo_db_path(root);
-    broker.with_conn(&db_path, "decapod", None, "todo.work-claim", |conn| {
-        ensure_schema(conn)?;
-        let row: Option<(Option<String>, Option<String>)> = conn
-            .query_row(
-                "SELECT last_verified_status, verification_artifacts
-                 FROM task_verification WHERE todo_id = ?1",
-                crate::core::db::params![id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()
-            .map_err(error::DecapodError::StorageError)?;
-        let Some((last_verified_status, artifacts)) = row else {
-            return Ok(WorkClaimVerification::default());
-        };
-        let verification_artifacts = artifacts
-            .as_deref()
-            .filter(|raw| !raw.trim().is_empty())
-            .and_then(|raw| serde_json::from_str(raw).ok());
-        Ok(WorkClaimVerification {
-            last_verified_status,
-            verification_artifacts,
-        })
-    })
-}
-
-fn get_task_lease_expires_at_local(
-    root: &Path,
-    id: &str,
-) -> Result<Option<String>, error::DecapodError> {
-    let broker = DbBroker::new(root);
-    let db_path = todo_db_path(root);
-    broker.with_conn(&db_path, "decapod", None, "todo.lease", |conn| {
-        ensure_schema(conn)?;
-        conn.query_row(
-            "SELECT lease_expires_at FROM tasks WHERE id = ?",
-            [id],
-            |row| row.get::<_, Option<String>>(0),
-        )
-        .optional()
-        .map(|opt| opt.flatten())
-        .map_err(error::DecapodError::StorageError)
-    })
+    )
 }
 
 pub fn list_tasks(
@@ -11113,6 +11173,13 @@ pub(crate) fn prepare_validated_done_handoff(
 
 pub fn is_heartbeat_command(cli: &TodoCli) -> bool {
     matches!(cli.command, TodoCommand::Heartbeat { .. })
+}
+
+pub(crate) fn is_readonly_claim_command(cli: &TodoCli) -> bool {
+    matches!(
+        cli.command,
+        TodoCommand::WorkClaim { .. } | TodoCommand::ClaimStatus { .. }
+    )
 }
 /// Machine-local operation inspection must not initialize or repair task state.
 pub fn is_operation_inspection(cli: &TodoCli) -> bool {

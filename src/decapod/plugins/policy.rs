@@ -388,8 +388,6 @@ pub fn run_policy_cli_as(
     if DbBroker::new(&store.root).is_cloud() {
         return Err(error::DecapodError::NotImplemented("LOCAL_POLICY_PROFILE_UNSUPPORTED: local trust/approvals do not authorize Supabase repository operations".into()));
     }
-    crate::core::todo::initialize_todo_db(&store.root)?;
-    initialize_policy_db(&store.root)?;
     let observing = matches!(
         &cli.command,
         PolicyCommand::Eval { .. }
@@ -399,6 +397,8 @@ pub fn run_policy_cli_as(
             }
     );
     if !observing {
+        crate::core::todo::initialize_todo_db(&store.root)?;
+        initialize_policy_db(&store.root)?;
         // --actor records the approving decision, never the executing identity.
         // In particular its default 'operator' must not promote a basic caller.
         enforce_broker_mutation_policy(&store.root, caller, "policy.control")?;

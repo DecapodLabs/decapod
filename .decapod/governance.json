@@ -1139,6 +1139,11 @@
       "id": "ckpt-54-merge-origin-master-01830",
       "summary": "Integrate accepted origin/master (v0.183.0 / PR #2349) into #2322 sender-bound Cloud consent branch",
       "input_digest": "sha256:2f072550d5899b61438fea07dd566ff8cf37e44775dca696f2544cf960c9fcd6"
+    },
+    {
+      "id": "ckpt-55-merge-origin-master-2345",
+      "summary": "Integrate accepted origin/master (PR #2345 / #2340 + v0.183.0 Dockerfile pin) into #2322 branch",
+      "input_digest": "sha256:1206c73f89e7bce8164454aefdede38f21fe8e6d3ac6b1e1423733729de7fabf"
     }
   ],
   "intents": {

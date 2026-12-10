@@ -5,6 +5,12 @@ Completes the agent-initiated Cloud human-consent loop so an eligible agent oper
 - **Agent-initiated consent request (`src/decapod/core/repository_policy_approval.rs::request_cloud_consent`, `src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Routes `decapod govern policy request` through the existing DPoP-signed Cloud control transport (`propodus_governance_agent_v1` `action="request_exception"` over `/functions/v1/decapod-onboarding/cloud-control`), binding exact `project_id`, `base_commit`, `candidate_commit`, `affected_commit`, `tree_oid`, `capability`, `obligation_id`, `rationale`, `consequences`, and `request_id` (`operation_id`). Returns a validated bounded HTTPS confirmation link (`consent_url`) and stable operation identifier (`request_id`/`operation_id`) for idempotent lost-response reconciliation, always setting `grant_carried = false`.
 - **Sender-bound readback, independent authority verification, and SQLite-free Cloud consumption (`src/decapod/core/repository_policy_approval.rs::{poll_cloud_consent, verify_cloud_consent_request_receipt}`, `src/decapod/plugins/policy.rs::{PolicyCommand::Poll, PolicyCommand::Consume}`)**: Adds `decapod govern policy poll --request-id <uuid>` and `decapod govern policy consume --cloud-request-id <uuid>` (alongside DPoP routing of `--cloud-lookup` and `--cloud-decision-id` via `propodus_governance_agent_v1`), independently validating current provider authority, expiry, and exact candidate binding before consumption, classifying `pending`, `authorized`, `denied`, `expired`, `superseded`, and `uncertain` outcomes distinctly, avoiding local `.decapod/data/decapod.db` writes for Cloud decisions on Cloud repositories, and preserving Local approval and historical receipt behavior unchanged.
 
+## Actionable Local Datastore Contention for Execution Checks, Plan Approvals, Policy Grants & Claim Readback (#2340)
+
+Extends `#2110` and `#2204`'s bounded read-only Local contention handling so isolated, claimed Local worktrees sharing one `.decapod/data/decapod.db` never fail with raw `storage error: adapter error (Busy): step SQLite statement: database is locked (extended code 5)` or `BROKER_UNKNOWN` during `decapod govern plan approve`, `decapod govern plan check-execute`, `decapod govern policy grant`, `decapod todo work-claim`, `decapod todo claim-status`, or `decapod workspace publish` claim/head readback:
+- **Succeed within deadline under ordinary writer contention**: Non-exclusive concurrent Local SQLite writers (`BEGIN IMMEDIATE`) no longer block read-only governance checks, plan approvals, grant queries, or claim readbacks behind startup migrations, presence clock-ins, or `ensure_schema` DDL writes.
+- **Typed contention refusal under reader-blocking locks**: Under exclusive locks (`BEGIN EXCLUSIVE`), each call fails closed within its `2000ms` bounded read-only deadline with typed `LOCAL_STORE_READ_CONTENTION` / `AUTHORING_READ_CONTENTION` / `GrantRejectionReason::LocalStoreContention` diagnostics naming the safe readback or retry path, admitting zero writes and preserving existing RBAC, custody, approval, and exact-HEAD publication checks.
+
 ## Actor-Attributed Advisory Health Autonomy Assessments (#2193)
 
 Ensures `decapod govern health autonomy --id <actor>` (`health::get_autonomy` / `health::get_autonomy_at`) characterizes only what is independently known about that specific actor within the current repository scope rather than attributing repository-wide claim totals to every actor:
@@ -1711,7 +1717,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `4112a9b6040064d71ad9e1bc30d5dc0f48be7745926e849bda0ef002cd75a943`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
