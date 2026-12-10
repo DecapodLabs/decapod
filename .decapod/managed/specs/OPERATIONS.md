@@ -1,5 +1,10 @@
 # Operations
 
+## Inspecting Bounded Evidence References and Historical Revisions (#2127)
+
+- **Compact handle discovery & bounded readback**: Agents and verifiers run `decapod observe evidence-ref --format json` (or `decapod rpc --op observe.evidence_ref --params '{}'`) to list compact logical handles (`EvidenceRefHandle`) before resolving individual evidence IDs with `--kind <kind> --subject-id <id> [--max-bytes <n>] [--include-excerpt]`. Responses stay strictly read-only (`PRAGMA query_only = ON`, `GIT_OPTIONAL_LOCKS=0`), preserve byte-identity on `.decapod/data/decapod.db` / `-wal` / `-shm`, redact tokens/paths, and never treat a reference, listing, or `response_digest` as authority or proof.
+- **Historical accepted-branch inspection**: Run `decapod observe evidence-ref --kind historical_revision --subject-id <commit-or-branch> [--expected-ref master] [--revision <pinned-sha>]` without requiring an active task or worktree to inspect immutable commit/tree identity, predecessor governance diffs (`governance_unchanged_from_predecessor`), ref advancement (`REF_ADVANCED_SUPERSEDED`), and rewritten refs (`REWRITTEN_REF_DETECTED`). Cloud/remote URIs and hosted transports report explicit `unsupported` (`cloud_support = "specified_pending_hosted_parity"`) rather than fabricating hosted parity.
+
 ## Inspecting Advisory Actor Autonomy Safely (#2193)
 
 - **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
@@ -594,8 +599,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
