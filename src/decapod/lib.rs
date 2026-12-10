@@ -5180,6 +5180,7 @@ fn is_cloud_file_only_command(
                     | "observe.context_provenance"
                     | "observe.telemetry"
                     | "observe.supervisory"
+                    | "observe.evidence_ref"
                     | "cloud.orgs"
                     | "cloud.members"
                     | "cloud.invites"
@@ -5477,6 +5478,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "observe.context_provenance"
             | "observe.telemetry"
             | "observe.supervisory"
+            | "observe.evidence_ref"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -5593,6 +5595,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "observe.context_provenance"
             | "observe.telemetry"
             | "observe.supervisory"
+            | "observe.evidence_ref"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -11581,6 +11584,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "observe.context_provenance"
             | "observe.telemetry"
             | "observe.supervisory"
+            | "observe.evidence_ref"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -15286,6 +15290,63 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
             )?;
             if format == "text" {
                 print!("{}", obs::render_supervisory_human(&proj));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&proj).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::EvidenceRef {
+            dir,
+            kind,
+            subject_id,
+            repo_id,
+            scope,
+            revision,
+            digest,
+            expected_ref,
+            purpose,
+            max_bytes,
+            include_excerpt,
+            include_relations,
+            list_available,
+            limit,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let reference = match (kind.clone(), subject_id) {
+                (Some(k), Some(sid)) => Some(obs::EvidenceRefRequest {
+                    kind: k,
+                    subject_id: sid,
+                    repo_id: repo_id.clone(),
+                    scope,
+                    revision,
+                    content_digest: digest,
+                    expected_ref,
+                    purpose,
+                    transport: Some("cli".to_string()),
+                    max_bytes,
+                    include_excerpt,
+                    include_relations,
+                    ..obs::EvidenceRefRequest::default()
+                }),
+                _ => None,
+            };
+            let proj = obs::project_evidence_ref(
+                &root,
+                &obs::EvidenceRefQuery {
+                    reference,
+                    expected_repo_id: repo_id,
+                    list_available,
+                    kind_filter: if list_available { kind } else { None },
+                    limit,
+                    ..obs::EvidenceRefQuery::default()
+                },
+            )?;
+            if format == "text" {
+                print!("{}", obs::render_evidence_ref_human(&proj));
             } else {
                 println!(
                     "{}",
@@ -21531,7 +21592,8 @@ fn dispatch_rpc_request_internal(
         | "observe.pr_manifest"
         | "observe.context_provenance"
         | "observe.telemetry"
-        | "observe.supervisory" => rpc_handlers::handle_observe(&rpc_ctx),
+        | "observe.supervisory"
+        | "observe.evidence_ref" => rpc_handlers::handle_observe(&rpc_ctx),
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
