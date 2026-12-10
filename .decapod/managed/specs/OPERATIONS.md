@@ -316,6 +316,18 @@ candidate commit SHA (`head_revision`), canonical tracked `tree_digest`,
   spawn. `system doctor check` warns when the shell soft limit is below `4096`, and
   `validate_open_file_limits` emits a non-blocking `RLIMIT_NOFILE_LOW` advisory when
   hard caps keep the worker below `4096`.
+- **Bounded `project-check` timeout observability and refresh preservation (#2116):**
+  The supervised `__project-check-worker` updates its ephemeral private progress
+  file via atomic temp-file rename without per-gate temp-directory `fsync`
+  (`write_ephemeral_progress_file`), keeping no-op gates near `0ms` while
+  capturing the active gate (`validate_repo_store_dogfood`,
+  `validate_project_specs_docs`, etc.) and any completed in-worker
+  `--refresh-specs` actions. When `decapod govern project-check --format json`
+  or local `decapod validate --format json` hits `VALIDATE_TIMEOUT_OR_LOCK`,
+  stdout preserves the completed `self_heal` refresh actions and exact active
+  gate with `publication_ready=false` and `report=null` while exiting nonzero
+  with the typed stderr diagnostic so automation never observes empty JSON or
+  loses track of refreshed pins/manifests.
 - **Partial and local scopes:** `GITHUB_ACTIONS=true` / `BUILDKITE=true` runs
   (`scope=ci_local`, `publication_ready=false`, `readiness=null`), `govern
   project-check` (`publication_ready=false`), and `validate --snapshot-prepare`
