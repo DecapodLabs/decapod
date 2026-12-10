@@ -858,7 +858,17 @@ pub fn add_scoped_knowledge(
     args: AddKnowledgeParams<'_>,
     scope: &str,
 ) -> Result<AddKnowledgeResult, error::DecapodError> {
-    add_scoped_knowledge_inner(store, args, scope, None)
+    add_scoped_knowledge_inner(store, args, scope, None, None)
+}
+
+/// Add a scoped knowledge entry bound to an observed current entry ID (`expected_supersedes_id`) (#2126).
+pub fn add_scoped_knowledge_conditional(
+    store: &Store,
+    args: AddKnowledgeParams<'_>,
+    scope: &str,
+    expected_supersedes_id: Option<&str>,
+) -> Result<AddKnowledgeResult, error::DecapodError> {
+    add_scoped_knowledge_inner(store, args, scope, None, expected_supersedes_id)
 }
 
 /// Explicitly record a corrected knowledge entry that supersedes `target_id`
@@ -869,7 +879,19 @@ pub fn supersede_knowledge(
     scope: &str,
     target_id: &str,
 ) -> Result<AddKnowledgeResult, error::DecapodError> {
-    add_scoped_knowledge_inner(store, args, scope, Some(target_id))
+    add_scoped_knowledge_inner(store, args, scope, Some(target_id), None)
+}
+
+/// Explicitly record a corrected knowledge entry that supersedes `target_id`,
+/// optionally asserting `expected_supersedes_id` inside the transaction (#2126).
+pub fn supersede_knowledge_conditional(
+    store: &Store,
+    args: AddKnowledgeParams<'_>,
+    scope: &str,
+    target_id: &str,
+    expected_supersedes_id: Option<&str>,
+) -> Result<AddKnowledgeResult, error::DecapodError> {
+    add_scoped_knowledge_inner(store, args, scope, Some(target_id), expected_supersedes_id)
 }
 
 /// Add a scoped knowledge entry that supersedes `target_id` and records
@@ -910,6 +932,7 @@ fn add_scoped_knowledge_inner(
     args: AddKnowledgeParams<'_>,
     scope: &str,
     supersedes_target: Option<&str>,
+    expected_supersedes_id: Option<&str>,
 ) -> Result<AddKnowledgeResult, error::DecapodError> {
     crate::core::storage_contracts::validate_knowledge_write(
         args.id,
@@ -934,6 +957,25 @@ fn add_scoped_knowledge_inner(
             return Err(error::DecapodError::ValidationError(
                 "knowledge entry cannot supersede itself".into(),
             ));
+        }
+    }
+    if let Some(expected_id) = expected_supersedes_id {
+        if expected_id.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError(
+                "expected_supersedes_id cannot be empty".into(),
+            ));
+        }
+        if expected_id == args.id {
+            return Err(error::DecapodError::ValidationError(
+                "knowledge entry cannot supersede itself".into(),
+            ));
+        }
+        if let Some(target_id) = supersedes_target
+            && target_id != expected_id
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "CONFLICTING_SUPERSEDES_TARGET: supersedes '{target_id}' does not match expected_supersedes_id '{expected_id}'"
+            )));
         }
     }
     if [args.id, args.title, args.content, args.provenance]
@@ -1012,17 +1054,58 @@ fn add_scoped_knowledge_inner(
         let mut effective_id = args.id.to_string();
         let mut superseded_ids = Vec::new();
 
-        if let Some(target_id) = supersedes_target {
-            let previous = read_knowledge_on_conn(conn, target_id)?.ok_or_else(|| {
-                error::DecapodError::NotFound(format!(
-                    "superseded knowledge entry '{target_id}' not found"
-                ))
-            })?;
+        let explicit_target = if supersedes_target.is_some() {
+            supersedes_target
+        } else if args.merge_key.is_none() {
+            expected_supersedes_id
+        } else {
+            None
+        };
+
+        if let Some(target_id) = explicit_target {
+            let previous = match read_knowledge_on_conn(conn, target_id)? {
+                Some(entry) => entry,
+                None => {
+                    if expected_supersedes_id.is_some() && supersedes_target.is_none() {
+                        return Err(error::DecapodError::revision_conflict(
+                            target_id,
+                            target_id,
+                            "none",
+                            "expected knowledge entry does not exist; re-read current knowledge before retrying",
+                        ));
+                    }
+                    return Err(error::DecapodError::NotFound(format!(
+                        "superseded knowledge entry '{target_id}' not found"
+                    )));
+                }
+            };
             if !matches!(previous.status.as_str(), "active" | "disputed") {
-                return Err(error::DecapodError::ValidationError(format!(
-                    "cannot supersede knowledge entry '{target_id}' with status '{}'",
-                    previous.status
-                )));
+                let successor: Option<String> = conn
+                    .query_row(
+                        "SELECT id FROM knowledge WHERE supersedes_id = ?1 ORDER BY updated_at DESC LIMIT 1",
+                        params![target_id],
+                        |row| row.get(0),
+                    )
+                    .optional()?;
+                let observed = successor.unwrap_or_else(|| format!("status:{}", previous.status));
+                return Err(error::DecapodError::revision_conflict(
+                    target_id,
+                    target_id,
+                    observed,
+                    "re-read current active knowledge entry with `decapod data knowledge search` or `show` before superseding",
+                ));
+            }
+            let updated = conn.execute(
+                "UPDATE knowledge SET status = 'superseded', updated_at = ?2 WHERE id = ?1 AND status IN ('active', 'disputed')",
+                params![target_id, now],
+            )?;
+            if updated != 1 {
+                return Err(error::DecapodError::revision_conflict(
+                    target_id,
+                    target_id,
+                    "concurrent_update",
+                    "re-read current active knowledge entry before superseding",
+                ));
             }
             events::append_on_conn(
                 conn,
@@ -1035,10 +1118,6 @@ fn add_scoped_knowledge_inner(
                     "scope": scope,
                     "replacement_id": args.id,
                 }),
-            )?;
-            conn.execute(
-                "UPDATE knowledge SET status = 'superseded', updated_at = ?2 WHERE id = ?1",
-                params![target_id, now],
             )?;
             superseded_ids.push(target_id.to_string());
             conn.execute(
@@ -1069,6 +1148,18 @@ fn add_scoped_knowledge_inner(
                 |row| row.get::<_, String>(0),
             ).optional()?;
 
+            if let Some(expected_id) = expected_supersedes_id
+                && existing.as_deref() != Some(expected_id)
+            {
+                let observed = existing.as_deref().unwrap_or("none");
+                return Err(error::DecapodError::revision_conflict(
+                    merge_key,
+                    expected_id,
+                    observed,
+                    "re-read current active knowledge entry for this merge_key and retry with the observed expected_supersedes_id",
+                ));
+            }
+
             if let Some(existing_id) = existing {
                 let previous = read_knowledge_on_conn(conn, &existing_id)?;
                 events::append_on_conn(conn, events::KNOWLEDGE, &serde_json::json!({
@@ -1078,11 +1169,11 @@ fn add_scoped_knowledge_inner(
                 }))?;
                 match args.conflict_policy {
                     KnowledgeConflictPolicy::Merge => {
-                        conn.execute(
+                        let updated = conn.execute(
                             "UPDATE knowledge
                              SET title = ?2, content = ?3, provenance = ?4, claim_id = ?5,
                                  ttl_policy = ?6, expires_ts = ?7, updated_at = ?8, status = ?9
-                             WHERE id = ?1",
+                             WHERE id = ?1 AND status = 'active'",
                             params![
                                 existing_id,
                                 args.title,
@@ -1095,14 +1186,30 @@ fn add_scoped_knowledge_inner(
                                 args.status
                             ],
                         )?;
+                        if updated != 1 {
+                            return Err(error::DecapodError::revision_conflict(
+                                merge_key,
+                                &existing_id,
+                                "concurrent_update",
+                                "re-read current active knowledge entry for this merge_key and retry",
+                            ));
+                        }
                         action = "merged".to_string();
                         effective_id = existing_id;
                     }
                     KnowledgeConflictPolicy::Supersede => {
-                        conn.execute(
-                            "UPDATE knowledge SET status = 'superseded', updated_at = ?2 WHERE id = ?1",
+                        let updated = conn.execute(
+                            "UPDATE knowledge SET status = 'superseded', updated_at = ?2 WHERE id = ?1 AND status = 'active'",
                             params![existing_id, now],
                         )?;
+                        if updated != 1 {
+                            return Err(error::DecapodError::revision_conflict(
+                                merge_key,
+                                &existing_id,
+                                "concurrent_update",
+                                "re-read current active knowledge entry for this merge_key and retry",
+                            ));
+                        }
                         superseded_ids.push(existing_id.clone());
                         conn.execute(
                             "INSERT INTO knowledge(id, title, content, provenance, claim_id, tags, created_at, updated_at, dir_path, scope, status, merge_key, supersedes_id, ttl_policy, expires_ts)
@@ -1756,6 +1863,7 @@ pub fn schema() -> serde_json::Value {
                     {"name": "merge_key", "required": false, "description": "Deduplication key for merge/supersede"},
                     {"name": "on_conflict", "required": false, "description": "Conflict policy: merge|supersede|reject (default: merge)"},
                     {"name": "supersedes", "required": false, "description": "Explicit target knowledge entry ID superseded by this correction"},
+                    {"name": "expected_supersedes_id", "required": false, "description": "Require the currently active entry (or active merge_key entry) to match this observed ID before applying the update or supersession"},
                     {"name": "scope", "required": false, "description": "Applicability scope: root|repo|task:<id>|path:<rel> (default: root)"},
                     {"name": "status", "required": false, "description": "Entry status: active|superseded|deprecated|stale (default: active)"},
                     {"name": "ttl_policy", "required": false, "description": "TTL policy: ephemeral|decay|persistent (default: persistent)"},
