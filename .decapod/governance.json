@@ -1118,6 +1118,11 @@
       "id": "chk-2274-spec-reviews-post-dockerfile",
       "summary": "chore(govern): refresh #2274 spec reviews after v0.182.9 Dockerfile projection",
       "input_digest": "sha256:40a65d464e4c3fd3c9991763b7539d73538f18f3fa5039a0ee18037a7dec4f4c"
+    },
+    {
+      "id": "chk-2274-merge-45bc748eb",
+      "summary": "chore(merge): reconcile 2274 with origin/master 45bc748eb",
+      "input_digest": "sha256:9ffcc5df646db5bd1fa6cd3e745e40f53ac30440f7b244b5d0ae8ec34ce67780"
     }
   ],
   "intents": {
