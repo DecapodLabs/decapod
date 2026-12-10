@@ -1169,6 +1169,11 @@
       "id": "ckpt-60-ops-v01830",
       "summary": "Refresh OPERATIONS.md with v0.183.0 after origin/master sync (#2322)",
       "input_digest": "sha256:e1210c76442ccd0653f88d8208d1e01017ad50bd2c33e8646b723f50b541878d"
+    },
+    {
+      "id": "ckpt-61-readme-v01830",
+      "summary": "Refresh README.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:ba14eb673abd3b6da98dfc383a194be0aa5c69b497cf791d4de2dd9de041829e"
     }
   ],
   "intents": {
