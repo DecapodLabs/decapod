@@ -1152,6 +1152,11 @@
       "id": "workspace-retention-integrate-2329",
       "summary": "Integrate the accepted workspace reserve into checkout-data retention",
       "input_digest": "sha256:bf26be91f3f7637a492da1def5f343a876d1eeef6906a845cc9bd7f5d452f363"
+    },
+    {
+      "id": "workspace-governance-retention-reviewed-2329",
+      "summary": "Review checkout-local data retention with the accepted reserve",
+      "input_digest": "sha256:122c39ff5534de21ea4702d89a9a38eb7ce38c363a7732625f457b29e7851caf"
     }
   ],
   "intents": {
@@ -1262,33 +1267,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The retention guard composes with the accepted Git uniqueness checks within the existing public interfaces and custody contracts.",
-          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
-          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
+          "reason": "The checkout-state guard preserves the existing workspace and custody interfaces.",
+          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
+          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
           "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The retention guard composes with the accepted Git uniqueness checks within the existing public interfaces and custody contracts.",
-          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
-          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
+          "reason": "The checkout-state guard preserves the existing workspace and custody interfaces.",
+          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
+          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
           "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The candidate documents how the collector preserves checkout-local governance state and nested workspaces.",
-          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
-          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
-          "spec_material_hash": "c0a54a53c826ffcbdb219066448c8dae6a8be1f770d62d844d3779c9052636d7"
+          "reason": "The candidate retains populated checkout-local governance, sidecars, and nested managed workspaces.",
+          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
+          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
+          "spec_material_hash": "2cc28a68ecb01bcf1ac0f9ed92fc2eac71803a4e28db303011afc5ec68ae21a4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The retention guard composes with the accepted Git uniqueness checks within the existing public interfaces and custody contracts.",
-          "reviewed_code_fingerprint": "bae396dddcb62e63a6fb76d87b45ec85dec45686f1fc82e4b736ea9f7517615e",
-          "reviewed_diff_fingerprint": "e026e1be004f1a6bea9df3a1d0a145559dfcdf6a8fa7ba56d3ca7d939ed3f89b",
+          "reason": "The checkout-state guard preserves the existing workspace and custody interfaces.",
+          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
+          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1300,7 +1305,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796880487Z"
+      "updated_at": "1796883571Z"
     },
     "trajectory": {
       "active_boundaries": [
