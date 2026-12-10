@@ -1569,6 +1569,11 @@
       "id": "ckpt-87-gov-sync01840",
       "summary": "Record canonical spec reviews after origin/master v0.184.0 sync (#2322)",
       "input_digest": "sha256:ab2ed5612f8df5a1cfefe39b672a5cabedaa6eec364dea705a28dad6e8a7e4f1"
+    },
+    {
+      "id": "ckpt-88-dockerfile-v01840",
+      "summary": "Refresh Dockerfile.decapod pin to official Decapod v0.184.0 (#2322)",
+      "input_digest": "sha256:c04a1864b98fad1312f334c34987920bf0b951b213e73aa390a148bc07f564b8"
     }
   ],
   "intents": {
