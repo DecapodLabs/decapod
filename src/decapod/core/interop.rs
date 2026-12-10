@@ -593,6 +593,12 @@ rpc_catalog![
         description: "Read-only supervisory re-entry delta over material decisions, assumptions, obligations, proof applicability, and bounded actionable human dependencies (#2053, #2054)",
     },
     OpMeta {
+        op: "observe.evidence_ref",
+        read_only: true,
+        session_required: false,
+        description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution without granting authority or proof (#2127)",
+    },
+    OpMeta {
         op: "state.resolve",
         read_only: true,
         session_required: false,
