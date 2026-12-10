@@ -1123,8 +1123,283 @@
       "id": "chk-2195-final-governance",
       "summary": "chore(govern): record #2195 trajectory, spec reviews, and final checkpoint",
       "input_digest": "sha256:fde0369512e5c6db752892ed5613ae2bf66f16fb8b6f5a9eb3df7406a0a4b6ef"
+    },
+    {
+      "id": "chk-2195-final-reviews",
+      "summary": "chore(govern): record #2195 plan, trajectory, 4 canonical spec reviews, and final checkpoint",
+      "input_digest": "sha256:a77c1e2ee4ebb1bb40efe2a790c36f88ddf9105bef8ecad43c260680aa1d76a6"
     }
   ],
+  "intents": {
+    "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1": {
+      "acceptance_criteria": [],
+      "assumptions": [],
+      "boundaries": [
+        "Current claimed task and isolated work branch"
+      ],
+      "constraints": [
+        "root"
+      ],
+      "created_sequence": 1,
+      "id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+      "instruction_origin": {
+        "source_ref": "caller:unverified"
+      },
+      "out_of_scope": [],
+      "proof_requirements": [],
+      "raw_intent": "[kernel/storage] Index and bound canonical proof-history evaluation (#2195)",
+      "refined_intent": "Add canonical proof_events(claim_id) index + transactional migration + logical_contract_v1.json parity, single-pass streaming ProofHistory evaluation without N+1 or full-history materialization, and bounded read-only inspection with explicit coverage/completeness and subject bindings (#2195).",
+      "status": "refined",
+      "updated_sequence": 3
+    }
+  },
+  "sections": {
+    "plan": {
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
+      "intent": "Add canonical proof_events(claim_id) index + migration + logical contract parity, stream proof-history evaluation in O(1) memory without N+1 or full-history materialization, expose explicit coverage/completeness and subject bindings on bounded inspection, and preserve exact canonical proof semantics (#2195).",
+      "phases": [],
+      "proof_hooks": [
+        "cargo fmt --check",
+        "cargo clippy --all-targets -- -D warnings",
+        "cargo test --lib plugins::health",
+        "cargo test --test plugins_health_tests --test health_inspection_2194 --test datastore_contract --test single_datastore",
+        "decapod validate"
+      ],
+      "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented canonical idx_proof_events_claim_id index, transactional migration health.proof_events.claim_index.v001, Statement::try_for_each_row, single-pass ProofHistory reducer, non-N+1 get_all_health, logical_contract_v1.json parity, and skewed measurements for #2195.",
+          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
+          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
+          "spec_material_hash": "1ebdee49efe12f671081b1cc2709d36c3d63ba867503f75b6e31e565dc66ac50"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented additive decapod.health.inspection.v1 subject, claim_kind, and ProofHistoryCoverage / BoundedHealthPageCoverage schemas, fail-closed PROOF_HISTORY_LIMIT behavior, and list_health_bounded public Rust API for #2195.",
+          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
+          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
+          "spec_material_hash": "e59487f7eadb7e027ac1141da5e79d8000fabec7e21f49f0dfa3110ef6a9879c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented upgrade/rollback behavior of health.proof_events.claim_index.v001, HEALTH_PROOF_INDEX_INVALID recovery, and operational interpretation of bounded inspection coverage fields for #2195.",
+          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
+          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
+          "spec_material_hash": "ed760f797847df0b2af6e26f0b6cd239627c4f41dfb2f4d46b2402ad396a042d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Fingerprint-only attestation refresh; #2195 preserves all existing fail-closed proof semantics, read-only snapshot custody, non-authoritative health_cache boundaries, and Cloud refusal invariants without expanding trust surfaces.",
+          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
+          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+        }
+      ],
+      "state": "APPROVED",
+      "stop_conditions": [],
+      "title": "[kernel/storage] Index and bound canonical proof-history evaluation (#2195)",
+      "todo_ids": [
+        "code_01m9ga9edkvjx3g7"
+      ],
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1796921595Z"
+    },
+    "trajectory": {
+      "active_boundaries": [
+        "Current claimed task and isolated work branch"
+      ],
+      "artifact_hash": "sha256:75f70b0dc0b1eb495dc5587781a057e5114e71451fcd93d4f2faccd14837d2ee",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "integration_datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "integration_datastore_relational_compaction",
+          "status": "passed"
+        },
+        {
+          "name": "integration_derived_replay_1936",
+          "status": "passed"
+        },
+        {
+          "name": "integration_health_inspection_2194",
+          "status": "passed"
+        },
+        {
+          "name": "integration_plugins_health_tests",
+          "status": "passed"
+        },
+        {
+          "name": "integration_semantic_inventory_conformance_2277",
+          "status": "passed"
+        },
+        {
+          "name": "integration_single_datastore",
+          "status": "passed"
+        },
+        {
+          "name": "integration_supervisory_reentry_2053_2054",
+          "status": "passed"
+        },
+        {
+          "name": "unit_core_migration",
+          "status": "passed"
+        },
+        {
+          "name": "unit_plugins_health",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verify",
+      "custody": {
+        "events": [
+          {
+            "event_id": "event:2",
+            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "kind": "created",
+            "sequence": 2
+          },
+          {
+            "event_id": "event:3",
+            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "kind": "refined",
+            "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "event_id": "event:4",
+            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          }
+        ],
+        "knowledge_candidates": [],
+        "next_sequence": 4,
+        "schema_version": "1.1.0",
+        "trajectories": {
+          "branch_01M9GAQJ7ER8XVNPQ2P30B94W1": {
+            "evidence_only": true,
+            "id": "branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "steps": [
+              {
+                "action": "verify",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/core/dactyl_db.rs",
+                  "src/decapod/core/migration.rs",
+                  "src/decapod/plugins/health.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/datastore_contract.rs",
+                  "tests/health_inspection_2194.rs",
+                  "tests/unit/plugins/health_tests.rs",
+                  "tests/plugins/health.rs",
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/core/dactyl_db.rs",
+                  "src/decapod/core/migration.rs",
+                  "src/decapod/plugins/health.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/unit/plugins/health_tests.rs",
+                  "tests/plugins/health.rs",
+                  "tests/health_inspection_2194.rs",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "112/112 targeted unit and integration tests passed; 5000-case randomized/adversarial reference equivalence passed; skewed 600-claim/89875-event SQLite benchmark: SCAN->SEARCH idx_proof_events_claim_id, cold 4.92ms->0.53ms, warm ordinary 3.113ms->0.078ms, full 600-claim list 1940.4ms->49.6ms, +1.62 MiB DB size."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "unit_plugins_health",
+                  "unit_core_migration",
+                  "integration_health_inspection_2194",
+                  "integration_plugins_health_tests",
+                  "integration_datastore_contract",
+                  "integration_single_datastore",
+                  "integration_semantic_inventory_conformance_2277",
+                  "integration_supervisory_reentry_2053_2054",
+                  "integration_datastore_relational_compaction",
+                  "integration_derived_replay_1936"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Hosted Postgres/Dactyl schema parity for idx_proof_events_claim_id remains separately coordinated outside this Local SQLite repository."
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "declared_commands": [],
+      "evidence": [
+        "112/112 targeted unit and integration tests passed; 5000-case randomized/adversarial reference equivalence passed; skewed 600-claim/89875-event SQLite benchmark: SCAN->SEARCH idx_proof_events_claim_id, cold 4.92ms->0.53ms, warm ordinary 3.113ms->0.078ms, full 600-claim list 1940.4ms->49.6ms, +1.62 MiB DB size."
+      ],
+      "inspected_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/dactyl_db.rs",
+        "src/decapod/core/migration.rs",
+        "src/decapod/core/schemas.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/datastore_contract.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/plugins/health.rs",
+        "tests/unit/plugins/health_tests.rs"
+      ],
+      "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/dactyl_db.rs",
+        "src/decapod/core/migration.rs",
+        "src/decapod/core/schemas.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/plugins/health.rs",
+        "tests/unit/plugins/health_tests.rs"
+      ],
+      "repo_scope": [
+        "root"
+      ],
+      "run_id": "branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+      "schema_version": "1.1.0",
+      "shortcut_risk_signals": [],
+      "task_id": "code_01m9ga9edkvjx3g7",
+      "tool_calls": [],
+      "unresolved_assumptions": [
+        "Hosted Postgres/Dactyl schema parity for idx_proof_events_claim_id remains separately coordinated outside this Local SQLite repository."
+      ]
+    }
+  },
   "legacy_digests": {
     ".decapod/governance/claims.json": "sha256:8f810aa7c70f812f74f283553df4094c6c4b59fbbad7d7a506d20b81a3000712",
     ".decapod/governance/plan.json": "sha256:ca4344858263b306ee2c7af5c8f22610b78e8256a71adca473b7e9ad4e636a07",
