@@ -1142,6 +1142,11 @@
       "id": "workspace-reserve-qualified-2327",
       "summary": "Bind workspace proof to the accepted ledger checks",
       "input_digest": "sha256:5ba0cd07f084a9539143cb1e78511434413ab4bdc9ea5df379df81dce97774d9"
+    },
+    {
+      "id": "workspace-reserve-merge-01828",
+      "summary": "Integrate accepted v0.182.8 into the host reserve candidate",
+      "input_digest": "sha256:3c07b0ed9221abfe105d560060125e839748895aede298e026c52877ef1212a7"
     }
   ],
   "intents": {
