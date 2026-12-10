@@ -1514,6 +1514,11 @@
       "id": "ckpt-76-gov-sync2348",
       "summary": "Record canonical spec reviews after origin/master #2348 merge and unified PolicyCommand::Request verification (#2322)",
       "input_digest": "sha256:67ac24a0d9890753b420298cd7b8bf7758d2aad65bf20dd2361e435936dda96a"
+    },
+    {
+      "id": "ckpt-77-merge-v01840",
+      "summary": "Integrate accepted origin/master (PR #2355 / chore: release v0.184.0) into #2322 branch",
+      "input_digest": "sha256:98df7b7313f595905ebd1ad2e1f07eb09e2c09e322f1d9997c09c27f18770bd1"
     }
   ],
   "intents": {
