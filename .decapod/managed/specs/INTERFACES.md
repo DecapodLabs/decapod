@@ -1,3 +1,12 @@
+## `workspace.attach` and `workspace.detach` RPC, `interop.manifest`, and `native_boundary` Contracts (#2270)
+
+- **RPC operations (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - `workspace.attach` (`rpc:workspace.attach`, `session_required = true`): accepts `{"task_id": "<id>", "external_ref": "<optional-label>"}` (`deny_unknown_fields`) and returns `{ status, ownership_kind, task_id, agent_id, lease_generation, branch, repository_id, worktree_id, external_ref, worktree_path, can_work, blockers, required_actions }`.
+  - `workspace.detach` (`rpc:workspace.detach`, `session_required = true`): accepts `{}` (`deny_unknown_fields`) and returns `{ status, detached, worktree_path, branch, task_id, ownership_kind, worktree_preserved }`, failing closed with `WORKSPACE_DETACH_MANAGED_REFUSED` on `decapod_managed` worktrees.
+- **Native boundary JSON schema (`src/decapod/core/interop/native_boundary.rs`)**:
+  - `{"kind": "workspace_attach", "task_id": "<id>", "external_ref": "<optional-label>"}` and `{"kind": "workspace_detach"}` under `decapod.native-boundary.v1` (`decapod infer boundary --input <file>`).
+- **Conformance coverage (`tests/external_workspace_2215.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**: `external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270` verifies `interop.manifest` advertisement, clean `interop.drift.check`, RPC attach/detach preserving external worktree files, `decapod infer boundary` round-trip, and fail-closed refusal on managed worktrees.
+
 ## Supervisory Re-entry Projection & Phase 2 Read-Side Observation Contract (#2053, #2054, #2277)
 
 - **RPC & HTTP observability surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
@@ -3064,7 +3073,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `f719fb560525cea4a940076b4b3a3834d920119300e012080144286af2abe58c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
