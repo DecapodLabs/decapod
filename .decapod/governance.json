@@ -1548,6 +1548,11 @@
       "id": "cloud-consent-reconcile-projection-4f96cbd2c-Dockerfile.decapod",
       "summary": "Refresh reviewed release evidence in Dockerfile.decapod",
       "input_digest": "sha256:9f18d5211edd80bc570d46f85a962b3151a01331f3c79ec84ff611b5892d1896"
+    },
+    {
+      "id": "cloud-consent-reconcile-projection-4f96cbd2c-ARCHITECTURE.md",
+      "summary": "Refresh reviewed release evidence in ARCHITECTURE.md",
+      "input_digest": "sha256:b28084218426fe227728f05d4d1dd35a86efd56bf82d695d25fc17b3952bc6c6"
     }
   ],
   "intents": {
