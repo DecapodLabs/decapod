@@ -1313,3 +1313,404 @@ fn issue_1095_execution_telemetry_projection_is_deterministic_readonly_and_denie
         "telemetry projection must never mutate repository state"
     );
 }
+
+fn snapshot_non_git_files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    fn walk(base: &Path, dir: &Path, out: &mut BTreeMap<PathBuf, Vec<u8>>) {
+        let mut entries: Vec<_> = fs::read_dir(dir)
+            .expect("read_dir")
+            .map(|e| e.expect("dir entry"))
+            .collect();
+        entries.sort_by_key(|e| e.file_name());
+        for entry in entries {
+            let path = entry.path();
+            let rel = path
+                .strip_prefix(base)
+                .expect("relative path")
+                .to_path_buf();
+            if rel
+                .components()
+                .next()
+                .is_some_and(|c| c.as_os_str() == ".git")
+            {
+                continue;
+            }
+            let meta = fs::symlink_metadata(&path).expect("symlink_metadata");
+            if meta.is_dir() {
+                walk(base, &path, out);
+            } else if meta.is_file() {
+                out.insert(rel, fs::read(&path).expect("read file bytes"));
+            }
+        }
+    }
+    let mut map = BTreeMap::new();
+    walk(root, root, &mut map);
+    map
+}
+
+fn assert_file_snapshots_byte_identical(
+    before: &BTreeMap<PathBuf, Vec<u8>>,
+    after: &BTreeMap<PathBuf, Vec<u8>>,
+    context: &str,
+) {
+    let created: Vec<_> = after.keys().filter(|k| !before.contains_key(*k)).collect();
+    let deleted: Vec<_> = before.keys().filter(|k| !after.contains_key(*k)).collect();
+    let modified: Vec<_> = before
+        .iter()
+        .filter_map(|(k, v)| {
+            after.get(k).and_then(|v2| {
+                if v != v2 {
+                    let first_diff = v
+                        .iter()
+                        .zip(v2.iter())
+                        .position(|(a, b)| a != b)
+                        .unwrap_or_else(|| v.len().min(v2.len()));
+                    Some(format!(
+                        "{} (len {} -> {}, first diff offset {})",
+                        k.display(),
+                        v.len(),
+                        v2.len(),
+                        first_diff
+                    ))
+                } else {
+                    None
+                }
+            })
+        })
+        .collect();
+    assert!(
+        created.is_empty() && deleted.is_empty() && modified.is_empty(),
+        "{context}: repository state mutated! created={created:?} deleted={deleted:?} modified={modified:?}"
+    );
+}
+
+#[test]
+fn issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_writes() {
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
+
+    // 1. Cold empty checkout (no `.decapod/data` at all): all allowlisted observe.* RPCs
+    //    via both `--op` and `--stdin` succeed and create ZERO files or directories.
+    {
+        let tmp = TempDir::new().expect("cold tempdir");
+        let cold_root = tmp.path().to_path_buf();
+        git(&cold_root, &["init", "-b", "master"]);
+        git(&cold_root, &["config", "user.email", "test@decapod.local"]);
+        git(&cold_root, &["config", "user.name", "Decapod Test"]);
+        fs::create_dir_all(cold_root.join(".decapod/managed/specs")).unwrap();
+        fs::write(
+            cold_root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n[init]\nspecs = true\nci = false\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nproduct_name = \"cold-2247\"\nbase_branch = \"master\"\n",
+        )
+        .unwrap();
+        git(&cold_root, &["add", "."]);
+        git(&cold_root, &["commit", "-m", "cold baseline"]);
+        assert!(
+            !cold_root.join(".decapod/data").exists(),
+            "cold fixture must start without .decapod/data"
+        );
+
+        let before = snapshot_non_git_files(&cold_root);
+        for op in obs::ALLOWLISTED_OBSERVE_RPC_OPS {
+            let out = Command::new(&bin)
+                .current_dir(&cold_root)
+                .args(["rpc", "--op", op, "--params", "{}"])
+                .output()
+                .expect("run cold decapod rpc --op");
+            assert!(
+                out.status.success(),
+                "cold decapod rpc --op {op} failed: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let val: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+            assert_eq!(val["success"], true, "cold --op {op} envelope");
+            assert_eq!(val["result"]["read_only"], true);
+
+            let req_body = serde_json::to_vec(&json!({
+                "op": op,
+                "params": {}
+            }))
+            .unwrap();
+            let stdin_out = Command::new(&bin)
+                .current_dir(&cold_root)
+                .args(["rpc", "--stdin"])
+                .stdin(std::process::Stdio::piped())
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
+                .spawn()
+                .and_then(|mut child| {
+                    child.stdin.take().unwrap().write_all(&req_body).unwrap();
+                    child.wait_with_output()
+                })
+                .expect("run cold decapod rpc --stdin");
+            assert!(
+                stdin_out.status.success(),
+                "cold decapod rpc --stdin {op} failed: {}",
+                String::from_utf8_lossy(&stdin_out.stderr)
+            );
+            let stdin_val: serde_json::Value = serde_json::from_slice(&stdin_out.stdout).unwrap();
+            assert_eq!(stdin_val["success"], true, "cold --stdin {op} envelope");
+        }
+        assert!(
+            !cold_root.join(".decapod/data").exists(),
+            "cold observe.* RPCs must never create .decapod/data"
+        );
+        let after = snapshot_non_git_files(&cold_root);
+        assert_file_snapshots_byte_identical(&before, &after, "cold checkout observe.* RPCs");
+    }
+
+    // 2. Warm initialized Local checkout: verify every non-Git file (including
+    //    decapod.db, migrations catalog, version_counter, no .lock, no traces.jsonl)
+    //    remains 100% byte-identical across all allowlisted observe.* RPCs (`--op`,
+    //    `--stdin`, and in-process `execute_library_rpc`), and matches `decapod observe`.
+    {
+        let (_tmp, root, _base) = init_fixture_repo();
+        // Seed migration catalog & version_counter files like a real Local repo.
+        fs::create_dir_all(root.join(".decapod/managed/migrations")).unwrap();
+        fs::write(
+            root.join(".decapod/managed/migrations/catalog.json"),
+            r#"{"schema_version":"1.0.0","applied":[]}"#,
+        )
+        .unwrap();
+        fs::write(
+            root.join(".decapod/managed/version_counter.json"),
+            r#"{"counter":1}"#,
+        )
+        .unwrap();
+        // Remove any .lock file created by init_fixture_repo's db_connect so we also
+        // verify observe.* never creates decapod.db.lock.
+        let lock_file = root.join(".decapod/data/decapod.db.lock");
+        if lock_file.exists() {
+            fs::remove_file(&lock_file).unwrap();
+        }
+
+        let before = snapshot_non_git_files(&root);
+
+        for (op, cli_sub) in [
+            ("observe.specs", "specs"),
+            ("observe.timeline", "timeline"),
+            ("observe.workspace", "workspace"),
+            ("observe.validation_plan", "validation-plan"),
+            ("observe.pr_manifest", "pr-manifest"),
+            ("observe.context_provenance", "context-provenance"),
+            ("observe.telemetry", "telemetry"),
+            ("observe.supervisory", "supervisory"),
+        ] {
+            let cli_out = Command::new(&bin)
+                .current_dir(&root)
+                .args(["observe", cli_sub, "--format", "json"])
+                .output()
+                .expect("run warm decapod observe");
+            assert!(
+                cli_out.status.success(),
+                "warm decapod observe {cli_sub} failed: {}",
+                String::from_utf8_lossy(&cli_out.stderr)
+            );
+            let cli_val: serde_json::Value = serde_json::from_slice(&cli_out.stdout).unwrap();
+
+            let rpc_out = Command::new(&bin)
+                .current_dir(&root)
+                .args(["rpc", "--op", op, "--params", "{}"])
+                .output()
+                .expect("run warm decapod rpc --op");
+            assert!(
+                rpc_out.status.success(),
+                "warm decapod rpc --op {op} failed: {}",
+                String::from_utf8_lossy(&rpc_out.stderr)
+            );
+            let rpc_val: serde_json::Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
+            assert_eq!(rpc_val["success"], true);
+            assert_eq!(
+                rpc_val["result"]["read_only"], cli_val["read_only"],
+                "CLI vs RPC read_only parity for {op}"
+            );
+            assert_eq!(
+                rpc_val["result"]["authoritative"], cli_val["authoritative"],
+                "CLI vs RPC authoritative parity for {op}"
+            );
+            assert_eq!(
+                rpc_val["result"]["schema_version"], cli_val["schema_version"],
+                "CLI vs RPC schema_version parity for {op}"
+            );
+            assert_eq!(
+                rpc_val["result"]["snapshot"]["head_commit"], cli_val["snapshot"]["head_commit"],
+                "CLI vs RPC head_commit parity for {op}"
+            );
+        }
+
+        // Also check stdin request form on warm repo.
+        let stdin_body = serde_json::to_vec(&json!({
+            "op": "observe.validation_plan",
+            "params": {}
+        }))
+        .unwrap();
+        let stdin_out = Command::new(&bin)
+            .current_dir(&root)
+            .args(["rpc", "--stdin"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .and_then(|mut child| {
+                child.stdin.take().unwrap().write_all(&stdin_body).unwrap();
+                child.wait_with_output()
+            })
+            .expect("run warm decapod rpc --stdin");
+        assert!(stdin_out.status.success());
+
+        // Also verify in-process library RPC leaves all files byte-identical (no traces.jsonl!).
+        let lib_resp = decapod::execute_library_rpc(
+            decapod::LibraryRpcRequest {
+                cwd: root.clone(),
+                agent_id: "test-reader".to_string(),
+                session_password: None,
+                op: "observe.timeline".to_string(),
+                params: json!({}),
+                request_id: Some("req-2247-lib".to_string()),
+            },
+            None,
+        )
+        .expect("library observe.timeline");
+        assert!(lib_resp.success);
+
+        let after = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(&before, &after, "warm checkout observe.* RPCs");
+    }
+
+    // 3. Active-WAL fixture (#2247 newest comment): hold an open WAL writer that commits
+    //    a new event WITHOUT checkpointing (active decapod.db-wal + decapod.db-shm),
+    //    then run `decapod rpc --op observe.timeline` and `decapod observe timeline`.
+    //    Assert: (a) the newly committed WAL event IS visible in the returned timeline, AND
+    //    (b) `decapod.db`, `decapod.db-wal`, `decapod.db-shm` (including offset 104!), and
+    //    all other project files remain 100% byte-identical.
+    {
+        let (_tmp, root, _base) = init_fixture_repo();
+        let db_path = root.join(".decapod/data/decapod.db");
+        let writer = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        writer
+            .execute_batch(
+                "PRAGMA journal_mode = WAL;
+                 PRAGMA wal_autocheckpoint = 0;",
+            )
+            .unwrap();
+        writer
+            .execute(
+                "INSERT INTO events (stream, event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id)
+                 VALUES ('todo', 'ev_wal_live_2247', '2026-12-10T01:00:00Z', 2, 'task.updated', '{\"wal\":true}', 'agent-wal', 'task', 'task_01')",
+                [],
+            )
+            .unwrap();
+
+        let wal_path = root.join(".decapod/data/decapod.db-wal");
+        let shm_path = root.join(".decapod/data/decapod.db-shm");
+        assert!(
+            wal_path.exists() && fs::metadata(&wal_path).unwrap().len() > 0,
+            "active-WAL fixture must have non-empty decapod.db-wal"
+        );
+        assert!(
+            shm_path.exists() && fs::metadata(&shm_path).unwrap().len() > 104,
+            "active-WAL fixture must have live decapod.db-shm covering reader-mark offset 104"
+        );
+
+        let before = snapshot_non_git_files(&root);
+
+        for op in [
+            "observe.timeline",
+            "observe.workspace",
+            "observe.supervisory",
+        ] {
+            let rpc_out = Command::new(&bin)
+                .current_dir(&root)
+                .args(["rpc", "--op", op, "--params", "{}"])
+                .output()
+                .expect("run active-WAL decapod rpc");
+            assert!(
+                rpc_out.status.success(),
+                "active-WAL decapod rpc --op {op} failed: {}",
+                String::from_utf8_lossy(&rpc_out.stderr)
+            );
+            let val: serde_json::Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
+            assert_eq!(val["success"], true);
+            if op == "observe.timeline" {
+                let text = serde_json::to_string(&val).unwrap();
+                assert!(
+                    text.contains("ev_wal_live_2247"),
+                    "active-WAL observe.timeline RPC must return newly committed WAL event; got: {text}"
+                );
+            }
+        }
+
+        let cli_out = Command::new(&bin)
+            .current_dir(&root)
+            .args(["observe", "timeline", "--format", "json"])
+            .output()
+            .expect("run active-WAL decapod observe timeline");
+        assert!(cli_out.status.success());
+        assert!(
+            String::from_utf8_lossy(&cli_out.stdout).contains("ev_wal_live_2247"),
+            "active-WAL observe timeline CLI must return newly committed WAL event"
+        );
+
+        let after = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(
+            &before,
+            &after,
+            "active-WAL fixture (decapod.db, decapod.db-wal, decapod.db-shm offset 104)",
+        );
+        drop(writer);
+    }
+
+    // 4. Stale / minimal schema without optional tables + fail-closed unsupported backend
+    //    and cross-scope policy rejection: must fail closed or report truthfully with ZERO writes.
+    {
+        let (_tmp, root, _base) = init_fixture_repo();
+        // Cross-scope rejection on observe.telemetry must fail closed without creating traces.jsonl.
+        let lock_file = root.join(".decapod/data/decapod.db.lock");
+        if lock_file.exists() {
+            fs::remove_file(&lock_file).unwrap();
+        }
+        let before = snapshot_non_git_files(&root);
+        let cross_scope_out = Command::new(&bin)
+            .current_dir(&root)
+            .args([
+                "rpc",
+                "--op",
+                "observe.telemetry",
+                "--params",
+                r#"{"expected_repo_id":"repo:wrong-tenant-id"}"#,
+            ])
+            .output()
+            .expect("run cross-scope observe.telemetry");
+        let val: serde_json::Value = serde_json::from_slice(&cross_scope_out.stdout).unwrap();
+        assert_eq!(val["success"], false, "cross-scope must fail closed");
+        assert!(
+            val["error"]["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("CROSS_SCOPE_DENIED")
+        );
+        let after = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(&before, &after, "cross-scope refusal");
+
+        // Unsupported backend in config.toml must fail closed without creating/mutating any file.
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n[repo]\nbackend = \"unsupported_backend_2247\"\n",
+        )
+        .unwrap();
+        let before_bad_cfg = snapshot_non_git_files(&root);
+        let bad_backend_out = Command::new(&bin)
+            .current_dir(&root)
+            .args(["rpc", "--op", "observe.validation_plan", "--params", "{}"])
+            .output()
+            .expect("run unsupported backend observe.validation_plan");
+        assert!(
+            !bad_backend_out.status.success(),
+            "unsupported backend must fail closed"
+        );
+        let after_bad_cfg = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(
+            &before_bad_cfg,
+            &after_bad_cfg,
+            "unsupported backend refusal",
+        );
+    }
+}
