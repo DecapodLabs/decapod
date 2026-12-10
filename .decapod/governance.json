@@ -1133,6 +1133,11 @@
       "id": "evref-21-merge-v01830",
       "summary": "Merge origin/master (5df85b0bb, release v0.183.0)",
       "input_digest": "sha256:bb019ed8f2b631a270c9414c31038fc5b4651ff54a4764637666d9e728feeb68"
+    },
+    {
+      "id": "evref-32-final-reviews-01830",
+      "summary": "Record final v0.183.0 current-content-bound Living Spec reviews (#2127)",
+      "input_digest": "sha256:3969c869e7ce1d618bca2ef74352ce30e3adda238505b77b2b57964d75b47c0f"
     }
   ],
   "intents": {
@@ -1242,33 +1247,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented strictly read-only evidence_ref.rs 7-step fail-closed admission pipeline, historical revision predecessor diffing, and logical_contract_v1.json reconciliation for #2127.",
-          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
-          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "reason": "Verified final v0.183.0 ARCHITECTURE.md documents strictly read-only evidence_ref.rs 7-step fail-closed admission pipeline, historical revision predecessor diffing, and logical_contract_v1.json reconciliation for #2127.",
+          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
+          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
           "spec_material_hash": "9ada9f06bb7144baa136e51c7e0682b789c43db2d02ed79002043beaa62a53e0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented observe.evidence_ref RPC/HTTP/CLI contracts, EvidenceRefQuery/ResolvedEvidenceRef schemas, 7 typed outcomes, and verification suites for #2127.",
-          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
-          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "reason": "Verified final v0.183.0 INTERFACES.md documents observe.evidence_ref RPC/HTTP/CLI contracts, EvidenceRefQuery/ResolvedEvidenceRef schemas, 7 typed outcomes, and verification suites for #2127.",
+          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
+          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
           "spec_material_hash": "5164992871c16d8f91f1a375ec8987cfc0a7129e3cf51bd6f1c1fa70e09c9ac5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented compact handle discovery, bounded readback, historical accepted-branch inspection, and honest local-vs-cloud boundary reporting for #2127.",
-          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
-          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "reason": "Verified final v0.183.0 OPERATIONS.md documents compact handle discovery, bounded readback, historical accepted-branch inspection, and honest local-vs-cloud boundary reporting for #2127.",
+          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
+          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
           "spec_material_hash": "3049ac38c03535fa84d8f35a37030599c0df40b883901e89086a9ccb8e775433"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against final tree: observe.evidence_ref is strictly read-only, non-authoritative, enforces secret-path/traversal/storage-key/cross-scope/revocation fail-closed boundaries, and introduces no new privilege escalation or security model change.",
-          "reviewed_code_fingerprint": "74221c4222db371e13cb80f4c2011d9414491d34c61c748a81ede569cbf3e920",
-          "reviewed_diff_fingerprint": "5f59d13c3a9b15ccf1245a1f07b117e0636508a0562126a275dcea4c51f45218",
+          "reason": "Verified final v0.183.0 SECURITY.md against final tree: observe.evidence_ref is strictly read-only, non-authoritative, enforces secret-path/traversal/storage-key/cross-scope/revocation fail-closed boundaries, and introduces no new privilege escalation.",
+          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
+          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1280,7 +1285,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796905446Z"
+      "updated_at": "1796907726Z"
     },
     "trajectory": {
       "active_boundaries": [
