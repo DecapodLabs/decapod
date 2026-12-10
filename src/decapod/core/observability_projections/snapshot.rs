@@ -3,7 +3,7 @@
 //! (#1714, #1720, #1727, #1728).
 
 use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
-use crate::core::db::{self, Connection};
+use crate::core::db::{self, ReadonlySnapshotConnection};
 use crate::core::error::DecapodError;
 use crate::core::events;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
@@ -299,13 +299,14 @@ fn hash_file_bounded(path: &Path, max_bytes: u64) -> Option<String> {
     Some(sha256_hex(&bytes))
 }
 
-pub(crate) fn open_sqlite_readonly(data_root: &Path) -> Result<Option<Connection>, String> {
+pub(crate) fn open_sqlite_readonly(
+    data_root: &Path,
+) -> Result<Option<ReadonlySnapshotConnection>, String> {
     let db_path = events::canonical_db_path(data_root);
     if !db_path.exists() {
         return Ok(None);
     }
-    let db_str = db_path.to_string_lossy().to_string();
-    match db::db_connect_readonly_bounded(&db_str, READER_LOCK_TIMEOUT) {
+    match db::db_connect_readonly_snapshot_bounded(&db_path, READER_LOCK_TIMEOUT) {
         Ok(conn) => {
             // Explicitly assert SQLite query_only on this connection.
             let _ = conn.execute_batch("PRAGMA query_only = ON;");
