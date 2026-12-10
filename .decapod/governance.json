@@ -1105,6 +1105,13 @@
       ]
     }
   },
+  "checkpoints": [
+    {
+      "id": "chk-2294-local-webauthn",
+      "summary": "Implement native local WebAuthn ES256 UV=1 operator authorization ceremony, v2 receipt verification, tests, docs, and living specs (#2294)",
+      "input_digest": "sha256:f0de83f85d65ac4f1a1a11d25527407259569744eb98861140c7cdf02bfff076"
+    }
+  ],
   "intents": {
     "intent:change_01M9FMTCG3KP7ANV4EGJ7MQ74R": {
       "acceptance_criteria": [],
