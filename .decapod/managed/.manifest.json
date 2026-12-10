@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1796896642Z",
+  "generated_at": "1796896898Z",
   "repo_signal_fingerprint": "4c2140e8c2123ab3cd2cf47be9217f4f7b37a65e72b7ae22f7fc7562f81c3b78",
   "declared_capabilities": [
     "agent-helper",
@@ -18,31 +18,31 @@
   "capability_definition_version": "1.0.0",
   "config_input_hash": "08c5ddaa29e52aae8a02351fe9f4c2ba6e9f312316b4d4457ae57887756cb5a5",
   "spec_input_hash": "536bad67aabaf8bf3a26f0696747976b74f5f61830e259886ee16e7238fb71a4",
-  "decapod_release": "0.182.1",
+  "decapod_release": "0.182.9",
   "entrypoints": [
     {
       "path": "AGENTS.md",
-      "template_hash": "c5d0c3225f50acd0dd20cf8d38de8a017ba8f69fc0d8502092b35187668ae295",
+      "template_hash": "cb690e7ab4bcdc5b067a6526043bffd48396f32dcb538aa93860bc63d0046fdb",
       "content_hash": "971e3ae024f7285b24df6c34b4139fce610a7992f90c3adb6ebec72a5dfecdef",
-      "fingerprint": "09827315f174dc37adbd7c0f0c912053af6d7b6096880de02996502feb4e82c8"
+      "fingerprint": "2e5866b7edcac283ee61f2d1cf3579bf2ed753af0c301eb92b9e7368cdd6847e"
     },
     {
       "path": "CLAUDE.md",
-      "template_hash": "2551327d7ee3c8530542c14d271b36846e2b4ab05b2bcb3b1ed25797f0f02708",
+      "template_hash": "45b9c0b321ef1b6ef6bcfffe6b595f962fc83863bc8b80d08e1c631c573f4f57",
       "content_hash": "7d843432062a89e65d5dd01ac263bea3e8f10c62de7c4e8c7bb0f46e834a77e6",
-      "fingerprint": "a4d4e671757234a2e6332f04e501ca001cc388efc06cb18c8e39b4e3cb49b68d"
+      "fingerprint": "c9ef1ee03a0448de9b018caabe08e7ed8cd796f1d7687a3045870987a53c1712"
     },
     {
       "path": "GEMINI.md",
-      "template_hash": "34066e889c8bb06e33b77b56dbea192724d02a09c70fbb8a891a648d6e342b4c",
+      "template_hash": "8f49157e4f69984babd7a4b35d5dabe67fa2fc6185070a005318c169498f447f",
       "content_hash": "96af7ff3e5dac7405a29a46d9c471707a1a605076a4cde616a5497ff5b82c10d",
-      "fingerprint": "c7cbc59b59560bedae3742e4da11dd6a90c220a74cb324621e8a704cab3f383e"
+      "fingerprint": "a74104e3ee5dfe624a04250098f49486b71fa2018024adf9451509992ab8ac17"
     },
     {
       "path": "CODEX.md",
-      "template_hash": "c5b80bdc0c60389d28d13ef2c8b1e92810b4caa01808a7053812f0f992ebb265",
+      "template_hash": "0b387fb1eaedc91ab8156f3a1265d121b915253f9437c27c60285d4b1b1f19ad",
       "content_hash": "cd5111941c265197c88ff56b4372bc71b7eff6e6df8b55d589782b5e956adfdd",
-      "fingerprint": "77688e5348a8aa2ff5cd1ad7a4b792050ab423e69b5ace766b2edb170a5982cc"
+      "fingerprint": "970bd2de791b5c543c3b59ac7a5af437f4520a7903d0dbe6c8f7baa6d938ac1b"
     }
   ],
   "files": [
