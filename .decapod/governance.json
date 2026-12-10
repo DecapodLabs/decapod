@@ -1127,6 +1127,11 @@
         "tests/concurrent_worktree_integration_1469.rs",
         "tests/unit/plan_governance_tests.rs"
       ]
+    },
+    {
+      "id": "cp-merge-2340-5df85b0bb",
+      "summary": "chore(merge): reconcile with origin/master 5df85b0bb (#2340)",
+      "input_digest": "sha256:dd0a61ea4d15e7fdbb9f36e26e972088ac36b1d50478d4b41d754d8c92cd4804"
     }
   ],
   "intents": {
