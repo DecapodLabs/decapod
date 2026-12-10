@@ -1181,6 +1181,11 @@
       "id": "cp-merge-2319-5df85b0bb",
       "summary": "chore(merge): reconcile with origin/master 5df85b0bb (#2319)",
       "input_digest": "sha256:a225f666f38798ace0dac17df6750e02109bdee798c6222561fc6d0397ea2b54"
+    },
+    {
+      "id": "cp-reviews-2319-5df85b0bb",
+      "summary": "chore(govern): refresh spec reviews after origin/master 5df85b0bb merge (#2319)",
+      "input_digest": "sha256:1007de6738beb91c24067739bcc5b5e8fb3a10ec4e37ea0070e2d60370635021"
     }
   ],
   "intents": {
@@ -1224,33 +1229,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with master ffbd70317 preserving both PR #2329 default host reserve and #2319 bounded GC outcome diagnostics",
-          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
-          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
-          "spec_material_hash": "f48bfe86faf4850f710c25fb66a14c92a6da592a5a82972372fd8a19c8008ff2"
+          "reason": "Reconciled with origin/master 5df85b0bb preserving PR #2329 default host reserve and #2319 bounded GC outcome diagnostics",
+          "reviewed_code_fingerprint": "43c141dc42562a6cb45c06455bddb05b4a00b7540361330eef01ea477850f0af",
+          "reviewed_diff_fingerprint": "de4615dc7adba06764d6d3204d311e2f011adc497d8102f697ec9ef6dac294fc",
+          "spec_material_hash": "d94f93921ada1650ac3483f0deacddb8ede802383b3d14e59f83537dc7936d3d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with master ffbd70317 preserving AdmissionGcOutcome, AdmissionRetryDisposition, and admit_new_workspace_with_gc",
-          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
-          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
-          "spec_material_hash": "a6804ed5a2673becefef9337bbf49c8d781e5262e73b12e700ec2ff8e8fce06e"
+          "reason": "Reconciled with origin/master 5df85b0bb preserving AdmissionGcOutcome, AdmissionRetryDisposition, and admit_new_workspace_with_gc",
+          "reviewed_code_fingerprint": "43c141dc42562a6cb45c06455bddb05b4a00b7540361330eef01ea477850f0af",
+          "reviewed_diff_fingerprint": "de4615dc7adba06764d6d3204d311e2f011adc497d8102f697ec9ef6dac294fc",
+          "spec_material_hash": "d5b41a4243979b5308dbe6c2a55bd4c84480bdda9496860ca713645e7372ae6b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with master ffbd70317 preserving both PR #2329 host reserve operations and #2319 capacity refusal triage",
-          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
-          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
-          "spec_material_hash": "870815a272b409b5734b7dac14ffaa70fc01b9de029ad7285c30c6b47ef6a2ee"
+          "reason": "Reconciled with origin/master 5df85b0bb preserving PR #2329 host reserve operations and #2319 capacity refusal triage",
+          "reviewed_code_fingerprint": "43c141dc42562a6cb45c06455bddb05b4a00b7540361330eef01ea477850f0af",
+          "reviewed_diff_fingerprint": "de4615dc7adba06764d6d3204d311e2f011adc497d8102f697ec9ef6dac294fc",
+          "spec_material_hash": "cee07a146e54635d2ce80a7dc61c0fd071c88daa75892c65e02af15c45df2a40"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Committed-base capacity policy authority and fail-closed limits remain unchanged",
-          "reviewed_code_fingerprint": "e78d38405f5c5430e4c3449eaa5d54e628382281faec234a4418e2bc40f95ec2",
-          "reviewed_diff_fingerprint": "296d62e1c95533b0aae6019e57bc5cd4c3cf7eb1cd5c931258f15d5a0f05331a",
+          "reason": "Committed-base capacity policy authority and fail-closed limits remain unchanged after reconciling with origin/master 5df85b0bb",
+          "reviewed_code_fingerprint": "43c141dc42562a6cb45c06455bddb05b4a00b7540361330eef01ea477850f0af",
+          "reviewed_diff_fingerprint": "de4615dc7adba06764d6d3204d311e2f011adc497d8102f697ec9ef6dac294fc",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1262,7 +1267,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796883983Z"
+      "updated_at": "1796908509Z"
     },
     "trajectory": {
       "active_boundaries": [
