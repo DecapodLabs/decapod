@@ -3,6 +3,11 @@
 
 use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
+use crate::core::observability_projections::qualification::{
+    AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, PublicationDisposition,
+    TotalsSemantics, build_bounded_coverage, build_endpoint_semantics,
+    resolve_and_validate_backend_profile, validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with,
     enumerate_live_workspace_inventory, run_git_stdout_trimmed,
@@ -26,6 +31,10 @@ pub struct PrManifestQuery {
     /// Optional planned scope file list to compare against live workspace diff.
     #[serde(default)]
     pub planned_scope_files: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -129,6 +138,12 @@ pub struct PrManifestProjection {
     pub schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
+    #[serde(default = "default_not_published")]
+    pub publication_disposition: PublicationDisposition,
     pub snapshot: ObservationSnapshot,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prospective_pr: Option<ProspectivePrManifest>,
@@ -136,6 +151,10 @@ pub struct PrManifestProjection {
     pub published_pr: Option<PublishedPrRecord>,
     pub correspondence: PrCorrespondenceReport,
     pub source_ref: String,
+}
+
+fn default_not_published() -> PublicationDisposition {
+    PublicationDisposition::NotPublished
 }
 
 fn load_published_pr_from_governance(
@@ -190,6 +209,8 @@ pub fn project_pr_manifest(
     repo_root: &Path,
     query: &PrManifestQuery,
 ) -> Result<PrManifestProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
     let (snapshot, doc) = capture_observation_with(repo_root, |root, _| {
         Ok(governance_document::load(root).ok().flatten())
     })?;
@@ -418,10 +439,54 @@ pub fn project_pr_manifest(
         PrCorrespondenceState::Drifted
     };
 
+    let publication_disposition = PublicationDisposition::from(state);
+    let authority_class = match state {
+        PrCorrespondenceState::Corresponds => AuthorityEvidenceClass::AcceptedPublication,
+        PrCorrespondenceState::Drifted | PrCorrespondenceState::Superseded => {
+            AuthorityEvidenceClass::RecordedObservation
+        }
+        PrCorrespondenceState::UnpublishedPlanOnly => AuthorityEvidenceClass::AgentDeclaration,
+        PrCorrespondenceState::PlanAbsent | PrCorrespondenceState::Unknown => {
+            AuthorityEvidenceClass::Unproven
+        }
+    };
+    let endpoint_semantics = build_endpoint_semantics(
+        &snapshot,
+        "observe.pr_manifest",
+        "pr_manifest",
+        snapshot
+            .worktree
+            .head_commit
+            .as_deref()
+            .unwrap_or("candidate:unborn"),
+        "decapod::core::governance_document + provider_state",
+        authority_class,
+    );
+    let changed_capped = changed_files.len() >= 256;
+    let coverage = build_bounded_coverage(
+        &snapshot,
+        "pr_manifest",
+        changed_files.len(),
+        if changed_capped {
+            None
+        } else {
+            Some(changed_files.len())
+        },
+        if changed_capped {
+            TotalsSemantics::Capped
+        } else {
+            TotalsSemantics::Exact
+        },
+        changed_capped,
+    );
+
     Ok(PrManifestProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics,
+        coverage,
+        publication_disposition,
         snapshot,
         prospective_pr,
         published_pr,
