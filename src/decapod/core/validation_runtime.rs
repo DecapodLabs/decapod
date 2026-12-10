@@ -72,6 +72,8 @@ pub struct ProofConfiguration {
     pub repository_contract: Option<super::repository_profile::RepositoryContract>,
     #[serde(default)]
     pub rust_workers: Option<rust_worker::Configuration>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<super::proof_carrier::ProofCarrierConfig>,
 }
 impl ProofConfiguration {
     pub(crate) fn uses_remote_preflight(&self) -> bool {
@@ -280,6 +282,8 @@ pub struct ValidationReport {
     pub stage_dispositions: Vec<profile::StageDisposition>,
     pub blockers: Vec<Blocker>,
     pub evidence_path: Option<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<super::proof_carrier::CarrierReadinessSummary>,
     /// Owned completion from this invocation; excluded from the stable public
     /// report. A path on disk alone can never mint durable validation history.
     #[serde(skip)]
@@ -363,6 +367,7 @@ impl ValidationReport {
                 if error
                     .to_string()
                     .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                    || error.to_string().contains("CARRIER_POLICY_NOT_ACCEPTED")
                 {
                     self.agent_guidance = ValidationGuidance::for_human_authorization_required();
                 }
@@ -497,6 +502,16 @@ pub trait Host {
     ) -> Result<ExecutionSelection, Vec<Blocker>>;
     /// Execute/poll the immutable whole plan under the shared deadline. Runtime
     /// must wire only trusted compiled adapters; this is not an evidence importer.
+    /// Optional external carrier proof envelope path outside the checkout (#2272).
+    fn carrier_proof_path(&self) -> Option<&Path> {
+        None
+    }
+
+    /// Resolved target remote URL when available to validate carrier compatibility.
+    fn target_remote_url(&self) -> Option<&str> {
+        None
+    }
+
     /// Logs/artifacts go in the fresh external evidence directory. No source writes.
     fn execute(
         &mut self,
@@ -810,6 +825,49 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         )?)?
     };
     configuration.verify_source_ci_authority(&accepted)?;
+    if configuration.carrier.is_some() || accepted.carrier.is_some() {
+        let strict_decapod_profile = configuration
+            .required_profile
+            .as_ref()
+            .is_some_and(|p| p.id == profile::REQUIRED_PROFILE);
+        let canonical_local = configuration
+            .repository_contract
+            .as_ref()
+            .is_some_and(|c| c.canonical_local_target);
+        // Remote URL compatibility is enforced with the resolved remote in
+        // workspace::resolve_readiness_repository and runtime::run(); here we
+        // enforce candidate-cannot-authorize-itself policy equality, schema
+        // validity, strict-profile non-override, and preflight exclusivity.
+        if configuration.carrier != accepted.carrier {
+            return Err(invalid(
+                "CARRIER_POLICY_NOT_ACCEPTED: candidate cannot introduce, remove, or modify [proof.carrier]; the exact forge, executor, git_acceptance, container, and external_runner policy must already be accepted on the target base commit",
+            ));
+        }
+        if let Some(carrier) = &configuration.carrier {
+            carrier.validate().map_err(invalid)?;
+            if strict_decapod_profile {
+                return Err(invalid(
+                    "CARRIER_PROFILE_CONFLICT: [proof.carrier] cannot override or replace decapod.pr-readiness.v1 strict source-CI profile",
+                ));
+            }
+            if configuration.uses_remote_preflight() {
+                return Err(invalid(
+                    "CARRIER_POLICY_CONFLICT: [proof.carrier] is mutually exclusive with validation_buildkite_preflights and validation_github_actions_preflights",
+                ));
+            }
+            if carrier.forge == super::proof_carrier::ForgeKind::LocalGit && !canonical_local {
+                return Err(invalid(
+                    "CARRIER_FORGE_REMOTE_MISMATCH: forge='local_git' requires accepted proof.repository_contract.canonical_local_target = true",
+                ));
+            }
+            if carrier.forge != super::proof_carrier::ForgeKind::LocalGit && canonical_local {
+                return Err(invalid(format!(
+                    "CARRIER_FORGE_REMOTE_MISMATCH: forge='{}' cannot be combined with canonical_local_target = true",
+                    carrier.forge.as_str()
+                )));
+            }
+        }
+    }
     rust_worker::preserve_accepted(
         configuration.rust_workers.as_ref(),
         accepted.rust_workers.as_ref(),
@@ -1387,6 +1445,7 @@ pub fn validate(options: &Options, host: &mut dyn Host, cancel: &Cancellation) -
         stage_dispositions: Vec::new(),
         blockers: Vec::new(),
         evidence_path: None,
+        carrier: None,
     };
     let result = run(options, host, cancel, &mut report);
     report.finish(result)
@@ -1573,6 +1632,44 @@ fn run(
         &directory.join("expected-plan.json"),
         &serde_json::to_vec_pretty(compiled.plan()).map_err(io::Error::other)?,
     )?;
+    let carrier_before = if let Some(carrier) = &project.configuration.carrier {
+        let canonical_local = project
+            .configuration
+            .repository_contract
+            .as_ref()
+            .is_some_and(|contract| contract.canonical_local_target);
+        if let Some(remote_url) = host.target_remote_url() {
+            carrier
+                .forge
+                .validate_remote_compatibility(remote_url, canonical_local)
+                .map_err(invalid)?;
+        }
+        let default_target_ref = format!("refs/heads/{}", options.base_branch);
+        let git_acceptance = super::proof_carrier::verify_git_acceptance(
+            &options.root,
+            &options.git,
+            &state.identity.accepted_base_revision,
+            &state.identity.head_revision,
+            &default_target_ref,
+            &carrier.git_acceptance,
+        )
+        .map_err(invalid)?;
+        write_new(
+            &directory.join("git-acceptance.json"),
+            &serde_json::to_vec_pretty(&git_acceptance).map_err(io::Error::other)?,
+        )?;
+        let container_measurement = if let Some(container) = &carrier.container {
+            Some(
+                super::proof_carrier::measure_pinned_container_runtime(&options.root, container)
+                    .map_err(invalid)?,
+            )
+        } else {
+            None
+        };
+        Some((git_acceptance, container_measurement))
+    } else {
+        None
+    };
     let result = host.execute(
         &project,
         &selection,
@@ -1657,6 +1754,104 @@ fn run(
         branch: options.base_branch.clone(),
         revision: host.accepted_target(&options.repository, &options.base_branch, &budget)?,
     };
+    if let (Some(carrier), Some((git_before, container_before))) =
+        (&project.configuration.carrier, carrier_before)
+    {
+        let default_target_ref = format!("refs/heads/{}", options.base_branch);
+        let git_after = super::proof_carrier::verify_git_acceptance(
+            &options.root,
+            &options.git,
+            &current.identity.accepted_base_revision,
+            &current.identity.head_revision,
+            &default_target_ref,
+            &carrier.git_acceptance,
+        )
+        .map_err(invalid)?;
+        if git_after != git_before {
+            return Err(invalid(
+                "GIT_ACCEPTANCE_DRIFT: source-of-truth Git acceptance changed during validation",
+            ));
+        }
+        let container_measurement = if let (Some(spec), Some(before)) =
+            (&carrier.container, container_before)
+        {
+            let after = super::proof_carrier::measure_pinned_container_runtime(&options.root, spec)
+                .map_err(invalid)?;
+            if after != before {
+                return Err(invalid(
+                    "CARRIER_CONTAINER_TOOLCHAIN_CHANGED: pinned container runtime or toolchain changed during validation",
+                ));
+            }
+            write_new(
+                &directory.join("carrier-container.json"),
+                &serde_json::to_vec_pretty(&after).map_err(io::Error::other)?,
+            )?;
+            Some(after)
+        } else {
+            None
+        };
+        let external_proof = if carrier.executor.is_external_attestation_executor() {
+            let envelope_path = host
+                .carrier_proof_path()
+                .map(Path::to_path_buf)
+                .or_else(|| {
+                    std::env::var_os(super::proof_carrier::CARRIER_PROOF_PATH_ENV)
+                        .filter(|v| !v.is_empty())
+                        .map(PathBuf::from)
+                })
+                .or_else(|| {
+                    carrier
+                        .external_runner
+                        .as_ref()
+                        .and_then(|r| r.attestation_file.as_deref())
+                        .map(PathBuf::from)
+                })
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "CARRIER_PROOF_MISSING: external carrier '{}' requires an independently signed CarrierProofEnvelope outside the repository checkout (supply --carrier-proof <path> or {})",
+                        carrier.executor.as_str(),
+                        super::proof_carrier::CARRIER_PROOF_PATH_ENV
+                    ))
+                })?;
+            let git_dir = PathBuf::from(text(git(
+                options,
+                &budget,
+                &["rev-parse", "--path-format=absolute", "--git-dir"],
+            )?)?);
+            let plan_digest = compiled.plan().digest().map_err(io::Error::other)?;
+            let verified = super::proof_carrier::verify_external_carrier_proof(
+                &envelope_path,
+                &options.root,
+                &git_dir,
+                carrier,
+                &super::proof_carrier::ExternalProofExpectation {
+                    repository: &current.identity.repository,
+                    work_branch: &current.identity.work_branch,
+                    accepted_base_revision: &current.identity.accepted_base_revision,
+                    head_revision: &current.identity.head_revision,
+                    tree_digest: &git_after.tree_digest,
+                    expected_plan_digest: &plan_digest,
+                },
+            )
+            .map_err(invalid)?;
+            write_new(
+                &directory.join("carrier-proof-verified.json"),
+                &serde_json::to_vec_pretty(&verified).map_err(io::Error::other)?,
+            )?;
+            Some(verified)
+        } else {
+            None
+        };
+        report.carrier = Some(super::proof_carrier::CarrierReadinessSummary {
+            schema: super::proof_carrier::CARRIER_POLICY_SCHEMA.to_string(),
+            forge: carrier.forge,
+            executor: carrier.executor,
+            policy_digest: carrier.policy_digest().map_err(invalid)?,
+            git_acceptance: git_after,
+            container_measurement,
+            external_proof,
+        });
+    }
     report
         .observed_path
         .recheck_current(&current.identity, &current_target.revision);
