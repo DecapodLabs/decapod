@@ -1,3 +1,14 @@
+## Forge-Agnostic Validation and Proof Carrier Contract (#2272)
+
+- **Kernel carrier contract & source-of-truth Git acceptance (`src/decapod/core/proof_carrier.rs`, `src/decapod/core/proof.rs`)**:
+  - Adds `[proof.carrier]` (`ProofCarrierConfig`, schema `decapod.proof-carrier.v1`) declaring explicit `ForgeKind` (`github`, `forgejo`, `gitea`, `gitlab`, `self_hosted_git`, `local_git`), `ProofExecutorKind` (`pinned_local_command`, `pinned_local_container`, `forgejo_actions`, `gitea_actions`, `gitlab_ci`, `custom_runner`), separated `GitAcceptancePolicy` (`target_ref`, `require_fast_forward`, `require_signed_commits`, `allowed_signers_path`, `allowed_signers`, `require_clean_tree`), optional `PinnedContainerExecutorSpec` (canonical external runtime + immutable `@sha256:<64 hex>` image digest + explicit network/read-only policy), and optional `ExternalRunnerSpec` (`runner_id`, HTTPS `endpoint_url`, accepted-base 32-byte Ed25519 `attestation_public_key_hex`, `required_checks`, `required_artifacts`, optional external `attestation_file`).
+  - Separates source-of-truth Git acceptance (`verify_git_acceptance` -> `GitAcceptanceReceipt`, schema `decapod.git-acceptance.v1`) from forge PR/CI APIs: verifies canonical `refs/*` target format, clean worktree/index, `HEAD^{tree}` OID, fast-forward ancestry (`merge-base --is-ancestor`), and cryptographic SSH commit signatures (`git verify-commit`) against `allowed_signers` read strictly from `accepted_base_sha` (`git show <base>:<path>`), never from candidate HEAD.
+  - Supports pluggable independent proof executors with `measure_pinned_container_runtime` (pre/post SHA-256 measurement of external OCI runtime and toolchain files, plus shell-free `build_container_args`) and `verify_external_carrier_proof` (Ed25519-authenticated `CarrierProofEnvelope`, schema `decapod.carrier-proof-envelope.v1`, strictly outside the checkout and git metadata, binding exact repository, branch, base, head, tree digest, optional plan digest, passing required checks, and `sha256:` artifacts).
+- **Runtime, workspace, workflow discovery, and CI-scope integration (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/validation_runtime/repository_host.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/init_reconciliation/mod.rs`, `src/decapod/validation_scope.rs`)**:
+  - `validation_runtime::load_project` and `workspace::resolve_readiness_repository` enforce exact candidate-equals-accepted `[proof.carrier]` equality (`CARRIER_POLICY_NOT_ACCEPTED`), refuse strict `decapod.pr-readiness.v1` or Buildkite/GHA preflight conflicts, validate forge-remote compatibility, and expose declared self-hosted forges (`forgejo`, `gitea`, `gitlab`, `self_hosted_git`) on `ReadinessRepository.forge` under honest `DeliveryTier::GitPublished` with first-class `publication_ready = true` under `repo.pr-readiness.v1`.
+  - `validation_runtime::run` persists `git-acceptance.json`, `carrier-container.json`, and `carrier-proof-verified.json` into the private evidence directory, performs pre/post TOCTOU re-verification (`GIT_ACCEPTANCE_DRIFT`, `CARRIER_CONTAINER_TOOLCHAIN_CHANGED`), and surfaces `ValidationReport.carrier` (`CarrierReadinessSummary`).
+  - `init_reconciliation` discovers `.forgejo/{workflows,actions}` and `.gitea/{workflows,actions}` in `SOURCE_DIRECTORIES` / `is_workflow()`, and `ValidationScope::public_validate()` detects `FORGEJO_ACTIONS=true`, `GITEA_ACTIONS=true`, and `GITLAB_CI=true` as partial `ci_local` (`publication_ready = false`).
+
 ## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
 
 - **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
@@ -2495,7 +2506,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fdb59bb580e9b4ee71a648d5bbb17374fed7c325ce2b80afd98ef22a404ff123`
+- Repository signal fingerprint: `9e191d7cb9a3396597c7df739d8a0ff02f300e1c465caf5efafaccb4fa91d326`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
