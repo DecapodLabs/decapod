@@ -5487,10 +5487,17 @@ const WORKTREE_DIRTY_STATUS_ARGS: &[&str] = &[
 ];
 
 pub(crate) fn worktree_is_dirty(path: &Path) -> Result<bool, DecapodError> {
+    worktree_is_dirty_with_timeout(path, CONTROL_TIMEOUT)
+}
+
+pub(crate) fn worktree_is_dirty_with_timeout(
+    path: &Path,
+    timeout: std::time::Duration,
+) -> Result<bool, DecapodError> {
     let output = Command::new("git")
         .args(["-C", path.to_str().unwrap_or(".")])
         .args(WORKTREE_DIRTY_STATUS_ARGS)
-        .bounded_output(CONTROL_TIMEOUT)
+        .bounded_output(timeout)
         .map_err(DecapodError::IoError)?;
     if !output.status.success() {
         return Err(DecapodError::ValidationError(format!(
