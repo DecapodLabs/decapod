@@ -1,3 +1,14 @@
+## Observation-Bound Conditional Mutation Architecture (#2126)
+
+- **Shared typed conflict codec (`src/decapod/core/error.rs`)**: Adds `DecapodError::revision_conflict(resource_id, expected_revision, observed_revision, recovery_hint)` and `DecapodError::parse_revision_conflict_details(&str)` so CLI stderr and `lib.rs::classify_decapod_error_for_rpc` emit one canonical `REVISION_CONFLICT` format (`code: "revision_conflict"`, structured `details.{resource_id, expected_revision, observed_revision}`) mapped by `core::rpc::classify_failure` into `FailureClass::StaleState` (`stale_state_reread_required`, `retry_safe: false`) with read-first recovery operations (`todo.list` for `todo.*`, `store.query` for `store.*`).
+- **Transactional SQLite CAS in `todo` (`src/decapod/core/todo.rs`)**:
+  - `edit_task_with_expected_revision` reads `SELECT revision FROM tasks WHERE id = ?1` inside `with_task_journal`, fails closed with `REVISION_CONFLICT` on mismatch before any field update or event append, enforces `WHERE id = ? AND revision = ?`, and returns the incremented `revision` in both the `task.edit` event payload and JSON output (`edit_task` preserves `None` compatibility).
+  - `comment_task_with_expected_revision` wraps `SELECT revision FROM tasks WHERE id = ?1` and `write_task_comment_event` in a single `broker.with_transaction` boundary (`comment_task` preserves `None` compatibility).
+  - `update_status_with_verification` and `complete_task_for_actor` accept `caller_expected_revision: Option<i64>` checked first inside `with_task_journal` (including verification-proof revision alignment and `WHERE id = ?3 AND status = ?4 AND revision = ?5`), failing closed with `REVISION_CONFLICT` while preserving legacy `update_status` conflict-envelope behavior when omitted.
+  - Cloud `run_cloud_todo_command_with_store` binds `validated = true` proof capture to the caller's explicit `expected_revision` and fails closed with `CLOUD_CONDITIONAL_REVISION_UNSUPPORTED` on unvalidated Cloud `todo done --expected-revision`.
+- **Transactional SQLite CAS in `knowledge` (`src/decapod/plugins/knowledge.rs`, `src/decapod/core/cloud_context.rs`)**:
+  - `add_scoped_knowledge_conditional` and `supersede_knowledge_conditional` validate `expected_supersedes_id` inside `broker.with_transaction` for both explicit `--supersedes` targets and `(merge_key, scope)` active lookups, enforce `WHERE id = ?1 AND status ...` SQL guards, and resolve the current active or superseding entry ID as `observed_revision` in `REVISION_CONFLICT` without mutating rows or appending `knowledge.before_correction`.
+
 ## Actor-Attributed Read-Only Health Autonomy Evaluation (#2193)
 
 - **Read-only CLI routing & Cloud fail-closed guard (`src/decapod/plugins/health.rs`)**:
