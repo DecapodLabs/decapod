@@ -2764,6 +2764,7 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(path.clone()),
             completed_evidence: Some(record.proof),
         };
@@ -2932,6 +2933,7 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(evidence_dir.path().to_path_buf()),
             completed_evidence: Some(completed),
         };
