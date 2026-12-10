@@ -77,7 +77,7 @@ pub enum PolicyCommand {
         /// Policy scope (defaults to repo.pr-readiness.v1).
         #[clap(long, default_value = "repo.pr-readiness.v1")]
         scope: String,
-        /// Maintainer-signed Ed25519 receipt: path to a regular JSON file or inline JSON envelope.
+        /// Maintainer-signed Ed25519 or WebAuthn receipt: path to a regular JSON file or inline JSON envelope.
         #[clap(long)]
         receipt: Option<String>,
         /// GitHub PR number carrying a live maintainer APPROVED review bound to exact base/head/transition_id.
@@ -89,6 +89,39 @@ pub enum PolicyCommand {
         /// Explicit Decapod Cloud governance decision UUID to verify and consume.
         #[clap(long)]
         cloud_decision_id: Option<String>,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+    /// Initiate a native local WebAuthn (Passkey / Touch ID / FIDO2) human approval ceremony and consume the verified receipt (executable by basic-trust agents).
+    Request {
+        /// Exact 64-hex-character transition ID (inferred from current base/HEAD for repo.pr-readiness.v1 when omitted).
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Policy scope (defaults to repo.pr-readiness.v1).
+        #[clap(long, default_value = "repo.pr-readiness.v1")]
+        scope: String,
+        /// Human-readable rationale explaining why this policy transition is requested.
+        #[clap(long, default_value = "")]
+        rationale: String,
+        /// Human-readable summary of bounded consequences.
+        #[clap(
+            long,
+            default_value = "Admits the reviewed repository proof contract for this exact base/head transition."
+        )]
+        consequences: String,
+        /// Approval receipt lifetime in seconds (default 3600, max 86400).
+        #[clap(long, default_value_t = 3600)]
+        expires_in_seconds: u64,
+        /// Bounded ceremony wait timeout in seconds (default 300, max 600).
+        #[clap(long, default_value_t = 300)]
+        timeout_seconds: u64,
+        /// Optional loopback port on 127.0.0.1 (0 selects an ephemeral port; set explicitly for SSH -L forwarding).
+        #[clap(long, default_value_t = 0)]
+        bind_port: u16,
+        /// Do not auto-open a desktop browser (print the localhost approval URL for headless/SSH forwarding).
+        #[clap(long, default_value_t = false)]
+        no_browser: bool,
         /// Output format (text or json).
         #[clap(long, value_enum, default_value = "text")]
         format: GrantOutputFormat,
@@ -126,6 +159,63 @@ pub(crate) fn run_policy_cli_in_workspace(
     cli: PolicyCli,
 ) -> Result<(), error::DecapodError> {
     let caller = crate::current_agent_id();
+    if let PolicyCommand::Request {
+        transition_id,
+        scope,
+        rationale,
+        consequences,
+        expires_in_seconds,
+        timeout_seconds,
+        bind_port,
+        no_browser,
+        format,
+    } = cli.command
+    {
+        let consumed = request_local_transition_approval_in_workspace(
+            store,
+            workspace,
+            &caller,
+            transition_id.as_deref(),
+            &scope,
+            &rationale,
+            &consequences,
+            expires_in_seconds,
+            timeout_seconds,
+            bind_port,
+            no_browser,
+        )?;
+        match format {
+            GrantOutputFormat::Json => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&consumed).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "failed serializing consumed transition receipt: {e}"
+                        ))
+                    })?
+                );
+            }
+            GrantOutputFormat::Text => {
+                println!("Transition Receipt Consumed (ID: {})", consumed.approval_id);
+                println!("Requesting Agent: {}", consumed.requesting_agent);
+                println!("Executing Principal: {}", consumed.executing_principal);
+                println!("Human Decision Maker: {}", consumed.human_decision_maker);
+                println!("Authority Basis: {}", consumed.authority_basis);
+                println!(
+                    "Decision Subject: scope={} repo={} base={} head={} tree={} transition_id={}",
+                    consumed.decision_subject.scope,
+                    consumed.decision_subject.repo,
+                    consumed.decision_subject.base_sha,
+                    consumed.decision_subject.head_sha,
+                    consumed.decision_subject.tree_oid,
+                    consumed.decision_subject.transition_id
+                );
+                println!("Resulting Effect: {}", consumed.resulting_effect);
+                println!("ExpiresAt: {}", consumed.expires_at);
+            }
+        }
+        return Ok(());
+    }
     if let PolicyCommand::Consume {
         transition_id,
         scope,
@@ -340,6 +430,11 @@ pub fn run_policy_cli_as(
         PolicyCommand::Consume { .. } => {
             return Err(error::DecapodError::ValidationError(
                 "POLICY_CONSUME_WORKSPACE_REQUIRED: run `decapod govern policy consume` inside a governed Git repository workspace".into(),
+            ));
+        }
+        PolicyCommand::Request { .. } => {
+            return Err(error::DecapodError::ValidationError(
+                "POLICY_REQUEST_WORKSPACE_REQUIRED: run `decapod govern policy request` inside a governed Git repository workspace".into(),
             ));
         }
         PolicyCommand::Riskmap { command } => {
@@ -1741,6 +1836,90 @@ pub fn consume_transition_receipt_in_workspace(
         transition_approval::verify_cloud_receipt(workspace, &subject, scope, None)?
     };
 
+    persist_verified_transition_receipt(store, caller, caller, &verified)
+}
+
+/// Initiate a native local WebAuthn (`ES256`, `UV=1`, `UP=1`) approval ceremony on an ephemeral
+/// loopback listener, wait up to `timeout_seconds` for maintainer authorization, verify the
+/// hardware-backed assertion fail-closed, and persist the consumed receipt into `decapod.db`.
+///
+/// Executable by any `basic`-trust agent because authority comes exclusively from cryptographic
+/// WebAuthn user-verified (`UV=1`) signature verification, never from the requesting agent (#2294).
+#[allow(clippy::too_many_arguments)]
+pub fn request_local_transition_approval_in_workspace(
+    store: &Store,
+    workspace: &Path,
+    requesting_agent: &str,
+    explicit_transition_id: Option<&str>,
+    scope: &str,
+    rationale: &str,
+    consequences: &str,
+    expires_in_seconds: u64,
+    timeout_seconds: u64,
+    bind_port: u16,
+    no_browser: bool,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    use crate::core::local_approval::{
+        LocalApprovalConfig, LocalApprovalSession, try_open_approval_browser,
+    };
+    use crate::core::repository_profile::transition_approval;
+
+    let caller = requesting_agent.trim();
+    if caller.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_REQUEST_CALLER_INVALID: requesting agent identity must not be empty".into(),
+        ));
+    }
+
+    let subject = transition_approval::resolve_current_transition_subject(
+        workspace,
+        scope,
+        explicit_transition_id,
+    )?;
+
+    let changed_paths = crate::core::repository_profile::changed_inventory_paths_between(
+        workspace,
+        &subject.base_sha,
+        &subject.head_sha,
+    );
+
+    let session = LocalApprovalSession::start(
+        workspace,
+        subject.clone(),
+        LocalApprovalConfig {
+            requesting_agent: caller.to_string(),
+            scope: scope.to_string(),
+            rationale: rationale.to_string(),
+            consequences: consequences.to_string(),
+            proof_relevant_changed_paths: changed_paths,
+            expires_in_seconds,
+            timeout_seconds,
+            bind_port,
+            no_browser,
+        },
+    )?;
+
+    let opened = try_open_approval_browser(session.approval_url(), no_browser);
+    eprintln!(
+        "Decapod Local Policy Approval Request (request_id={}, transition_id={})",
+        session.request_id(),
+        subject.transition_id
+    );
+    eprintln!("Approval URL: {}", session.approval_url());
+    if !opened {
+        eprintln!(
+            "Headless / manual browser mode: open {} in a browser (for remote SSH hosts forward with `ssh -L {}:127.0.0.1:{}`)",
+            session.approval_url(),
+            session.port(),
+            session.port()
+        );
+    }
+    eprintln!(
+        "Waiting up to {}s for Passkey / Touch ID / FIDO2 user-verified authorization...",
+        timeout_seconds
+    );
+
+    let verified = session.wait_for_decision()?;
     persist_verified_transition_receipt(store, caller, caller, &verified)
 }
 
