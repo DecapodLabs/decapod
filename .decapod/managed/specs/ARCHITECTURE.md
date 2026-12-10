@@ -1,3 +1,11 @@
+## Tiered `context.resolve` Projection Architecture (#2274)
+
+- **Projection tier contract (`src/decapod/core/rpc.rs`)**: Introduces `ContextProjectionTier` (`Minimal`, `Standard` default, `Full`), adds optional `tier` and `host_administered_duties` to `ContextResolveParams` (automatically exposed to cooperative hosts via `core/interop/native_boundary.rs::Boundary::Context`), and adds additive `tier`, `omitted_sections`, `drill_down_ops`, and `runtime_administered_duties` to `ContextResolveResult`. Unknown tier strings fail closed during serde deserialization.
+- **Deduplication and bounded-envelope projection (`src/decapod/lib.rs::handle_context_resolve`)**:
+  - `Standard` (default when omitted) preserves existing 5-fragment default and complete result + `ContextCapsule` parity; `Full` scales the fragment limit up to `docs::MAX_CONTEXT_FRAGMENTS`.
+  - `Minimal` bounds fragments to `params.limit.unwrap_or(1).min(2)` (and honors explicit `limit: 0` cleanly by clearing `fragments` and recording `"fragments"` in `omitted_sections`), clears duplicated `scoped_fragments` and bulky `local_project_specs` prose fields (keeping `canonical_paths` and `constitution_refs`), omits `authority_chain` only when `directives` is empty (always preserving active organization/project override provenance), reduces `ContextCapsule` to `security` only, and surfaces exact `omitted_sections` + canonical `drill_down_ops`.
+  - Validates `host_administered_duties` fail-closed (max 32 bounded, non-empty, control-free, secret-free labels deduplicated into `runtime_administered_duties`) without altering `mandates`, `governed_plan`, or enforcement paths.
+
 ## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
 
 - **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
@@ -2486,7 +2494,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
+- Repository signal fingerprint: `48e7d9b4bcae33b21db715d29ea30088f00dcf36e2cad9479552ff70d99019c5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
