@@ -1133,3 +1133,629 @@ fn four_question_composite_audit_rejects_cross_dimensional_and_cross_epoch_misma
     assert!(!wrong_verdict.proof_ok);
     assert!(!wrong_verdict.aggregate_admissible);
 }
+
+#[test]
+fn detector_qualification_controls_coverage_invalidation_and_readiness_gate_2147() {
+    use decapod::core::detector_qualification::{
+        CandidateBinding, ChallengeAdjudication, ChallengeInput, ControlRunResult,
+        DetectorEvaluationInput, DetectorEvidenceRecord, DetectorExecutionOutcome, EvidenceClass,
+        QualificationControlReceipt, QualificationKey, ReviewFindingLedger, ScopeAccounting,
+        ScopeBucket,
+    };
+    use decapod::core::gatekeeper::{
+        GATEKEEPER_DETECTOR_ID, GATEKEEPER_DETECTOR_VERSION, GatekeeperConfig,
+        gatekeeper_coverage_mode_digest, gatekeeper_ruleset_digest, run_gatekeeper_qualified,
+    };
+    use decapod::core::observability_projections::{
+        OverallReadinessVerdict, ValidationPlanQuery, project_validation_plan_with_detectors,
+    };
+
+    let tmp = TempDir::new().expect("tempdir");
+    let repo = tmp.path();
+    let cache_path = repo.join(".decapod/data/detector-qualification-cache.json");
+
+    let run_git = |args: &[&str]| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(repo)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_AUTHOR_NAME", "Assurance Test")
+            .env("GIT_COMMITTER_NAME", "Assurance Test")
+            .env("GIT_AUTHOR_EMAIL", "assurance@example.invalid")
+            .env("GIT_COMMITTER_EMAIL", "assurance@example.invalid")
+            .output()
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+
+    run_git(&["init", "-b", "feature/detector-2147"]);
+    fs::create_dir_all(repo.join("src")).expect("src dir");
+    fs::write(
+        repo.join("src/lib.rs"),
+        "pub fn safe(x: u32) -> u32 { x + 1 }\n",
+    )
+    .expect("write");
+    fs::write(repo.join("src/obsolete.rs"), "pub fn old() {}\n").expect("write");
+    run_git(&["add", "."]);
+    run_git(&["commit", "-m", "initial clean fixture"]);
+    let head1 = run_git(&["rev-parse", "HEAD"]);
+    let tree1 = run_git(&["rev-parse", "HEAD^{tree}"]);
+
+    let binding = CandidateBinding {
+        repository: repo.to_string_lossy().into_owned(),
+        base_revision: String::new(),
+        head_revision: head1.clone(),
+        tree_digest: tree1.clone(),
+        configuration_digest: String::new(),
+    };
+    let config = GatekeeperConfig::default();
+
+    // 1. Fresh positive + clean control qualification & explicit observed coverage.
+    let first = run_gatekeeper_qualified(
+        repo,
+        &[PathBuf::from("src/lib.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache_path),
+        false,
+    )
+    .expect("qualified clean run");
+    assert!(first.result.passed);
+    assert!(first.evidence.permits_clean_readiness);
+    assert_eq!(
+        first.evidence.evidence_class,
+        EvidenceClass::DeterministicDetector
+    );
+    assert_eq!(first.evidence.scope.observed_unit_count, 1);
+    assert!(first.evidence.scope.observed_bytes > 0);
+    let q1 = first
+        .evidence
+        .qualification
+        .as_ref()
+        .expect("qualification receipt");
+    assert!(q1.positive_control_detected);
+    assert!(q1.clean_control_clean);
+    assert!(!q1.reused_from_cache);
+
+    // 2. Scoped qualification reuse on unchanged detector/ruleset/coverage key.
+    let second = run_gatekeeper_qualified(
+        repo,
+        &[PathBuf::from("src/lib.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache_path),
+        false,
+    )
+    .expect("reused qualification run");
+    assert!(second.result.passed);
+    assert!(
+        second
+            .evidence
+            .qualification
+            .as_ref()
+            .unwrap()
+            .reused_from_cache
+    );
+
+    // 3. Authorized exclusion (staged deletion) + genuinely empty subject are cleanly distinguished.
+    run_git(&["rm", "-q", "src/obsolete.rs"]);
+    let deletion_run = run_gatekeeper_qualified(
+        repo,
+        &[PathBuf::from("src/obsolete.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache_path),
+        false,
+    )
+    .expect("staged deletion run");
+    assert!(deletion_run.result.passed);
+    assert!(deletion_run.evidence.permits_clean_readiness);
+    assert!(deletion_run.evidence.scope.genuinely_empty_subject);
+    assert_eq!(deletion_run.evidence.scope.excluded_units.len(), 1);
+    assert_eq!(
+        deletion_run.evidence.scope.excluded_units[0].bucket,
+        ScopeBucket::Excluded
+    );
+    assert_eq!(
+        deletion_run.evidence.scope.excluded_units[0].reason_code,
+        "deleted_staged_file"
+    );
+    run_git(&["reset", "--hard", "HEAD"]);
+
+    // 4. False-clean refusal through validation plan projection & blocker enforcement:
+    //    (a) misconfigured root, (b) unexpectedly empty coverage,
+    //    (c) failed positive control, (d) interrupted execution.
+    let misconfigured = run_gatekeeper_qualified(
+        &repo.join("nonexistent-subdir"),
+        &[PathBuf::from("src/lib.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache_path),
+        false,
+    )
+    .expect("misconfigured root run");
+    assert!(!misconfigured.result.passed);
+    assert!(!misconfigured.evidence.permits_clean_readiness);
+    assert!(
+        misconfigured
+            .evidence
+            .to_blockers()
+            .iter()
+            .any(|b| b.code == "DETECTOR_INCOMPLETE_SCOPE")
+    );
+    let proj_misconf = project_validation_plan_with_detectors(
+        repo,
+        &ValidationPlanQuery::default(),
+        std::slice::from_ref(&misconfigured.evidence),
+    )
+    .expect("project misconfigured");
+    assert_ne!(
+        proj_misconf.overall_readiness,
+        OverallReadinessVerdict::Ready
+    );
+    assert!(
+        proj_misconf
+            .blockers
+            .iter()
+            .any(|b| b.contains("DETECTOR_INCOMPLETE_SCOPE"))
+    );
+
+    let key = QualificationKey::new(
+        GATEKEEPER_DETECTOR_ID,
+        GATEKEEPER_DETECTOR_VERSION,
+        gatekeeper_ruleset_digest(&config),
+        gatekeeper_coverage_mode_digest(&config),
+    );
+    let unexpectedly_empty = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: first.evidence.qualification.clone(),
+        scope: ScopeAccounting::new("gatekeeper_paths:5", 5),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    assert!(!unexpectedly_empty.permits_clean_readiness);
+    assert!(
+        unexpectedly_empty
+            .to_blockers()
+            .iter()
+            .any(|b| b.code == "DETECTOR_UNEXPECTEDLY_EMPTY")
+    );
+    let proj_empty = project_validation_plan_with_detectors(
+        repo,
+        &ValidationPlanQuery::default(),
+        &[unexpectedly_empty],
+    )
+    .expect("project unexpectedly empty");
+    assert_ne!(proj_empty.overall_readiness, OverallReadinessVerdict::Ready);
+    assert!(
+        proj_empty
+            .blockers
+            .iter()
+            .any(|b| b.contains("DETECTOR_UNEXPECTEDLY_EMPTY"))
+    );
+
+    let failed_control = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(QualificationControlReceipt::from_run(
+            key.clone(),
+            ControlRunResult {
+                positive_control_detected: false,
+                clean_control_clean: true,
+                positive_control_observed_units: 1,
+                clean_control_observed_units: 1,
+                control_summary: "positive control missed".to_string(),
+            },
+        )),
+        scope: first.evidence.scope.clone(),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    assert!(!failed_control.permits_clean_readiness);
+    assert!(
+        failed_control
+            .to_blockers()
+            .iter()
+            .any(|b| b.code == "DETECTOR_QUALIFICATION_FAILED")
+    );
+    let proj_ctrl = project_validation_plan_with_detectors(
+        repo,
+        &ValidationPlanQuery::default(),
+        &[failed_control],
+    )
+    .expect("project failed control");
+    assert_ne!(proj_ctrl.overall_readiness, OverallReadinessVerdict::Ready);
+    assert!(
+        proj_ctrl
+            .blockers
+            .iter()
+            .any(|b| b.contains("DETECTOR_QUALIFICATION_FAILED"))
+    );
+
+    let interrupted = run_gatekeeper_qualified(
+        repo,
+        &[PathBuf::from("src/lib.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache_path),
+        true,
+    )
+    .expect("interrupted run");
+    assert!(!interrupted.evidence.permits_clean_readiness);
+    assert!(
+        interrupted
+            .evidence
+            .to_blockers()
+            .iter()
+            .any(|b| b.code == "DETECTOR_INTERRUPTED")
+    );
+    let proj_int = project_validation_plan_with_detectors(
+        repo,
+        &ValidationPlanQuery::default(),
+        &[interrupted.evidence],
+    )
+    .expect("project interrupted");
+    assert_ne!(proj_int.overall_readiness, OverallReadinessVerdict::Ready);
+    assert!(
+        proj_int
+            .blockers
+            .iter()
+            .any(|b| b.contains("DETECTOR_INTERRUPTED"))
+    );
+
+    // 5. Changed candidate withdraws stale acceptance while unchanged remains usable.
+    assert!(
+        first
+            .evidence
+            .verify_applicability(
+                &binding,
+                GATEKEEPER_DETECTOR_VERSION,
+                &gatekeeper_ruleset_digest(&config)
+            )
+            .is_ok()
+    );
+
+    // Advance HEAD and verify stale evidence is withdrawn on both verify_applicability and observe.validation_plan.
+    fs::write(
+        repo.join("src/lib.rs"),
+        "pub fn safe(x: u32) -> u32 { x + 2 }\n",
+    )
+    .expect("write");
+    run_git(&["add", "src/lib.rs"]);
+    run_git(&["commit", "-m", "advance candidate head"]);
+    let head2 = run_git(&["rev-parse", "HEAD"]);
+    let tree2 = run_git(&["rev-parse", "HEAD^{tree}"]);
+    let moved_binding = CandidateBinding {
+        head_revision: head2,
+        tree_digest: tree2,
+        ..binding.clone()
+    };
+    assert!(
+        first
+            .evidence
+            .verify_applicability(
+                &moved_binding,
+                GATEKEEPER_DETECTOR_VERSION,
+                &gatekeeper_ruleset_digest(&config)
+            )
+            .is_err()
+    );
+
+    let proj = project_validation_plan_with_detectors(
+        repo,
+        &ValidationPlanQuery::default(),
+        std::slice::from_ref(&first.evidence),
+    )
+    .expect("project validation plan with stale detector");
+    assert_ne!(proj.overall_readiness, OverallReadinessVerdict::Ready);
+    assert!(
+        proj.blockers
+            .iter()
+            .any(|b| b.contains("DETECTOR_STALE_CANDIDATE"))
+    );
+
+    // 6. Concrete missed failure -> detect -> fix -> retest passes cleanly without leaking secret.
+    let synth_secret = format!("{}{}", "AKIA", "9".repeat(16));
+    fs::write(
+        repo.join("src/leak.rs"),
+        format!("pub const KEY: &str = \"{synth_secret}\";\n"),
+    )
+    .expect("write leak");
+    let caught = run_gatekeeper_qualified(
+        repo,
+        &[PathBuf::from("src/leak.rs")],
+        0,
+        &config,
+        moved_binding.clone(),
+        Some(&cache_path),
+        false,
+    )
+    .expect("catch leak");
+    assert!(!caught.result.passed);
+    assert!(!caught.evidence.permits_clean_readiness);
+    let caught_json = serde_json::to_string(&caught.evidence).unwrap();
+    assert!(
+        !caught_json.contains(&synth_secret),
+        "raw secret material must never appear in detector evidence"
+    );
+
+    fs::write(
+        repo.join("src/leak.rs"),
+        "pub fn fixed() -> &'static str { \"ok\" }\n",
+    )
+    .expect("fix leak");
+    let fixed = run_gatekeeper_qualified(
+        repo,
+        &[PathBuf::from("src/leak.rs")],
+        0,
+        &config,
+        moved_binding,
+        Some(&cache_path),
+        false,
+    )
+    .expect("retest fixed");
+    assert!(fixed.result.passed);
+    assert!(fixed.evidence.permits_clean_readiness);
+    assert_eq!(fixed.evidence.scope.observed_unit_count, 1);
+
+    // 7. Review finding ledger: retain rejected hypotheses, reject fresh-model-context-only,
+    //    admit independent evidence challenge, keep separate from deterministic detector proof.
+    let mut ledger = ReviewFindingLedger::default();
+    assert!(!ledger.substitutes_for_deterministic_detector_proof());
+    let refuted = ledger.evaluate_challenge(
+        ChallengeInput {
+            finding_id: "RF-1".to_string(),
+            source_criterion: "docs/security-assurance-matrix.md#gatekeeper".to_string(),
+            candidate_digest: first.evidence.candidate_binding.digest(),
+            criterion_digest: "sha256:crit-2147".to_string(),
+            cited_independent_evidence: vec!["receipt:gatekeeper-qualified-clean".to_string()],
+            is_fresh_model_context_only: false,
+            affected_proof: Some(GATEKEEPER_DETECTOR_ID.to_string()),
+            remaining_missing_fact: None,
+        },
+        Some("AST provenance confirms runtime env var source".to_string()),
+    );
+    assert!(matches!(
+        refuted,
+        ChallengeAdjudication::RefutedAndRetained { .. }
+    ));
+    let suppressed = ledger.evaluate_challenge(
+        ChallengeInput {
+            finding_id: "RF-2".to_string(),
+            source_criterion: "docs/security-assurance-matrix.md#gatekeeper".to_string(),
+            candidate_digest: first.evidence.candidate_binding.digest(),
+            criterion_digest: "sha256:crit-2147".to_string(),
+            cited_independent_evidence: vec![],
+            is_fresh_model_context_only: true,
+            affected_proof: Some(GATEKEEPER_DETECTOR_ID.to_string()),
+            remaining_missing_fact: None,
+        },
+        None,
+    );
+    assert!(matches!(
+        suppressed,
+        ChallengeAdjudication::SuppressedUnchangedHypothesis { .. }
+    ));
+}
+
+#[test]
+fn ordinary_agent_cli_discovers_detectors_catches_failure_and_recovers_2147() {
+    let tmp = TempDir::new().expect("tempdir");
+    let repo = tmp.path();
+    let bin = decapod_bin();
+
+    let run_git = |args: &[&str]| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(repo)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_AUTHOR_NAME", "CLI Test")
+            .env("GIT_COMMITTER_NAME", "CLI Test")
+            .env("GIT_AUTHOR_EMAIL", "cli@example.invalid")
+            .env("GIT_COMMITTER_EMAIL", "cli@example.invalid")
+            .output()
+            .expect("git");
+        assert!(out.status.success(), "git {:?} failed", args);
+    };
+
+    run_git(&["init", "-b", "master"]);
+    fs::create_dir_all(repo.join(".decapod/data")).expect("decapod data");
+    fs::write(
+        repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nproduct_name = \"fixture\"\nbackend = \"local\"\n[governance]\npublication_deny_identifiers = [\"fixture.private.token\"]\n",
+    )
+    .expect("config");
+    fs::write(repo.join("app.rs"), "pub fn init() {}\n").expect("app");
+    run_git(&["add", "."]);
+    run_git(&["commit", "-m", "base"]);
+
+    // Ordinary agent task lifecycle: session -> todo add -> todo claim -> workspace ensure
+    let session_pw = "fixture-2147-session-secret-0123456789";
+    let sess_out = Command::new(&bin)
+        .args(["session", "acquire"])
+        .current_dir(repo)
+        .env("DECAPOD_AGENT_ID", "agent-2147-test")
+        .env("DECAPOD_SESSION_PASSWORD", session_pw)
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("session acquire");
+    assert!(
+        sess_out.status.success(),
+        "session acquire failed: {}",
+        String::from_utf8_lossy(&sess_out.stderr)
+    );
+    let add_out = Command::new(&bin)
+        .args([
+            "todo",
+            "add",
+            "--format",
+            "json",
+            "Fix detector check #2147",
+        ])
+        .current_dir(repo)
+        .env("DECAPOD_AGENT_ID", "agent-2147-test")
+        .env("DECAPOD_SESSION_PASSWORD", session_pw)
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo add");
+    assert!(
+        add_out.status.success(),
+        "todo add failed: {}",
+        String::from_utf8_lossy(&add_out.stderr)
+    );
+    let add_json: Value = serde_json::from_slice(&add_out.stdout).expect("parse todo add");
+    let task_id = add_json["id"].as_str().expect("todo id").to_string();
+    let claim_out = Command::new(&bin)
+        .args(["todo", "claim", "--id", &task_id])
+        .current_dir(repo)
+        .env("DECAPOD_AGENT_ID", "agent-2147-test")
+        .env("DECAPOD_SESSION_PASSWORD", session_pw)
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("todo claim");
+    assert!(
+        claim_out.status.success(),
+        "todo claim failed: {}",
+        String::from_utf8_lossy(&claim_out.stderr)
+    );
+    let branch = format!("agent/agent-2147-test/{task_id}-detector-2147");
+    let ws_out = Command::new(&bin)
+        .args(["workspace", "ensure", "--branch", &branch])
+        .current_dir(repo)
+        .env("DECAPOD_AGENT_ID", "agent-2147-test")
+        .env("DECAPOD_SESSION_PASSWORD", session_pw)
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("workspace ensure");
+    assert!(
+        ws_out.status.success(),
+        "workspace ensure failed: {}",
+        String::from_utf8_lossy(&ws_out.stderr)
+    );
+    let ws_json: Value = serde_json::from_slice(&ws_out.stdout).expect("parse workspace ensure");
+    let wt = PathBuf::from(ws_json["worktree_path"].as_str().expect("worktree_path"));
+
+    let run_git_wt = |args: &[&str]| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(&wt)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_AUTHOR_NAME", "CLI Test")
+            .env("GIT_COMMITTER_NAME", "CLI Test")
+            .env("GIT_AUTHOR_EMAIL", "cli@example.invalid")
+            .env("GIT_COMMITTER_EMAIL", "cli@example.invalid")
+            .output()
+            .expect("git wt");
+        assert!(out.status.success(), "git wt {:?} failed", args);
+    };
+
+    // 1. Ordinary agent discovers applicable detectors automatically via observe.validation_plan
+    let plan_out = Command::new(&bin)
+        .args(["rpc", "--op", "observe.validation_plan"])
+        .current_dir(&wt)
+        .env("DECAPOD_AGENT_ID", "agent-2147-test")
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("observe.validation_plan");
+    assert!(
+        plan_out.status.success(),
+        "observe.validation_plan failed: {}",
+        String::from_utf8_lossy(&plan_out.stderr)
+    );
+    let plan_json: Value = serde_json::from_slice(&plan_out.stdout).expect("parse plan json");
+    let detectors = plan_json["result"]["detector_coverage"]
+        .as_array()
+        .expect("detector_coverage array");
+    assert!(
+        detectors
+            .iter()
+            .any(|d| d["detector_id"] == "gatekeeper.safety" && d["required"] == true),
+        "gatekeeper.safety must be auto-discovered: {detectors:?}"
+    );
+    assert!(
+        detectors.iter().any(|d| {
+            d["detector_id"] == "validation.publication_privacy"
+                && d["status"] == "discovered_pending_execution"
+        }),
+        "validation.publication_privacy must be auto-discovered when deny rules configured: {detectors:?}"
+    );
+
+    // 2. Stage a concrete failure and run `decapod govern gatekeeper check --format json`
+    let synth_secret = format!("{}{}", "ghp_", "Z".repeat(36));
+    fs::write(
+        wt.join("app.rs"),
+        format!("pub const TOKEN: &str = \"{synth_secret}\";\n"),
+    )
+    .expect("write bad app");
+    run_git_wt(&["add", "app.rs"]);
+
+    let bad_out = Command::new(&bin)
+        .args(["govern", "gatekeeper", "check", "--format", "json"])
+        .current_dir(&wt)
+        .env("DECAPOD_AGENT_ID", "agent-2147-test")
+        .env("DECAPOD_SESSION_PASSWORD", session_pw)
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("gatekeeper bad run");
+    assert!(!bad_out.status.success(), "violation must fail closed");
+    let bad_stdout = String::from_utf8_lossy(&bad_out.stdout);
+    let bad_stderr = String::from_utf8_lossy(&bad_out.stderr);
+    assert!(
+        !bad_stdout.contains(&synth_secret) && !bad_stderr.contains(&synth_secret),
+        "raw secret must not leak in CLI output"
+    );
+    let bad_json: Value = serde_json::from_str(&bad_stdout)
+        .unwrap_or_else(|e| panic!("parse bad gatekeeper json ({e}); stderr={bad_stderr}"));
+    assert_eq!(bad_json["passed"], false);
+    assert_eq!(bad_json["evidence"]["permits_clean_readiness"], false);
+    assert_eq!(bad_json["evidence"]["scope"]["observed_unit_count"], 1);
+    assert_eq!(
+        bad_json["evidence"]["qualification"]["positive_control_detected"],
+        true
+    );
+    assert_eq!(
+        bad_json["evidence"]["qualification"]["clean_control_clean"],
+        true
+    );
+
+    // 3. Fix the failure, stage, and re-run: succeeds and reuses cached qualification!
+    fs::write(wt.join("app.rs"), "pub fn fixed_clean() -> bool { true }\n").expect("fix app");
+    run_git_wt(&["add", "app.rs"]);
+    let good_out = Command::new(&bin)
+        .args(["govern", "gatekeeper", "check", "--format", "json"])
+        .current_dir(&wt)
+        .env("DECAPOD_AGENT_ID", "agent-2147-test")
+        .env("DECAPOD_SESSION_PASSWORD", session_pw)
+        .bounded_output(BUILD_TIMEOUT)
+        .expect("gatekeeper good run");
+    assert!(
+        good_out.status.success(),
+        "fixed file must pass: {}",
+        String::from_utf8_lossy(&good_out.stderr)
+    );
+    let good_json: Value = serde_json::from_slice(&good_out.stdout).expect("parse good json");
+    assert_eq!(good_json["passed"], true);
+    assert_eq!(good_json["evidence"]["permits_clean_readiness"], true);
+    assert_eq!(good_json["evidence"]["scope"]["observed_unit_count"], 1);
+    assert_eq!(
+        good_json["evidence"]["qualification"]["reused_from_cache"],
+        true
+    );
+}
