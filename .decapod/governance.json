@@ -1105,7 +1105,7 @@
     "claim:forge-agnostic-proof-carrier": {
       "statement": "Kernel [proof.carrier] (decapod.proof-carrier.v1) separates source-of-truth Git acceptance (target ref, fast-forward ancestry, clean tree, and accepted-base-pinned signed commits) from forge-specific PR/CI APIs and supports Forgejo, Gitea, GitLab, self-hosted Git, and pinned local/external proof executors without weakening candidate-cannot-authorize-itself custody or fabricating forge_admitted.",
       "falsifier": "A candidate commit can introduce or mutate [proof.carrier], forge an unsigned or checkout-resident carrier proof envelope, sign commits with a candidate-modified allowed_signers file, use an unpinned mutable container tag, or bypass decapod.pr-readiness.v1 strict profile.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/proof_carrier.rs",
         "tests/headless_forge_interop_2216.rs"
@@ -1117,6 +1117,11 @@
       "id": "chk-2272-00-gov-init",
       "summary": "chore(govern): record approved plan, claim, and initial trajectory (#2272)",
       "input_digest": "sha256:5de08f3b5eac272940db1686678dff4376cd4c9d4a8eba05b12d8f4e832b64cc"
+    },
+    {
+      "id": "chk-2272-final-gov",
+      "summary": "chore(govern): record #2272 trajectory, supported claim, spec reviews, and final checkpoint",
+      "input_digest": "sha256:12e34bbd0979fb1ac3e91eac73f9dfaeccefac32d4a34ea88ae3fec02099fa44"
     }
   ],
   "intents": {
@@ -1158,6 +1163,40 @@
         "cargo test --test headless_forge_interop_2216"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with grounded symbols and paths for core::proof_carrier, separated GitAcceptancePolicy, pinned container measurement, Ed25519 external carrier proof verification, workflow discovery, and CI-local scope detection (#2272).",
+          "reviewed_code_fingerprint": "129f343552b13619d3231364735ad782135dc1af27ef5c6f38af2035261df809",
+          "reviewed_diff_fingerprint": "b7833bf318a0fee847a4b95a7894af67957d60dc479e6a7c5e4df91a94c1cd74",
+          "spec_material_hash": "cb8d01ca0a45acffcbee8fc4c7559b870fde4b75278d878c6cf4591359f61503"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with [proof.carrier] TOML schema, --carrier-proof CLI flag, ValidateRunParams.carrier_proof RPC parameter, CarrierReadinessSummary JSON output, and verification suites (#2272).",
+          "reviewed_code_fingerprint": "129f343552b13619d3231364735ad782135dc1af27ef5c6f38af2035261df809",
+          "reviewed_diff_fingerprint": "b7833bf318a0fee847a4b95a7894af67957d60dc479e6a7c5e4df91a94c1cd74",
+          "spec_material_hash": "7f4d6a3d1e27a4f3e0d653f932cf6f61e39c041697b6a67e94d83fc9be7f6aeb"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with self-hosted Forgejo/Gitea/GitLab/SSH Git carrier readiness operations, external runner envelope supply, and CI-local scope behavior (#2272).",
+          "reviewed_code_fingerprint": "129f343552b13619d3231364735ad782135dc1af27ef5c6f38af2035261df809",
+          "reviewed_diff_fingerprint": "b7833bf318a0fee847a4b95a7894af67957d60dc479e6a7c5e4df91a94c1cd74",
+          "spec_material_hash": "f1d4fd36dcfb9b89927276268f97d70adfad69bd641077b736ef055ee9f57019"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md with candidate-cannot-authorize-itself enforcement for [proof.carrier], accepted-base-pinned SSH allowed_signers, immutable container image digests, and checkout-external Ed25519 carrier proof envelopes (#2272).",
+          "reviewed_code_fingerprint": "129f343552b13619d3231364735ad782135dc1af27ef5c6f38af2035261df809",
+          "reviewed_diff_fingerprint": "b7833bf318a0fee847a4b95a7894af67957d60dc479e6a7c5e4df91a94c1cd74",
+          "spec_material_hash": "0a899137475b4be0337c0b4232e06d66034e7a5182f97c62d7b2eac572b716d3"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Forge-agnostic validation and proof carriers (#2272)",
@@ -1166,14 +1205,39 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796908434Z"
+      "updated_at": "1796912147Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:942880d68c1b5a7f142866031712f3b0d1740912dca891317c64e46519ead40d",
-      "checks": [],
+      "artifact_hash": "sha256:31704f349e922afc93632471c2d63aeab69f0ee08815746c576b24a2de63c7eb",
+      "checks": [
+        {
+          "name": "cargo-clippy-all-targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-headless-forge-interop-2216",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-init-reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-proof-carrier",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-validation-scope",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1195,10 +1259,17 @@
             "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9G14CFVJR5THGD24ZHCATPM",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9G14CFVJR5THGD24ZHCATPM": {
@@ -1224,6 +1295,41 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/proof_carrier.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/core/init_reconciliation/mod.rs",
+                  "src/decapod/validation_scope.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/repository_host.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/headless_forge_interop_2216.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "cargo-clippy-all-targets",
+                  "cargo-test-proof-carrier",
+                  "cargo-test-validation-scope",
+                  "cargo-test-init-reconciliation",
+                  "cargo-test-headless-forge-interop-2216"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1242,7 +1348,24 @@
         "tests/headless_forge_interop_2216.rs"
       ],
       "intent_id": "intent:change_01M9G14CANVCYW6191A96Y70KN",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/init_reconciliation/mod.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/proof_carrier.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/validation_scope.rs",
+        "tests/headless_forge_interop_2216.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
