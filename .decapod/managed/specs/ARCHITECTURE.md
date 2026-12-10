@@ -1,3 +1,11 @@
+## Native Local WebAuthn Ceremony, Pure-Rust COSE/CBOR Verifier, and `v2` Transition Receipts (#2294)
+
+- **Core local approval subsystem (`src/decapod/core/local_approval.rs`, `src/decapod/core/mod.rs`)**:
+  - Implements `PolicySignersStore` (`webauthn_keys: BTreeMap<String, WebAuthnSignerKey>` alongside backward-compatible Ed25519 `keys`), `WebAuthnSignedApproval` (`schema = "decapod.repository-policy-approval.v2"`), bounded pure-Rust CBOR/COSE P-256 parser `parse_webauthn_attestation_p256` (zero new crate dependencies; requires `UP=1`, `UV=1`, `AT=1`, `kty=2`, `alg=-7`, `crv=1`), and fail-closed `verify_webauthn_approval_record` (verifying `ring::signature::ECDSA_P256_SHA256_ASN1` over `authData || SHA-256(clientDataJSON)`, `rpIdHash == SHA-256("localhost")`, `UP=1 & UV=1`, `crossOrigin != true`, exact localhost `origin`, single-use `challenge_nonce`, exact `(scope, transition_id, base_sha, head_sha, tree_oid)`, bounded `<= 86_400s` TTL, and non-regressing `signCount`).
+  - Runs an ephemeral, daemonless loopback server (`LocalApprovalSession` bound strictly to `127.0.0.1:<port>`) with strict `Host`, `Origin`, `Sec-Fetch-Site`, and constant-time `X-Decapod-Approval-Token` CSRF/DNS-rebinding guards, automatic headless/SSH detection (`should_auto_open_browser`), atomic mode-`0600` local signer persistence (blocked whenever `{base}:.decapod/repository-policy-signers.json` pins repository signers), and immediate socket teardown on approval, denial, or bounded timeout (`<= 600s`).
+- **Receipt consumption & validation wiring (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `verify_signed`, `verify_signed_webauthn_subject`, and `verify_signed_receipt_input` dispatch both `v1` Ed25519 and `v2` WebAuthn receipts seamlessly; `evaluate_transition_approval` re-verifies stored `webauthn_user_verified_receipt` envelopes against exact `(base_sha, head_sha, tree_oid, scope, transition_id)` on every `decapod validate` call; and `PolicyCommand::Request` (`request_local_transition_approval_in_workspace`) executes under `basic` trust and persists through `persist_verified_transition_receipt`.
+
 ## Supervisory Re-entry Read-Only Projection and Semantic Read-Side Operation Catalog (#2053, #2054, #2277)
 
 - **Strictly read-only multi-store capture (`src/decapod/core/observability_projections/supervisory.rs`, `src/decapod/core/observability_projections/snapshot.rs`)**:
@@ -2477,7 +2485,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (165): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+149 more)
+- Core modules (166): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+150 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2486,8 +2494,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc8c2079e66182c353f9274bfdb344156a7baa08c0cbc84f131aa64d3311fd75`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `4c2140e8c2123ab3cd2cf47be9217f4f7b37a65e72b7ae22f7fc7562f81c3b78`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
