@@ -279,6 +279,8 @@ pub struct ValidationReport {
     /// Governs execution intent; mocked dispositions claim no successful run.
     pub stage_dispositions: Vec<profile::StageDisposition>,
     pub blockers: Vec<Blocker>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub detector_evidence: Vec<super::detector_qualification::DetectorEvidenceRecord>,
     pub evidence_path: Option<PathBuf>,
     /// Owned completion from this invocation; excluded from the stable public
     /// report. A path on disk alone can never mint durable validation history.
@@ -335,6 +337,74 @@ impl ValidationReport {
             findings,
             sarif: super::counterexample::to_sarif_log(evaluations, env!("CARGO_PKG_VERSION")),
         }
+    }
+
+    /// Apply candidate-bound required-detector qualification and observed-coverage
+    /// evidence to this validation report (`#2147`).
+    ///
+    /// A required detector that failed positive/clean control qualification,
+    /// inspected zero units unexpectedly, skipped material scope, was interrupted,
+    /// detected violations, or became stale against `current_binding` blocks
+    /// readiness and publication (`ready = false`, `proof_ready = false`).
+    pub fn apply_detector_evidence(
+        &mut self,
+        records: &[super::detector_qualification::DetectorEvidenceRecord],
+        current_binding: Option<&super::detector_qualification::CandidateBinding>,
+    ) -> bool {
+        let mut blocked = false;
+        for record in records {
+            if !self.detector_evidence.contains(record) {
+                self.detector_evidence.push(record.clone());
+            }
+            if !record.required {
+                continue;
+            }
+            if record.evidence_class
+                != super::detector_qualification::EvidenceClass::DeterministicDetector
+            {
+                blocked = true;
+                self.blockers.push(Blocker::new(
+                    "DETECTOR_EVIDENCE_NOT_DETERMINISTIC",
+                    format!(
+                        "required detector '{}' supplied non-deterministic evidence class",
+                        record.detector_id
+                    ),
+                ));
+                continue;
+            }
+            if let Some(expected) = current_binding
+                && let Err(stale) = record.verify_applicability(
+                    expected,
+                    &record.detector_version,
+                    &record.ruleset_digest,
+                )
+                && matches!(
+                    stale,
+                    super::detector_qualification::DetectorStalenessReason::CandidateChanged { .. }
+                        | super::detector_qualification::DetectorStalenessReason::DetectorVersionChanged { .. }
+                        | super::detector_qualification::DetectorStalenessReason::RulesetChanged { .. }
+                )
+            {
+                blocked = true;
+                self.blockers.push(Blocker::new(
+                    "DETECTOR_STALE_EVIDENCE",
+                    format!(
+                        "required detector '{}' evidence is stale for current candidate: {stale:?}",
+                        record.detector_id
+                    ),
+                ));
+            }
+            if !record.permits_clean_readiness {
+                blocked = true;
+                self.blockers.extend(record.to_blockers());
+            }
+        }
+        if blocked {
+            self.ready = false;
+            self.proof_ready = false;
+            self.agent_guidance = ValidationGuidance::for_outcome(false);
+        }
+        blocked
     }
     fn finish(mut self, result: io::Result<()>) -> Self {
         if let Err(error) = result {
@@ -1386,6 +1456,7 @@ pub fn validate(options: &Options, host: &mut dyn Host, cancel: &Cancellation) -
         agent_guidance: ValidationGuidance::for_outcome(false),
         stage_dispositions: Vec::new(),
         blockers: Vec::new(),
+        detector_evidence: Vec::new(),
         evidence_path: None,
     };
     let result = run(options, host, cancel, &mut report);
@@ -1491,7 +1562,12 @@ fn run(
             "STALE_ACCEPTED_BASE: current remote target differs before adapter preparation",
         ));
     }
-    publication_privacy::check(options, &budget, &initial_identity)?;
+    let (privacy_evidence, privacy_result) =
+        publication_privacy::check(options, &budget, &initial_identity);
+    if let Some(record) = privacy_evidence {
+        report.detector_evidence.push(record);
+    }
+    privacy_result?;
     let selection = match host.select(&project, &budget) {
         Ok(selection) => selection,
         Err(blockers) if !blockers.is_empty() => {
@@ -1585,6 +1661,12 @@ fn run(
         &directory.join("observations.json"),
         &serde_json::to_vec_pretty(&result.evidence).map_err(io::Error::other)?,
     )?;
+    if !report.detector_evidence.is_empty() {
+        write_new(
+            &directory.join("detector-qualification.json"),
+            &serde_json::to_vec_pretty(&report.detector_evidence).map_err(io::Error::other)?,
+        )?;
+    }
     let required_path = project
         .configuration
         .observed_path
@@ -1858,6 +1940,14 @@ fn run(
             ));
         }
         Ok(_) => {}
+    }
+    if !report.detector_evidence.is_empty() {
+        let current_binding =
+            super::detector_qualification::CandidateBinding::from_material_identity(
+                &current.identity,
+            );
+        let existing = report.detector_evidence.clone();
+        report.apply_detector_evidence(&existing, Some(&current_binding));
     }
     report.agent_guidance = ValidationGuidance::for_readiness_outcome(
         report.proof_ready,
