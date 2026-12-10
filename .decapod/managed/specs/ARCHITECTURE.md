@@ -2698,3 +2698,7 @@ A missing, uninitialized ledger represents an empty inventory. Unreadable
 records, malformed events and unexpected filesystem types block storage
 and workstream capacity calculations. Reconciliation preserves resources
 until the authoritative inventory can be read.
+
+## Sender-bound Cloud consent for policy transitions (#2322)
+
+`repository_policy_approval::cloud_consent` binds the accepted and candidate configuration, tree and transition to the existing sender-bound control transport. The transport writes `request_exception` and reads `poll_request` through the agent route. The signed live resolver supplies the approval to the existing policy gate.
