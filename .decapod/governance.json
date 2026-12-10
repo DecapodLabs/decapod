@@ -1402,6 +1402,11 @@
       "id": "chk-spec-reviews-post-merge-2116",
       "summary": "chore(govern): record post-merge canonical spec reviews for #2116",
       "input_digest": "sha256:1f49a895f2c17e2785a95e9c6ff4ab91812714b0394f717e5056bd86ec5f6d9e"
+    },
+    {
+      "id": "chk-merge-reconcile-cb09046fc-2116",
+      "summary": "merge: reconcile origin/master (cb09046fc, v0.184.0) into #2116 with checkpoint",
+      "input_digest": "sha256:84ff18c07d7e310fc5ef9b4f38c1dcbfc1d8c3e399f9d40f8af133c266757ee9"
     }
   ],
   "intents": {
