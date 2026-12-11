@@ -1752,3 +1752,172 @@ fn replay_1936_incremental_compaction_watermarks_and_provider_event_drift_match_
             if event_id == "01M8JT1936OBS0000000000012"
     )));
 }
+
+#[test]
+fn issue_2051_evolution_identity_two_streams_equal_seq_gaps_reclaimed_work_and_historical_guard() {
+    use decapod::core::compositional_authority::{
+        CertaintyClass, IncrementalProjectionState, PROVIDER_OBSERVATION_EVENT_TYPE,
+    };
+
+    let (_tmp, _repo, data) = init_store_fixture();
+    let conn = Connection::open(events::canonical_db_path(&data)).expect("open db");
+    events::ensure_tables(&conn).expect("ensure events");
+
+    let same_ts = "2030-01-01T12:00:00Z";
+    // 1. Two independent streams (`traces` and `knowledge`) with EQUAL `seq = 1`
+    //    and IDENTICAL `ts`: canonical lineage uses `(repository, stream, seq, event_id)`,
+    //    never global `seq` or SQL `rowid`.
+    let traces_ev = serde_json::json!({
+        "event_id": "01M9EV2051TRACES000000001",
+        "ts": same_ts,
+        "event_type": PROVIDER_OBSERVATION_EVENT_TYPE,
+        "actor": "agent-a",
+        "payload": {
+            "repository": "repo:decapod-2051",
+            "producer": "codex-cli",
+            "canonical_subject_id": "sub:agent-a",
+            "observed_login_at_event": "agent-a",
+            "certainty": "observed",
+            "task_id": "task-2051-reclaim",
+            "event_time": "2030-01-01T10:00:00Z",
+            "observed_at": "2030-01-01T12:00:00Z",
+            "source_revision": "commit:aaa111",
+            "task_revision": 1,
+            "custody_generation": 1,
+            "decision_effective_at": "2030-01-01T12:00:00Z",
+            "decision_revoked_at": "2030-01-03T00:00:00Z",
+            "validation_verdict": "passed_gen1",
+            "cost_micros": 100
+        }
+    });
+    let knowledge_ev = serde_json::json!({
+        "event_id": "01M9EV2051KNOWL0000000001",
+        "ts": same_ts,
+        "event_type": PROVIDER_OBSERVATION_EVENT_TYPE,
+        "actor": "agent-b",
+        "payload": {
+            "repository": "repo:decapod-2051",
+            "producer": "claude-code",
+            "canonical_subject_id": "sub:agent-b",
+            "observed_login_at_event": "agent-b",
+            "certainty": "observed",
+            "task_id": "task-2051-other",
+            "event_time": "2030-01-01T11:00:00Z",
+            "observed_at": "2030-01-01T12:00:00Z",
+            "source_revision": "commit:bbb222",
+            "task_revision": 1,
+            "custody_generation": 1,
+            "validation_verdict": "passed_other",
+            "cost_micros": 200
+        }
+    });
+
+    let p1 = IncrementalProjectionState::parse_canonical_event(
+        events::TRACES,
+        "01M9EV2051TRACES000000001",
+        1,
+        same_ts,
+        "agent-a",
+        &traces_ev,
+    );
+    let p2 = IncrementalProjectionState::parse_canonical_event(
+        events::KNOWLEDGE,
+        "01M9EV2051KNOWL0000000001",
+        1,
+        same_ts,
+        "agent-b",
+        &knowledge_ev,
+    );
+
+    // Later reclaimed work on `custody_generation = 2` with explicit correction
+    // (`supersedes_event_id`) and an intentional sequence gap (`seq = 3`, missing `seq = 2`).
+    let reclaimed_ev = serde_json::json!({
+        "event_id": "01M9EV2051TRACES000000003",
+        "ts": "2030-01-04T00:00:00Z",
+        "event_type": PROVIDER_OBSERVATION_EVENT_TYPE,
+        "actor": "agent-c",
+        "payload": {
+            "repository": "repo:decapod-2051",
+            "producer": "codex-cli",
+            "canonical_subject_id": "sub:agent-c",
+            "observed_login_at_event": "agent-c",
+            "certainty": "observed",
+            "task_id": "task-2051-reclaim",
+            "event_time": "2030-01-04T00:00:00Z",
+            "observed_at": "2030-01-04T00:00:00Z",
+            "source_revision": "commit:ccc333",
+            "task_revision": 2,
+            "custody_generation": 2,
+            "supersedes_event_id": "01M9EV2051TRACES000000001",
+            "validation_verdict": "passed_gen2_reclaimed",
+            "cost_micros": 150
+        }
+    });
+    let p3 = IncrementalProjectionState::parse_canonical_event(
+        events::TRACES,
+        "01M9EV2051TRACES000000003",
+        3,
+        "2030-01-04T00:00:00Z",
+        "agent-c",
+        &reclaimed_ev,
+    );
+
+    // Feed out of order (seq 3 before seq 1 on `traces`, interleaved with equal seq 1 on `knowledge`).
+    let mut state = IncrementalProjectionState::new();
+    state.apply_window(&[p3.clone(), p2.clone(), p1.clone()]);
+    assert_eq!(state.records.len(), 3);
+    assert_eq!(state.reordered_observations_normalized, 1);
+
+    // Compare against in-order replay -> identical canonical digest!
+    let mut ordered = IncrementalProjectionState::new();
+    ordered.apply_window(&[p1, p2, p3]);
+    assert_eq!(state.canonical_digest(), ordered.canonical_digest());
+
+    // Gap and compacted markers are explicit and stream-scoped.
+    state.mark_compacted_floor(Some("repo:decapod-2051"), events::KNOWLEDGE, 0);
+    let markers = state.history_completeness_markers();
+    assert!(markers.gap_detected);
+    assert!(markers.partial_history);
+    assert!(!markers.compacted_history);
+    assert!(markers.current_snapshot_cannot_relabel_historical);
+    assert_eq!(markers.sequence_gaps.len(), 1);
+    assert_eq!(markers.sequence_gaps[0].repository, "repo:decapod-2051");
+    assert_eq!(markers.sequence_gaps[0].stream, events::TRACES);
+    assert_eq!(markers.sequence_gaps[0].missing_from_seq, 2);
+    assert_eq!(markers.sequence_gaps[0].missing_to_seq, 2);
+
+    state.mark_compacted_floor(Some("repo:decapod-2051"), events::KNOWLEDGE, 5);
+    assert!(state.history_completeness_markers().compacted_history);
+
+    // Historical applicability at Day 2 vs Day 3 (revoked) vs current reclaimed work (Day 4):
+    assert_eq!(
+        state
+            .projected_task_verdict_at("task-2051-reclaim", Some("2030-01-02T00:00:00Z"))
+            .unwrap(),
+        (CertaintyClass::Observed, Some("passed_gen1".to_string()))
+    );
+    assert_eq!(
+        state
+            .projected_task_verdict_at("task-2051-reclaim", Some("2030-01-03T12:00:00Z"))
+            .unwrap(),
+        (CertaintyClass::Unknown, None)
+    );
+    assert_eq!(
+        state.projected_task_verdict("task-2051-reclaim"),
+        (
+            CertaintyClass::Observed,
+            Some("passed_gen2_reclaimed".to_string())
+        )
+    );
+
+    // A current-snapshot-only marker MUST refuse being relabeled as historical state.
+    let live_snapshot = IncrementalProjectionState::current_snapshot_marker();
+    let err = live_snapshot
+        .projected_task_verdict_at("task-2051-reclaim", Some("2030-01-02T00:00:00Z"))
+        .expect_err("current snapshot cannot be relabeled as historical state");
+    assert!(
+        err.to_string()
+            .contains("HISTORICAL_SNAPSHOT_RELABEL_DENIED"),
+        "unexpected error: {err}"
+    );
+}
