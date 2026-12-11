@@ -4038,12 +4038,29 @@ pub fn run_verify_lane_cli(
                 path.display()
             ))
         })?;
-        serde_json::from_str(&raw).map_err(|e| {
+        let val: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "VERIFICATION_LANE_INPUT_PARSE: invalid {label} JSON '{}': {e}",
+                path.display()
+            ))
+        })?;
+        serde_json::from_value(val).map_err(|e| {
             error::DecapodError::ValidationError(format!(
                 "VERIFICATION_LANE_INPUT_PARSE: invalid {label} JSON '{}': {e}",
                 path.display()
             ))
         })
+    }
+
+    fn print_pretty_json<T: serde::Serialize>(val: &T) -> Result<(), error::DecapodError> {
+        let json_val = serde_json::to_value(val)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json_val)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+        );
+        Ok(())
     }
 
     match &lane_cli.command {
@@ -4054,11 +4071,7 @@ pub fn run_verify_lane_cli(
             };
             let report = dv::discover_verification_providers(cfg.as_ref(), platform.as_deref());
             if json {
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&report)
-                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
+                print_pretty_json(&report)?;
             } else {
                 println!(
                     "Deterministic verification lane capabilities (host={}, enabled={}, ordinary_validate_impact={})",
@@ -4110,11 +4123,7 @@ pub fn run_verify_lane_cli(
                 !*no_persist,
             )?;
             if json {
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&record)
-                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
+                print_pretty_json(&record)?;
             } else {
                 println!(
                     "Verification lane result {} [class={}, provider={}, grants_validation_or_release_readiness={}]",
@@ -4157,11 +4166,7 @@ pub fn run_verify_lane_cli(
             };
             let report = dv::inspect_verification_evidence(&store.root, &filter, ctx.as_ref())?;
             if json {
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&report)
-                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
+                print_pretty_json(&report)?;
             } else {
                 println!(
                     "Verification lane evidence ({} matched, stream={})",
@@ -4206,11 +4211,7 @@ pub fn run_verify_lane_cli(
                 ctx.as_ref(),
             )?;
             if json {
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&report)
-                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
+                print_pretty_json(&report)?;
             } else {
                 println!(
                     "Verification lane replay {} [executed={}, reproducible={}, original={}, effective={}, reproducibility_distinct_from_correctness={}]",
