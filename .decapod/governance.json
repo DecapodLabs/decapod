@@ -1145,6 +1145,11 @@
       "id": "chk-2272-merge-8fd6a0de1",
       "summary": "chore(merge): reconcile with origin/master 8fd6a0de1 (#2272)",
       "input_digest": "sha256:b4991231183ebde1919469bde7a119e871067a86deb36c879898c13f6734d7ef"
+    },
+    {
+      "id": "chk-2272-final-post-merge-8fd6a0de1",
+      "summary": "chore(govern): refresh spec reviews after origin/master 8fd6a0de1 merge (#2272)",
+      "input_digest": "sha256:148c4106eb0ebf16bcd6064de6f8c6de6fbc0060b2acf1cb337312295d69c70b"
     }
   ],
   "intents": {
@@ -1190,34 +1195,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified post-merge ARCHITECTURE.md documents #2272 forge-agnostic proof carrier contract, GitAcceptancePolicy, pinned container measurement, Ed25519 external proof verification, workflow discovery, and CI-local scope detection alongside origin/master 0889e9e3e.",
-          "reviewed_code_fingerprint": "e74733ab523bf511b68200358ddaa1946e8b4dd8c2bf0096b4696541da5dad7b",
-          "reviewed_diff_fingerprint": "de571d0c2efcbc108088fbb6eab82cdedee5dcef97d00d659cd009b2675a9f31",
-          "spec_material_hash": "52355ffa7a0973059084794d477a805d93ca9dbf62336bafe920ceeaa22f7da1"
+          "reason": "Verified post-merge ARCHITECTURE.md documents #2272 forge-agnostic proof carrier contract, GitAcceptancePolicy, pinned container measurement, Ed25519 external proof verification, workflow discovery, and CI-local scope detection alongside origin/master 8fd6a0de1 (v0.185.0).",
+          "reviewed_code_fingerprint": "fbe169ca20148fe87c9d631d60e71a54ae8036b85472d84cab2a38730a436fe5",
+          "reviewed_diff_fingerprint": "aeb4fa5f3bf056d71ca8126de137ca846428f78a7049a81e15df669cca574d67",
+          "spec_material_hash": "e6da4041a75de62b910098cb80c2cef4e54088b462de93bd7a69578f9bca31fd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified post-merge INTERFACES.md documents [proof.carrier] config schema, --carrier-proof CLI flag, ValidateRunParams.carrier_proof RPC parameter, CarrierReadinessSummary JSON output, and verification suites alongside origin/master 0889e9e3e.",
-          "reviewed_code_fingerprint": "e74733ab523bf511b68200358ddaa1946e8b4dd8c2bf0096b4696541da5dad7b",
-          "reviewed_diff_fingerprint": "de571d0c2efcbc108088fbb6eab82cdedee5dcef97d00d659cd009b2675a9f31",
-          "spec_material_hash": "920ce6c68fac96a95396b072ba51ecaaa75c7ad17d5e00cde4516ab7bcf4815c"
+          "reason": "Verified post-merge INTERFACES.md documents [proof.carrier] config schema, --carrier-proof CLI flag, ValidateRunParams.carrier_proof RPC parameter, CarrierReadinessSummary JSON output, and verification suites alongside origin/master 8fd6a0de1 (v0.185.0).",
+          "reviewed_code_fingerprint": "fbe169ca20148fe87c9d631d60e71a54ae8036b85472d84cab2a38730a436fe5",
+          "reviewed_diff_fingerprint": "aeb4fa5f3bf056d71ca8126de137ca846428f78a7049a81e15df669cca574d67",
+          "spec_material_hash": "92d5b5e1c1943c11f5c58bd179bd3b0f7e5b887fc2ead1043cf4a72383ff92c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified post-merge OPERATIONS.md documents self-hosted Forgejo/Gitea/GitLab/SSH Git carrier readiness, external runner envelope supply, and CI-local scope behavior alongside origin/master 0889e9e3e.",
-          "reviewed_code_fingerprint": "e74733ab523bf511b68200358ddaa1946e8b4dd8c2bf0096b4696541da5dad7b",
-          "reviewed_diff_fingerprint": "de571d0c2efcbc108088fbb6eab82cdedee5dcef97d00d659cd009b2675a9f31",
-          "spec_material_hash": "716da8d4264a50e707b886a31834d2dee39d70a57de53e1ede580590b9abc873"
+          "reason": "Verified post-merge OPERATIONS.md documents self-hosted Forgejo/Gitea/GitLab/SSH Git carrier readiness, external runner envelope supply, and CI-local scope behavior alongside origin/master 8fd6a0de1 (v0.185.0).",
+          "reviewed_code_fingerprint": "fbe169ca20148fe87c9d631d60e71a54ae8036b85472d84cab2a38730a436fe5",
+          "reviewed_diff_fingerprint": "aeb4fa5f3bf056d71ca8126de137ca846428f78a7049a81e15df669cca574d67",
+          "spec_material_hash": "403cabe02e532acb2c396c95bd8b4647de2ebf80ae24cab5467af7b0f27f574c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified post-merge SECURITY.md documents candidate-cannot-authorize-itself enforcement for [proof.carrier], accepted-base-pinned SSH allowed_signers, immutable container image digests, and checkout-external Ed25519 carrier proof envelopes alongside origin/master 0889e9e3e.",
-          "reviewed_code_fingerprint": "e74733ab523bf511b68200358ddaa1946e8b4dd8c2bf0096b4696541da5dad7b",
-          "reviewed_diff_fingerprint": "de571d0c2efcbc108088fbb6eab82cdedee5dcef97d00d659cd009b2675a9f31",
-          "spec_material_hash": "0a899137475b4be0337c0b4232e06d66034e7a5182f97c62d7b2eac572b716d3"
+          "reason": "Verified post-merge SECURITY.md documents candidate-cannot-authorize-itself enforcement for [proof.carrier], accepted-base-pinned SSH allowed_signers, immutable container image digests, and checkout-external Ed25519 carrier proof envelopes alongside origin/master 8fd6a0de1 (v0.185.0).",
+          "reviewed_code_fingerprint": "fbe169ca20148fe87c9d631d60e71a54ae8036b85472d84cab2a38730a436fe5",
+          "reviewed_diff_fingerprint": "aeb4fa5f3bf056d71ca8126de137ca846428f78a7049a81e15df669cca574d67",
+          "spec_material_hash": "095fa02268caf4f50654fd9a2b295d87327db1e13f5f21e45abd327876861206"
         }
       ],
       "state": "APPROVED",
@@ -1228,7 +1233,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796921361Z"
+      "updated_at": "1797013524Z"
     },
     "trajectory": {
       "active_boundaries": [
