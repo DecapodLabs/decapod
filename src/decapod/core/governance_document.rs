@@ -868,7 +868,7 @@ fn validate_claim(id: &str, claim: &ActiveClaim) -> Result<(), DecapodError> {
                         ch.challenge_id
                     )));
                 };
-                if invalidated_refs.contains(ev_ref) {
+                if ch.invalidated_proof_refs.iter().any(|r| r == ev_ref) {
                     return Err(invalid(format!(
                         "STALE_INVALIDATED_PROOF_REF: challenge '{}' on claim '{id}' cannot be resolved with invalidated proof ref '{ev_ref}'",
                         ch.challenge_id
@@ -897,7 +897,7 @@ fn validate_claim(id: &str, claim: &ActiveClaim) -> Result<(), DecapodError> {
                     || corr
                         .retest_proof_refs
                         .iter()
-                        .any(|r| invalidated_refs.contains(r))
+                        .any(|r| ch.invalidated_proof_refs.iter().any(|inv| inv == r))
                 {
                     return Err(invalid(format!(
                         "STALE_PRE_CORRECTION_PROOF: correction '{corr_id}' for challenge '{}' on claim '{id}' must target a new candidate revision with fresh non-invalidated retest proof refs",
@@ -2003,7 +2003,8 @@ pub fn revise_claim_criteria(
         }
         let next_version = claim.criterion_version.unwrap_or(1).saturating_add(1);
         let invalidated_proof_refs = std::mem::take(&mut claim.proof_refs);
-        let previous_criteria = std::mem::replace(&mut claim.acceptance_criteria, updated_criteria.clone());
+        let previous_criteria =
+            std::mem::replace(&mut claim.acceptance_criteria, updated_criteria.clone());
         claim.criterion_version = Some(next_version);
         claim.criterion_authority = Some(authority.to_string());
         claim.criteria_revisions.push(ClaimCriterionRevision {
@@ -2138,7 +2139,11 @@ pub fn resolve_claim_challenge_with_evidence(
             })?;
         challenge.status = ClaimChallengeStatus::ResolvedByIndependentEvidence;
         challenge.resolution_evidence_ref = Some(resolution_evidence_ref.to_string());
-        if !claim.proof_refs.iter().any(|r| r == resolution_evidence_ref) {
+        if !claim
+            .proof_refs
+            .iter()
+            .any(|r| r == resolution_evidence_ref)
+        {
             claim.proof_refs.push(resolution_evidence_ref.to_string());
             claim.proof_refs.sort();
             claim.proof_refs.dedup();
