@@ -1375,6 +1375,11 @@
       "id": "cp-2142-govern-init",
       "summary": "chore(govern): record approved plan, claim, and trajectory for #2142",
       "input_digest": "sha256:6151e40d40a043788f9823862d4aa403b04bb2e9d87dff0bc7412a4d22f0f2ba"
+    },
+    {
+      "id": "cp-2142-govern-final",
+      "summary": "chore(govern): record canonical spec reviews and verification evidence for #2142",
+      "input_digest": "sha256:0d1ce0c84089b9d4d8cec140e4b136ca423ff12f58a16c2313a6baf86d3c623c"
     }
   ],
   "intents": {
@@ -1417,6 +1422,40 @@
         "cargo fmt --check"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Issue #2142 narrows advisory historical-candidate lookup and remediation text within existing validation_history, verify, and validate owners without changing repository architecture or module ownership; only the generated codebase attestation fingerprint was refreshed.",
+          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
+          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
+          "spec_material_hash": "f5fce096666dbca06c380b43f25fe594ce3e7eef3371ce44affd837f41588382"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md authored prose for #2142 to document canonical validation.completed decoding, non-target-scoped filtering, and task-journal custody replay in validation_history::latest_candidate_for_task and updated missing_artifacts_remediation / PROOF_HOOK_FAILED guidance.",
+          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
+          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
+          "spec_material_hash": "930b86253dd607c10f64c448f055c17a69d4f4f80b19db4011b6041aa12eb3b4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Issue #2142 does not change deployment topology, runbooks, or operational lifecycle procedures; only the generated codebase attestation fingerprint was refreshed.",
+          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
+          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md authored prose for #2142 under Recorded custody for historical completion to document fail-closed advisory guidance custody replay rejecting same-generation reclaim interruptions, target-scoped records, and foreign-task receipts.",
+          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
+          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
+          "spec_material_hash": "e5edd86f81ef2efe7006b2d034ad8e934f4fba70523ed0fde62b536129bb5355"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Resolve #2142: Recover exact historical proof after a completed task releases custody",
@@ -1425,15 +1464,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796948900Z"
+      "updated_at": "1796950078Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4c0f72d8e54d67084b716b539baea941e7f31297590eddf2cbd6181c1b6932ce",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:af7c18fdb6b53b629d1a620bdbfae95d02b2da441bed4d945c5c40b3d3b1d938",
+      "checks": [
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_historical",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_plan_governance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_validation_history",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1454,10 +1514,17 @@
             "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9H7VSA2SRH0BWNRXRYAJV73",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9H7VSA2SRH0BWNRXRYAJV73": {
@@ -1483,15 +1550,48 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "cargo fmt --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/unit/plugins/verify_historical_tests.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Local verification passed on candidate source: cargo fmt --check (0 diffs), cargo clippy --all-targets -- -D warnings (0 warnings), cargo test --lib historical (50 passed, 0 failed including both new #2142 regressions), cargo test --lib validation_history (36 passed, 0 failed), cargo test --lib plan_governance (27 passed, 0 failed). Hosted publication proof pending plain decapod validate."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "cargo_test_historical",
+                  "cargo_test_validation_history",
+                  "cargo_test_plan_governance"
+                ],
+                "scope": [
+                  "bugs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo clippy --all-targets -- -D warnings",
+        "cargo fmt --check",
+        "cargo test --lib historical",
+        "cargo test --lib plan_governance",
+        "cargo test --lib validation_history"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Inspected issue #2142, canonical task_journal::check_validation_lifecycle_step, and latest_candidate_for_task callers on origin/master cb09046fcdef12e54dbab43030ac5853f85c1316"
+        "Inspected issue #2142, canonical task_journal::check_validation_lifecycle_step, and latest_candidate_for_task callers on origin/master cb09046fcdef12e54dbab43030ac5853f85c1316",
+        "Local verification passed on candidate source: cargo fmt --check (0 diffs), cargo clippy --all-targets -- -D warnings (0 warnings), cargo test --lib historical (50 passed, 0 failed including both new #2142 regressions), cargo test --lib validation_history (36 passed, 0 failed), cargo test --lib plan_governance (27 passed, 0 failed). Hosted publication proof pending plain decapod validate."
       ],
       "inspected_files": [
         ".decapod/managed/specs/INTERFACES.md",
@@ -1502,10 +1602,18 @@
         "tests/unit/plugins/verify_historical_tests.rs"
       ],
       "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
+      ],
       "next_transitions": [
         "Implement historical custody replay filter, update remediation wording, add regression tests, and run fmt/clippy/tests",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run full decapod validate against exact candidate HEAD and origin/master"
       ],
       "repo_scope": [
         "bugs"
