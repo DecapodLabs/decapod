@@ -1129,6 +1129,11 @@
       "id": "ckpt-2036-36",
       "summary": "chore(govern): record canonical spec reviews and supported #2036 claim",
       "input_digest": "sha256:93d955f53ece4f70bdc6899c0f27077e8185a016204c89364dd82618543a008f"
+    },
+    {
+      "id": "ckpt-2036-merge-2379",
+      "summary": "chore(merge): reconcile origin/master (#2379) into #2036 branch",
+      "input_digest": "sha256:23652aa17e67c5e81fff99e89e68db6a2b2a6e93397dadc7e2c52d1bb5e84b6e"
     }
   ],
   "intents": {
