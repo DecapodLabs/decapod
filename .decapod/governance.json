@@ -1127,6 +1127,11 @@
       "id": "chk-2294-1949-final-gov",
       "summary": "chore(govern): record plan, canonical spec reviews, claim, trajectory, and final checkpoint (#2294, #1949)",
       "input_digest": "sha256:e72aaed4c325331ad929dfbf90efbfcb75eb1d48a970fe95a96e0405bbe3e7e2"
+    },
+    {
+      "id": "chk_v01841_final2",
+      "summary": "Record final canonical spec reviews and checkpoint after Decapod v0.184.1 refresh (#2294, #1949)",
+      "input_digest": "sha256:ab3e0d42ee565af6e50474b9c83f87e4bd8be62965b392181a84e7d78b9f8f21"
     }
   ],
   "intents": {
@@ -1180,33 +1185,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented removal of local_approval.rs/PolicyCommand::Request/WebAuthn v2 and addition of Layer A monotonic adjudication and Layer B dual-root local verification (#2294, #1949).",
+          "reason": "Verified machine-adjudicated transition architecture and dual-root local verification specs after v0.184.1 Dockerfile/manifest refresh (#2294, #1949).",
           "reviewed_code_fingerprint": "1870da6597577ab66d10fda38340ffbabd2ea2022ef0be7182731503d157565e",
-          "reviewed_diff_fingerprint": "e33a7b0764192b935b1b03b1e8bf1f33de3ea100eb541995abb21a58a7d52af2",
+          "reviewed_diff_fingerprint": "d1725515316c7cfaa49db4fa102d8894f43dadd5234ea5b935af6c0409cbd9a2",
           "spec_material_hash": "736a105f6f00779ea7a2c5be705fec790e65b404574a019ba826a82c208120e4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented removal of decapod govern policy request CLI, TransitionExecutionMode, ValidationGuidance::for_repository_contract_repair(), and updated recovery/RPC/projection contracts (#2294, #1949).",
+          "reason": "Verified removal of policy request WebAuthn CLI and autonomous validation repair guidance after v0.184.1 Dockerfile/manifest refresh (#2294, #1949).",
           "reviewed_code_fingerprint": "1870da6597577ab66d10fda38340ffbabd2ea2022ef0be7182731503d157565e",
-          "reviewed_diff_fingerprint": "e33a7b0764192b935b1b03b1e8bf1f33de3ea100eb541995abb21a58a7d52af2",
+          "reviewed_diff_fingerprint": "d1725515316c7cfaa49db4fa102d8894f43dadd5234ea5b935af6c0409cbd9a2",
           "spec_material_hash": "bb433799a5216e9741c4715ee80f1d3982fde362fb0238a8a330b25ba12ce7a0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented autonomous contract remediation workflow and removal of ceremonial Touch ID/WebAuthn/maintainer approval blockers from repository-local validation (#2294, #1949).",
+          "reason": "Verified zero-human-ceremony operational workflow specs after v0.184.1 Dockerfile/manifest refresh (#2294, #1949).",
           "reviewed_code_fingerprint": "1870da6597577ab66d10fda38340ffbabd2ea2022ef0be7182731503d157565e",
-          "reviewed_diff_fingerprint": "e33a7b0764192b935b1b03b1e8bf1f33de3ea100eb541995abb21a58a7d52af2",
+          "reviewed_diff_fingerprint": "d1725515316c7cfaa49db4fa102d8894f43dadd5234ea5b935af6c0409cbd9a2",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented Foundational Authority Model, non-circular dual-root verifier enforcement, immutable contract boundaries, and preservation of #2043 accepted reference authority and #1776 negative controls (#2294, #1949).",
+          "reason": "Verified foundational session authority, #2043/#1776 negative controls, and non-circular dual-root security specs after v0.184.1 refresh (#2294, #1949).",
           "reviewed_code_fingerprint": "1870da6597577ab66d10fda38340ffbabd2ea2022ef0be7182731503d157565e",
-          "reviewed_diff_fingerprint": "e33a7b0764192b935b1b03b1e8bf1f33de3ea100eb541995abb21a58a7d52af2",
+          "reviewed_diff_fingerprint": "d1725515316c7cfaa49db4fa102d8894f43dadd5234ea5b935af6c0409cbd9a2",
           "spec_material_hash": "d87506498f0d3a025adb598faa45992d3fba986461ac097fcfef3641bbc8f250"
         }
       ],
@@ -1218,7 +1223,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796958305Z"
+      "updated_at": "1796958725Z"
     },
     "trajectory": {
       "active_boundaries": [
