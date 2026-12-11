@@ -1123,6 +1123,11 @@
       "id": "chk-2196-final-governance",
       "summary": "chore(govern): record #2196 trajectory, spec reviews, and final checkpoint",
       "input_digest": "sha256:fc069e7817a820d31ef079cde7ee16bd2269846a8fee0bc43162a0eb5c1d7bbb"
+    },
+    {
+      "id": "chk-2196-merge-origin-master",
+      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2196",
+      "input_digest": "sha256:68a5a91f46d6bc5f5922d141833aacc310706e690551b02e369e12d75fafd717"
     }
   ],
   "intents": {

@@ -788,6 +788,13 @@ fn merge_plan_section(
                 derived_duties,
                 delivery_endpoint,
                 delivery_phase,
+                defect_dispositions: merge_keyed_vec_3way(
+                    b_ref.map(|p| p.defect_dispositions.as_slice()),
+                    &o.defect_dispositions,
+                    &t.defect_dispositions,
+                    |d| d.defect_id.as_str(),
+                    "plan.defect_dispositions",
+                )?,
             };
             serde_json::to_value(merged)
                 .map(Some)
@@ -983,6 +990,20 @@ fn merge_trajectory_section(
                 artifact_hash: String::new(),
                 custody,
                 execution_checkpoints,
+                defect_dispositions: merge_keyed_vec_3way(
+                    b_ref.map(|x| x.defect_dispositions.as_slice()),
+                    &o.defect_dispositions,
+                    &t.defect_dispositions,
+                    |d| d.defect_id.as_str(),
+                    "trajectory.defect_dispositions",
+                )?,
+                dependent_proofs: merge_keyed_vec_3way(
+                    b_ref.map(|x| x.dependent_proofs.as_slice()),
+                    &o.dependent_proofs,
+                    &t.dependent_proofs,
+                    |p| p.proof_id.as_str(),
+                    "trajectory.dependent_proofs",
+                )?,
             };
 
             validate_loops(&merged)?;
@@ -995,6 +1016,56 @@ fn merge_trajectory_section(
                 .map_err(|e| invalid(e.to_string()))
         }
     }
+}
+
+fn merge_keyed_vec_3way<T, F>(
+    base: Option<&[T]>,
+    ours: &[T],
+    theirs: &[T],
+    key_fn: F,
+    label: &str,
+) -> Result<Vec<T>, DecapodError>
+where
+    T: Clone + PartialEq,
+    F: Fn(&T) -> &str,
+{
+    let base_map: BTreeMap<&str, &T> = base
+        .unwrap_or(&[])
+        .iter()
+        .map(|item| (key_fn(item), item))
+        .collect();
+    let ours_map: BTreeMap<&str, &T> = ours.iter().map(|item| (key_fn(item), item)).collect();
+    let theirs_map: BTreeMap<&str, &T> = theirs.iter().map(|item| (key_fn(item), item)).collect();
+    let mut keys = BTreeSet::new();
+    keys.extend(base_map.keys().copied());
+    keys.extend(ours_map.keys().copied());
+    keys.extend(theirs_map.keys().copied());
+
+    let mut out = Vec::new();
+    for key in keys {
+        let b = base_map.get(key).copied();
+        let o = ours_map.get(key).copied();
+        let t = theirs_map.get(key).copied();
+        let chosen = match (b, o, t) {
+            (_, Some(ov), Some(tv)) if ov == tv => Some(ov.clone()),
+            (Some(bv), Some(ov), Some(tv)) if ov == bv => Some(tv.clone()),
+            (Some(bv), Some(ov), Some(tv)) if tv == bv => Some(ov.clone()),
+            (None, Some(ov), None) => Some(ov.clone()),
+            (None, None, Some(tv)) => Some(tv.clone()),
+            (Some(bv), Some(ov), None) if ov == bv => None,
+            (Some(bv), None, Some(tv)) if tv == bv => None,
+            (Some(_), None, None) => None,
+            _ => {
+                return Err(invalid(format!(
+                    "GOVERNANCE_MERGE_CONFLICT: divergent updates to {label}[{key}] require explicit reconciliation"
+                )));
+            }
+        };
+        if let Some(item) = chosen {
+            out.push(item);
+        }
+    }
+    Ok(out)
 }
 
 fn merge_checks(
