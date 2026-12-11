@@ -1158,6 +1158,11 @@
       "id": "cp-reviews-v01850-8fd6a0de1",
       "summary": "chore(govern): record post-merge canonical spec reviews for #2083 (v0.185.0)",
       "input_digest": "sha256:b474e79fe6a29d4f075ccf83e723169fb4bba0d604a4a3a45d8f1b23512b1e13"
+    },
+    {
+      "id": "cp-reviews-v01850-final",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.185.0 Dockerfile projection (#2083)",
+      "input_digest": "sha256:cb8a3935868f598c0e6f402aa5efadbfb3c675f3961901ed273b0e05f6d8e939"
     }
   ],
   "intents": {
@@ -1216,7 +1221,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "All #2083 changes remain within existing workspace diagnostic, todo CLI, session lifecycle, validation archival, and verify modules without adding new architectural subsystems or stores; only the generated codebase attestation fingerprint was refreshed.",
           "reviewed_code_fingerprint": "48a419ff08435b838875e353946ff2d74a1c3c6716ab0332e7d2f5aafa610b66",
-          "reviewed_diff_fingerprint": "5004d0f638406c2256cfeb6fc316d418f67e00374195464ab8ac94c1774bd0cc",
+          "reviewed_diff_fingerprint": "a49eadb23c64935958267fbeaa8f67d7da28b939523a4d551e7af483b2ff23d1",
           "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
@@ -1224,7 +1229,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented usable_horizon on workspace diagnose, todo claim, and todo renew (--heartbeat), VALIDATION_SESSION_TTL_LOW renewal guidance, and qa verify non-blocking advisory filtering.",
           "reviewed_code_fingerprint": "48a419ff08435b838875e353946ff2d74a1c3c6716ab0332e7d2f5aafa610b66",
-          "reviewed_diff_fingerprint": "5004d0f638406c2256cfeb6fc316d418f67e00374195464ab8ac94c1774bd0cc",
+          "reviewed_diff_fingerprint": "a49eadb23c64935958267fbeaa8f67d7da28b939523a4d551e7af483b2ff23d1",
           "spec_material_hash": "94f1307409bc4c27384cc8baffee9f40727ee44b22c6e7d01442fb80c5e94233"
         },
         {
@@ -1232,7 +1237,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented long-validation session renewal via decapod session renew, pre-archival session custody recheck, and post-expiry recovery workflow.",
           "reviewed_code_fingerprint": "48a419ff08435b838875e353946ff2d74a1c3c6716ab0332e7d2f5aafa610b66",
-          "reviewed_diff_fingerprint": "5004d0f638406c2256cfeb6fc316d418f67e00374195464ab8ac94c1774bd0cc",
+          "reviewed_diff_fingerprint": "a49eadb23c64935958267fbeaa8f67d7da28b939523a4d551e7af483b2ff23d1",
           "spec_material_hash": "df8a36eef612ba3ee06c504098ec89c2f8f8f469cb8b874a52b4110686309515"
         },
         {
@@ -1240,7 +1245,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented fail-closed authenticated checkout-local horizon observation and pre-archival session authority enforcement with scoped expiry cleanup and repo-wide explicit release revocation.",
           "reviewed_code_fingerprint": "48a419ff08435b838875e353946ff2d74a1c3c6716ab0332e7d2f5aafa610b66",
-          "reviewed_diff_fingerprint": "5004d0f638406c2256cfeb6fc316d418f67e00374195464ab8ac94c1774bd0cc",
+          "reviewed_diff_fingerprint": "a49eadb23c64935958267fbeaa8f67d7da28b939523a4d551e7af483b2ff23d1",
           "spec_material_hash": "43939be879a5ce3ac6484f4592a621505e83fc563bc36ff32a1cffe73e289b88"
         }
       ],
@@ -1252,7 +1257,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796997695Z"
+      "updated_at": "1796997947Z"
     },
     "trajectory": {
       "active_boundaries": [
