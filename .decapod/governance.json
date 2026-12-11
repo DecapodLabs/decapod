@@ -1141,6 +1141,11 @@
       "id": "cp-2239-v01850-final",
       "summary": "Record v0.185.0 post-merge canonical spec reviews and final governance checkpoint (#2239)",
       "input_digest": "sha256:9d99078dd205ce8c25b28c3e5ae2e8711f4313187148e738b10244bd9b475347"
+    },
+    {
+      "id": "cp-2239-v01850-final-docs-sync",
+      "summary": "Refresh canonical spec reviews and final governance checkpoint after docs/agent/config-schema.md sync (#2239)",
+      "input_digest": "sha256:1b9ebda1b592fcd08d9c93f81765ce0840f6e880c55ec6ab0f1658bf58c8e0b0"
     }
   ],
   "intents": {
@@ -1190,7 +1195,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Preserved #2239 in-place decapod.observe.v1 qualification architecture, exact receipt binding, historical vs current applicability separation, scoped relationship paths, and Cloud no-SQLite-fallback boundary alongside origin/master (v0.185.0) entries.",
           "reviewed_code_fingerprint": "b5cf9cfaaf1b92770ad0c374d7fcf8984a1007427bb857908550984b431536d3",
-          "reviewed_diff_fingerprint": "9391ec65cd1f25cb316c16b007dbfa872079788472182f339949bde9b92b27b5",
+          "reviewed_diff_fingerprint": "e27e93c8393f881357f772a2ffc7356ce1c0a9acf2e41c7d922b39c5a3dc25a7",
           "spec_material_hash": "9ccb9cb6d1e3081164de32f8198fa1d2530c5a027b4e4b233164650f7300dc49"
         },
         {
@@ -1198,7 +1203,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Preserved #2239 additive decapod.observe.v1 schema extensions, CLI/RPC/HTTP qualification query negotiation, capability matrix, and conformance suite alongside origin/master (v0.185.0) entries.",
           "reviewed_code_fingerprint": "b5cf9cfaaf1b92770ad0c374d7fcf8984a1007427bb857908550984b431536d3",
-          "reviewed_diff_fingerprint": "9391ec65cd1f25cb316c16b007dbfa872079788472182f339949bde9b92b27b5",
+          "reviewed_diff_fingerprint": "e27e93c8393f881357f772a2ffc7356ce1c0a9acf2e41c7d922b39c5a3dc25a7",
           "spec_material_hash": "4632dd559254c8549e5785d86d79696ee5350435ec8b9c1bc632d4b3995fd63b"
         },
         {
@@ -1206,7 +1211,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Only generated attestation fingerprint refreshed against origin/master (v0.185.0); #2239 qualifies existing read-only observe.* surfaces without changing operational deployment, release, or daemonless lifecycle procedures.",
           "reviewed_code_fingerprint": "b5cf9cfaaf1b92770ad0c374d7fcf8984a1007427bb857908550984b431536d3",
-          "reviewed_diff_fingerprint": "9391ec65cd1f25cb316c16b007dbfa872079788472182f339949bde9b92b27b5",
+          "reviewed_diff_fingerprint": "e27e93c8393f881357f772a2ffc7356ce1c0a9acf2e41c7d922b39c5a3dc25a7",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
@@ -1214,7 +1219,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Only generated attestation fingerprint refreshed against origin/master (v0.185.0); #2239 preserves all read-only, non-authoritative, loopback-auth, and fail-closed boundaries while adding explicit UNSUPPORTED_SCHEMA_VERSION and BACKEND_PROFILE_MISMATCH refusals.",
           "reviewed_code_fingerprint": "b5cf9cfaaf1b92770ad0c374d7fcf8984a1007427bb857908550984b431536d3",
-          "reviewed_diff_fingerprint": "9391ec65cd1f25cb316c16b007dbfa872079788472182f339949bde9b92b27b5",
+          "reviewed_diff_fingerprint": "e27e93c8393f881357f772a2ffc7356ce1c0a9acf2e41c7d922b39c5a3dc25a7",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
@@ -1226,7 +1231,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797005177Z"
+      "updated_at": "1797005893Z"
     },
     "trajectory": {
       "active_boundaries": [
