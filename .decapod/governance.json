@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,44 +1096,30 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9J1KFV6JCYS0DSZQS1NRBAP",
+    "base_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-tear-pilot-2382": {
+      "statement": "Anomaly Tear pilot (#2382) exercises Decapod's real Rust Local SQLite custody state machine and request_dedupe receipts across >=50 deterministic schedules without a shadow engine, detects/minimizes/replays fault-injected counterexamples via integrity-checked tpbt1_decapod_ tokens, pins anomalyco/tear 0ec1fd441f5b0ab795ccaf195c20804da3d31a1a (MIT, tear-cli 0.3.1), and fails closed on uncontrolled external effects, empty output, timeout, zero trials, drift, and missing/unpinned tear binaries without altering decapod validate or Cargo.toml dependencies.",
+      "falsifier": "Any positive-control invariant violation, failure to catch/minimize/deterministically replay any of the 3 disposable fault-injected variants in a fresh isolated store, false-green pass on empty/timed-out/zero-trial/uncontrolled-effect/drifted/missing-binary inputs, or mutation of Cargo.toml/decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
-    },
-    {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
-    },
-    {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
-    },
-    {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "cp-2382-dockerfile",
+      "summary": "chore(decapod): refresh managed Dockerfile pin for v0.185.0 (#2382)",
+      "input_digest": "sha256:b7ef8d84f7f8f04e1aa95f6ca1bcd5931ccdec4da0df62be53dfb50b0f447b41"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9J1KFV6JCYS0DSZQS1NRBAP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1129,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9J1KFV6JCYS0DSZQS1NRBAP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Qualify bounded deterministic model exploration and replay with Anomaly Tear (#2382)",
+      "refined_intent": "Qualify bounded deterministic model exploration and replay with Anomaly Tear (#2382)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,69 +1149,68 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Qualify bounded deterministic model exploration and replay with Anomaly Tear (#2382)",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Documented #2382 Anomaly Tear bounded deterministic model exploration and exact replay pilot architecture, Ring 0-3 boundary, real SQLite exercised ops, controlled stand-ins, and measured metrics vs #2174.",
+          "reviewed_code_fingerprint": "fb5596eafd0db3a746b88f917fa9bfe06ef0de9e406b1b56dc0e18f5f547479c",
+          "reviewed_diff_fingerprint": "0f28f609088ccd3546ee54e61b8b34ed8613de603d606e095363e35c6ab33225",
+          "spec_material_hash": "c62b745ee7fad6e35291d880478286b35448f99fd498e23aadd0d759b28d3e63"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Documented #2382 Tear pilot schema, pinned upstream constants, typed exploration/replay/disposition records, CLI output parser, freshness evaluator, and verification tests.",
+          "reviewed_code_fingerprint": "fb5596eafd0db3a746b88f917fa9bfe06ef0de9e406b1b56dc0e18f5f547479c",
+          "reviewed_diff_fingerprint": "0f28f609088ccd3546ee54e61b8b34ed8613de603d606e095363e35c6ab33225",
+          "spec_material_hash": "67da5f26a906a5ce388b88e4074e1004a91e14a79b948e82b0f9efc116c368bb"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Documented #2382 pilot execution command, measured baseline vs #2174, optional external tear binary discovery without auto-install, and zero impact on decapod validate.",
+          "reviewed_code_fingerprint": "fb5596eafd0db3a746b88f917fa9bfe06ef0de9e406b1b56dc0e18f5f547479c",
+          "reviewed_diff_fingerprint": "0f28f609088ccd3546ee54e61b8b34ed8613de603d606e095363e35c6ab33225",
+          "spec_material_hash": "5a2e446f425c65255951c8f0b58875c58b7e05d65613c0968cb5c4df61d451e1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Documented #2382 fail-closed determinism boundary, refusal of exact-replay under uncontrolled external effects, anti-false-green exit/output semantics, staleness invalidation, and non-conflated assurance class.",
+          "reviewed_code_fingerprint": "fb5596eafd0db3a746b88f917fa9bfe06ef0de9e406b1b56dc0e18f5f547479c",
+          "reviewed_diff_fingerprint": "0f28f609088ccd3546ee54e61b8b34ed8613de603d606e095363e35c6ab33225",
+          "spec_material_hash": "1eb35642f4cb5be3e371d2b115072ae48ee3dc508b37f43d8f34d2261dcf7ac7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Qualify bounded deterministic model exploration and replay with Anomaly Tear (#2382)",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "code_01m9j14ec3aek75x"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1796978595Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:a55d6bd3f31c5c1c19453b865394b9ac1c3ee2ef7990c6f8ca5683483d56bd93",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "tear_pilot_2382_suite",
           "status": "passed"
         }
       ],
@@ -1234,20 +1219,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J1KFV6JCYS0DSZQS1NRBAP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J1KFV6JCYS0DSZQS1NRBAP",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9J1KG0F6B2RJDKESY4RQQ2R",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J1KFV6JCYS0DSZQS1NRBAP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1256,28 +1241,36 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9J1KG0F6B2RJDKESY4RQQ2R": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9J1KG0F6B2RJDKESY4RQQ2R",
+            "intent_id": "intent:change_01M9J1KFV6JCYS0DSZQS1NRBAP",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/group_broker.rs",
+                  "src/decapod/core/task_journal.rs",
+                  "src/decapod/core/formal_obligations.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  "src/decapod/core/tear_pilot.rs",
+                  "src/decapod/core/mod.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  "cargo test --test concurrency_state_machine_2174: 9/9 passed (positive control: 60 schedules, 569 real SQLite transitions, 61 reached states, 10/10 op kinds, 54816ms, 4362B evidence; 3/3 fault-injected negative controls minimized and replayed in fresh isolated stores; all adverse fail-closed and staleness controls passed)"
                 ],
                 "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
+                  "tear_pilot_2382_suite",
+                  "cargo_fmt"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Optional external pinned tear CLI binary (tear-cli 0.3.1, anomalyco/tear 0ec1fd441f5b0ab795ccaf195c20804da3d31a1a) is not pre-installed on host; Rings 0-2 native shim execution remains an optional host follow-up while discover_tear_capability fails closed as InfrastructureOrUsageFailure."
+                ]
               }
             ]
           }
@@ -1285,14 +1278,21 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+      "evidence": [
+        "cargo test --test concurrency_state_machine_2174: 9/9 passed (positive control: 60 schedules, 569 real SQLite transitions, 61 reached states, 10/10 op kinds, 54816ms, 4362B evidence; 3/3 fault-injected negative controls minimized and replayed in fresh isolated stores; all adverse fail-closed and staleness controls passed)"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "inspected_files": [
+        "src/decapod/core/formal_obligations.rs",
+        "src/decapod/core/group_broker.rs",
+        "src/decapod/core/task_journal.rs",
+        "src/decapod/core/todo.rs",
+        "tests/concurrency_state_machine_2174.rs"
+      ],
+      "intent_id": "intent:change_01M9J1KFV6JCYS0DSZQS1NRBAP",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1300,12 +1300,14 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9J1KG0F6B2RJDKESY4RQQ2R",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "code_01m9j14ec3aek75x",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Optional external pinned tear CLI binary (tear-cli 0.3.1, anomalyco/tear 0ec1fd441f5b0ab795ccaf195c20804da3d31a1a) is not pre-installed on host; Rings 0-2 native shim execution remains an optional host follow-up while discover_tear_capability fails closed as InfrastructureOrUsageFailure."
+      ]
     }
   },
   "legacy_digests": {
