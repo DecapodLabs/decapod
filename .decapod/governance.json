@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
+    "accepted_commit": "3774d113e1a24e61f36e3025d163be458fb65e00",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,48 +1096,32 @@
     }
   },
   "change": {
-    "id": "change_01M9HJ6MQ405J1RTHHHMKP5MVY",
-    "base_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
+    "id": "change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
+    "base_commit": "3774d113e1a24e61f36e3025d163be458fb65e00",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:boundary-defect-reconciliation-2146": {
-      "statement": "Local and structural defects are represented as evidence-backed dispositions on existing governed obligations, plans, and trajectories; cross-boundary defects route to their authorized boundary owner without silent custody expansion, policy rewrite, cross-agent completion claims, or unrelated-task movement; and upstream dependency, observation, contract/spec, or boundary-defect changes deterministically invalidate dependent proof while preserving historical evidence and leaving unrelated proofs unaffected.",
-      "falsifier": "A diagnosing agent silently expands custody, rewrites accepted policy, declares another agent complete, or moves a defect to an unrelated task; a falsely green downstream proof satisfies readiness after an upstream dependency/observation/contract/boundary-defect change without fresh re-earning; an unrelated proof is arbitrarily discarded; or a reachable contradictory/stuck governed phase state is accepted without typed error and legal recovery.",
+    "claim:temporal-context-facets-2051": {
+      "statement": "Knowledge context, context.resolve, incremental replay, and read-only timeline projections preserve distinct event_time (with precision/unknown status), observed_at/recorded_at, source_revision, and decision_effective_at/decision_revoked_at facets plus (repository, stream, sequence, event_id) lineage without collapsing timestamps or relying on SQL rowid; late retellings and revoked decisions never masquerade as active truth while historical as_of queries remain separable from current operative authority.",
+      "falsifier": "Any legacy record synthesizes current time for unknown event_time, a late retelling overrides a newer accepted decision, a revoked decision remains active after decision_revoked_at, two streams with equal seq collide, or frequency upgrades trust/authority.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/trajectory.rs",
-        "src/decapod/plan_governance.rs",
-        "tests/obligation_ledger_tests.rs",
-        "tests/unit/plan_governance_tests.rs"
+        "tests/context_capsule_rpc.rs",
+        "tests/derived_replay_1936.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2146-journal-init",
-      "summary": "chore(govern): initialize #2146 governance journal, plan, and claim",
-      "input_digest": "sha256:6f0da08d061ea703f162b421367782556df24b2c875c33e3b8b11388646f9761"
-    },
-    {
-      "id": "chk-2146-final-govern",
-      "summary": "chore(govern): record #2146 spec reviews, claim evidence, trajectory, and final checkpoint",
-      "input_digest": "sha256:1b976bd7a900deb7ecc5f5657dbe6d9fc58464d2ea85d86499178ede90c16834"
-    },
-    {
-      "id": "chk-2146-merge-2375",
-      "summary": "merge: reconcile origin/master (#2375) into #2146 with checkpoint",
-      "input_digest": "sha256:583a51c7f88c1410bf4a1ccf01c300de179ef79552c8731f78655c70c40cb594"
-    },
-    {
-      "id": "chk-2146-postmerge-govern",
-      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2146",
-      "input_digest": "sha256:a735caf12a6471c13e4c684817183b9b0d2a8a00d0a3bcedbd3fbddad1c5efe3"
+      "id": "chk-2051-00",
+      "summary": "chore(govern): initialize plan, claim, and trajectory for #2051",
+      "input_digest": "sha256:0a9334ec9c8154c39233cac1708acb0b316d176660f0c107cffb1d9c138bf765"
     }
   ],
   "intents": {
-    "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY": {
+    "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1147,14 +1131,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+      "id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Reconcile defects at their owning boundary and invalidate dependent proof (#2146)",
-      "refined_intent": "Reconcile defects at their owning boundary and invalidate dependent proof (#2146)",
+      "raw_intent": "[knowledge/temporal] Preserve distinct event, observation, source and decision time in active context (#2051)",
+      "refined_intent": "[knowledge/temporal] Preserve distinct event, observation, source and decision time in active context (#2051)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1167,84 +1151,88 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reconcile defects at their owning boundary and invalidate dependent proof (#2146)",
+      "intent": "Preserve distinct event_time, observed_at/recorded_at, source_revision, and decision_effective_at/decision_revoked_at temporal facets and (repository, stream, sequence, event_id) evolution lineage across knowledge, context.resolve, compositional replay, and read-only observation timelines without schema migration (#2051)",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --lib plugins::knowledge::tests",
+        "cargo test --test core derived_replay_1936",
+        "cargo test --test observability_projections",
+        "cargo test --test context_capsule_rpc"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2146 owning-boundary defect dispositions, dependent proof invalidation, and governed lifecycle assessment prose in ARCHITECTURE.md after #2375 merge.",
-          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
-          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Documented separated TemporalFacets, TemporalLineageRef, contextual temporal selection, and (repository, stream, sequence, event_id) evolution lineage across knowledge, federation, compositional_authority, and observability timeline (#2051).",
+          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
+          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
+          "spec_material_hash": "bb6ba706767cdcfca077de7899b648ebfcb9f76587285e603ed23ccb2f79ed66"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2146 versioned schemas, Rust evaluators, and additive optional plan/trajectory fields in INTERFACES.md after #2375 merge.",
-          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
-          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Documented ContextResolveParams.as_of, KnowledgeContext historical_references and evaluation_mode, TemporalFacets/TemporalLineageRef fields, canonical event temporal metadata/revocation APIs, and TimelineHistoryMarkers (#2051).",
+          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
+          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
+          "spec_material_hash": "395dbbd21155a26c1efe70842e4cb900c7f19ae7311786335e46484fd367c02f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CLI subcommands, deployment runbooks, background jobs, or operational procedures changed for #2146; only generated codebase attestation refreshed in OPERATIONS.md after #2375 merge.",
-          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
-          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
+          "reason": "No deployment, storage migration, daemon, or operational runbook procedures changed; temporal facets and evolution lineage ride on existing canonical SQLite event streams and read-only projections (#2051).",
+          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
+          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2146 custody anti-expansion and anti-stale-proof guarantees in SECURITY.md after #2375 merge.",
-          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
-          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
+          "reason": "No authentication, credential, trust boundary, or privilege surfaces changed; existing task-scope confinement, secret redaction, and non-binding advisory authority guarantees are preserved unchanged (#2051).",
+          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
+          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reconcile defects at their owning boundary and invalidate dependent proof (#2146)",
+      "title": "[knowledge/temporal] Preserve distinct event, observation, source and decision time in active context (#2051)",
       "todo_ids": [
-        "cicd_01m9hhs3rphx4330"
+        "cicd_01m9hts73n8p33d8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796963446Z"
+      "updated_at": "1796972313Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7bbd63d07a5cad64a4cf1c089f87e84fca5b8632beeebbee30425da6dc1ae830",
+      "artifact_hash": "sha256:d9af53404082d4aa6e17f40374fa49158836c83319be847300f868c93f69d91b",
       "checks": [
         {
           "name": "cargo_clippy_all_targets",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "cargo_test_governance_document",
+          "name": "context_capsule_rpc",
           "status": "passed"
         },
         {
-          "name": "cargo_test_obligation_ledger",
+          "name": "derived_replay_1936",
           "status": "passed"
         },
         {
-          "name": "cargo_test_plan_governance",
+          "name": "knowledge_unit_tests",
           "status": "passed"
         },
         {
-          "name": "cargo_test_trajectory",
+          "name": "observability_projections",
           "status": "passed"
         }
       ],
@@ -1253,27 +1241,27 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HJ6MVWG1K2S0ZGNM32159W",
+            "detail": "trajectory:branch_01M9HV7TB5267HGHHS9VJD71CW",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M9HJ6MVWG1K2S0ZGNM32159W",
+            "detail": "trajectory:branch_01M9HV7TB5267HGHHS9VJD71CW",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -1282,21 +1270,23 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HJ6MVWG1K2S0ZGNM32159W": {
+          "branch_01M9HV7TB5267HGHHS9VJD71CW": {
             "evidence_only": true,
-            "id": "branch_01M9HJ6MVWG1K2S0ZGNM32159W",
-            "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+            "id": "branch_01M9HV7TB5267HGHHS9VJD71CW",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/obligation_ledger.rs",
-                  "src/decapod/plan_governance.rs",
-                  "src/decapod/core/trajectory.rs",
-                  "src/decapod/core/governance_document/merge_reconcile.rs",
-                  "src/decapod/core/work_claim.rs",
-                  "src/decapod/core/fleet_coord.rs"
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/plugins/federation.rs",
+                  "src/decapod/plugins/federation_ext.rs",
+                  "src/decapod/core/cloud_context.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/compositional_authority.rs",
+                  "src/decapod/core/observability_projections/timeline.rs"
                 ],
                 "proof_refs": [],
                 "scope": [
@@ -1309,23 +1299,28 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "src/decapod/core/obligation_ledger.rs",
-                  "src/decapod/plan_governance.rs",
-                  "src/decapod/core/trajectory.rs",
-                  "src/decapod/core/governance_document/merge_reconcile.rs",
-                  "tests/obligation_ledger_tests.rs",
-                  "tests/unit/plan_governance_tests.rs",
-                  "tests/obligation_ledger_tests.rs: 17/17 passed including 5 #2146 boundary reconciliation, dependent invalidation, and lifecycle tests",
-                  "tests/unit/plan_governance_tests.rs: 29/29 passed including 2 #2146 contradictory phase recovery and plan defect disposition tests",
-                  "cargo clippy --all-targets -- -D warnings: 0 warnings, 0 errors"
+                  "src/decapod/plugins/federation.rs",
+                  "src/decapod/plugins/federation_ext.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/core/cloud_context.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/compositional_authority.rs",
+                  "src/decapod/core/observability_projections/timeline.rs",
+                  "tests/unit/plugins/knowledge_tests.rs",
+                  "tests/derived_replay_1936.rs",
+                  "tests/observability_projections.rs",
+                  "tests/context_capsule_rpc.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
+                  "cargo_fmt",
                   "cargo_clippy_all_targets",
-                  "cargo_test_obligation_ledger",
-                  "cargo_test_plan_governance",
-                  "cargo_test_governance_document",
-                  "cargo_test_trajectory"
+                  "knowledge_unit_tests",
+                  "derived_replay_1936",
+                  "observability_projections",
+                  "context_capsule_rpc"
                 ],
                 "scope": [
                   "root"
@@ -1339,27 +1334,33 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "cargo clippy --all-targets -- -D warnings: 0 warnings, 0 errors",
-        "tests/obligation_ledger_tests.rs: 17/17 passed including 5 #2146 boundary reconciliation, dependent invalidation, and lifecycle tests",
-        "tests/unit/plan_governance_tests.rs: 29/29 passed including 2 #2146 contradictory phase recovery and plan defect disposition tests"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/fleet_coord.rs",
-        "src/decapod/core/governance_document/merge_reconcile.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/trajectory.rs",
-        "src/decapod/core/work_claim.rs",
-        "src/decapod/plan_governance.rs"
+        "src/decapod/core/cloud_context.rs",
+        "src/decapod/core/compositional_authority.rs",
+        "src/decapod/core/observability_projections/timeline.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/federation.rs",
+        "src/decapod/plugins/federation_ext.rs",
+        "src/decapod/plugins/knowledge.rs"
       ],
-      "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+      "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
       "modified_files": [
-        "src/decapod/core/governance_document/merge_reconcile.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/trajectory.rs",
-        "src/decapod/plan_governance.rs",
-        "tests/obligation_ledger_tests.rs",
-        "tests/unit/plan_governance_tests.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/cloud_context.rs",
+        "src/decapod/core/compositional_authority.rs",
+        "src/decapod/core/observability_projections/timeline.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/federation.rs",
+        "src/decapod/plugins/federation_ext.rs",
+        "src/decapod/plugins/knowledge.rs",
+        "tests/context_capsule_rpc.rs",
+        "tests/derived_replay_1936.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1367,10 +1368,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HJ6MVWG1K2S0ZGNM32159W",
+      "run_id": "branch_01M9HV7TB5267HGHHS9VJD71CW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hhs3rphx4330",
+      "task_id": "cicd_01m9hts73n8p33d8",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
