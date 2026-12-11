@@ -1,5 +1,10 @@
 # Operations
 
+## Bounded Single-Candidate Workspace GC Deferral and Safe Retry (#2281)
+
+- **Truthful overrun reporting & deferral**: When bounded `workspace_gc::reconcile_bounded` (default `1,500 ms` wall-clock budget) or `decapod workspace gc` with `max_wall_clock` runs out of planning budget on a slow candidate (including a single standalone clone or scratch directory), the controller preserves the candidate on disk and in the ledger, reports `budget_exhausted: true` with `remaining_candidates >= 1` and zero partial reclaimed bytes, and leaves the candidate recoverable on the next pass without advancing past it.
+- **Retry & unbounded operator reclamation**: Operators encountering repeated bounded deferral on a very large repository or slow forge response can run an explicit unbounded `decapod workspace gc --dry-run --json` followed by `decapod workspace gc --apply` (which retains full identity, merge authentication, custody, uniqueness, and cleanup effect-receipt verification). Note that cooperative byte traversal checks the deadline between directory entries, so an individual blocking filesystem call or already-admitted cleanup removal may still complete past the planning deadline while reporting `budget_exhausted: true`.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,7 +604,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `b84d559ec1d8190fbab1923afba256dc6e6c80486565b862d78eaf0b64914470`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

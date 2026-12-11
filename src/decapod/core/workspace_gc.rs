@@ -328,9 +328,38 @@ pub fn submit_cloud_reclaim_receipt(
 
 struct GitHubCliMergeProvider {
     root: PathBuf,
-    repository: String,
-    base_branch: String,
     deadline: Option<Instant>,
+    resolved: std::sync::OnceLock<Option<(String, String)>>,
+}
+
+impl GitHubCliMergeProvider {
+    fn new(root: PathBuf, deadline: Option<Instant>) -> Self {
+        Self {
+            root,
+            deadline,
+            resolved: std::sync::OnceLock::new(),
+        }
+    }
+
+    fn resolve(&self) -> Option<&(String, String)> {
+        self.resolved
+            .get_or_init(|| {
+                let identity = crate::core::repo_identity::resolve_repository_identity(&self.root)
+                    .ok()
+                    .filter(|identity| {
+                        identity
+                            .owner
+                            .bytes()
+                            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+                            && identity.repository.bytes().all(|byte| {
+                                byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.')
+                            })
+                    })?;
+                let base_branch = workspace::resolve_base_branch(&self.root, None);
+                Some((identity.canonical_name, base_branch))
+            })
+            .as_ref()
+    }
 }
 
 impl PrMergeProvider for GitHubCliMergeProvider {
@@ -340,14 +369,23 @@ impl PrMergeProvider for GitHubCliMergeProvider {
         branch: &str,
         head_oid: &str,
     ) -> Result<Option<PrMetadata>, DecapodError> {
-        if !repo_slug.eq_ignore_ascii_case(&self.repository) {
-            return Ok(None);
-        }
         let unavailable = || {
             DecapodError::ValidationError(
                 "GitHub CLI could not verify the exact standalone checkout merge".into(),
             )
         };
+        if self
+            .deadline
+            .is_some_and(|deadline| Instant::now() >= deadline)
+        {
+            return Err(unavailable());
+        }
+        let Some((repository, base_branch)) = self.resolve() else {
+            return Ok(None);
+        };
+        if !repo_slug.eq_ignore_ascii_case(repository) {
+            return Ok(None);
+        }
         let timeout = self
             .deadline
             .map(|deadline| deadline.saturating_duration_since(Instant::now()))
@@ -364,8 +402,8 @@ impl PrMergeProvider for GitHubCliMergeProvider {
             .env_remove("GH_DEBUG")
             .env_remove("DEBUG")
             .args([
-                "pr", "list", "--repo", &format!("github.com/{}", self.repository),
-                "--head", branch, "--base", &self.base_branch, "--state", "merged",
+                "pr", "list", "--repo", &format!("github.com/{repository}"),
+                "--head", branch, "--base", base_branch, "--state", "merged",
                 "--limit", "25", "--json",
                 "number,url,state,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid,headRepository,mergeCommit,mergedAt",
             ])
@@ -395,13 +433,13 @@ impl PrMergeProvider for GitHubCliMergeProvider {
             .as_str()
             .filter(|value| !value.is_empty())
             .ok_or_else(unavailable)?;
-        let url = format!("https://github.com/{}/pull/{number}", self.repository);
+        let url = format!("https://github.com/{repository}/pull/{number}");
         if matches.next().is_some()
             || pr["state"] != "MERGED"
             || pr["isDraft"] != false
             || pr["isCrossRepository"] != false
-            || pr["baseRefName"] != self.base_branch
-            || !head_repo.eq_ignore_ascii_case(&self.repository)
+            || pr["baseRefName"] != base_branch.as_str()
+            || !head_repo.eq_ignore_ascii_case(repository)
             || !pr["url"]
                 .as_str()
                 .is_some_and(|value| value.eq_ignore_ascii_case(&url))
@@ -411,14 +449,14 @@ impl PrMergeProvider for GitHubCliMergeProvider {
             return Err(unavailable());
         }
         Ok(Some(PrMetadata {
-            repo: self.repository.clone(),
+            repo: repository.clone(),
             number,
             state: "MERGED".into(),
             merged: true,
             is_draft: false,
             head_oid: head_oid.into(),
             head_repo: Some(head_repo.into()),
-            base_ref: self.base_branch.clone(),
+            base_ref: base_branch.clone(),
             merge_commit_oid: Some(merge_commit.into()),
             merged_at: Some(merged_at.into()),
             observation_digest: Some(format!("sha256:{:x}", Sha256::digest(output.stdout))),
@@ -1095,42 +1133,86 @@ pub fn run_gc(repo_root: &Path, options: &GcOptions) -> Result<GcReport, Decapod
     run_gc_inner(repo_root, options, None)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BoundedResult<T> {
+    Ready(T),
+    BudgetExpired,
+}
+
+enum MergeCheck {
+    Verification(Box<MergeVerification>),
+    BudgetExpired,
+}
+
+impl MergeCheck {
+    fn of(verification: MergeVerification) -> Self {
+        Self::Verification(Box::new(verification))
+    }
+}
+
+enum StalenessEvaluation {
+    NotStale,
+    Eligible {
+        reason: String,
+        merge_evidence: Option<Box<MergeEvidence>>,
+    },
+    BudgetExpired,
+}
+
+enum UniquenessCheck {
+    Clean,
+    Preserve(String, String),
+    BudgetExpired,
+}
+
+enum CandidateOutcome {
+    Completed,
+    BudgetExpired,
+}
+
+fn deadline_from_options(started: Instant, options: &GcOptions) -> Option<Instant> {
+    options
+        .max_wall_clock
+        .and_then(|budget| started.checked_add(budget))
+}
+
+fn deadline_expired(deadline: Option<Instant>) -> bool {
+    deadline.is_some_and(|limit| Instant::now() >= limit)
+}
+
+fn remaining_timeout(deadline: Option<Instant>, cap: Duration) -> Option<Duration> {
+    match deadline {
+        Some(limit) => {
+            let remaining = limit.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                None
+            } else {
+                Some(remaining.min(cap))
+            }
+        }
+        None => Some(cap),
+    }
+}
+
 fn run_gc_inner(
     repo_root: &Path,
     options: &GcOptions,
     automatic_debounce: Option<u64>,
 ) -> Result<GcReport, DecapodError> {
     let started = Instant::now();
+    let deadline = deadline_from_options(started, options);
     let main_repo = workspace::get_main_repo_root(repo_root)?;
-    let repository = crate::core::repo_identity::resolve_repository_identity(&main_repo)
-        .ok()
-        .filter(|identity| {
-            identity
-                .owner
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
-                && identity
-                    .repository
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
-        });
-    let provider = repository.map(|identity| GitHubCliMergeProvider {
-        base_branch: workspace::resolve_base_branch(&main_repo, None),
-        root: main_repo,
-        repository: identity.canonical_name,
-        deadline: options
-            .max_wall_clock
-            .and_then(|budget| started.checked_add(budget)),
-    });
+    let provider = GitHubCliMergeProvider::new(main_repo.clone(), deadline);
     let resolver = DefaultCloudCustodyResolver;
     collect_workspaces(
         repo_root,
+        &main_repo,
         options,
-        provider
-            .as_ref()
-            .map(|provider| provider as &dyn PrMergeProvider),
+        Some(&provider),
         Some(&resolver),
         automatic_debounce,
+        started,
+        deadline,
     )
 }
 
@@ -1141,18 +1223,42 @@ pub fn run_gc_with_providers(
     pr_provider: Option<&dyn PrMergeProvider>,
     cloud_resolver: Option<&dyn CloudCustodyResolver>,
 ) -> Result<GcReport, DecapodError> {
-    collect_workspaces(repo_root, options, pr_provider, cloud_resolver, None)
+    let started = Instant::now();
+    let deadline = deadline_from_options(started, options);
+    let main_repo = workspace::get_main_repo_root(repo_root)?;
+    collect_workspaces(
+        repo_root,
+        &main_repo,
+        options,
+        pr_provider,
+        cloud_resolver,
+        None,
+        started,
+        deadline,
+    )
 }
 
+struct CheckoutEvaluationContext {
+    worktrees: HashMap<PathBuf, WorktreeInfo>,
+    tasks: Vec<todo::Task>,
+    external_worktree_ids: HashSet<String>,
+    active_refs: Vec<AssignedTodoRef>,
+    cloud_store: Option<CloudCustodyStore>,
+    base_branch: String,
+    canonical_refs_cache: Option<Result<HashMap<String, String>, String>>,
+}
+
+#[allow(clippy::too_many_arguments)]
 fn collect_workspaces(
     repo_root: &Path,
+    main_repo: &Path,
     options: &GcOptions,
     pr_provider: Option<&dyn PrMergeProvider>,
     cloud_resolver: Option<&dyn CloudCustodyResolver>,
     automatic_debounce: Option<u64>,
+    started: Instant,
+    deadline: Option<Instant>,
 ) -> Result<GcReport, DecapodError> {
-    let started = Instant::now();
-    let main_repo = workspace::get_main_repo_root(repo_root)?;
     let canonical_main = main_repo.canonicalize().map_err(DecapodError::IoError)?;
     let is_cloud = is_cloud_workspace_root(&canonical_main);
     let cutoff_epoch = match options.before_date.as_deref() {
@@ -1224,62 +1330,18 @@ fn collect_workspaces(
     }
 
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
+    let canonical_workspaces_dir = canonical_main.join(".decapod").join("workspaces");
     let has_workspaces = workspaces_dir.is_dir();
     if has_workspaces
         && workspaces_dir
             .canonicalize()
             .map_err(DecapodError::IoError)?
-            != canonical_main.join(".decapod").join("workspaces")
+            != canonical_workspaces_dir
     {
         return Err(DecapodError::ValidationError(
             "WORKSPACE_OWNERSHIP_UNVERIFIED: managed workspace parent resolves outside the repository; no workspaces were removed".into(),
         ));
     }
-
-    // 1) Index all current git worktrees ONCE (preserving PR #2072!)
-    let worktrees = if has_workspaces {
-        load_worktree_index(&main_repo)?
-    } else {
-        HashMap::new()
-    };
-
-    // 2) Load Local tasks ONCE outside the candidate loop (skip SQLite in Cloud mode!)
-    let store_root = main_repo.join(".decapod").join("data");
-    let tasks = if has_workspaces && !is_cloud && store_root.exists() {
-        todo::list_tasks(&store_root, None, None, None, None, None)?
-    } else {
-        vec![]
-    };
-    let external_worktree_ids: HashSet<String> =
-        if has_workspaces && !is_cloud && store_root.exists() {
-            todo::list_externally_provisioned_bindings(&store_root)?
-                .into_iter()
-                .map(|binding| binding.worktree_id)
-                .collect()
-        } else {
-            HashSet::new()
-        };
-    let active_refs: Vec<AssignedTodoRef> = tasks
-        .iter()
-        .filter(|task| {
-            !task.assigned_to.is_empty() && !matches!(task.status.as_str(), "done" | "archived")
-        })
-        .map(|task| AssignedTodoRef {
-            id: task.id.clone(),
-            hash: task.hash.clone(),
-        })
-        .collect();
-
-    let cloud_store = if is_cloud {
-        match options.cloud_custody_store.clone() {
-            Some(s) => Some(s),
-            None => CloudCustodyStore::machine().ok(),
-        }
-    } else {
-        None
-    };
-    let default_resolver = DefaultCloudCustodyResolver;
-    let effective_cloud_resolver = cloud_resolver.unwrap_or(&default_resolver);
 
     // Include scratch in the same ring so a full batch of active scratch
     // cannot consume every pass before checkout reconciliation starts.
@@ -1291,10 +1353,15 @@ fn collect_workspaces(
             if !file_type.is_dir() && !file_type.is_symlink() {
                 continue;
             }
-            if dir_path.file_name().and_then(|n| n.to_str()) == Some(".staging") {
+            let file_name = entry.file_name();
+            if file_name.to_str() == Some(".staging") {
                 continue;
             }
-            let norm = normalize_path_for_compare(&dir_path);
+            let norm = if file_type.is_symlink() {
+                normalize_path_for_compare(&dir_path)
+            } else {
+                canonical_workspaces_dir.join(&file_name)
+            };
             let priority = match ledger_by_path.get(&norm).map(|r| r.state) {
                 Some(ManagedResourceState::ReclaimEligible) => 0,
                 Some(ManagedResourceState::CustodyReconciled) => 1,
@@ -1313,7 +1380,7 @@ fn collect_workspaces(
                 GcPosition::Checkout {
                     priority,
                     modified: mtime,
-                    name: entry.file_name().as_encoded_bytes().to_vec(),
+                    name: file_name.as_encoded_bytes().to_vec(),
                 },
                 GcCandidate::Checkout {
                     path: dir_path,
@@ -1331,553 +1398,137 @@ fn collect_workspaces(
         }
     }
 
-    let base_branch = workspace::resolve_base_branch(&main_repo, None);
+    let default_resolver = DefaultCloudCustodyResolver;
+    let effective_cloud_resolver = cloud_resolver.unwrap_or(&default_resolver);
     let total_entries = candidates.len();
     let mut last_attempt = None;
+    let mut checkout_ctx: Option<CheckoutEvaluationContext> = None;
+
     for (idx, (key, candidate)) in candidates.into_iter().enumerate() {
-        if budget_exceeded(started, report.evaluated_candidates, options) {
+        if budget_exceeded(deadline, report.evaluated_candidates, options) {
             report.budget_exhausted = true;
             report.remaining_candidates = total_entries.saturating_sub(idx);
             break;
         }
-        let (dir_path, file_type, mtime) = match candidate {
-            GcCandidate::Scratch(record) => {
-                let previous_count = report.evaluated_candidates;
-                reclaim_build_scratch_candidates(
-                    &canonical_main,
-                    std::slice::from_ref(record.as_ref()),
-                    options,
-                    cutoff_epoch,
-                    started,
-                    &mut report,
-                );
-                if report.evaluated_candidates == previous_count {
-                    report.remaining_candidates = total_entries.saturating_sub(idx);
-                    break;
-                }
-                last_attempt = Some(key);
-                continue;
-            }
+        let outcome = match candidate {
+            GcCandidate::Scratch(record) => reclaim_build_scratch_candidate(
+                &canonical_main,
+                record.as_ref(),
+                options,
+                cutoff_epoch,
+                deadline,
+                &mut report,
+            ),
             GcCandidate::Checkout {
                 path,
                 file_type,
                 mtime,
-            } => (path, file_type, mtime),
-        };
-        last_attempt = Some(key);
-        report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
-
-        if let Some(cutoff) = cutoff_epoch
-            && mtime > cutoff
-        {
-            continue;
-        }
-
-        let persisted_path =
-            path_policy::normalize_persisted_path(repo_root, &dir_path.to_string_lossy());
-
-        // Symlink escape check (NEVER follow symlinks, even with --force!)
-        if file_type.is_symlink() {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "unregistered_workspace".to_string(),
-                detail: "workspace entry is a symlink; --force never authorizes following or deleting symlinks".to_string(),
-            });
-            continue;
-        }
-
-        // CWD protection
-        if process_is_inside_workspace(process_dir.as_deref(), &dir_path) {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "current_workspace".to_string(),
-                detail: "workspace contains the current process; rerun prune/gc from the host checkout after leaving this workspace so Git can release the branch".to_string(),
-            });
-            continue;
-        }
-
-        let dir_name = dir_path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("")
-            .to_string();
-        let normalized_dir = normalize_path_for_compare(&dir_path);
-        let matching_wt = worktrees.get(&normalized_dir);
-        let ledger_rec = ledger_by_path.get(&normalized_dir).cloned();
-
-        if matching_wt.is_some()
-            && !external_worktree_ids.is_empty()
-            && external_worktree_ids.contains(&workspace::observe_checkout(&dir_path).worktree_id)
-        {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "externally_provisioned_worktree".into(),
-                detail: "Decapod authoring custody does not authorize removal of this worktree"
-                    .into(),
-            });
-            continue;
-        }
-
-        // Acquire lifecycle lease + verify directory identity
-        let ownership = match workspace_lifecycle::acquire(&main_repo, &dir_path) {
-            Ok(owned) => owned,
-            Err(error) => {
-                report.skipped.push(SkippedWorkspace {
-                    path: persisted_path,
-                    reason: "workspace_lifecycle_busy".into(),
-                    detail: error.to_string(),
-                });
-                continue;
-            }
-        };
-
-        // If ledger record exists, re-verify recorded (dev, ino, birth/xattr) identity!
-        if let Some(rec) = ledger_rec.as_ref()
-            && let Err(error) = workspace_ledger::verify_record_identity(rec)
-        {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "identity_mismatch".into(),
-                detail: format!(
-                    "directory identity no longer matches ledger record {}; preserving workspace: {error}",
-                    rec.resource_id
-                ),
-            });
-            continue;
-        }
-
-        // Check active owner process for standalone clones with producer PID
-        if let Some(rec) = ledger_rec.as_ref()
-            && matches!(rec.kind, ManagedResourceKind::StandaloneClone)
-            && rec
-                .owner
-                .owner_pid
-                .is_some_and(|pid| pid != std::process::id() && is_owner_process_alive(Some(pid)))
-        {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "owner_process_active".into(),
-                detail: format!(
-                    "owning execution process {} is still alive; preserving standalone clone",
-                    rec.owner.owner_pid.unwrap_or_default()
-                ),
-            });
-            continue;
-        }
-
-        // Cloud mode custody safety (fixes Cloud blind spot + Propodus #299 reconciliation!)
-        let mut cloud_retirement_target: Option<CloudRetirementReceiptTarget> = None;
-        if is_cloud {
-            let custody_record = cloud_store
-                .as_ref()
-                .and_then(|store| store.load(&canonical_main, &dir_path).ok().flatten());
-            match effective_cloud_resolver.resolve_custody(
-                &canonical_main,
-                &dir_path,
-                custody_record.as_ref(),
-            ) {
-                CloudCustodyStatus::ActiveHeld { custody_id } => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: persisted_path,
-                        reason: "active_cloud_custody".into(),
-                        detail: format!(
-                            "workspace is held by active Cloud custody {custody_id}; --force cannot bypass active custody"
-                        ),
-                    });
-                    continue;
-                }
-                CloudCustodyStatus::PendingOperation { operation_id } => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: persisted_path,
-                        reason: "cloud_pending_operation".into(),
-                        detail: format!(
-                            "workspace has unresolved Cloud operation {operation_id}; reconcile via get_operation before reclamation"
-                        ),
-                    });
-                    continue;
-                }
-                CloudCustodyStatus::Unresolved(detail) => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: persisted_path,
-                        reason: "cloud_state_unresolved".into(),
-                        detail,
-                    });
-                    continue;
-                }
-                CloudCustodyStatus::Released => {}
-                CloudCustodyStatus::ReleasedWithRetirement(target) => {
-                    cloud_retirement_target = Some(target);
-                }
-            }
-        } else {
-            // Local active claim protection (preserved from PR #2072)
-            let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
-            if active_claim {
-                let recovery = if !options.dry_run {
-                    ownership
-                        .as_ref()
-                        .filter(|owned| owned.producer_lease() && owned.container_expected())
-                        .map(|owned| {
-                            owned.container_runtime().and_then(|runtime| {
-                                container_runtime::remove_workspace_containers_for_invocation(
-                                    runtime,
-                                    &dir_path,
-                                    Some(owned.invocation()),
-                                )
-                            })
-                        })
-                } else {
-                    None
-                };
-                let detail = match recovery {
-                    Some(Ok(())) => "abandoned invocation container reconciled; active task files preserved".to_string(),
-                    Some(Err(error)) => format!("active task files preserved; abandoned container recovery remains blocked: {error}"),
-                    None => "workspace belongs to an active task claim; release or complete the claim before pruning".to_string(),
-                };
-                report.skipped.push(SkippedWorkspace {
-                    path: persisted_path,
-                    reason: "active_claim".into(),
-                    detail,
-                });
-                continue;
-            }
-        }
-
-        // Git registration identifies the checkout but does not grant removal authority.
-        let has_trusted_ownership = ownership.is_some()
-            || ledger_rec
-                .as_ref()
-                .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
-        if !has_trusted_ownership {
-            if options.legacy_plan {
-                report
-                    .legacy_plan
-                    .push(build_legacy_backfill_entry(&dir_path, &persisted_path));
-            }
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "unregistered_workspace".into(),
-                detail: "workspace ownership is unverified (LegacyUnverified); --force does not authorize deleting unrelated directories. Run `decapod workspace gc --legacy-plan` to inspect and adopt or archive explicitly".into(),
-            });
-            continue;
-        }
-
-        // Determine merge & staleness eligibility across BOTH linked worktrees and standalone clones
-        let is_standalone_clone = matching_wt.is_none() && dir_path.join(".git").is_dir();
-        let (is_stale, prune_reason, merge_evidence) = evaluate_staleness_and_merge(
-            &main_repo,
-            &dir_path,
-            &dir_name,
-            matching_wt,
-            is_standalone_clone,
-            &tasks,
-            is_cloud,
-            &base_branch,
-            pr_provider,
-            &mut report.skipped,
-            &persisted_path,
-        );
-
-        if !is_stale {
-            continue;
-        }
-
-        // If standalone clone without explicit git worktree registration, ensure we hold
-        // lifecycle ownership OR ledger registration (not an orphan unowned dir).
-        if matching_wt.is_none() && !is_standalone_clone && !options.force {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "unregistered_workspace".to_string(),
-                detail: "workspace directory is not registered with git; inspect it and preserve any needed files".to_string(),
-            });
-            continue;
-        }
-
-        // Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones!
-        if let Some((reason, detail)) = check_uniqueness_preservation(
-            &main_repo,
-            &dir_path,
-            matching_wt,
-            is_standalone_clone,
-            &base_branch,
-            merge_evidence.as_ref(),
-        ) {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason,
-                detail,
-            });
-            continue;
-        }
-
-        let usage = workspace_storage::measure_directory_bytes(&dir_path);
-        let kind_str = if matching_wt.is_some() {
-            "linked_worktree"
-        } else if is_standalone_clone {
-            "standalone_clone"
-        } else {
-            "owned_directory"
-        };
-
-        if options.dry_run {
-            report.would_reclaim.push(ReclaimedResourceSummary {
-                path: persisted_path,
-                kind: kind_str.to_string(),
-                reason: prune_reason,
-                physical_bytes: usage.physical_bytes,
-                apparent_bytes: usage.apparent_bytes,
-                resource_id: ledger_rec.as_ref().map(|r| r.resource_id.clone()),
-                receipt_id: None,
-                cleanup_effect_digest: None,
-                merge_strategy: merge_evidence.as_ref().map(|e| e.strategy),
-            });
-            continue;
-        }
-
-        // Container cleanup before removing workspace directory
-        let container_cleanup = if let Some(owned) = ownership.as_ref() {
-            if owned.container_expected() {
-                owned.container_runtime().and_then(|runtime| {
-                    container_runtime::remove_workspace_containers_for_invocation(
-                        runtime,
-                        &dir_path,
-                        Some(owned.invocation()),
-                    )
-                })
-            } else {
-                Ok(())
-            }
-        } else if dir_path
-            .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
-            .exists()
-        {
-            Err(DecapodError::ValidationError(
-                "Container runtime provenance is unknown; preserve the workspace and recover its owning engine explicitly.".into(),
-            ))
-        } else {
-            Ok(())
-        };
-        if let Err(error) = container_cleanup {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "container_cleanup_failed".to_string(),
-                detail: format!(
-                    "workspace preserved because container cleanup could not be verified: {error}"
-                ),
-            });
-            continue;
-        }
-
-        // Advance durable fenced ledger state:
-        // Active -> MergedObserved -> CustodyReconciled -> ReclaimEligible
-        let mut active_ledger = ledger_rec;
-        if let Some(rec) = active_ledger.take() {
-            match advance_ledger_to_reclaim_eligible(&canonical_main, rec, merge_evidence.clone()) {
-                Ok(updated) => active_ledger = Some(updated),
-                Err(error) => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: persisted_path,
-                        reason: "ledger_fence_conflict".to_string(),
-                        detail: error.to_string(),
-                    });
-                    continue;
-                }
-            }
-        }
-
-        let observed_worktree_id = workspace::observe_checkout(&dir_path).worktree_id;
-
-        // Re-verify identity immediately before deletion!
-        if let Some(owned) = ownership.as_ref()
-            && let Err(error) = owned.verify()
-        {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "identity_mismatch".to_string(),
-                detail: error.to_string(),
-            });
-            continue;
-        }
-        if let Some(rec) = active_ledger.as_ref()
-            && let Err(error) = workspace_ledger::verify_record_identity(rec)
-        {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "identity_mismatch".to_string(),
-                detail: error.to_string(),
-            });
-            continue;
-        }
-
-        // Remove linked worktree via git when registered
-        if matching_wt.is_some() {
-            let mut args = vec!["worktree", "remove"];
-            if options.force {
-                args.push("--force");
-            }
-            args.push(dir_path.to_str().unwrap_or("."));
-            let remove_output = Command::new("git")
-                .args(["-C", main_repo.to_str().unwrap_or(".")])
-                .args(&args)
-                .bounded_output(CONTROL_TIMEOUT);
-            match remove_output {
-                Ok(output) if output.status.success() => {}
-                Ok(output) => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: persisted_path,
-                        reason: "git_remove_failed".to_string(),
-                        detail: format!(
-                            "git refused worktree removal: {}; no files were deleted",
-                            String::from_utf8_lossy(&output.stderr).trim()
-                        ),
-                    });
-                    continue;
-                }
-                Err(error) => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: persisted_path,
-                        reason: "git_remove_failed".to_string(),
-                        detail: format!(
-                            "could not invoke git for worktree removal: {error}; no files were deleted"
-                        ),
-                    });
-                    continue;
-                }
-            }
-        }
-
-        let container_image_expected = ownership
-            .as_ref()
-            .is_some_and(|owned| owned.container_expected())
-            || active_ledger
-                .as_ref()
-                .is_some_and(|rec| rec.container_runtime.is_some())
-            || dir_path
-                .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
-                .exists();
-        if container_image_expected
-            && std::env::var_os("DECAPOD_VALIDATE_SKIP_CONTAINER_CLEANUP").is_none()
-            && container_runtime::container_runtime_available()
-        {
-            let _ = container_runtime::remove_workspace_images_for_path(&dir_path);
-        }
-
-        if dir_path.exists()
-            && let Some(owned) = ownership.as_ref()
-        {
-            owned.verify()?;
-        }
-        if let Err(error) = fs::remove_dir_all(&dir_path)
-            && error.kind() != std::io::ErrorKind::NotFound
-        {
-            report.skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "workspace_remove_failed".into(),
-                detail: format!("workspace cleanup incomplete: {error}"),
-            });
-            continue;
-        }
-
-        if !is_cloud && !observed_worktree_id.is_empty() {
-            let _ = todo::release_authoring_binding(
-                &main_repo.join(".decapod/data"),
-                &observed_worktree_id,
-                &crate::current_agent_id(),
-                &options.trigger,
-            );
-        }
-
-        // Persist immutable reclaim receipt (with privacy-sanitized Dactyl 0.24.0
-        // CleanupEffectReceipt) on ledger record and report to Propodus #299 if applicable.
-        let mut receipt_id = None;
-        let resource_id_label = active_ledger
-            .as_ref()
-            .map(|r| r.resource_id.clone())
-            .unwrap_or_else(|| {
-                workspace_ledger::deterministic_resource_id(
-                    if is_standalone_clone {
-                        &ManagedResourceKind::StandaloneClone
+            } => {
+                if checkout_ctx.is_none() {
+                    if deadline_expired(deadline) {
+                        report.budget_exhausted = true;
+                        report.remaining_candidates = total_entries.saturating_sub(idx);
+                        break;
+                    }
+                    // 1) Index all current git worktrees ONCE on the first checkout candidate (preserving PR #2072!)
+                    let worktrees = match load_worktree_index_bounded(main_repo, deadline)? {
+                        BoundedResult::Ready(map) => map,
+                        BoundedResult::BudgetExpired => {
+                            report.budget_exhausted = true;
+                            report.remaining_candidates = total_entries.saturating_sub(idx);
+                            break;
+                        }
+                    };
+                    // 2) Load Local tasks ONCE outside the candidate loop (skip SQLite in Cloud mode!)
+                    let store_root = main_repo.join(".decapod").join("data");
+                    let tasks = if !is_cloud && store_root.exists() {
+                        todo::list_tasks(&store_root, None, None, None, None, None)?
                     } else {
-                        &ManagedResourceKind::LinkedWorktree
-                    },
-                    &dir_path,
-                )
-            });
-        let trigger_digest = merge_evidence
-            .as_ref()
-            .and_then(|e| e.forge_observation_digest.clone());
-        let cleanup_effect = workspace_ledger::build_sanitized_cleanup_receipt(
-            active_ledger.as_ref(),
-            &resource_id_label,
-            dactyl_db::RunnerBackendKind::LocalScratchFs,
-            dactyl_db::RunnerStoreScope::HostFs,
-            dactyl_db::CleanupTargetKind::ScratchDirectory,
-            dactyl_db::CleanupEffectOutcome::CompletedVerified,
-            &prune_reason,
-            usage.physical_bytes,
-            usage.apparent_bytes,
-            trigger_digest,
-            !dir_path.exists(),
-            None,
-        )
-        .ok();
-        let cleanup_effect_digest = cleanup_effect.as_ref().map(|e| e.effect_digest.clone());
-        let sanitized_summary = cleanup_effect.as_ref().map(|eff| {
-            workspace_ledger::sanitized_reclaim_summary(eff, kind_str, true, false, true, 0)
-        });
-        if let (Some(target), Some(eff)) =
-            (cloud_retirement_target.as_ref(), cleanup_effect.as_ref())
-        {
-            let _ = effective_cloud_resolver.record_reclaim_receipt(target, eff, true, false);
+                        vec![]
+                    };
+                    let external_worktree_ids: HashSet<String> = if !is_cloud && store_root.exists()
+                    {
+                        todo::list_externally_provisioned_bindings(&store_root)?
+                            .into_iter()
+                            .map(|binding| binding.worktree_id)
+                            .collect()
+                    } else {
+                        HashSet::new()
+                    };
+                    let active_refs: Vec<AssignedTodoRef> = tasks
+                        .iter()
+                        .filter(|task| {
+                            !task.assigned_to.is_empty()
+                                && !matches!(task.status.as_str(), "done" | "archived")
+                        })
+                        .map(|task| AssignedTodoRef {
+                            id: task.id.clone(),
+                            hash: task.hash.clone(),
+                        })
+                        .collect();
+                    let cloud_store = if is_cloud {
+                        match options.cloud_custody_store.clone() {
+                            Some(s) => Some(s),
+                            None => CloudCustodyStore::machine().ok(),
+                        }
+                    } else {
+                        None
+                    };
+                    let base_branch = workspace::resolve_base_branch(main_repo, None);
+                    checkout_ctx = Some(CheckoutEvaluationContext {
+                        worktrees,
+                        tasks,
+                        external_worktree_ids,
+                        active_refs,
+                        cloud_store,
+                        base_branch,
+                        canonical_refs_cache: None,
+                    });
+                }
+                let ctx = checkout_ctx.as_mut().expect("checkout context initialized");
+                evaluate_checkout_candidate(
+                    repo_root,
+                    main_repo,
+                    &canonical_main,
+                    is_cloud,
+                    cutoff_epoch,
+                    process_dir.as_deref(),
+                    options,
+                    pr_provider,
+                    effective_cloud_resolver,
+                    ctx.cloud_store.as_ref(),
+                    &ctx.worktrees,
+                    &ledger_by_path,
+                    &ctx.tasks,
+                    &ctx.external_worktree_ids,
+                    &ctx.active_refs,
+                    &ctx.base_branch,
+                    deadline,
+                    &mut ctx.canonical_refs_cache,
+                    &path,
+                    file_type,
+                    mtime,
+                    &mut report,
+                )?
+            }
+        };
+        match outcome {
+            CandidateOutcome::Completed => {
+                last_attempt = Some(key);
+                report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
+            }
+            CandidateOutcome::BudgetExpired => {
+                report.budget_exhausted = true;
+                report.remaining_candidates = total_entries.saturating_sub(idx);
+                break;
+            }
         }
-        if let Some(rec) = active_ledger.as_ref() {
-            let rid = crate::core::ulid::new_ulid();
-            let receipt = ReclaimReceipt {
-                receipt_id: rid.clone(),
-                reclaimed_at: time::now_epoch_z(),
-                reason: prune_reason.clone(),
-                physical_bytes_reclaimed: usage.physical_bytes,
-                apparent_bytes_reclaimed: usage.apparent_bytes,
-                actor: crate::current_agent_id(),
-                generation: rec.generation.saturating_add(1),
-                merge_evidence: merge_evidence.clone(),
-                cleanup_effect_receipt: cleanup_effect,
-                sanitized_summary,
-            };
-            let _ = workspace_ledger::transition_state(
-                &canonical_main,
-                &rec.resource_id,
-                rec.generation,
-                ManagedResourceState::Reclaimed,
-                TransitionPayload {
-                    merge_evidence: merge_evidence.clone(),
-                    reclaim_receipt: Some(receipt),
-                    ..Default::default()
-                },
-            );
-            receipt_id = Some(rid);
-        }
-
-        report.physical_bytes_reclaimed = report
-            .physical_bytes_reclaimed
-            .saturating_add(usage.physical_bytes);
-        report.apparent_bytes_reclaimed = report
-            .apparent_bytes_reclaimed
-            .saturating_add(usage.apparent_bytes);
-        report.reclaimed.push(ReclaimedResourceSummary {
-            path: persisted_path,
-            kind: kind_str.to_string(),
-            reason: prune_reason,
-            physical_bytes: usage.physical_bytes,
-            apparent_bytes: usage.apparent_bytes,
-            resource_id: active_ledger.as_ref().map(|r| r.resource_id.clone()),
-            receipt_id,
-            cleanup_effect_digest,
-            merge_strategy: merge_evidence.as_ref().map(|e| e.strategy),
-        });
     }
 
-    if has_workspaces && !options.dry_run {
+    if has_workspaces
+        && !options.dry_run
+        && (!report.budget_exhausted || !report.reclaimed.is_empty())
+    {
         let _ = workspace::prune_stale_worktree_config(repo_root);
     }
     if let Some(path) = progress_path {
@@ -1887,259 +1538,851 @@ fn collect_workspaces(
         record_debounce_stamp(&canonical_main);
     }
 
-    report.elapsed_ms = started.elapsed().as_millis() as u64;
+    let elapsed = started.elapsed();
+    report.elapsed_ms = elapsed.as_millis() as u64;
     if options
         .max_wall_clock
-        .is_some_and(|budget| started.elapsed() >= budget)
+        .is_some_and(|budget| elapsed >= budget)
     {
         report.budget_exhausted = true;
     }
     Ok(report)
 }
 
-fn reclaim_build_scratch_candidates(
+#[allow(clippy::too_many_arguments)]
+fn evaluate_checkout_candidate(
+    repo_root: &Path,
+    main_repo: &Path,
     canonical_main: &Path,
-    candidates: &[ManagedResourceRecord],
-    options: &GcOptions,
+    is_cloud: bool,
     cutoff_epoch: Option<u64>,
-    started: Instant,
+    process_dir: Option<&Path>,
+    options: &GcOptions,
+    pr_provider: Option<&dyn PrMergeProvider>,
+    effective_cloud_resolver: &dyn CloudCustodyResolver,
+    cloud_store: Option<&CloudCustodyStore>,
+    worktrees: &HashMap<PathBuf, WorktreeInfo>,
+    ledger_by_path: &HashMap<PathBuf, ManagedResourceRecord>,
+    tasks: &[todo::Task],
+    external_worktree_ids: &HashSet<String>,
+    active_refs: &[AssignedTodoRef],
+    base_branch: &str,
+    deadline: Option<Instant>,
+    canonical_refs_cache: &mut Option<Result<HashMap<String, String>, String>>,
+    dir_path: &Path,
+    file_type: fs::FileType,
+    mtime: u64,
     report: &mut GcReport,
-) {
-    for rec in candidates {
-        if budget_exceeded(started, report.evaluated_candidates, options) {
-            report.budget_exhausted = true;
-            return;
-        }
-        report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
+) -> Result<CandidateOutcome, DecapodError> {
+    if deadline_expired(deadline) {
+        return Ok(CandidateOutcome::BudgetExpired);
+    }
 
-        let path = &rec.canonical_path;
-        let display_path = path.to_string_lossy().to_string();
-        if !path.exists() {
-            if !options.dry_run {
-                let mut cur = rec.clone();
-                if cur.state == ManagedResourceState::Active
-                    && let Ok(next) = workspace_ledger::transition_state(
-                        canonical_main,
-                        &cur.resource_id,
-                        cur.generation,
-                        ManagedResourceState::ReclaimEligible,
-                        TransitionPayload::default(),
-                    )
-                {
-                    cur = next;
-                }
-                let absent_effect = workspace_ledger::build_sanitized_cleanup_receipt(
-                    Some(&cur),
-                    &cur.resource_id,
-                    dactyl_db::RunnerBackendKind::LocalScratchFs,
-                    dactyl_db::RunnerStoreScope::HostFs,
-                    dactyl_db::CleanupTargetKind::ScratchDirectory,
-                    dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent,
-                    "scratch_already_removed",
-                    0,
-                    0,
-                    None,
-                    true,
-                    None,
-                )
-                .ok();
-                let sanitized_summary = absent_effect.as_ref().map(|eff| {
-                    workspace_ledger::sanitized_reclaim_summary(
-                        eff,
-                        "build_scratch",
-                        false,
-                        false,
-                        true,
-                        0,
-                    )
-                });
-                let receipt = ReclaimReceipt {
-                    receipt_id: crate::core::ulid::new_ulid(),
-                    reclaimed_at: time::now_epoch_z(),
-                    reason: "scratch_already_removed".to_string(),
-                    physical_bytes_reclaimed: 0,
-                    apparent_bytes_reclaimed: 0,
-                    actor: crate::current_agent_id(),
-                    generation: cur.generation.saturating_add(1),
-                    merge_evidence: None,
-                    cleanup_effect_receipt: absent_effect,
-                    sanitized_summary,
-                };
-                let _ = workspace_ledger::transition_state(
-                    canonical_main,
-                    &cur.resource_id,
-                    cur.generation,
-                    ManagedResourceState::Reclaimed,
-                    TransitionPayload {
-                        reclaim_receipt: Some(receipt),
-                        ..Default::default()
-                    },
-                );
-            }
-            continue;
-        }
+    if let Some(cutoff) = cutoff_epoch
+        && mtime > cutoff
+    {
+        return Ok(CandidateOutcome::Completed);
+    }
 
-        if let Some(cutoff) = cutoff_epoch {
-            let mtime = fs::symlink_metadata(path)
-                .ok()
-                .and_then(|m| m.modified().ok())
-                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-                .map(|d| d.as_secs())
-                .unwrap_or(u64::MAX);
-            if mtime > cutoff {
-                continue;
-            }
-        }
+    let persisted_path =
+        path_policy::normalize_persisted_path(repo_root, &dir_path.to_string_lossy());
 
-        // Preserve while owning process is still live unless explicitly marked ReclaimEligible
-        if rec.state != ManagedResourceState::ReclaimEligible
-            && is_owner_process_alive(rec.owner.owner_pid)
-        {
+    // Symlink escape check (NEVER follow symlinks, even with --force!)
+    if file_type.is_symlink() {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "unregistered_workspace".to_string(),
+            detail: "workspace entry is a symlink; --force never authorizes following or deleting symlinks".to_string(),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    // CWD protection
+    if process_is_inside_workspace(process_dir, dir_path) {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "current_workspace".to_string(),
+            detail: "workspace contains the current process; rerun prune/gc from the host checkout after leaving this workspace so Git can release the branch".to_string(),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    let dir_name = dir_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("")
+        .to_string();
+    let normalized_dir = normalize_path_for_compare(dir_path);
+    let matching_wt = worktrees.get(&normalized_dir);
+    let ledger_rec = ledger_by_path.get(&normalized_dir).cloned();
+
+    if matching_wt.is_some()
+        && !external_worktree_ids.is_empty()
+        && external_worktree_ids.contains(&workspace::observe_checkout(dir_path).worktree_id)
+    {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "externally_provisioned_worktree".into(),
+            detail: "Decapod authoring custody does not authorize removal of this worktree".into(),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    if deadline_expired(deadline) {
+        return Ok(CandidateOutcome::BudgetExpired);
+    }
+
+    // Acquire lifecycle lease + verify directory identity
+    let ownership = match workspace_lifecycle::acquire(main_repo, dir_path) {
+        Ok(owned) => owned,
+        Err(error) => {
             report.skipped.push(SkippedWorkspace {
-                path: display_path,
-                reason: "scratch_owner_active".to_string(),
-                detail: format!(
-                    "build scratch owner process {} is still active",
-                    rec.owner.owner_pid.unwrap_or_default()
-                ),
-            });
-            continue;
-        }
-
-        if let Err(error) = workspace_ledger::verify_record_identity(rec) {
-            report.skipped.push(SkippedWorkspace {
-                path: display_path,
-                reason: "identity_mismatch".to_string(),
+                path: persisted_path,
+                reason: "workspace_lifecycle_busy".into(),
                 detail: error.to_string(),
             });
-            continue;
+            return Ok(CandidateOutcome::Completed);
         }
+    };
 
-        let usage = workspace_storage::measure_directory_bytes(path);
-        if options.dry_run {
-            report.would_reclaim.push(ReclaimedResourceSummary {
-                path: display_path,
-                kind: "build_scratch".to_string(),
-                reason: "build_scratch_finished".to_string(),
-                physical_bytes: usage.physical_bytes,
-                apparent_bytes: usage.apparent_bytes,
-                resource_id: Some(rec.resource_id.clone()),
-                receipt_id: None,
-                cleanup_effect_digest: None,
-                merge_strategy: None,
-            });
-            continue;
+    // If ledger record exists, re-verify recorded (dev, ino, birth/xattr) identity!
+    if let Some(rec) = ledger_rec.as_ref()
+        && let Err(error) = workspace_ledger::verify_record_identity(rec)
+    {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "identity_mismatch".into(),
+            detail: format!(
+                "directory identity no longer matches ledger record {}; preserving workspace: {error}",
+                rec.resource_id
+            ),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    // Check active owner process for standalone clones with producer PID
+    if let Some(rec) = ledger_rec.as_ref()
+        && matches!(rec.kind, ManagedResourceKind::StandaloneClone)
+        && rec
+            .owner
+            .owner_pid
+            .is_some_and(|pid| pid != std::process::id() && is_owner_process_alive(Some(pid)))
+    {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "owner_process_active".into(),
+            detail: format!(
+                "owning execution process {} is still alive; preserving standalone clone",
+                rec.owner.owner_pid.unwrap_or_default()
+            ),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    // Cloud mode custody safety (fixes Cloud blind spot + Propodus #299 reconciliation!)
+    let mut cloud_retirement_target: Option<CloudRetirementReceiptTarget> = None;
+    if is_cloud {
+        if deadline_expired(deadline) {
+            return Ok(CandidateOutcome::BudgetExpired);
         }
-
-        let mut cur = rec.clone();
-        if cur.state == ManagedResourceState::Active {
-            match workspace_ledger::transition_state(
-                canonical_main,
-                &cur.resource_id,
-                cur.generation,
-                ManagedResourceState::ReclaimEligible,
-                TransitionPayload::default(),
-            ) {
-                Ok(next) => cur = next,
-                Err(error) => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: display_path,
-                        reason: "ledger_fence_conflict".to_string(),
-                        detail: error.to_string(),
-                    });
-                    continue;
-                }
-            }
-        }
-
-        // Prefer Dactyl 0.24.0 LocalScratchDriver when ownership sidecar is present;
-        // otherwise execute identity-verified removal and seal a sanitized CleanupEffectReceipt.
-        let cleanup_effect = if path.join(dactyl_db::SCRATCH_OWNERSHIP_SIDECAR).is_file() {
-            match retire_scratch_via_dactyl_driver(&cur, None) {
-                Ok(eff) => Some(eff),
-                Err(error) => {
-                    report.skipped.push(SkippedWorkspace {
-                        path: display_path,
-                        reason: "dactyl_scratch_driver_refused".to_string(),
-                        detail: error.to_string(),
-                    });
-                    continue;
-                }
-            }
-        } else {
-            if let Err(error) = fs::remove_dir_all(path)
-                && error.kind() != std::io::ErrorKind::NotFound
-            {
+        let custody_record =
+            cloud_store.and_then(|store| store.load(canonical_main, dir_path).ok().flatten());
+        match effective_cloud_resolver.resolve_custody(
+            canonical_main,
+            dir_path,
+            custody_record.as_ref(),
+        ) {
+            CloudCustodyStatus::ActiveHeld { custody_id } => {
                 report.skipped.push(SkippedWorkspace {
-                    path: display_path,
-                    reason: "scratch_remove_failed".to_string(),
+                    path: persisted_path,
+                    reason: "active_cloud_custody".into(),
+                    detail: format!(
+                        "workspace is held by active Cloud custody {custody_id}; --force cannot bypass active custody"
+                    ),
+                });
+                return Ok(CandidateOutcome::Completed);
+            }
+            CloudCustodyStatus::PendingOperation { operation_id } => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "cloud_pending_operation".into(),
+                    detail: format!(
+                        "workspace has unresolved Cloud operation {operation_id}; reconcile via get_operation before reclamation"
+                    ),
+                });
+                return Ok(CandidateOutcome::Completed);
+            }
+            CloudCustodyStatus::Unresolved(detail) => {
+                if deadline_expired(deadline) {
+                    return Ok(CandidateOutcome::BudgetExpired);
+                }
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "cloud_state_unresolved".into(),
+                    detail,
+                });
+                return Ok(CandidateOutcome::Completed);
+            }
+            CloudCustodyStatus::Released => {
+                if deadline_expired(deadline) {
+                    return Ok(CandidateOutcome::BudgetExpired);
+                }
+            }
+            CloudCustodyStatus::ReleasedWithRetirement(target) => {
+                if deadline_expired(deadline) {
+                    return Ok(CandidateOutcome::BudgetExpired);
+                }
+                cloud_retirement_target = Some(target);
+            }
+        }
+    } else {
+        // Local active claim protection (preserved from PR #2072)
+        let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, active_refs);
+        if active_claim {
+            let recovery = if !options.dry_run {
+                ownership
+                    .as_ref()
+                    .filter(|owned| owned.producer_lease() && owned.container_expected())
+                    .map(|owned| {
+                        owned.container_runtime().and_then(|runtime| {
+                            container_runtime::remove_workspace_containers_for_invocation(
+                                runtime,
+                                dir_path,
+                                Some(owned.invocation()),
+                            )
+                        })
+                    })
+            } else {
+                None
+            };
+            let detail = match recovery {
+                Some(Ok(())) => "abandoned invocation container reconciled; active task files preserved".to_string(),
+                Some(Err(error)) => format!("active task files preserved; abandoned container recovery remains blocked: {error}"),
+                None => "workspace belongs to an active task claim; release or complete the claim before pruning".to_string(),
+            };
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "active_claim".into(),
+                detail,
+            });
+            return Ok(CandidateOutcome::Completed);
+        }
+    }
+
+    // Git registration identifies the checkout but does not grant removal authority.
+    let has_trusted_ownership = ownership.is_some()
+        || ledger_rec
+            .as_ref()
+            .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
+    if !has_trusted_ownership {
+        if options.legacy_plan {
+            let Some(entry) =
+                build_legacy_backfill_entry_until(dir_path, &persisted_path, deadline)
+            else {
+                return Ok(CandidateOutcome::BudgetExpired);
+            };
+            report.legacy_plan.push(entry);
+        }
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "unregistered_workspace".into(),
+            detail: "workspace ownership is unverified (LegacyUnverified); --force does not authorize deleting unrelated directories. Run `decapod workspace gc --legacy-plan` to inspect and adopt or archive explicitly".into(),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    if deadline_expired(deadline) {
+        return Ok(CandidateOutcome::BudgetExpired);
+    }
+
+    // Determine merge & staleness eligibility across BOTH linked worktrees and standalone clones
+    let is_standalone_clone = matching_wt.is_none() && dir_path.join(".git").is_dir();
+    let (prune_reason, merge_evidence) = match evaluate_staleness_and_merge(
+        main_repo,
+        dir_path,
+        &dir_name,
+        matching_wt,
+        is_standalone_clone,
+        tasks,
+        is_cloud,
+        base_branch,
+        pr_provider,
+        deadline,
+        canonical_refs_cache,
+        &mut report.skipped,
+        &persisted_path,
+    ) {
+        StalenessEvaluation::BudgetExpired => return Ok(CandidateOutcome::BudgetExpired),
+        StalenessEvaluation::NotStale => return Ok(CandidateOutcome::Completed),
+        StalenessEvaluation::Eligible {
+            reason,
+            merge_evidence,
+        } => (reason, merge_evidence.map(|ev| *ev)),
+    };
+
+    // If standalone clone without explicit git worktree registration, ensure we hold
+    // lifecycle ownership OR ledger registration (not an orphan unowned dir).
+    if matching_wt.is_none() && !is_standalone_clone && !options.force {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "unregistered_workspace".to_string(),
+            detail: "workspace directory is not registered with git; inspect it and preserve any needed files".to_string(),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    if deadline_expired(deadline) {
+        return Ok(CandidateOutcome::BudgetExpired);
+    }
+
+    // Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones!
+    match check_uniqueness_preservation(
+        main_repo,
+        dir_path,
+        matching_wt,
+        is_standalone_clone,
+        base_branch,
+        merge_evidence.as_ref(),
+        deadline,
+        canonical_refs_cache,
+    ) {
+        UniquenessCheck::BudgetExpired => return Ok(CandidateOutcome::BudgetExpired),
+        UniquenessCheck::Preserve(reason, detail) => {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
+            });
+            return Ok(CandidateOutcome::Completed);
+        }
+        UniquenessCheck::Clean => {}
+    }
+
+    if deadline_expired(deadline) {
+        return Ok(CandidateOutcome::BudgetExpired);
+    }
+
+    let Some(usage) = workspace_storage::measure_directory_bytes_until(dir_path, deadline) else {
+        return Ok(CandidateOutcome::BudgetExpired);
+    };
+    if deadline_expired(deadline) {
+        return Ok(CandidateOutcome::BudgetExpired);
+    }
+
+    let kind_str = if matching_wt.is_some() {
+        "linked_worktree"
+    } else if is_standalone_clone {
+        "standalone_clone"
+    } else {
+        "owned_directory"
+    };
+
+    if options.dry_run {
+        report.would_reclaim.push(ReclaimedResourceSummary {
+            path: persisted_path,
+            kind: kind_str.to_string(),
+            reason: prune_reason,
+            physical_bytes: usage.physical_bytes,
+            apparent_bytes: usage.apparent_bytes,
+            resource_id: ledger_rec.as_ref().map(|r| r.resource_id.clone()),
+            receipt_id: None,
+            cleanup_effect_digest: None,
+            merge_strategy: merge_evidence.as_ref().map(|e| e.strategy),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    // Container cleanup before removing workspace directory
+    let container_cleanup = if let Some(owned) = ownership.as_ref() {
+        if owned.container_expected() {
+            owned.container_runtime().and_then(|runtime| {
+                container_runtime::remove_workspace_containers_for_invocation(
+                    runtime,
+                    dir_path,
+                    Some(owned.invocation()),
+                )
+            })
+        } else {
+            Ok(())
+        }
+    } else if dir_path
+        .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
+        .exists()
+    {
+        Err(DecapodError::ValidationError(
+            "Container runtime provenance is unknown; preserve the workspace and recover its owning engine explicitly.".into(),
+        ))
+    } else {
+        Ok(())
+    };
+    if let Err(error) = container_cleanup {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "container_cleanup_failed".to_string(),
+            detail: format!(
+                "workspace preserved because container cleanup could not be verified: {error}"
+            ),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    // Advance durable fenced ledger state:
+    // Active -> MergedObserved -> CustodyReconciled -> ReclaimEligible
+    let mut active_ledger = ledger_rec;
+    if let Some(rec) = active_ledger.take() {
+        match advance_ledger_to_reclaim_eligible(canonical_main, rec, merge_evidence.clone()) {
+            Ok(updated) => active_ledger = Some(updated),
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "ledger_fence_conflict".to_string(),
                     detail: error.to_string(),
                 });
-                continue;
+                return Ok(CandidateOutcome::Completed);
             }
-            workspace_ledger::build_sanitized_cleanup_receipt(
-                Some(&cur),
-                &cur.resource_id,
-                dactyl_db::RunnerBackendKind::LocalScratchFs,
-                dactyl_db::RunnerStoreScope::HostFs,
-                dactyl_db::CleanupTargetKind::ScratchDirectory,
-                dactyl_db::CleanupEffectOutcome::CompletedVerified,
-                "build_scratch_finished",
-                usage.physical_bytes,
-                usage.apparent_bytes,
-                None,
-                !path.exists(),
-                None,
-            )
-            .ok()
-        };
-        let cleanup_effect_digest = cleanup_effect.as_ref().map(|e| e.effect_digest.clone());
-        let sanitized_summary = cleanup_effect.as_ref().map(|eff| {
-            workspace_ledger::sanitized_reclaim_summary(eff, "build_scratch", false, false, true, 0)
-        });
+        }
+    }
 
+    let observed_worktree_id = workspace::observe_checkout(dir_path).worktree_id;
+
+    // Re-verify identity immediately before deletion!
+    if let Some(owned) = ownership.as_ref()
+        && let Err(error) = owned.verify()
+    {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "identity_mismatch".to_string(),
+            detail: error.to_string(),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+    if let Some(rec) = active_ledger.as_ref()
+        && let Err(error) = workspace_ledger::verify_record_identity(rec)
+    {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "identity_mismatch".to_string(),
+            detail: error.to_string(),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    // Remove linked worktree via git when registered
+    if matching_wt.is_some() {
+        let mut args = vec!["worktree", "remove"];
+        if options.force {
+            args.push("--force");
+        }
+        args.push(dir_path.to_str().unwrap_or("."));
+        let remove_output = Command::new("git")
+            .args(["-C", main_repo.to_str().unwrap_or(".")])
+            .args(&args)
+            .bounded_output(CONTROL_TIMEOUT);
+        match remove_output {
+            Ok(output) if output.status.success() => {}
+            Ok(output) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "git_remove_failed".to_string(),
+                    detail: format!(
+                        "git refused worktree removal: {}; no files were deleted",
+                        String::from_utf8_lossy(&output.stderr).trim()
+                    ),
+                });
+                return Ok(CandidateOutcome::Completed);
+            }
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "git_remove_failed".to_string(),
+                    detail: format!(
+                        "could not invoke git for worktree removal: {error}; no files were deleted"
+                    ),
+                });
+                return Ok(CandidateOutcome::Completed);
+            }
+        }
+    }
+
+    let container_image_expected = ownership
+        .as_ref()
+        .is_some_and(|owned| owned.container_expected())
+        || active_ledger
+            .as_ref()
+            .is_some_and(|rec| rec.container_runtime.is_some())
+        || dir_path
+            .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
+            .exists();
+    if container_image_expected
+        && std::env::var_os("DECAPOD_VALIDATE_SKIP_CONTAINER_CLEANUP").is_none()
+        && container_runtime::container_runtime_available()
+    {
+        let _ = container_runtime::remove_workspace_images_for_path(dir_path);
+    }
+
+    if dir_path.exists()
+        && let Some(owned) = ownership.as_ref()
+    {
+        owned.verify()?;
+    }
+    if let Err(error) = fs::remove_dir_all(dir_path)
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        report.skipped.push(SkippedWorkspace {
+            path: persisted_path,
+            reason: "workspace_remove_failed".into(),
+            detail: format!("workspace cleanup incomplete: {error}"),
+        });
+        return Ok(CandidateOutcome::Completed);
+    }
+
+    if !is_cloud && !observed_worktree_id.is_empty() {
+        let _ = todo::release_authoring_binding(
+            &main_repo.join(".decapod/data"),
+            &observed_worktree_id,
+            &crate::current_agent_id(),
+            &options.trigger,
+        );
+    }
+
+    // Persist immutable reclaim receipt (with privacy-sanitized Dactyl 0.24.0
+    // CleanupEffectReceipt) on ledger record and report to Propodus #299 if applicable.
+    let mut receipt_id = None;
+    let resource_id_label = active_ledger
+        .as_ref()
+        .map(|r| r.resource_id.clone())
+        .unwrap_or_else(|| {
+            workspace_ledger::deterministic_resource_id(
+                if is_standalone_clone {
+                    &ManagedResourceKind::StandaloneClone
+                } else {
+                    &ManagedResourceKind::LinkedWorktree
+                },
+                dir_path,
+            )
+        });
+    let trigger_digest = merge_evidence
+        .as_ref()
+        .and_then(|e| e.forge_observation_digest.clone());
+    let cleanup_effect = workspace_ledger::build_sanitized_cleanup_receipt(
+        active_ledger.as_ref(),
+        &resource_id_label,
+        dactyl_db::RunnerBackendKind::LocalScratchFs,
+        dactyl_db::RunnerStoreScope::HostFs,
+        dactyl_db::CleanupTargetKind::ScratchDirectory,
+        dactyl_db::CleanupEffectOutcome::CompletedVerified,
+        &prune_reason,
+        usage.physical_bytes,
+        usage.apparent_bytes,
+        trigger_digest,
+        !dir_path.exists(),
+        None,
+    )
+    .ok();
+    let cleanup_effect_digest = cleanup_effect.as_ref().map(|e| e.effect_digest.clone());
+    let sanitized_summary = cleanup_effect.as_ref().map(|eff| {
+        workspace_ledger::sanitized_reclaim_summary(eff, kind_str, true, false, true, 0)
+    });
+    if let (Some(target), Some(eff)) = (cloud_retirement_target.as_ref(), cleanup_effect.as_ref()) {
+        let _ = effective_cloud_resolver.record_reclaim_receipt(target, eff, true, false);
+    }
+    if let Some(rec) = active_ledger.as_ref() {
         let rid = crate::core::ulid::new_ulid();
         let receipt = ReclaimReceipt {
             receipt_id: rid.clone(),
             reclaimed_at: time::now_epoch_z(),
-            reason: "build_scratch_finished".to_string(),
+            reason: prune_reason.clone(),
             physical_bytes_reclaimed: usage.physical_bytes,
             apparent_bytes_reclaimed: usage.apparent_bytes,
             actor: crate::current_agent_id(),
-            generation: cur.generation.saturating_add(1),
-            merge_evidence: None,
+            generation: rec.generation.saturating_add(1),
+            merge_evidence: merge_evidence.clone(),
             cleanup_effect_receipt: cleanup_effect,
             sanitized_summary,
         };
         let _ = workspace_ledger::transition_state(
             canonical_main,
-            &cur.resource_id,
-            cur.generation,
+            &rec.resource_id,
+            rec.generation,
             ManagedResourceState::Reclaimed,
             TransitionPayload {
+                merge_evidence: merge_evidence.clone(),
                 reclaim_receipt: Some(receipt),
                 ..Default::default()
             },
         );
+        receipt_id = Some(rid);
+    }
 
-        report.physical_bytes_reclaimed = report
-            .physical_bytes_reclaimed
-            .saturating_add(usage.physical_bytes);
-        report.apparent_bytes_reclaimed = report
-            .apparent_bytes_reclaimed
-            .saturating_add(usage.apparent_bytes);
-        report.reclaimed.push(ReclaimedResourceSummary {
+    report.physical_bytes_reclaimed = report
+        .physical_bytes_reclaimed
+        .saturating_add(usage.physical_bytes);
+    report.apparent_bytes_reclaimed = report
+        .apparent_bytes_reclaimed
+        .saturating_add(usage.apparent_bytes);
+    report.reclaimed.push(ReclaimedResourceSummary {
+        path: persisted_path,
+        kind: kind_str.to_string(),
+        reason: prune_reason,
+        physical_bytes: usage.physical_bytes,
+        apparent_bytes: usage.apparent_bytes,
+        resource_id: active_ledger.as_ref().map(|r| r.resource_id.clone()),
+        receipt_id,
+        cleanup_effect_digest,
+        merge_strategy: merge_evidence.as_ref().map(|e| e.strategy),
+    });
+    Ok(CandidateOutcome::Completed)
+}
+
+fn reclaim_build_scratch_candidate(
+    canonical_main: &Path,
+    rec: &ManagedResourceRecord,
+    options: &GcOptions,
+    cutoff_epoch: Option<u64>,
+    deadline: Option<Instant>,
+    report: &mut GcReport,
+) -> CandidateOutcome {
+    if deadline_expired(deadline) {
+        return CandidateOutcome::BudgetExpired;
+    }
+
+    let path = &rec.canonical_path;
+    let display_path = path.to_string_lossy().to_string();
+    if !path.exists() {
+        if !options.dry_run {
+            if deadline_expired(deadline) {
+                return CandidateOutcome::BudgetExpired;
+            }
+            let mut cur = rec.clone();
+            if cur.state == ManagedResourceState::Active
+                && let Ok(next) = workspace_ledger::transition_state(
+                    canonical_main,
+                    &cur.resource_id,
+                    cur.generation,
+                    ManagedResourceState::ReclaimEligible,
+                    TransitionPayload::default(),
+                )
+            {
+                cur = next;
+            }
+            let absent_effect = workspace_ledger::build_sanitized_cleanup_receipt(
+                Some(&cur),
+                &cur.resource_id,
+                dactyl_db::RunnerBackendKind::LocalScratchFs,
+                dactyl_db::RunnerStoreScope::HostFs,
+                dactyl_db::CleanupTargetKind::ScratchDirectory,
+                dactyl_db::CleanupEffectOutcome::AlreadyAbsentIdempotent,
+                "scratch_already_removed",
+                0,
+                0,
+                None,
+                true,
+                None,
+            )
+            .ok();
+            let sanitized_summary = absent_effect.as_ref().map(|eff| {
+                workspace_ledger::sanitized_reclaim_summary(
+                    eff,
+                    "build_scratch",
+                    false,
+                    false,
+                    true,
+                    0,
+                )
+            });
+            let receipt = ReclaimReceipt {
+                receipt_id: crate::core::ulid::new_ulid(),
+                reclaimed_at: time::now_epoch_z(),
+                reason: "scratch_already_removed".to_string(),
+                physical_bytes_reclaimed: 0,
+                apparent_bytes_reclaimed: 0,
+                actor: crate::current_agent_id(),
+                generation: cur.generation.saturating_add(1),
+                merge_evidence: None,
+                cleanup_effect_receipt: absent_effect,
+                sanitized_summary,
+            };
+            let _ = workspace_ledger::transition_state(
+                canonical_main,
+                &cur.resource_id,
+                cur.generation,
+                ManagedResourceState::Reclaimed,
+                TransitionPayload {
+                    reclaim_receipt: Some(receipt),
+                    ..Default::default()
+                },
+            );
+        }
+        return CandidateOutcome::Completed;
+    }
+
+    if let Some(cutoff) = cutoff_epoch {
+        let mtime = fs::symlink_metadata(path)
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(u64::MAX);
+        if mtime > cutoff {
+            return CandidateOutcome::Completed;
+        }
+    }
+
+    // Preserve while owning process is still live unless explicitly marked ReclaimEligible
+    if rec.state != ManagedResourceState::ReclaimEligible
+        && is_owner_process_alive(rec.owner.owner_pid)
+    {
+        report.skipped.push(SkippedWorkspace {
+            path: display_path,
+            reason: "scratch_owner_active".to_string(),
+            detail: format!(
+                "build scratch owner process {} is still active",
+                rec.owner.owner_pid.unwrap_or_default()
+            ),
+        });
+        return CandidateOutcome::Completed;
+    }
+
+    if let Err(error) = workspace_ledger::verify_record_identity(rec) {
+        report.skipped.push(SkippedWorkspace {
+            path: display_path,
+            reason: "identity_mismatch".to_string(),
+            detail: error.to_string(),
+        });
+        return CandidateOutcome::Completed;
+    }
+
+    let Some(usage) = workspace_storage::measure_directory_bytes_until(path, deadline) else {
+        return CandidateOutcome::BudgetExpired;
+    };
+    if deadline_expired(deadline) {
+        return CandidateOutcome::BudgetExpired;
+    }
+
+    if options.dry_run {
+        report.would_reclaim.push(ReclaimedResourceSummary {
             path: display_path,
             kind: "build_scratch".to_string(),
             reason: "build_scratch_finished".to_string(),
             physical_bytes: usage.physical_bytes,
             apparent_bytes: usage.apparent_bytes,
-            resource_id: Some(cur.resource_id),
-            receipt_id: Some(rid),
-            cleanup_effect_digest,
+            resource_id: Some(rec.resource_id.clone()),
+            receipt_id: None,
+            cleanup_effect_digest: None,
             merge_strategy: None,
         });
+        return CandidateOutcome::Completed;
     }
+
+    let mut cur = rec.clone();
+    if cur.state == ManagedResourceState::Active {
+        match workspace_ledger::transition_state(
+            canonical_main,
+            &cur.resource_id,
+            cur.generation,
+            ManagedResourceState::ReclaimEligible,
+            TransitionPayload::default(),
+        ) {
+            Ok(next) => cur = next,
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: display_path,
+                    reason: "ledger_fence_conflict".to_string(),
+                    detail: error.to_string(),
+                });
+                return CandidateOutcome::Completed;
+            }
+        }
+    }
+
+    // Prefer Dactyl 0.24.0 LocalScratchDriver when ownership sidecar is present;
+    // otherwise execute identity-verified removal and seal a sanitized CleanupEffectReceipt.
+    let cleanup_effect = if path.join(dactyl_db::SCRATCH_OWNERSHIP_SIDECAR).is_file() {
+        match retire_scratch_via_dactyl_driver(&cur, None) {
+            Ok(eff) => Some(eff),
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: display_path,
+                    reason: "dactyl_scratch_driver_refused".to_string(),
+                    detail: error.to_string(),
+                });
+                return CandidateOutcome::Completed;
+            }
+        }
+    } else {
+        if let Err(error) = fs::remove_dir_all(path)
+            && error.kind() != std::io::ErrorKind::NotFound
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: display_path,
+                reason: "scratch_remove_failed".to_string(),
+                detail: error.to_string(),
+            });
+            return CandidateOutcome::Completed;
+        }
+        workspace_ledger::build_sanitized_cleanup_receipt(
+            Some(&cur),
+            &cur.resource_id,
+            dactyl_db::RunnerBackendKind::LocalScratchFs,
+            dactyl_db::RunnerStoreScope::HostFs,
+            dactyl_db::CleanupTargetKind::ScratchDirectory,
+            dactyl_db::CleanupEffectOutcome::CompletedVerified,
+            "build_scratch_finished",
+            usage.physical_bytes,
+            usage.apparent_bytes,
+            None,
+            !path.exists(),
+            None,
+        )
+        .ok()
+    };
+    let cleanup_effect_digest = cleanup_effect.as_ref().map(|e| e.effect_digest.clone());
+    let sanitized_summary = cleanup_effect.as_ref().map(|eff| {
+        workspace_ledger::sanitized_reclaim_summary(eff, "build_scratch", false, false, true, 0)
+    });
+
+    let rid = crate::core::ulid::new_ulid();
+    let receipt = ReclaimReceipt {
+        receipt_id: rid.clone(),
+        reclaimed_at: time::now_epoch_z(),
+        reason: "build_scratch_finished".to_string(),
+        physical_bytes_reclaimed: usage.physical_bytes,
+        apparent_bytes_reclaimed: usage.apparent_bytes,
+        actor: crate::current_agent_id(),
+        generation: cur.generation.saturating_add(1),
+        merge_evidence: None,
+        cleanup_effect_receipt: cleanup_effect,
+        sanitized_summary,
+    };
+    let _ = workspace_ledger::transition_state(
+        canonical_main,
+        &cur.resource_id,
+        cur.generation,
+        ManagedResourceState::Reclaimed,
+        TransitionPayload {
+            reclaim_receipt: Some(receipt),
+            ..Default::default()
+        },
+    );
+
+    report.physical_bytes_reclaimed = report
+        .physical_bytes_reclaimed
+        .saturating_add(usage.physical_bytes);
+    report.apparent_bytes_reclaimed = report
+        .apparent_bytes_reclaimed
+        .saturating_add(usage.apparent_bytes);
+    report.reclaimed.push(ReclaimedResourceSummary {
+        path: display_path,
+        kind: "build_scratch".to_string(),
+        reason: "build_scratch_finished".to_string(),
+        physical_bytes: usage.physical_bytes,
+        apparent_bytes: usage.apparent_bytes,
+        resource_id: Some(cur.resource_id),
+        receipt_id: Some(rid),
+        cleanup_effect_digest,
+        merge_strategy: None,
+    });
+    CandidateOutcome::Completed
 }
 
 fn advance_ledger_to_reclaim_eligible(
@@ -2206,153 +2449,239 @@ fn evaluate_staleness_and_merge(
     is_cloud: bool,
     base_branch: &str,
     pr_provider: Option<&dyn PrMergeProvider>,
+    deadline: Option<Instant>,
+    canonical_refs_cache: &mut Option<Result<HashMap<String, String>, String>>,
     skipped: &mut Vec<SkippedWorkspace>,
     persisted_path: &str,
-) -> (bool, String, Option<MergeEvidence>) {
+) -> StalenessEvaluation {
+    if deadline_expired(deadline) {
+        return StalenessEvaluation::BudgetExpired;
+    }
+    if (matching_wt.is_some() || is_standalone_clone) && canonical_refs_cache.is_none() {
+        match load_canonical_refs(main_repo, deadline) {
+            BoundedResult::BudgetExpired => return StalenessEvaluation::BudgetExpired,
+            BoundedResult::Ready(loaded) => *canonical_refs_cache = Some(loaded),
+        }
+    }
+    let canonical_refs = canonical_refs_cache
+        .as_ref()
+        .and_then(|res| res.as_ref().ok());
+
     if let Some(wt) = matching_wt {
         if let Some(ref_name) = &wt.branch {
-            let show_ref_out = Command::new("git")
-                .args([
-                    "-C",
-                    main_repo.to_str().unwrap_or("."),
-                    "show-ref",
-                    "--verify",
-                    "--quiet",
-                    ref_name,
-                ])
-                .bounded_output(CONTROL_TIMEOUT);
-            let branch_exists = match show_ref_out {
-                Ok(out) if out.status.success() => true,
-                Ok(out) if out.status.code() == Some(1) => false,
-                result => {
-                    let detail = match result {
-                        Ok(out) => String::from_utf8_lossy(&out.stderr).into_owned(),
-                        Err(error) => error.to_string(),
-                    };
-                    skipped.push(SkippedWorkspace {
-                        path: persisted_path.to_string(),
-                        reason: "branch_status_unavailable".into(),
-                        detail: format!(
-                            "could not establish branch state; workspace preserved: {detail}"
-                        ),
-                    });
-                    return (false, String::new(), None);
+            let (branch_exists, ref_head_oid) = if let Some(refs) = canonical_refs {
+                match refs.get(ref_name) {
+                    Some(oid) => (true, Some(oid.clone())),
+                    None => (false, None),
                 }
+            } else {
+                let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+                    return StalenessEvaluation::BudgetExpired;
+                };
+                let show_ref_out = Command::new("git")
+                    .args([
+                        "-C",
+                        main_repo.to_str().unwrap_or("."),
+                        "show-ref",
+                        "--verify",
+                        "--quiet",
+                        ref_name,
+                    ])
+                    .bounded_output(timeout);
+                let exists = match show_ref_out {
+                    Ok(out) if out.status.success() => true,
+                    Ok(out) if out.status.code() == Some(1) => false,
+                    result => {
+                        if deadline_expired(deadline) {
+                            return StalenessEvaluation::BudgetExpired;
+                        }
+                        let detail = match result {
+                            Ok(out) => String::from_utf8_lossy(&out.stderr).into_owned(),
+                            Err(error) => error.to_string(),
+                        };
+                        skipped.push(SkippedWorkspace {
+                            path: persisted_path.to_string(),
+                            reason: "branch_status_unavailable".into(),
+                            detail: format!(
+                                "could not establish branch state; workspace preserved: {detail}"
+                            ),
+                        });
+                        return StalenessEvaluation::NotStale;
+                    }
+                };
+                (exists, None)
             };
+            if deadline_expired(deadline) {
+                return StalenessEvaluation::BudgetExpired;
+            }
 
             if !branch_exists {
                 // Even if the branch ref was deleted, verify the checkout HEAD is merged
                 // so a deleted ref never silently discards unmerged local commits!
-                let head_oid = wt.head.clone().or_else(|| git_rev_parse(dir_path, "HEAD"));
+                let head_oid = match wt.head.clone() {
+                    Some(head) => Some(head),
+                    None => match git_rev_parse_bounded(dir_path, "HEAD", deadline) {
+                        BoundedResult::Ready(head) => head,
+                        BoundedResult::BudgetExpired => return StalenessEvaluation::BudgetExpired,
+                    },
+                };
                 if let Some(head) = head_oid {
-                    match verify_merge(
+                    match verify_merge_checked(
                         main_repo,
                         dir_path,
                         ref_name.strip_prefix("refs/heads/").unwrap_or(ref_name),
                         &head,
                         base_branch,
                         pr_provider,
+                        true,
+                        deadline,
+                        canonical_refs,
                     ) {
-                        MergeVerification::Verified(ev) => {
-                            return (true, "branch_deleted".to_string(), Some(ev));
-                        }
-                        MergeVerification::NotMerged(reason) => {
-                            skipped.push(SkippedWorkspace {
-                                path: persisted_path.to_string(),
-                                reason: "unmerged_deleted_branch".into(),
-                                detail: format!(
-                                    "branch ref was deleted but HEAD {head} is not verified merged into {base_branch}: {reason}"
-                                ),
-                            });
-                            return (false, String::new(), None);
-                        }
-                        MergeVerification::Unavailable(reason) => {
-                            skipped.push(SkippedWorkspace {
-                                path: persisted_path.to_string(),
-                                reason: "merge_verification_unavailable".into(),
-                                detail: reason,
-                            });
-                            return (false, String::new(), None);
-                        }
+                        MergeCheck::BudgetExpired => return StalenessEvaluation::BudgetExpired,
+                        MergeCheck::Verification(verification) => match *verification {
+                            MergeVerification::Verified(ev) => {
+                                return StalenessEvaluation::Eligible {
+                                    reason: "branch_deleted".to_string(),
+                                    merge_evidence: Some(Box::new(ev)),
+                                };
+                            }
+                            MergeVerification::NotMerged(reason) => {
+                                skipped.push(SkippedWorkspace {
+                                    path: persisted_path.to_string(),
+                                    reason: "unmerged_deleted_branch".into(),
+                                    detail: format!(
+                                        "branch ref was deleted but HEAD {head} is not verified merged into {base_branch}: {reason}"
+                                    ),
+                                });
+                                return StalenessEvaluation::NotStale;
+                            }
+                            MergeVerification::Unavailable(reason) => {
+                                skipped.push(SkippedWorkspace {
+                                    path: persisted_path.to_string(),
+                                    reason: "merge_verification_unavailable".into(),
+                                    detail: reason,
+                                });
+                                return StalenessEvaluation::NotStale;
+                            }
+                        },
                     }
                 }
-                return (true, "branch_deleted".to_string(), None);
+                return StalenessEvaluation::Eligible {
+                    reason: "branch_deleted".to_string(),
+                    merge_evidence: None,
+                };
             }
 
             let (potential_stale, prune_reason) =
                 classify_task_staleness(tasks, is_cloud, dir_name, Some(ref_name));
             if !potential_stale {
-                return (false, String::new(), None);
+                return StalenessEvaluation::NotStale;
             }
 
             let short_branch = ref_name.strip_prefix("refs/heads/").unwrap_or(ref_name);
-            let Some(head_oid) = git_rev_parse(main_repo, ref_name) else {
-                return (false, String::new(), None);
+            let head_oid = match ref_head_oid {
+                Some(head) => head,
+                None => match git_rev_parse_bounded(main_repo, ref_name, deadline) {
+                    BoundedResult::Ready(Some(head)) => head,
+                    BoundedResult::Ready(None) => return StalenessEvaluation::NotStale,
+                    BoundedResult::BudgetExpired => return StalenessEvaluation::BudgetExpired,
+                },
             };
-            match verify_merge(
+            match verify_merge_checked(
                 main_repo,
                 dir_path,
                 short_branch,
                 &head_oid,
                 base_branch,
                 pr_provider,
+                true,
+                deadline,
+                canonical_refs,
             ) {
-                MergeVerification::Verified(ev) => (true, prune_reason, Some(ev)),
-                MergeVerification::NotMerged(_) => (false, String::new(), None),
-                MergeVerification::Unavailable(reason) => {
-                    skipped.push(SkippedWorkspace {
-                        path: persisted_path.to_string(),
-                        reason: "merge_verification_unavailable".into(),
-                        detail: reason,
-                    });
-                    (false, String::new(), None)
-                }
+                MergeCheck::BudgetExpired => StalenessEvaluation::BudgetExpired,
+                MergeCheck::Verification(verification) => match *verification {
+                    MergeVerification::Verified(ev) => StalenessEvaluation::Eligible {
+                        reason: prune_reason,
+                        merge_evidence: Some(Box::new(ev)),
+                    },
+                    MergeVerification::NotMerged(_) => StalenessEvaluation::NotStale,
+                    MergeVerification::Unavailable(reason) => {
+                        skipped.push(SkippedWorkspace {
+                            path: persisted_path.to_string(),
+                            reason: "merge_verification_unavailable".into(),
+                            detail: reason,
+                        });
+                        StalenessEvaluation::NotStale
+                    }
+                },
             }
         } else {
             // Detached HEAD worktree
             let (potential_stale, prune_reason) =
                 classify_task_staleness(tasks, is_cloud, dir_name, None);
             if !potential_stale {
-                return (false, String::new(), None);
+                return StalenessEvaluation::NotStale;
             }
-            let Some(head_oid) = wt.head.clone().or_else(|| git_rev_parse(dir_path, "HEAD")) else {
-                return (false, String::new(), None);
+            let head_oid = match wt.head.clone() {
+                Some(head) => head,
+                None => match git_rev_parse_bounded(dir_path, "HEAD", deadline) {
+                    BoundedResult::Ready(Some(head)) => head,
+                    BoundedResult::Ready(None) => return StalenessEvaluation::NotStale,
+                    BoundedResult::BudgetExpired => return StalenessEvaluation::BudgetExpired,
+                },
             };
-            match verify_merge(
+            match verify_merge_checked(
                 main_repo,
                 dir_path,
                 "HEAD",
                 &head_oid,
                 base_branch,
                 pr_provider,
+                true,
+                deadline,
+                canonical_refs,
             ) {
-                MergeVerification::Verified(ev) => (true, prune_reason, Some(ev)),
-                MergeVerification::NotMerged(_) => (false, String::new(), None),
-                MergeVerification::Unavailable(reason) => {
-                    skipped.push(SkippedWorkspace {
-                        path: persisted_path.to_string(),
-                        reason: "merge_verification_unavailable".into(),
-                        detail: reason,
-                    });
-                    (false, String::new(), None)
-                }
+                MergeCheck::BudgetExpired => StalenessEvaluation::BudgetExpired,
+                MergeCheck::Verification(verification) => match *verification {
+                    MergeVerification::Verified(ev) => StalenessEvaluation::Eligible {
+                        reason: prune_reason,
+                        merge_evidence: Some(Box::new(ev)),
+                    },
+                    MergeVerification::NotMerged(_) => StalenessEvaluation::NotStale,
+                    MergeVerification::Unavailable(reason) => {
+                        skipped.push(SkippedWorkspace {
+                            path: persisted_path.to_string(),
+                            reason: "merge_verification_unavailable".into(),
+                            detail: reason,
+                        });
+                        StalenessEvaluation::NotStale
+                    }
+                },
             }
         }
     } else if is_standalone_clone {
         // Standalone clone: inspect its own HEAD and current branch, check task & merge!
-        let clone_branch = git_current_branch_optional(dir_path);
+        let clone_branch = match git_current_branch_optional_bounded(dir_path, deadline) {
+            BoundedResult::Ready(branch) => branch,
+            BoundedResult::BudgetExpired => return StalenessEvaluation::BudgetExpired,
+        };
         let (potential_stale, prune_reason) =
             classify_task_staleness(tasks, is_cloud, dir_name, clone_branch.as_deref());
         if !potential_stale {
-            return (false, String::new(), None);
+            return StalenessEvaluation::NotStale;
         }
-        let Some(head_oid) = git_rev_parse(dir_path, "HEAD") else {
-            skipped.push(SkippedWorkspace {
-                path: persisted_path.to_string(),
-                reason: "branch_status_unavailable".into(),
-                detail: "could not resolve HEAD in standalone clone; preserving workspace".into(),
-            });
-            return (false, String::new(), None);
+        let head_oid = match git_rev_parse_bounded(dir_path, "HEAD", deadline) {
+            BoundedResult::Ready(Some(head)) => head,
+            BoundedResult::Ready(None) => {
+                skipped.push(SkippedWorkspace {
+                    path: persisted_path.to_string(),
+                    reason: "branch_status_unavailable".into(),
+                    detail: "could not resolve HEAD in standalone clone; preserving workspace"
+                        .into(),
+                });
+                return StalenessEvaluation::NotStale;
+            }
+            BoundedResult::BudgetExpired => return StalenessEvaluation::BudgetExpired,
         };
         let branch_label = clone_branch.as_deref().unwrap_or("HEAD");
         match verify_merge_checked(
@@ -2363,21 +2692,32 @@ fn evaluate_staleness_and_merge(
             base_branch,
             pr_provider,
             false,
+            deadline,
+            canonical_refs,
         ) {
-            MergeVerification::Verified(ev) => (true, prune_reason, Some(ev)),
-            MergeVerification::NotMerged(_) => (false, String::new(), None),
-            MergeVerification::Unavailable(reason) => {
-                skipped.push(SkippedWorkspace {
-                    path: persisted_path.to_string(),
-                    reason: "merge_verification_unavailable".into(),
-                    detail: reason,
-                });
-                (false, String::new(), None)
-            }
+            MergeCheck::BudgetExpired => StalenessEvaluation::BudgetExpired,
+            MergeCheck::Verification(verification) => match *verification {
+                MergeVerification::Verified(ev) => StalenessEvaluation::Eligible {
+                    reason: prune_reason,
+                    merge_evidence: Some(Box::new(ev)),
+                },
+                MergeVerification::NotMerged(_) => StalenessEvaluation::NotStale,
+                MergeVerification::Unavailable(reason) => {
+                    skipped.push(SkippedWorkspace {
+                        path: persisted_path.to_string(),
+                        reason: "merge_verification_unavailable".into(),
+                        detail: reason,
+                    });
+                    StalenessEvaluation::NotStale
+                }
+            },
         }
     } else {
         // Owned non-git residue directory (e.g. interrupted reserve before git worktree/clone)
-        (true, "not_registered".to_string(), None)
+        StalenessEvaluation::Eligible {
+            reason: "not_registered".to_string(),
+            merge_evidence: None,
+        }
     }
 }
 
@@ -2439,7 +2779,7 @@ pub fn verify_merge(
     base_branch: &str,
     pr_provider: Option<&dyn PrMergeProvider>,
 ) -> MergeVerification {
-    verify_merge_checked(
+    match verify_merge_checked(
         main_repo,
         candidate_dir,
         branch,
@@ -2447,9 +2787,17 @@ pub fn verify_merge(
         base_branch,
         pr_provider,
         true,
-    )
+        None,
+        None,
+    ) {
+        MergeCheck::Verification(verification) => *verification,
+        MergeCheck::BudgetExpired => {
+            MergeVerification::Unavailable("merge verification deadline expired".to_string())
+        }
+    }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn verify_merge_checked(
     main_repo: &Path,
     candidate_dir: &Path,
@@ -2458,26 +2806,45 @@ fn verify_merge_checked(
     base_branch: &str,
     pr_provider: Option<&dyn PrMergeProvider>,
     allow_local_only: bool,
-) -> MergeVerification {
+    deadline: Option<Instant>,
+    canonical_refs: Option<&HashMap<String, String>>,
+) -> MergeCheck {
+    if deadline_expired(deadline) {
+        return MergeCheck::BudgetExpired;
+    }
     if !allow_local_only && pr_provider.is_none() {
-        return MergeVerification::Unavailable(
+        return MergeCheck::of(MergeVerification::Unavailable(
             "standalone clone requires authenticated pull request merge evidence".to_string(),
-        );
+        ));
     }
     let repo_slug = workspace_ledger::canonical_repo_id(main_repo);
     let protected_base_oids = if allow_local_only {
-        collect_verified_base_oids(main_repo, base_branch)
+        if let Some(refs) = canonical_refs {
+            collect_verified_base_oids_from_refs(refs, base_branch)
+        } else {
+            match collect_verified_base_oids_bounded(main_repo, base_branch, deadline) {
+                BoundedResult::Ready(oids) => oids,
+                BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+            }
+        }
     } else {
         let origin_ref = format!("refs/remotes/origin/{base_branch}");
-        git_rev_parse(main_repo, &origin_ref)
-            .map(|oid| (origin_ref, oid))
-            .into_iter()
-            .collect()
+        if let Some(refs) = canonical_refs {
+            refs.get(&origin_ref)
+                .map(|oid| (origin_ref, oid.clone()))
+                .into_iter()
+                .collect()
+        } else {
+            match git_rev_parse_bounded(main_repo, &origin_ref, deadline) {
+                BoundedResult::Ready(oid) => oid.map(|oid| (origin_ref, oid)).into_iter().collect(),
+                BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+            }
+        }
     };
     if protected_base_oids.is_empty() {
-        return MergeVerification::Unavailable(format!(
+        return MergeCheck::of(MergeVerification::Unavailable(format!(
             "cannot resolve verified base commit for {base_branch}"
-        ));
+        )));
     }
 
     let (primary_base_label, primary_base_oid) = &protected_base_oids[0];
@@ -2485,13 +2852,21 @@ fn verify_merge_checked(
     if allow_local_only {
         // 1. Direct Git ancestry check against verified base OIDs (merge commit or fast-forward)
         for (ref_label, base_oid) in &protected_base_oids {
-            if git_is_ancestor(main_repo, head_oid, base_oid) {
+            let is_ancestor = if head_oid == base_oid {
+                true
+            } else {
+                match git_is_ancestor_bounded(main_repo, head_oid, base_oid, deadline) {
+                    BoundedResult::Ready(value) => value,
+                    BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+                }
+            };
+            if is_ancestor {
                 let strategy = if head_oid == base_oid {
                     MergeStrategy::FastForward
                 } else {
                     MergeStrategy::MergeCommit
                 };
-                return MergeVerification::Verified(MergeEvidence {
+                return MergeCheck::of(MergeVerification::Verified(MergeEvidence {
                     repo: repo_slug,
                     pr_number: None,
                     head_oid: head_oid.to_string(),
@@ -2503,69 +2878,93 @@ fn verify_merge_checked(
                     observed_at: time::now_epoch_z(),
                     source: "git_ancestry_verified".to_string(),
                     forge_observation_digest: None,
-                });
+                }));
             }
         }
 
         // 2. Rebase patch-equivalence via `git cherry` (works when commits are reachable in main_repo,
         //    or via patch-id comparison for standalone clones).
-        if git_commit_exists(main_repo, head_oid)
-            && verify_git_cherry_all_applied(main_repo, primary_base_oid, head_oid)
-        {
-            return MergeVerification::Verified(MergeEvidence {
-                repo: repo_slug,
-                pr_number: None,
-                head_oid: head_oid.to_string(),
-                base_branch: primary_base_label.clone(),
-                base_oid: primary_base_oid.clone(),
-                merge_commit_oid: None,
-                strategy: MergeStrategy::Rebase,
-                patch_equivalence: true,
-                observed_at: time::now_epoch_z(),
-                source: "git_cherry_patch_equivalent".to_string(),
-                forge_observation_digest: None,
-            });
+        let commit_in_main = match git_commit_exists_bounded(main_repo, head_oid, deadline) {
+            BoundedResult::Ready(exists) => exists,
+            BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+        };
+        if commit_in_main {
+            let cherry_applied = match verify_git_cherry_all_applied_bounded(
+                main_repo,
+                primary_base_oid,
+                head_oid,
+                deadline,
+            ) {
+                BoundedResult::Ready(applied) => applied,
+                BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+            };
+            if cherry_applied {
+                return MergeCheck::of(MergeVerification::Verified(MergeEvidence {
+                    repo: repo_slug,
+                    pr_number: None,
+                    head_oid: head_oid.to_string(),
+                    base_branch: primary_base_label.clone(),
+                    base_oid: primary_base_oid.clone(),
+                    merge_commit_oid: None,
+                    strategy: MergeStrategy::Rebase,
+                    patch_equivalence: true,
+                    observed_at: time::now_epoch_z(),
+                    source: "git_cherry_patch_equivalent".to_string(),
+                    forge_observation_digest: None,
+                }));
+            }
         }
 
         // For standalone clones whose commits are only in the clone object DB, compare patch-ids
         // between clone's `origin/<base>..HEAD` and `main_repo`'s recent base commits!
-        if !git_commit_exists(main_repo, head_oid)
-            && candidate_dir.join(".git").is_dir()
-            && verify_standalone_clone_patch_equivalence(
+        if !commit_in_main && candidate_dir.join(".git").is_dir() {
+            let equivalent = match verify_standalone_clone_patch_equivalence_bounded(
                 main_repo,
                 candidate_dir,
                 primary_base_oid,
                 head_oid,
-            )
-        {
-            return MergeVerification::Verified(MergeEvidence {
-                repo: repo_slug,
-                pr_number: None,
-                head_oid: head_oid.to_string(),
-                base_branch: primary_base_label.clone(),
-                base_oid: primary_base_oid.clone(),
-                merge_commit_oid: None,
-                strategy: MergeStrategy::Rebase,
-                patch_equivalence: true,
-                observed_at: time::now_epoch_z(),
-                source: "git_patch_id_equivalent".to_string(),
-                forge_observation_digest: None,
-            });
+                deadline,
+            ) {
+                BoundedResult::Ready(eq) => eq,
+                BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+            };
+            if equivalent {
+                return MergeCheck::of(MergeVerification::Verified(MergeEvidence {
+                    repo: repo_slug,
+                    pr_number: None,
+                    head_oid: head_oid.to_string(),
+                    base_branch: primary_base_label.clone(),
+                    base_oid: primary_base_oid.clone(),
+                    merge_commit_oid: None,
+                    strategy: MergeStrategy::Rebase,
+                    patch_equivalence: true,
+                    observed_at: time::now_epoch_z(),
+                    source: "git_patch_id_equivalent".to_string(),
+                    forge_observation_digest: None,
+                }));
+            }
         }
     }
 
     // 3. Authenticated PR merge verification (squash / merge commit via PR metadata)
     if let Some(provider) = pr_provider {
-        match provider.lookup_pr(&repo_slug, branch, head_oid) {
+        if deadline_expired(deadline) {
+            return MergeCheck::BudgetExpired;
+        }
+        let lookup = provider.lookup_pr(&repo_slug, branch, head_oid);
+        if deadline_expired(deadline) {
+            return MergeCheck::BudgetExpired;
+        }
+        match lookup {
             Err(error) => {
-                return MergeVerification::Unavailable(format!(
+                return MergeCheck::of(MergeVerification::Unavailable(format!(
                     "authenticated PR merge verification unavailable (fail-closed): {error}"
-                ));
+                )));
             }
             Ok(None) => {
-                return MergeVerification::NotMerged(
+                return MergeCheck::of(MergeVerification::NotMerged(
                     "no authenticated merged PR found for head commit".to_string(),
-                );
+                ));
             }
             Ok(Some(pr)) => {
                 if !allow_local_only
@@ -2576,82 +2975,100 @@ fn verify_merge_checked(
                             .as_deref()
                             .is_none_or(|digest| digest.trim().is_empty()))
                 {
-                    return MergeVerification::Unavailable(
+                    return MergeCheck::of(MergeVerification::Unavailable(
                         "standalone clone requires a complete authenticated forge observation"
                             .to_string(),
-                    );
+                    ));
                 }
                 // Reject fork / repository collision!
                 if !pr.repo.eq_ignore_ascii_case(&repo_slug) {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "pr_repo_mismatch: expected {repo_slug}, got {}",
                         pr.repo
-                    ));
+                    )));
                 }
                 if let Some(head_repo) = pr.head_repo.as_deref()
                     && !head_repo.eq_ignore_ascii_case(&repo_slug)
                 {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "fork_collision: PR #{} head repo {head_repo} does not match canonical repo {repo_slug}",
                         pr.number
-                    ));
+                    )));
                 }
                 if pr.is_draft {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "pr_is_draft: PR #{} is a draft",
                         pr.number
-                    ));
+                    )));
                 }
                 if !pr.merged || !pr.state.eq_ignore_ascii_case("MERGED") || pr.merged_at.is_none()
                 {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "pr_not_merged: PR #{} state={} merged={}",
                         pr.number, pr.state, pr.merged
-                    ));
+                    )));
                 }
                 if pr.head_oid != head_oid {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "pr_head_oid_mismatch: PR #{} merged head {} != local head {head_oid}",
                         pr.number, pr.head_oid
-                    ));
+                    )));
                 }
                 if pr.base_ref != base_branch {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "pr_base_ref_mismatch: PR #{} targeted {} != {base_branch}",
                         pr.number, pr.base_ref
-                    ));
+                    )));
                 }
                 let Some(merge_commit) = pr.merge_commit_oid.as_deref() else {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "pr_missing_merge_commit: PR #{} has no merge_commit_oid",
                         pr.number
-                    ));
+                    )));
                 };
-                if !git_is_ancestor(main_repo, merge_commit, primary_base_oid) {
-                    return MergeVerification::Unavailable(format!(
+                let merge_in_base = match git_is_ancestor_bounded(
+                    main_repo,
+                    merge_commit,
+                    primary_base_oid,
+                    deadline,
+                ) {
+                    BoundedResult::Ready(value) => value,
+                    BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+                };
+                if !merge_in_base {
+                    return MergeCheck::of(MergeVerification::Unavailable(format!(
                         "merge commit {merge_commit} for PR #{} is not yet in local base {primary_base_oid}; fetch base before reclaiming",
                         pr.number
-                    ));
+                    )));
                 }
                 // Verify patch equivalence between the branch diff and the squash/merge commit!
-                let patch_equiv = verify_squash_or_merge_patch_equivalence(
+                let patch_equiv = match verify_squash_or_merge_patch_equivalence_bounded(
                     main_repo,
                     candidate_dir,
                     primary_base_oid,
                     head_oid,
                     merge_commit,
-                );
+                    deadline,
+                ) {
+                    BoundedResult::Ready(value) => value,
+                    BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+                };
                 if !patch_equiv {
-                    return MergeVerification::NotMerged(format!(
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
                         "patch_equivalence_failed: local head {head_oid} contains changes not represented in merge commit {merge_commit}"
-                    ));
+                    )));
                 }
-                let strategy = if git_is_ancestor(main_repo, head_oid, merge_commit) {
+                let head_in_merge =
+                    match git_is_ancestor_bounded(main_repo, head_oid, merge_commit, deadline) {
+                        BoundedResult::Ready(value) => value,
+                        BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+                    };
+                let strategy = if head_in_merge {
                     MergeStrategy::MergeCommit
                 } else {
                     MergeStrategy::Squash
                 };
-                return MergeVerification::Verified(MergeEvidence {
+                return MergeCheck::of(MergeVerification::Verified(MergeEvidence {
                     repo: repo_slug,
                     pr_number: Some(pr.number),
                     head_oid: head_oid.to_string(),
@@ -2663,17 +3080,27 @@ fn verify_merge_checked(
                     observed_at: time::now_epoch_z(),
                     source: "authenticated_pr_verified".to_string(),
                     forge_observation_digest: pr.observation_digest.clone(),
-                });
+                }));
             }
         }
     }
 
-    MergeVerification::NotMerged(format!(
+    MergeCheck::of(MergeVerification::NotMerged(format!(
         "commit {head_oid} is not verified merged into {base_branch}"
-    ))
+    )))
 }
 
 fn collect_verified_base_oids(main_repo: &Path, base_branch: &str) -> Vec<(String, String)> {
+    match collect_verified_base_oids_bounded(main_repo, base_branch, None) {
+        BoundedResult::Ready(oids) => oids,
+        BoundedResult::BudgetExpired => Vec::new(),
+    }
+}
+
+fn collect_verified_base_oids_from_refs(
+    canonical_refs: &HashMap<String, String>,
+    base_branch: &str,
+) -> Vec<(String, String)> {
     let mut candidates = vec![
         format!("refs/remotes/origin/{base_branch}"),
         format!("refs/heads/{base_branch}"),
@@ -2687,17 +3114,55 @@ fn collect_verified_base_oids(main_repo: &Path, base_branch: &str) -> Vec<(Strin
     let mut out = Vec::new();
     let mut seen = HashSet::new();
     for r in candidates {
-        if let Some(oid) = git_rev_parse(main_repo, &r)
+        if let Some(oid) = canonical_refs.get(&r)
             && seen.insert(oid.clone())
         {
-            out.push((r, oid));
+            out.push((r, oid.clone()));
         }
     }
     out
 }
 
-fn git_rev_parse(repo: &Path, rev: &str) -> Option<String> {
-    let out = Command::new("git")
+fn collect_verified_base_oids_bounded(
+    main_repo: &Path,
+    base_branch: &str,
+    deadline: Option<Instant>,
+) -> BoundedResult<Vec<(String, String)>> {
+    let mut candidates = vec![
+        format!("refs/remotes/origin/{base_branch}"),
+        format!("refs/heads/{base_branch}"),
+    ];
+    for fallback in ["main", "master"] {
+        if fallback != base_branch {
+            candidates.push(format!("refs/remotes/origin/{fallback}"));
+            candidates.push(format!("refs/heads/{fallback}"));
+        }
+    }
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+    for r in candidates {
+        match git_rev_parse_bounded(main_repo, &r, deadline) {
+            BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+            BoundedResult::Ready(Some(oid)) => {
+                if seen.insert(oid.clone()) {
+                    out.push((r, oid));
+                }
+            }
+            BoundedResult::Ready(None) => {}
+        }
+    }
+    BoundedResult::Ready(out)
+}
+
+fn git_rev_parse_bounded(
+    repo: &Path,
+    rev: &str,
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let out = match Command::new("git")
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -2706,17 +3171,36 @@ fn git_rev_parse(repo: &Path, rev: &str) -> Option<String> {
             "--quiet",
             rev,
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(None)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !out.status.success() {
-        return None;
+        return BoundedResult::Ready(None);
     }
     let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if s.is_empty() { None } else { Some(s) }
+    BoundedResult::Ready(if s.is_empty() { None } else { Some(s) })
 }
 
-fn git_commit_exists(repo: &Path, oid: &str) -> bool {
-    Command::new("git")
+fn git_commit_exists_bounded(
+    repo: &Path,
+    oid: &str,
+    deadline: Option<Instant>,
+) -> BoundedResult<bool> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let result = Command::new("git")
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -2724,12 +3208,30 @@ fn git_commit_exists(repo: &Path, oid: &str) -> bool {
             "-e",
             &format!("{oid}^{{commit}}"),
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .is_ok_and(|o| o.status.success())
+        .bounded_output(timeout);
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
+    BoundedResult::Ready(result.is_ok_and(|o| o.status.success()))
 }
 
 fn git_is_ancestor(repo: &Path, ancestor: &str, descendant: &str) -> bool {
-    Command::new("git")
+    match git_is_ancestor_bounded(repo, ancestor, descendant, None) {
+        BoundedResult::Ready(value) => value,
+        BoundedResult::BudgetExpired => false,
+    }
+}
+
+fn git_is_ancestor_bounded(
+    repo: &Path,
+    ancestor: &str,
+    descendant: &str,
+    deadline: Option<Instant>,
+) -> BoundedResult<bool> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let result = Command::new("git")
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -2738,12 +3240,21 @@ fn git_is_ancestor(repo: &Path, ancestor: &str, descendant: &str) -> bool {
             ancestor,
             descendant,
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .is_ok_and(|o| o.status.success())
+        .bounded_output(timeout);
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
+    BoundedResult::Ready(result.is_ok_and(|o| o.status.success()))
 }
 
-fn git_current_branch_optional(repo: &Path) -> Option<String> {
-    let out = Command::new("git")
+fn git_current_branch_optional_bounded(
+    repo: &Path,
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let out = match Command::new("git")
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -2752,17 +3263,37 @@ fn git_current_branch_optional(repo: &Path) -> Option<String> {
             "--short",
             "HEAD",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(None)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !out.status.success() {
-        return None;
+        return BoundedResult::Ready(None);
     }
     let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if s.is_empty() { None } else { Some(s) }
+    BoundedResult::Ready(if s.is_empty() { None } else { Some(s) })
 }
 
-fn verify_git_cherry_all_applied(repo: &Path, base_oid: &str, head_oid: &str) -> bool {
-    let Ok(out) = Command::new("git")
+fn verify_git_cherry_all_applied_bounded(
+    repo: &Path,
+    base_oid: &str,
+    head_oid: &str,
+    deadline: Option<Instant>,
+) -> BoundedResult<bool> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let out = match Command::new("git")
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -2770,71 +3301,131 @@ fn verify_git_cherry_all_applied(repo: &Path, base_oid: &str, head_oid: &str) ->
             base_oid,
             head_oid,
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-    else {
-        return false;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(false)
+            };
+        }
     };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !out.status.success() {
-        return false;
+        return BoundedResult::Ready(false);
     }
     let stdout = String::from_utf8_lossy(&out.stdout);
     let lines: Vec<&str> = stdout.lines().filter(|l| !l.trim().is_empty()).collect();
-    !lines.is_empty() && lines.iter().all(|l| l.starts_with("- "))
+    BoundedResult::Ready(!lines.is_empty() && lines.iter().all(|l| l.starts_with("- ")))
 }
 
-fn compute_patch_id(repo: &Path, diff_args: &[&str]) -> Option<String> {
-    let diff = Command::new("git")
+fn compute_patch_id_bounded(
+    repo: &Path,
+    diff_args: &[&str],
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let diff = match Command::new("git")
         .args(["-C", repo.to_str().unwrap_or(".")])
         .args(diff_args)
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !diff.status.success() || diff.stdout.is_empty() {
-        return None;
+        .bounded_output(timeout)
+    {
+        Ok(diff) => diff,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(None)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
     }
-    let mut child = Command::new("git")
+    if !diff.status.success() || diff.stdout.is_empty() {
+        return BoundedResult::Ready(None);
+    }
+    let mut child = match Command::new("git")
         .args(["patch-id", "--stable"])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
         .spawn()
-        .ok()?;
+    {
+        Ok(child) => child,
+        Err(_) => return BoundedResult::Ready(None),
+    };
     if let Some(mut stdin) = child.stdin.take() {
         use std::io::Write;
         let _ = stdin.write_all(&diff.stdout);
     }
-    let out = child.wait_with_output().ok()?;
-    if !out.status.success() {
-        return None;
+    let out = match child.wait_with_output() {
+        Ok(out) => out,
+        Err(_) => return BoundedResult::Ready(None),
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
     }
-    String::from_utf8_lossy(&out.stdout)
-        .split_whitespace()
-        .next()
-        .map(str::to_string)
+    if !out.status.success() {
+        return BoundedResult::Ready(None);
+    }
+    BoundedResult::Ready(
+        String::from_utf8_lossy(&out.stdout)
+            .split_whitespace()
+            .next()
+            .map(str::to_string),
+    )
 }
 
-fn verify_standalone_clone_patch_equivalence(
+fn verify_standalone_clone_patch_equivalence_bounded(
     main_repo: &Path,
     clone_dir: &Path,
     main_base_oid: &str,
     head_oid: &str,
-) -> bool {
-    let Some(clone_base) = git_rev_parse(clone_dir, "refs/decapod/base")
-        .or_else(|| git_rev_parse(clone_dir, "refs/remotes/origin/HEAD"))
-        .or_else(|| git_rev_parse(clone_dir, "refs/remotes/origin/main"))
-        .or_else(|| git_rev_parse(clone_dir, "refs/remotes/origin/master"))
-    else {
-        return false;
+    deadline: Option<Instant>,
+) -> BoundedResult<bool> {
+    let mut clone_base = None;
+    for rev in [
+        "refs/decapod/base",
+        "refs/remotes/origin/HEAD",
+        "refs/remotes/origin/main",
+        "refs/remotes/origin/master",
+    ] {
+        match git_rev_parse_bounded(clone_dir, rev, deadline) {
+            BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+            BoundedResult::Ready(Some(oid)) => {
+                clone_base = Some(oid);
+                break;
+            }
+            BoundedResult::Ready(None) => {}
+        }
+    }
+    let Some(clone_base) = clone_base else {
+        return BoundedResult::Ready(false);
     };
     if clone_base == head_oid {
-        return git_is_ancestor(main_repo, &clone_base, main_base_oid);
+        return git_is_ancestor_bounded(main_repo, &clone_base, main_base_oid, deadline);
     }
-    let Some(clone_patch) =
-        compute_patch_id(clone_dir, &["diff", &format!("{clone_base}..{head_oid}")])
-    else {
-        return false;
+    let clone_patch = match compute_patch_id_bounded(
+        clone_dir,
+        &["diff", &format!("{clone_base}..{head_oid}")],
+        deadline,
+    ) {
+        BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+        BoundedResult::Ready(Some(pid)) => pid,
+        BoundedResult::Ready(None) => return BoundedResult::Ready(false),
     };
     // Compare against commits in `clone_base..main_base_oid` in main_repo (bounded to last 64 commits)
-    let Ok(log_out) = Command::new("git")
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let log_out = match Command::new("git")
         .args([
             "-C",
             main_repo.to_str().unwrap_or("."),
@@ -2842,25 +3433,40 @@ fn verify_standalone_clone_patch_equivalence(
             "--max-count=64",
             main_base_oid,
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-    else {
-        return false;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(false)
+            };
+        }
     };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !log_out.status.success() {
-        return false;
+        return BoundedResult::Ready(false);
     }
     for commit in String::from_utf8_lossy(&log_out.stdout).lines() {
+        if deadline_expired(deadline) {
+            return BoundedResult::BudgetExpired;
+        }
         let c = commit.trim();
         if c.is_empty() {
             continue;
         }
-        if let Some(pid) = compute_patch_id(main_repo, &["show", "--format=", c])
-            && pid == clone_patch
-        {
-            return true;
+        match compute_patch_id_bounded(main_repo, &["show", "--format=", c], deadline) {
+            BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+            BoundedResult::Ready(Some(pid)) if pid == clone_patch => {
+                return BoundedResult::Ready(true);
+            }
+            BoundedResult::Ready(_) => {}
         }
     }
-    false
+    BoundedResult::Ready(false)
 }
 
 fn verify_squash_or_merge_patch_equivalence(
@@ -2870,30 +3476,76 @@ fn verify_squash_or_merge_patch_equivalence(
     head_oid: &str,
     merge_commit: &str,
 ) -> bool {
+    match verify_squash_or_merge_patch_equivalence_bounded(
+        main_repo,
+        candidate_dir,
+        base_oid,
+        head_oid,
+        merge_commit,
+        None,
+    ) {
+        BoundedResult::Ready(value) => value,
+        BoundedResult::BudgetExpired => false,
+    }
+}
+
+fn verify_squash_or_merge_patch_equivalence_bounded(
+    main_repo: &Path,
+    candidate_dir: &Path,
+    base_oid: &str,
+    head_oid: &str,
+    merge_commit: &str,
+    deadline: Option<Instant>,
+) -> BoundedResult<bool> {
     // 1. Direct ancestry: merge commit literally contains head_oid
-    if git_is_ancestor(main_repo, head_oid, merge_commit) {
-        return true;
+    match git_is_ancestor_bounded(main_repo, head_oid, merge_commit, deadline) {
+        BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+        BoundedResult::Ready(true) => return BoundedResult::Ready(true),
+        BoundedResult::Ready(false) => {}
     }
     // 2. Patch-id equivalence between branch cumulative diff and squash commit diff
-    let merge_patch = compute_patch_id(main_repo, &["show", "--format=", merge_commit]);
-    let branch_repo = if git_commit_exists(main_repo, head_oid) {
+    let merge_patch =
+        match compute_patch_id_bounded(main_repo, &["show", "--format=", merge_commit], deadline) {
+            BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+            BoundedResult::Ready(pid) => pid,
+        };
+    let head_in_main = match git_commit_exists_bounded(main_repo, head_oid, deadline) {
+        BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+        BoundedResult::Ready(exists) => exists,
+    };
+    let branch_repo = if head_in_main {
         main_repo
     } else {
         candidate_dir
     };
-    let branch_base = git_merge_base(branch_repo, base_oid, head_oid)
-        .or_else(|| git_rev_parse(branch_repo, "refs/decapod/base"))
-        .unwrap_or_else(|| base_oid.to_string());
-    let branch_patch = compute_patch_id(
+    let branch_base = match git_merge_base_bounded(branch_repo, base_oid, head_oid, deadline) {
+        BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+        BoundedResult::Ready(Some(base)) => base,
+        BoundedResult::Ready(None) => {
+            match git_rev_parse_bounded(branch_repo, "refs/decapod/base", deadline) {
+                BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+                BoundedResult::Ready(Some(base)) => base,
+                BoundedResult::Ready(None) => base_oid.to_string(),
+            }
+        }
+    };
+    let branch_patch = match compute_patch_id_bounded(
         branch_repo,
         &["diff", &format!("{branch_base}..{head_oid}")],
-    );
+        deadline,
+    ) {
+        BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+        BoundedResult::Ready(pid) => pid,
+    };
     if merge_patch.is_some() && merge_patch == branch_patch {
-        return true;
+        return BoundedResult::Ready(true);
     }
     // 3. Tree equivalence check: diff between head_oid and base_oid has zero unmerged changes
     //    if merge-tree or file diff shows every changed path in branch matches merge_commit tree
-    if let Ok(changed) = Command::new("git")
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let changed = match Command::new("git")
         .args([
             "-C",
             branch_repo.to_str().unwrap_or("."),
@@ -2901,43 +3553,92 @@ fn verify_squash_or_merge_patch_equivalence(
             "--name-only",
             &format!("{branch_base}..{head_oid}"),
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-        && changed.status.success()
+        .bounded_output(timeout)
     {
+        Ok(changed) => changed,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(false)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
+    if changed.status.success() {
         let files: Vec<String> = String::from_utf8_lossy(&changed.stdout)
             .lines()
             .map(str::trim)
             .filter(|l| !l.is_empty())
             .map(str::to_string)
             .collect();
-        if !files.is_empty() && git_commit_exists(main_repo, head_oid) {
-            let all_match = files.iter().all(|f| {
-                let b_blob = git_rev_parse(main_repo, &format!("{head_oid}:{f}"));
-                let m_blob = git_rev_parse(main_repo, &format!("{merge_commit}:{f}"));
-                b_blob == m_blob
-            });
+        if !files.is_empty() && head_in_main {
+            let mut all_match = true;
+            for f in &files {
+                let b_blob =
+                    match git_rev_parse_bounded(main_repo, &format!("{head_oid}:{f}"), deadline) {
+                        BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+                        BoundedResult::Ready(blob) => blob,
+                    };
+                let m_blob = match git_rev_parse_bounded(
+                    main_repo,
+                    &format!("{merge_commit}:{f}"),
+                    deadline,
+                ) {
+                    BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+                    BoundedResult::Ready(blob) => blob,
+                };
+                if b_blob != m_blob {
+                    all_match = false;
+                    break;
+                }
+            }
             if all_match {
-                return true;
+                return BoundedResult::Ready(true);
             }
         }
     }
-    false
+    BoundedResult::Ready(false)
 }
 
-fn git_merge_base(repo: &Path, a: &str, b: &str) -> Option<String> {
-    let out = Command::new("git")
+fn git_merge_base_bounded(
+    repo: &Path,
+    a: &str,
+    b: &str,
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let out = match Command::new("git")
         .args(["-C", repo.to_str().unwrap_or("."), "merge-base", a, b])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(None)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !out.status.success() {
-        return None;
+        return BoundedResult::Ready(None);
     }
     let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if s.is_empty() { None } else { Some(s) }
+    BoundedResult::Ready(if s.is_empty() { None } else { Some(s) })
 }
 
 /// Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones.
-/// Returns `Some((reason, detail))` when the workspace MUST be preserved.
+/// Returns `UniquenessCheck::Preserve(reason, detail)` when the workspace MUST be preserved,
+/// or `UniquenessCheck::BudgetExpired` when the cooperative planning deadline expires.
+#[allow(clippy::too_many_arguments)]
 fn check_uniqueness_preservation(
     main_repo: &Path,
     dir_path: &Path,
@@ -2945,137 +3646,221 @@ fn check_uniqueness_preservation(
     is_standalone_clone: bool,
     base_branch: &str,
     merge_evidence: Option<&MergeEvidence>,
-) -> Option<(String, String)> {
+    deadline: Option<Instant>,
+    canonical_refs_cache: &mut Option<Result<HashMap<String, String>, String>>,
+) -> UniquenessCheck {
     if matching_wt.is_none() && !is_standalone_clone {
-        return None;
+        return UniquenessCheck::Clean;
+    }
+    if deadline_expired(deadline) {
+        return UniquenessCheck::BudgetExpired;
     }
 
     // Dirty and untracked data always prevent reclamation.
-    match workspace::worktree_is_dirty(dir_path) {
+    let Some(status_timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return UniquenessCheck::BudgetExpired;
+    };
+    match workspace::worktree_is_dirty_with_timeout(dir_path, status_timeout) {
+        Ok(_) if deadline_expired(deadline) => return UniquenessCheck::BudgetExpired,
         Ok(true) => {
-            return Some((
+            return UniquenessCheck::Preserve(
                 "dirty_workspace".to_string(),
                 "workspace contains tracked or untracked changes; preserve or review them before reclamation".to_string(),
-            ));
+            );
         }
         Ok(false) => {}
         Err(error) => {
-            return Some((
+            if deadline_expired(deadline) {
+                return UniquenessCheck::BudgetExpired;
+            }
+            return UniquenessCheck::Preserve(
                 "workspace_status_unavailable".to_string(),
                 format!("could not establish that the workspace is clean: {error}"),
-            ));
+            );
         }
     }
 
     // 2. Hidden index flags (`git ls-files -v`: assume-unchanged `h`, skip-worktree `S`)
-    if let Some(flagged) = check_hidden_index_flags(dir_path) {
-        return Some((
-            "hidden_index_flags".to_string(),
-            format!(
-                "workspace index has hidden assume-unchanged/skip-worktree entries ({flagged}); --force never discards hidden index state"
-            ),
-        ));
+    match check_hidden_index_flags(dir_path, deadline) {
+        BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+        BoundedResult::Ready(Some(flagged)) => {
+            return UniquenessCheck::Preserve(
+                "hidden_index_flags".to_string(),
+                format!(
+                    "workspace index has hidden assume-unchanged/skip-worktree entries ({flagged}); --force never discards hidden index state"
+                ),
+            );
+        }
+        BoundedResult::Ready(None) => {}
     }
 
     // 3. Submodule changes
-    if let Some(sub) = check_dirty_submodules(dir_path) {
-        return Some((
-            "dirty_submodule".to_string(),
-            format!(
-                "workspace contains modified or uninitialized submodule state ({sub}); preserving workspace"
-            ),
-        ));
+    match check_dirty_submodules(dir_path, deadline) {
+        BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+        BoundedResult::Ready(Some(sub)) => {
+            return UniquenessCheck::Preserve(
+                "dirty_submodule".to_string(),
+                format!(
+                    "workspace contains modified or uninitialized submodule state ({sub}); preserving workspace"
+                ),
+            );
+        }
+        BoundedResult::Ready(None) => {}
     }
 
     // 4. Stashes (`refs/stash`): NEVER bypassed by --force.
-    let wt_branch = matching_wt
+    let wt_branch = match matching_wt
         .and_then(|w| w.branch.as_deref())
         .map(|b| b.strip_prefix("refs/heads/").unwrap_or(b))
         .map(str::to_string)
-        .or_else(|| git_current_branch_optional(dir_path));
-    if let Some(stash_detail) =
-        check_unclaimed_stashes(dir_path, is_standalone_clone, wt_branch.as_deref())
     {
-        return Some((
-            "unclaimed_stash".to_string(),
-            format!(
-                "workspace has unapplied stash entries ({stash_detail}); --force never discards stashes"
-            ),
-        ));
+        Some(branch) => Some(branch),
+        None => match git_current_branch_optional_bounded(dir_path, deadline) {
+            BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+            BoundedResult::Ready(branch) => branch,
+        },
+    };
+    let linked_repo_has_no_stash = !is_standalone_clone
+        && canonical_refs_cache
+            .as_ref()
+            .and_then(|res| res.as_ref().ok())
+            .is_some_and(|refs| !refs.contains_key("refs/stash"));
+    if !linked_repo_has_no_stash {
+        match check_unclaimed_stashes(
+            dir_path,
+            is_standalone_clone,
+            wt_branch.as_deref(),
+            deadline,
+        ) {
+            BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+            BoundedResult::Ready(Some(stash_detail)) => {
+                return UniquenessCheck::Preserve(
+                    "unclaimed_stash".to_string(),
+                    format!(
+                        "workspace has unapplied stash entries ({stash_detail}); --force never discards stashes"
+                    ),
+                );
+            }
+            BoundedResult::Ready(None) => {}
+        }
     }
 
     // 5. Extra local refs / tags in standalone clones: NEVER bypassed by --force.
-    let verified_base_oid = merge_evidence.map(|e| e.base_oid.clone()).or_else(|| {
-        collect_verified_base_oids(main_repo, base_branch)
-            .into_iter()
-            .next()
-            .map(|(_, oid)| oid)
-    });
-    let merged_head_oid = merge_evidence
-        .map(|e| e.head_oid.clone())
-        .or_else(|| git_rev_parse(dir_path, "HEAD"));
-    if is_standalone_clone
-        && let Some(extra) = check_extra_local_refs(
+    let verified_base_oid = match merge_evidence.map(|e| e.base_oid.clone()) {
+        Some(oid) => Some(oid),
+        None => match collect_verified_base_oids_bounded(main_repo, base_branch, deadline) {
+            BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+            BoundedResult::Ready(oids) => oids.into_iter().next().map(|(_, oid)| oid),
+        },
+    };
+    let merged_head_oid = match merge_evidence.map(|e| e.head_oid.clone()) {
+        Some(oid) => Some(oid),
+        None => match git_rev_parse_bounded(dir_path, "HEAD", deadline) {
+            BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+            BoundedResult::Ready(oid) => oid,
+        },
+    };
+    if is_standalone_clone {
+        match check_extra_local_refs(
             main_repo,
             dir_path,
             verified_base_oid.as_deref(),
             merged_head_oid.as_deref(),
-        )
-    {
-        return Some((
-            "extra_local_refs".to_string(),
-            format!(
-                "standalone clone contains unmerged local branches or tags ({extra}); --force never discards unique refs"
-            ),
-        ));
+            deadline,
+            canonical_refs_cache,
+        ) {
+            BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+            BoundedResult::Ready(Some(extra)) => {
+                return UniquenessCheck::Preserve(
+                    "extra_local_refs".to_string(),
+                    format!(
+                        "standalone clone contains unmerged local branches or tags ({extra}); --force never discards unique refs"
+                    ),
+                );
+            }
+            BoundedResult::Ready(None) => {}
+        }
     }
 
     // 6. Reflog-only unique commits (e.g. commits orphaned by `git reset --hard`): NEVER bypassed.
-    if let Some(reflog_oid) = check_reflog_unique_commits(
+    match check_reflog_unique_commits(
         main_repo,
         dir_path,
         verified_base_oid.as_deref(),
         merged_head_oid.as_deref(),
         is_standalone_clone,
+        deadline,
     ) {
-        return Some((
-            "reflog_unique_commits".to_string(),
-            format!(
-                "workspace reflog could not be verified redundant ({reflog_oid}); preserving reflog-only work"
-            ),
-        ));
+        BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
+        BoundedResult::Ready(Some(reflog_oid)) => {
+            return UniquenessCheck::Preserve(
+                "reflog_unique_commits".to_string(),
+                format!(
+                    "workspace reflog could not be verified redundant ({reflog_oid}); preserving reflog-only work"
+                ),
+            );
+        }
+        BoundedResult::Ready(None) => {}
     }
 
     // 7. Ignored non-reproducible assets (signing keys, offline models, evidence, .env, user data): NEVER bypassed.
-    let ignored_assets = workspace_storage::find_ignored_nonreproducible_assets(dir_path);
+    let Some(ignored_assets) =
+        workspace_storage::find_ignored_nonreproducible_assets_until(dir_path, deadline)
+    else {
+        return UniquenessCheck::BudgetExpired;
+    };
     if !ignored_assets.is_empty() {
         let preview: Vec<String> = ignored_assets
             .iter()
             .take(4)
             .map(|a| format!("{} ({})", a.relative_path, a.reason))
             .collect();
-        return Some((
+        return UniquenessCheck::Preserve(
             "ignored_nonreproducible_assets".to_string(),
             format!(
                 "workspace contains ignored non-reproducible assets [{}]; --force never deletes non-reproducible assets",
                 preview.join(", ")
             ),
-        ));
+        );
     }
 
-    None
+    if deadline_expired(deadline) {
+        return UniquenessCheck::BudgetExpired;
+    }
+
+    UniquenessCheck::Clean
 }
 
-fn check_hidden_index_flags(dir_path: &Path) -> Option<String> {
-    let out = Command::new("git")
+fn check_hidden_index_flags(
+    dir_path: &Path,
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let out = match Command::new("git")
         .args(["-C", dir_path.to_str().unwrap_or("."), "ls-files", "-v"])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !out.status.success() {
-        return None;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(None)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
     }
-    let flagged: Vec<&str> = std::str::from_utf8(&out.stdout)
-        .ok()?
+    if !out.status.success() {
+        return BoundedResult::Ready(None);
+    }
+    let Ok(stdout) = std::str::from_utf8(&out.stdout) else {
+        return BoundedResult::Ready(None);
+    };
+    let flagged: Vec<&str> = stdout
         .lines()
         .filter(|line| {
             let mut chars = line.chars();
@@ -3087,18 +3872,27 @@ fn check_hidden_index_flags(dir_path: &Path) -> Option<String> {
         })
         .take(5)
         .collect();
-    if flagged.is_empty() {
+    BoundedResult::Ready(if flagged.is_empty() {
         None
     } else {
         Some(flagged.join(", "))
-    }
+    })
 }
 
-fn check_dirty_submodules(dir_path: &Path) -> Option<String> {
-    if !dir_path.join(".gitmodules").is_file() {
-        return None;
+fn check_dirty_submodules(
+    dir_path: &Path,
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
     }
-    let out = Command::new("git")
+    if !dir_path.join(".gitmodules").is_file() {
+        return BoundedResult::Ready(None);
+    }
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let out = match Command::new("git")
         .args([
             "-C",
             dir_path.to_str().unwrap_or("."),
@@ -3106,43 +3900,73 @@ fn check_dirty_submodules(dir_path: &Path) -> Option<String> {
             "status",
             "--recursive",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
-    if !out.status.success() {
-        return Some("submodule status unavailable".to_string());
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(None)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
     }
-    let dirty: Vec<&str> = std::str::from_utf8(&out.stdout)
-        .ok()?
+    if !out.status.success() {
+        return BoundedResult::Ready(Some("submodule status unavailable".to_string()));
+    }
+    let Ok(stdout) = std::str::from_utf8(&out.stdout) else {
+        return BoundedResult::Ready(None);
+    };
+    let dirty: Vec<&str> = stdout
         .lines()
         .filter(|line| line.starts_with('+') || line.starts_with('U'))
         .take(4)
         .collect();
-    if dirty.is_empty() {
+    BoundedResult::Ready(if dirty.is_empty() {
         None
     } else {
         Some(dirty.join(", "))
-    }
+    })
 }
 
 fn check_unclaimed_stashes(
     dir_path: &Path,
     is_standalone_clone: bool,
     branch_name: Option<&str>,
-) -> Option<String> {
-    let out = Command::new("git")
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let out = match Command::new("git")
         .args(["-C", dir_path.to_str().unwrap_or("."), "stash", "list"])
-        .bounded_output(CONTROL_TIMEOUT)
-        .ok()?;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(None)
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !out.status.success() || out.stdout.is_empty() {
-        return None;
+        return BoundedResult::Ready(None);
     }
     let stdout = String::from_utf8_lossy(&out.stdout);
     let lines: Vec<&str> = stdout.lines().filter(|l| !l.trim().is_empty()).collect();
     if lines.is_empty() {
-        return None;
+        return BoundedResult::Ready(None);
     }
     if is_standalone_clone {
-        return Some(lines[0].to_string());
+        return BoundedResult::Ready(Some(lines[0].to_string()));
     }
     // In a linked worktree, `refs/stash` is shared with the main repo. Only block
     // if a stash references this worktree's branch (e.g. `WIP on <branch>:` or `On <branch>:`).
@@ -3151,11 +3975,60 @@ fn check_unclaimed_stashes(
             if line.contains(&format!("WIP on {branch}:"))
                 || line.contains(&format!("On {branch}:"))
             {
-                return Some((*line).to_string());
+                return BoundedResult::Ready(Some((*line).to_string()));
             }
         }
     }
-    None
+    BoundedResult::Ready(None)
+}
+
+fn load_canonical_refs(
+    main_repo: &Path,
+    deadline: Option<Instant>,
+) -> BoundedResult<Result<HashMap<String, String>, String>> {
+    let unavailable =
+        || "could not read the complete canonical repository Git ref inventory".to_string();
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let output = match Command::new("git")
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(main_repo)
+        .args(["for-each-ref", "--format=%(refname) %(objectname)"])
+        .bounded_output(timeout)
+    {
+        Ok(output) => output,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(Err(unavailable()))
+            };
+        }
+    };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
+    if !output.status.success() || !output.stderr.is_empty() {
+        return BoundedResult::Ready(Err(unavailable()));
+    }
+    let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
+        return BoundedResult::Ready(Err(unavailable()));
+    };
+    let mut refs = HashMap::new();
+    for line in stdout.lines() {
+        if deadline_expired(deadline) {
+            return BoundedResult::BudgetExpired;
+        }
+        let mut fields = line.split_whitespace();
+        let (Some(reference), Some(oid), None) = (fields.next(), fields.next(), fields.next())
+        else {
+            return BoundedResult::Ready(Err(unavailable()));
+        };
+        refs.insert(reference.to_string(), oid.to_string());
+    }
+    BoundedResult::Ready(Ok(refs))
 }
 
 fn check_extra_local_refs(
@@ -3163,9 +4036,26 @@ fn check_extra_local_refs(
     clone_dir: &Path,
     verified_base_oid: Option<&str>,
     merged_head_oid: Option<&str>,
-) -> Option<String> {
+    deadline: Option<Instant>,
+    canonical_refs_cache: &mut Option<Result<HashMap<String, String>, String>>,
+) -> BoundedResult<Option<String>> {
     let unavailable = || "could not read the complete standalone Git ref inventory".to_string();
-    let Ok(output) = Command::new("git")
+    if canonical_refs_cache.is_none() {
+        match load_canonical_refs(main_repo, deadline) {
+            BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+            BoundedResult::Ready(loaded) => *canonical_refs_cache = Some(loaded),
+        }
+    }
+    let canonical_refs = match canonical_refs_cache.as_ref() {
+        Some(Ok(refs)) => refs,
+        Some(Err(err)) => return BoundedResult::Ready(Some(err.clone())),
+        None => return BoundedResult::Ready(Some(unavailable())),
+    };
+
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
+    let output = match Command::new("git")
         .arg("--no-replace-objects")
         .arg("-C")
         .arg(clone_dir)
@@ -3173,32 +4063,63 @@ fn check_extra_local_refs(
             "for-each-ref",
             "--format=%(refname) %(objectname) %(objecttype)",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-    else {
-        return Some(unavailable());
+        .bounded_output(timeout)
+    {
+        Ok(output) => output,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(Some(unavailable()))
+            };
+        }
     };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !output.status.success() || !output.stderr.is_empty() {
-        return Some(unavailable());
+        return BoundedResult::Ready(Some(unavailable()));
     }
     let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
-        return Some(unavailable());
+        return BoundedResult::Ready(Some(unavailable()));
     };
     let mut extras = Vec::new();
     for line in stdout.lines() {
+        if deadline_expired(deadline) {
+            return BoundedResult::BudgetExpired;
+        }
         let fields = line.split_whitespace().collect::<Vec<_>>();
         let &[reference, oid, object_type] = fields.as_slice() else {
-            return Some(unavailable());
+            return BoundedResult::Ready(Some(unavailable()));
         };
-        let locally_integrated = object_type == "commit"
+        // Fast path: exact (refname, objectname) match in the canonical repository
+        // covers inherited tags, mirrored branches, and mirrored custom refs in O(1).
+        if canonical_refs.get(reference).map(String::as_str) == Some(oid) {
+            continue;
+        }
+        // Tags and custom namespaces can hold unique metadata even if they
+        // point into integrated history. Preserve them unless already mirrored above.
+        let locally_integrated = if object_type == "commit"
             && (reference.starts_with("refs/heads/")
                 || reference.starts_with("refs/remotes/origin/")
                 || reference == "refs/decapod/base")
-            && (merged_head_oid.is_some_and(|head| head == oid)
-                || verified_base_oid
-                    .is_some_and(|base| base == oid || git_is_ancestor(main_repo, oid, base)));
-        // Tags and custom namespaces can hold unique metadata even if they
-        // point into integrated history. Preserve them unless already mirrored.
-        if locally_integrated || git_rev_parse(main_repo, reference).as_deref() == Some(oid) {
+        {
+            if merged_head_oid.is_some_and(|head| head == oid)
+                || verified_base_oid.is_some_and(|base| base == oid)
+            {
+                true
+            } else if let Some(base) = verified_base_oid {
+                match git_is_ancestor_bounded(main_repo, oid, base, deadline) {
+                    BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+                    BoundedResult::Ready(is_ancestor) => is_ancestor,
+                }
+            } else {
+                false
+            }
+        } else {
+            false
+        };
+        if locally_integrated {
             continue;
         }
         extras.push(format!("{reference}@{oid:.8}"));
@@ -3206,7 +4127,7 @@ fn check_extra_local_refs(
             break;
         }
     }
-    (!extras.is_empty()).then(|| extras.join(", "))
+    BoundedResult::Ready((!extras.is_empty()).then(|| extras.join(", ")))
 }
 
 fn check_reflog_unique_commits(
@@ -3215,8 +4136,12 @@ fn check_reflog_unique_commits(
     verified_base_oid: Option<&str>,
     merged_head_oid: Option<&str>,
     is_standalone_clone: bool,
-) -> Option<String> {
+    deadline: Option<Instant>,
+) -> BoundedResult<Option<String>> {
     let unavailable = || "could not read the complete workspace reflog inventory".to_string();
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return BoundedResult::BudgetExpired;
+    };
     let mut command = Command::new("git");
     command
         .arg("--no-replace-objects")
@@ -3226,22 +4151,37 @@ fn check_reflog_unique_commits(
     if is_standalone_clone {
         command.arg("--all");
     }
-    let Ok(output) = command.arg("HEAD").bounded_output(CONTROL_TIMEOUT) else {
-        return Some(unavailable());
+    let output = match command.arg("HEAD").bounded_output(timeout) {
+        Ok(output) => output,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                BoundedResult::BudgetExpired
+            } else {
+                BoundedResult::Ready(Some(unavailable()))
+            };
+        }
     };
+    if deadline_expired(deadline) {
+        return BoundedResult::BudgetExpired;
+    }
     if !output.status.success() || !output.stderr.is_empty() {
-        return Some(unavailable());
+        return BoundedResult::Ready(Some(unavailable()));
     }
     let Ok(stdout) = std::str::from_utf8(&output.stdout) else {
-        return Some(unavailable());
+        return BoundedResult::Ready(Some(unavailable()));
     };
     // A truncated history gives no uniqueness proof. Linked checkouts use
     // their checkout-specific HEAD reflog, while clones own all their reflogs.
     if stdout.lines().count() > 128 {
-        return Some("workspace reflog exceeds the bounded verification limit".to_string());
+        return BoundedResult::Ready(Some(
+            "workspace reflog exceeds the bounded verification limit".to_string(),
+        ));
     }
     let mut seen = HashSet::new();
     for line in stdout.lines() {
+        if deadline_expired(deadline) {
+            return BoundedResult::BudgetExpired;
+        }
         let oid = line.trim();
         if oid.is_empty() || !seen.insert(oid.to_string()) {
             continue;
@@ -3249,24 +4189,38 @@ fn check_reflog_unique_commits(
         if merged_head_oid.is_some_and(|h| h == oid) {
             continue;
         }
-        if let Some(base) = verified_base_oid
-            && (oid == base || git_is_ancestor(main_repo, oid, base))
-        {
-            continue;
+        if let Some(base) = verified_base_oid {
+            if oid == base {
+                continue;
+            }
+            match git_is_ancestor_bounded(main_repo, oid, base, deadline) {
+                BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+                BoundedResult::Ready(true) => continue,
+                BoundedResult::Ready(false) => {}
+            }
         }
         // Also check ancestry in candidate dir against merged_head_oid (if merged_head_oid
         // was verified merged, its ancestors are part of the merged PR history!)
-        if let Some(head) = merged_head_oid
-            && git_is_ancestor(dir_path, oid, head)
-        {
-            continue;
+        if let Some(head) = merged_head_oid {
+            match git_is_ancestor_bounded(dir_path, oid, head, deadline) {
+                BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
+                BoundedResult::Ready(true) => continue,
+                BoundedResult::Ready(false) => {}
+            }
         }
-        return Some(oid.to_string());
+        return BoundedResult::Ready(Some(oid.to_string()));
     }
-    None
+    BoundedResult::Ready(None)
 }
 
-fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyBackfillEntry {
+fn build_legacy_backfill_entry_until(
+    dir_path: &Path,
+    persisted_path: &str,
+    deadline: Option<Instant>,
+) -> Option<LegacyBackfillEntry> {
+    if deadline_expired(deadline) {
+        return None;
+    }
     let detected_kind = if dir_path.join(".git").is_file() {
         "linked_worktree"
     } else if dir_path.join(".git").is_dir() {
@@ -3274,12 +4228,33 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
     } else {
         "plain_directory"
     };
-    let branch = git_current_branch_optional(dir_path);
-    let dirty = workspace::worktree_is_dirty(dir_path).unwrap_or(true);
+    let branch = match git_current_branch_optional_bounded(dir_path, deadline) {
+        BoundedResult::Ready(branch) => branch,
+        BoundedResult::BudgetExpired => return None,
+    };
+    let dirty_timeout = remaining_timeout(deadline, CONTROL_TIMEOUT)?;
+    let dirty = match workspace::worktree_is_dirty_with_timeout(dir_path, dirty_timeout) {
+        Ok(dirty) => {
+            if deadline_expired(deadline) {
+                return None;
+            }
+            dirty
+        }
+        Err(_) => {
+            if deadline_expired(deadline) {
+                return None;
+            }
+            true
+        }
+    };
     let ignored_assets =
-        !workspace_storage::find_ignored_nonreproducible_assets(dir_path).is_empty();
-    let usage = workspace_storage::measure_directory_bytes(dir_path);
-    LegacyBackfillEntry {
+        !workspace_storage::find_ignored_nonreproducible_assets_until(dir_path, deadline)?
+            .is_empty();
+    let usage = workspace_storage::measure_directory_bytes_until(dir_path, deadline)?;
+    if deadline_expired(deadline) {
+        return None;
+    }
+    Some(LegacyBackfillEntry {
         path: persisted_path.to_string(),
         detected_kind: detected_kind.to_string(),
         state: ManagedResourceState::LegacyUnverified,
@@ -3296,11 +4271,17 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
                 "Archive needed artifacts, then remove `{persisted_path}` explicitly if no longer required."
             ),
         ],
-    }
+    })
 }
 
-fn load_worktree_index(main_repo: &Path) -> Result<HashMap<PathBuf, WorktreeInfo>, DecapodError> {
-    let worktrees_output = Command::new("git")
+fn load_worktree_index_bounded(
+    main_repo: &Path,
+    deadline: Option<Instant>,
+) -> Result<BoundedResult<HashMap<PathBuf, WorktreeInfo>>, DecapodError> {
+    let Some(timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
+        return Ok(BoundedResult::BudgetExpired);
+    };
+    let worktrees_output = match Command::new("git")
         .args([
             "-C",
             main_repo.to_str().unwrap_or("."),
@@ -3308,8 +4289,19 @@ fn load_worktree_index(main_repo: &Path) -> Result<HashMap<PathBuf, WorktreeInfo
             "list",
             "--porcelain",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .map_err(DecapodError::IoError)?;
+        .bounded_output(timeout)
+    {
+        Ok(out) => out,
+        Err(error) => {
+            if deadline_expired(deadline) {
+                return Ok(BoundedResult::BudgetExpired);
+            }
+            return Err(DecapodError::IoError(error));
+        }
+    };
+    if deadline_expired(deadline) {
+        return Ok(BoundedResult::BudgetExpired);
+    }
 
     if !worktrees_output.status.success() {
         return Err(DecapodError::ValidationError(format!(
@@ -3346,7 +4338,7 @@ fn load_worktree_index(main_repo: &Path) -> Result<HashMap<PathBuf, WorktreeInfo
             head: current_head,
         });
     }
-    Ok(worktrees)
+    Ok(BoundedResult::Ready(worktrees))
 }
 
 fn normalize_path_for_compare(path: &Path) -> PathBuf {
@@ -3370,10 +4362,8 @@ fn branch_contains_any_todo_id_or_hash(name: &str, active_refs: &[AssignedTodoRe
     })
 }
 
-fn budget_exceeded(started: Instant, evaluated: usize, options: &GcOptions) -> bool {
-    if let Some(max_wall) = options.max_wall_clock
-        && started.elapsed() >= max_wall
-    {
+fn budget_exceeded(deadline: Option<Instant>, evaluated: usize, options: &GcOptions) -> bool {
+    if deadline_expired(deadline) {
         return true;
     }
     if let Some(max_cands) = options.max_candidates

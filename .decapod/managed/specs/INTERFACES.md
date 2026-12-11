@@ -1,3 +1,9 @@
+## Cooperative Deadline Storage Scans & Truthful Single-Candidate GC Budget Reporting (#2281)
+
+- **Workspace storage deadline APIs (`src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Exposes `pub fn measure_directory_bytes_until(root: &Path, deadline: Option<Instant>) -> Option<DirectoryByteUsage>`, `pub fn measure_directory_bytes_with_seen_until(root: &Path, seen_inodes: &mut HashSet<(u64, u64)>, deadline: Option<Instant>) -> Option<DirectoryByteUsage>`, `pub fn git_tracked_files_until(checkout_root: &Path, deadline: Option<Instant>) -> Option<HashSet<PathBuf>>`, `pub fn find_ignored_nonreproducible_assets_until(checkout_root: &Path, deadline: Option<Instant>) -> Option<Vec<IgnoredAssetFinding>>`, and `pub(crate) fn workspace::worktree_is_dirty_with_timeout(path: &Path, timeout: Duration) -> Result<bool, DecapodError>` while keeping existing unbounded wrappers (`measure_directory_bytes`, `measure_directory_bytes_with_seen`, `git_tracked_files`, `find_ignored_nonreproducible_assets`, `worktree_is_dirty`) intact.
+- **`GcReport` budget accounting contract (`src/decapod/core/workspace_gc.rs`)**: Preserves the existing `GcOptions` and `GcReport` JSON/Rust schemas (`budget_exhausted`, `evaluated_candidates`, `remaining_candidates`, `elapsed_ms`, `physical_bytes_reclaimed`, `apparent_bytes_reclaimed`, `reclaimed`, `would_reclaim`, `skipped`, `legacy_plan`) and guarantees that an over-budget candidate during planning (including a single candidate) sets `budget_exhausted = true`, keeps `remaining_candidates >= 1`, omits partial byte totals and incomplete classifications, and preserves disk and ledger state for subsequent retry.
+- **Regression coverage (`src/decapod/core/workspace_storage.rs`, `tests/workspace_gc_storage_2034_2035.rs`)**: `cooperative_directory_byte_scan_defers_without_partial_totals_after_deadline`, `final_slow_clone_is_preserved_and_can_retry_after_budget_expiry`, and `expired_budget_defers_single_scratch_candidate_and_recovers_on_retry` verify expired-deadline deferral, truthful accounting, inherited-tag batched ref verification, unique-ref preservation on retry, and final receipt-backed reclamation.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3103,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `b84d559ec1d8190fbab1923afba256dc6e6c80486565b862d78eaf0b64914470`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

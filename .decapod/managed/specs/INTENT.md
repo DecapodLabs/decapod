@@ -1,3 +1,10 @@
+## Cooperative Single-Candidate Wall-Clock Budgeting for Daemonless Workspace GC (#2281)
+
+Extends `#2034` and `#2168`'s bounded daemonless workspace garbage collector so a single expensive candidate (such as a standalone clone with hundreds of inherited tags, slow forge merge verification, or a large directory tree) cannot silently overrun `max_wall_clock` and report `budget_exhausted = false`:
+- **One shared planning deadline across all phases (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Carries one `Instant` deadline from entry through forge lookup, Git ref/merge/uniqueness checks, legacy backfill scans, and recursive directory byte accounting (`measure_directory_bytes_until`, `find_ignored_nonreproducible_assets_until`). Any candidate whose planning crosses the deadline is deferred intact with zero partial byte totals, zero premature skips or ledger transitions, `budget_exhausted = true`, and truthful `remaining_candidates` (including with a single candidate).
+- **Batched canonical ref comparison without weakening uniqueness protection**: Loads canonical repository refs once per GC pass via `git --no-replace-objects for-each-ref` and checks exact `(refname, objectname)` matches before falling back to per-ref ancestry checks, preserving every unique branch, annotated tag, custom ref namespace, reflog-only commit, and ignored non-reproducible asset while eliminating redundant per-ref subprocess storms.
+- **Safe retry and honest boundary reporting**: Deferred candidates remain recoverable on subsequent passes without mutating disk or ledger state; cooperative traversal checks the deadline between entries while acknowledging that an individual blocking filesystem call or already-admitted cleanup effect may still run past the planning deadline and will still set `budget_exhausted = true`.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1717,7 +1724,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `b84d559ec1d8190fbab1923afba256dc6e6c80486565b862d78eaf0b64914470`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
