@@ -7,6 +7,7 @@ pub mod action_admission;
 pub mod agent_eval;
 pub mod agent_interop;
 pub mod analyze;
+pub mod anneal_pilot;
 pub mod ansi;
 pub mod artifact_clarity;
 pub mod assets;
