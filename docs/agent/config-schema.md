@@ -427,6 +427,11 @@ independently authenticated decision receipt, and consumes it autonomously under
 its own `basic`-trust agent identity:
 
 ```console
+# Native local WebAuthn (Passkey / Touch ID / Windows Hello / FIDO2) ceremony (zero human CLI or Cloud required):
+decapod govern policy request
+# Headless / remote SSH host (prints localhost URL for `ssh -L <port>:127.0.0.1:<port>`):
+decapod govern policy request --no-browser --bind-port 8443
+# Or consume an independently authenticated receipt directly:
 decapod govern policy consume --receipt <path-or-json>
 # or from a live maintainer GitHub PR approval referencing <transition-id>:
 decapod govern policy consume --github-pr <pr-number>
@@ -476,7 +481,37 @@ tuple under scope `repo.pr-readiness.v1`.
 
 #### Independently Authenticated Decision Receipt Carriers (Local, CI, and Decapod Cloud)
 
-1. **Maintainer-signed Ed25519 receipt:** Maintain trusted public keys in
+1. **Native local WebAuthn (`ES256`, `UV=1`, `UP=1`) ceremony (`decapod govern policy request`):**
+   Executable by any `basic`-trust agent without human CLI execution, manual
+   key generation, manual receipt JSON construction, or Cloud dependency. The
+   agent starts an ephemeral, daemonless loopback ceremony on `127.0.0.1`
+   (`http://localhost:<port>/approve/<request-id>`), hardened with strict
+   `Host`, `Origin`, `Sec-Fetch-Site`, and per-ceremony CSRF token checks.
+   - **Desktop environments:** Opens the approval page in the maintainer's browser
+     showing the exact repository, scope, base/head SHAs, tree OID, transition ID,
+     proof-relevant changed paths, and expiry. On first solo-local use (when no
+     repository signers are pinned on `{base}`), one click enrolls a hardware/OS
+     Passkey (Touch ID / Windows Hello / FIDO2) into
+     `~/.config/decapod/maintainer-signers.json` (`webauthn_keys`, mode `0600`)
+     with mandatory `UP=1` and `UV=1`, then signs the exact transition challenge.
+     If `.decapod/repository-policy-signers.json` is pinned on `{base}`, local
+     enrollment is disabled and only pinned repository signers are accepted.
+   - **Headless / SSH environments:** Passing `--no-browser` (or setting
+     `DECAPOD_NO_BROWSER=1` / `DECAPOD_HEADLESS=1` / running over SSH without a
+     display) prints the exact `http://localhost:<port>/approve/<request-id>` URL
+     and `ssh -L <port>:127.0.0.1:<port>` forwarding hint so the maintainer can
+     authorize with their local browser Passkey/FIDO2 authenticator.
+   - **Receipt verification & consumption:** Decapod verifies the W3C WebAuthn
+     assertion (`decapod.repository-policy-approval.v2`, `ECDSA_P256_SHA256_ASN1`,
+     `rpIdHash == SHA-256("localhost")`, `UP=1 & UV=1`, monotonic `signCount`,
+     single-use `challenge_nonce`, exact `(scope, transition_id, base_sha, head_sha,
+     tree_oid)`, and bounded `<= 24h` lifetime) fail-closed before persisting the
+     consumed approval (`authority_basis = "webauthn_user_verified_receipt"`,
+     `human_decision_maker = "webauthn:<key_id>"`), closes the loopback listener
+     immediately (`INV-DAEMONLESS`), and re-verifies the stored cryptographic
+     envelope on every subsequent `decapod validate` call.
+
+2. **Maintainer-signed Ed25519 receipt:** Maintain trusted public keys in
    `.decapod/repository-policy-signers.json` on the protected base branch (or,
    for solo local repositories without a repo signers file, in
    `~/.config/decapod/maintainer-signers.json` for non-CI validation). Each
@@ -510,7 +545,7 @@ configured secret input):
 }
 ```
 
-2. **Live GitHub PR approval:** When a human repository maintainer (`ADMIN`,
+3. **Live GitHub PR approval:** When a human repository maintainer (`ADMIN`,
    `MAINTAIN`, or `WRITE` permission) submits an `APPROVED` review on the PR
    for the exact candidate `head.sha` and accepted `base.sha` referencing the
    exact 64-hex `<transition-id>`, the agent consumes it via
@@ -521,7 +556,7 @@ configured secret input):
    the same review again and requires that its approval and permission are
    still current.
 
-3. **Decapod Cloud governance decision:** In Cloud mode, once a repository
+4. **Decapod Cloud governance decision:** In Cloud mode, once a repository
    maintainer authorizes the exact transition in Decapod Cloud, `decapod
    validate` automatically queries the Cloud governance service for the live
    exact-subject decision (`resolve_live_decision`) — no UUID copying or manual
