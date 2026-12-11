@@ -1,3 +1,8 @@
+## Bounded Ambient Harness Git Config Admissibility and Hermetic Readiness Git Helpers (#2356)
+
+- **Structured ambient `GIT_CONFIG_*` validation (`src/decapod/core/validation_history.rs`)**: Replaces single-variable rejection in `repository_identity` with vector-level `has_disallowed_ambient_git_overrides` backed by `parse_canonical_git_config_index` and `is_safe_ambient_git_config_entry`. Well-formed ambient `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<i>` / `GIT_CONFIG_VALUE_<i>` sets (canonical decimal count `0..=32`, exact contiguous indices `0..count`, no duplicates or orphan entries) containing exclusively exact non-redirecting harness safety defaults (`safe.bareRepository=explicit`, `credential.interactive=never|false`, `core.fsmonitor=false`, `core.hooksPath=/dev/null`, `gc.auto=0`, `maintenance.auto=false`, `submodule.recurse=false`) pass alongside inert runner hardening (`GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`), while all repository redirects, `GIT_CONFIG_PARAMETERS`, malformed counts/indices, non-allowlisted keys, and unsafe values continue failing closed with `VALIDATION_HISTORY`.
+- **Defense-in-depth scrubbing in workspace readiness Git helpers (`src/decapod/core/workspace.rs`)**: Introduces `scrub_ambient_git_overrides` and applies it to `is_bare_git_repository`, `accepted_base_project_config`, `git_remote_names`, and `git_remote_url` (alongside explicit `GIT_CONFIG_COUNT=0` in `read_git_remote_ref_line`), ensuring child `git` subprocesses run with `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_COUNT=0`, `GIT_OPTIONAL_LOCKS=0`, `GIT_NO_REPLACE_OBJECTS=1`, and `GIT_GRAFT_FILE=/dev/null` and cannot be redirected or broken by ambient harness settings such as `safe.bareRepository=explicit`.
+
 ## Native Local WebAuthn Ceremony, Pure-Rust COSE/CBOR Verifier, and `v2` Transition Receipts (#2294)
 
 - **Core local approval subsystem (`src/decapod/core/local_approval.rs`, `src/decapod/core/mod.rs`)**:
@@ -2509,7 +2514,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b`
+- Repository signal fingerprint: `a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
