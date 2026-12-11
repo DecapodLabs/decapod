@@ -1,3 +1,17 @@
+## Machine-Native Read-Only Claim Health Inspection CLI, RPC & Schema Contract (#2194)
+
+- **CLI surface (`src/decapod/plugins/health.rs::HealthCommand`)**:
+  - `decapod govern health inspect --id <ID> [--scope <SCOPE>]`
+  - `decapod govern health list [--after <ID>] [--kind <KIND>] [--state <ASSERTED|STALE|CONTRADICTED|VERIFIED>] [--subject <SUBJECT>] [--scope <SCOPE>] [--limit <1..=64>]`
+  - Preserves human-readable `decapod govern health get --id <ID>` output (`Claim: ...\nHealth: ...\nReason: ...`) for backward compatibility.
+- **RPC & discovery surfaces (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `src/decapod/plugins/health.rs`)**:
+  - Exposes read-only, session-free `health.inspect` (`HealthInspectParams { id, scope }`) and `health.list` (`HealthListParams { after, kind, state, subject, scope, limit }`, both `#[serde(deny_unknown_fields)]`) over `decapod rpc --op`, `decapod rpc --stdin`, and HTTP RPC (`http_rpc_handler_with_limits`).
+  - Advertised in `decapod capabilities --format json`, `decapod data schema --deterministic` (`health_schema()` v`0.3.0`), `interop.manifest`, and `rpc --op schema.get --params '{"entity":"health_inspection"}'` (`health_inspection_json_schema()`).
+- **Schema `decapod.health.inspection.v1` & typed error contract**:
+  - Additive response fields preserve all `v0.180.0` keys (`schema`, `evaluated_at_epoch_s`, `claim`/`claims`, `truncated`, `next_after`) and add `inspection_status: "ok"`, `read_only: true`, `cache_refreshed: false`, `authoritative_readiness: false`, `snapshot_consistency: "single_read_transaction"`, `scope`, `limit`, `returned`, `scan_limited`, plus per-claim `subject`, `kind`, `matched_by` (`"exact_id" | "subject_alias"`), `verified`, `evidence_present`, and `proof_event_ids_truncated`.
+  - Typed failure codes mapped in `core::rpc::classify_failure`: `HEALTH_INSPECTION_CLOUD_UNSUPPORTED`, `HEALTH_INSPECTION_SCOPE_DENIED`, `HEALTH_INSPECTION_PARAMETERS`, `HEALTH_INSPECTION_INVALID_LIMIT`, `HEALTH_INSPECTION_INVALID_STATE`, `HEALTH_STORE_UNAVAILABLE`, `HEALTH_STORE_UNINITIALIZED`, `HEALTH_STORE_INVALID`, `HEALTH_CLAIM_AMBIGUOUS`, and `HEALTH_CLAIM_NOT_FOUND`.
+- **Verification (`tests/health_inspection_2194.rs`, `tests/unit/plugins/health_tests.rs`)**: Real-binary E2E and unit tests verify discovery/drift, all health states and unknown/malformed evidence, exact-vs-alias resolution, dropped/poisoned `health_cache`, `0444` read-only DB file permissions, corrupted/uninitialized/missing stores, state/kind/subject pagination and bounded scan continuation, scope denials, HTTP RPC parity, and Cloud fail-closed behavior with unchanged DB/WAL bytes.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3111,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

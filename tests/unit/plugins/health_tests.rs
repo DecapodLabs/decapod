@@ -274,3 +274,89 @@ fn public_health_get_and_list_use_current_proofs_and_cache_resolved_ids() {
         .unwrap();
     assert_eq!(cached_id, "proof");
 }
+
+#[test]
+fn bounded_state_filter_scan_makes_forward_progress_without_skipping_claims() {
+    let dir = tempdir().unwrap();
+    let project_root = dir.path();
+    let data_root = project_root.join(".decapod/data");
+    std::fs::create_dir_all(&data_root).unwrap();
+    std::fs::write(
+        project_root.join(".decapod/config.toml"),
+        "[repo]\nbackend = \"local\"\n",
+    )
+    .unwrap();
+    initialize_health_db(&data_root).unwrap();
+
+    // Seed 140 claims (> INSPECTION_MAX_SCAN_CLAIMS=128) where only c-000 and c-135 are VERIFIED.
+    let conn = db::Connection::open(health_db_path(&data_root)).unwrap();
+    for i in 0..140 {
+        let id = format!("c-{i:03}");
+        insert_health_claim(&conn, &id, &format!("subj-{i:03}"));
+    }
+    insert_health_proof(&conn, "p-000", "c-000", "1000Z", "pass", 60);
+    insert_health_proof(&conn, "p-135", "c-135", "1000Z", "pass", 60);
+    drop(conn);
+
+    // Page 1 at t=1010: finds c-000, exhausts 128-claim scan budget at c-127, sets scan_limited=true.
+    let p1 = list_claims_json_at(
+        &HealthListQuery {
+            after: None,
+            kind: None,
+            state: Some("VERIFIED".into()),
+            subject: None,
+            scope: None,
+            limit: 4,
+        },
+        project_root,
+        &data_root,
+        1010,
+    )
+    .unwrap();
+    assert_eq!(p1["evaluated_at_epoch_s"], 1010);
+    assert_eq!(p1["claims"].as_array().unwrap().len(), 1);
+    assert_eq!(p1["claims"][0]["claim_id"], "c-000");
+    assert_eq!(p1["truncated"], true);
+    assert_eq!(p1["scan_limited"], true);
+    assert_eq!(p1["next_after"], "c-127");
+
+    // Page 2 resumes from c-127 and finds c-135 without skipping or looping.
+    let p2 = list_claims_json_at(
+        &HealthListQuery {
+            after: Some("c-127".into()),
+            kind: None,
+            state: Some("VERIFIED".into()),
+            subject: None,
+            scope: None,
+            limit: 4,
+        },
+        project_root,
+        &data_root,
+        1010,
+    )
+    .unwrap();
+    assert_eq!(p2["claims"].as_array().unwrap().len(), 1);
+    assert_eq!(p2["claims"][0]["claim_id"], "c-135");
+    assert_eq!(p2["truncated"], false);
+    assert_eq!(p2["scan_limited"], false);
+    assert!(p2["next_after"].is_null());
+
+    // At t=1061 (past inclusive SLA boundary 1060), both claims transition to STALE under one clock.
+    let stale = list_claims_json_at(
+        &HealthListQuery {
+            after: None,
+            kind: None,
+            state: Some("STALE".into()),
+            subject: None,
+            scope: None,
+            limit: 4,
+        },
+        project_root,
+        &data_root,
+        1061,
+    )
+    .unwrap();
+    assert_eq!(stale["claims"].as_array().unwrap().len(), 1);
+    assert_eq!(stale["claims"][0]["claim_id"], "c-000");
+    assert_eq!(stale["claims"][0]["reason_code"], "PROOF_EXPIRED");
+}

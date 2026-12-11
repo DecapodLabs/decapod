@@ -1,3 +1,8 @@
+## Read-Only Claim Health Scope Isolation, Cache Non-Authority & Cloud Fail-Closed Guard (#2194)
+
+- **Repository scope & read-only custody boundary (`src/decapod/plugins/health.rs`, `src/decapod/lib.rs`)**: `health.inspect` and `health.list` (CLI, stdin/`--op` RPC, and HTTP RPC) dispatch before startup migrations and session/worktree writes, open `.decapod/data/decapod.db` strictly with `AccessMode::ReadOnly`, validate optional `scope` against `"repository"`, `compute_repo_id(project_root)`, or `repository_scope.stable_id` (`scope:<stable_id>`), and reject foreign, malformed, or path-traversal scopes fail-closed with `HEALTH_INSPECTION_SCOPE_DENIED` without mutating storage.
+- **Poisoned-cache resistance & Cloud fail-closed isolation**: Advisory `health_cache` rows are never read or refreshed during inspection (dropped or poisoned `health_cache` cannot forge `VERIFIED` state), inspection outputs explicitly declare `authoritative_readiness: false`, and Cloud projects fail closed with `HEALTH_INSPECTION_CLOUD_UNSUPPORTED` before opening any retained Local SQLite store.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,7 +1784,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

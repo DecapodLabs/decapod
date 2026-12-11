@@ -1,3 +1,9 @@
+## Bounded Machine-Native Read-Only Claim Health Inspection Across CLI, RPC & Schemas (#2194)
+
+Completes `#2194` beyond `#2242`'s initial Local CLI slice so agents and harnesses can discover and invoke bounded, read-only, current-evidence claim health inspection uniformly across CLI, stdin/`--op` RPC, HTTP RPC, capabilities, and JSON schemas without parsing human prose, mutating `health_cache`, initializing tables, or acquiring write custody:
+- **Discoverable CLI/RPC/schema parity (`src/decapod/plugins/health.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers read-only, session-free `health.inspect` and `health.list` in `RPC_OPS`, `builtin_manifest`, `generate_capabilities()`, `health_schema()` (`data schema`), and `schema.get` (`entity = "health_inspection"`), preserving human-readable `decapod govern health get` output and zero drift under `interop.drift.check`.
+- **Bounded filtering, single-clock snapshots, scope enforcement & epistemic separation**: Extends `decapod.health.inspection.v1` additively with explicit `inspection_status: "ok"`, `read_only: true`, `cache_refreshed: false`, `authoritative_readiness: false`, `snapshot_consistency: "single_read_transaction"`, `scope`, `matched_by`, `verified`, `evidence_present`, and `proof_event_ids_truncated`; adds `--state`, `--subject`, and `--scope` filtering with bounded forward-progress cursor pagination (`scan_limited`, `next_after`); and keeps missing/uninitialized/corrupted storage, ambiguous subjects, denied scopes, unknown evidence, and unsupported Cloud backends cleanly distinguishable without mutating `.decapod/data/decapod.db` or WAL files.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1717,7 +1723,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

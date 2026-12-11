@@ -1,3 +1,13 @@
+## Bounded Machine-Native Read-Only Claim Health Inspection Architecture (#2194)
+
+- **Shared single-snapshot read-only primitives (`src/decapod/plugins/health.rs`)**:
+  - Extracts `inspect_claim_json` / `inspect_claim_json_at` and `list_claims_json` / `list_claims_json_at` shared by both CLI (`run_health_inspection`) and RPC (`execute_health_inspection_rpc` / `run_health_inspection_rpc`).
+  - Evaluates all claims inside one `DactylBridge::open_canonical(store_root, AccessMode::ReadOnly)` deferred read transaction (`bridge.inspect_snapshot`) against one `evaluated_at_epoch_s` clock per request, never querying or modifying `health_cache`, initializing tables, or acquiring write custody.
+  - Supports deterministic `ORDER BY id` cursor pagination (`after`, `limit` `1..=64`) with SQL-pushed `kind`/`subject` filters and bounded `state` scan (`INSPECTION_MAX_SCAN_CLAIMS = 128`, `INSPECTION_MAX_PROOFS = 4096`, `INSPECTION_MAX_REFERENCES = 8`) emitting `truncated`, `scan_limited`, and forward-progress `next_after`.
+- **Early pre-startup RPC dispatch & zero-drift registration (`src/decapod/lib.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`)**:
+  - Dispatches `health.inspect` and `health.list` in `lib.rs::run()` before startup migrations, session/presence writes, and worktree maintenance (covering `--op`, `--stdin`, and HTTP RPC `http_rpc_handler_with_limits` uniformly) as well as inside `dispatch_rpc_request_internal`.
+  - Registers both operations with `read_only: true, session_required: false` in `core::interop::OP_META`/`RPC_OPS`, `core::rpc::generate_capabilities()`, `core::rpc::is_read_only_rpc_op()`, and `lib.rs` session/worktree/mandate allowlists, keeping `interop.drift.check` and `advertised_rpc_sessions_match_the_actual_entry_guards` drift-free.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2520,7 +2530,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -347,6 +347,18 @@ rpc_catalog![
         description: "Inspect repository-local storage with bounded snapshot reads and explicit coverage",
     },
     OpMeta {
+        op: "health.inspect",
+        read_only: true,
+        session_required: false,
+        description: "Inspect current proof-derived claim health read-only without refreshing cache or initializing tables (#2194)",
+    },
+    OpMeta {
+        op: "health.list",
+        read_only: true,
+        session_required: false,
+        description: "List a bounded, deterministic, filterable page of current proof-derived claim health read-only (#2194)",
+    },
+    OpMeta {
         op: "data.compact",
         read_only: false,
         session_required: true,
