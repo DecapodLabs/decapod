@@ -130,6 +130,14 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-local-contention-2340": {
+        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
+        "proof_refs": [
+          "tests/concurrent_worktree_integration_1469.rs"
+        ],
+        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1123,6 +1131,11 @@
       "id": "workspace-task-budget-qualified-2327",
       "summary": "Bind workspace proof to the accepted ledger checks",
       "input_digest": "sha256:94c2ad9a135188b5bbcc02bd496ee8487fce8fb80a463dbf9adfebd5ccb21532"
+    },
+    {
+      "id": "workspace-task-budget-merge-v01850",
+      "summary": "Merge origin/master (v0.185.0) and reconcile governance",
+      "input_digest": "sha256:2ca68c26a57b64118439269f587149ef8f88bd9a51f7624ce61bdfbf591d147a"
     }
   ],
   "intents": {

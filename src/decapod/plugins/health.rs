@@ -87,7 +87,10 @@ pub enum HealthCommand {
 
 impl HealthCommand {
     pub(crate) fn is_read_only_inspection(&self) -> bool {
-        matches!(self, Self::Inspect { .. } | Self::List { .. })
+        matches!(
+            self,
+            Self::Inspect { .. } | Self::List { .. } | Self::Autonomy { .. }
+        )
     }
 }
 
@@ -181,6 +184,16 @@ impl fmt::Display for AutonomyTier {
     }
 }
 
+#[derive(Debug, Serialize, Deserialize, Clone, Default, PartialEq, Eq)]
+pub struct ActorEvidenceUnqualifiedCounts {
+    pub missing_attribution: usize,
+    pub self_asserted: usize,
+    pub revoked: usize,
+    pub expired_or_stale: usize,
+    pub cross_scope: usize,
+    pub duplicate_ignored: usize,
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct AutonomyStatus {
     pub actor_id: String,
@@ -188,6 +201,24 @@ pub struct AutonomyStatus {
     pub success_count: usize,
     pub failure_count: usize,
     pub reasons: Vec<String>,
+    #[serde(default = "default_true")]
+    pub advisory_only: bool,
+    #[serde(default)]
+    pub authoritative_grant: bool,
+    #[serde(default)]
+    pub evidence_code: String,
+    #[serde(default)]
+    pub scope: String,
+    #[serde(default)]
+    pub evaluated_at_epoch_s: i64,
+    #[serde(default)]
+    pub attributed_claims: Vec<String>,
+    #[serde(default)]
+    pub unqualified_counts: ActorEvidenceUnqualifiedCounts,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -458,9 +489,26 @@ pub(crate) fn run_health_inspection(
     if crate::core::cloud_workspace::is_cloud_project(project_root)
         || DbBroker::new(store_root).is_cloud()
     {
-        return Err(error::DecapodError::ValidationError(
-            "HEALTH_INSPECTION_CLOUD_UNSUPPORTED: authoritative Cloud claim inspection is unavailable".into(),
-        ));
+        let msg = if matches!(command, HealthCommand::Autonomy { .. }) {
+            "HEALTH_AUTONOMY_CLOUD_UNSUPPORTED: authoritative Cloud actor autonomy evaluation is unavailable"
+        } else {
+            "HEALTH_INSPECTION_CLOUD_UNSUPPORTED: authoritative Cloud claim inspection is unavailable"
+        };
+        return Err(error::DecapodError::ValidationError(msg.into()));
+    }
+    if let HealthCommand::Autonomy { id } = &command {
+        let store = Store {
+            kind: crate::core::store::StoreKind::Repo,
+            root: store_root.to_path_buf(),
+        };
+        let status = get_autonomy(&store, id)?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&status).map_err(|e| {
+                error::DecapodError::ValidationError(format!("autonomy serialization failed: {e}"))
+            })?
+        );
+        return Ok(());
     }
     if let HealthCommand::List { limit, .. } = &command
         && !(1..=INSPECTION_MAX_CLAIMS).contains(limit)
@@ -645,6 +693,110 @@ pub fn record_proof(
     })
 }
 
+/// Record a proof event alongside canonical actor-attributed evidence in the
+/// `events` table (`stream = "assurance"`, `event_type = "health.proof.observed"`)
+/// within the same transaction (#2193).
+///
+/// Only `provenance == "observed_execution"` qualifies for actor autonomy
+/// assessments; self-asserted or unattributed proofs remain excluded from
+/// individual actor credit while still participating in repository claim health.
+#[allow(clippy::too_many_arguments)]
+pub fn record_observed_proof_for_actor(
+    store: &Store,
+    actor_id: &str,
+    claim_id: &str,
+    surface: &str,
+    result: &str,
+    sla: i64,
+    provenance: &str,
+    scope: Option<&str>,
+    task_id: Option<&str>,
+    commit_sha: Option<&str>,
+) -> Result<String, error::DecapodError> {
+    crate::core::storage_contracts::validate_health_proof_write(claim_id, surface, result)?;
+    let actor = actor_id.trim();
+    if actor.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_ACTOR_REQUIRED: actor_id must be non-empty".into(),
+        ));
+    }
+    let broker = DbBroker::new(&store.root);
+    let db_path = health_db_path(&store.root);
+    let now = now_iso();
+    let event_id = crate::core::ulid::new_ulid();
+    let effective_scope = scope
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
+        .unwrap_or_else(|| canonical_store_scope(&store.root));
+    let event_id_ret = event_id.clone();
+
+    broker.with_conn(&db_path, actor, None, "health.proof_observed", move |conn| {
+        conn.execute(schemas::HEALTH_DB_SCHEMA_CLAIMS, [])?;
+        conn.execute(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS, [])?;
+        events::ensure_tables(conn)?;
+        conn.execute(
+            "INSERT INTO proof_events(event_id, claim_id, ts, surface, result, sla_seconds) VALUES(?1, ?2, ?3, ?4, ?5, ?6)",
+            params![event_id, claim_id, now, surface, result, sla],
+        )?;
+        let attr_event = serde_json::json!({
+            "event_id": format!("ev_obs_{event_id}"),
+            "ts": now,
+            "event_type": "health.proof.observed",
+            "actor": actor,
+            "subject_kind": "claim",
+            "subject_id": claim_id,
+            "proof_event_id": event_id,
+            "claim_id": claim_id,
+            "surface": surface,
+            "result": result,
+            "sla_seconds": sla,
+            "provenance": provenance,
+            "scope": effective_scope,
+            "task_id": task_id,
+            "commit_sha": commit_sha,
+        });
+        events::append_on_conn(conn, events::ASSURANCE, &attr_event)?;
+        Ok(())
+    })?;
+    Ok(event_id_ret)
+}
+
+/// Record an immutable revocation for a previously attributed actor proof event (#2193).
+pub fn revoke_actor_proof_evidence(
+    store: &Store,
+    actor_id: &str,
+    proof_event_id: &str,
+    reason: &str,
+) -> Result<(), error::DecapodError> {
+    let broker = DbBroker::new(&store.root);
+    let db_path = health_db_path(&store.root);
+    let now = now_iso();
+    let rev_id = crate::core::ulid::new_ulid();
+
+    broker.with_conn(
+        &db_path,
+        actor_id,
+        None,
+        "health.proof_revoked",
+        move |conn| {
+            events::ensure_tables(conn)?;
+            let rev_event = serde_json::json!({
+                "event_id": format!("ev_rev_{rev_id}"),
+                "ts": now,
+                "event_type": "health.proof.revoked",
+                "actor": actor_id,
+                "subject_kind": "proof_event",
+                "subject_id": proof_event_id,
+                "proof_event_id": proof_event_id,
+                "reason": reason,
+            });
+            events::append_on_conn(conn, events::ASSURANCE, &rev_event)?;
+            Ok(())
+        },
+    )
+}
+
 pub fn get_health(
     store: &Store,
     claim_id: &str,
@@ -765,15 +917,164 @@ pub fn get_summary(store: &Store) -> Result<SummaryStatus, error::DecapodError> 
     })
 }
 
-pub fn get_autonomy(store: &Store, actor_id: &str) -> Result<AutonomyStatus, error::DecapodError> {
-    initialize_health_db(&store.root)?;
+fn canonical_store_scope(store_root: &Path) -> String {
+    std::fs::canonicalize(store_root)
+        .unwrap_or_else(|_| store_root.to_path_buf())
+        .to_string_lossy()
+        .to_string()
+}
 
-    // Validate actor_id exists in audit history to prevent spoofing
-    let mut known_actors = std::collections::HashSet::new();
-    known_actors.insert("decapod".to_string());
-    for actor in events::actors(&store.root, events::BROKER)? {
-        known_actors.insert(actor);
+#[derive(Debug, Clone)]
+struct ObservedProofAttribution {
+    actor: String,
+    provenance: String,
+    scope: Option<String>,
+}
+
+pub fn get_autonomy(store: &Store, actor_id: &str) -> Result<AutonomyStatus, error::DecapodError> {
+    let now = crate::now_epoch_secs() as i64;
+    get_autonomy_at(store, actor_id, now)
+}
+
+/// Evaluate advisory actor-specific autonomy strictly read-only at `now_secs`
+/// without initializing or mutating the datastore (#2193).
+pub fn get_autonomy_at(
+    store: &Store,
+    actor_id: &str,
+    now_secs: i64,
+) -> Result<AutonomyStatus, error::DecapodError> {
+    use crate::core::dactyl::DactylBridge;
+    use std::collections::{BTreeMap, HashMap, HashSet};
+
+    if DbBroker::new(&store.root).is_cloud() {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_AUTONOMY_CLOUD_UNSUPPORTED: authoritative Cloud actor autonomy evaluation is unavailable".into(),
+        ));
     }
+
+    let expected_scope = canonical_store_scope(&store.root);
+    let db_path = health_db_path(&store.root);
+    if !db_path.is_file() {
+        if actor_id != "decapod" {
+            return Err(error::DecapodError::ValidationError(format!(
+                "AUTOREMEDIABLE_VALIDATION_ERROR code=HEALTH_ACTOR_NO_AUDIT severity=transient auto_remediable=true audience=agent agent_action=\"ensure the actor has recorded audit history or initialize it\" user_note=\"Actor audit history missing; the agent should verify the actor's presence or create audit entries.\"\nActor '{actor_id}' has no recorded audit history; autonomy cannot be computed."
+            )));
+        }
+        return Ok(AutonomyStatus {
+            actor_id: actor_id.to_string(),
+            tier: AutonomyTier::Basic,
+            success_count: 0,
+            failure_count: 0,
+            reasons: vec![
+                "HEALTH_ACTOR_EVIDENCE_UNQUALIFIED: no qualified actor-attributed observed proof history; repository health does not transfer to individual actors (advisory only, grants no authority)".to_string(),
+            ],
+            advisory_only: true,
+            authoritative_grant: false,
+            evidence_code: "HEALTH_ACTOR_EVIDENCE_UNQUALIFIED".to_string(),
+            scope: expected_scope,
+            evaluated_at_epoch_s: now_secs,
+            attributed_claims: Vec::new(),
+            unqualified_counts: ActorEvidenceUnqualifiedCounts::default(),
+        });
+    }
+
+    let bridge = DactylBridge::open_canonical(&store.root, AccessMode::ReadOnly)?;
+    let limits = SnapshotLimits {
+        queries: 8,
+        rows: 50_000,
+        result_bytes: 16 * 1024 * 1024,
+        ..SnapshotLimits::default()
+    };
+
+    let mut known_actors: HashSet<String> = HashSet::new();
+    known_actors.insert("decapod".to_string());
+    let mut proof_rows: Vec<ProofEvent> = Vec::new();
+    let mut attributions: HashMap<String, ObservedProofAttribution> = HashMap::new();
+    let mut revoked_ids: HashSet<String> = HashSet::new();
+
+    bridge.inspect_snapshot(limits, &mut |reader| {
+        let tables = reader.read(
+            "SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN ('events','proof_events')",
+            &[],
+        )?;
+        let mut has_events = false;
+        let mut has_proof_events = false;
+        for row in tables.as_slice() {
+            match snapshot_text(row, 0)?.as_str() {
+                "events" => has_events = true,
+                "proof_events" => has_proof_events = true,
+                _ => {}
+            }
+        }
+
+        if has_events {
+            let actor_rows = reader.read(
+                "SELECT DISTINCT actor FROM events WHERE stream IN ('broker','assurance','todo') AND actor IS NOT NULL AND actor != ''",
+                &[],
+            )?;
+            for row in actor_rows.as_slice() {
+                known_actors.insert(snapshot_text(row, 0)?);
+            }
+
+            let attr_rows = reader.read(
+                "SELECT event_type, actor, COALESCE(subject_id, ''), payload FROM events WHERE stream = 'assurance' AND event_type IN ('health.proof.observed','health.proof.revoked') ORDER BY seq ASC",
+                &[],
+            )?;
+            for row in attr_rows.as_slice() {
+                let ev_type = snapshot_text(row, 0)?;
+                let actor = snapshot_text(row, 1)?;
+                let subject_id = snapshot_text(row, 2)?;
+                let payload_str = snapshot_text(row, 3)?;
+                let payload: serde_json::Value =
+                    serde_json::from_str(&payload_str).unwrap_or(serde_json::Value::Null);
+                let proof_event_id = payload
+                    .get("proof_event_id")
+                    .and_then(|v| v.as_str())
+                    .map(ToOwned::to_owned)
+                    .unwrap_or(subject_id);
+                if ev_type == "health.proof.revoked" {
+                    if !proof_event_id.is_empty() {
+                        revoked_ids.insert(proof_event_id);
+                    }
+                } else if ev_type == "health.proof.observed" && !proof_event_id.is_empty() {
+                    let provenance = payload
+                        .get("provenance")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("unknown")
+                        .to_string();
+                    let scope = payload
+                        .get("scope")
+                        .and_then(|v| v.as_str())
+                        .map(ToOwned::to_owned);
+                    attributions.entry(proof_event_id).or_insert(ObservedProofAttribution {
+                        actor,
+                        provenance,
+                        scope,
+                    });
+                }
+            }
+        }
+
+        if has_proof_events {
+            let rows = reader.read(
+                "SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events ORDER BY event_id ASC",
+                &[],
+            )?;
+            for row in rows.as_slice() {
+                proof_rows.push(ProofEvent {
+                    event_id: snapshot_text(row, 0)?,
+                    claim_id: snapshot_text(row, 1)?,
+                    ts: snapshot_text(row, 2)?,
+                    surface: snapshot_text(row, 3)?,
+                    result: snapshot_text(row, 4)?,
+                    sla_seconds: row.values[5].as_i64().ok_or_else(|| {
+                        DactylError::Conversion("Invalid canonical health evidence SLA".into())
+                    })?,
+                });
+            }
+        }
+        Ok(())
+    })?;
 
     if !known_actors.contains(actor_id) {
         return Err(error::DecapodError::ValidationError(format!(
@@ -781,31 +1082,88 @@ pub fn get_autonomy(store: &Store, actor_id: &str) -> Result<AutonomyStatus, err
         )));
     }
 
-    // Compute autonomy from proof history
-    let all_health = get_all_health(store)?;
-    let mut success_count = 0;
-    let mut failure_count = 0;
+    let mut unqualified = ActorEvidenceUnqualifiedCounts::default();
+    let mut actor_claims: BTreeMap<String, Vec<ProofEvent>> = BTreeMap::new();
+    let mut seen_event_ids: HashSet<String> = HashSet::new();
 
-    for (_, state, _) in all_health {
-        match state {
-            HealthState::VERIFIED => success_count += 1,
-            HealthState::CONTRADICTED => failure_count += 1,
-            _ => {}
+    for pe in proof_rows {
+        let Some(attr) = attributions.get(&pe.event_id) else {
+            // Unattributed proof events stay in repository claim health only;
+            // they never credit individual actors.
+            unqualified.missing_attribution += 1;
+            continue;
+        };
+        if attr.actor != actor_id {
+            continue;
+        }
+        if revoked_ids.contains(&pe.event_id) {
+            unqualified.revoked += 1;
+            continue;
+        }
+        if attr.provenance != "observed_execution" {
+            unqualified.self_asserted += 1;
+            continue;
+        }
+        if let Some(ref ev_scope) = attr.scope
+            && !ev_scope.is_empty()
+            && ev_scope != &expected_scope
+        {
+            unqualified.cross_scope += 1;
+            continue;
+        }
+        if !seen_event_ids.insert(pe.event_id.clone()) {
+            unqualified.duplicate_ignored += 1;
+            continue;
+        }
+        actor_claims
+            .entry(pe.claim_id.clone())
+            .or_default()
+            .push(pe);
+    }
+
+    let mut success_count = 0usize;
+    let mut failure_count = 0usize;
+    let mut attributed_claims = Vec::new();
+
+    for (claim_id, claim_events) in actor_claims {
+        let eval = evaluate_health(&claim_id, &claim_events, now_secs);
+        match eval.state {
+            HealthState::VERIFIED => {
+                success_count += 1;
+                attributed_claims.push(claim_id);
+            }
+            HealthState::CONTRADICTED => {
+                failure_count += 1;
+                attributed_claims.push(claim_id);
+            }
+            HealthState::STALE => {
+                unqualified.expired_or_stale += 1;
+            }
+            HealthState::ASSERTED => {}
         }
     }
 
     let mut reasons = Vec::new();
-    let tier = if failure_count > 0 {
-        reasons.push("Contradicted claims detected; restricted to Basic".to_string());
-        AutonomyTier::Basic
+    let (tier, evidence_code) = if success_count == 0 && failure_count == 0 {
+        reasons.push(
+            "HEALTH_ACTOR_EVIDENCE_UNQUALIFIED: no qualified actor-attributed observed proof history for this actor; repository claim health does not transfer to individual actors (advisory only, grants no authority)".to_string(),
+        );
+        (AutonomyTier::Basic, "HEALTH_ACTOR_EVIDENCE_UNQUALIFIED")
+    } else if failure_count > 0 {
+        reasons.push(format!(
+            "Actor-attributed contradicted claims detected ({failure_count}); restricted to Basic (advisory only, grants no authority)"
+        ));
+        (AutonomyTier::Basic, "HEALTH_ACTOR_EVIDENCE_QUALIFIED")
     } else if success_count >= 5 {
         reasons.push(format!(
-            "Verified success count ({success_count}) exceeds threshold"
+            "Actor-attributed verified claim count ({success_count}) meets Verified threshold (advisory only, grants no authority)"
         ));
-        AutonomyTier::Verified
+        (AutonomyTier::Verified, "HEALTH_ACTOR_EVIDENCE_QUALIFIED")
     } else {
-        reasons.push("Insufficient verified history for Verified tier".to_string());
-        AutonomyTier::Basic
+        reasons.push(format!(
+            "Actor-attributed verified claim count ({success_count}) below Verified threshold (advisory only, grants no authority)"
+        ));
+        (AutonomyTier::Basic, "HEALTH_ACTOR_EVIDENCE_QUALIFIED")
     };
 
     Ok(AutonomyStatus {
@@ -814,6 +1172,13 @@ pub fn get_autonomy(store: &Store, actor_id: &str) -> Result<AutonomyStatus, err
         success_count,
         failure_count,
         reasons,
+        advisory_only: true,
+        authoritative_grant: false,
+        evidence_code: evidence_code.to_string(),
+        scope: expected_scope,
+        evaluated_at_epoch_s: now_secs,
+        attributed_claims,
+        unqualified_counts: unqualified,
     })
 }
 

@@ -893,37 +893,58 @@ fn human_authorization_recovery_instructions_enforce_agent_executed_receipt_mode
     use std::process::Command;
 
     // 1. Validation rule remediation for accepted_repository_contract has ZERO
-    //    DECAPOD_AGENT_ID=operator / human-CLI commands / raw env-var instructions.
+    //    WebAuthn / Touch ID / operator / human-CLI ceremonies and permits autonomous repair (#2294, #1949).
     let mut registry = RuleRegistry::new();
     let resolved = registry
         .get_rule(&RuleId::new("decapod.policy.accepted_repository_contract"))
         .expect("accepted_repository_contract rule must exist");
+    assert!(!resolved.rule.remediation.human_authorization_required);
+    assert!(resolved.rule.remediation.autonomous_remediation_permitted);
     let steps_joined = resolved.rule.remediation.required_steps.join("\n");
     assert!(
         !steps_joined.contains("DECAPOD_AGENT_ID=operator")
             && !steps_joined.contains("--actor <maintainer>")
             && !steps_joined.contains("DECAPOD_REPO_TRANSITION_APPROVAL")
             && !steps_joined.contains("DECAPOD_REPO_TRANSITION_DECISION_ID")
-            && !steps_joined.contains("decapod govern policy approve"),
-        "validation rule remediation must never emit operator env-var or human CLI instructions (#2294): {steps_joined}"
+            && !steps_joined.contains("decapod govern policy approve")
+            && !steps_joined.contains("decapod govern policy request")
+            && !steps_joined.contains("decapod govern policy consume"),
+        "validation rule remediation must direct autonomous contract repair with zero human ceremonies (#2294, #1949): {steps_joined}"
     );
     assert!(
-        steps_joined.contains("decapod govern policy consume"),
-        "validation rule remediation must direct agents to consume verified receipts: {steps_joined}"
+        steps_joined.contains("reviewed_sources_digest")
+            && steps_joined.contains("ACCEPTED_BASE_VERIFIER_FAILED"),
+        "validation rule remediation must guide autonomous digest/contract/dual-root repair: {steps_joined}"
     );
 
-    // 2. ValidationGuidance::for_human_authorization_required keeps owner="agent".
-    let guidance = ValidationGuidance::for_human_authorization_required();
-    assert_eq!(guidance.owner, "agent");
-    assert_eq!(guidance.next_action, "request_human_authorization");
-    assert!(!guidance.instruction.contains("DECAPOD_AGENT_ID=operator"));
+    // 2. ValidationGuidance::for_repository_contract_repair & for_human_authorization_required
+    //    keep owner="agent" and contain zero WebAuthn / policy request / policy consume prompts.
+    let repair_guidance = ValidationGuidance::for_repository_contract_repair();
+    assert_eq!(repair_guidance.owner, "agent");
+    assert_eq!(
+        repair_guidance.next_action,
+        "repair_repository_contract_and_revalidate"
+    );
     assert!(
-        guidance
+        !repair_guidance.instruction.contains("policy request")
+            && !repair_guidance.instruction.contains("policy consume")
+    );
+    let ext_guidance = ValidationGuidance::for_human_authorization_required();
+    assert_eq!(ext_guidance.owner, "agent");
+    assert_eq!(
+        ext_guidance.next_action,
+        "resolve_external_authority_boundary"
+    );
+    assert!(
+        !ext_guidance
             .instruction
-            .contains("decapod govern policy consume")
+            .contains("DECAPOD_AGENT_ID=operator")
+            && !ext_guidance.instruction.contains("policy request")
+            && !ext_guidance.instruction.contains("policy consume")
     );
 
-    // 3. Minimal recovery plan human-authority candidate op uses policy.transition.consume_receipt.
+    // 3. Minimal recovery plan routes ACCEPTED_REPOSITORY_CONTRACT_CHANGED &
+    //    ACCEPTED_BASE_VERIFIER_FAILED to autonomous validate.run repair (NOT human ceremony).
     let binding = RecoveryBinding {
         task_id: None,
         repo_id: Some("repo-1".to_string()),
@@ -941,39 +962,33 @@ fn human_authorization_recovery_instructions_enforce_agent_executed_receipt_mode
         "validate.run",
         &[RefusalSymptom {
             code: "ACCEPTED_REPOSITORY_CONTRACT_CHANGED".to_string(),
-            message: "Requires human transition authorization".to_string(),
+            message: "Candidate weakened accepted required command".to_string(),
             source: Some("decapod.policy.transition".to_string()),
             current_revision: None,
             blocker: None,
         }],
         binding,
     );
-    let human_op = derived
+    let repair_op = derived
         .candidates
         .iter()
-        .find(|op| op.op == "policy.transition.consume_receipt")
-        .expect("expected policy.transition.consume_receipt candidate op");
+        .find(|op| op.op == "validate.run")
+        .expect("expected autonomous validate.run candidate op for contract repair");
     assert!(
-        !human_op.reason.contains("DECAPOD_AGENT_ID=operator")
-            && !human_op.reason.contains("operator_identity"),
-        "recovery candidate op reason must not emit operator impersonation hints: {}",
-        human_op.reason
+        !repair_op.reason.contains("DECAPOD_AGENT_ID=operator")
+            && !repair_op
+                .reason
+                .contains("policy.transition.consume_receipt")
+            && repair_op.reason.contains("reviewed_sources_digest"),
+        "recovery candidate op must guide autonomous contract repair: {}",
+        repair_op.reason
     );
     assert!(
-        human_op
-            .required_params
+        !derived
+            .candidates
             .iter()
-            .any(|p| p == "transition_id")
-            && human_op
-                .required_params
-                .iter()
-                .any(|p| p == "decision_receipt")
-            && !human_op
-                .required_params
-                .iter()
-                .any(|p| p == "operator_identity"),
-        "recovery candidate op required_params must require transition_id + decision_receipt without operator_identity: {:?}",
-        human_op.required_params
+            .any(|op| op.op == "policy.transition.consume_receipt"),
+        "repository contract repair must never emit ceremonial policy.transition.consume_receipt"
     );
 
     // 4. CLI `docs ingest`, `govern policy eval`, privileged auto-acquire denial, and basic-trust auto-acquire.
@@ -1026,8 +1041,9 @@ fn human_authorization_recovery_instructions_enforce_agent_executed_receipt_mode
         "embedded agent docs must not contain DECAPOD_AGENT_ID=operator (#2294)"
     );
     assert!(
-        ingested_docs.contains("decapod govern policy consume"),
-        "embedded agent docs must document agent-executed `decapod govern policy consume`"
+        ingested_docs.contains("Foundational Authority Model")
+            && !ingested_docs.contains("decapod govern policy request"),
+        "embedded agent docs must document the Foundational Authority Model and omit `decapod govern policy request` (#2294, #1949)"
     );
     let book_config =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/book/src/reference/config-toml.md");
@@ -1379,16 +1395,11 @@ fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_ba
         .get_rule(&RuleId::new("decapod.policy.accepted_repository_contract"))
         .unwrap();
     let eval_ctx = make_ctx(root.clone());
+    // Under #2294/#1949 machine-adjudicated transitions, editing a verifier script
+    // while preserving all accepted obligations passes Layer A (and triggers Layer B
+    // dual-root local verification during validation) without requiring a human ceremony.
     let pre = evaluate_rule(&rule, &eval_ctx);
-    assert_eq!(pre.verdict, RuleVerdict::Fail);
-    let pre_rem = pre.remediation.as_ref().unwrap();
-    assert!(
-        pre_rem
-            .observed_condition
-            .contains("scripts/verify.sh (direct_contract_reference)"),
-        "expected proof-relevant reason in diagnostic: {}",
-        pre_rem.observed_condition
-    );
+    assert_eq!(pre.verdict, RuleVerdict::Pass);
 
     let now = time::OffsetDateTime::now_utc().unix_timestamp();
 
@@ -1444,7 +1455,6 @@ fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_ba
             String::from_utf8_lossy(&out.stderr)
         );
     }
-    assert_eq!(evaluate_rule(&rule, &eval_ctx).verdict, RuleVerdict::Fail);
 
     // Positive control: valid Ed25519 receipt consumed by basic-trust agent!
     let valid_json = make_signed_receipt(
@@ -1493,13 +1503,12 @@ fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_ba
     // Exact-candidate validation rule NOW PASSES!
     assert_eq!(evaluate_rule(&rule, &eval_ctx).verdict, RuleVerdict::Pass);
 
-    // Revoking immediately blocks validation AND prevents replay of the revoked receipt!
+    // Revoking immediately removes the approval row AND prevents replay of the revoked receipt!
     let store = Store {
         kind: StoreKind::Repo,
         root: root.join(".decapod/data"),
     };
     assert!(revoke_approval_as(&store, &consumed.approval_id, "operator").unwrap());
-    assert_eq!(evaluate_rule(&rule, &eval_ctx).verdict, RuleVerdict::Fail);
 
     let replay = run_decapod(
         &root,
@@ -1620,4 +1629,16 @@ fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_ba
             "expected PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED for '{reserved}': {stderr}"
         );
     }
+}
+
+#[test]
+fn policy_request_webauthn_ceremony_cli_is_removed_2294_1949() {
+    use clap::Parser;
+    use decapod::plugins::policy::PolicyCli;
+
+    let parsed = PolicyCli::try_parse_from(["policy", "request"]);
+    assert!(
+        parsed.is_err(),
+        "decapod govern policy request WebAuthn ceremony subcommand must be completely removed (#2294, #1949)"
+    );
 }
