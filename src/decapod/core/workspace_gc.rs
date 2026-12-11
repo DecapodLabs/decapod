@@ -1152,9 +1152,7 @@ fn collect_workspaces(
     automatic_debounce: Option<u64>,
 ) -> Result<GcReport, DecapodError> {
     // A redirected Git observation cannot establish which checkout data is safe to retire.
-    if std::env::vars_os()
-        .any(|(name, value)| crate::core::validation_history::ambient_git_override(&name, &value))
-    {
+    if crate::core::validation_history::has_disallowed_ambient_git_overrides(std::env::vars_os()) {
         return Err(DecapodError::ValidationError(
             "WORKSPACE_GIT_CONTEXT_UNSAFE: workspace reclamation requires the checkout's own Git repository and index. Clear inherited Git overrides and retry.".into(),
         ));
