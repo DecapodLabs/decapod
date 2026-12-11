@@ -1133,6 +1133,11 @@
       "id": "chk_merge_v0_185_0",
       "summary": "Reconcile origin/master (v0.185.0, 8fd6a0de1) into #2195 proof-history-index branch",
       "input_digest": "sha256:558344bf3d30af0d35d55a1645a34880cda4fd3a88da73ed8e21cc6d8d0edfbf"
+    },
+    {
+      "id": "chk_final_v01850_reconcile",
+      "summary": "Record post-merge canonical spec reviews and final checkpoint after v0.185.0 reconciliation (#2195)",
+      "input_digest": "sha256:bab57ef71707e1e5d4cc4dc25120468cd3087974897047cdf065a2e1a5889102"
     }
   ],
   "intents": {
@@ -1180,34 +1185,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented canonical idx_proof_events_claim_id index, transactional migration health.proof_events.claim_index.v001, Statement::try_for_each_row, single-pass ProofHistory reducer, non-N+1 get_all_health, logical_contract_v1.json parity, and skewed measurements for #2195.",
-          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
-          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
-          "spec_material_hash": "1ebdee49efe12f671081b1cc2709d36c3d63ba867503f75b6e31e565dc66ac50"
+          "reason": "Documented canonical idx_proof_events_claim_id index, transactional migration health.proof_events.claim_index.v001, Statement::try_for_each_row, single-pass ProofHistory reducer, non-N+1 get_all_health, logical_contract_v1.json parity, and skewed measurements for #2195; preserved all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "4d5b3e44a2895dcb320c6254af1a2aa539c4267b3e3c980882a8f8e87e4e1c8a",
+          "reviewed_diff_fingerprint": "99e3b3b426a519e8e5f27c36a6bca6a1919d694c495851ba6285739be1ad6ea2",
+          "spec_material_hash": "4df09fb75d044d33b522b50c3215268f3d0d6e7891ba2cb7a5d960c83bf308ff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented additive decapod.health.inspection.v1 subject, claim_kind, and ProofHistoryCoverage / BoundedHealthPageCoverage schemas, fail-closed PROOF_HISTORY_LIMIT behavior, and list_health_bounded public Rust API for #2195.",
-          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
-          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
-          "spec_material_hash": "e59487f7eadb7e027ac1141da5e79d8000fabec7e21f49f0dfa3110ef6a9879c"
+          "reason": "Documented additive decapod.health.inspection.v1 subject, claim_kind, and ProofHistoryCoverage / BoundedHealthPageCoverage schemas, fail-closed PROOF_HISTORY_LIMIT behavior, and list_health_bounded public Rust API for #2195; preserved all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "4d5b3e44a2895dcb320c6254af1a2aa539c4267b3e3c980882a8f8e87e4e1c8a",
+          "reviewed_diff_fingerprint": "99e3b3b426a519e8e5f27c36a6bca6a1919d694c495851ba6285739be1ad6ea2",
+          "spec_material_hash": "346ae229debcd20fe0628e271e8ed3bfbba7eb3fcdd991ed8bc5dd2bd0925b10"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented upgrade/rollback behavior of health.proof_events.claim_index.v001, HEALTH_PROOF_INDEX_INVALID recovery, and operational interpretation of bounded inspection coverage fields for #2195.",
-          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
-          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
-          "spec_material_hash": "ed760f797847df0b2af6e26f0b6cd239627c4f41dfb2f4d46b2402ad396a042d"
+          "reason": "Documented upgrade/rollback behavior of health.proof_events.claim_index.v001, HEALTH_PROOF_INDEX_INVALID recovery, and operational interpretation of bounded inspection coverage fields for #2195; preserved all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "4d5b3e44a2895dcb320c6254af1a2aa539c4267b3e3c980882a8f8e87e4e1c8a",
+          "reviewed_diff_fingerprint": "99e3b3b426a519e8e5f27c36a6bca6a1919d694c495851ba6285739be1ad6ea2",
+          "spec_material_hash": "8e73b716939287a77b33a16bb393e5d6af45613f0423271657fcb1cb0d52f331"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fingerprint-only attestation refresh; #2195 preserves all existing fail-closed proof semantics, read-only snapshot custody, non-authoritative health_cache boundaries, and Cloud refusal invariants without expanding trust surfaces.",
-          "reviewed_code_fingerprint": "d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5",
-          "reviewed_diff_fingerprint": "8d7296ecd8fd32bf4cf94905af9af099b923b9ab59964ce22eecac575fadc626",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Fingerprint-only attestation refresh vs origin/master v0.185.0; #2195 preserves all existing fail-closed proof semantics, read-only snapshot custody, non-authoritative health_cache boundaries, and Cloud refusal invariants without expanding trust surfaces.",
+          "reviewed_code_fingerprint": "4d5b3e44a2895dcb320c6254af1a2aa539c4267b3e3c980882a8f8e87e4e1c8a",
+          "reviewed_diff_fingerprint": "99e3b3b426a519e8e5f27c36a6bca6a1919d694c495851ba6285739be1ad6ea2",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1218,7 +1223,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796921595Z"
+      "updated_at": "1797012762Z"
     },
     "trajectory": {
       "active_boundaries": [
