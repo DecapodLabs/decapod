@@ -1133,6 +1133,11 @@
       "id": "cp-final",
       "summary": "chore(govern): record #2083 trajectory, claims, canonical spec reviews, and final checkpoint",
       "input_digest": "sha256:e9614a5efcab217fce7efa7d5ed832b5df10bb41ea993a9ea635cbb3aad709d1"
+    },
+    {
+      "id": "cp-merge-0d3b5f14a",
+      "summary": "merge: reconcile origin/master (v0.184.1 #2370) into #2083 with checkpoint",
+      "input_digest": "sha256:8e444664ab0a4a33b308cb828397d9198dc754a7f0bf3b7a5953979f2333dab9"
     }
   ],
   "intents": {
