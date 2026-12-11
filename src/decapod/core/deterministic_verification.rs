@@ -366,7 +366,7 @@ pub struct ProviderLiveProbeSummary {
 pub enum ProviderRunInput {
     /// Execute real Anomaly Tear custody exploration (`tear_pilot::run_custody_exploration`)
     /// and translate via `bridge_tear_exploration_result`.
-    TearCustody { config: TearExplorationConfig },
+    TearCustody { config: Box<TearExplorationConfig> },
     /// Parse and adjudicate a Google Anneal Receipt Schema v3 JSON document
     /// (`anneal_pilot::parse_anneal_receipt_v3` + `evaluate_anneal_receipt_evidence`)
     /// and translate via `bridge_anneal_evidence_envelope`.
@@ -374,7 +374,7 @@ pub enum ProviderRunInput {
         /// Exact raw UTF-8 JSON bytes of the Anneal Receipt Schema v3 document,
         /// preserved verbatim so `receipt_sha256` matches runner attestation.
         receipt_json: String,
-        context: AnnealVerificationContext,
+        context: Box<AnnealVerificationContext>,
     },
 }
 
@@ -2325,8 +2325,8 @@ pub fn bridge_anneal_evidence_envelope(env: &AnnealEvidenceEnvelope) -> Verifica
     }
 
     let scope_kind = match env.verified_scope_kind.as_deref() {
-        Some("crate") => VerificationScopeKind::ModuleBoundary,
-        _ => VerificationScopeKind::PureFunction,
+        Some("crate") => VerificationScopeKind::ImplementationLinkedSubset,
+        _ => VerificationScopeKind::FunctionOrModuleSubset,
     };
     let commit_sha = env.candidate_commit_sha.clone();
     let tree_sha = env
@@ -2710,7 +2710,7 @@ pub fn bridge_tear_exploration_result(res: &TearExplorationResult) -> Verificati
             specification_revision: res.model_digest.clone(),
             property_digest: property_digest.clone(),
             declared_scope: res.scope.clone(),
-            scope_kind: VerificationScopeKind::StateMachineModel,
+            scope_kind: VerificationScopeKind::BoundedStateMachineExploration,
             claims_whole_program_correctness: false,
         },
         provider_id: VerificationProviderId::Tear,
@@ -2949,7 +2949,7 @@ pub fn run_verification_obligation_with_provider(
                     obligation.provider.as_str()
                 )));
             }
-            let tear_result = tear_pilot::run_custody_exploration(tear_cfg);
+            let tear_result = tear_pilot::run_custody_exploration(tear_cfg.as_ref());
             let bridged = bridge_tear_exploration_result(&tear_result);
             bind_provider_record_to_obligation(bridged, obligation, config, false)
         }
@@ -2965,7 +2965,8 @@ pub fn run_verification_obligation_with_provider(
             }
             let raw_bytes = receipt_json.as_bytes();
             let _parse_check = anneal_pilot::parse_anneal_receipt_v3(raw_bytes);
-            let envelope = anneal_pilot::evaluate_anneal_receipt_evidence(raw_bytes, context);
+            let envelope =
+                anneal_pilot::evaluate_anneal_receipt_evidence(raw_bytes, context.as_ref());
             let bridged = bridge_anneal_evidence_envelope(&envelope);
             bind_provider_record_to_obligation(bridged, obligation, config, true)
         }
@@ -3778,7 +3779,7 @@ mod tests {
         let mut fault_cfg = TearExplorationConfig::canonical_custody_pilot("deadbeef0001", 11);
         fault_cfg.bounds.max_schedules = 4;
         fault_cfg.bounds.max_steps_per_schedule = 8;
-        fault_cfg.fault_injection = tear_pilot::TearFaultInjection::AllowStaleGenerationMutation;
+        fault_cfg.fault_injection = tear_pilot::TearFaultInjection::BypassStaleGenerationFence;
         let fault_res = tear_pilot::run_custody_exploration(&fault_cfg);
         assert_eq!(
             fault_res.disposition,
