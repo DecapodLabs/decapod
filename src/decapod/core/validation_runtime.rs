@@ -310,9 +310,19 @@ impl ValidationGuidance {
     pub fn for_human_authorization_required() -> Self {
         Self {
             owner: "agent",
-            next_action: "request_human_authorization",
-            instruction: "Human authorization is required for this blocked transition. Agent: present the bounded decision gate (transition ID, digests, and proof-relevant changed paths) to a human maintainer, then consume the resulting independently authenticated decision receipt via `decapod govern policy consume` (or re-run `decapod validate` after Cloud approval) to resume validation. Never ask the human to run terminal CLI commands or impersonate a privileged operator identity.",
-            human_input_when: "Present the bounded decision subject (transition ID, digests, and proof-relevant changed paths) for maintainer review and obtain an independently authenticated decision receipt (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision).",
+            next_action: "resolve_external_authority_boundary",
+            instruction: "An externally enforced access, repository, controller, or protected-path authority boundary blocked this operation. Report the exact blocker and required external access or decision without weakening invariants or bypassing controls.",
+            human_input_when: "Stop only when an externally enforced access/permission boundary, protected-path rule, or irreducible intent conflict requires external input.",
+            ..Self::for_outcome(false)
+        }
+    }
+
+    pub fn for_repository_contract_repair() -> Self {
+        Self {
+            owner: "agent",
+            next_action: "repair_repository_contract_and_revalidate",
+            instruction: "Repository contract transition or dual-root base verifier failed. Agent: reconcile reviewed_sources_digest / reviewed_commands_digest, restore any weakened or removed accepted commands, executions, coverage, targets, or immutable boundaries, or repair candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`.",
+            human_input_when: "Resolve contract regressions and verifier failures autonomously; stop only for an externally imposed access denial or irreducible requirement conflict.",
             ..Self::for_outcome(false)
         }
     }
@@ -414,13 +424,17 @@ impl ValidationReport {
             } else if incompatible_executable {
                 "INCOMPATIBLE_NATIVE_EXECUTABLE"
             } else {
-                if error
-                    .to_string()
-                    .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                let err_text = error.to_string();
+                if err_text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                    || err_text.contains("ACCEPTED_BASE_VERIFIER_FAILED")
                 {
-                    self.agent_guidance = ValidationGuidance::for_human_authorization_required();
+                    self.agent_guidance = ValidationGuidance::for_repository_contract_repair();
                 }
-                "READINESS_BLOCKED"
+                if err_text.contains("ACCEPTED_BASE_VERIFIER_FAILED") {
+                    "ACCEPTED_BASE_VERIFIER_FAILED"
+                } else {
+                    "READINESS_BLOCKED"
+                }
             };
             let blocker = Blocker::new(code, error.to_string());
             self.blockers.push(if code == "READINESS_BLOCKED" {
@@ -492,6 +506,18 @@ impl RuntimeBudget<'_> {
     }
 }
 
+/// Sealed specification for Layer B dual-root local verification when one or
+/// more files in the accepted command verifier closure changed between
+/// `accepted_base_sha` and `candidate_head_sha` (#2294, #1949).
+#[derive(Debug, Clone)]
+pub struct DualRootBaseVerification {
+    pub accepted_base_sha: String,
+    pub accepted_commands: Vec<super::proof::ProofDef>,
+    pub accepted_contract: Option<super::repository_profile::RepositoryContract>,
+    pub base_verifier_paths: BTreeSet<String>,
+    pub overlay_package_json_scripts: bool,
+}
+
 /// Independently loaded before execution. Construction remains runtime-owned.
 pub struct CurrentProject {
     pub configuration: ProofConfiguration,
@@ -505,6 +531,10 @@ pub struct CurrentProject {
     pub catalog: RequiredCatalog,
     pub target_scope: Option<super::repository_profile::ResolvedTargetScope>,
     pub identity_inputs: IdentityInputs,
+    /// Non-empty when Layer B detected modified verifier scripts or invoked
+    /// `package.json` scripts and requires Pass 1 accepted-base verifier overlay
+    /// execution before Pass 2 pure candidate execution.
+    pub dual_root_verification: Option<DualRootBaseVerification>,
 }
 
 /// Trusted adapter bindings selected before execution, never from green rows.
@@ -909,6 +939,7 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         .required_profile
         .as_ref()
         .is_some_and(|p| p.id == super::repository_profile::REQUIRED_PROFILE);
+    let mut dual_root_verification = None;
     if accepted
         .required_profile
         .as_ref()
@@ -923,7 +954,7 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
                 profile::PlanningFailure::SourceContractChanged,
             ));
         }
-        super::repository_profile::verify_accepted_transition(
+        let transition_mode = super::repository_profile::verify_accepted_transition_mode(
             &options.root,
             &base,
             &head,
@@ -936,6 +967,19 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
             super::repository_profile::transition_approval::ApprovalInput::from_environment(false),
         )
         .map_err(io::Error::other)?;
+        if let super::repository_profile::TransitionExecutionMode::DualRootRequired {
+            base_verifier_paths,
+            overlay_package_json_scripts,
+        } = transition_mode
+        {
+            dual_root_verification = Some(DualRootBaseVerification {
+                accepted_base_sha: base.clone(),
+                accepted_commands: accepted.commands.clone(),
+                accepted_contract: accepted.repository_contract.clone(),
+                base_verifier_paths,
+                overlay_package_json_scripts,
+            });
+        }
     }
     let (executor, catalog, target_scope) = if repository_local {
         if configuration.uses_remote_preflight() {
@@ -1072,6 +1116,7 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         catalog,
         target_scope,
         identity_inputs,
+        dual_root_verification,
     })
 }
 
@@ -1562,11 +1607,11 @@ fn run(
     let selection = match host.select(&project, &budget) {
         Ok(selection) => selection,
         Err(blockers) if !blockers.is_empty() => {
-            if blockers
-                .iter()
-                .any(|b| b.detail.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"))
-            {
-                report.agent_guidance = ValidationGuidance::for_human_authorization_required();
+            if blockers.iter().any(|b| {
+                b.detail.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                    || b.detail.contains("ACCEPTED_BASE_VERIFIER_FAILED")
+            }) {
+                report.agent_guidance = ValidationGuidance::for_repository_contract_repair();
             } else if let Some(guidance) = host.selection_failure_guidance() {
                 report.agent_guidance = guidance;
             }
@@ -2130,6 +2175,134 @@ pub fn verify_native_receipt_scope(
     Ok(())
 }
 
+/// Execute Pass 1 (accepted-base verifier overlay against frozen candidate tree)
+/// whenever Layer B detected changes in the accepted command verifier closure
+/// (#2294, #1949). Fails closed with `ACCEPTED_BASE_VERIFIER_FAILED` if any
+/// accepted command fails against the candidate tree.
+fn execute_dual_root_base_verifiers(
+    project: &CurrentProject,
+    selection: &ExecutionSelection,
+    identity: &evidence::MaterialIdentity,
+    evidence_directory: &Path,
+    budget: &RuntimeBudget<'_>,
+    dual_root: &DualRootBaseVerification,
+) -> io::Result<()> {
+    let limits = native_proof::snapshot::SnapshotLimits {
+        timeout: budget.remaining()?,
+        max_snapshot_bytes: 4 * 1024 * 1024 * 1024,
+        max_files: 200_000,
+        max_io_bytes: 32 * 1024 * 1024 * 1024,
+        git_output_limit: budget.max_output_bytes,
+    };
+    let pass1_snapshot = native_proof::snapshot::prepare_snapshot(
+        &project.identity_inputs,
+        &native_proof::snapshot::SnapshotReview::frozen(identity, BTreeSet::new()),
+        limits,
+        evidence_directory,
+        budget.cancel,
+    )?;
+    native_proof::snapshot::overlay_accepted_base_verifiers(
+        &pass1_snapshot,
+        &project.identity_inputs,
+        &dual_root.accepted_base_sha,
+        &dual_root.base_verifier_paths,
+        dual_root.overlay_package_json_scripts,
+        limits,
+        budget.cancel,
+    )?;
+
+    for (number, accepted_cmd) in dual_root.accepted_commands.iter().enumerate() {
+        budget.remaining()?;
+        let found = selection
+            .native_invocations
+            .iter()
+            .find(|(key, _)| key.job == accepted_cmd.name);
+        let Some((key, base_invocation)) = found else {
+            if project.target_scope.is_some() {
+                continue;
+            }
+            return Err(invalid(format!(
+                "ACCEPTED_BASE_VERIFIER_FAILED: accepted command '{}' is missing from execution selection",
+                accepted_cmd.name
+            )));
+        };
+        let mut invocation = base_invocation.clone();
+        if let Some(acc_timeout_ms) = dual_root
+            .accepted_contract
+            .as_ref()
+            .and_then(|c| c.executions.get(&accepted_cmd.name))
+            .map(|e| e.timeout_seconds.saturating_mul(1000))
+        {
+            invocation.timeout_ms = invocation.timeout_ms.min(acc_timeout_ms);
+        }
+        let scratch = private_tempdir(evidence_directory, "dual-root-base-scratch-")?;
+        if invocation.capabilities
+            == native_proof::ReviewedCapabilities::RepositoryDeclaredLocalCheck
+        {
+            fs::create_dir(scratch.path().join("home"))?;
+        }
+        let diag = native_proof::capture_diagnostic(
+            &invocation,
+            &project.identity_inputs,
+            &pass1_snapshot,
+            &scratch,
+            SuiteLimits {
+                timeout: budget.remaining()?,
+                max_checks: 1024,
+                max_hashed_bytes: 32 * 1024 * 1024 * 1024,
+                max_output_bytes: budget.max_output_bytes,
+                git_output_limit: budget.max_output_bytes,
+            },
+            budget.cancel,
+        )?;
+        write_new(
+            &evidence_directory.join(format!("dual-root-base-{number}.stdout")),
+            &diag.capture.output.stdout,
+        )?;
+        write_new(
+            &evidence_directory.join(format!("dual-root-base-{number}.stderr")),
+            &diag.capture.output.stderr,
+        )?;
+        let termination = match diag.capture.termination {
+            Termination::Exited => "exited",
+            Termination::TimedOut => "timed_out",
+            Termination::Cancelled => "cancelled",
+            Termination::OutputLimit => "output_limit",
+        };
+        let metadata = serde_json::json!({
+            "schema_version": "1.0.0",
+            "pass": "accepted_base_verifier_overlay",
+            "check": key,
+            "accepted_base_sha": dual_root.accepted_base_sha,
+            "overlaid_paths": dual_root.base_verifier_paths,
+            "overlay_package_json_scripts": dual_root.overlay_package_json_scripts,
+            "exit_code": diag.capture.output.status.code(),
+            "termination": termination,
+            "error": diag.error,
+            "stdout": format!("dual-root-base-{number}.stdout"),
+            "stderr": format!("dual-root-base-{number}.stderr"),
+        });
+        write_new(
+            &evidence_directory.join(format!("dual-root-base-{number}.diagnostic.json")),
+            &serde_json::to_vec_pretty(&metadata).map_err(io::Error::other)?,
+        )?;
+        let passed = diag.capture.termination == Termination::Exited
+            && diag.capture.output.status.success()
+            && diag.error.is_none();
+        if !passed {
+            return Err(invalid(format!(
+                "ACCEPTED_BASE_VERIFIER_FAILED: accepted base verifier '{}' failed against candidate tree (exit={:?}, termination={:?}, overlaid_paths={:?}, overlay_package_json_scripts={})",
+                accepted_cmd.name,
+                diag.capture.output.status.code(),
+                diag.capture.termination,
+                dual_root.base_verifier_paths,
+                dual_root.overlay_package_json_scripts,
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// Concrete execution for a complete reviewed native selection. Missing adapters
 /// fail during selection before this runs; one Linux process cannot supply Mac
 /// evidence. The snapshots and scratch are owned, source refs remain untouched.
@@ -2143,6 +2316,19 @@ pub fn execute_native(
 ) -> io::Result<ExecutedSuite> {
     if selection.policy.uses_remote_preflight() {
         return Err(invalid("remote policy cannot use native-only execution"));
+    }
+    // Layer B Pass 1: when verifier scripts or invoked package.json scripts changed,
+    // verify the candidate tree against the accepted base verifier overlay first so
+    // circular verifier weakening cannot pass broken code.
+    if let Some(dual_root) = &project.dual_root_verification {
+        execute_dual_root_base_verifiers(
+            project,
+            selection,
+            identity,
+            evidence_directory,
+            budget,
+            dual_root,
+        )?;
     }
     let limits = native_proof::snapshot::SnapshotLimits {
         timeout: budget.remaining()?,
