@@ -1,3 +1,8 @@
+## Google Anneal Verification Trust Boundaries, Anti-Fabrication & Containment Guards (#2381, #2380)
+
+- **Strict anti-fabrication & independent authority boundaries (`src/decapod/core/anneal_pilot.rs`)**: `evaluate_anneal_receipt_evidence` rejects missing runner attestations (`MISSING_RUNNER_ATTESTATION`), self-attested/untrusted receipts (`FABRICATED_OR_UNTRUSTED_RECEIPT`), tampered runner digests (`RUNNER_ATTESTATION_DIGEST_MISMATCH`), unrecognized Receipt Schema v3 top-level fields (`RECEIPT_UNRECOGNIZED_FIELDS`), and envelope invariant violations (`RECEIPT_INVARIANT_VIOLATION`) fail-closed before admitting any theorem disposition. Independently pinned `AnnealPropertySpec` digests (`verify_accepted_digest`), anti-vacuity `spec_warnings` (`unsatisfiable_safety`, `vacuity_check_truncated`, `trivial_postcondition`, `vacuous_precondition`), specification declaration parity, and Lean foundation axiom allowlists (`Classical.choice`, `Quot.sound`, `propext`) reject weakened/vacuous specs (`WeakenedOrVacuousSpec`) and `sorryAx`/custom axioms fail-closed.
+- **Zero self-authorization, zero auto-download, and honest alpha TCB limits**: `discover_anneal_capability` and `invoke_pinned_anneal` prohibit auto-downloads and ambient `PATH` lookup, verify exact SHA-256 digests of pinned `cargo-anneal` executables, scrub child process environments (`env_clear()` + `LC_ALL=C`), reject unsupported targets (`aarch64-apple-darwin`), and reject unsandboxed elaboration (`elaboration_sandbox = "none"`) when `ExecSeal` containment (`linux_bwrap` / `linux_landlock_seccomp`) is required. Every `AnnealEvidenceEnvelope` preserves `tcb_audit_completed = false`, `review_surface_complete = false`, `grants_validation_readiness = false`, `unconditional_soundness_claimed = false`, and `advisory_only = true`, ensuring alpha verification results never bypass `decapod validate` or claim production soundness.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,8 +1784,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `afcefe84f80954b7abf836138a58c74b1390ae103136fefd883a09818c957a57`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
