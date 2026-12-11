@@ -130,6 +130,14 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-local-contention-2340": {
+        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
+        "proof_refs": [
+          "tests/concurrent_worktree_integration_1469.rs"
+        ],
+        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1186,6 +1194,11 @@
       "id": "cp-reviews-2319-5df85b0bb",
       "summary": "chore(govern): refresh spec reviews after origin/master 5df85b0bb merge (#2319)",
       "input_digest": "sha256:1007de6738beb91c24067739bcc5b5e8fb3a10ec4e37ea0070e2d60370635021"
+    },
+    {
+      "id": "cp-merge-2319-8fd6a0de1",
+      "summary": "chore(merge): reconcile with origin/master 8fd6a0de1 (#2319)",
+      "input_digest": "sha256:afd750271e77508cd0dce392aa34fe7f0f6f43cfaf17b4fb2bd1269f4c02bb6f"
     }
   ],
   "intents": {
