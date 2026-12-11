@@ -1149,6 +1149,11 @@
       "id": "ckpt-2036-38",
       "summary": "chore(govern): record post-merge canonical spec reviews after #2376",
       "input_digest": "sha256:9666b97f26525c3903cb73fef14f9ce0bb6a80105b41e3f52b964ad03c63b036"
+    },
+    {
+      "id": "ckpt-2036-41",
+      "summary": "chore(govern): record canonical spec reviews after v0.185.0 projection alignment (#2036)",
+      "input_digest": "sha256:7985204fb7e3e039c2b21466aec8a8436879e12be486e10bbcdc721a24d7f803"
     }
   ],
   "intents": {
@@ -1194,7 +1199,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Added source-grounded architecture documentation for #2036 predeclared criteria, non-coverage disclosures, and claim convergence loop across plan_governance, governance_document, trajectory, obligation_ledger, and validation_plan.",
           "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
-          "reviewed_diff_fingerprint": "6856416438ff54a950bf7e7c40ac9e38e03cf75c56be27062ed1d859ec7601e9",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
           "spec_material_hash": "8af75b7bcdabafc8b3639bcdc99cceba813f858c809ee055db3047a2323aa18e"
         },
         {
@@ -1202,7 +1207,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented all #2036 additive serde fields, public Rust types/functions, projection contracts, and regression test suites.",
           "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
-          "reviewed_diff_fingerprint": "6856416438ff54a950bf7e7c40ac9e38e03cf75c56be27062ed1d859ec7601e9",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
           "spec_material_hash": "8ff5c8fa3724ca4dbb9ee161590df7db102a4b8848f1ff5d1d048a3897c41bb0"
         },
         {
@@ -1210,7 +1215,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Authored operational procedures are unchanged because #2036 introduces no new CLI commands, runtime flags, daemons, or operator workflows; only the machine-generated spec attestation block was refreshed.",
           "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
-          "reviewed_diff_fingerprint": "6856416438ff54a950bf7e7c40ac9e38e03cf75c56be27062ed1d859ec7601e9",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
@@ -1218,7 +1223,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented #2036 anti-rationalization criterion authority enforcement, non-bypassable challenge blocking, stale pre-correction proof refusal, and green-but-wrong refusal invariants.",
           "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
-          "reviewed_diff_fingerprint": "6856416438ff54a950bf7e7c40ac9e38e03cf75c56be27062ed1d859ec7601e9",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
           "spec_material_hash": "d51c11f5d18214518121ce89eceb0bc0cb690efdbae96e0df620ce8adfbcdea0"
         }
       ],
@@ -1230,7 +1235,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796972794Z"
+      "updated_at": "1796974374Z"
     },
     "trajectory": {
       "active_boundaries": [
