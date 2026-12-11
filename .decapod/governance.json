@@ -1104,7 +1104,7 @@
     "claim:ci-base-ref-test-isolation": {
       "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
       "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/validation_rules.rs"
       ]
@@ -1115,6 +1115,11 @@
       "id": "chk_init_ci_basefix",
       "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
       "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+    },
+    {
+      "id": "chk_final_ci_basefix",
+      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
+      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
     }
   ],
   "intents": {
@@ -1155,6 +1160,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs; no architectural change.",
+          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
+          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
+          "spec_material_hash": "736a105f6f00779ea7a2c5be705fec790e65b404574a019ba826a82c208120e4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs; no interface change.",
+          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
+          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
+          "spec_material_hash": "bb433799a5216e9741c4715ee80f1d3982fde362fb0238a8a330b25ba12ce7a0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Unit-test-only CI environment isolation fix; no operational topology change.",
+          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
+          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment resolution unchanged.",
+          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
+          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
+          "spec_material_hash": "d87506498f0d3a025adb598faa45992d3fba986461ac097fcfef3641bbc8f250"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
@@ -1163,14 +1202,23 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796966888Z"
+      "updated_at": "1796966952Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e35b8233b449fbd0dc67a49c2a3ec8d3fe2e782b0d2b1fd6c07dfa442fe6c7b4",
-      "checks": [],
+      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "checks": [
+        {
+          "name": "cargo_fmt_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "github_base_ref_master_unit_test",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1185,19 +1233,57 @@
             "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+            "evidence_only": true,
+            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [
+                  "github_base_ref_master_unit_test",
+                  "cargo_fmt_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/validation_rules.rs"
+      ],
       "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/validation_rules.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
