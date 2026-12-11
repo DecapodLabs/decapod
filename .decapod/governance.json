@@ -1429,6 +1429,11 @@
       "id": "chk-2281-v01840-reviews",
       "summary": "chore(govern): refresh canonical spec reviews for v0.184.0 projections (#2281)",
       "input_digest": "sha256:9b4b422700da80b887ff6bca296695a7180704a84fbd547340ddc26e89bd196b"
+    },
+    {
+      "id": "chk-2281-merge-v01850",
+      "summary": "merge: reconcile origin/master (v0.185.0 8fd6a0de1) into #2281 with checkpoint",
+      "input_digest": "sha256:234e56f9cd21232c912538ee7dc28a8fd990aa64da020238bca08f8b0acd8b6b"
     }
   ],
   "intents": {
