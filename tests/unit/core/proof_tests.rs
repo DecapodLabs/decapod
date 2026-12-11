@@ -312,3 +312,130 @@ fn executing_empty_proof_plan_fails_before_storage_or_success_events() {
         "no proof or health event may be manufactured"
     );
 }
+
+#[test]
+fn anneal_pilot_2381_controlled_seven_case_qualification_and_orthogonality() {
+    use crate::core::anneal_pilot::{
+        ANNEAL_PINNED_COMMIT, ANNEAL_PINNED_VERSION, ANNEAL_SUPPORTED_TARGET,
+        AnnealAssuranceDisposition, AnnealExecutionOrigin, AnnealRunnerAttestation,
+        build_qualification_assessment, build_synthetic_valid_receipt_and_context,
+        discover_anneal_capability, evaluate_anneal_receipt_evidence,
+        inventory_pure_scalar_predicates, pilot_capacity_conservation_spec,
+        run_synthetic_qualification_corpus, sha256_hex,
+    };
+
+    // 1. Verify pinned upstream metadata and #1907 code-connected pilot spec.
+    let spec = pilot_capacity_conservation_spec();
+    spec.verify_accepted_digest()
+        .expect("pinned accepted spec digest must verify");
+    assert!(!spec.spec_review_established);
+    assert_eq!(
+        spec.rust_symbol_path,
+        "decapod::core::formal_obligations::CapacityAccountingState::conservation_holds"
+    );
+    assert!(
+        inventory_pure_scalar_predicates()
+            .iter()
+            .any(|e| e.selected_for_pilot && e.symbol_path == spec.rust_symbol_path)
+    );
+
+    // 2. Run the full 7-case synthetic qualification corpus and verify honesty flags.
+    let report = run_synthetic_qualification_corpus();
+    assert_eq!(report.upstream_metadata.pinned_commit, ANNEAL_PINNED_COMMIT);
+    assert_eq!(
+        report.upstream_metadata.pinned_version,
+        ANNEAL_PINNED_VERSION
+    );
+    assert!(report.synthetic_fixtures_only);
+    assert!(!report.live_lean_executed);
+    assert!(report.pilot_conformance.all_passed);
+    assert_eq!(report.cases.len(), 7);
+    assert!(report.all_cases_passed, "{report:#?}");
+
+    // 3. Verify orthogonality: even a CheckedTheoremConditional result NEVER grants
+    //    decapod validate readiness or unconditional soundness, and ordinary proof
+    //    config remains completely unaffected without Anneal configured.
+    let (valid_json, valid_ctx) = build_synthetic_valid_receipt_and_context();
+    let valid_bytes = serde_json::to_vec(&valid_json).expect("serialize");
+    let valid_env = evaluate_anneal_receipt_evidence(&valid_bytes, &valid_ctx);
+    assert_eq!(
+        valid_env.disposition,
+        AnnealAssuranceDisposition::CheckedTheoremConditional
+    );
+    assert_eq!(
+        valid_env.execution_origin,
+        AnnealExecutionOrigin::SyntheticQualificationFixture
+    );
+    assert!(!valid_env.tcb_audit_completed);
+    assert!(!valid_env.review_surface_complete);
+    assert!(!valid_env.grants_validation_readiness);
+    assert!(!valid_env.unconditional_soundness_claimed);
+    assert!(valid_env.advisory_only);
+
+    // 4. Verify scope elevation (`require_crate_scope`) distinguishes UnitTheorem vs CrateTheorem.
+    let mut crate_req_ctx = valid_ctx.clone();
+    crate_req_ctx.require_crate_scope = true;
+    let scoped_env = evaluate_anneal_receipt_evidence(&valid_bytes, &crate_req_ctx);
+    assert_eq!(
+        scoped_env.disposition,
+        AnnealAssuranceDisposition::ScopedOrIncomplete
+    );
+    assert!(
+        scoped_env
+            .rejection_codes
+            .iter()
+            .any(|c| c == "SELECTED_UNIT_SCOPE_ONLY")
+    );
+
+    // 5. Verify tampered accepted_spec_digest fails closed as WeakenedOrVacuousSpec.
+    let mut tampered_spec_ctx = valid_ctx.clone();
+    tampered_spec_ctx
+        .expected_property
+        .postconditions
+        .push("ensures(true)".to_string());
+    let tampered_env = evaluate_anneal_receipt_evidence(&valid_bytes, &tampered_spec_ctx);
+    assert_eq!(
+        tampered_env.disposition,
+        AnnealAssuranceDisposition::WeakenedOrVacuousSpec
+    );
+
+    // 6. Verify specification_manifest_sha256 drift invalidates as StaleOrInapplicable.
+    let mut spec_drift_json = valid_json.clone();
+    let drifted_sha = sha256_hex(b"drifted-spec-manifest");
+    spec_drift_json["specification_manifest_sha256"] = serde_json::json!(drifted_sha);
+    spec_drift_json["audit"]["bindings"]["specificationManifestSha256"] =
+        serde_json::json!(drifted_sha);
+    let drifted_bytes = serde_json::to_vec(&spec_drift_json).expect("serialize");
+    let mut drifted_ctx = valid_ctx.clone();
+    drifted_ctx.runner_attestation = Some(AnnealRunnerAttestation::signed_by_runner(
+        &drifted_ctx.candidate_commit_sha,
+        &drifted_ctx.expected_executable_sha256,
+        &sha256_hex(&drifted_bytes),
+        0,
+    ));
+    let drifted_env = evaluate_anneal_receipt_evidence(&drifted_bytes, &drifted_ctx);
+    assert_eq!(
+        drifted_env.disposition,
+        AnnealAssuranceDisposition::StaleOrInapplicable
+    );
+    assert!(
+        drifted_env
+            .rejection_codes
+            .iter()
+            .any(|c| c == "SPECIFICATION_MANIFEST_DRIFT")
+    );
+
+    // 7. Verify macOS arm64 host fails closed honestly without fabricating receipts,
+    //    and assessment keeps the pilot advisory/experimental.
+    let macos_cap = discover_anneal_capability(None, "aarch64-apple-darwin");
+    assert!(!macos_cap.available);
+    assert!(!macos_cap.host_supported);
+    let linux_unconfigured = discover_anneal_capability(None, ANNEAL_SUPPORTED_TARGET);
+    assert!(!linux_unconfigured.available);
+    assert!(linux_unconfigured.host_supported);
+
+    let assessment = build_qualification_assessment();
+    assert_eq!(assessment.recommendation, "advisory_experimental_only");
+    assert!(!assessment.promote_beyond_experimental);
+    assert!(!assessment.live_linux_x86_64_execution_completed);
+}

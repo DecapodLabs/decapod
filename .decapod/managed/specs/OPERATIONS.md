@@ -1,5 +1,10 @@
 # Operations
 
+## Running and Qualifying the Opt-In Google Anneal Pilot (#2381, #2380)
+
+- **Local qualification & conformance tests (macOS and Linux, zero extra dependencies)**: Run `cargo test --lib core::anneal_pilot` and `cargo test --lib core::proof::tests::anneal_pilot_2381` to execute production conformance checks over `#1907`'s `CapacityAccountingState::conservation_holds`, strict Receipt Schema v3 parser/cross-check controls, `aarch64-apple-darwin` fail-closed host discovery, and the 7-case synthetic qualification corpus (`synthetic_fixtures_only = true`, `live_lean_executed = false`).
+- **Host platform & live execution follow-up boundary**: Pinned `google/anneal` (`f0489d845663878455604fc70e83fcebf484de7a`, `0.2.0-alpha`, `leanprover/lean4:v4.35.0`) requires an isolated `x86_64-unknown-linux-gnu` glibc host with Nix omnibus archive and `ExecSeal` (`linux_bwrap` or `linux_landlock_seccomp`). On `aarch64-apple-darwin` or hosts lacking a SHA-256-pinned `cargo-anneal` binary, `discover_anneal_capability` and `invoke_pinned_anneal` fail closed honestly without auto-downloading or fabricating receipts. Ordinary `decapod validate` workflows remain completely unaffected.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,8 +604,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `afcefe84f80954b7abf836138a58c74b1390ae103136fefd883a09818c957a57`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

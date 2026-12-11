@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,44 +1096,39 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9J1QR3TP00Q7719W7KMGGKZ",
+    "base_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-2381-code-connected-pilot-and-host-honesty": {
+      "statement": "The pilot subject connects directly to real production #1907 CapacityAccountingState::conservation_holds without toy copies or Cargo.toml/validate changes, explicitly marks all 7 controlled qualification fixtures as synthetic (live_lean_executed=false), and fails closed on unsupported hosts such as aarch64-apple-darwin or missing/mismatched pinned cargo-anneal binaries.",
+      "falsifier": "Pilot conformance bypasses CapacityAccountingState::conservation_holds, fabricates a live Lean receipt on macOS arm64, allows unpinned PATH lookup/auto-download, or alters Cargo.toml dependencies or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/anneal_pilot.rs",
+        "tests/unit/core/proof_tests.rs"
+      ]
+    },
+    "claim-2381-receipt-v3-adapter": {
+      "statement": "Anneal Receipt Schema v3 parser and evidence adapter strictly validate pinned google/anneal f0489d845663878455604fc70e83fcebf484de7a invariants, preserve distinct assurance dispositions (CheckedTheoremConditional, ScopedOrIncomplete, WeakenedOrVacuousSpec, UnprovedOrUnsupported, CheckerOrInfrastructureFailure, StaleOrInapplicable), never grant decapod validate readiness or unconditional soundness, and fail closed on fabricated, unsandboxed, malformed, or drifted receipts.",
+      "falsifier": "Any receipt with missing/invalid runner attestation, weakened/vacuous spec, drifted source/compiler/toolchain/assumption/commit digest, unsupported target, or unsandboxed elaboration achieves CheckedTheoremConditional or grants validation readiness.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/anneal_pilot.rs",
+        "tests/unit/core/proof_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
-    },
-    {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
-    },
-    {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
-    },
-    {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "cp-2381-01-anneal-pilot",
+      "summary": "feat(verification): add Google Anneal 0.2.0-alpha pilot, Receipt v3 parser, and qualification suite (#2381)",
+      "input_digest": "sha256:2e7a00f5f1ed09f9f8bf04047828205470c8daa37a999c6926d7ebcc143a6589"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9J1QR3TP00Q7719W7KMGGKZ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1138,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9J1QR3TP00Q7719W7KMGGKZ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Qualify machine-checked Rust implementation properties with Google Anneal (#2381)",
+      "refined_intent": "Qualify machine-checked Rust implementation properties with Google Anneal (#2381)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,69 +1158,76 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Deliver an opt-in, source-grounded Google Anneal 0.2.0-alpha (commit f0489d845663878455604fc70e83fcebf484de7a) pilot and controlled 7-case qualification suite connected to #1907 CapacityAccountingState::conservation_holds, with canonical Receipt Schema v3 parsing, typed Decapod assurance dispositions, fail-closed capability discovery on unsupported hosts, zero changes to Cargo.toml or decapod validate, and honest advisory/experimental qualification reporting.",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Documented opt-in Google Anneal 0.2.0-alpha pilot architecture, #1907 code-connected scalar inventory, Receipt Schema v3 parser/evidence adapter, and 7-case synthetic qualification suite (#2381).",
+          "reviewed_code_fingerprint": "afcefe84f80954b7abf836138a58c74b1390ae103136fefd883a09818c957a57",
+          "reviewed_diff_fingerprint": "34e026a66e3f549bee9a678263747a7f02314c83440104559d53fc7cb1cf9dbf",
+          "spec_material_hash": "5340a09e58916bc7093c225f93d4d9e2cc8a48335b912de1f7149c06a35bff4f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Documented Anneal pilot schemas, Rust APIs, assurance dispositions, execution origins, pinned capability discovery/invocation contracts, and orthogonality tests (#2381).",
+          "reviewed_code_fingerprint": "afcefe84f80954b7abf836138a58c74b1390ae103136fefd883a09818c957a57",
+          "reviewed_diff_fingerprint": "34e026a66e3f549bee9a678263747a7f02314c83440104559d53fc7cb1cf9dbf",
+          "spec_material_hash": "40bee7a30d21a7b779574cf78806e2ed32f4544f6be2e85d3f92d82f8175dd1a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Documented local qualification commands, aarch64-apple-darwin fail-closed host boundary, x86_64 Linux Nix/ExecSeal follow-up, and unchanged decapod validate workflow (#2381).",
+          "reviewed_code_fingerprint": "afcefe84f80954b7abf836138a58c74b1390ae103136fefd883a09818c957a57",
+          "reviewed_diff_fingerprint": "34e026a66e3f549bee9a678263747a7f02314c83440104559d53fc7cb1cf9dbf",
+          "spec_material_hash": "9f6674726990d3eb7c9b169efdbbe83108e164a0d15a4d04799f7359d50be022"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Documented anti-fabrication runner attestation, anti-vacuity specification guards, zero auto-download/PATH lookup, ExecSeal containment checks, and alpha TCB limitations (#2381).",
+          "reviewed_code_fingerprint": "afcefe84f80954b7abf836138a58c74b1390ae103136fefd883a09818c957a57",
+          "reviewed_diff_fingerprint": "34e026a66e3f549bee9a678263747a7f02314c83440104559d53fc7cb1cf9dbf",
+          "spec_material_hash": "2c4a7f961ea3d81c53a51ba481031b98bf6a66e0b37eeecfc48904acb72b5cf8"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Qualify machine-checked Rust implementation properties with Google Anneal (#2381)",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "feat_01m9j15jq752mvdd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1796978068Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:7b16000bae0e5517b7d82ca85c04dbe129d453764573b752d5075ac7df1e7eb6",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_clippy_all_targets",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_anneal_pilot",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_proof_tests",
           "status": "passed"
         }
       ],
@@ -1234,20 +1236,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J1QR3TP00Q7719W7KMGGKZ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J1QR3TP00Q7719W7KMGGKZ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9J1QR915S23PMY2DXBC2X0F",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J1QR3TP00Q7719W7KMGGKZ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1256,22 +1258,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9J1QR915S23PMY2DXBC2X0F": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9J1QR915S23PMY2DXBC2X0F",
+            "intent_id": "intent:change_01M9J1QR3TP00Q7719W7KMGGKZ",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/formal_obligations.rs",
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/core/anneal_pilot.rs",
+                  "src/decapod/core/mod.rs",
+                  "tests/unit/core/proof_tests.rs"
                 ],
                 "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cargo_test_anneal_pilot",
+                  "cargo_test_proof_tests"
                 ],
                 "scope": [
                   "root"
@@ -1287,12 +1294,15 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/formal_obligations.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/plugins/verify.rs"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "intent_id": "intent:change_01M9J1QR3TP00Q7719W7KMGGKZ",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/anneal_pilot.rs",
+        "src/decapod/core/mod.rs",
+        "tests/unit/core/proof_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1300,10 +1310,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9J1QR915S23PMY2DXBC2X0F",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "feat_01m9j15jq752mvdd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
