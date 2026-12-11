@@ -130,6 +130,14 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-local-contention-2340": {
+        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
+        "proof_refs": [
+          "tests/concurrent_worktree_integration_1469.rs"
+        ],
+        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1157,6 +1165,11 @@
       "id": "workspace-governance-retention-reviewed-2329",
       "summary": "Review checkout-local data retention with the accepted reserve",
       "input_digest": "sha256:122c39ff5534de21ea4702d89a9a38eb7ce38c363a7732625f457b29e7851caf"
+    },
+    {
+      "id": "chk_merge_origin_master_01850",
+      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2342 preserving checkout-local governance retention changes",
+      "input_digest": "sha256:908c90e30050c3240761236a5e5b528e8f5d1a3d0851662659ffcaf1d6ac395a"
     }
   ],
   "intents": {

@@ -170,8 +170,7 @@ recovery attached to that intent. Use `decapod validate` to run the configured
 checks and collect source-bound evidence. Inspect the returned evidence path
 and receipt before reporting completion, and provide the proof reference to
 the user. Preserve failed checks and retry with fresh proof after repairs.
-The user should not have to sequence these commands. Human decisions and
-browser/account actions remain explicit when Decapod requires them.
+The user should not have to sequence these commands. Session establishes operational authority, intent establishes purpose, custody establishes ownership, trajectory establishes continuity, proof establishes admissibility, and the kernel enforces invariants with zero mandatory human authorization ceremonies in the governed engineering lifecycle (#2294, #1949). Externally imposed access boundaries and irreducible human product decisions remain explicit when encountered.
 
 Receipts identify their scope and governing source. Repository-local proof
 does not establish hosted cloud, billing or deployment acceptance; CI-local
