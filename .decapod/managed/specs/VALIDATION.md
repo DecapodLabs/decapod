@@ -1,3 +1,10 @@
+## `project-check` JSON Timeout Diagnostics and Static Regex Cache Verification (#2116)
+
+- `tests/unit/core/workspace_tests.rs::extract_task_ids_from_branch_reuses_compiled_regex_across_repeated_calls` and the full `core::workspace::tests` suite (`43 passed; 0 failed`) verify deterministic branch task-ID extraction across 300 repeated managed/legacy branch evaluations (`0.00s`) using `OnceLock<Regex>`.
+- `tests/unit/lib_worker_isolation_2236_tests.rs::validation_progress_snapshot_preserves_active_gate_and_completed_actions` (`5/5` worker isolation tests) verifies legacy and rich `ValidationTimeoutSnapshot` parsing (`gate`, `state`, `elapsed_ms`, `completed_actions`), exact `Active gate:` hint formatting, and fail-safe handling of corrupt or missing progress files.
+- `tests/validate_termination.rs` (`16 passed; 0 failed`), including `project_check_json_timeout_preserves_self_heal_and_typed_blocker` and `validate_smoke_runtime_is_bounded_without_contention` (no-op gate timings reduced to `0ms` after replacing double-`fsync` ephemeral progress writes with atomic non-fsync private renames), verifies nonzero exit, `VALIDATE_TIMEOUT_OR_LOCK` stderr marker, structured JSON stdout (`status = "fail"`, `scope = "project_prerequisites"`, `publication_ready = false`, `error_code = "VALIDATE_TIMEOUT_OR_LOCK"`, `timeout_secs`, `reason_code`, `report = null`), and preserved `self_heal` entries (`heal_override_checksum`).
+- `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` passed with zero warnings.
+
 ## Pull-Request CI Fixture Isolation for Machine-Adjudicated Transitions (#2294, #1949)
 
 - `core::validation_rules::tests::accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony` (`src/decapod/core/validation_rules.rs`) explicitly binds `ApprovalInput.ci_target = Some("main")` when evaluating its `fresh-ci` `main`-branched fixture under `context.is_ci = true`, preventing ambient pull-request runner `GITHUB_BASE_REF=master` environment variables from leaking into unit test evaluation while preserving production `ApprovalInput::from_environment(context.is_ci)` resolution.
@@ -3046,7 +3053,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `845e7b76277276da9e6930def956aa56c7e88c2f362676da2fd02c171ac893f1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

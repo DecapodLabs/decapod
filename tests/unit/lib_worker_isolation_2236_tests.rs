@@ -152,3 +152,58 @@ fn post_effect_cancellation_distinguishes_mutating_from_read_only_ops() {
         "mutating op should report CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED, got: {write_err}"
     );
 }
+
+#[test]
+fn validation_progress_snapshot_preserves_active_gate_and_completed_actions() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let progress_path = dir.path().join("progress.json");
+
+    // Legacy progress payload without completed_actions still parses cleanly.
+    std::fs::write(
+        &progress_path,
+        r#"{"gate":"validate_project_specs_docs","state":"running","elapsed_ms":null}"#,
+    )
+    .expect("write legacy progress");
+    let legacy = read_validation_progress_snapshot(&progress_path).expect("parse legacy snapshot");
+    assert_eq!(legacy.gate.as_deref(), Some("validate_project_specs_docs"));
+    assert_eq!(legacy.state.as_deref(), Some("running"));
+    assert_eq!(legacy.elapsed_ms, None);
+    assert!(legacy.completed_actions.is_empty());
+    assert_eq!(
+        format_validation_progress_hint(Some(&legacy)),
+        " Active gate: validate_project_specs_docs (running)."
+    );
+
+    // Rich progress payload preserves completed worker refresh actions and elapsed time.
+    std::fs::write(
+        &progress_path,
+        r#"{
+            "gate":"validate_project_specs_docs",
+            "state":"completed",
+            "elapsed_ms":3400,
+            "completed_actions":[
+                {
+                    "action":"refresh_project_specs",
+                    "outcome":"refreshed",
+                    "detail":"Refreshed living specs manifest after spec content drift."
+                }
+            ]
+        }"#,
+    )
+    .expect("write rich progress");
+    let rich = read_validation_progress_snapshot(&progress_path).expect("parse rich snapshot");
+    assert_eq!(rich.gate.as_deref(), Some("validate_project_specs_docs"));
+    assert_eq!(rich.state.as_deref(), Some("completed"));
+    assert_eq!(rich.elapsed_ms, Some(3400));
+    assert_eq!(rich.completed_actions.len(), 1);
+    assert_eq!(rich.completed_actions[0].action, "refresh_project_specs");
+    assert_eq!(
+        format_validation_progress_hint(Some(&rich)),
+        " Active gate: validate_project_specs_docs (completed, elapsed 3400ms)."
+    );
+
+    // Corrupt or absent progress files fail safely to None without panicking.
+    std::fs::write(&progress_path, "{not-json").expect("write corrupt progress");
+    assert!(read_validation_progress_snapshot(&progress_path).is_none());
+    assert!(read_validation_progress_snapshot(&dir.path().join("missing.json")).is_none());
+}

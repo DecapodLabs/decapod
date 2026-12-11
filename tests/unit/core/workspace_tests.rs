@@ -109,6 +109,41 @@ fn branch_task_ids_do_not_match_inside_agent_names() {
 }
 
 #[test]
+fn extract_task_ids_from_branch_reuses_compiled_regex_across_repeated_calls() {
+    let samples = [
+        (
+            "agent/antigravity-decapod-2116/bugs_01m9gqranw19gr10-project-check-timeout-2116",
+            vec!["bugs_01m9gqranw19gr10".to_string()],
+        ),
+        (
+            "agent/worker/docs-01m8s3txnqf6zbsw-feat-01m8s4q6459mwagy",
+            vec![
+                "docs_01m8s3txnqf6zbsw".to_string(),
+                "feat_01m8s4q6459mwagy".to_string(),
+            ],
+        ),
+        ("agent/docs-bootstrap/unbound", Vec::new()),
+        (
+            "agent/worker/BUGS_123456-code_654321",
+            vec!["bugs_123456".to_string(), "code_654321".to_string()],
+        ),
+        (
+            "docs_01m8s3txnqf6zbsw-docs-autosync",
+            vec![
+                "docs_01m8s3txnqf6zbsw".to_string(),
+                "docs_autosync".to_string(),
+            ],
+        ),
+        ("agent/unknown/some-feature-branch", Vec::new()),
+    ];
+    for _ in 0..50 {
+        for (branch, expected) in &samples {
+            assert_eq!(&extract_task_ids_from_branch(branch), expected);
+        }
+    }
+}
+
+#[test]
 fn stale_workspace_dirty_check_collapses_untracked_directories() {
     assert!(
         WORKTREE_DIRTY_STATUS_ARGS.contains(&"--untracked-files=normal"),

@@ -1,3 +1,16 @@
+## Structured JSON Timeout Contract for `govern project-check` and Local `validate` (#2116)
+
+- **CLI `--format json` timeout/contention output (`src/decapod/lib.rs::emit_validation_timeout_json_if_applicable`)**:
+  - When `decapod govern project-check [--refresh-specs] --format json` or local `decapod validate --format json` terminates with `VALIDATE_TIMEOUT_OR_LOCK` (worker timeout or storage lock contention), stdout emits a complete structured JSON document instead of empty output:
+    - `status: "fail"`, `scope`, `delivery_tier`, `forge`, `publication_ready: false`, `git_published: false`, `forge_admitted: false`
+    - `error_code: "VALIDATE_TIMEOUT_OR_LOCK"`, `reason_code` (`"timeout_running_validations"` | `"timeout_acquiring_lock"`), `error`, `timeout_secs`
+    - `active_gate` (`Option<String>`), `active_gate_state` (`Option<String>`), `active_gate_elapsed_ms` (`Option<u64>`)
+    - `self_heal`: array of all completed pre-worker heal actions (e.g., `heal_override_checksum`, `heal_release_bound_entrypoints`, `heal_generated_dockerfile`) merged with completed in-worker refresh actions (`refresh_project_specs`, `refresh_project_specs_layout`)
+    - `report: null`
+  - Exit status remains nonzero and stderr retains `Validation error: VALIDATE_TIMEOUT_OR_LOCK: ...` (preserving all existing CLI and text-mode contracts).
+- **Worker progress snapshot schema (`DECAPOD_VALIDATE_PROGRESS_PATH`)**:
+  - Extends `{ gate, state, elapsed_ms }` additively with optional `completed_actions: Vec<ValidationHealAction>` while remaining backwards-compatible with legacy progress payloads omitting `completed_actions`.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3110,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `845e7b76277276da9e6930def956aa56c7e88c2f362676da2fd02c171ac893f1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
