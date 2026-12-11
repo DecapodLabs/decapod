@@ -380,6 +380,8 @@ fn discovery_does_not_follow_symlinked_source_roots() {
 fn non_github_provider_definitions_are_visible_and_not_silently_accepted() {
     let root = tempdir().unwrap();
     for path in [
+        ".forgejo/workflows/ci.yml",
+        ".gitea/workflows/ci.yml",
         ".buildkite/pipeline.yml",
         ".circleci/config.yml",
         ".gitlab-ci.yml",
@@ -395,7 +397,7 @@ fn non_github_provider_definitions_are_visible_and_not_silently_accepted() {
         .iter()
         .find(|task| task.code == "UNKNOWN_CI_CONTRACT")
         .unwrap();
-    assert_eq!(unknown.sources.len(), 6);
+    assert_eq!(unknown.sources.len(), 8);
 }
 
 #[test]

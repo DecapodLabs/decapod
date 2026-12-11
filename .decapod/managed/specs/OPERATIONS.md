@@ -1,5 +1,10 @@
 # Operations
 
+## Operating Forge-Agnostic Validation and Self-Hosted Proof Carriers (#2272)
+
+- **Self-hosted forge readiness (Forgejo, Gitea, GitLab, bare SSH Git)**: Declare `[proof.carrier]` (`schema = "decapod.proof-carrier.v1"`, `forge`, `executor`, and `[proof.carrier.git_acceptance]`) alongside `[proof.required_profile]` (`repo.pr-readiness.v1`) and `[proof.repository_contract]` on the accepted base branch. Running plain `decapod validate --format json` establishes `publication_ready = true` under honest `delivery_tier = "git_published"` (`forge_admitted = false`) without requiring `gh`, GitHub Actions, or Buildkite, and writes `git-acceptance.json` (plus `carrier-container.json` or `carrier-proof-verified.json`) into the private evidence directory.
+- **External runner proof supply**: For `forgejo_actions`, `gitea_actions`, `gitlab_ci`, or `custom_runner` carriers, supply the runner's Ed25519-signed `CarrierProofEnvelope` from a path strictly outside the repository checkout via `--carrier-proof <FILE>`, `DECAPOD_CARRIER_PROOF_PATH`, or an accepted external `attestation_file`. Inside Forgejo Actions (`FORGEJO_ACTIONS=true`), Gitea Actions (`GITEA_ACTIONS=true`), or GitLab CI (`GITLAB_CI=true`), `decapod validate` runs bounded `ci_local` checks (`publication_ready = false`) rather than self-certifying publication readiness.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,8 +604,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `fbe169ca20148fe87c9d631d60e71a54ae8036b85472d84cab2a38730a436fe5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

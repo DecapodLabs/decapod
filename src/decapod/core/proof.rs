@@ -59,6 +59,10 @@ pub struct ProjectProofConfig {
     pub repository_contract: Option<crate::core::repository_profile::RepositoryContract>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rust_workers: Option<crate::core::validation_runtime::rust_worker::Configuration>,
+    /// Explicit forge-agnostic validation and proof carrier declaration (#2272).
+    /// Authoritative only when identically accepted on the target base commit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
     #[serde(default)]
     pub commands: Vec<ProofDef>,
 }
@@ -521,6 +525,19 @@ pub fn schema() -> serde_json::Value {
                 },
                 "validation_buildkite_preflights": "bool (default: false; false = native Decapod full required proof when no remote carrier is selected, true = Buildkite temporary-snapshot full required proof; neither disables proof)",
                 "validation_github_actions_preflights": "bool (default: false; selects authenticated GitHub Actions full strict source proof only when independently accepted; mutually exclusive with Buildkite)",
+                "carrier": {
+                    "schema": "string (decapod.proof-carrier.v1)",
+                    "forge": "github | forgejo | gitea | gitlab | self_hosted_git | local_git",
+                    "executor": "pinned_local_command | pinned_local_container | forgejo_actions | gitea_actions | gitlab_ci | custom_runner",
+                    "git_acceptance": {
+                        "target_ref": "optional canonical refs/* target (defaults to refs/heads/<base_branch>)",
+                        "require_fast_forward": "bool (default: true)",
+                        "require_signed_commits": "bool (default: false; verifies commits against accepted-base allowed_signers)",
+                        "allowed_signers_path": "optional repo-relative path read strictly from accepted base commit",
+                        "allowed_signers": ["optional inline SSH allowed_signers entries pinned on accepted base"],
+                        "require_clean_tree": "bool (default: true)"
+                    }
+                },
                 "commands": [{
                     "name": "string (required)",
                     "command": "string (required)",

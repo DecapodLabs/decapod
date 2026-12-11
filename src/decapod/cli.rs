@@ -60,6 +60,9 @@ pub(crate) struct ValidateCli {
     /// Raw provider artifacts for independent ID, digest and execution verification.
     #[clap(long, value_name = "DIRECTORY", requires = "snapshot_resume")]
     pub provider_artifacts: Option<std::path::PathBuf>,
+    /// Independently signed external proof carrier envelope outside the checkout (#2272).
+    #[clap(long, value_name = "FILE")]
+    pub carrier_proof: Option<std::path::PathBuf>,
     /// Explicitly decline local validation under a reviewed repository RBAC
     /// exception. Does not create a passing proof or publication readiness.
     #[clap(long, requires = "bypass_reason")]
@@ -560,6 +563,8 @@ pub(crate) struct InitWithCli {
     pub existing_rust_workers: Option<crate::core::validation_runtime::rust_worker::Configuration>,
     #[clap(skip)]
     pub existing_ci_attested: Option<crate::core::validation_runtime::CiAttestedPolicy>,
+    #[clap(skip)]
+    pub existing_carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
     #[clap(skip)]
     pub existing_github_actions_preflights: bool,
     /// Preserve the configured shared-claim policy during reinitialization.
