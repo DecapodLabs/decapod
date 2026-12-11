@@ -1338,7 +1338,9 @@ fn issue_2036_validation_plan_projects_challenge_blockers_non_coverage_and_retes
             candidate_interpretation: Some("Parse JWT header and verify signature".to_string()),
             acceptance_criteria: vec!["Malformed JWT returns 401".to_string()],
             criterion_authority: Some("human_accepted".to_string()),
-            admissible_falsifiers: vec!["Independent fuzz/negative control returns 200".to_string()],
+            admissible_falsifiers: vec![
+                "Independent fuzz/negative control returns 200".to_string(),
+            ],
             evidence_producer: Some("author_written_check".to_string()),
             candidate_revision: Some("rev-1".to_string()),
         },
@@ -1383,7 +1385,10 @@ fn issue_2036_validation_plan_projects_challenge_blockers_non_coverage_and_retes
     )
     .unwrap();
 
-    assert_eq!(blocked_proj.overall_readiness, OverallReadinessVerdict::Blocked);
+    assert_eq!(
+        blocked_proj.overall_readiness,
+        OverallReadinessVerdict::Blocked
+    );
     assert!(
         blocked_proj
             .open_claim_challenges
@@ -1478,8 +1483,7 @@ fn issue_2036_validation_plan_projects_challenge_blockers_non_coverage_and_retes
         "Tightened clock skew boundary after incident review",
     )
     .unwrap();
-    let after_rev =
-        obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    let after_rev = obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
     assert!(
         after_rev
             .assumption_changes
