@@ -1,3 +1,11 @@
+## Deterministic Single-Shot Lifecycle Boundary for Non-Native Runtimes (#2273)
+
+Extends the cooperative host adapter (`src/decapod/core/interop/native_boundary.rs`, `decapod.native-boundary.v1`, invoked via `decapod infer boundary --input <json>`) with three deterministic, single-shot JSON-in / JSON-out lifecycle composition variants so external harnesses can administer routine Decapod lifecycle steps around model turns without LLM CLI ceremony, new policy engines, or weakened per-effect controls:
+
+- **Fail-closed run initialization (`Boundary::BeginRun`)**: Evaluates the untrusted prompt in-process via `agent_eval::evaluate_prompt` first and blocks immediately (`kernel_execution_blocked = true`, `blocked_at = "prompt_eval"`, zero downstream subprocess dispatch) whenever `status != Allow`. When allowed, delegates sequentially to existing `agent.init` and `context.resolve` (forwarding bounded `task_id` and `query`) and records explicitly allowlisted mechanical `host_administered_duties` as strictly non-authoritative (`grants_trust = false`, `grants_approval = false`, `waives_per_effect_admission = false`, `per_effect_admission_still_required = true`).
+- **Honest batch trajectory recording (`Boundary::RecordEvidence`)**: Validates bounded, secret-free `run_id`, relative `modified_files`, `name=status` `checks`, `observations`, and optional 64-hex `observation_sha256` fail-closed before delegating to one deterministic `decapod govern trajectory record` invocation tagged with `host_reported_evidence; not independently verified completion` while preserving existing worktree/actor custody checks.
+- **Truthful finalization (`Boundary::Finalize`)**: Composes optional `govern artifacts checkpoint`, optional `govern trajectory status`, and canonical `decapod validate --format json` without ever bypassing per-effect admission (`per_effect_admission_bypassed = false`), fabricating proof (`proof_fabricated = false`), or reporting `publication_ready = true` / `merge_authorized = true` unless proven by the underlying canonical validator and forge admission (`evaluate_canonical_validation_truth`).
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1717,7 +1725,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

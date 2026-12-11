@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -128,6 +128,15 @@
       "claim:claim-2163-continuity": {
         "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+        "status": "open"
+      },
+      "claim:claim-actor-autonomy-2193": {
+        "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
+        "proof_refs": [
+          "tests/health_autonomy_2193.rs",
+          "tests/unit/plugins/health_tests.rs"
+        ],
+        "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
         "status": "open"
       },
       "claim:claim-local-contention-2340": {
@@ -1096,44 +1105,52 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9G1CT1PV3XQWBGK31XKKHH9",
+    "base_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-lifecycle-boundary-2273": {
+      "statement": "decapod.native-boundary.v1 BeginRun, RecordEvidence, and Finalize compose existing kernel owners deterministically in single-shot JSON-in/JSON-out calls while enforcing fail-closed prompt safety before dispatch, bounded secret-free inputs, non-authoritative host duty labels, honest host-reported evidence provenance, custody/actor conflict checks, and canonical validator proof for publication_ready/merge_authorized without bypassing per-effect admission.",
+      "falsifier": "Prompt injection reaches agent.init or context.resolve; secret-bearing, malformed, or unauthorized host duty inputs pass; RecordEvidence bypasses custody/actor conflict or fabricates verified completion; or Finalize waives per-effect admission or reports publication_ready=true or merge_authorized=true without passing canonical validation.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/activation_conformance.rs",
+        "tests/unit/core/native_boundary_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "cp-2273-governance-init",
+      "summary": "chore(governance): initialize plan, claim, and trajectory for #2273",
+      "input_digest": "sha256:d5cfe1c95f8fc2e7d0a0ce5dfa6718f86f18ae4960b936afb86a1226d20eaaad",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "cp-2273-governance-final",
+      "summary": "chore(governance): record #2273 spec reviews, evidence, and claim support",
+      "input_digest": "sha256:3fa7c4a30913f3cc8ca69ed75a512ecb826d63eaba6f29837c60461af3f9d70a",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "chk-2273-merge-v01850",
+      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2273 with checkpoint",
+      "input_digest": "sha256:eeed8a203dee7928505b96df92766cc060d1800ea5bcc3d79e4b093e27474341"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "chk-2273-v01850-postmerge-govern",
+      "summary": "chore(governance): record post-merge v0.185.0 canonical spec reviews and checkpoint for #2273",
+      "input_digest": "sha256:718f5455e8f0917991d90b61b90d3d4cea7129eaa753ee81e8b3d4b29292a24c"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1160,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Implement #2273 deterministic single-shot lifecycle boundary\n\nImplement deterministic single-shot lifecycle boundary variants (BeginRun, RecordEvidence, Finalize) on decapod.native-boundary.v1 with fail-closed tests and Living Specs",
+      "refined_intent": "Implement #2273 deterministic single-shot lifecycle boundary\n\nImplement deterministic single-shot lifecycle boundary variants (BeginRun, RecordEvidence, Finalize) on decapod.native-boundary.v1 with fail-closed tests and Living Specs",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,120 +1180,165 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Extend decapod.native-boundary.v1 (src/decapod/core/interop/native_boundary.rs) with BeginRun, RecordEvidence, and Finalize deterministic single-shot JSON-in/JSON-out lifecycle composition variants delegating strictly to existing kernel owners without bypassing per-effect admission, custody, or canonical proof.",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
+        "cargo test --locked --lib native_boundary",
+        "cargo test --locked --test activation_conformance",
+        "cargo fmt --check",
+        "cargo clippy --locked -- -D warnings",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Preserved #2273 single-shot lifecycle boundary composition prose alongside all v0.185.0 origin/master sections and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
+          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
+          "spec_material_hash": "60f6144b8bc500571839e84029742905992d2a9d2fcf41c041f1dcbbd393ef4b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Preserved #2273 decapod.native-boundary.v1 BeginRun/RecordEvidence/Finalize interface contract prose alongside all v0.185.0 origin/master sections and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
+          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
+          "spec_material_hash": "e604b9e7f97f3afcb7f0c1af8ab456093f7acbb26692c7943767e2a14e048f15"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "No authored prose diff vs origin/master; #2273 introduces additive interop boundary variants over existing kernel CLI/RPC owners without changing deployment, runtime operations, or recovery procedures (attestation-only refresh).",
+          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
+          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Preserved #2273 pre-dispatch prompt safety, non-authoritative host duties, env gate scrubbing, secret rejection, and canonical proof-truth security invariants alongside all v0.185.0 origin/master sections and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
+          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
+          "spec_material_hash": "0ed43eee26366ebe1183eb8454c6ea833ec90c3bb3a4b978490ad6ea4bab7ed8"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Implement #2273 deterministic single-shot lifecycle boundary",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "feat_01m9fz1aepddrjtt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797019394Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:ad51deef74711125aa8a599c57a8a94d2f434f90596a40620cfdbc121c0077b9",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_native_boundary",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "planning",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "tests/unit/core/native_boundary_tests.rs",
+                  "tests/activation_conformance.rs",
+                  "src/decapod/core/agent_eval.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/trajectory.rs"
                 ],
-                "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "tests/unit/core/native_boundary_tests.rs",
+                  "tests/activation_conformance.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo test --locked --lib native_boundary: 8 passed, 0 failed",
+                  "cargo test --locked --test activation_conformance: 3 passed, 0 failed",
+                  "cargo fmt --check and cargo clippy --locked -- -D warnings passed with zero warnings"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_test_native_boundary",
+                  "cargo_test_activation_conformance",
+                  "cargo_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1285,14 +1347,28 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+      "evidence": [
+        "cargo fmt --check and cargo clippy --locked -- -D warnings passed with zero warnings",
+        "cargo test --locked --lib native_boundary: 8 passed, 0 failed",
+        "cargo test --locked --test activation_conformance: 3 passed, 0 failed"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "inspected_files": [
+        "src/decapod/core/agent_eval.rs",
+        "src/decapod/core/interop/native_boundary.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/trajectory.rs",
+        "tests/activation_conformance.rs",
+        "tests/unit/core/native_boundary_tests.rs"
+      ],
+      "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/activation_conformance.rs",
+        "tests/unit/core/native_boundary_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1300,10 +1376,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "feat_01m9fz1aepddrjtt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
