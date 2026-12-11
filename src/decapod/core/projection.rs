@@ -133,7 +133,6 @@ pub fn classify_response(resp: &RpcResponse) -> OperationStatus {
         | "constitutional_awareness_stale"
         | "policy_denied"
         | "human_authorization_required"
-        | "accepted_repository_contract_changed"
         | "controller_contract_unsupported"
         | "admin_required"
         | "owner_required"
