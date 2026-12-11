@@ -1393,6 +1393,11 @@
       "id": "cp-2142-merge-2365",
       "summary": "merge: reconcile origin/master (#2365) into #2142 with checkpoint",
       "input_digest": "sha256:50a74ff7641b2d4dedc08efd2185ea879b11bf8ea78c97f454d826ef19153a93"
+    },
+    {
+      "id": "cp-2142-post-merge-reviews-2365",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2142",
+      "input_digest": "sha256:e11ae345ac8fe776d66338cd1d1f85d25587e86395c95c6b02f034505267534d"
     }
   ],
   "intents": {
@@ -1440,33 +1445,33 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Issue #2142 narrows advisory historical-candidate lookup and remediation text within existing validation_history, verify, and validate owners without changing repository architecture or module ownership; only the generated codebase attestation fingerprint was refreshed.",
-          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
-          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
-          "spec_material_hash": "f5fce096666dbca06c380b43f25fe594ce3e7eef3371ce44affd837f41588382"
+          "reviewed_code_fingerprint": "55ea82232111fdf7e35c92ff78f6444f3690ab3213eca4f56fe36893272a6e15",
+          "reviewed_diff_fingerprint": "ba6ce4973480fe61f82e072cd941f12b230381f4948e78edf18c46402a1194d4",
+          "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated INTERFACES.md authored prose for #2142 to document canonical validation.completed decoding, non-target-scoped filtering, and task-journal custody replay in validation_history::latest_candidate_for_task and updated missing_artifacts_remediation / PROOF_HOOK_FAILED guidance.",
-          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
-          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
+          "reviewed_code_fingerprint": "55ea82232111fdf7e35c92ff78f6444f3690ab3213eca4f56fe36893272a6e15",
+          "reviewed_diff_fingerprint": "ba6ce4973480fe61f82e072cd941f12b230381f4948e78edf18c46402a1194d4",
           "spec_material_hash": "930b86253dd607c10f64c448f055c17a69d4f4f80b19db4011b6041aa12eb3b4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Issue #2142 does not change deployment topology, runbooks, or operational lifecycle procedures; only the generated codebase attestation fingerprint was refreshed.",
-          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
-          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
+          "reviewed_code_fingerprint": "55ea82232111fdf7e35c92ff78f6444f3690ab3213eca4f56fe36893272a6e15",
+          "reviewed_diff_fingerprint": "ba6ce4973480fe61f82e072cd941f12b230381f4948e78edf18c46402a1194d4",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated SECURITY.md authored prose for #2142 under Recorded custody for historical completion to document fail-closed advisory guidance custody replay rejecting same-generation reclaim interruptions, target-scoped records, and foreign-task receipts.",
-          "reviewed_code_fingerprint": "af0f09fc3014c7e20816f981c4274e9f99849b2e7865023a1dbdf2202db44e08",
-          "reviewed_diff_fingerprint": "c806526709ed80f4dd947785910da815e18267b3ad7f0b446c867c0dcdd24eee",
-          "spec_material_hash": "e5edd86f81ef2efe7006b2d034ad8e934f4fba70523ed0fde62b536129bb5355"
+          "reviewed_code_fingerprint": "55ea82232111fdf7e35c92ff78f6444f3690ab3213eca4f56fe36893272a6e15",
+          "reviewed_diff_fingerprint": "ba6ce4973480fe61f82e072cd941f12b230381f4948e78edf18c46402a1194d4",
+          "spec_material_hash": "0918c5d3a5964b108b18959a43ca69715efdc18cb4b10eb0056f9c7a04dcc3ab"
         }
       ],
       "state": "APPROVED",
@@ -1477,7 +1482,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796950078Z"
+      "updated_at": "1796951318Z"
     },
     "trajectory": {
       "active_boundaries": [
