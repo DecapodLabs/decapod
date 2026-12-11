@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+    "accepted_commit": "cb09046fcdef12e54dbab43030ac5853f85c1316",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1353,84 +1353,49 @@
     }
   },
   "change": {
-    "id": "change_01M9FQZJQZW8DFDED5MQN1GTDG",
-    "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+    "id": "change_01M9H7VS5HV67P13WQ0V5YTBM1",
+    "base_commit": "cb09046fcdef12e54dbab43030ac5853f85c1316",
     "target_base": "origin/master"
   },
   "claims": {
-    "local-webauthn-auth-2294": {
-      "statement": "Native local WebAuthn (ES256, UV=1, UP=1) operator authorization ceremony via decapod govern policy request and decapod.repository-policy-approval.v2 receipt verification preserves 5-way principal separation without human CLI administration or Cloud dependency (#2294)",
-      "falsifier": "If UV=0 assertions, forged rpIdHash, cross-origin CSRF, tampered head_sha, revoked receipt replay, or repo-pinned local enrollment bypass verification, or if plugins_policy_tests / doc_alignment / policy_self_authorization_1776 fail",
-      "status": "supported",
+    "historical-proof-custody-replay-2142": {
+      "statement": "validation_history::latest_candidate_for_task returns a recorded candidate SHA only when a full non-target-scoped validation.completed record decodes cleanly and passes canonical task-journal custody replay (todo::check_validation_binding_on_conn with allow_lifecycle_progress=true); remediation and PROOF_HOOK_FAILED omit stale historical completion commands after custody interruptions such as same-generation reclaim while intact post-completion custody release remains recoverable without affecting unrelated tasks.",
+      "falsifier": "latest_candidate_for_task, missing_artifacts_remediation, or PROOF_HOOK_FAILED recommends decapod todo done --validated --commit <sha> for a task whose custody was interrupted by same-generation cleanup+reclaim, a target-scoped record, or another task's receipt; or an intact post-completion custody release fails same-revision repair or mutates unrelated unverified tasks.",
+      "status": "open",
       "proof_refs": [
-        "cargo clippy --lib --bins --test plugins_policy_tests -- -D warnings: 0 warnings",
-        "cargo test --test doc_alignment: 5/5 passed",
-        "cargo test --test plugins_policy_tests: 25/25 passed",
-        "cargo test --test policy_self_authorization_1776: 9/9 passed"
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-00-init",
-      "summary": "Initialize approved plan, claim, and history recovery for #2294",
-      "input_digest": "sha256:5f56e5ad978f9d5280587e951617c7ea8100402269b3f833a5a030bbd5fc6f88"
-    },
-    {
-      "id": "cp-final-2294",
-      "summary": "Final verified checkpoint before full decapod validate (#2294)",
-      "input_digest": "sha256:040abfb46f611d2c15074eedc4ed1889addf61545e2bbc847c22fef2fbc7a27c"
-    },
-    {
-      "id": "cp-spec-reviews-2294",
-      "summary": "Record canonical spec reviews for #2294 native local WebAuthn authorization",
-      "input_digest": "sha256:870e0f826f0bd2942e266ad1c04224467de2a3171545ecbd895b981cf4502095"
-    },
-    {
-      "id": "chk_merge_2347",
-      "summary": "Reconciled origin/master (#2347) specs, manifest, and canonical spec reviews for #2294",
-      "input_digest": "sha256:7d7e5ea41cb323bb10ccde246d6348a111ad268d1283b5abecb88effea33022e"
-    },
-    {
-      "id": "chk_merge_v01830",
-      "summary": "Reconciled origin/master (v0.183.0 #2349) into #2294 with refreshed manifest and spec reviews",
-      "input_digest": "sha256:1cd27b6addbe96dce4f369b73d24a18c31ebc29c6030fb25586ad04c0b1f474a"
-    },
-    {
-      "id": "chk_v01830_spec_reviews",
-      "summary": "Record fresh canonical spec reviews after v0.183.0 Dockerfile and manifest refresh (#2294)",
-      "input_digest": "sha256:f0bec7e61e6ce4e15452a5c6b59aba2182cf2ce91b9f30accef5b77cac9d6e8a"
-    },
-    {
-      "id": "chk_merge_2345",
-      "summary": "Reconciled origin/master (#2345) into #2294 with refreshed manifest, specs, and canonical spec reviews",
-      "input_digest": "sha256:bdcb0f59e87d7e53acbdc0e1a767e34530481601ea598f6820dc928074b3fb62"
-    },
-    {
-      "id": "chk_post_merge_2345_spec_reviews",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2345) diff fingerprint",
-      "input_digest": "sha256:20501258885a807db0d5c5475ecfde015c1df37a5f8b227bd8ff3fef08c15b07"
+      "id": "cp-2142-govern-init",
+      "summary": "chore(govern): record approved plan, claim, and trajectory for #2142",
+      "input_digest": "sha256:6151e40d40a043788f9823862d4aa403b04bb2e9d87dff0bc7412a4d22f0f2ba"
     }
   ],
   "intents": {
-    "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG": {
+    "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "bugs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
+      "id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Deliver checkpointed native local WebAuthn operator-authorization workflow (#2294)",
-      "refined_intent": "Deliver checkpointed native local WebAuthn operator-authorization workflow (#2294)",
+      "raw_intent": "Resolve #2142: Recover exact historical proof after a completed task releases custody",
+      "refined_intent": "Resolve #2142: Recover exact historical proof after a completed task releases custody",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1443,100 +1408,50 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement native local authenticated WebAuthn (ES256 UV=1) operator-authorization workflow via decapod govern policy request and decapod.repository-policy-approval.v2 receipt verification (#2294)",
+      "intent": "Filter historical candidate lookup in validation_history::latest_candidate_for_task through canonical record decoding, full-repository filtering, and task-journal custody replay (check_validation_binding_on_conn with allow_lifecycle_progress=true); remove misleading unconditional historical-commit fallback strings from verify remediation and PROOF_HOOK_FAILED when no compatible custody-intact receipt exists; add regression coverage for same-generation reclaim refusal and intact post-completion release recovery affecting only the verified task.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "cargo test --test plugins_policy_tests",
-        "cargo test --test doc_alignment"
+        "cargo test --lib verify_historical_tests",
+        "cargo clippy --all-targets -- -D warnings",
+        "cargo fmt --check"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2294 architecture specs against post-merge diff with origin/master (#2345).",
-          "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
-          "spec_material_hash": "f5fce096666dbca06c380b43f25fe594ce3e7eef3371ce44affd837f41588382"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2294 interface specs against post-merge diff with origin/master (#2345).",
-          "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
-          "spec_material_hash": "07c5b4dba84ff7412f7a427b48b4f1fdff8b7f60c4eab36d3a0abd7d1120907c"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No runtime operational topology changes beyond daemonless loopback ceremony documented in ARCHITECTURE.md and SECURITY.md (#2294).",
-          "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
-          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2294 security specs against post-merge diff with origin/master (#2345).",
-          "reviewed_code_fingerprint": "4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b",
-          "reviewed_diff_fingerprint": "8878930190ff8bfcf4d94524297eadf6e14ae5885421dab6eb547b3a89084e4c",
-          "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Native local WebAuthn operator authorization (#2294)",
+      "title": "Resolve #2142: Recover exact historical proof after a completed task releases custody",
       "todo_ids": [
-        "cicd_01m9fqke248ptqqp"
+        "bugs_01m9h7g0rhj77gs9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796928263Z"
+      "updated_at": "1796948900Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d115a4c9197a48f8d6e61256ac918ac45709a1ccaed51a38e6e95575e132e5a8",
-      "checks": [
-        {
-          "name": "cargo-clippy",
-          "status": "passed"
-        },
-        {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "plugins_policy_tests",
-          "status": "passed"
-        },
-        {
-          "name": "policy_self_authorization_1776",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:4c0f72d8e54d67084b716b539baea941e7f31297590eddf2cbd6181c1b6932ce",
+      "checks": [],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
+            "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
+            "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9FQZJWYQYW63DQE3C9A7915",
+            "detail": "trajectory:branch_01M9H7VSA2SRH0BWNRXRYAJV73",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
+            "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1545,35 +1460,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9FQZJWYQYW63DQE3C9A7915": {
+          "branch_01M9H7VSA2SRH0BWNRXRYAJV73": {
             "evidence_only": true,
-            "id": "branch_01M9FQZJWYQYW63DQE3C9A7915",
-            "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
+            "id": "branch_01M9H7VSA2SRH0BWNRXRYAJV73",
+            "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/repository_policy_approval.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/local_approval.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/repository_policy_approval.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "tests/plugins/policy.rs",
-                  "docs/agent/repository-readiness.md",
-                  "docs/agent/error-recovery.md"
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/task_journal.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/unit/plugins/verify_historical_tests.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Inspected issue #2142, canonical task_journal::check_validation_lifecycle_step, and latest_candidate_for_task callers on origin/master cb09046fcdef12e54dbab43030ac5853f85c1316"
                 ],
-                "proof_refs": [
-                  "cargo-clippy",
-                  "plugins_policy_tests",
-                  "doc_alignment",
-                  "policy_self_authorization_1776"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  "bugs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1584,33 +1490,30 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Inspected issue #2142, canonical task_journal::check_validation_lifecycle_step, and latest_candidate_for_task callers on origin/master cb09046fcdef12e54dbab43030ac5853f85c1316"
+      ],
       "inspected_files": [
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/plugins/policy.rs"
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/task_journal.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
       ],
-      "intent_id": "intent:change_01M9FQZJQZW8DFDED5MQN1GTDG",
-      "modified_files": [
-        "docs/agent/error-recovery.md",
-        "docs/agent/repository-readiness.md",
-        "src/decapod/core/local_approval.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/plugins/policy.rs"
-      ],
+      "intent_id": "intent:change_01M9H7VS5HV67P13WQ0V5YTBM1",
+      "modified_files": [],
       "next_transitions": [
+        "Implement historical custody replay filter, update remediation wording, add regression tests, and run fmt/clippy/tests",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "bugs"
       ],
-      "run_id": "branch_01M9FQZJWYQYW63DQE3C9A7915",
+      "run_id": "branch_01M9H7VSA2SRH0BWNRXRYAJV73",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9fqke248ptqqp",
+      "task_id": "bugs_01m9h7g0rhj77gs9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
