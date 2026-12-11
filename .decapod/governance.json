@@ -1134,6 +1134,11 @@
       "id": "ckpt-2036-merge-2379",
       "summary": "chore(merge): reconcile origin/master (#2379) into #2036 branch",
       "input_digest": "sha256:23652aa17e67c5e81fff99e89e68db6a2b2a6e93397dadc7e2c52d1bb5e84b6e"
+    },
+    {
+      "id": "ckpt-2036-37",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2036",
+      "input_digest": "sha256:ef7fed4e48e8f7584e3eedb5d80e7589bee7f029cdef657307617ec14544f9cd"
     }
   ],
   "intents": {
@@ -1178,32 +1183,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Added source-grounded architecture documentation for #2036 predeclared criteria, non-coverage disclosures, and claim convergence loop across plan_governance, governance_document, trajectory, obligation_ledger, and validation_plan.",
-          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
-          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "reviewed_code_fingerprint": "288590a77dae1d2d9f3bae5d05285403d2a254f18b4c78c4ccf305b29e99ef92",
+          "reviewed_diff_fingerprint": "f593a01a54d6c04f41303ea95b9a5b96f7364a811f94c897ca186bfcb3ec0241",
           "spec_material_hash": "8af75b7bcdabafc8b3639bcdc99cceba813f858c809ee055db3047a2323aa18e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented all #2036 additive serde fields, public Rust types/functions, projection contracts, and regression test suites.",
-          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
-          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "reviewed_code_fingerprint": "288590a77dae1d2d9f3bae5d05285403d2a254f18b4c78c4ccf305b29e99ef92",
+          "reviewed_diff_fingerprint": "f593a01a54d6c04f41303ea95b9a5b96f7364a811f94c897ca186bfcb3ec0241",
           "spec_material_hash": "8ff5c8fa3724ca4dbb9ee161590df7db102a4b8848f1ff5d1d048a3897c41bb0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Authored operational procedures are unchanged because #2036 introduces no new CLI commands, runtime flags, daemons, or operator workflows; only the machine-generated spec attestation block was refreshed.",
-          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
-          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "reviewed_code_fingerprint": "288590a77dae1d2d9f3bae5d05285403d2a254f18b4c78c4ccf305b29e99ef92",
+          "reviewed_diff_fingerprint": "f593a01a54d6c04f41303ea95b9a5b96f7364a811f94c897ca186bfcb3ec0241",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented #2036 anti-rationalization criterion authority enforcement, non-bypassable challenge blocking, stale pre-correction proof refusal, and green-but-wrong refusal invariants.",
-          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
-          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "reviewed_code_fingerprint": "288590a77dae1d2d9f3bae5d05285403d2a254f18b4c78c4ccf305b29e99ef92",
+          "reviewed_diff_fingerprint": "f593a01a54d6c04f41303ea95b9a5b96f7364a811f94c897ca186bfcb3ec0241",
           "spec_material_hash": "d51c11f5d18214518121ce89eceb0bc0cb690efdbae96e0df620ce8adfbcdea0"
         }
       ],
@@ -1215,7 +1220,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796970426Z"
+      "updated_at": "1796970759Z"
     },
     "trajectory": {
       "active_boundaries": [
