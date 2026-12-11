@@ -1129,6 +1129,11 @@
       "id": "chk-2146-merge-2375",
       "summary": "merge: reconcile origin/master (#2375) into #2146 with checkpoint",
       "input_digest": "sha256:583a51c7f88c1410bf4a1ccf01c300de179ef79552c8731f78655c70c40cb594"
+    },
+    {
+      "id": "chk-2146-postmerge-govern",
+      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2146",
+      "input_digest": "sha256:a735caf12a6471c13e4c684817183b9b0d2a8a00d0a3bcedbd3fbddad1c5efe3"
     }
   ],
   "intents": {
@@ -1172,34 +1177,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2146 owning-boundary defect dispositions, dependent proof invalidation, and governed lifecycle assessment across obligation_ledger.rs, plan_governance.rs, trajectory.rs, and merge_reconcile.rs.",
-          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
-          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
-          "spec_material_hash": "4193ac19b5c0721985f0b02c864331f5240f565e2a06d4e4bc855f0e2ff3e722"
+          "reason": "Verified #2146 owning-boundary defect dispositions, dependent proof invalidation, and governed lifecycle assessment prose in ARCHITECTURE.md after #2375 merge.",
+          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
+          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
+          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2146 versioned schemas (decapod.boundary-defect-reconciliation.v1, decapod.dependent-proof-invalidation.v1, decapod.lifecycle-state-assessment.v1), new InvalidationReason variants, Rust evaluators, and additive optional fields on GovernedPlan and TrajectoryArtifact.",
-          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
-          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
-          "spec_material_hash": "ba7e09ec747c2645d8b9b7dcc773c2e05518e3b943e5aa088853cc3063e08f8b"
+          "reason": "Verified #2146 versioned schemas, Rust evaluators, and additive optional plan/trajectory fields in INTERFACES.md after #2375 merge.",
+          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
+          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
+          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CLI subcommands, deployment runbooks, background jobs, or operational procedures changed for #2146; only the generated codebase attestation fingerprint in OPERATIONS.md was refreshed.",
-          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
-          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
-          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+          "reason": "No CLI subcommands, deployment runbooks, background jobs, or operational procedures changed for #2146; only generated codebase attestation refreshed in OPERATIONS.md after #2375 merge.",
+          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
+          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2146 fail-closed custody guardrails refusing silent custody expansion, unauthorized policy rewrites, cross-agent completion declarations, unrelated-task defect moves, model-rating-only proof, and falsely green stale downstream proofs.",
-          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
-          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
-          "spec_material_hash": "d9de916dc630a74fe8db95352ce2b25d354e1d193d27bda24f708e63fd012e3c"
+          "reason": "Verified #2146 custody anti-expansion and anti-stale-proof guarantees in SECURITY.md after #2375 merge.",
+          "reviewed_code_fingerprint": "d8631b6fbb4b600a2d727128a27054f946c24471248adb40ea51d9e9999806e9",
+          "reviewed_diff_fingerprint": "5d259171842e8a83f469c6bf1020596e42e9d2c76897c6c2e60a24d186c26a81",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1210,7 +1215,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796962581Z"
+      "updated_at": "1796963446Z"
     },
     "trajectory": {
       "active_boundaries": [
