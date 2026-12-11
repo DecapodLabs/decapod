@@ -1874,7 +1874,7 @@ fn late_verdict_write_failure_revokes_readiness_and_pr_instructions() {
         blockers: Vec::new(),
         evidence_path: Some(directory.path().to_owned()),
     };
-    let report = report.finish(Ok(()));
+    let report = report.finish(Ok(()), ReadinessGate::Finalization);
     assert!(report.ready);
     assert_eq!(report.exit_code(), 0);
     assert_eq!(report.agent_guidance.next_action, "create_authorized_pr");
@@ -1882,11 +1882,15 @@ fn late_verdict_write_failure_revokes_readiness_and_pr_instructions() {
     // Its failure must dominate the earlier in-memory readiness decision.
     let error = write_new(&verdict, b"new final report").unwrap_err();
     assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
-    let failed = report.finish(Err(error));
+    let failed = report.finish(Err(error), ReadinessGate::Finalization);
     assert!(!failed.ready);
     assert_eq!(failed.exit_code(), 1);
     assert_eq!(failed.agent_guidance.next_action, "repair_and_revalidate");
     assert_eq!(failed.blockers.last().unwrap().code, "READINESS_BLOCKED");
+    assert_eq!(
+        failed.blockers.last().unwrap().failure_gate.as_deref(),
+        Some("READINESS_GATE_FINALIZATION")
+    );
     // Completed proof remains diagnostic information, never publication authority.
     assert!(failed.proof_ready);
     assert_eq!(failed.evidence_path.as_deref(), Some(directory.path()));
@@ -2434,7 +2438,7 @@ fn native_completion_write_failures_never_publish_success_artifacts() {
                 blockers: Vec::new(),
                 evidence_path: Some(directory.path().to_owned()),
             }
-            .finish(result);
+            .finish(result, ReadinessGate::Finalization);
             assert!(!report.ready);
             assert_eq!(report.exit_code(), 1);
             assert!(!directory.path().join("completion").exists());
