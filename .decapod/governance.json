@@ -1118,6 +1118,11 @@
       "id": "chk-2051-00",
       "summary": "chore(govern): initialize plan, claim, and trajectory for #2051",
       "input_digest": "sha256:0a9334ec9c8154c39233cac1708acb0b316d176660f0c107cffb1d9c138bf765"
+    },
+    {
+      "id": "chk-2051-merge-2379",
+      "summary": "merge: reconcile origin/master (#2379) with checkpoint",
+      "input_digest": "sha256:5bddd3f2dfa9e04c155f4247d8c0010a4ea9765f8202dc179eb8618569fa982b"
     }
   ],
   "intents": {
