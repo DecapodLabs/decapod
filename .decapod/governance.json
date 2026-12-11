@@ -1125,6 +1125,11 @@
       "id": "chk_merge_2377",
       "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
       "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+    },
+    {
+      "id": "chk_post_merge_2377",
+      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
+      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
     }
   ],
   "intents": {
@@ -1169,34 +1174,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs; no architectural change.",
-          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
-          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
-          "spec_material_hash": "736a105f6f00779ea7a2c5be705fec790e65b404574a019ba826a82c208120e4"
+          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
+          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
+          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs; no interface change.",
-          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
-          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
-          "spec_material_hash": "bb433799a5216e9741c4715ee80f1d3982fde362fb0238a8a330b25ba12ce7a0"
+          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
+          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
+          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change.",
-          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
-          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
+          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
+          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
+          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment resolution unchanged.",
-          "reviewed_code_fingerprint": "e68f17cbb088c9be62c08b6a0afea3db7b1d4829a5cb4974a9818544af377576",
-          "reviewed_diff_fingerprint": "610b597d3900da3278c6321f1210506ecf7dbcb8478f652730b323e664938b78",
-          "spec_material_hash": "d87506498f0d3a025adb598faa45992d3fba986461ac097fcfef3641bbc8f250"
+          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
+          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
+          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1207,7 +1212,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796966952Z"
+      "updated_at": "1796967651Z"
     },
     "trajectory": {
       "active_boundaries": [
