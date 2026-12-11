@@ -411,6 +411,34 @@ fn bootstrap_cloud_session_interactive(
         );
         true
     };
+    let show_mfa_handoff = |diagnostic: &CloudAuthDiagnostic| -> String {
+        let mfa_url = diagnostic
+            .authorization_url
+            .as_deref()
+            .and_then(|u| core::cloud_mfa::validate_mfa_handoff_url(u).ok())
+            .unwrap_or_else(|| core::cloud_mfa::mfa_handoff_url(Some(&identity.canonical_name)));
+        let opened = try_open_browser_url(&mfa_url);
+        onboarding::card(
+            "Verify authenticator for Decapod Cloud",
+            &[
+                ("Repository", identity.canonical_name.clone()),
+                ("MFA Setup URL", mfa_url.clone()),
+                (
+                    "Browser",
+                    if opened {
+                        "Opened in your default browser".to_string()
+                    } else {
+                        "Open the URL above in your browser to finish authenticator setup"
+                            .to_string()
+                    },
+                ),
+            ],
+        );
+        onboarding::note(
+            "Authenticator setup keys and QR codes stay in the first-party browser UI and are never printed in this terminal.",
+        );
+        mfa_url
+    };
     let initial = connect(restart);
     let diag = match initial {
         Ok(_) => {
@@ -423,7 +451,7 @@ fn bootstrap_cloud_session_interactive(
             );
             return Ok(true);
         }
-        Err(error::DecapodError::CloudAuth(diag)) => diag,
+        Err(error::DecapodError::CloudAuth(diag)) => diag.sanitized(),
         Err(error) => return Err(error),
     };
 
@@ -431,7 +459,11 @@ fn bootstrap_cloud_session_interactive(
         return Ok(false);
     }
 
-    if diag.status != CloudAuthStatus::OnboardingPending {
+    let mut waiting_for_mfa = false;
+    if diag.status == CloudAuthStatus::MfaRequired {
+        let _ = show_mfa_handoff(&diag);
+        waiting_for_mfa = true;
+    } else if diag.status != CloudAuthStatus::OnboardingPending {
         let mut rows = vec![
             ("Repository", identity.canonical_name.clone()),
             ("Status", diag.message.clone()),
@@ -453,47 +485,67 @@ fn bootstrap_cloud_session_interactive(
             "Complete sign-in or repository enrollment in your browser, then run `decapod cloud login` to verify access.",
         );
         return Ok(false);
+    } else {
+        let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
+            onboarding::note(&diag.message);
+            onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
+            return Ok(false);
+        };
+
+        let opened = try_open_browser_url(&auth_url);
+        onboarding::card(
+            "Sign in to Decapod Cloud",
+            &[
+                ("Repository", identity.canonical_name.clone()),
+                ("Sign in URL", auth_url.clone()),
+                (
+                    "Browser",
+                    if opened {
+                        "Opened in your default browser".to_string()
+                    } else {
+                        "Open the URL above in your browser to sign in".to_string()
+                    },
+                ),
+            ],
+        );
     }
-
-    let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
-        onboarding::note(&diag.message);
-        onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
-        return Ok(false);
-    };
-
-    let opened = try_open_browser_url(&auth_url);
-    onboarding::card(
-        "Sign in to Decapod Cloud",
-        &[
-            ("Repository", identity.canonical_name.clone()),
-            ("Sign in URL", auth_url.clone()),
-            (
-                "Browser",
-                if opened {
-                    "Opened in your default browser".to_string()
-                } else {
-                    "Open the URL above in your browser to sign in".to_string()
-                },
-            ),
-        ],
-    );
 
     let timeout = cloud_interactive_poll_timeout();
     if timeout.is_zero() {
-        onboarding::note(
-            "Your sign-in link is active. After completing browser sign-in, run `decapod cloud login` to finish connecting.",
-        );
+        if waiting_for_mfa {
+            onboarding::note(
+                "Your authenticator setup link is active and your sign-in is saved. After completing verification in your browser, run `decapod cloud login` to finish connecting.",
+            );
+        } else {
+            onboarding::note(
+                "Your sign-in link is active. After completing browser sign-in, run `decapod cloud login` to finish connecting.",
+            );
+        }
         return Ok(false);
     }
 
-    onboarding::note("Waiting for browser sign-in to complete (press Ctrl-C to leave pending)...");
+    if waiting_for_mfa {
+        onboarding::note(
+            "Waiting for browser authenticator verification to complete (press Ctrl-C to leave pending)...",
+        );
+    } else {
+        onboarding::note(
+            "Waiting for browser sign-in to complete (press Ctrl-C to leave pending)...",
+        );
+    }
     let started = std::time::Instant::now();
     let poll_interval = std::time::Duration::from_secs(2);
     loop {
         if started.elapsed() >= timeout {
-            onboarding::note(
-                "Sign-in is still pending in your browser. Your pending connection is saved; run `decapod cloud login` once you finish signing in.",
-            );
+            if waiting_for_mfa {
+                onboarding::note(
+                    "Authenticator verification is still pending in your browser. Your sign-in is saved; run `decapod cloud login` once you finish verification.",
+                );
+            } else {
+                onboarding::note(
+                    "Sign-in is still pending in your browser. Your pending connection is saved; run `decapod cloud login` once you finish signing in.",
+                );
+            }
             return Ok(false);
         }
         std::thread::sleep(poll_interval.min(timeout.saturating_sub(started.elapsed())));
@@ -513,7 +565,21 @@ fn bootstrap_cloud_session_interactive(
             {
                 continue;
             }
+            Err(error::DecapodError::CloudAuth(next_diag))
+                if next_diag.status == CloudAuthStatus::MfaRequired =>
+            {
+                let safe_diag = next_diag.sanitized();
+                if !waiting_for_mfa {
+                    let _ = show_mfa_handoff(&safe_diag);
+                    onboarding::note(
+                        "Waiting for browser authenticator verification to complete (press Ctrl-C to leave pending)...",
+                    );
+                    waiting_for_mfa = true;
+                }
+                continue;
+            }
             Err(error::DecapodError::CloudAuth(next_diag)) => {
+                let next_diag = next_diag.sanitized();
                 if show_admin_approval(&next_diag) {
                     return Ok(false);
                 }
@@ -553,7 +619,7 @@ fn print_cloud_auth_json_if_needed(
         || std::env::var_os("DECAPOD_HEADLESS").is_some()
         || std::env::var_os("GITHUB_ACTIONS").is_some()
     {
-        let resolved = diagnostic.clone().with_resolved_failure_class();
+        let resolved = diagnostic.clone().with_resolved_failure_class().sanitized();
         println!("{}", serde_json::to_string_pretty(&resolved).unwrap());
     }
 }
