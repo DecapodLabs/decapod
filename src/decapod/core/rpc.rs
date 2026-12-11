@@ -2422,7 +2422,6 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "refresh_reuse_detected",
             "policy_denied",
             "human_authorization_required",
-            "accepted_repository_contract_changed",
             "controller_contract_unsupported",
             "required_profile_downgrade",
             "policy_self_authorization_rejected",
@@ -2450,7 +2449,6 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
     ) || contains_any(
         &msg_lc,
         &[
-            "accepted_repository_contract_changed",
             "controller_contract_unsupported",
             "required_profile_downgrade",
             "policy_self_authorization_rejected",
@@ -2679,16 +2677,14 @@ pub fn derive_failure_recovery(
         FailureClass::AuthorityRequired => {
             let hint = if contains_any(&msg_lc, &["controller_contract_unsupported"]) {
                 "An independently supported validation controller is required for this repository contract; do not rerun or substitute manual builds."
-            } else if contains_any(&msg_lc, &["accepted_repository_contract_changed"]) {
-                "Repository contract or proof-relevant inputs changed; obtain human PR review or an independently signed/Cloud transition approval before revalidating."
             } else {
-                "An authorized human principal or organization administrator must supply this approval, seat, or credential outside automated agent retry."
+                "An externally enforced access, repository, seat, or credential boundary blocked this request outside automated agent retry."
             };
             (
                 BlockerKind::Unauthorized,
                 hint,
                 Vec::new(),
-                "External principal authorization, signed transition approval, or supported controller",
+                "External access authorization or supported controller",
             )
         }
         FailureClass::UnknownOutcome => {
@@ -3331,7 +3327,7 @@ mod tests {
             "validate.run".into(),
             serde_json::json!({}),
             "publication_not_ready".into(),
-            r#"{"blockers":[{"code":"ACCEPTED_REPOSITORY_CONTRACT_CHANGED"}],"human_authorization_required":true}"#.into(),
+            r#"{"blockers":[{"code":"POLICY_DENIED"}],"human_authorization_required":true}"#.into(),
             None,
             vec![],
         );
@@ -3344,6 +3340,22 @@ mod tests {
         assert_eq!(
             authority.error.as_ref().unwrap().details.as_ref().unwrap()["authority_required"],
             serde_json::json!(true)
+        );
+
+        let contract_repair = error_response(
+            "req-contract-repair".into(),
+            "validate.run".into(),
+            serde_json::json!({}),
+            "accepted_repository_contract_changed".into(),
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: candidate weakened accepted required command"
+                .into(),
+            None,
+            vec![],
+        );
+        assert_ne!(
+            contract_repair.blocked_by[0].kind,
+            BlockerKind::Unauthorized,
+            "repository contract repair must not classify as human-authorization block"
         );
 
         let unknown_outcome = error_response(
