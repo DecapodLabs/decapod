@@ -1125,6 +1125,11 @@
       "id": "chk_unified_25_gov_final",
       "summary": "chore(governance): record spec reviews, supported claim, and trajectory checks (#2380)",
       "input_digest": "sha256:bfc0b86306d22053778f14d6f9bdf0beb5dae5d6ff867aa1697bb6a1a4e6340b"
+    },
+    {
+      "id": "chk_unified_36_gov_final2",
+      "summary": "chore(governance): refresh spec reviews after verify_tests hermetic CI fix (#2380)",
+      "input_digest": "sha256:64618b2cdee5456ce3d830a6d333418ae7832e35e6f6dce21a378b328d130029"
     }
   ],
   "intents": {
@@ -1168,33 +1173,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented unified deterministic verification lane (#2380), Google Anneal pilot (#2381), Anomaly Tear pilot (#2382), lossless common typed evidence bridges, live capability probes, canonical SQLite custody, live tpbt1_decapod_ replay, and validation orthogonality.",
-          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
-          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 architecture remains current.",
+          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
+          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
           "spec_material_hash": "8276afaccc8ba275bc06849083d8b9b326e0d964b574121c498fc0f6159b3dda"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented qa verify lane CLI (--provider-input), verify.lane.* RPCs and ProviderRunInput/ProviderLiveProbeSummary structs, bridge_anneal_evidence_envelope, bridge_tear_exploration_result, Anneal/Tear pilot APIs, and E2E test suites.",
-          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
-          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 interfaces remain current.",
+          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
+          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
           "spec_material_hash": "4ac658c9f1518ab7f128f7470667e71c041a6fb103da21416a67405ee6d009d8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented zero-impact unconfigured repo default, live Tear custody exploration and Anneal Receipt v3 adjudication commands, live tpbt1_decapod_ replay, and host/pilot qualification boundaries.",
-          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
-          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 operations remain current.",
+          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
+          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
           "spec_material_hash": "f46a931a7ce734ad4a051ba4e05856366feefb43ce932208313f3554df79c97d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented anti-self-authorization, Anneal anti-fabrication and unreviewed TCB/spec honesty, Tear determinism-boundary and anti-false-green guardrails, strict 6-class non-conflation, and unified drift invalidation.",
-          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
-          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 security boundaries remain current.",
+          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
+          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
@@ -1206,7 +1211,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796986038Z"
+      "updated_at": "1796988045Z"
     },
     "trajectory": {
       "active_boundaries": [
