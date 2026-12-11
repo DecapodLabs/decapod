@@ -25,6 +25,7 @@ pub mod cloud_backend;
 pub mod cloud_client;
 pub mod cloud_context;
 pub mod cloud_dpop;
+pub mod cloud_mfa;
 pub mod cloud_parity_matrix;
 #[cfg(feature = "supabase-cloud")]
 pub mod cloud_project;
