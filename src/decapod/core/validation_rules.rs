@@ -2725,7 +2725,20 @@ mod tests {
         );
         context.repo_root = Some(ci);
         context.is_ci = true;
-        assert_eq!(evaluate_rule(&rule, &context).verdict, RuleVerdict::Pass);
+        // Isolate the fixture CI evaluation from ambient runner GITHUB_BASE_REF
+        // (e.g. pull_request runners targeting `master` while this fixture uses `main`).
+        let mut approval =
+            crate::core::repository_profile::transition_approval::ApprovalInput::from_environment(
+                true,
+            );
+        approval.ci_target = Some("main".to_string());
+        let (ci_verdict, ci_diag) = evaluate_policy_transition_with_approval(&context, approval);
+        assert_eq!(
+            ci_verdict,
+            RuleVerdict::Pass,
+            "{:?}",
+            ci_diag.map(|d| d.detail)
+        );
 
         // 2. Weakening an accepted required command fails closed with autonomous
         //    remediation guidance (human_authorization_required = false).
