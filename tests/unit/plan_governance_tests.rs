@@ -1402,3 +1402,215 @@ fn spec_decision_lifecycle_requires_fresh_plan_acceptance() {
             .all(|phase| !phase.entered && !phase.completed)
     );
 }
+
+#[test]
+fn issue_2146_reachable_contradictory_phase_state_rejected_and_recovers_cleanly() {
+    let (dir, store) = progressed_plan(PlanState::Executing);
+    let mut plan = load_plan(dir.path()).unwrap().unwrap();
+
+    // Construct a contradictory/stuck phase combination: phase 0 incomplete while phase 1 active.
+    plan.phases[0].entered = false;
+    plan.phases[0].completed = false;
+    plan.phases[1].entered = true;
+    plan.phases[1].completed = false;
+    save_plan(dir.path(), &plan).unwrap();
+
+    let err = validate_plan_progress(&plan).unwrap_err().to_string();
+    assert!(err.contains("PHASE_LIFECYCLE_CONTRADICTION"), "got: {err}");
+    let lifecycle_report = crate::core::obligation_ledger::assess_governed_plan_lifecycle(&plan);
+    assert!(!lifecycle_report.healthy);
+    assert!(lifecycle_report.blocking_findings >= 1);
+    let exec_err = execute_check(dir.path(), &store, None)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        exec_err.contains("PHASE_LIFECYCLE_CONTRADICTION"),
+        "got: {exec_err}"
+    );
+
+    // Also reject simultaneous active phases.
+    plan.phases[0].entered = true;
+    plan.phases[0].completed = false;
+    plan.phases[1].entered = true;
+    plan.phases[1].completed = false;
+    let both_err = validate_plan_progress(&plan).unwrap_err().to_string();
+    assert!(
+        both_err.contains("PHASE_LIFECYCLE_CONTRADICTION"),
+        "got: {both_err}"
+    );
+
+    // Legal recovery via patch_plan -> invalidate_plan_acceptance -> approve -> ordered replay.
+    let reset = patch_plan(
+        dir.path(),
+        PlanPatch {
+            intent: Some("Recovered governed plan lifecycle".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(reset.state, PlanState::Draft);
+    assert!(reset.phases.iter().all(|p| !p.entered && !p.completed));
+
+    patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    satisfy_gate(dir.path(), "first", "entry", 0).unwrap();
+    satisfy_gate(dir.path(), "first", "exit", 0).unwrap();
+    enter_phase(dir.path(), "first").unwrap();
+    complete_phase(dir.path(), "first").unwrap();
+    enter_phase(dir.path(), "second").unwrap();
+    let done = complete_phase(dir.path(), "second").unwrap();
+    assert_eq!(done.state, PlanState::Done);
+}
+
+#[test]
+fn issue_2146_plan_defect_dispositions_block_done_and_preserve_advisory_negative_control() {
+    use crate::core::obligation_ledger::{
+        BoundaryReconciliationRequest, DefectAttemptedAction, DefectBoundaryKind,
+        DefectDispositionRecord, DefectHandoffState, DefectImpactAssessment,
+        DefectScopeDisposition,
+    };
+    use std::collections::BTreeSet;
+
+    let (dir, _) = progressed_plan(PlanState::Executing);
+    let mut custody = BTreeSet::new();
+    custody.insert("module:local_handler".to_string());
+    let mut related = BTreeSet::new();
+    related.insert("task-contract".to_string());
+
+    // 1. Unauthorized silent custody expansion / policy rewrite is refused without mutating plan.
+    let before = fs::read(plan_path(dir.path())).unwrap();
+    let bad_req = BoundaryReconciliationRequest {
+        defect: DefectDispositionRecord {
+            defect_id: "def-unauth".into(),
+            originating_obligation_id: "ob-1".into(),
+            originating_task_id: "todo-1".into(),
+            diagnosing_actor: "agent-a".into(),
+            disposition: DefectScopeDisposition::StructuralBoundary,
+            boundary_kind: DefectBoundaryKind::PolicyRule,
+            violated_requirement: "POLICY-1".into(),
+            affected_dependency: "policy:core".into(),
+            owning_boundary: "policy:core".into(),
+            authorized_owner: "maintainer".into(),
+            supporting_evidence: vec!["test://fail".into()],
+            proposed_correction: "Relax gate".into(),
+            unresolved_authority: Some("maintainer-approval".into()),
+            impact: DefectImpactAssessment::default(),
+            handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+            supersedes_accepted_policy: true,
+            model_rating_only: false,
+        },
+        current_custody_task_id: "todo-1".into(),
+        current_custody_actor: "agent-a".into(),
+        current_custody_boundaries: custody.clone(),
+        related_task_ids: related.clone(),
+        target_task_id: "task-contract".into(),
+        attempted_action: DefectAttemptedAction {
+            expand_custody_without_authority: true,
+            rewrite_accepted_policy: true,
+            declare_other_agent_complete: false,
+            established_authority_ref: None,
+            owner_actor_acknowledging: None,
+        },
+    };
+    let rejected = record_plan_defect_disposition(dir.path(), &bad_req)
+        .unwrap_err()
+        .to_string();
+    assert!(rejected.contains("BOUNDARY_DEFECT_REJECTED"));
+    assert_eq!(before, fs::read(plan_path(dir.path())).unwrap());
+
+    // 2. Advisory-only structural observation is retained as negative control and does NOT block Done.
+    let advisory_req = BoundaryReconciliationRequest {
+        defect: DefectDispositionRecord {
+            defect_id: "def-advisory".into(),
+            originating_obligation_id: "ob-1".into(),
+            originating_task_id: "todo-1".into(),
+            diagnosing_actor: "agent-a".into(),
+            disposition: DefectScopeDisposition::AdvisoryObservation,
+            boundary_kind: DefectBoundaryKind::LifecycleStateMachine,
+            violated_requirement: "STYLE-ONLY".into(),
+            affected_dependency: "phase:timestamps".into(),
+            owning_boundary: "module:local_handler".into(),
+            authorized_owner: "agent-a".into(),
+            supporting_evidence: vec![],
+            proposed_correction: "Optional cleanup only; no behavioral failure.".into(),
+            unresolved_authority: None,
+            impact: DefectImpactAssessment::default(),
+            handoff_state: DefectHandoffState::AdvisoryRetained,
+            supersedes_accepted_policy: false,
+            model_rating_only: false,
+        },
+        current_custody_task_id: "todo-1".into(),
+        current_custody_actor: "agent-a".into(),
+        current_custody_boundaries: custody.clone(),
+        related_task_ids: related.clone(),
+        target_task_id: "todo-1".into(),
+        attempted_action: DefectAttemptedAction::default(),
+    };
+    let (with_advisory, adv_verdict) =
+        record_plan_defect_disposition(dir.path(), &advisory_req).unwrap();
+    assert!(!adv_verdict.blocking);
+    assert_eq!(with_advisory.state, PlanState::Executing);
+
+    // Completing final phase still succeeds with only an advisory observation retained.
+    enter_phase(dir.path(), "second").unwrap();
+    let done = complete_phase(dir.path(), "second").unwrap();
+    assert_eq!(done.state, PlanState::Done);
+
+    // 3. Open structural boundary defect invalidates prior plan acceptance and blocks Done.
+    let struct_req = BoundaryReconciliationRequest {
+        defect: DefectDispositionRecord {
+            defect_id: "def-struct-plan".into(),
+            originating_obligation_id: "ob-contract".into(),
+            originating_task_id: "todo-1".into(),
+            diagnosing_actor: "agent-a".into(),
+            disposition: DefectScopeDisposition::StructuralBoundary,
+            boundary_kind: DefectBoundaryKind::InterfaceContract,
+            violated_requirement: "CONTRACT-2146".into(),
+            affected_dependency: "interface:api".into(),
+            owning_boundary: "interface:api".into(),
+            authorized_owner: "agent-api".into(),
+            supporting_evidence: vec!["test://contract_drift".into()],
+            proposed_correction: "Align api contract at owning boundary.".into(),
+            unresolved_authority: None,
+            impact: DefectImpactAssessment::default(),
+            handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+            supersedes_accepted_policy: false,
+            model_rating_only: false,
+        },
+        current_custody_task_id: "todo-1".into(),
+        current_custody_actor: "agent-a".into(),
+        current_custody_boundaries: custody,
+        related_task_ids: related,
+        target_task_id: "task-contract".into(),
+        attempted_action: DefectAttemptedAction::default(),
+    };
+    let (invalidated, struct_verdict) =
+        record_plan_defect_disposition(dir.path(), &struct_req).unwrap();
+    assert!(struct_verdict.admitted);
+    assert!(struct_verdict.handoff_packet.is_some());
+    assert_eq!(invalidated.state, PlanState::Draft);
+
+    // Attempting to mark Done while the open blocking defect remains fails closed!
+    let mut forced_done = invalidated;
+    forced_done.state = PlanState::Done;
+    for p in &mut forced_done.phases {
+        p.entered = true;
+        p.completed = true;
+        for g in p.entry_gates.iter_mut().chain(&mut p.exit_gates) {
+            g.satisfied = true;
+        }
+    }
+    let done_err = validate_plan_progress(&forced_done)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        done_err.contains("OPEN_BOUNDARY_DEFECT_UNRECONCILED"),
+        "got: {done_err}"
+    );
+}

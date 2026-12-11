@@ -4,6 +4,11 @@
 
 - **Safe inspection on cold, warm, and active-WAL Local checkouts**: Running `decapod observe <subcommand>`, `decapod rpc --op observe.*`, `decapod rpc --stdin` (or loopback HTTP observation RPCs), or `execute_library_rpc("observe.*")` never creates `.decapod/data/`, runs repository migrations, mutates `decapod.db-shm` reader-mark bytes, creates `decapod.db.lock`, prunes worktree config, updates agent presence, or appends `.decapod/data/traces.jsonl`. Live uncheckpointed WAL commits are read from an ephemeral private temp snapshot copy (`TempDir`) that is removed automatically when the query completes.
 
+## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
+
+- **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
+- **Verify active claim and exact HEAD before publication**: Continued publication attempts after contention re-check the live Local claim and exact candidate `HEAD` before admitting any push or PR mutation.
+
 ## Inspecting Advisory Actor Autonomy Safely (#2193)
 
 - **Read-only local evaluation & Cloud boundary**: `decapod govern health autonomy --id <actor>` inspects `.decapod/data/decapod.db` strictly read-only (`AccessMode::ReadOnly`), never mutating database files or initializing tables, and returns `advisory_only: true` / `authoritative_grant: false`. Unattributed proofs, self-asserted proofs, revoked proofs, expired proofs, and other actors' successes remain excluded (`HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`). Cloud repositories fail closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED`.
@@ -598,7 +603,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a3ab80a510d6735d3f0761785fcc635270c811130676491520649ea92cc4a706`
+- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -654,3 +659,9 @@ five percent of the workspace filesystem, with a 512 MiB minimum and a
 gives the bounded collector one opportunity under pressure. The reserve
 automatically scales with the volume. An explicit committed disk floor,
 including zero, continues to control the allocation.
+
+## Operating autonomous repository contract transitions and dual-root verification (#2294, #1949)
+
+- **Zero ceremonial prompts in validation:** `decapod validate` adjudicates `repo.pr-readiness.v1` transitions deterministically without launching loopback WebAuthn listeners or pausing for Touch ID, passkey, or manual maintainer approval ceremonies.
+- **Dual-root diagnostics:** When Layer B triggers `DualRootRequired`, Pass 1 writes private diagnostics to `<evidence_dir>/dual-root-base-{N}.{stdout,stderr,diagnostic.json}` recording `accepted_base_sha`, `overlaid_paths`, `overlay_package_json_scripts`, exit code, and termination before Pass 2 executes `native-{N}` checks.
+- **Autonomous remediation loop:** On `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`, `PROOF_PROFILE_RECONCILIATION_REQUIRED`, `STALE_COMMAND_CONTRACT`, or `ACCEPTED_BASE_VERIFIER_FAILED`, agents reconcile digests, restore weakened obligations, or fix candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`.
