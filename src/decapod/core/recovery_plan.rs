@@ -1894,12 +1894,11 @@ pub fn build_recovery_input_from_symptoms(
             continue;
         }
 
-        // 2. Human principal authority required / denied.
+        // 2. External principal authority required / denied (never repository contract transitions).
         if matches!(
             symptom.blocker.as_ref().map(|b| b.kind),
             Some(BlockerKind::Unauthorized)
         ) || code_lc.contains("human_authorization_required")
-            || code_lc.contains("accepted_repository_contract_changed")
             || code_lc.contains("controller_contract_unsupported")
             || code_lc.contains("admin_required")
             || code_lc.contains("owner_required")
@@ -1938,12 +1937,9 @@ pub fn build_recovery_input_from_symptoms(
             });
             push_op(RecoveryCandidateOp {
                 op_id: format!("op.human_grant.{idx}"),
-                op: "policy.transition.consume_receipt".to_string(),
-                reason: "Present the bounded human decision gate for out-of-band maintainer authorization; once an independently authenticated decision receipt is issued (signed Ed25519 receipt, live maintainer GitHub PR approval, or Cloud decision), the requesting agent consumes it via policy.transition.consume_receipt to resume validation (humans decide; agents execute; Decapod adjudicates).".to_string(),
-                required_params: vec![
-                    "transition_id".to_string(),
-                    "decision_receipt".to_string(),
-                ],
+                op: "external.authority.resolve".to_string(),
+                reason: "An externally enforced access, repository, controller, or organization authority boundary blocked this operation; resolve that external access boundary before retrying.".to_string(),
+                required_params: vec!["external_authority_boundary".to_string()],
                 clears_predicates: vec![pid],
                 requires_predicates_cleared: vec![],
                 prerequisite_ops: vec![],
@@ -2115,16 +2111,26 @@ pub fn build_recovery_input_from_symptoms(
             continue;
         }
 
-        // 7. Stale or missing proof / validation failure.
+        // 7. Stale or missing proof / contract or dual-root verifier repair / validation failure.
         if matches!(
             symptom.blocker.as_ref().map(|b| b.kind),
             Some(BlockerKind::MissingProof | BlockerKind::ValidationFailed)
-        ) || code_lc.contains("stale")
+        ) || code_lc.contains("accepted_repository_contract_changed")
+            || code_lc.contains("repository_contract_weakened")
+            || code_lc.contains("accepted_base_verifier_failed")
+            || code_lc.contains("stale")
             || code_lc.contains("proof")
             || code_lc.contains("validation_failed")
             || code_lc.contains("publication_not_ready")
         {
-            let pid = "pred.proof_current".to_string();
+            let is_contract_repair = code_lc.contains("accepted_repository_contract_changed")
+                || code_lc.contains("repository_contract_weakened")
+                || code_lc.contains("accepted_base_verifier_failed");
+            let pid = if is_contract_repair {
+                "pred.repository_contract".to_string()
+            } else {
+                "pred.proof_current".to_string()
+            };
             push_pred(BlockingPredicate {
                 predicate_id: pid.clone(),
                 kind: if code_lc.contains("stale") {
@@ -2132,7 +2138,11 @@ pub fn build_recovery_input_from_symptoms(
                 } else {
                     PredicateKind::FailedProof
                 },
-                source: "validation.proof".to_string(),
+                source: if is_contract_repair {
+                    "decapod.policy.transition".to_string()
+                } else {
+                    "validation.proof".to_string()
+                },
                 authority_domain: "validation_runtime".to_string(),
                 current_revision: rev.clone(),
                 observed_status: if code_lc.contains("stale") {
@@ -2144,9 +2154,17 @@ pub fn build_recovery_input_from_symptoms(
                 detail: symptom.message.clone(),
             });
             push_op(RecoveryCandidateOp {
-                op_id: "op.proof.validate_run".to_string(),
+                op_id: if is_contract_repair {
+                    "op.contract.repair_and_validate".to_string()
+                } else {
+                    "op.proof.validate_run".to_string()
+                },
                 op: "validate.run".to_string(),
-                reason: "Run full validation against the exact current candidate commit and accepted target".to_string(),
+                reason: if is_contract_repair {
+                    "Reconcile reviewed_sources_digest / reviewed_commands_digest, restore any weakened accepted checks, executions, coverage, targets, or immutable boundaries, or repair candidate code failing the dual-root accepted-base verifier, then rerun validation".to_string()
+                } else {
+                    "Run full validation against the exact current candidate commit and accepted target".to_string()
+                },
                 required_params: vec![],
                 clears_predicates: vec![pid],
                 requires_predicates_cleared: vec![],
