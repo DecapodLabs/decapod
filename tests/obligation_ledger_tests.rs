@@ -22,16 +22,23 @@ use decapod::core::governance_document::semantic_integrity::{
     detect_governance_theater_diff, validate_semantic_governance_json,
 };
 use decapod::core::obligation_ledger::{
-    ActiveCustodySnapshot, AgentOutcomeClaim, ApprovalLedger, AsyncEffectState,
-    CanonicalApprovalRecord, CanonicalInvocation, CompletionReportInput, DelayedAsyncEffect,
-    DerivedObligationStatus, DimensionStatus, ExecutionTelemetryRecord, GraderOutcome,
-    GraderSelectionInput, InvalidationReason, MainMergeAuthorizationInput, MappedRootObligation,
-    ObligationCategory, ObligationInput, ObligationSurface, ProviderWaitState,
-    RelevanceGateBenchmarkCase, RootRequirement, RootSupersessionRecord, SourceAnchorStatus,
-    StagnationDisposition, StagnationObservation, StagnationTracker, TaskFirstReviewBenchmark,
-    build_completion_report_4d, derive_obligation_ledger, evaluate_constitution_promotion,
-    evaluate_main_merge_authorization, evaluate_root_conservation, evaluate_trusted_grader,
-    verify_outcome_claim_anchor,
+    ActiveCustodySnapshot, AgentOutcomeClaim, ApprovalLedger, AsyncEffectState, AuthorizedTradeoff,
+    BOUNDARY_DEFECT_SCHEMA, BoundaryReconciliationRejectionCode, BoundaryReconciliationRequest,
+    CanonicalApprovalRecord, CanonicalInvocation, CompletionReportInput, CurrentDependencyRevision,
+    DEPENDENT_PROOF_INVALIDATION_SCHEMA, DefectAttemptedAction, DefectBoundaryKind,
+    DefectDispositionRecord, DefectHandoffState, DefectImpactAssessment, DefectScopeDisposition,
+    DelayedAsyncEffect, DependencyProofBinding, DependentProofRecord, DerivedObligationStatus,
+    DimensionStatus, ExecutionTelemetryRecord, GraderOutcome, GraderSelectionInput,
+    InvalidationReason, LIFECYCLE_ASSESSMENT_SCHEMA, LifecycleFindingKind,
+    MainMergeAuthorizationInput, MappedRootObligation, ObligationCategory, ObligationInput,
+    ObligationSurface, ProviderWaitState, RelevanceGateBenchmarkCase, RootRequirement,
+    RootSupersessionRecord, SourceAnchorStatus, StagnationDisposition, StagnationObservation,
+    StagnationTracker, TaskFirstReviewBenchmark, apply_dependent_invalidation_to_ledger,
+    assess_governed_plan_lifecycle_at, assess_obligation_lifecycle, build_completion_report_4d,
+    derive_obligation_ledger, evaluate_constitution_promotion, evaluate_defect_reconciliation,
+    evaluate_dependent_proof_invalidation, evaluate_main_merge_authorization,
+    evaluate_root_conservation, evaluate_trusted_grader, reconcile_owner_handoff,
+    record_governed_plan_defect_disposition, verify_outcome_claim_anchor,
 };
 use ring::rand::SystemRandom;
 use ring::signature::{Ed25519KeyPair, KeyPair};
@@ -1361,5 +1368,869 @@ fn issue_1095_1772_1774_1796_offline_telemetry_and_benchmark_harnesses() {
     assert_eq!(
         bench.preliminary_recommendation,
         "candidate_optional_step_pending_live_paired_eval"
+    );
+}
+
+// ============================================================================
+// #2146: Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation,
+// and Governed Lifecycle Assessment
+// ============================================================================
+
+fn sample_impact(tradeoff: Option<AuthorizedTradeoff>) -> DefectImpactAssessment {
+    DefectImpactAssessment {
+        end_user_outcome: "Prevents stale downstream proof from certifying broken contract behavior."
+            .into(),
+        developer_maintenance: "Keeps contract repair at the owning module rather than duplicating downstream workarounds."
+            .into(),
+        agent_recovery: "Preserves owning boundary, evidence refs, and next admissible action across cold handoff."
+            .into(),
+        authorized_tradeoff: tradeoff,
+    }
+}
+
+#[test]
+fn issue_2146_local_defect_stays_within_custody_without_escalation() {
+    let mut custody_boundaries = BTreeSet::new();
+    custody_boundaries.insert("module:parser_impl".to_string());
+
+    let local_defect = DefectDispositionRecord {
+        defect_id: "def-local-01".into(),
+        originating_obligation_id: "ob-parser-unit".into(),
+        originating_task_id: "task-parser".into(),
+        diagnosing_actor: "agent-alpha".into(),
+        disposition: DefectScopeDisposition::LocalImplementation,
+        boundary_kind: DefectBoundaryKind::LocalImplementation,
+        violated_requirement: "REQ-PARSE-EMPTY".into(),
+        affected_dependency: "module:parser_impl".into(),
+        owning_boundary: "module:parser_impl".into(),
+        authorized_owner: "agent-alpha".into(),
+        supporting_evidence: vec!["cargo_test://parser::empty_input_failed".into()],
+        proposed_correction: "Return typed ParseError::EmptyInput instead of panicking.".into(),
+        unresolved_authority: None,
+        impact: sample_impact(None),
+        handoff_state: DefectHandoffState::LocalInCustody,
+        supersedes_accepted_policy: false,
+        model_rating_only: false,
+    };
+
+    let req = BoundaryReconciliationRequest {
+        defect: local_defect.clone(),
+        current_custody_task_id: "task-parser".into(),
+        current_custody_actor: "agent-alpha".into(),
+        current_custody_boundaries: custody_boundaries.clone(),
+        related_task_ids: BTreeSet::new(),
+        target_task_id: "task-parser".into(),
+        attempted_action: DefectAttemptedAction::default(),
+    };
+
+    let verdict = evaluate_defect_reconciliation(&req);
+    assert_eq!(verdict.schema, BOUNDARY_DEFECT_SCHEMA);
+    assert!(verdict.admitted);
+    assert!(verdict.blocking);
+    assert!(!verdict.custody_expanded);
+    assert!(!verdict.requires_human_intervention);
+    assert!(verdict.originating_obligation_preserved);
+    assert_eq!(verdict.resulting_state, DefectHandoffState::LocalInCustody);
+    assert!(verdict.handoff_packet.is_none());
+    assert!(verdict.rejection_codes.is_empty());
+
+    // Negative control: attempting to expand custody silently under a local disposition is refused.
+    let mut silent_expand = req.clone();
+    silent_expand.defect.owning_boundary = "interface:rpc_envelope".into();
+    let refused = evaluate_defect_reconciliation(&silent_expand);
+    assert!(!refused.admitted);
+    assert!(
+        refused
+            .rejection_codes
+            .contains(&BoundaryReconciliationRejectionCode::SilentCustodyExpansionRefused)
+    );
+}
+
+#[test]
+fn issue_2146_structural_defect_handoff_provenance_and_custody_guardrails() {
+    let mut custody_boundaries = BTreeSet::new();
+    custody_boundaries.insert("module:downstream_client".to_string());
+    let mut related_tasks = BTreeSet::new();
+    related_tasks.insert("task-contract-owner".to_string());
+
+    let structural_defect = DefectDispositionRecord {
+        defect_id: "def-struct-01".into(),
+        originating_obligation_id: "ob-client-integration".into(),
+        originating_task_id: "task-client".into(),
+        diagnosing_actor: "agent-client".into(),
+        disposition: DefectScopeDisposition::StructuralBoundary,
+        boundary_kind: DefectBoundaryKind::InterfaceContract,
+        violated_requirement: "CONTRACT-RPC-DIGEST-BINDING".into(),
+        affected_dependency: "interface:rpc_v1".into(),
+        owning_boundary: "interface:rpc_v1".into(),
+        authorized_owner: "agent-contract-owner".into(),
+        supporting_evidence: vec![
+            "test://client_rpc_digest_mismatch".into(),
+            "spec://INTERFACES.md#rpc-envelope".into(),
+        ],
+        proposed_correction: "Bind canonical dependency digest in rpc_v1 response envelope.".into(),
+        unresolved_authority: None,
+        impact: sample_impact(Some(AuthorizedTradeoff {
+            authority_ref: "decision:adr-2146-envelope".into(),
+            rationale: "Keep v1 envelope backward-compatible via optional digest field.".into(),
+            accepted_revision: "rev-contract-2".into(),
+        })),
+        handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+        supersedes_accepted_policy: false,
+        model_rating_only: false,
+    };
+
+    let req = BoundaryReconciliationRequest {
+        defect: structural_defect.clone(),
+        current_custody_task_id: "task-client".into(),
+        current_custody_actor: "agent-client".into(),
+        current_custody_boundaries: custody_boundaries.clone(),
+        related_task_ids: related_tasks.clone(),
+        target_task_id: "task-contract-owner".into(),
+        attempted_action: DefectAttemptedAction::default(),
+    };
+
+    // Valid structural handoff: full provenance, no repeated briefing, no unnecessary human escalation.
+    let verdict = evaluate_defect_reconciliation(&req);
+    assert!(verdict.admitted);
+    assert!(!verdict.custody_expanded);
+    assert!(!verdict.requires_human_intervention);
+    assert!(verdict.originating_obligation_preserved);
+    assert_eq!(
+        verdict.resulting_state,
+        DefectHandoffState::RoutedToBoundaryOwner
+    );
+    let packet = verdict
+        .handoff_packet
+        .as_ref()
+        .expect("structural handoff packet");
+    assert_eq!(packet.originating_obligation_id, "ob-client-integration");
+    assert_eq!(packet.violated_requirement, "CONTRACT-RPC-DIGEST-BINDING");
+    assert_eq!(packet.affected_dependency, "interface:rpc_v1");
+    assert_eq!(packet.owning_boundary, "interface:rpc_v1");
+    assert_eq!(packet.authorized_owner, "agent-contract-owner");
+    assert!(packet.continuation_digest.starts_with("sha256:"));
+
+    // Independent continuation by the diagnosing actor MUST fail closed.
+    assert_eq!(
+        reconcile_owner_handoff(
+            packet,
+            "agent-client",
+            "rev-contract-2",
+            "sha256:new-digest",
+            None,
+            "proof://contract-v2",
+        )
+        .unwrap_err(),
+        BoundaryReconciliationRejectionCode::UnauthorizedOwnerContinuationRefused
+    );
+
+    // Independent continuation by the authorized owner succeeds with zero repeated briefing!
+    let receipt = reconcile_owner_handoff(
+        packet,
+        "agent-contract-owner",
+        "rev-contract-2",
+        "sha256:new-digest",
+        None,
+        "proof://contract-v2",
+    )
+    .expect("authorized owner reconciliation");
+    assert!(receipt.originating_obligation_preserved);
+    assert_eq!(receipt.originating_obligation_id, "ob-client-integration");
+    assert_eq!(
+        receipt.handoff_state,
+        DefectHandoffState::OwnerReconciledPendingProof
+    );
+
+    // Guardrail 1: silent custody expansion refused.
+    let mut bad_custody = req.clone();
+    bad_custody
+        .attempted_action
+        .expand_custody_without_authority = true;
+    let r1 = evaluate_defect_reconciliation(&bad_custody);
+    assert!(!r1.admitted);
+    assert!(
+        r1.rejection_codes
+            .contains(&BoundaryReconciliationRejectionCode::SilentCustodyExpansionRefused)
+    );
+
+    // Guardrail 2: rewriting accepted policy without independently established authority refused.
+    let mut bad_policy = req.clone();
+    bad_policy.attempted_action.rewrite_accepted_policy = true;
+    let r2 = evaluate_defect_reconciliation(&bad_policy);
+    assert!(!r2.admitted);
+    assert!(
+        r2.rejection_codes
+            .contains(&BoundaryReconciliationRejectionCode::AcceptedPolicyRewriteRefused)
+    );
+
+    // Guardrail 3: declaring another agent's work complete refused.
+    let mut bad_complete = req.clone();
+    bad_complete.attempted_action.declare_other_agent_complete = true;
+    let r3 = evaluate_defect_reconciliation(&bad_complete);
+    assert!(!r3.admitted);
+    assert!(
+        r3.rejection_codes
+            .contains(&BoundaryReconciliationRejectionCode::CrossAgentCompletionDeclarationRefused)
+    );
+
+    // Guardrail 4: moving a defect into an unrelated task refused.
+    let mut bad_move = req.clone();
+    bad_move.target_task_id = "task-completely-unrelated".into();
+    let r4 = evaluate_defect_reconciliation(&bad_move);
+    assert!(!r4.admitted);
+    assert!(
+        r4.rejection_codes
+            .contains(&BoundaryReconciliationRejectionCode::UnrelatedTaskDefectMoveRefused)
+    );
+
+    // Guardrail 5: model rating / subjective preference alone cannot serve as independent proof.
+    let mut model_only = req.clone();
+    model_only.defect.model_rating_only = true;
+    let r5 = evaluate_defect_reconciliation(&model_only);
+    assert!(!r5.admitted);
+    assert!(
+        r5.rejection_codes
+            .contains(&BoundaryReconciliationRejectionCode::ModelRatingNotIndependentProof)
+    );
+
+    // Guardrail 6: unresolved authority gap flags human intervention and blocks owner mutation until established.
+    let mut needs_auth = req.clone();
+    needs_auth.defect.unresolved_authority =
+        Some("maintainer-policy-approval:rpc-breaking-change".into());
+    let routed_with_gap = evaluate_defect_reconciliation(&needs_auth);
+    assert!(routed_with_gap.admitted);
+    assert!(routed_with_gap.requires_human_intervention);
+    let gap_packet = routed_with_gap.handoff_packet.unwrap();
+    assert_eq!(
+        reconcile_owner_handoff(
+            &gap_packet,
+            "agent-contract-owner",
+            "rev-contract-3",
+            "sha256:v3",
+            None,
+            "proof://v3",
+        )
+        .unwrap_err(),
+        BoundaryReconciliationRejectionCode::UnresolvedAuthorityBlocksMutation
+    );
+    // Once independent authority is supplied, owner reconciliation succeeds.
+    assert!(
+        reconcile_owner_handoff(
+            &gap_packet,
+            "agent-contract-owner",
+            "rev-contract-3",
+            "sha256:v3",
+            Some("approval:maintainer-signed-2146"),
+            "proof://v3",
+        )
+        .is_ok()
+    );
+}
+
+#[test]
+fn issue_2146_dependent_proof_invalidation_and_reearning_preserves_unrelated_proofs() {
+    let mut deps = BTreeMap::new();
+    deps.insert("ob-service".to_string(), vec!["ob-contract".to_string()]);
+    deps.insert("ob-e2e".to_string(), vec!["ob-service".to_string()]);
+
+    let proofs_v1 = vec![
+        DependentProofRecord {
+            proof_id: "proof-contract".into(),
+            obligation_id: "ob-contract".into(),
+            task_id: "task-2146".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/contract".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "spec:INTERFACES.md".into(),
+                bound_revision: "spec-rev-1".into(),
+                bound_digest: "sha256:spec-v1".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-service".into(),
+            obligation_id: "ob-service".into(),
+            task_id: "task-2146".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/service".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "ob-contract".into(),
+                bound_revision: "contract-rev-1".into(),
+                bound_digest: "sha256:contract-v1".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-e2e".into(),
+            obligation_id: "ob-e2e".into(),
+            task_id: "task-2146".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/e2e".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "obs:host-probe".into(),
+                bound_revision: "obs-rev-1".into(),
+                bound_digest: "sha256:obs-v1".into(),
+            }],
+            historical_preserved: true,
+        },
+        // Unrelated proof in another task with unchanged dependency binding.
+        DependentProofRecord {
+            proof_id: "proof-unrelated".into(),
+            obligation_id: "ob-unrelated".into(),
+            task_id: "task-unrelated".into(),
+            candidate_revision: "cand-v1".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v1/unrelated".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "spec:UNRELATED.md".into(),
+                bound_revision: "unrel-1".into(),
+                bound_digest: "sha256:unrel-1".into(),
+            }],
+            historical_preserved: true,
+        },
+    ];
+
+    // Upstream accepted spec revision changes (spec-rev-1 -> spec-rev-2), invalidating ob-contract
+    // and transitively ob-service and ob-e2e, while leaving ob-unrelated untouched!
+    let drifted_revisions = vec![
+        CurrentDependencyRevision {
+            dependency_id: "spec:INTERFACES.md".into(),
+            current_revision: "spec-rev-2".into(),
+            current_digest: "sha256:spec-v2".into(),
+            change_reason: Some(InvalidationReason::ContractOrSpecRevised),
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "ob-contract".into(),
+            current_revision: "contract-rev-2".into(),
+            current_digest: "sha256:contract-v2".into(),
+            change_reason: Some(InvalidationReason::DependencyRevisionChanged),
+            upstream_satisfied: false,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "obs:host-probe".into(),
+            current_revision: "obs-rev-1".into(),
+            current_digest: "sha256:obs-v1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "spec:UNRELATED.md".into(),
+            current_revision: "unrel-1".into(),
+            current_digest: "sha256:unrel-1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+    ];
+
+    let report = evaluate_dependent_proof_invalidation(
+        "cand-v1",
+        &deps,
+        &drifted_revisions,
+        &[],
+        &proofs_v1,
+    );
+    assert_eq!(report.schema, DEPENDENT_PROOF_INVALIDATION_SCHEMA);
+    assert!(report.readiness_blocked);
+    // Downstream green proofs MUST be refused because upstream drifted/unsatisfied.
+    assert_eq!(
+        report.falsely_green_refused,
+        vec!["proof-contract", "proof-e2e", "proof-service"]
+    );
+    // Dependency-ordered rerun: ob-contract -> ob-service -> ob-e2e.
+    assert_eq!(
+        report.rerun_order,
+        vec!["ob-contract", "ob-service", "ob-e2e"]
+    );
+    // Historical evidence is preserved, never deleted.
+    assert_eq!(report.historical_evidence_preserved_count, 3);
+    assert_eq!(
+        report.invalidated_proofs[0].preserved_historical_evidence_ref,
+        "receipt://cand-v1/contract"
+    );
+    // Unrelated proof remains still applicable!
+    assert_eq!(report.still_applicable_proofs, vec!["proof-unrelated"]);
+
+    // Applying invalidation to the obligation ledger flips affected obligations to Stale
+    // while leaving ob-unrelated Satisfied.
+    let make_ob = |id: &str, task: &str| ObligationInput {
+        obligation_id: id.into(),
+        requirement_id: format!("REQ-{id}"),
+        task_id: task.into(),
+        pr_number: Some(2146),
+        category: ObligationCategory::Proof,
+        surface: ObligationSurface::Execution,
+        owner: "kernel".into(),
+        accepted_revision: "cand-v1".into(),
+        observed_revision: Some("cand-v1".into()),
+        rule_id: "rule.proof".into(),
+        phase: "validation".into(),
+        evidence_ref: Some(format!("receipt://cand-v1/{id}")),
+        evidence_passed: true,
+        model_declared_done: false,
+        cached_status_only: false,
+        requires_human_authority: false,
+        invalidations: vec![],
+        async_effect: None,
+        next_admissible_action: "none".into(),
+    };
+    let initial_ledger = derive_obligation_ledger(
+        None,
+        Some(2146),
+        &[
+            make_ob("ob-contract", "task-2146"),
+            make_ob("ob-service", "task-2146"),
+            make_ob("ob-e2e", "task-2146"),
+            make_ob("ob-unrelated", "task-unrelated"),
+        ],
+    );
+    assert!(initial_ledger.ready);
+
+    let invalidated_ledger = apply_dependent_invalidation_to_ledger(&initial_ledger, &report, &[]);
+    assert!(!invalidated_ledger.ready);
+    assert_eq!(invalidated_ledger.proof_unsatisfied, 3);
+    for id in ["ob-contract", "ob-service", "ob-e2e"] {
+        assert_eq!(
+            invalidated_ledger
+                .items
+                .iter()
+                .find(|i| i.obligation_id == id)
+                .unwrap()
+                .status,
+            DerivedObligationStatus::Stale
+        );
+    }
+    assert_eq!(
+        invalidated_ledger
+            .items
+            .iter()
+            .find(|i| i.obligation_id == "ob-unrelated")
+            .unwrap()
+            .status,
+        DerivedObligationStatus::Satisfied
+    );
+
+    // Re-earning fresh proofs against the reconciled candidate & new revisions restores readiness!
+    let reconciled_revisions = vec![
+        CurrentDependencyRevision {
+            dependency_id: "spec:INTERFACES.md".into(),
+            current_revision: "spec-rev-2".into(),
+            current_digest: "sha256:spec-v2".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "ob-contract".into(),
+            current_revision: "contract-rev-2".into(),
+            current_digest: "sha256:contract-v2".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "obs:host-probe".into(),
+            current_revision: "obs-rev-1".into(),
+            current_digest: "sha256:obs-v1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "spec:UNRELATED.md".into(),
+            current_revision: "unrel-1".into(),
+            current_digest: "sha256:unrel-1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+    ];
+    let reearned_proofs = vec![
+        DependentProofRecord {
+            proof_id: "proof-contract-v2".into(),
+            obligation_id: "ob-contract".into(),
+            task_id: "task-2146".into(),
+            candidate_revision: "cand-v2".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v2/contract".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "spec:INTERFACES.md".into(),
+                bound_revision: "spec-rev-2".into(),
+                bound_digest: "sha256:spec-v2".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-service-v2".into(),
+            obligation_id: "ob-service".into(),
+            task_id: "task-2146".into(),
+            candidate_revision: "cand-v2".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v2/service".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "ob-contract".into(),
+                bound_revision: "contract-rev-2".into(),
+                bound_digest: "sha256:contract-v2".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-e2e-v2".into(),
+            obligation_id: "ob-e2e".into(),
+            task_id: "task-2146".into(),
+            candidate_revision: "cand-v2".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v2/e2e".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "obs:host-probe".into(),
+                bound_revision: "obs-rev-1".into(),
+                bound_digest: "sha256:obs-v1".into(),
+            }],
+            historical_preserved: true,
+        },
+        DependentProofRecord {
+            proof_id: "proof-unrelated".into(),
+            obligation_id: "ob-unrelated".into(),
+            task_id: "task-unrelated".into(),
+            candidate_revision: "cand-v2".into(),
+            passed: true,
+            evidence_ref: "receipt://cand-v2/unrelated".into(),
+            dependency_bindings: vec![DependencyProofBinding {
+                dependency_id: "spec:UNRELATED.md".into(),
+                bound_revision: "unrel-1".into(),
+                bound_digest: "sha256:unrel-1".into(),
+            }],
+            historical_preserved: true,
+        },
+    ];
+    let restored = evaluate_dependent_proof_invalidation(
+        "cand-v2",
+        &deps,
+        &reconciled_revisions,
+        &[],
+        &reearned_proofs,
+    );
+    assert!(!restored.readiness_blocked);
+    assert!(restored.invalidated_proofs.is_empty());
+    assert!(restored.falsely_green_refused.is_empty());
+    assert_eq!(restored.still_applicable_proofs.len(), 4);
+}
+
+#[test]
+fn issue_2146_lifecycle_contradictory_delayed_and_advisory_assessment() {
+    // 1. Contradictory/stuck GovernedPlan state persisted in .decapod/governance.json:
+    //    phase-2 entered while phase-1 incomplete, plus advisory-only missing informational timestamp.
+    let tmp = tempfile::TempDir::new().expect("tempdir");
+    fs::create_dir_all(tmp.path().join(".decapod")).unwrap();
+    let gov = json!({
+        "schema_version": "1.0.0",
+        "sections": {
+            "plan": {
+                "schema_version": "1.1.0",
+                "title": "Lifecycle test",
+                "intent": "Verify contradictory vs delayed vs advisory lifecycle assessment",
+                "state": "EXECUTING",
+                "todo_ids": ["task-2146"],
+                "proof_hooks": [],
+                "unknowns": [],
+                "human_questions": [],
+                "stop_conditions": [],
+                "unresolved_contradictions": [],
+                "deferred_questions": [],
+                "constraints": {},
+                "phases": [
+                    {
+                        "id": "phase-1",
+                        "name": "First",
+                        "description": "Upstream phase",
+                        "entry_gates": [],
+                        "exit_gates": [],
+                        "entered": false,
+                        "completed": false,
+                        "entered_at": null,
+                        "completed_at": null
+                    },
+                    {
+                        "id": "phase-2",
+                        "name": "Second",
+                        "description": "Downstream phase",
+                        "entry_gates": [
+                            {
+                                "description": "Entry gate",
+                                "required_artifacts": [],
+                                "validation_checks": [],
+                                "satisfied": true,
+                                "satisfied_at": "1790000000Z"
+                            }
+                        ],
+                        "exit_gates": [],
+                        "entered": true,
+                        "completed": false,
+                        "entered_at": null,
+                        "completed_at": null
+                    }
+                ],
+                "updated_at": "1790000000Z"
+            }
+        }
+    });
+    fs::write(
+        tmp.path().join(".decapod/governance.json"),
+        serde_json::to_string_pretty(&gov).unwrap(),
+    )
+    .unwrap();
+
+    let plan_report = assess_governed_plan_lifecycle_at(tmp.path()).expect("plan lifecycle report");
+    assert_eq!(plan_report.schema, LIFECYCLE_ASSESSMENT_SCHEMA);
+    assert!(!plan_report.healthy);
+    assert_eq!(plan_report.blocking_findings, 1);
+    assert_eq!(plan_report.advisory_observations, 1);
+    assert!(plan_report.findings.iter().any(|f| {
+        f.kind == LifecycleFindingKind::ContradictoryOrStuckState
+            && f.blocking
+            && f.recommended_scope == DefectScopeDisposition::StructuralBoundary
+    }));
+    assert!(plan_report.findings.iter().any(|f| {
+        f.kind == LifecycleFindingKind::AdvisoryStylisticObservation
+            && !f.blocking
+            && !f.requires_rewrite
+    }));
+
+    // Recording an advisory observation via the public entrypoint succeeds cleanly without blocking.
+    let mut custody = BTreeSet::new();
+    custody.insert("plan_governance::Phase".to_string());
+    let adv_verdict = record_governed_plan_defect_disposition(
+        tmp.path(),
+        &BoundaryReconciliationRequest {
+            defect: DefectDispositionRecord {
+                defect_id: "def-adv-public".into(),
+                originating_obligation_id: "ob-plan".into(),
+                originating_task_id: "task-2146".into(),
+                diagnosing_actor: "agent-a".into(),
+                disposition: DefectScopeDisposition::AdvisoryObservation,
+                boundary_kind: DefectBoundaryKind::LifecycleStateMachine,
+                violated_requirement: "INFO-ONLY".into(),
+                affected_dependency: "plan_governance::Phase".into(),
+                owning_boundary: "plan_governance::Phase".into(),
+                authorized_owner: "agent-a".into(),
+                supporting_evidence: vec![],
+                proposed_correction: "Retain informational timestamp omission without rewrite."
+                    .into(),
+                unresolved_authority: None,
+                impact: sample_impact(None),
+                handoff_state: DefectHandoffState::AdvisoryRetained,
+                supersedes_accepted_policy: false,
+                model_rating_only: false,
+            },
+            current_custody_task_id: "task-2146".into(),
+            current_custody_actor: "agent-a".into(),
+            current_custody_boundaries: custody,
+            related_task_ids: BTreeSet::new(),
+            target_task_id: "task-2146".into(),
+            attempted_action: DefectAttemptedAction::default(),
+        },
+    )
+    .expect("advisory disposition recorded");
+    assert!(adv_verdict.admitted);
+    assert!(!adv_verdict.blocking);
+    assert!(!adv_verdict.requires_rewrite);
+
+    // 2. Legitimate delayed/reordered async transition on obligation ledger:
+    //    async callback succeeded BEFORE human authority evidence was recorded -> HumanRequired!
+    let async_reordered = vec![
+        ObligationInput {
+            obligation_id: "ob-async-auth".into(),
+            requirement_id: "REQ-AUTH".into(),
+            task_id: "task-2146".into(),
+            pr_number: Some(2146),
+            category: ObligationCategory::Proof,
+            surface: ObligationSurface::ExternalEffect,
+            owner: "ci_provider".into(),
+            accepted_revision: "rev-1".into(),
+            observed_revision: Some("rev-1".into()),
+            rule_id: "rule.auth".into(),
+            phase: "publication".into(),
+            evidence_ref: Some("ci://run-2146".into()),
+            evidence_passed: false,
+            model_declared_done: false,
+            cached_status_only: false,
+            requires_human_authority: true,
+            invalidations: vec![],
+            async_effect: Some(DelayedAsyncEffect {
+                effect_id: "eff-2146".into(),
+                obligation_id: "ob-async-auth".into(),
+                target_system: "github-actions".into(),
+                state: AsyncEffectState::ObservedSucceeded,
+                deadline_epoch: Some(1_790_005_000),
+                evidence_ref: Some("ci://run-2146".into()),
+            }),
+            next_admissible_action: "Record explicit human authority before completion.".into(),
+        },
+        // Advisory negative control: redundant model_declared_done=true alongside verified proof.
+        ObligationInput {
+            obligation_id: "ob-clean-verified".into(),
+            requirement_id: "REQ-CLEAN".into(),
+            task_id: "task-2146".into(),
+            pr_number: Some(2146),
+            category: ObligationCategory::Proof,
+            surface: ObligationSurface::Execution,
+            owner: "verifier".into(),
+            accepted_revision: "rev-1".into(),
+            observed_revision: Some("rev-1".into()),
+            rule_id: "rule.clean".into(),
+            phase: "validation".into(),
+            evidence_ref: Some("receipt://clean".into()),
+            evidence_passed: true,
+            model_declared_done: true,
+            cached_status_only: false,
+            requires_human_authority: false,
+            invalidations: vec![],
+            async_effect: None,
+            next_admissible_action: "none".into(),
+        },
+    ];
+
+    let ledger = derive_obligation_ledger(Some("task-2146"), Some(2146), &async_reordered);
+    assert!(!ledger.ready);
+    assert_eq!(
+        ledger
+            .items
+            .iter()
+            .find(|i| i.obligation_id == "ob-async-auth")
+            .unwrap()
+            .status,
+        DerivedObligationStatus::HumanRequired
+    );
+    assert_eq!(
+        ledger
+            .items
+            .iter()
+            .find(|i| i.obligation_id == "ob-clean-verified")
+            .unwrap()
+            .status,
+        DerivedObligationStatus::Satisfied
+    );
+
+    let ob_assessment = assess_obligation_lifecycle(&async_reordered);
+    assert!(ob_assessment.healthy);
+    assert_eq!(ob_assessment.delayed_transitions, 1);
+    assert_eq!(ob_assessment.advisory_observations, 1);
+}
+
+#[test]
+fn issue_2146_trajectory_dependent_proof_invalidation_on_observation_and_boundary_defect() {
+    use decapod::core::custody::CustodyState;
+    use decapod::core::trajectory::{
+        TrajectoryArtifact, TrajectoryProofStatus, TrajectoryVerdict, TrajectoryVerdicts,
+    };
+
+    let traj = TrajectoryArtifact {
+        schema_version: "1.1.0".into(),
+        run_id: "run-2146-obs".into(),
+        intent_id: Some("intent:2146".into()),
+        task_id: Some("task-2146".into()),
+        original_intent: "Verify trajectory dependent proof invalidation".into(),
+        derived_intent: "Verify trajectory dependent proof invalidation".into(),
+        destination: Some("pull request".into()),
+        current_phase: Some("validation".into()),
+        next_transitions: vec![],
+        blockers: vec![],
+        active_boundaries: vec!["module:downstream".into()],
+        repo_scope: vec!["src/".into()],
+        inspected_files: vec![],
+        modified_files: vec![],
+        declared_commands: vec![],
+        tool_calls: vec![],
+        loops: vec![],
+        checks: vec![],
+        evidence: vec![],
+        shortcut_risk_signals: vec![],
+        unresolved_assumptions: vec![],
+        completion_claim: None,
+        proof_status: TrajectoryProofStatus::Passed,
+        verdicts: TrajectoryVerdicts {
+            intent_alignment: TrajectoryVerdict::Supported,
+            boundary_discipline: TrajectoryVerdict::Supported,
+            shortcut_risk: TrajectoryVerdict::Supported,
+            completion_proof: TrajectoryVerdict::Supported,
+        },
+        artifact_hash: String::new(),
+        custody: CustodyState::default(),
+        execution_checkpoints: vec![],
+        defect_dispositions: vec![DefectDispositionRecord {
+            defect_id: "def-obs-01".into(),
+            originating_obligation_id: "ob-boundary".into(),
+            originating_task_id: "task-2146".into(),
+            diagnosing_actor: "agent-a".into(),
+            disposition: DefectScopeDisposition::StructuralBoundary,
+            boundary_kind: DefectBoundaryKind::AuthoritativeContract,
+            violated_requirement: "REQ-OBS-FRESH".into(),
+            affected_dependency: "obs:telemetry-probe".into(),
+            owning_boundary: "boundary:telemetry".into(),
+            authorized_owner: "agent-telemetry".into(),
+            supporting_evidence: vec!["probe://mismatch-v2".into()],
+            proposed_correction: "Refresh telemetry probe observation contract.".into(),
+            unresolved_authority: None,
+            impact: sample_impact(None),
+            handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+            supersedes_accepted_policy: false,
+            model_rating_only: false,
+        }],
+        dependent_proofs: vec![
+            DependentProofRecord {
+                proof_id: "proof-obs-downstream".into(),
+                obligation_id: "ob-downstream".into(),
+                task_id: "task-2146".into(),
+                candidate_revision: "cand-1".into(),
+                passed: true,
+                evidence_ref: "receipt://obs-v1".into(),
+                dependency_bindings: vec![DependencyProofBinding {
+                    dependency_id: "obs:telemetry-probe".into(),
+                    bound_revision: "obs-1".into(),
+                    bound_digest: "sha256:obs-1".into(),
+                }],
+                historical_preserved: true,
+            },
+            DependentProofRecord {
+                proof_id: "proof-independent".into(),
+                obligation_id: "ob-independent".into(),
+                task_id: "task-other".into(),
+                candidate_revision: "cand-1".into(),
+                passed: true,
+                evidence_ref: "receipt://indep-v1".into(),
+                dependency_bindings: vec![DependencyProofBinding {
+                    dependency_id: "obs:independent".into(),
+                    bound_revision: "indep-1".into(),
+                    bound_digest: "sha256:indep-1".into(),
+                }],
+                historical_preserved: true,
+            },
+        ],
+    };
+
+    let current_revs = vec![
+        CurrentDependencyRevision {
+            dependency_id: "obs:telemetry-probe".into(),
+            current_revision: "obs-2".into(),
+            current_digest: "sha256:obs-2".into(),
+            change_reason: Some(InvalidationReason::ObservationChanged),
+            upstream_satisfied: false,
+        },
+        CurrentDependencyRevision {
+            dependency_id: "obs:independent".into(),
+            current_revision: "indep-1".into(),
+            current_digest: "sha256:indep-1".into(),
+            change_reason: None,
+            upstream_satisfied: true,
+        },
+    ];
+
+    let report = traj.evaluate_dependent_proofs("cand-1", &BTreeMap::new(), &current_revs);
+    assert!(report.readiness_blocked);
+    assert_eq!(report.falsely_green_refused, vec!["proof-obs-downstream"]);
+    assert_eq!(report.still_applicable_proofs, vec!["proof-independent"]);
+    assert_eq!(
+        report.invalidated_proofs[0].invalidating_dependencies[0].reason,
+        InvalidationReason::ObservationChanged
     );
 }

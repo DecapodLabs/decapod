@@ -1125,6 +1125,14 @@
       "proof_refs": [
         "file:.decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2050-09-merge-origin-master",
+      "summary": "merge: reconcile origin/master (912407486) with checkpoint",
+      "input_digest": "sha256:c1e8d451aec6b6466f2069a0f33b1fc926700a51bce58136a79f0d7be4715ec6",
+      "proof_refs": [
+        "file:.decapod/governance.json"
+      ]
     }
   ],
   "intents": {

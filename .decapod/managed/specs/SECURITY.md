@@ -1,3 +1,8 @@
+## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
+
+- **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
+- **Anti-stale-proof & authority preservation invariants (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`)**: `evaluate_dependent_proof_invalidation` and `apply_dependent_invalidation_to_ledger` refuse falsely green downstream proofs (`falsely_green_refused`, `readiness_blocked = true`) whenever any direct or transitive dependency's `(revision, digest)` drifts, an upstream obligation is unsatisfied, or an owning-boundary blocking defect is open; `derive_obligation_ledger` preserves `DerivedObligationStatus::HumanRequired` even when an async effect reports `ObservedSucceeded` prior to recorded human authority; and `validate_plan_progress` blocks `PlanState::Done` on contradictory phase flags (`PHASE_LIFECYCLE_CONTRADICTION`) or unreconciled blocking defects (`OPEN_BOUNDARY_DEFECT_UNRECONCILED`).
+
 ## Native Local WebAuthn Ceremony Trust Boundaries & Anti-Forgery Guarantees (#2294)
 
 - **Hardware/OS user verification mandatory (`src/decapod/core/local_approval.rs`)**: Both first-run solo-local passkey enrollment (`parse_webauthn_attestation_p256`, flags `0x45`: `UP=1`, `UV=1`, `AT=1`) and transition approval assertions (`verify_webauthn_approval_record`, flags `0x05`: `UP=1`, `UV=1`) reject `UV=0` assertions, non-ES256 algorithms, mismatched `rpIdHash`, `crossOrigin=true`, non-localhost origins, expired or `>24h` envelopes, tampered `(scope, transition_id, base_sha, head_sha, tree_oid)`, invalid `ECDSA_P256_SHA256_ASN1` signatures, and `signCount` regressions fail-closed.
@@ -1774,7 +1779,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `110ac25f941b9e7078e167357d9e89fa06e4e3a6a4edc7f1d727065eae86958d`
+- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
