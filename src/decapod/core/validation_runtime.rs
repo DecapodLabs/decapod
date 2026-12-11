@@ -354,21 +354,23 @@ impl ValidationReport {
                     cause.downcast_ref::<native_proof::IncompatibleNativeExecutableError>()
                 })
                 .is_some();
+            let error_text = error.to_string();
             let code = if unsupported_controller {
                 self.agent_guidance = ValidationGuidance::for_controller_contract_unsupported();
                 "CONTROLLER_CONTRACT_UNSUPPORTED"
             } else if incompatible_executable {
                 "INCOMPATIBLE_NATIVE_EXECUTABLE"
+            } else if let Some(reflexive_code) =
+                super::reflexive_assurance::ReflexiveBlockerCode::from_error_message(&error_text)
+            {
+                reflexive_code
             } else {
-                if error
-                    .to_string()
-                    .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
-                {
+                if error_text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED") {
                     self.agent_guidance = ValidationGuidance::for_human_authorization_required();
                 }
                 "READINESS_BLOCKED"
             };
-            self.blockers.push(Blocker::new(code, error.to_string()));
+            self.blockers.push(Blocker::new(code, error_text));
         }
         self
     }
@@ -722,15 +724,42 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         budget,
         &["rev-parse", "--verify", "HEAD^{commit}"],
     )?)?;
-    let base = text(git(
-        options,
-        budget,
-        &[
-            "rev-parse",
-            "--verify",
-            &format!("{}^{{commit}}", options.accepted_base_ref),
-        ],
-    )?)?;
+    let head_tree = text(
+        git(options, budget, &["rev-parse", "--verify", "HEAD^{tree}"]).map_err(|err| {
+            invalid(format!(
+                "REFLEXIVE_REFERENCE_MISSING: candidate tree SHA could not be resolved ({err})"
+            ))
+        })?,
+    )?;
+    let base = text(
+        git(
+            options,
+            budget,
+            &[
+                "rev-parse",
+                "--verify",
+                &format!("{}^{{commit}}", options.accepted_base_ref),
+            ],
+        )
+        .map_err(|err| {
+            invalid(format!(
+                "REFLEXIVE_REFERENCE_MISSING: independent pre-change accepted base '{}' could not be resolved ({err}); missing independent reference is a typed unresolved blocker and cannot be silently approved or downgraded",
+                options.accepted_base_ref
+            ))
+        })?,
+    )?;
+    let base_tree = text(
+        git(
+            options,
+            budget,
+            &["rev-parse", "--verify", &format!("{base}^{{tree}}")],
+        )
+        .map_err(|err| {
+            invalid(format!(
+                "REFLEXIVE_REFERENCE_MISSING: independent pre-change accepted base tree for '{base}' could not be resolved ({err})"
+            ))
+        })?,
+    )?;
     git(
         options,
         budget,
@@ -809,6 +838,14 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
             &["show", &format!("{base}:{CONFIG}")],
         )?)?
     };
+    super::reflexive_assurance::verify_workbranch_reflexive_reference(
+        &base,
+        &base_tree,
+        &head,
+        &head_tree,
+        &configuration,
+        &accepted,
+    )?;
     configuration.verify_source_ci_authority(&accepted)?;
     rust_worker::preserve_accepted(
         configuration.rust_workers.as_ref(),
@@ -834,11 +871,6 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         ));
     }
     if let Some(policy) = &configuration.ci_attested {
-        let accepted = proof_configuration(&git(
-            options,
-            budget,
-            &["show", &format!("{base}:{CONFIG}")],
-        )?)?;
         snapshot::ci_attested::verify_policy_acceptance(
             policy,
             accepted.ci_attested.as_ref(),
