@@ -312,3 +312,805 @@ fn executing_empty_proof_plan_fails_before_storage_or_success_events() {
         "no proof or health event may be manufactured"
     );
 }
+
+#[test]
+fn verification_lane_capability_discovery_is_offline_and_preserves_unconfigured_repos() {
+    use crate::core::deterministic_verification::{
+        ANNEAL_PINNED_REVISION, TEAR_PINNED_REVISION, VerificationAssuranceClass,
+        VerificationProviderId, discover_verification_providers,
+    };
+
+    let tmp = tempdir().expect("tempdir");
+    write_project_with_config(&tmp, SAMPLE_CONFIG);
+
+    // Offline discovery on an unconfigured repo performs zero network/install and
+    // leaves ordinary proof resolution untouched.
+    let report = discover_verification_providers(None, Some("macos-aarch64"));
+    assert!(!report.lane_enabled);
+    assert_eq!(report.ordinary_validate_impact, "none");
+    assert!(!report.network_install_performed);
+    assert!(!report.requires_new_database);
+    assert!(!report.requires_background_daemon);
+    assert!(!report.grants_validation_or_release_readiness);
+    assert_eq!(report.providers.len(), 2);
+
+    let anneal = report
+        .providers
+        .iter()
+        .find(|p| p.provider_id == VerificationProviderId::Anneal)
+        .expect("anneal descriptor");
+    assert_eq!(anneal.pinned_revision, ANNEAL_PINNED_REVISION);
+    assert_eq!(
+        anneal.primary_positive_assurance_class,
+        VerificationAssuranceClass::MachineCheckedTheorem
+    );
+    assert!(!anneal.available_for_execution);
+    assert!(!anneal.platform_supported);
+
+    let tear = report
+        .providers
+        .iter()
+        .find(|p| p.provider_id == VerificationProviderId::Tear)
+        .expect("tear descriptor");
+    assert_eq!(tear.pinned_revision, TEAR_PINNED_REVISION);
+    assert_eq!(
+        tear.primary_positive_assurance_class,
+        VerificationAssuranceClass::BoundedDeterministicExploration
+    );
+    assert!(!tear.available_for_execution);
+
+    // Ordinary proof config resolution remains 100% unchanged.
+    let resolved = resolve_proof_config(tmp.path()).expect("ordinary proof config unaffected");
+    assert_eq!(resolved.authority, PROOF_CONFIG_AUTHORITY);
+    assert_eq!(resolved.config.proof.len(), 1);
+    assert_eq!(resolved.config.proof[0].name, "lint");
+}
+
+#[test]
+fn verification_lane_enforces_strict_orthogonality_and_dependency_invalidation() {
+    use crate::core::deterministic_verification::{
+        AcceptedProofObligationRequirement, CurrentVerificationContext, DeterminismBoundary,
+        ExplorationBudget, PinnedProviderBinary, ResourceCeiling, ReviewAuditStatus,
+        VERIFICATION_LANE_SCHEMA, VerificationAssuranceClass, VerificationExecutionEnvironment,
+        VerificationInputDigests, VerificationLaneConfig, VerificationObligation,
+        VerificationProviderId, VerificationRunnerObservation, VerificationScopeKind,
+        VerificationSubjectBinding, compute_verification_runner_attestation,
+        consume_verification_evidence_for_obligation, evaluate_verification_applicability,
+        evaluate_verification_run,
+    };
+    use std::collections::BTreeMap;
+
+    let exe_sha = "sha256_pinned_tear_bin";
+    let cfg = VerificationLaneConfig {
+        enabled: true,
+        providers: vec![PinnedProviderBinary {
+            provider: VerificationProviderId::Tear,
+            pinned_revision: VerificationProviderId::Tear.pinned_revision().to_string(),
+            checker_version: "tear-0.1.0".to_string(),
+            executable_path: "/opt/verified/tear".to_string(),
+            executable_sha256: exe_sha.to_string(),
+            lockfile_sha256: Some("lock_sha256".to_string()),
+            allowed_flags: vec!["--deterministic".to_string()],
+            supported_platforms: vec!["linux-x86_64".to_string()],
+            license_reviewed: true,
+            supply_chain_reviewed: true,
+            tcb_audit_status: ReviewAuditStatus::PendingIndependentReview,
+            spec_review_status: ReviewAuditStatus::PendingIndependentReview,
+        }],
+        resource_ceiling: ResourceCeiling::default(),
+        allow_network_install: false,
+        allow_production_credentials: false,
+    };
+
+    let budget = ExplorationBudget {
+        max_steps: 512,
+        max_schedules: 64,
+        max_depth: 16,
+        seed_count: 16,
+        observed_states_explored: 300,
+        observed_transitions_covered: 40,
+        observed_branches_covered: Some(22),
+        minimum_required_steps: Some(512),
+        minimum_required_schedules: Some(64),
+    };
+    let inputs = VerificationInputDigests {
+        model_digest: "model_v1".to_string(),
+        fixture_digest: Some("fixture_v1".to_string()),
+        config_digest: "cfg_v1".to_string(),
+        schedule_digest: Some("sched_v1".to_string()),
+        additional_digests: BTreeMap::new(),
+    };
+    let obligation = VerificationObligation {
+        schema: VERIFICATION_LANE_SCHEMA.to_string(),
+        obligation_id: "ob_orthogonality_2380".to_string(),
+        property_name: "lease_fencing_bounded_safety".to_string(),
+        provider: VerificationProviderId::Tear,
+        subject: VerificationSubjectBinding {
+            repository_id: "DecapodLabs/decapod".to_string(),
+            commit_sha: "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f".to_string(),
+            tree_sha: "tree_v1".to_string(),
+            immutable_candidate_capture: None,
+            accepted_intent_ref: "issue:2380".to_string(),
+            specification_revision: "spec_v1".to_string(),
+            property_digest: "prop_v1".to_string(),
+            declared_scope: "src/decapod/core/todo.rs::claim_task_with_lease".to_string(),
+            scope_kind: VerificationScopeKind::BoundedStateMachineExploration,
+            claims_whole_program_correctness: false,
+        },
+        expected_provider_revision: VerificationProviderId::Tear.pinned_revision().to_string(),
+        expected_checker_version: "tear-0.1.0".to_string(),
+        expected_toolchain_digest: "tc_v1".to_string(),
+        input_digests: inputs.clone(),
+        determinism_boundary: DeterminismBoundary::default(),
+        exploration_budget: Some(budget.clone()),
+        assumptions: vec!["discrete_logical_clock".to_string()],
+        limitations: vec![],
+        resource_ceiling: ResourceCeiling::default(),
+        accepted_by_authority: true,
+        candidate_defined_checker: false,
+        prior_evidence_baseline: None,
+    };
+
+    let att = compute_verification_runner_attestation(
+        &obligation.obligation_id,
+        VerificationProviderId::Tear,
+        &obligation.expected_provider_revision,
+        exe_sha,
+        &obligation.expected_toolchain_digest,
+        &obligation.subject.property_digest,
+        &inputs,
+        0,
+        false,
+        &[],
+        "tear: 300 states explored, 0 counterexamples",
+        "",
+    );
+    let obs = VerificationRunnerObservation {
+        provider: VerificationProviderId::Tear,
+        provider_revision: obligation.expected_provider_revision.clone(),
+        checker_version: "tear-0.1.0".to_string(),
+        observed_executable_sha256: exe_sha.to_string(),
+        observed_toolchain_digest: "tc_v1".to_string(),
+        observed_property_digest: "prop_v1".to_string(),
+        observed_input_digests: inputs,
+        execution_environment: VerificationExecutionEnvironment {
+            platform: "linux-x86_64".to_string(),
+            isolation_boundary: "rootless_oci_container".to_string(),
+            production_credentials_present: false,
+            network_access_disabled: true,
+            toolchain_digest: "tc_v1".to_string(),
+        },
+        exit_code: 0,
+        timed_out: false,
+        resource_ceiling_exceeded: false,
+        sandbox_unavailable: false,
+        unsupported_reason: None,
+        counterexample_found: false,
+        counterexample_trace: vec![],
+        counterexample_seed: None,
+        stdout: "tear: 300 states explored, 0 counterexamples".to_string(),
+        stderr: String::new(),
+        runtime_ms: 85,
+        memory_mib: 128,
+        output_bytes: 512,
+        observed_budget: Some(budget),
+        produced_by_trusted_runner: true,
+        runner_attestation_sha256: att,
+        evidence_refs: vec!["artifact://tear/run-1".to_string()],
+        vacuous_or_admitted_hole_detected: false,
+    };
+
+    let record = evaluate_verification_run(Some(&cfg), &obligation, Some(&obs), "200Z");
+    assert_eq!(
+        record.assurance_class,
+        VerificationAssuranceClass::BoundedDeterministicExploration
+    );
+    assert!(!record.grants_validation_or_release_readiness);
+
+    let current = CurrentVerificationContext {
+        repository_id: "DecapodLabs/decapod".to_string(),
+        commit_sha: "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f".to_string(),
+        tree_sha: "tree_v1".to_string(),
+        property_digest: "prop_v1".to_string(),
+        model_digest: "model_v1".to_string(),
+        config_digest: "cfg_v1".to_string(),
+        toolchain_digest: "tc_v1".to_string(),
+        provider_revision: VerificationProviderId::Tear.pinned_revision().to_string(),
+        custody_revoked: false,
+    };
+
+    // 1. Explicitly accepted obligation requiring BoundedDeterministicExploration succeeds
+    //    WITHOUT granting validation or release readiness.
+    let accepted_bounded = AcceptedProofObligationRequirement {
+        obligation_id: "ob_orthogonality_2380".to_string(),
+        explicitly_accepted: true,
+        required_assurance_classes: vec![
+            VerificationAssuranceClass::BoundedDeterministicExploration,
+        ],
+        require_reviewed_tcb: false,
+        require_reviewed_spec: false,
+    };
+    let ok = consume_verification_evidence_for_obligation(&record, &current, &accepted_bounded);
+    assert!(ok.satisfied);
+    assert!(!ok.grants_validation_or_release_readiness);
+    assert!(!ok.validate_pass_implies_verification);
+    assert!(ok.ordinary_validate_unchanged);
+
+    // 2. Bounded exploration NEVER satisfies an obligation requiring MachineCheckedTheorem.
+    let accepted_theorem = AcceptedProofObligationRequirement {
+        obligation_id: "ob_orthogonality_2380".to_string(),
+        explicitly_accepted: true,
+        required_assurance_classes: vec![VerificationAssuranceClass::MachineCheckedTheorem],
+        require_reviewed_tcb: false,
+        require_reviewed_spec: false,
+    };
+    let mismatch =
+        consume_verification_evidence_for_obligation(&record, &current, &accepted_theorem);
+    assert!(!mismatch.satisfied);
+    assert!(
+        mismatch
+            .rejection_reasons
+            .iter()
+            .any(|r| r.contains("ASSURANCE_CLASS_MISMATCH"))
+    );
+
+    // 3. Unaccepted obligation never auto-consumes verifier output.
+    let mut unaccepted = accepted_bounded.clone();
+    unaccepted.explicitly_accepted = false;
+    let denied = consume_verification_evidence_for_obligation(&record, &current, &unaccepted);
+    assert!(!denied.satisfied);
+
+    // 4. Changing any dependency (tree, property, model, toolchain, provider, or custody)
+    //    invalidates applicability to StaleOrInapplicable and preserves historical record.
+    for (label, mutate) in [
+        (
+            "TREE_SHA_CHANGED",
+            (|c: &mut CurrentVerificationContext| c.tree_sha = "tree_v2".to_string())
+                as fn(&mut CurrentVerificationContext),
+        ),
+        (
+            "PROPERTY_DIGEST_CHANGED",
+            |c: &mut CurrentVerificationContext| c.property_digest = "prop_v2".to_string(),
+        ),
+        (
+            "MODEL_DIGEST_CHANGED",
+            |c: &mut CurrentVerificationContext| c.model_digest = "model_v2".to_string(),
+        ),
+        (
+            "TOOLCHAIN_DIGEST_CHANGED",
+            |c: &mut CurrentVerificationContext| c.toolchain_digest = "tc_v2".to_string(),
+        ),
+        (
+            "PROVIDER_REVISION_CHANGED",
+            |c: &mut CurrentVerificationContext| c.provider_revision = "deadbeef".to_string(),
+        ),
+        ("CUSTODY_REVOKED", |c: &mut CurrentVerificationContext| {
+            c.custody_revoked = true
+        }),
+    ] {
+        let mut drifted = current.clone();
+        mutate(&mut drifted);
+        let app = evaluate_verification_applicability(&record, &drifted);
+        assert!(!app.applicable, "expected drift for {label}");
+        assert_eq!(
+            app.effective_class,
+            VerificationAssuranceClass::StaleOrInapplicable
+        );
+        assert!(app.historical_record_preserved);
+        assert!(app.invalidation_reasons.contains(&label.to_string()));
+
+        let consumed =
+            consume_verification_evidence_for_obligation(&record, &drifted, &accepted_bounded);
+        assert!(!consumed.satisfied);
+        assert!(consumed.retained_finding.is_some());
+    }
+}
+
+#[test]
+fn formal_obligation_1907_bridge_preserves_taxonomy_boundaries() {
+    use crate::core::deterministic_verification::{
+        VerificationAssuranceClass, bridge_formal_obligation_verdict,
+    };
+    use crate::core::formal_obligations::{
+        FORMAL_OBLIGATION_SCHEMA, FORMAL_VERDICT_SCHEMA, FormalCheckerKind, FormalClaimScope,
+        FormalObligationRecord, FormalVerificationResult, FormalVerificationStatus,
+    };
+
+    let rec = FormalObligationRecord {
+        schema: FORMAL_OBLIGATION_SCHEMA.to_string(),
+        obligation_id: "ob_1907".to_string(),
+        property_name: "conservation".to_string(),
+        scope: FormalClaimScope::ModelOnly,
+        checker_kind: FormalCheckerKind::Lean,
+        checker_version: "4.16".to_string(),
+        checker_executable_sha256: "sha".to_string(),
+        checker_flags: vec![],
+        model_source_path: "model.lean".to_string(),
+        model_source_sha256: "msha".to_string(),
+        proof_source_path: "proof.lean".to_string(),
+        proof_source_sha256: "psha".to_string(),
+        declared_assumptions: vec![],
+        declared_imports: vec![],
+        repository_id: "DecapodLabs/decapod".to_string(),
+        task_id: "t1".to_string(),
+        source_commit: "8fd6a0de1".to_string(),
+        policy_digest: "p".to_string(),
+        linking_argument: None,
+    };
+
+    let verified = FormalVerificationResult {
+        schema: FORMAL_VERDICT_SCHEMA.to_string(),
+        obligation_id: "ob_1907".to_string(),
+        status: FormalVerificationStatus::VerifiedModelOnly,
+        accepted_for_declared_assumptions_only: true,
+        blanket_production_correctness_claimed: false,
+        rejection_codes: vec![],
+        details: vec![],
+        runtime_ms: 10,
+        storage_bytes: 100,
+    };
+    assert_eq!(
+        bridge_formal_obligation_verdict(&rec, &verified),
+        VerificationAssuranceClass::MachineCheckedTheorem
+    );
+
+    let stale = FormalVerificationResult {
+        status: FormalVerificationStatus::Stale,
+        ..verified.clone()
+    };
+    assert_eq!(
+        bridge_formal_obligation_verdict(&rec, &stale),
+        VerificationAssuranceClass::StaleOrInapplicable
+    );
+
+    let fabricated = FormalVerificationResult {
+        status: FormalVerificationStatus::Rejected,
+        rejection_codes: vec!["FABRICATED_TRANSCRIPT".to_string()],
+        ..verified
+    };
+    assert_eq!(
+        bridge_formal_obligation_verdict(&rec, &fabricated),
+        VerificationAssuranceClass::InfrastructureOrCheckerFailure
+    );
+}
+
+#[test]
+fn anneal_pilot_2381_controlled_seven_case_qualification_and_orthogonality() {
+    use crate::core::anneal_pilot::{
+        ANNEAL_PINNED_COMMIT, ANNEAL_PINNED_VERSION, ANNEAL_SUPPORTED_TARGET,
+        AnnealAssuranceDisposition, AnnealExecutionOrigin, AnnealRunnerAttestation,
+        build_qualification_assessment, build_synthetic_valid_receipt_and_context,
+        discover_anneal_capability, evaluate_anneal_receipt_evidence,
+        inventory_pure_scalar_predicates, pilot_capacity_conservation_spec,
+        run_synthetic_qualification_corpus, sha256_hex,
+    };
+
+    // 1. Verify pinned upstream metadata and #1907 code-connected pilot spec.
+    let spec = pilot_capacity_conservation_spec();
+    spec.verify_accepted_digest()
+        .expect("pinned accepted spec digest must verify");
+    assert!(!spec.spec_review_established);
+    assert_eq!(
+        spec.rust_symbol_path,
+        "decapod::core::formal_obligations::CapacityAccountingState::conservation_holds"
+    );
+    assert!(
+        inventory_pure_scalar_predicates()
+            .iter()
+            .any(|e| e.selected_for_pilot && e.symbol_path == spec.rust_symbol_path)
+    );
+
+    // 2. Run the full 7-case synthetic qualification corpus and verify honesty flags.
+    let report = run_synthetic_qualification_corpus();
+    assert_eq!(report.upstream_metadata.pinned_commit, ANNEAL_PINNED_COMMIT);
+    assert_eq!(
+        report.upstream_metadata.pinned_version,
+        ANNEAL_PINNED_VERSION
+    );
+    assert!(report.synthetic_fixtures_only);
+    assert!(!report.live_lean_executed);
+    assert!(report.pilot_conformance.all_passed);
+    assert_eq!(report.cases.len(), 7);
+    assert!(report.all_cases_passed, "{report:#?}");
+
+    // 3. Verify orthogonality: even a CheckedTheoremConditional result NEVER grants
+    //    decapod validate readiness or unconditional soundness, and ordinary proof
+    //    config remains completely unaffected without Anneal configured.
+    let (valid_json, valid_ctx) = build_synthetic_valid_receipt_and_context();
+    let valid_bytes = serde_json::to_vec(&valid_json).expect("serialize");
+    let valid_env = evaluate_anneal_receipt_evidence(&valid_bytes, &valid_ctx);
+    assert_eq!(
+        valid_env.disposition,
+        AnnealAssuranceDisposition::CheckedTheoremConditional
+    );
+    assert_eq!(
+        valid_env.execution_origin,
+        AnnealExecutionOrigin::SyntheticQualificationFixture
+    );
+    assert!(!valid_env.tcb_audit_completed);
+    assert!(!valid_env.review_surface_complete);
+    assert!(!valid_env.grants_validation_readiness);
+    assert!(!valid_env.unconditional_soundness_claimed);
+    assert!(valid_env.advisory_only);
+
+    // 4. Verify scope elevation (`require_crate_scope`) distinguishes UnitTheorem vs CrateTheorem.
+    let mut crate_req_ctx = valid_ctx.clone();
+    crate_req_ctx.require_crate_scope = true;
+    let scoped_env = evaluate_anneal_receipt_evidence(&valid_bytes, &crate_req_ctx);
+    assert_eq!(
+        scoped_env.disposition,
+        AnnealAssuranceDisposition::ScopedOrIncomplete
+    );
+    assert!(
+        scoped_env
+            .rejection_codes
+            .iter()
+            .any(|c| c == "SELECTED_UNIT_SCOPE_ONLY")
+    );
+
+    // 5. Verify tampered accepted_spec_digest fails closed as WeakenedOrVacuousSpec.
+    let mut tampered_spec_ctx = valid_ctx.clone();
+    tampered_spec_ctx
+        .expected_property
+        .postconditions
+        .push("ensures(true)".to_string());
+    let tampered_env = evaluate_anneal_receipt_evidence(&valid_bytes, &tampered_spec_ctx);
+    assert_eq!(
+        tampered_env.disposition,
+        AnnealAssuranceDisposition::WeakenedOrVacuousSpec
+    );
+
+    // 6. Verify specification_manifest_sha256 drift invalidates as StaleOrInapplicable.
+    let mut spec_drift_json = valid_json.clone();
+    let drifted_sha = sha256_hex(b"drifted-spec-manifest");
+    spec_drift_json["specification_manifest_sha256"] = serde_json::json!(drifted_sha);
+    spec_drift_json["audit"]["bindings"]["specificationManifestSha256"] =
+        serde_json::json!(drifted_sha);
+    let drifted_bytes = serde_json::to_vec(&spec_drift_json).expect("serialize");
+    let mut drifted_ctx = valid_ctx.clone();
+    drifted_ctx.runner_attestation = Some(AnnealRunnerAttestation::signed_by_runner(
+        &drifted_ctx.candidate_commit_sha,
+        &drifted_ctx.expected_executable_sha256,
+        &sha256_hex(&drifted_bytes),
+        0,
+    ));
+    let drifted_env = evaluate_anneal_receipt_evidence(&drifted_bytes, &drifted_ctx);
+    assert_eq!(
+        drifted_env.disposition,
+        AnnealAssuranceDisposition::StaleOrInapplicable
+    );
+    assert!(
+        drifted_env
+            .rejection_codes
+            .iter()
+            .any(|c| c == "SPECIFICATION_MANIFEST_DRIFT")
+    );
+
+    // 7. Verify macOS arm64 host fails closed honestly without fabricating receipts,
+    //    and assessment keeps the pilot advisory/experimental.
+    let macos_cap = discover_anneal_capability(None, "aarch64-apple-darwin");
+    assert!(!macos_cap.available);
+    assert!(!macos_cap.host_supported);
+    let linux_unconfigured = discover_anneal_capability(None, ANNEAL_SUPPORTED_TARGET);
+    assert!(!linux_unconfigured.available);
+    assert!(linux_unconfigured.host_supported);
+
+    let assessment = build_qualification_assessment();
+    assert_eq!(assessment.recommendation, "advisory_experimental_only");
+    assert!(!assessment.promote_beyond_experimental);
+    assert!(!assessment.live_linux_x86_64_execution_completed);
+}
+
+#[test]
+fn unified_2380_common_typed_evidence_non_conflation_drift_and_orthogonality() {
+    use crate::core::anneal_pilot::build_synthetic_valid_receipt_and_context;
+    use crate::core::deterministic_verification::{
+        ANNEAL_PINNED_REVISION, AcceptedProofObligationRequirement, CurrentVerificationContext,
+        DeterminismBoundary, ProviderRunInput, ResourceCeiling, ReviewAuditStatus,
+        TEAR_PINNED_REVISION, VERIFICATION_LANE_SCHEMA, VerificationAssuranceClass,
+        VerificationInputDigests, VerificationInspectFilter, VerificationObligation,
+        VerificationProviderId, VerificationScopeKind, VerificationSubjectBinding,
+        consume_verification_evidence_for_obligation, discover_verification_providers,
+        evaluate_verification_applicability, inspect_verification_evidence,
+        run_verification_obligation_with_provider,
+    };
+    use crate::core::tear_pilot::{TearExplorationConfig, compute_custody_model_digest};
+    use std::collections::BTreeMap;
+
+    let tmp = tempdir().expect("tempdir");
+    write_project_with_config(&tmp, SAMPLE_CONFIG);
+    let store_root = tmp.path().join(".decapod/data");
+    std::fs::create_dir_all(&store_root).expect("store dir");
+
+    // 1. Live provider discovery probes both real adapters without touching ordinary proof config.
+    let caps = discover_verification_providers(None, Some("macos-aarch64"));
+    assert!(!caps.lane_enabled);
+    assert_eq!(caps.ordinary_validate_impact, "none");
+    assert!(!caps.grants_validation_or_release_readiness);
+    for desc in &caps.providers {
+        let probe = desc.provider_probe.as_ref().expect("live adapter probe");
+        assert!(!probe.pinned_commit.is_empty());
+        assert!(!probe.reason.is_empty());
+    }
+
+    // 2. Run live Anneal Receipt v3 adjudication and live Tear bounded exploration side-by-side
+    //    and persist both into canonical `.decapod/data/decapod.db` (`events::VERIFICATION`).
+    let (anneal_receipt_val, anneal_ctx) = build_synthetic_valid_receipt_and_context();
+    let anneal_receipt_json = serde_json::to_string(&anneal_receipt_val).expect("receipt json");
+    let commit_sha = anneal_ctx.candidate_commit_sha.clone();
+    let tree_sha = anneal_ctx
+        .expected_capture_sha256
+        .clone()
+        .expect("capture sha");
+
+    let anneal_ob = VerificationObligation {
+        schema: VERIFICATION_LANE_SCHEMA.to_string(),
+        obligation_id: "obl-unified-anneal-conservation".to_string(),
+        property_name: "capacity_conservation_holds".to_string(),
+        provider: VerificationProviderId::Anneal,
+        subject: VerificationSubjectBinding {
+            repository_id: "DecapodLabs/decapod".to_string(),
+            commit_sha: commit_sha.clone(),
+            tree_sha: tree_sha.clone(),
+            immutable_candidate_capture: Some(tree_sha.clone()),
+            accepted_intent_ref: "intent:2380-unified".to_string(),
+            specification_revision: "spec-v1".to_string(),
+            property_digest: anneal_ctx
+                .expected_property
+                .specification_manifest_sha256
+                .clone(),
+            declared_scope: "selected_unit".to_string(),
+            scope_kind: VerificationScopeKind::PureFunction,
+            claims_whole_program_correctness: false,
+        },
+        expected_provider_revision: ANNEAL_PINNED_REVISION.to_string(),
+        expected_checker_version: "anneal-0.2.0-alpha".to_string(),
+        expected_toolchain_digest: anneal_ctx.expected_lean_toolchain.clone(),
+        input_digests: VerificationInputDigests {
+            model_digest: anneal_ctx.expected_model_manifest_sha256.clone(),
+            fixture_digest: None,
+            config_digest: "cfg_unified_anneal_v1".to_string(),
+            schedule_digest: None,
+            additional_digests: BTreeMap::new(),
+        },
+        determinism_boundary: DeterminismBoundary::default(),
+        exploration_budget: None,
+        assumptions: anneal_ctx.expected_assumptions.clone(),
+        limitations: Vec::new(),
+        resource_ceiling: ResourceCeiling::default(),
+        accepted_by_authority: true,
+        candidate_defined_checker: false,
+        prior_evidence_baseline: None,
+    };
+    let anneal_rec = run_verification_obligation_with_provider(
+        &store_root,
+        None,
+        &anneal_ob,
+        None,
+        Some(&ProviderRunInput::AnnealReceiptV3 {
+            receipt_json: anneal_receipt_json,
+            context: anneal_ctx,
+        }),
+        true,
+    )
+    .expect("persist live anneal evidence");
+
+    let mut tear_cfg = TearExplorationConfig::canonical_custody_pilot(&commit_sha, 19);
+    tear_cfg.bounds.max_schedules = 2;
+    tear_cfg.bounds.max_steps_per_schedule = 6;
+    let tear_model_digest = compute_custody_model_digest();
+    let tear_ob = VerificationObligation {
+        schema: VERIFICATION_LANE_SCHEMA.to_string(),
+        obligation_id: "obl-unified-tear-custody".to_string(),
+        property_name: "repository_local_custody_invariants".to_string(),
+        provider: VerificationProviderId::Tear,
+        subject: VerificationSubjectBinding {
+            repository_id: "DecapodLabs/decapod".to_string(),
+            commit_sha: commit_sha.clone(),
+            tree_sha: tree_sha.clone(),
+            immutable_candidate_capture: None,
+            accepted_intent_ref: "intent:2380-unified".to_string(),
+            specification_revision: "custody-model-v1".to_string(),
+            property_digest: tear_model_digest.clone(),
+            declared_scope: "repository_local_custody_pilot".to_string(),
+            scope_kind: VerificationScopeKind::StateMachineModel,
+            claims_whole_program_correctness: false,
+        },
+        expected_provider_revision: TEAR_PINNED_REVISION.to_string(),
+        expected_checker_version: "tear-0.3.1".to_string(),
+        expected_toolchain_digest: "tear-toolchain-0.3.1".to_string(),
+        input_digests: VerificationInputDigests {
+            model_digest: tear_model_digest,
+            fixture_digest: None,
+            config_digest: "cfg_unified_tear_v1".to_string(),
+            schedule_digest: None,
+            additional_digests: BTreeMap::new(),
+        },
+        determinism_boundary: DeterminismBoundary::default(),
+        exploration_budget: None,
+        assumptions: vec!["ring3_disposable_sqlite".to_string()],
+        limitations: Vec::new(),
+        resource_ceiling: ResourceCeiling::default(),
+        accepted_by_authority: true,
+        candidate_defined_checker: false,
+        prior_evidence_baseline: None,
+    };
+    let tear_rec = run_verification_obligation_with_provider(
+        &store_root,
+        None,
+        &tear_ob,
+        None,
+        Some(&ProviderRunInput::TearCustody { config: tear_cfg }),
+        true,
+    )
+    .expect("persist live tear evidence");
+
+    // 3. Strict assurance non-conflation side-by-side in `.decapod/data/decapod.db`.
+    let inspected =
+        inspect_verification_evidence(&store_root, &VerificationInspectFilter::default(), None)
+            .expect("inspect both records");
+    assert_eq!(inspected.total_matched, 2);
+    assert!(!inspected.grants_validation_or_release_readiness);
+
+    let stored_anneal = &inspected
+        .records
+        .iter()
+        .find(|e| e.record.evidence_id == anneal_rec.evidence_id)
+        .expect("stored anneal")
+        .record;
+    let stored_tear = &inspected
+        .records
+        .iter()
+        .find(|e| e.record.evidence_id == tear_rec.evidence_id)
+        .expect("stored tear")
+        .record;
+
+    assert_eq!(
+        stored_anneal.assurance_class,
+        VerificationAssuranceClass::MachineCheckedTheorem
+    );
+    assert_eq!(
+        stored_tear.assurance_class,
+        VerificationAssuranceClass::BoundedDeterministicExploration
+    );
+    assert_ne!(stored_anneal.assurance_class, stored_tear.assurance_class);
+    assert!(!stored_anneal.grants_validation_or_release_readiness);
+    assert!(!stored_tear.grants_validation_or_release_readiness);
+    assert_eq!(
+        stored_anneal.tcb_audit_status,
+        ReviewAuditStatus::Unreviewed
+    );
+    assert_eq!(
+        stored_anneal.spec_review_status,
+        ReviewAuditStatus::Unreviewed
+    );
+    assert!(stored_tear.exploration_budget.is_some());
+
+    // 4. Unified applicability & drift invalidation across commit, tree, spec, model, toolchain.
+    let anneal_current = CurrentVerificationContext {
+        repository_id: stored_anneal.subject.repository_id.clone(),
+        commit_sha: stored_anneal.subject.commit_sha.clone(),
+        tree_sha: stored_anneal.subject.tree_sha.clone(),
+        property_digest: stored_anneal.subject.property_digest.clone(),
+        model_digest: stored_anneal.input_digests.model_digest.clone(),
+        config_digest: stored_anneal.input_digests.config_digest.clone(),
+        toolchain_digest: stored_anneal.toolchain_digest.clone(),
+        provider_revision: stored_anneal.provider_revision.clone(),
+        custody_revoked: false,
+    };
+    let tear_current = CurrentVerificationContext {
+        repository_id: stored_tear.subject.repository_id.clone(),
+        commit_sha: stored_tear.subject.commit_sha.clone(),
+        tree_sha: stored_tear.subject.tree_sha.clone(),
+        property_digest: stored_tear.subject.property_digest.clone(),
+        model_digest: stored_tear.input_digests.model_digest.clone(),
+        config_digest: stored_tear.input_digests.config_digest.clone(),
+        toolchain_digest: stored_tear.toolchain_digest.clone(),
+        provider_revision: stored_tear.provider_revision.clone(),
+        custody_revoked: false,
+    };
+
+    assert!(evaluate_verification_applicability(stored_anneal, &anneal_current).applicable);
+    assert!(evaluate_verification_applicability(stored_tear, &tear_current).applicable);
+
+    let anneal_req = AcceptedProofObligationRequirement {
+        obligation_id: stored_anneal.obligation_id.clone(),
+        explicitly_accepted: true,
+        required_assurance_classes: vec![VerificationAssuranceClass::MachineCheckedTheorem],
+        require_reviewed_tcb: false,
+        require_reviewed_spec: false,
+    };
+    let tear_req = AcceptedProofObligationRequirement {
+        obligation_id: stored_tear.obligation_id.clone(),
+        explicitly_accepted: true,
+        required_assurance_classes: vec![
+            VerificationAssuranceClass::BoundedDeterministicExploration,
+        ],
+        require_reviewed_tcb: false,
+        require_reviewed_spec: false,
+    };
+
+    // Matching contexts satisfy their own accepted obligation without granting validate/release readiness.
+    let anneal_ok =
+        consume_verification_evidence_for_obligation(stored_anneal, &anneal_current, &anneal_req);
+    assert!(anneal_ok.satisfied);
+    assert!(!anneal_ok.grants_validation_or_release_readiness);
+    assert!(anneal_ok.ordinary_validate_unchanged);
+
+    let tear_ok =
+        consume_verification_evidence_for_obligation(stored_tear, &tear_current, &tear_req);
+    assert!(tear_ok.satisfied);
+    assert!(!tear_ok.grants_validation_or_release_readiness);
+
+    // Tear bounded exploration NEVER satisfies a theorem-requiring obligation.
+    let tear_as_theorem = AcceptedProofObligationRequirement {
+        obligation_id: stored_tear.obligation_id.clone(),
+        explicitly_accepted: true,
+        required_assurance_classes: vec![VerificationAssuranceClass::MachineCheckedTheorem],
+        require_reviewed_tcb: false,
+        require_reviewed_spec: false,
+    };
+    let tear_rejected =
+        consume_verification_evidence_for_obligation(stored_tear, &tear_current, &tear_as_theorem);
+    assert!(!tear_rejected.satisfied);
+
+    // Every drift dimension (commit, tree, spec/property, model, toolchain) invalidates BOTH
+    // Anneal and Tear identically to StaleOrInapplicable and is refused by obligation consumption.
+    for (label, mutate) in [
+        (
+            "commit",
+            (|c: &mut CurrentVerificationContext| c.commit_sha = "drifted_commit".to_string())
+                as fn(&mut CurrentVerificationContext),
+        ),
+        ("tree", |c| c.tree_sha = "drifted_tree".to_string()),
+        ("spec", |c| c.property_digest = "drifted_spec".to_string()),
+        ("model", |c| c.model_digest = "drifted_model".to_string()),
+        ("toolchain", |c| {
+            c.toolchain_digest = "drifted_toolchain".to_string()
+        }),
+    ] {
+        let mut drifted_a = anneal_current.clone();
+        mutate(&mut drifted_a);
+        let app_a = evaluate_verification_applicability(stored_anneal, &drifted_a);
+        assert!(!app_a.applicable, "anneal must invalidate on {label} drift");
+        assert_eq!(
+            app_a.effective_class,
+            VerificationAssuranceClass::StaleOrInapplicable
+        );
+        let cons_a =
+            consume_verification_evidence_for_obligation(stored_anneal, &drifted_a, &anneal_req);
+        assert!(
+            !cons_a.satisfied,
+            "anneal consumption must refuse on {label} drift"
+        );
+        assert_eq!(
+            cons_a.effective_assurance_class,
+            VerificationAssuranceClass::StaleOrInapplicable
+        );
+
+        let mut drifted_t = tear_current.clone();
+        mutate(&mut drifted_t);
+        let app_t = evaluate_verification_applicability(stored_tear, &drifted_t);
+        assert!(!app_t.applicable, "tear must invalidate on {label} drift");
+        assert_eq!(
+            app_t.effective_class,
+            VerificationAssuranceClass::StaleOrInapplicable
+        );
+        let cons_t =
+            consume_verification_evidence_for_obligation(stored_tear, &drifted_t, &tear_req);
+        assert!(
+            !cons_t.satisfied,
+            "tear consumption must refuse on {label} drift"
+        );
+        assert_eq!(
+            cons_t.effective_assurance_class,
+            VerificationAssuranceClass::StaleOrInapplicable
+        );
+    }
+
+    // 5. Ordinary proof config resolution remains 100% unchanged on unconfigured repo.
+    let resolved = resolve_proof_config(tmp.path()).expect("ordinary proof config unaffected");
+    assert_eq!(resolved.authority, PROOF_CONFIG_AUTHORITY);
+    assert_eq!(resolved.config.proof.len(), 1);
+    assert_eq!(resolved.config.proof[0].name, "lint");
+}
