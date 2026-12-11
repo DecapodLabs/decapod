@@ -759,6 +759,62 @@ fn scoped_validation_diagnostics_distinguish_all_task_history_and_unbound_precon
 }
 
 #[test]
+fn scoped_recovery_gate_comes_from_structured_blockers() {
+    let report = serde_json::json!({
+        "status": "fail",
+        "readiness": {
+            "scope": "repository_local_readiness",
+            "ready": false,
+            "blockers": [
+                {
+                    "code": "READINESS_BLOCKED",
+                    "failure_gate": "READINESS_GATE_EVIDENCE_STORAGE",
+                    "detail": "READINESS_GATE_PROOF_PLANNING: secret child detail",
+                },
+            ],
+        },
+    });
+    let stderr = b"READINESS_GATE_PROOF_EXECUTION: secret child detail";
+    let diagnostic = super::extract_safe_validation_diagnostic(
+        serde_json::to_string(&report).unwrap().as_bytes(),
+        stderr,
+    );
+    assert_eq!(
+        diagnostic.labels,
+        vec!["READINESS_GATE_EVIDENCE_STORAGE", "READINESS_BLOCKED"]
+    );
+    assert!(!diagnostic.message.contains("secret child detail"));
+    let fallback = super::extract_safe_validation_diagnostic(b"", stderr);
+    assert!(fallback.labels.is_empty());
+
+    // Precise leaf blockers (including READINESS_GATE_OVERRIDE_UNSUPPORTED) keep
+    // precedence and suppress the coarse fallback failure_gate label.
+    let override_report = serde_json::json!({
+        "status": "fail",
+        "readiness": {
+            "scope": "repository_local_readiness",
+            "ready": false,
+            "blockers": [
+                {
+                    "code": "READINESS_BLOCKED",
+                    "failure_gate": "READINESS_GATE_INVOCATION",
+                    "detail": "READINESS_GATE_OVERRIDE_UNSUPPORTED: secret override detail",
+                },
+            ],
+        },
+    });
+    let override_diag = super::extract_safe_validation_diagnostic(
+        serde_json::to_string(&override_report).unwrap().as_bytes(),
+        b"",
+    );
+    assert_eq!(
+        override_diag.labels,
+        vec!["READINESS_GATE_OVERRIDE_UNSUPPORTED", "READINESS_BLOCKED"]
+    );
+    assert!(!override_diag.message.contains("secret override detail"));
+}
+
+#[test]
 fn scoped_validation_diagnostics_preserve_incompatible_native_executable_and_platform_codes() {
     // 1. Current runtime emits typed INCOMPATIBLE_NATIVE_EXECUTABLE alongside #1544 check/path detail.
     let den_typed = serde_json::json!({
