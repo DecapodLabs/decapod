@@ -1018,6 +1018,7 @@ mod tests {
             release: None,
             catalog,
             target_scope: None,
+            dual_root_verification: None,
             identity_inputs: IdentityInputs {
                 root: source.clone(),
                 git_program: root.join("unused-git"),
@@ -1228,6 +1229,7 @@ mod tests {
                 candidate_inputs: BTreeSet::new(),
             },
             target_scope: None,
+            dual_root_verification: None,
         };
         let cancel = Cancellation::default();
         let budget = RuntimeBudget {
