@@ -6420,6 +6420,8 @@ fn cleanup_expired_sessions(
     }
 
     if !expired_agents.is_empty() {
+        expired_agents.sort();
+        expired_agents.dedup();
         let backend = configured_session_backend(project_root);
         expired_agents.retain(|agent_id| {
             !read_agent_session(project_root, agent_id).is_ok_and(|session| {
@@ -10125,7 +10127,7 @@ fn validation_session_budget_advisory(
     let remaining_secs = expires_at_epoch_secs.saturating_sub(now_epoch_secs);
     (remaining_secs < budget_secs).then(|| {
         format!(
-            "VALIDATION_SESSION_TTL_LOW: the Local session for this checkout has {remaining_secs}s remaining against a {budget_secs}s validation budget. Session cleanup can release task custody before proof archival."
+            "VALIDATION_SESSION_TTL_LOW: the Local session for this checkout has {remaining_secs}s remaining against a {budget_secs}s validation budget. Session cleanup can release task custody before proof archival; run `decapod session renew` to extend the checkout session before validation."
         )
     })
 }
@@ -10136,6 +10138,7 @@ fn validation_session_budget_advisory_uses_the_remaining_session_lifetime() {
     let short = validation_session_budget_advisory(101, 100, 7200).unwrap();
     assert!(short.starts_with("VALIDATION_SESSION_TTL_LOW:"));
     assert!(short.contains("has 1s remaining against a 7200s validation budget"));
+    assert!(short.contains("decapod session renew"));
     let expired = validation_session_budget_advisory(99, 100, 7200).unwrap();
     assert!(expired.contains("has 0s remaining"));
     assert!(validation_session_budget_advisory(7300, 100, 7200).is_none());
@@ -10237,17 +10240,21 @@ fn run_current_workbranch_readiness_with(
             &actor,
             options.timeout,
         )?;
-        if history_binding.is_some()
-            && let Ok(Some((session, _))) =
+        let captured_session_root = if history_binding.is_some()
+            && let Ok(Some((session, session_root))) =
                 read_agent_session_with_governance_fallback(workspace_root, &actor)
-            && let Some(advisory) = validation_session_budget_advisory(
+        {
+            if let Some(advisory) = validation_session_budget_advisory(
                 session.expires_at_epoch_secs,
                 now_epoch_secs(),
                 options.timeout.as_secs(),
-            )
-        {
-            eprintln!("{advisory}");
-        }
+            ) {
+                eprintln!("{advisory}");
+            }
+            Some(session_root)
+        } else {
+            None
+        };
         let authorize = |action: runtime::NativeAction<'_>| -> std::io::Result<()> {
             use core::external_action::{self, ExternalCapability};
             let result = match action {
@@ -10386,11 +10393,12 @@ fn run_current_workbranch_readiness_with(
             }
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             signal_guard.restore()?;
-            finalize_workbranch_readiness(
+            finalize_workbranch_readiness_with_session(
                 &history_store,
                 workspace_root,
                 &actor,
                 history_binding.as_ref(),
+                captured_session_root.as_deref(),
                 &mut report,
             );
             return Ok(report);
@@ -10425,11 +10433,12 @@ fn run_current_workbranch_readiness_with(
             };
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             signal_guard.restore()?;
-            finalize_workbranch_readiness(
+            finalize_workbranch_readiness_with_session(
                 &history_store,
                 workspace_root,
                 &actor,
                 history_binding.as_ref(),
+                captured_session_root.as_deref(),
                 &mut report,
             );
             return Ok(report);
@@ -10464,11 +10473,12 @@ fn run_current_workbranch_readiness_with(
             .ok_or_else(|| error::DecapodError::ValidationError("READINESS_DEADLINE_EXCEEDED: native tool discovery exhausted the original budget".into()))?;
         let mut report = runtime::validate(&remaining_options, &mut host, &cancellation);
         signal_guard.restore()?;
-        finalize_workbranch_readiness(
+        finalize_workbranch_readiness_with_session(
             &history_store,
             workspace_root,
             &actor,
             history_binding.as_ref(),
+            captured_session_root.as_deref(),
             &mut report,
         );
         Ok(report)
@@ -10503,11 +10513,66 @@ fn run_current_workbranch_readiness_with(
     })
 }
 
+fn verify_local_session_before_archive(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    captured_session_root: Option<&Path>,
+) -> Result<(), error::DecapodError> {
+    if core::cloud_workspace::is_cloud_project(workspace_root) {
+        return Ok(());
+    }
+    cleanup_expired_sessions(workspace_root, Some(&store.root))?;
+    if let Some(session_root) = captured_session_root {
+        if session_root != workspace_root {
+            cleanup_expired_sessions(session_root, Some(&store.root))?;
+        }
+        let now = now_epoch_secs();
+        let live_in_checkout =
+            read_agent_session(workspace_root, actor_id)?.is_some_and(|session| {
+                session.agent_id == actor_id && session.expires_at_epoch_secs > now
+            });
+        let live_session = if session_root == workspace_root {
+            live_in_checkout
+        } else {
+            live_in_checkout
+                || read_agent_session(session_root, actor_id)?.is_some_and(|session| {
+                    session.agent_id == actor_id && session.expires_at_epoch_secs > now
+                })
+        };
+        if !live_session {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LEASE_EXPIRED_OR_RELEASED: local session expired or was revoked before proof archival; run `decapod session renew` before expiry or re-acquire the session (`decapod session acquire`), reclaim task custody if released, and revalidate the exact source and accepted base".into(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
 fn finalize_workbranch_readiness(
     store: &Store,
     workspace_root: &Path,
     actor_id: &str,
     binding: Option<&core::validation_history::ValidationBinding>,
+    report: &mut core::validation_runtime::ValidationReport,
+) {
+    finalize_workbranch_readiness_with_session(
+        store,
+        workspace_root,
+        actor_id,
+        binding,
+        None,
+        report,
+    );
+}
+
+pub(crate) fn finalize_workbranch_readiness_with_session(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    binding: Option<&core::validation_history::ValidationBinding>,
+    captured_session_root: Option<&Path>,
     report: &mut core::validation_runtime::ValidationReport,
 ) {
     if report.publication_ready() {
@@ -10530,13 +10595,40 @@ fn finalize_workbranch_readiness(
             ));
         }
     }
-    archive_workbranch_readiness(store, workspace_root, binding, report);
+    archive_workbranch_readiness_with_session(
+        store,
+        workspace_root,
+        actor_id,
+        binding,
+        captured_session_root,
+        report,
+    );
 }
 
+#[cfg(test)]
 fn archive_workbranch_readiness(
     store: &Store,
     workspace_root: &Path,
     binding: Option<&core::validation_history::ValidationBinding>,
+    report: &mut core::validation_runtime::ValidationReport,
+) {
+    let actor_id = current_agent_id();
+    archive_workbranch_readiness_with_session(
+        store,
+        workspace_root,
+        &actor_id,
+        binding,
+        None,
+        report,
+    );
+}
+
+pub(crate) fn archive_workbranch_readiness_with_session(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    binding: Option<&core::validation_history::ValidationBinding>,
+    captured_session_root: Option<&Path>,
     report: &mut core::validation_runtime::ValidationReport,
 ) {
     // Cloud-backed task history has its own authority boundary. Preserve its
@@ -10544,6 +10636,24 @@ fn archive_workbranch_readiness(
     let Some(binding) = binding else {
         return;
     };
+    if report.publication_ready()
+        && let Err(error) = verify_local_session_before_archive(
+            store,
+            workspace_root,
+            actor_id,
+            captured_session_root,
+        )
+    {
+        // Preserve the execution evidence and its original failure details, but
+        // never return publication authority if session custody lapsed.
+        report.ready = false;
+        report.agent_guidance = core::validation_runtime::ValidationGuidance::for_outcome(false);
+        report.blockers.push(core::validation_runtime::Blocker::new(
+            "VALIDATION_HISTORY_PERSIST_FAILED",
+            error.to_string(),
+        ));
+        return;
+    }
     if let Err(error) =
         core::validation_history::finish_archive(store, workspace_root, binding, report)
     {
