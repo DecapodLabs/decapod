@@ -1104,17 +1104,29 @@
     "claim-2050-ast-fail-closed": {
       "statement": "EvidenceQueryPlan admission validates schema_version, allowlisted targets/entity/relation kinds, endpoint types, traversal directions, bounded limits/depth/bytes, scope grammar, temporal intervals, and rejects unknown fields/operators, query escape hatches, and mutating intents fail-closed without physical execution.",
       "falsifier": "Any test fixture supplying an unknown field/operator, SQL/regex escape hatch, mutating intent, unbounded limit, malformed time range, or disallowed target/relation/scope is admitted instead of rejected fail-closed.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "file:src/decapod/core/evidence_query.rs",
+        "file:tests/context_capsule_rpc.rs"
+      ]
     },
     "claim-2050-deterministic-replay": {
       "statement": "Evaluating an admitted EvidenceQueryPlan against a fixed authorized snapshot yields byte-identical ordered results, plan_digest, snapshot_revision, next_cursor, and result_digest on replay, while snapshot/policy/grant mutations or mismatched cursors fail closed with projection_stale or stale_source.",
       "falsifier": "Repeated execution against the same snapshot differs in ordering, digest, or cursor, or replaying a pinned snapshot/cursor after a source/DB/policy change silently returns stale results as current.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "file:src/decapod/core/evidence_query.rs",
+        "file:tests/context_capsule_rpc.rs"
+      ]
     },
     "claim-2050-reachability-not-auth": {
       "statement": "Relationship traversal enforces per-node repository, scope, grant/revocation, and secret redaction checks on every visited neighbor so reachable out-of-scope or revoked nodes are never returned and instead recorded as safely redacted denied dispositions alongside honest coverage/truncation/unresolved disclosures.",
       "falsifier": "A node in an unauthorized scope, revoked grant, or secret-bearing record is returned merely because it is reachable from an authorized seed node, or truncation/missing endpoints/ambiguous identities are silently omitted.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "file:src/decapod/core/evidence_query.rs",
+        "file:tests/context_capsule_rpc.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1130,6 +1142,14 @@
       "id": "cp-2050-09-merge-origin-master",
       "summary": "merge: reconcile origin/master (912407486) with checkpoint",
       "input_digest": "sha256:c1e8d451aec6b6466f2069a0f33b1fc926700a51bce58136a79f0d7be4715ec6",
+      "proof_refs": [
+        "file:.decapod/governance.json"
+      ]
+    },
+    {
+      "id": "cp-2050-22-final-gov",
+      "summary": "chore(govern): record canonical spec reviews, supported claims, and trajectory evidence for #2050",
+      "input_digest": "sha256:802ed023a8dcf9f578965b568a62df2e8c7440f04ea07aa188d749420c5e6786",
       "proof_refs": [
         "file:.decapod/governance.json"
       ]
@@ -1176,6 +1196,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented core::evidence_query allowlisted AST, #2277/#2239 semantic entity/relation descriptors, deterministic read-only snapshot/cursor replay engine, and RPC integration (#2050).",
+          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
+          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "spec_material_hash": "bfea11948214be2b56f611a6a4f9dbd352d1616669b12f8bb117873d83abe136"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented decapod.evidence-query-plan.v1 / decapod.evidence-query-result.v1 schemas, context.evidence.query RPC op, optional context.resolve evidence_plan/evidence_query fields, and verification suites (#2050).",
+          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
+          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "spec_material_hash": "210ea1bb5d129b703c1651a828771be72fdb7adbaee29bc0684881a2b1fe775c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Issue #2050 introduces strictly read-only in-process retrieval over existing projections with zero new daemons, databases, deployment services, or operational runbook procedures.",
+          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
+          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented fail-closed AST admission, rejection of unknown operators/SQL escapes/unbounded limits/mutating intents, per-node non-reachability authorization checks, revoked-grant redaction, and stale-replay invalidation (#2050).",
+          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
+          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "spec_material_hash": "29c2475a2036ff7c7fadf7b5396474c065ef91cd4a31ecc8365ba298d4d3d7f5"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Evaluate bounded, typed evidence-query plans with deterministic execution and replay (#2050)",
@@ -1184,15 +1238,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796965713Z"
+      "updated_at": "1796972068Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:120dcae737fe8ae2d371f182889d0bd302fc9acd652870b7dd88141ba53deec4",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:5ac6335f28f88c00dcb28a4279a03e15e2a6da0e54ed4e7bb6b9172ae0ba7ec3",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_context_capsule_rpc_2050",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_core_evidence_query",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_interop_conformance_discovery",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1213,10 +1288,17 @@
             "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9HQTR0NYADR0X1XM03Q3X1Q",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9HQTR0NYADR0X1XM03Q3X1Q": {
@@ -1246,6 +1328,35 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/evidence_query.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/observability_projections/provenance.rs",
+                  "src/decapod/lib.rs",
+                  "tests/context_capsule_rpc.rs",
+                  "tests/interop_conformance.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cargo_test_core_evidence_query",
+                  "cargo_test_context_capsule_rpc_2050",
+                  "cargo_test_interop_conformance_discovery"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1268,7 +1379,19 @@
         "src/decapod/plugins/knowledge.rs"
       ],
       "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/evidence_query.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/observability_projections/provenance.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/context_capsule_rpc.rs",
+        "tests/interop_conformance.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
