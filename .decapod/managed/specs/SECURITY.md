@@ -1774,8 +1774,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
+- Repository signal fingerprint: `9f880f795f2e33cd55e10c1e4258d2e1cdc747569090761d27dae8a46972240e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (305 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1906,3 +1906,9 @@ The native status response derives custody from the explicit caller with a verif
 ## Keep Cloud security evidence separate from retained Local storage
 
 Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+
+## Reflexive self-modification & anti-self-authorization boundaries (#2043)
+
+- **No self-certification of evaluator, verifier, proof-harness, or contract changes**: Any candidate modifying evaluator, verifier, proof-harness, or repository-contract surfaces is adjudicated strictly against the independently accepted pre-change reference (`base_sha`, `base_tree_sha`, `accepted_required_criteria`, trusted `accepted_verifier_id` / `accepted_verifier_digest`, and `accepted_acceptance_epoch`). Candidate-authored criteria, self-authored passing receipts, candidate-built verifier binaries, and profile downgrades (`decapod.pr-readiness.v1` -> `repo.pr-readiness.v1`) are rejected fail-closed (`REFLEXIVE_SELF_AUTHORED_PROOF_SUBSTITUTION`, `REFLEXIVE_WEAKENED_CRITERIA`, `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`, `REFLEXIVE_IN_FLIGHT_SELF_PROMOTION`, `REQUIRED_PROFILE_DOWNGRADE`, `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`).
+- **Fail-closed missing reference & custody/replay fences**: Missing or unresolvable pre-change references emit the typed unresolved blocker `REFLEXIVE_REFERENCE_MISSING` in `validation_runtime::load_project`, `validation_rules::evaluate_policy_transition_with_approval`, and `reflexive_assurance::adjudicate_reflexive_change` — never silently approving or lowering assurance. Exact `candidate_sha`, `tree_sha`, `base_sha`, `base_tree_sha`, and scope mismatches emit `REFLEXIVE_PROVENANCE_MISMATCH`; revoked/expired/zero-generation custody emits `REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED`; prior-epoch or replayed evidence emits `REFLEXIVE_STALE_OR_REPLAYED_EVIDENCE`.
+- **Composed four-way invariant & monotonic atomic promotion**: `evaluate_reflexive_four_question_audit` composes `action_admission::evaluate_four_question_audit` (#2047) with `adjudicate_reflexive_change` (#2043) so a candidate that alters its evaluator, rescopes intent, copies an old lease, and supplies a self-authored receipt fails composed acceptance. `AtomicPromotionState::promote_accepted_candidate` promotes a verified candidate strictly for *subsequent* candidates at `epoch + 1` only after independent target observation, preserving monotonicity and reversibility on any rejected promotion. Hosted/private Propodus scenarios remain outside public repository disclosure; this boundary does not claim OS-level confinement of untrusted hosts or unexpressed human semantic intent.
