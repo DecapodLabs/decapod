@@ -2087,9 +2087,16 @@ fn evaluate_policy_transition_with_approval(
         base_ref_for_branch(root, &resolve_base_branch(root, None))
     };
     let missing_base = || {
-        if context.is_ci && (candidate_is_local || approval.ci_target.is_some()) {
+        if candidate_is_local || (context.is_ci && approval.ci_target.is_some()) {
+            let location = if context.is_ci {
+                "under `refs/remotes/origin/`"
+            } else {
+                "for the configured accepted target"
+            };
             fail_diag(
-                "Accepted CI base ref is unavailable under `refs/remotes/origin/` to verify the `repo.pr-readiness.v1` contract.".to_string(),
+                format!(
+                    "REFLEXIVE_REFERENCE_MISSING: independent accepted pre-change base ref is unavailable {location} to verify the `repo.pr-readiness.v1` contract."
+                ),
                 None,
                 vec![],
                 vec![],
@@ -2132,6 +2139,20 @@ fn evaluate_policy_transition_with_approval(
             vec![],
         );
     };
+    if accepted
+        .required_profile
+        .as_ref()
+        .is_some_and(|profile| profile.id == crate::core::readiness_profile::REQUIRED_PROFILE)
+        && candidate_is_local
+    {
+        return fail_diag(
+            "REFLEXIVE_VERIFIER_SELECTION_MANIPULATION: candidate cannot downgrade accepted `decapod.pr-readiness.v1` strict source-CI verifier to `repo.pr-readiness.v1`."
+                .to_string(),
+            None,
+            vec![config.to_string()],
+            vec![],
+        );
+    }
     if accepted
         .required_profile
         .as_ref()
