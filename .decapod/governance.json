@@ -1145,6 +1145,11 @@
       "id": "chk_unified_75_gov_final5",
       "summary": "chore(governance): refresh spec reviews after cfg_attr(test) binary trim (#2380)",
       "input_digest": "sha256:428b9cd22f9e494f8922ddbc9d3cdfc8a0234f37bf3b0f1c001596e58ab3522d"
+    },
+    {
+      "id": "chk_unified_87_gov_final6",
+      "summary": "chore(governance): refresh spec reviews after serde_json codegen dedup (#2380)",
+      "input_digest": "sha256:e3431bbd604b5336bf39f4bb020a0b4434eb144b086cc41da4130a5faf424392"
     }
   ],
   "intents": {
@@ -1188,33 +1193,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed fingerprint after scoping test-only derives under cfg_attr(test) to stay well below the 128 MiB setup-bazel artifact limit.",
-          "reviewed_code_fingerprint": "e678e57eb7a7554dbf60c0223d07537bca640658843efb6237a60cd683d6cade",
-          "reviewed_diff_fingerprint": "0dde46084874823f0365bcb540f24415116531b9973b22321b60d8c69bea7f31",
+          "reason": "Refreshed fingerprint after deduplicating live serde_json monomorphizations in verify.rs and tear_pilot.rs to keep bazel-bin/decapod well under 128 MiB.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
           "spec_material_hash": "8276afaccc8ba275bc06849083d8b9b326e0d964b574121c498fc0f6159b3dda"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed fingerprint after scoping test-only derives under cfg_attr(test); all runtime CLI/RPC/JSON contracts unchanged.",
-          "reviewed_code_fingerprint": "e678e57eb7a7554dbf60c0223d07537bca640658843efb6237a60cd683d6cade",
-          "reviewed_diff_fingerprint": "0dde46084874823f0365bcb540f24415116531b9973b22321b60d8c69bea7f31",
+          "reason": "Refreshed fingerprint after serde_json monomorphization dedup; all CLI/RPC JSON schemas and outputs remain identical.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
           "spec_material_hash": "4ac658c9f1518ab7f128f7470667e71c041a6fb103da21416a67405ee6d009d8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed fingerprint after cfg_attr(test) binary trim; operational behavior unchanged.",
-          "reviewed_code_fingerprint": "e678e57eb7a7554dbf60c0223d07537bca640658843efb6237a60cd683d6cade",
-          "reviewed_diff_fingerprint": "0dde46084874823f0365bcb540f24415116531b9973b22321b60d8c69bea7f31",
+          "reason": "Refreshed fingerprint after serde_json dedup; operational workflow unchanged.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
           "spec_material_hash": "f46a931a7ce734ad4a051ba4e05856366feefb43ce932208313f3554df79c97d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed fingerprint after cfg_attr(test) binary trim; all security boundaries unchanged.",
-          "reviewed_code_fingerprint": "e678e57eb7a7554dbf60c0223d07537bca640658843efb6237a60cd683d6cade",
-          "reviewed_diff_fingerprint": "0dde46084874823f0365bcb540f24415116531b9973b22321b60d8c69bea7f31",
+          "reason": "Refreshed fingerprint after serde_json dedup; all security and anti-self-authorization boundaries unchanged.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
@@ -1226,7 +1231,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796999498Z"
+      "updated_at": "1797004088Z"
     },
     "trajectory": {
       "active_boundaries": [
