@@ -1900,4 +1900,129 @@ mod cloud_admin_proofs {
 
         assert_no_sqlite_created(root.path());
     }
+
+    #[test]
+    fn cloud_admin_mfa_handoff_omits_secrets_and_resumes_after_aal2_step_up() {
+        let member_uuid = "33333333-3333-4333-8333-333333333333";
+        let root = setup_cloud_repo();
+        let machine = TempDir::new().unwrap();
+        let aal1_jwt = fake_jwt(json!({ "sub": "user-2042", "aal": "aal1" }));
+        let aal2_jwt = fake_jwt(json!({ "sub": "user-2042", "aal": "aal2" }));
+
+        let server = MockServer::start_sequence(vec![
+            (
+                "/account-register",
+                MockReply::json(
+                    200,
+                    json!({"version": 1, "members": [{"slot": 2, "account_id": member_uuid, "pending": false}]}),
+                ),
+            ),
+            (
+                "/billing-manage",
+                MockReply::json(
+                    403,
+                    json!({
+                        "error": {
+                            "code": "mfa_step_up_required",
+                            "message": "aal2 required otpauth://totp/Decapod:admin?secret=JBSWY3DPEHPK3PXP qr_code=<svg/> otp=654321"
+                        }
+                    }),
+                ),
+            ),
+            (
+                "/account-register",
+                MockReply::json(
+                    200,
+                    json!({"version": 1, "members": [{"slot": 2, "account_id": member_uuid, "pending": false}]}),
+                ),
+            ),
+            (
+                "/billing-manage",
+                MockReply::json(
+                    200,
+                    json!({"version": 1, "status": "assigned", "slot": 2, "project_id": "example/supabase-proof"}),
+                ),
+            ),
+        ]);
+        seed_bearer(root.path(), machine.path(), &server.origin, &aal1_jwt);
+
+        let mfa_out = run_decapod(
+            root.path(),
+            machine.path(),
+            &server.origin,
+            &[
+                "cloud",
+                "--format",
+                "json",
+                "members",
+                "assign",
+                "--organization-id",
+                "org-uuid-1",
+                "--project-id",
+                "example/supabase-proof",
+                "--slot",
+                "2",
+            ],
+            None,
+        );
+        assert!(!mfa_out.status.success());
+        let stdout = String::from_utf8_lossy(&mfa_out.stdout);
+        let stderr = String::from_utf8_lossy(&mfa_out.stderr);
+        for (name, stream) in [("stdout", stdout.as_ref()), ("stderr", stderr.as_ref())] {
+            assert!(
+                !decapod::core::cloud_mfa::contains_sensitive_mfa_or_token_material(stream),
+                "leaked sensitive MFA material in {name}: {stream}"
+            );
+            for forbidden in [
+                "otpauth://",
+                "JBSWY3DPEHPK3PXP",
+                "<svg",
+                "654321",
+                &aal1_jwt,
+                &aal2_jwt,
+            ] {
+                assert!(
+                    !stream.contains(forbidden),
+                    "leaked `{forbidden}` in {name}: {stream}"
+                );
+            }
+        }
+        let mfa_diag: Value = serde_json::from_str(&stdout).unwrap();
+        assert_eq!(mfa_diag["status"], "mfa_required");
+        assert_eq!(mfa_diag["error_code"], "mfa_step_up_required");
+        assert_eq!(
+            mfa_diag["authorization_url"],
+            "https://decapodlabs.ai/signup/?step=mfa&repo=example%2Fsupabase-proof"
+        );
+        assert_no_sqlite_created(root.path());
+
+        seed_bearer(root.path(), machine.path(), &server.origin, &aal2_jwt);
+        let resumed_out = run_decapod(
+            root.path(),
+            machine.path(),
+            &server.origin,
+            &[
+                "cloud",
+                "--format",
+                "json",
+                "members",
+                "assign",
+                "--organization-id",
+                "org-uuid-1",
+                "--project-id",
+                "example/supabase-proof",
+                "--slot",
+                "2",
+            ],
+            None,
+        );
+        assert!(
+            resumed_out.status.success(),
+            "resumed admin command must succeed after AAL2 step-up; stderr={}",
+            String::from_utf8_lossy(&resumed_out.stderr)
+        );
+        let resumed_json: Value = serde_json::from_slice(&resumed_out.stdout).unwrap();
+        assert_eq!(resumed_json["status"], "assigned");
+        assert_no_sqlite_created(root.path());
+    }
 }
