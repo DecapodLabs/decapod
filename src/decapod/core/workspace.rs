@@ -1175,7 +1175,17 @@ pub fn ensure_workspace(
             .as_deref()
             .map(str::to_string)
             .unwrap_or_else(|| resolve_base_branch(&main_repo, None));
-        create_worktree(repo_root, branch, agent_id, &todo_scope, &base_branch)?
+        let task = scoped_todos
+            .iter()
+            .find(|todo| branch_contains_any_todo_id_or_hash(branch, std::slice::from_ref(*todo)));
+        create_worktree_for_task(
+            repo_root,
+            branch,
+            agent_id,
+            &todo_scope,
+            &base_branch,
+            task.map(|task| task.id.as_str()),
+        )?
     };
 
     if status.git.in_worktree
@@ -1460,6 +1470,17 @@ fn create_worktree(
     todo_scope: &str,
     base_branch: &str,
 ) -> Result<(PathBuf, Option<String>), DecapodError> {
+    create_worktree_for_task(repo_root, branch, agent_id, todo_scope, base_branch, None)
+}
+
+fn create_worktree_for_task(
+    repo_root: &Path,
+    branch: &str,
+    agent_id: &str,
+    todo_scope: &str,
+    base_branch: &str,
+    workstream_id: Option<&str>,
+) -> Result<(PathBuf, Option<String>), DecapodError> {
     let main_repo = get_main_repo_root(repo_root)?;
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
     verify_workspace_parent(&main_repo)?;
@@ -1533,7 +1554,7 @@ fn create_worktree(
         &workspaces_dir,
         &base_commit,
         false,
-        None,
+        workstream_id,
     )?;
     let is_cloud_base = crate::core::cloud_workspace::is_cloud_project(&main_repo)
         || crate::core::cloud_workspace::committed_ref_is_cloud_project(&main_repo, &base_commit);
@@ -1592,8 +1613,10 @@ fn create_worktree(
     }
 
     ownership.mark_ready()?;
-    let task_id = extract_task_ids_from_branch(branch).into_iter().next();
-    let _ = crate::core::workspace_ledger::register_worktree_resource(
+    let task_id = workstream_id
+        .map(str::to_owned)
+        .or_else(|| extract_task_ids_from_branch(branch).into_iter().next());
+    let registered = crate::core::workspace_ledger::register_worktree_resource_with_workstream(
         &main_repo,
         &worktree_path,
         ownership.invocation(),
@@ -1603,7 +1626,16 @@ fn create_worktree(
         &base_commit,
         task_id,
         Some(agent_id.to_string()),
+        workstream_id.map(str::to_owned),
     );
+    if workstream_id.is_some()
+        && admission
+            .policy
+            .workstream_budget_bytes
+            .is_some_and(|n| n > 0)
+    {
+        registered?;
+    }
     Ok((worktree_path, Some(base_commit)))
 }
 

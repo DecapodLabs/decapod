@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,61 +1096,74 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9CWXK6J64VH8Y0E4665P59D",
+    "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "issue-2035-linked-workstream-budget": {
+      "statement": "Local linked checkout admission counts the physical bytes of existing checkouts for the resolved task before allocating additional checkouts.",
+      "falsifier": "Admission allocates a second linked checkout for an over-budget task, or the same pressure spills into a separate task with remaining capacity.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_ledger.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "workspace-task-budget-plan",
+      "summary": "Record the authenticated workstream capacity scope",
+      "input_digest": "sha256:d4f60d48dfc3bbf1f234f49d5038c6914fa20113e3bcd787dd2720b2157c00cf"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "issue-2035-verified-task-workstream",
+      "summary": "Record verified task workstream admission",
+      "input_digest": "sha256:52e1a216a25473bae554d524f713a31a2808131ae59d7777bb9961a18c8efc14"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "workspace-task-budget-merge-2327",
+      "summary": "Integrate accepted lifecycle ledger and capacity changes",
+      "input_digest": "sha256:0522ef6af9f75ccc3e47bb6cd1947b0c21d2803b66299197486b94a10c167fc2"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "workspace-task-budget-qualified-2327",
+      "summary": "Bind workspace proof to the accepted ledger checks",
+      "input_digest": "sha256:94c2ad9a135188b5bbcc02bd496ee8487fce8fb80a463dbf9adfebd5ccb21532"
+    },
+    {
+      "id": "workspace-task-budget-merge-v01850",
+      "summary": "Merge origin/master (v0.185.0) and reconcile governance",
+      "input_digest": "sha256:2ca68c26a57b64118439269f587149ef8f88bd9a51f7624ce61bdfbf591d147a"
+    },
+    {
+      "id": "workspace-task-budget-v01850-spec-reviews",
+      "summary": "Record v0.185.0 canonical spec reviews against origin/master",
+      "input_digest": "sha256:df005c2c21e9017fc0d3ef17511af9b04c70fc2d84a42016dfb07d237901ec1c"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9CWXK6J64VH8Y0E4665P59D": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        ".decapod/managed/specs/OPERATIONS.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Apply committed workstream budgets to authenticated task workspace allocations\n\nUse a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+      "refined_intent": "Apply committed workstream budgets to authenticated task workspace allocations\n\nUse a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1162,148 +1175,245 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        }
+      ],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
-        "decapod validate"
+        "Exercise real linked workspace allocations against a committed workstream budget, including distinct authenticated tasks and ambiguous task scope."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Reconciled onto v0.185.0; linked workspace admission uses existing committed policy and authenticated task scope without altering architecture boundaries.",
+          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
+          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
           "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Reconciled onto v0.185.0; register_worktree_resource retains its public signature and CLI/RPC contracts are unchanged.",
+          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
+          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
           "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Documents linked workspace task workstream attribution and capacity accounting in OPERATIONS.md after reconciling onto v0.185.0.",
+          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
+          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
+          "spec_material_hash": "625d0b2495109b1d53109b591fd746aa4f668286b6e0eb4f1696fe8fda6b0386"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Reconciled onto v0.185.0; custody boundaries and authenticated task attribution preserve existing security invariants.",
+          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
+          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Apply committed workstream budgets to authenticated task workspace allocations",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "cicd_01m9cwrydd4pt5hk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797033309Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
-      "checks": [
-        {
-          "name": "cargo_fmt_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "github_base_ref_master_unit_test",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:2fd10347d0993b64a6d61ae42fe2c48df31fd2ba6846a42958a6682dc6d3aaea",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
-            "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
-                ],
-                "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
-      ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
-      "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/OPERATIONS.md]",
+        "allow:[src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_ledger.rs"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9CWXK9XQ152JRDEM20CW3NT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "cicd_01m9cwrydd4pt5hk",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
