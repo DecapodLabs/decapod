@@ -1375,10 +1375,26 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
             timeout_seconds: 60,
         },
     );
+    let discovered_workflows: Vec<decapod::core::repository_profile::SourceCoverage> =
+        discover_source_inventory(&dir)
+            .expect("discover initial inventory")
+            .files
+            .into_keys()
+            .filter(|path| {
+                path.starts_with(".github/workflows/")
+                    && (path.ends_with(".yml") || path.ends_with(".yaml"))
+            })
+            .map(|source| decapod::core::repository_profile::SourceCoverage {
+                source,
+                commands: vec!["shell-check".into()],
+                ci_only: false,
+                reason: None,
+            })
+            .collect();
     let mut contract = RepositoryContract {
         canonical_local_target: false,
         reviewed_commands_digest: String::new(),
-        source_coverage: vec![],
+        source_coverage: discovered_workflows,
         executions,
         targets: BTreeMap::new(),
         non_verification_paths: Vec::new(),
@@ -1562,15 +1578,119 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
         "expected Validation Rules Gate to execute in worktree; stderr:\n{ok_stderr}"
     );
 
-    // Modifying a proof script on the candidate branch must still fail closed.
-    fs::write(wt.join("scripts/check.sh"), "#!/bin/sh\necho tampered\n").unwrap();
+    // Modifying a proof script while keeping all accepted obligations intact passes
+    // Layer A project-check (Layer B dual-root local verification runs both base and
+    // candidate verifiers during `decapod validate`), while weakening an accepted
+    // command (`required = false` or altering args) fails closed unconditionally (#2294, #1949).
+    fs::write(
+        wt.join("scripts/check.sh"),
+        "#!/bin/sh\necho strengthened\n",
+    )
+    .unwrap();
     let mutated_digest = discover_source_inventory(&wt)
         .expect("discover mutated inventory")
         .digest()
         .expect("mutated digest");
     write_config(&wt, &mutated_digest);
-    git(&wt, &["add", "scripts/check.sh", ".decapod/config.toml"]);
-    git(&wt, &["commit", "-m", "candidate mutates proof script"]);
+    git(&wt, &["add", "-A"]);
+    git(&wt, &["commit", "-m", "candidate strengthens proof script"]);
+    let init_traj_2 = run_safe(
+        &wt,
+        &[
+            "govern",
+            "trajectory",
+            "init",
+            "--run-id",
+            "reconcile-dual-root",
+            "--task-id",
+            &task_id,
+            "--original-intent",
+            "Reconcile stale base and strengthen proof script",
+            "--derived-intent",
+            "Verify Layer A accepts non-weakening proof script update",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", agent),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+        ],
+    );
+    assert!(
+        init_traj_2.status.success(),
+        "trajectory init 2 failed: {}",
+        String::from_utf8_lossy(&init_traj_2.stderr)
+    );
+    git(&wt, &["add", ".decapod/governance.json"]);
+    git(&wt, &["commit", "-m", "bind dual-root trajectory"]);
+
+    let dual_root_ok = run_safe(
+        &wt,
+        &["govern", "project-check", "--format", "json"],
+        &[
+            ("DECAPOD_AGENT_ID", agent),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+        ],
+    );
+    assert!(
+        dual_root_ok.status.success(),
+        "non-weakening verifier update must pass Layer A project-check for Layer B dual-root verification; stdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&dual_root_ok.stdout),
+        String::from_utf8_lossy(&dual_root_ok.stderr),
+    );
+
+    // Weakening the accepted command (`required = false`), even with a recomputed
+    // reviewed_commands_digest, must fail closed at Layer A with ACCEPTED_REPOSITORY_CONTRACT_CHANGED!
+    let mut weakened_commands = commands.clone();
+    weakened_commands[0].required = false;
+    let mut weakened_contract = contract.clone();
+    weakened_contract.reviewed_commands_digest =
+        command_contract_digest(&weakened_commands, &weakened_contract)
+            .expect("weakened command contract digest");
+    let cfg_path = wt.join(".decapod/config.toml");
+    let mut weakened_root: toml::map::Map<String, toml::Value> =
+        toml::from_str(&fs::read_to_string(&cfg_path).unwrap()).unwrap();
+    let proof_table = weakened_root
+        .get_mut("proof")
+        .and_then(|v| v.as_table_mut())
+        .unwrap();
+    proof_table.insert(
+        "commands".into(),
+        toml::Value::try_from(&weakened_commands).unwrap(),
+    );
+    proof_table.insert(
+        "repository_contract".into(),
+        toml::Value::try_from(&weakened_contract).unwrap(),
+    );
+    fs::write(&cfg_path, toml::to_string_pretty(&weakened_root).unwrap()).unwrap();
+    git(&wt, &["add", "-A"]);
+    git(&wt, &["commit", "-m", "candidate weakens required command"]);
+    let init_traj_3 = run_safe(
+        &wt,
+        &[
+            "govern",
+            "trajectory",
+            "init",
+            "--run-id",
+            "reconcile-weaken-reject",
+            "--task-id",
+            &task_id,
+            "--original-intent",
+            "Attempt weakening required command",
+            "--derived-intent",
+            "Verify Layer A rejects required=false weakening fail-closed",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", agent),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+        ],
+    );
+    assert!(
+        init_traj_3.status.success(),
+        "trajectory init 3 failed: {}",
+        String::from_utf8_lossy(&init_traj_3.stderr)
+    );
+    git(&wt, &["add", ".decapod/governance.json"]);
+    git(&wt, &["commit", "-m", "bind weaken-reject trajectory"]);
 
     let fail_out = run_safe(
         &wt,
@@ -1583,15 +1703,14 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
     );
     assert!(
         !fail_out.status.success(),
-        "mutated proof script must fail closed"
+        "weakening required command must fail closed"
     );
     let fail_stdout = String::from_utf8_lossy(&fail_out.stdout);
     let fail_stderr = String::from_utf8_lossy(&fail_out.stderr);
     let combined = format!("{fail_stdout}\n{fail_stderr}");
     assert!(
-        combined.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
-            && combined.contains("scripts/check.sh"),
-        "expected ACCEPTED_REPOSITORY_CONTRACT_CHANGED mentioning scripts/check.sh; got:\n{combined}"
+        combined.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+        "expected ACCEPTED_REPOSITORY_CONTRACT_CHANGED for weakened required command; got:\n{combined}"
     );
 }
 

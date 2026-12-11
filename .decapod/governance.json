@@ -1417,6 +1417,11 @@
       "id": "chk-spec-reviews-01840-2116",
       "summary": "chore(govern): refresh canonical spec reviews after v0.184.0 projections (#2116)",
       "input_digest": "sha256:eba5707176501119bbd344dbb2763a2f2ab17827f6597b77861f5fd5c4d2ffff"
+    },
+    {
+      "id": "chk-merge-reconcile-8fd6a0de1-2116",
+      "summary": "merge: reconcile origin/master (8fd6a0de1, v0.185.0) into #2116 with checkpoint",
+      "input_digest": "sha256:7ad4481ce25f5d5bbc96743c8f45f385704d723ee33528c2d866c89d0a181dd8"
     }
   ],
   "intents": {
