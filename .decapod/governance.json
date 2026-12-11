@@ -1417,6 +1417,11 @@
       "id": "cp-2179-merge-8fd6a0de1",
       "summary": "chore(merge): reconcile origin/master 8fd6a0de1 into #2179",
       "input_digest": "sha256:e54fcfc807d180f29a853f92243261b158d0f87d0dbac7d6e33ab83121aec800"
+    },
+    {
+      "id": "cp-2179-01850-govern",
+      "summary": "chore(govern): refresh canonical spec reviews after origin/master 8fd6a0de1 merge for Decapod v0.185.0 (#2179)",
+      "input_digest": "sha256:588cf339248afcb55e733c6e9a717ffe9ec65bed41af7b01d583486ed94f893d"
     }
   ],
   "intents": {
@@ -1463,33 +1468,33 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated Security lifecycle integration section with backend-aware Cloud security evidence routing, DactylBridge action receipt streaming, and non-interactive connect_existing_read_only architecture (#2179).",
-          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
-          "reviewed_diff_fingerprint": "1e267bf85f696539b9da664479c17ad6e3da24406fd2205f61588d95d0440b95",
-          "spec_material_hash": "5dcb19661980d20170cae9e7283f14e32a67c052c52f6b2067959317be4531be"
+          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
+          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
+          "spec_material_hash": "e4b1fb91f72e959ca32af9af1e57d32ab040b5be417d0f541e2e2a21b9cdc94c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated Cloud security evidence interface section with CloudSecurityEvidencePayload schema, action_receipt_stream_id, DactylBridge receipt stream APIs, evidence_source field, and fail-closed refusal contract (#2179).",
-          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
-          "reviewed_diff_fingerprint": "1e267bf85f696539b9da664479c17ad6e3da24406fd2205f61588d95d0440b95",
-          "spec_material_hash": "8998ffc4bab0fca4cbaefad82eb09f062b35496cb3c2b831759ddfd0176af118"
+          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
+          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
+          "spec_material_hash": "b38bc41b543884f0c76db362cfe4f498abd103b24bc96062a1bd0486b71971dd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational runbook, deployment, or CLI workflow procedures changed in #2179; only generated spec fingerprint refreshed.",
-          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
-          "reviewed_diff_fingerprint": "1e267bf85f696539b9da664479c17ad6e3da24406fd2205f61588d95d0440b95",
-          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
+          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated Cloud security evidence isolation and verification section documenting hash-chain-verified streaming, anti-spoofing, anti-downgrade, adverse/unresolved receipt handling, and Local negative controls (#2179).",
-          "reviewed_code_fingerprint": "34609c8ae2c1f3e72713cb143a5d1805332e869213bb00e7d94d2cb34febb120",
-          "reviewed_diff_fingerprint": "1e267bf85f696539b9da664479c17ad6e3da24406fd2205f61588d95d0440b95",
-          "spec_material_hash": "5b134e5579f4f1e3e9c7e905f800f77f4a23285a0310b69a36ed93a8a555b3b6"
+          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
+          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
+          "spec_material_hash": "46a0a10723a910de307c28804ce8ec9bba5ed5fba3c3547ba6c3fe9650e59654"
         }
       ],
       "state": "APPROVED",
@@ -1500,7 +1505,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796941353Z"
+      "updated_at": "1796998295Z"
     },
     "trajectory": {
       "active_boundaries": [
