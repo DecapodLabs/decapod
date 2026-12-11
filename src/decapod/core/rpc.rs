@@ -460,7 +460,8 @@ pub struct CounterexampleEvaluateParams {
 }
 
 /// Parameters for offline `verify.lane.capabilities` discovery (`#2380`).
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct VerifyLaneCapabilitiesParams {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -470,7 +471,8 @@ pub struct VerifyLaneCapabilitiesParams {
 }
 
 /// Parameters for bounded `verify.lane.run` adjudication and canonical persistence (`#2380`).
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VerifyLaneRunParams {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -489,7 +491,8 @@ fn default_verify_lane_persist() -> bool {
 }
 
 /// Parameters for read-only `verify.lane.inspect` canonical evidence inspection (`#2380`).
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct VerifyLaneInspectParams {
     #[serde(default)]
@@ -500,7 +503,8 @@ pub struct VerifyLaneInspectParams {
 }
 
 /// Parameters for read-only `verify.lane.replay` deterministic replay verification (`#2380`).
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VerifyLaneReplayParams {
     pub evidence_id: String,
