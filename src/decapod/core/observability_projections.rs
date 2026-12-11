@@ -71,10 +71,11 @@ pub use timeline::{
 };
 pub use validation_plan::{
     ApplicableRuleProjection, CandidateIdentity, ConstraintConsistencyReport,
-    ConstraintContradiction, ConstraintRelation, ConstraintRelationKind, EvidenceFreshness,
-    JointCheckProjection, JointCheckSpec, OverallReadinessVerdict, PlannedCheckProjection,
-    RequirementCoverageEntry, ValidationPlanProjection, ValidationPlanQuery,
-    evaluate_constraint_relations, project_validation_plan,
+    ConstraintContradiction, ConstraintRelation, ConstraintRelationKind,
+    DetectorCoverageProjection, EvidenceFreshness, JointCheckProjection, JointCheckSpec,
+    OverallReadinessVerdict, PlannedCheckProjection, RequirementCoverageEntry,
+    ValidationPlanProjection, ValidationPlanQuery, evaluate_constraint_relations,
+    project_validation_plan, project_validation_plan_with_detectors,
 };
 pub use workspace::{
     ClaimedEffectRecord, FleetObservabilitySummary, StatusAuthorityClass, WorkspaceEvolutionRecord,

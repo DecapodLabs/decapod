@@ -275,6 +275,7 @@ fn native_and_provider_capture_archive_and_lookup_survive_evidence_directory_del
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(removed_path.clone()),
             completed_evidence: Some(completed.clone()),
         };
@@ -719,6 +720,7 @@ fn publication_readiness_survives_active_heartbeat_renewal_and_rejects_custody_r
         agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
         stage_dispositions: vec![],
         blockers: vec![],
+        detector_evidence: vec![],
         evidence_path: Some(temp_ev.path().to_path_buf()),
         completed_evidence: Some(completed),
     };

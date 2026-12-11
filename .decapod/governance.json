@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "fddec378994ac2d7f27b5a4df394a812b29206ca",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -863,6 +863,271 @@
         "source_governance_blob": "325bf31fb388364f18a98767b2d250180349ef59",
         "source_tree": "93f29123b63523ba64bf9bce52d3e5b8d506cddf"
       },
+      "history-recovery:af72f1e32cb4314f5edf9f1dabb0864b434cbe48": {
+        "actor": "antigravity-2294-v2",
+        "assessment": {
+          "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+          "disposition": "unproven_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "f31e40edba8ea0f36a4bb8e33c4d3f63566f245f",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit f31e40edba8ea0f36a4bb8e33c4d3f63566f245f needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:d0df834b0e42076320f4693aba3ce4f0cd8e9f22e27675e19eb82fcc12996220",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7d2c17729bf739ced6c6ac4ebe8d30c961d20c30"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "bb6e4dfa8b198920f324d76cb6f14c384ec6894a",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit bb6e4dfa8b198920f324d76cb6f14c384ec6894a needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:eaf5740b6131d463ad39a74c1bc229aac27a9301d5c5f52596d5a2c82b7148d2",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "d3e16aba73d34663aac81dfb9406402caefb1639"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e359d74058f4d73e754201313da42738029c8024",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e359d74058f4d73e754201313da42738029c8024 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:d0dbdae4a2e286305a654c3ad2a82c273fce9f3db4494ada3ef5bc9be1c70a87",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b535cd336504b7c41aee0c3f7c0286b2c2ad5d2a"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "f97c256f14427934f12b2027ce6aa06211213958",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit f97c256f14427934f12b2027ce6aa06211213958 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:902992f944afeeaa4cee7a787efc31e8ee472c52d156839c01b93d2daea5adc8",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "b83fa8a06604640eacd92f4406f6ecc17307748a"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "32b4769804b34f4b7198fa79aaf83eb24b70a5fd",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 32b4769804b34f4b7198fa79aaf83eb24b70a5fd needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:72a3997b69a3c89978c6a664756812714537acbc37a84aca7eefd0d6d561f9eb",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "96f2781998f5cf0bfecf295b7c582259ecc78038"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "d559b2a90437ecca62e7d3c530a95f29198bcd90",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit d559b2a90437ecca62e7d3c530a95f29198bcd90 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:68babe34d1a578e5ee722da2c9ef415f44d6c6bdc9a41b08762df1fcaa0514e4",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "8933c4e88f06cb1a3463b72007f9c48caf6c1d07"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "eb02ab0ac5c2b75f1f5ffe81512d0db9796a7502",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit eb02ab0ac5c2b75f1f5ffe81512d0db9796a7502 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:01fcb2dc2028958773d0270012cbbda21e7305a30980a880af5749fbf8aa20de",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "308647fc35b0702415a68a66816f13ac7f8e28e8"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "7e5ec26cc5cc343cf804f929d4237de5fb9f302e",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 7e5ec26cc5cc343cf804f929d4237de5fb9f302e needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:7e683db1e00bd8cd04b281838b6a5082741dbd7c722fb029862d7e5011c63e57",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "e7db15704b4f53d90bb0bb86071fa4f7fe31bcbf"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e524aae52545c7873647a84377d621f0ec5495ce",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e524aae52545c7873647a84377d621f0ec5495ce needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:a4e52550870ac583bcf8ad9f2305a6d0053c44391b34146bdfd025b6ffd4cdec",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "31c8b9d03c152b3a3be915df8e39ec6638914983"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "4b6d5e49ff729b2cfe32c3bd93f27f263e580205",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 4b6d5e49ff729b2cfe32c3bd93f27f263e580205 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:ed74c05a5133de9afcda42ed47058470e4c5d5620cf2165cea95a43bfe9ae7e1",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "c8b4088fb35d2a888d67fac833cb4d2d11c9edf8"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e2c3a12b6be3e4c58c90c79de0ecca47350397c7",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e2c3a12b6be3e4c58c90c79de0ecca47350397c7 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:9bfa39e3e1e89604e30d0035da48d7349b1714e27469a417ea1939a04cf82771",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "cc183f6e36c8e7847e7d0af31aae0e955e091fee"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "dd38051ac5213437a2e886cbea05eaa9d77f6802",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit dd38051ac5213437a2e886cbea05eaa9d77f6802 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:b301b5ce64e28bf3158d38d2f1da3c810ef88d611559959157c2664bcdd27f79",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "24a5c2a84c11259c04c706dbbb3ff00921a69a6c"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "9677535415865c910434001f0fd3317604024d21",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 9677535415865c910434001f0fd3317604024d21 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:d4da4fe436280346a5f973f85f84f9055f1a99901e8bb3f58c1810f8e2b1c70f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "6ac434f8d7fb9e0b55f5d3caafc8553c2fa5ee6b"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "a7d27ce8ef6133279bd7f1cc6794b28495a02b10",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit a7d27ce8ef6133279bd7f1cc6794b28495a02b10 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:877cbdbe9885ba2aaed6b06b15191ddd769b99cda5f40605ecd8db0ab41bed89",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "8033538d92b2b5ca9a03c828a9a1ffbd90c27519"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "ae5ecb0961bd75df398961cfada3844f0432e1e2",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit ae5ecb0961bd75df398961cfada3844f0432e1e2 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:ac4f6de75969b843e3d45cdbfc26e3592cc3c8dbf55034824a28a8ba02b3788f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "94877b2ad1ac4045cb24f7970d4206bf57b12710"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "e18b95e5140abe0fda2338145eb3848aea25da07",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e18b95e5140abe0fda2338145eb3848aea25da07 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:69cfc5ce134975088e3febc80dc7044024324a082f0fd51fa7a6fb7453dc0b11",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "84572b79e842b5ef097f3e2cb03028c533747d41"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "437d11a4c0a64e798168f0fe283e80a71dd6944a",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 437d11a4c0a64e798168f0fe283e80a71dd6944a needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:798b7a1ddda0f4f21dc4169e72d94e57c2e93eb9537d20f77bc1f7eb523c2b3f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7abc7adde0fc3a9c751622e0667132e3371fbe5a"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0d277deeeec21d63c7316d407200ebedb90b4db3",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0d277deeeec21d63c7316d407200ebedb90b4db3 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:570150eac4264187a293f7bc715d34c83e3e15904355586e5bb103b212025fd0",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "786d3ee50143ab170620f12c6b8eeff3a95d2a15"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "b9deb84c732bb693ac4206d7670a7cb3b7245af9",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit b9deb84c732bb693ac4206d7670a7cb3b7245af9 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:f0de83f85d65ac4f1a1a11d25527407259569744eb98861140c7cdf02bfff076",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "52608c5a5241340d6583b80e8b7af74ebbc734ea"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "39a5e8e8d8b5a6d992a6e9becd99852a3d1a10dc",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 39a5e8e8d8b5a6d992a6e9becd99852a3d1a10dc needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:93601d353c904bc5b6c498b3046f10805b7c9c15edc31034695421dbf4ca328f",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7355af6a71eb316ffffd0196dc71c564d5ae2785"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0afb1ea635ec05dee9d29eb7540aff8114f658dc",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0afb1ea635ec05dee9d29eb7540aff8114f658dc needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:64bd850c9a8dd5d1cfcb2ee686091354a083154eff1c3373b8eeca032f994cca",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "fa2e021515f829b2f0822758a8640bbf9cd3fe16"
+            }
+          ],
+          "head_commit": "af72f1e32cb4314f5edf9f1dabb0864b434cbe48",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "2ad6d4e2fa765c693dff948c670b7ecb754db6a3",
+            "c5b16ab5b371dc1b79e396b096bc2983a9433e09",
+            "af72f1e32cb4314f5edf9f1dabb0864b434cbe48"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
+        "destination_change": "change_01M9FQZJQZW8DFDED5MQN1GTDG",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Reauthor single-file commits with per-commit Decapod-Checkpoint trailers under released v0.182.9",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "af72f1e32cb4314f5edf9f1dabb0864b434cbe48",
+        "source_governance_blob": "ab2eb9608a5755a30c1e3d5ffd08217f65ae845b",
+        "source_tree": "f270801abaea25d7b27542ad5dabd8e94cd5a3ab"
+      },
       "history-recovery:f475d0788e48185022b51c6f0db7fd2fd090430b": {
         "actor": "chatgpt-ci-source-release-proof",
         "assessment": {
@@ -1096,61 +1361,105 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_2147_1796935239",
+    "base_commit": "fddec378994ac2d7f27b5a4df394a812b29206ca",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-2147-controls-and-coverage": {
+      "statement": "Required safety-critical detectors (gatekeeper.safety, validation.publication_privacy) qualify their real traversal/matching path with synthetic known-bad positive and clean controls (cached across unchanged ruleset/version/coverage keys), record explicit checked/unchecked/excluded/unknown scope without leaking raw secrets, and fail closed on misconfigured roots, unexpectedly empty coverage, incomplete scope, failed controls, or interrupted execution.",
+      "falsifier": "A required detector passes readiness or returns Clean when given a misconfigured root, unexpectedly empty coverage, missing/unreadable files, failed positive control, interrupted run, or raw secret leakage in receipts.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "cargo test --locked --lib core::detector_qualification",
+        "cargo test --locked --lib core::gatekeeper",
+        "cargo test --locked --lib core::validation_runtime::publication_privacy",
+        "cargo test --locked --test security_guarantee_assurance_1964",
+        "decapod validate"
+      ]
+    },
+    "claim-2147-invalidation-and-findings": {
+      "statement": "Changed candidate identity or detector applicability withdraws stale acceptance while unchanged valid evidence remains usable, deterministic detector evidence remains distinct from advisory model review, and review findings retain rejected hypotheses while admitting independently scoped evidence-based challenges.",
+      "falsifier": "Stale detector evidence remains accepted after candidate head/tree/config or detector ruleset changes, or fresh model context alone overrides a rejected hypothesis or substitutes for deterministic detector proof.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --locked --lib validation_report_apply_detector_evidence_blocks_false_clean_and_stale_2147",
+        "cargo test --locked --test security_guarantee_assurance_1964",
+        "decapod validate"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "cp-2147-00-init",
+      "summary": "chore(govern): initialize plan, claims, and trajectory for #2147",
+      "input_digest": "sha256:ec3423cdb5795bc6e6eed3f4c2c813e82056f1f414678166d3d1403b15c9c776"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "cp-2147-final-reviews",
+      "summary": "chore(govern): record canonical spec reviews, supported claims, and trajectory evidence (#2147)",
+      "input_digest": "sha256:41d589e54fd0fb23321765310f425eb9799640e1aca172e1c23cf6f776a731c9"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "cp-2147-bind-task",
+      "summary": "chore(govern): bind trajectory run to claimed task bugs_01m9gq9837cvddc5 (#2147)",
+      "input_digest": "sha256:0398b2779b2ea07c55592d1840e4d3f9cd454789fc64accab7fe6c42cb43e5ff"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "cp-2147-final-docs-reviews",
+      "summary": "chore(govern): refresh canonical spec reviews and trajectory after docs sync (#2147)",
+      "input_digest": "sha256:c3b175fad25613fa55db1bd48374fed5dd82cb65d9952274651301c4749f1a54"
+    },
+    {
+      "id": "cp-2147-merge-cb09046fc",
+      "summary": "chore(merge): reconcile with origin/master cb09046fc (v0.184.0) (#2147)",
+      "input_digest": "sha256:1e0ef182b05097f0079dc1775f7ad97002481e3d002c3ab1d675bd0179000bc5"
+    },
+    {
+      "id": "cp-2147-reviews-cb09046fc",
+      "summary": "chore(govern): refresh canonical spec reviews after origin/master cb09046fc merge (#2147)",
+      "input_digest": "sha256:c03500cad12e091cde2c7cb11dcec06de8b7d9fdba1a170f661507a21397de71"
+    },
+    {
+      "id": "cp-2147-reviews-v01840",
+      "summary": "chore(govern): refresh canonical spec reviews for Decapod v0.184.0 projections (#2147)",
+      "input_digest": "sha256:abc60eb0c86ac255ff9d3b7798ca3a5eef3f539a282b7691035523f652b10e9c"
+    },
+    {
+      "id": "cp-2147-merge-8fd6a0de1",
+      "summary": "chore(merge): reconcile with origin/master 8fd6a0de1 (v0.185.0) (#2147)",
+      "input_digest": "sha256:c19ba6576c1e30f9abaf7ab490438922d487d91bfe14f39b588c4e6c06f1d7b2"
+    },
+    {
+      "id": "cp-2147-reviews-v01850",
+      "summary": "chore(govern): refresh canonical spec reviews for Decapod v0.185.0 after 8fd6a0de1 merge (#2147)",
+      "input_digest": "sha256:95ec5ca2b3d4bb6fc8a254afbc0ed87f242002caa5550d99db532ab3ec07d399"
+    },
+    {
+      "id": "cp-2147-reviews-v01850-docs-sync",
+      "summary": "chore(govern): refresh canonical spec reviews and trajectory after v0.185.0 docs sync (#2147)",
+      "input_digest": "sha256:f5a393c6201a4c2df233987ebb4dae77199e474061c8d4881e8e73261e020eca"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:run_2147_1796935287": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no new tests/*.rs files; zero raw secrets in receipts/logs; strict 1-file-per-commit checkpoint history."
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:run_2147_1796935287",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Qualify required detectors with positive controls and explicit observed coverage (#2147)",
+      "refined_intent": "Implement reusable required-detector qualification (positive/clean controls with cache reuse), explicit checked/unchecked/excluded/unknown scope accounting, fail-closed readiness enforcement, and privacy-safe review finding / rejected-hypothesis tracking across gatekeeper, publication_privacy, validation_runtime, and observe.validation_plan (#2147).",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,120 +1472,233 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Implement reusable required-detector qualification (known-bad positive and clean controls with scoped cache reuse), explicit checked/unchecked/excluded/unknown scope accounting, fail-closed readiness enforcement against false-clean or stale detector outputs, and privacy-safe review finding and rejected-hypothesis retention across gatekeeper, publication_privacy, validation_runtime, and observe.validation_plan (#2147).",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Documented detector_qualification module, gatekeeper and publication_privacy qualification/coverage upgrades, ValidationReport detector_evidence enforcement, and observe.validation_plan auto-discovery on v0.185.0 after 8fd6a0de1 merge and docs sync (#2147).",
+          "reviewed_code_fingerprint": "72ab87186b1899b011a55b07672e7dadd842d0319297d2201ef68ac4a0723b5f",
+          "reviewed_diff_fingerprint": "01b322fa372b9319120a3a65b9a31b19d32b6e620439ef5283ebe97663b80594",
+          "spec_material_hash": "d727e9524bf6ff1b110a24fd456f43584e2fa412c343d5e18e4f0e6c68da033e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Documented decapod.detector-qualification.v1 Rust APIs, govern gatekeeper check --format json surface, ValidationReport::apply_detector_evidence blockers, and DetectorCoverageProjection on v0.185.0 after 8fd6a0de1 merge and docs sync (#2147).",
+          "reviewed_code_fingerprint": "72ab87186b1899b011a55b07672e7dadd842d0319297d2201ef68ac4a0723b5f",
+          "reviewed_diff_fingerprint": "01b322fa372b9319120a3a65b9a31b19d32b6e620439ef5283ebe97663b80594",
+          "spec_material_hash": "54a7f7d8ffefa3277ff57152bb1dd07c912234de4f6261d23317f16ebfeed74f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Detector qualification cache and coverage accounting reuse existing local CLI, validation_runtime, and observe.validation_plan flows without modifying operational runbooks or deployment procedures; only generated v0.185.0 fingerprint metadata refreshed.",
+          "reviewed_code_fingerprint": "72ab87186b1899b011a55b07672e7dadd842d0319297d2201ef68ac4a0723b5f",
+          "reviewed_diff_fingerprint": "01b322fa372b9319120a3a65b9a31b19d32b6e620439ef5283ebe97663b80594",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Documented fail-closed anti-false-clean detector readiness gates, candidate/ruleset staleness withdrawal, advisory vs deterministic evidence separation, and zero raw secret leakage on v0.185.0 after 8fd6a0de1 merge and docs sync (#2147).",
+          "reviewed_code_fingerprint": "72ab87186b1899b011a55b07672e7dadd842d0319297d2201ef68ac4a0723b5f",
+          "reviewed_diff_fingerprint": "01b322fa372b9319120a3a65b9a31b19d32b6e620439ef5283ebe97663b80594",
+          "spec_material_hash": "4de4c311823086691aebe27deee2de98fac87eb6af6a0eb3c7a62adbb6b86f8d"
         }
       ],
-      "state": "APPROVED",
+      "state": "EXECUTING",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Qualify required detectors with positive controls and explicit observed coverage (#2147)",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "bugs_01m9gq9837cvddc5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797004680Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no new tests/*.rs files; zero raw secrets in receipts/logs; strict 1-file-per-commit checkpoint history."
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:4fef6fa4a34ecb20916f9a355fbc0e1b607b366402f2db68045ab5b9c2f0abf2",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "core_detector_qualification_5",
+          "status": "passed"
+        },
+        {
+          "name": "core_gatekeeper_81",
+          "status": "passed"
+        },
+        {
+          "name": "docs_build_sync",
+          "status": "passed"
+        },
+        {
+          "name": "docs_build_v01850",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections_11",
+          "status": "passed"
+        },
+        {
+          "name": "publication_privacy_4",
+          "status": "passed"
+        },
+        {
+          "name": "security_guarantee_assurance_2147",
+          "status": "passed"
+        },
+        {
+          "name": "validation_runtime_detector_2147",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2147_1796935287",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2147_1796935287",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:run_2147_1796935287",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2147_1796935287",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run_2147_1796935287",
+            "event_id": "event:5",
+            "intent_id": "intent:run_2147_1796935287",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:run_2147_1796935287",
+            "event_id": "event:6",
+            "intent_id": "intent:run_2147_1796935287",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:run_2147_1796935287",
+            "event_id": "event:7",
+            "intent_id": "intent:run_2147_1796935287",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "run_2147_1796935287": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "run_2147_1796935287",
+            "intent_id": "intent:run_2147_1796935287",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/gatekeeper.rs",
+                  "src/decapod/core/validation_runtime/publication_privacy.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/observability_projections/validation_plan.rs",
+                  "tests/security_guarantee_assurance_1964.rs"
                 ],
-                "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/detector_qualification.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/gatekeeper.rs",
+                  "src/decapod/core/validation_runtime/publication_privacy.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/observability_projections/validation_plan.rs",
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "tests/security_guarantee_assurance_1964.rs"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "core_detector_qualification_5",
+                  "core_gatekeeper_81",
+                  "publication_privacy_4",
+                  "validation_runtime_detector_2147",
+                  "observability_projections_11",
+                  "security_guarantee_assurance_2147"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "docs/agent/config-schema.md"
+                ],
+                "proof_refs": [
+                  "docs_build_sync"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "docs/agent/config-schema.md",
+                  "docs_build_v01850"
+                ],
+                "proof_refs": [
+                  "docs_build_v01850"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
                 "validation_findings": []
               }
             ]
@@ -1284,26 +1706,38 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "docs_build_v01850"
+      ],
       "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/gatekeeper.rs",
+        "src/decapod/core/observability_projections/validation_plan.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/publication_privacy.rs",
+        "tests/security_guarantee_assurance_1964.rs"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "intent_id": "intent:run_2147_1796935287",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/detector_qualification.rs",
+        "src/decapod/core/gatekeeper.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/validation_plan.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/publication_privacy.rs",
+        "src/decapod/lib.rs",
+        "tests/security_guarantee_assurance_1964.rs"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "run_2147_1796935287",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "bugs_01m9gq9837cvddc5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

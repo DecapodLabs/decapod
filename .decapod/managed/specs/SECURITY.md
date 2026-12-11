@@ -1,3 +1,12 @@
+## Fail-Closed Detector Qualification, Anti-False-Clean Boundaries, and Privacy-Safe Receipts (#2147)
+
+- **No false-clean readiness from blind, empty, skipped, or interrupted detectors (`src/decapod/core/detector_qualification.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/gatekeeper.rs`, `src/decapod/core/validation_runtime/publication_privacy.rs`)**:
+  - `DetectorEvidenceRecord::evaluate` and `ValidationReport::apply_detector_evidence` enforce fail-closed readiness: a required safety-critical detector that lacks a passing positive/clean control qualification matching its exact `(detector_id, detector_version, ruleset_digest, coverage_mode_digest, binary_version)`, skips material scope (`unchecked_units` or `unknown_units` non-empty), inspects zero units without a proven genuinely empty subject, encounters a misconfigured root or unreadable file, or is interrupted can never set `permits_clean_readiness = true`, `ValidationReport.ready = true`, or `publication_ready() = true`.
+  - Candidate mutations (`head_revision`, `tree_digest`, `base_revision`, `configuration_digest`, `repository`) or detector ruleset/version changes immediately withdraw stale acceptance (`DETECTOR_STALE_EVIDENCE` / `DETECTOR_STALE_CANDIDATE`), while unchanged valid evidence remains reusable.
+- **Epistemic separation and privacy confinement (`src/decapod/core/detector_qualification.rs`, `src/decapod/core/validation_runtime/publication_privacy.rs`)**:
+  - Deterministic detector receipts (`EvidenceClass::DeterministicDetector`) remain strictly separated from advisory model review (`EvidenceClass::AdvisoryModelReview`); `ReviewFindingLedger` rejects `is_fresh_model_context_only` challenges as non-proof, retains refuted hypotheses to prevent unbacked refiling, and never substitutes for deterministic detector proof.
+  - Synthetic positive controls assemble credential shapes and synthetic privacy markers strictly at runtime, `sanitize_public_text` redacts any accidental secret-shaped text before emitting scope notes or summaries, and qualification caches are written atomically with private file permissions under `.decapod/data/detector-qualification-cache.json` without ever storing raw secret values or deny-list literals.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,8 +1788,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `72ab87186b1899b011a55b07672e7dadd842d0319297d2201ef68ac4a0723b5f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

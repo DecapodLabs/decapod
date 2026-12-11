@@ -1,3 +1,11 @@
+## Required Detector Qualification, Observed Coverage Accounting, and Review-Finding Tracking (#2147)
+
+- **Reusable detector qualification and scope-accounting core (`src/decapod/core/detector_qualification.rs`, `src/decapod/core/mod.rs`)**: Introduces schema `decapod.detector-qualification.v1` (`EvidenceClass`, `CandidateBinding`, `ScopeBucket`, `ScopeAccounting`, `DetectorExecutionOutcome`, `QualificationKey`, `QualificationControlReceipt`, `DetectorEvidenceRecord`, and `ReviewFindingLedger`). Reuses cached positive/clean control qualification receipts under `.decapod/data/detector-qualification-cache.json` strictly when `(detector_id, detector_version, ruleset_digest, coverage_mode_digest, binary_version)` match exactly, and invalidates stale acceptance on any candidate (`repository`, `base_revision`, `head_revision`, `tree_digest`, `configuration_digest`), detector-version, or ruleset change.
+- **Qualified safety-critical detectors (`src/decapod/core/gatekeeper.rs`, `src/decapod/core/validation_runtime/publication_privacy.rs`)**:
+  - `gatekeeper::run_gatekeeper_qualified` qualifies the real traversal/matching path (`gatekeeper.safety`) against runtime-assembled synthetic known-bad positive controls and a clean control in disposable fixtures, distinguishes checked, unchecked (`missing_file`, `misconfigured_root`, `non_file_path`, `unreadable_or_non_utf8`, `interrupted_execution`), excluded (`deleted_staged_file`, `non_code_not_executable`), and unknown units, and preserves backwards-compatible `run_gatekeeper`.
+  - `publication_privacy::check` qualifies the real `check_patch_with_accounting`/`check_match` path (`validation.publication_privacy`) with synthetic positive, config self-definition exclusion, and clean controls, records commit/patch observed bytes and excluded lines without echoing deny-list literals, and distinguishes `NotApplicable` (empty configured ruleset) from `UnexpectedlyEmpty` or `Interrupted`.
+- **Readiness gate and validation-plan integration (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/lib.rs`, `src/decapod/cli.rs`)**: Persists `detector-qualification.json` in the per-invocation private evidence directory alongside `observations.json` and `laya-readiness.json`, attaches deterministic `detector_evidence` to `ValidationReport`, enforces `ValidationReport::apply_detector_evidence` against `current.identity` before readiness completes, upgrades `validate_gatekeeper_gate` and `decapod govern gatekeeper check` to qualified runs, and auto-discovers applicable required detectors in `observe.validation_plan` (`detector_coverage`).
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2511,7 +2519,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (165): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+149 more)
+- Core modules (166): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+150 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2520,8 +2528,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `72ab87186b1899b011a55b07672e7dadd842d0319297d2201ef68ac4a0723b5f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

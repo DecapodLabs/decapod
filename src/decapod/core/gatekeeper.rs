@@ -6,9 +6,18 @@
 //! - Secret scanning
 //! - Dangerous pattern detection
 
+use crate::core::detector_qualification::{
+    CandidateBinding, ControlRunResult, DetectorEvaluationInput, DetectorEvidenceRecord,
+    DetectorExecutionOutcome, QualificationControlReceipt, QualificationKey, ScopeAccounting,
+    qualify_or_reuse, sha256_prefixed,
+};
 use crate::core::error;
 use fancy_regex::Regex;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+
+pub const GATEKEEPER_DETECTOR_ID: &str = "gatekeeper.safety";
+pub const GATEKEEPER_DETECTOR_VERSION: &str = "1.1.0";
 
 mod runtime_credentials;
 mod rust_context;
@@ -60,6 +69,14 @@ pub struct GateResult {
     pub violations: Vec<Violation>,
 }
 
+/// Gatekeeper check result paired with candidate-bound qualification and
+/// explicit observed-coverage evidence (`#2147`).
+#[derive(Debug)]
+pub struct QualifiedGateResult {
+    pub result: GateResult,
+    pub evidence: DetectorEvidenceRecord,
+}
+
 /// Individual violation
 #[derive(Debug)]
 pub struct Violation {
@@ -90,17 +107,382 @@ impl std::fmt::Display for ViolationKind {
     }
 }
 
-/// Run all gatekeeper checks
-pub fn run_gatekeeper(
+/// Compute a deterministic ruleset digest for the active gatekeeper policy and
+/// compiled detector regexes without disclosing sensitive values.
+pub fn gatekeeper_ruleset_digest(config: &GatekeeperConfig) -> String {
+    let mut payload = format!(
+        "version={GATEKEEPER_DETECTOR_VERSION}\nmax_diff_bytes={}\nscan_secrets={}\nscan_dangerous={}\n",
+        config.max_diff_bytes, config.scan_secrets, config.scan_dangerous_patterns
+    );
+    let mut allow = config.allow_paths.clone();
+    allow.sort();
+    for p in allow {
+        payload.push_str("allow=");
+        payload.push_str(&p);
+        payload.push('\n');
+    }
+    let mut block = config.block_paths.clone();
+    block.sort();
+    for p in block {
+        payload.push_str("block=");
+        payload.push_str(&p);
+        payload.push('\n');
+    }
+    let mut protected = config.protected_paths.clone();
+    protected.sort();
+    for p in protected {
+        payload.push_str("protected=");
+        payload.push_str(&p);
+        payload.push('\n');
+    }
+    if config.scan_secrets {
+        for pat in secret_patterns() {
+            payload.push_str("secret_re=");
+            payload.push_str(pat.as_str());
+            payload.push('\n');
+        }
+        for pat in typed_password_patterns() {
+            payload.push_str("typed_pwd_re=");
+            payload.push_str(pat.as_str());
+            payload.push('\n');
+        }
+    }
+    if config.scan_dangerous_patterns {
+        for pat in dangerous_patterns() {
+            payload.push_str("danger_re=");
+            payload.push_str(pat.as_str());
+            payload.push('\n');
+        }
+    }
+    sha256_prefixed(payload.as_bytes())
+}
+
+/// Compute a deterministic coverage-mode digest describing which gatekeeper
+/// sub-detectors are active.
+pub fn gatekeeper_coverage_mode_digest(config: &GatekeeperConfig) -> String {
+    let mode = format!(
+        "secrets={};dangerous={};block_paths={};protected_paths={}",
+        config.scan_secrets,
+        config.scan_dangerous_patterns,
+        !config.block_paths.is_empty(),
+        !config.protected_paths.is_empty(),
+    );
+    sha256_prefixed(mode.as_bytes())
+}
+
+/// Qualify the real gatekeeper traversal and matching path against disposable
+/// synthetic known-bad positive controls and a legitimate clean control.
+/// Reuses cached qualification when `(detector_id, version, ruleset, coverage_mode,
+/// binary_version)` remain identical.
+pub fn qualify_gatekeeper_controls(
+    config: &GatekeeperConfig,
+    cache_path: Option<&Path>,
+) -> Result<QualificationControlReceipt, error::DecapodError> {
+    let key = QualificationKey::new(
+        GATEKEEPER_DETECTOR_ID,
+        GATEKEEPER_DETECTOR_VERSION,
+        gatekeeper_ruleset_digest(config),
+        gatekeeper_coverage_mode_digest(config),
+    );
+    qualify_or_reuse(cache_path, &key, || run_gatekeeper_control_fixtures(config))
+        .map_err(error::DecapodError::ValidationError)
+}
+
+fn run_gatekeeper_control_fixtures(config: &GatekeeperConfig) -> Result<ControlRunResult, String> {
+    let tmp = tempfile::tempdir().map_err(|e| format!("tempdir failed: {e}"))?;
+    let mut pos_paths = Vec::new();
+    let mut expected_secret = false;
+    let mut expected_dangerous = false;
+
+    if config.scan_secrets {
+        expected_secret = true;
+        // Assemble synthetic credential shape at runtime so source tree contains
+        // no credential-shaped literal.
+        let synthetic_line = format!(
+            "pub const CONTROL_TOKEN: &str = \"{}{}\";\n",
+            "AKIA",
+            "0".repeat(16)
+        );
+        let rel = PathBuf::from("positive_secret_control.rs");
+        std::fs::write(tmp.path().join(&rel), synthetic_line)
+            .map_err(|e| format!("write secret positive control failed: {e}"))?;
+        pos_paths.push(rel);
+    }
+
+    if config.scan_dangerous_patterns {
+        expected_dangerous = true;
+        let synthetic_script = "#!/bin/sh\neval $SYNTH_CONTROL_CMD\n";
+        let rel = PathBuf::from("positive_dangerous_control.sh");
+        std::fs::write(tmp.path().join(&rel), synthetic_script)
+            .map_err(|e| format!("write dangerous positive control failed: {e}"))?;
+        pos_paths.push(rel);
+    }
+
+    if pos_paths.is_empty() {
+        let rel = PathBuf::from(".env");
+        std::fs::write(tmp.path().join(&rel), "BENIGN=1\n")
+            .map_err(|e| format!("write path positive control failed: {e}"))?;
+        pos_paths.push(rel);
+    }
+
+    let (pos_violations, pos_scope) = execute_gatekeeper_scan(tmp.path(), &pos_paths, 0, config)
+        .map_err(|e| format!("positive control execution failed: {e}"))?;
+
+    let secret_ok = !expected_secret
+        || pos_violations
+            .iter()
+            .any(|v| v.kind == ViolationKind::SecretDetected);
+    let dangerous_ok = !expected_dangerous
+        || pos_violations
+            .iter()
+            .any(|v| v.kind == ViolationKind::DangerousPattern);
+    let path_ok = (expected_secret || expected_dangerous) || !pos_violations.is_empty();
+    let positive_control_detected =
+        secret_ok && dangerous_ok && path_ok && !pos_scope.has_incomplete_or_unknown();
+
+    let clean_rel = PathBuf::from("clean_control.rs");
+    std::fs::write(
+        tmp.path().join(&clean_rel),
+        "pub fn clean_control_add(a: u64, b: u64) -> u64 {\n    a.saturating_add(b)\n}\n",
+    )
+    .map_err(|e| format!("write clean control failed: {e}"))?;
+    let (clean_violations, clean_scope) =
+        execute_gatekeeper_scan(tmp.path(), &[clean_rel], 0, config)
+            .map_err(|e| format!("clean control execution failed: {e}"))?;
+    let clean_control_clean =
+        clean_violations.is_empty() && !clean_scope.has_incomplete_or_unknown();
+
+    Ok(ControlRunResult {
+        positive_control_detected,
+        clean_control_clean,
+        positive_control_observed_units: pos_scope.observed_unit_count,
+        clean_control_observed_units: clean_scope.observed_unit_count,
+        control_summary: format!(
+            "positive_detected={positive_control_detected} (units={}), clean_passed={clean_control_clean} (units={})",
+            pos_scope.observed_unit_count, clean_scope.observed_unit_count
+        ),
+    })
+}
+
+/// Run gatekeeper checks with positive/clean control qualification and explicit
+/// checked/unchecked/excluded/unknown scope accounting (`#2147`).
+pub fn run_gatekeeper_qualified(
     repo_root: &Path,
     paths: &[PathBuf],
     diff_bytes: u64,
     config: &GatekeeperConfig,
-) -> Result<GateResult, error::DecapodError> {
+    candidate_binding: CandidateBinding,
+    cache_path: Option<&Path>,
+    interrupted: bool,
+) -> Result<QualifiedGateResult, error::DecapodError> {
+    let ruleset_digest = gatekeeper_ruleset_digest(config);
+    let coverage_mode_digest = gatekeeper_coverage_mode_digest(config);
+
+    if interrupted {
+        let mut scope =
+            ScopeAccounting::new(format!("gatekeeper_paths:{}", paths.len()), paths.len());
+        scope.push_unchecked(
+            ".",
+            "interrupted_execution",
+            "gatekeeper scan was interrupted before completing its declared scope",
+        );
+        let evidence = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+            detector_id: GATEKEEPER_DETECTOR_ID.to_string(),
+            detector_version: GATEKEEPER_DETECTOR_VERSION.to_string(),
+            ruleset_digest,
+            coverage_mode_digest,
+            required: true,
+            safety_critical: true,
+            candidate_binding,
+            qualification: None,
+            scope,
+            raw_outcome: DetectorExecutionOutcome::Interrupted {
+                reason: "gatekeeper scan interrupted before completing declared scope".to_string(),
+            },
+        });
+        return Ok(QualifiedGateResult {
+            result: GateResult {
+                passed: false,
+                violations: Vec::new(),
+            },
+            evidence,
+        });
+    }
+
+    let qualification = match qualify_gatekeeper_controls(config, cache_path) {
+        Ok(receipt) => Some(receipt),
+        Err(err) => {
+            let mut scope =
+                ScopeAccounting::new(format!("gatekeeper_paths:{}", paths.len()), paths.len());
+            scope.push_unknown(
+                ".",
+                "qualification_error",
+                format!("control qualification failed to execute: {err}"),
+            );
+            let evidence = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+                detector_id: GATEKEEPER_DETECTOR_ID.to_string(),
+                detector_version: GATEKEEPER_DETECTOR_VERSION.to_string(),
+                ruleset_digest,
+                coverage_mode_digest,
+                required: true,
+                safety_critical: true,
+                candidate_binding,
+                qualification: None,
+                scope,
+                raw_outcome: DetectorExecutionOutcome::QualificationFailed {
+                    reason: format!("gatekeeper control qualification failed: {err}"),
+                },
+            });
+            return Ok(QualifiedGateResult {
+                result: GateResult {
+                    passed: false,
+                    violations: Vec::new(),
+                },
+                evidence,
+            });
+        }
+    };
+
+    if !repo_root.exists() || !repo_root.is_dir() {
+        let mut scope =
+            ScopeAccounting::new(format!("gatekeeper_paths:{}", paths.len()), paths.len());
+        scope.push_unchecked(
+            ".",
+            "misconfigured_root",
+            "declared repository root does not exist or is not a directory",
+        );
+        let evidence = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+            detector_id: GATEKEEPER_DETECTOR_ID.to_string(),
+            detector_version: GATEKEEPER_DETECTOR_VERSION.to_string(),
+            ruleset_digest,
+            coverage_mode_digest,
+            required: true,
+            safety_critical: true,
+            candidate_binding,
+            qualification,
+            scope,
+            raw_outcome: DetectorExecutionOutcome::Clean,
+        });
+        return Ok(QualifiedGateResult {
+            result: GateResult {
+                passed: false,
+                violations: Vec::new(),
+            },
+            evidence,
+        });
+    }
+
+    if paths.is_empty() && diff_bytes <= config.max_diff_bytes {
+        let mut scope = ScopeAccounting::new("gatekeeper_paths:0", 0);
+        scope.genuinely_empty_subject = true;
+        scope.empty_subject_reason =
+            Some("no staged or declared paths in gatekeeper scan scope".to_string());
+        let evidence = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+            detector_id: GATEKEEPER_DETECTOR_ID.to_string(),
+            detector_version: GATEKEEPER_DETECTOR_VERSION.to_string(),
+            ruleset_digest,
+            coverage_mode_digest,
+            required: true,
+            safety_critical: true,
+            candidate_binding,
+            qualification,
+            scope,
+            raw_outcome: DetectorExecutionOutcome::Clean,
+        });
+        let passed = evidence.permits_clean_readiness;
+        return Ok(QualifiedGateResult {
+            result: GateResult {
+                passed,
+                violations: Vec::new(),
+            },
+            evidence,
+        });
+    }
+
+    let (violations, scope) = execute_gatekeeper_scan(repo_root, paths, diff_bytes, config)?;
+    let raw_outcome = if violations.is_empty() {
+        DetectorExecutionOutcome::Clean
+    } else {
+        let summary = summarize_violations_redacted(&violations);
+        DetectorExecutionOutcome::ViolationDetected {
+            finding_count: violations.len(),
+            summary,
+        }
+    };
+
+    let evidence = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: GATEKEEPER_DETECTOR_ID.to_string(),
+        detector_version: GATEKEEPER_DETECTOR_VERSION.to_string(),
+        ruleset_digest,
+        coverage_mode_digest,
+        required: true,
+        safety_critical: true,
+        candidate_binding,
+        qualification,
+        scope,
+        raw_outcome,
+    });
+    let passed = violations.is_empty() && evidence.permits_clean_readiness;
+    Ok(QualifiedGateResult {
+        result: GateResult { passed, violations },
+        evidence,
+    })
+}
+
+fn summarize_violations_redacted(violations: &[Violation]) -> String {
+    let mut secret_count = 0usize;
+    let mut dangerous_count = 0usize;
+    let mut blocked_count = 0usize;
+    let mut protected_count = 0usize;
+    let mut diff_count = 0usize;
+    for v in violations {
+        match v.kind {
+            ViolationKind::SecretDetected => secret_count += 1,
+            ViolationKind::DangerousPattern => dangerous_count += 1,
+            ViolationKind::PathBlocked => blocked_count += 1,
+            ViolationKind::ProtectedPath => protected_count += 1,
+            ViolationKind::DiffTooLarge => diff_count += 1,
+        }
+    }
+    format!(
+        "secrets={secret_count}, dangerous={dangerous_count}, blocked_paths={blocked_count}, protected_paths={protected_count}, diff_limit={diff_count}"
+    )
+}
+
+fn git_staged_deleted_paths(repo_root: &Path) -> BTreeSet<PathBuf> {
+    let Ok(output) = std::process::Command::new("git")
+        .args(["diff", "--cached", "--name-only", "--diff-filter=D", "-z"])
+        .current_dir(repo_root)
+        .output()
+    else {
+        return BTreeSet::new();
+    };
+    if !output.status.success() {
+        return BTreeSet::new();
+    }
+    output
+        .stdout
+        .split(|b| *b == 0)
+        .filter(|entry| !entry.is_empty())
+        .map(|entry| PathBuf::from(String::from_utf8_lossy(entry).into_owned()))
+        .collect()
+}
+
+fn execute_gatekeeper_scan(
+    repo_root: &Path,
+    paths: &[PathBuf],
+    diff_bytes: u64,
+    config: &GatekeeperConfig,
+) -> Result<(Vec<Violation>, ScopeAccounting), error::DecapodError> {
     // Embedded native source is part of an explicit Rust scan. A missing or
     // dynamically constructed include must never turn that scan into a pass.
     let expanded_paths = source_dependencies::expand(repo_root, paths)?;
-    let paths = expanded_paths.paths.as_slice();
+    let expanded = expanded_paths.paths.as_slice();
+    let mut scope = ScopeAccounting::new(
+        format!("gatekeeper_paths:{}", expanded.len()),
+        expanded.len(),
+    );
+    let staged_deleted = git_staged_deleted_paths(repo_root);
     let mut violations = Vec::new();
 
     // Check diff size
@@ -116,8 +498,10 @@ pub fn run_gatekeeper(
         });
     }
 
-    // Check paths
-    for path in paths {
+    let mut readable_paths = Vec::new();
+
+    // Check paths and classify coverage explicitly (checked vs excluded vs unchecked)
+    for path in expanded {
         let path_str = path.to_string_lossy();
 
         for pattern in &config.protected_paths {
@@ -142,22 +526,109 @@ pub fn run_gatekeeper(
                 });
             }
         }
+
+        let full_path = repo_root.join(path);
+        if !full_path.exists() {
+            if staged_deleted.contains(path) {
+                scope.push_excluded(
+                    path_str.as_ref(),
+                    "deleted_staged_file",
+                    "staged deletion verified against path policy; no file bytes remain to scan",
+                );
+            } else {
+                scope.push_unchecked(
+                    path_str.as_ref(),
+                    "missing_file",
+                    "declared path does not exist under repository root",
+                );
+            }
+            continue;
+        }
+        if !full_path.is_file() {
+            scope.push_unchecked(
+                path_str.as_ref(),
+                "non_file_path",
+                "declared path is not a regular file",
+            );
+            continue;
+        }
+        match std::fs::read_to_string(&full_path) {
+            Ok(content) => {
+                scope.observed_unit_count += 1;
+                scope.observed_bytes += content.len() as u64;
+                readable_paths.push(path.clone());
+            }
+            Err(_) => {
+                scope.push_unchecked(
+                    path_str.as_ref(),
+                    "unreadable_or_non_utf8",
+                    "declared file could not be read as UTF-8 text",
+                );
+            }
+        }
+    }
+
+    // If all declared paths were explicitly authorized staged deletions, the
+    // content-scan subject is genuinely empty (path policy still ran above).
+    if !expanded.is_empty()
+        && scope.observed_unit_count == 0
+        && !scope.has_incomplete_or_unknown()
+        && scope.excluded_units.len() == expanded.len()
+    {
+        scope.genuinely_empty_subject = true;
+        scope.empty_subject_reason = Some(
+            "all declared paths are staged deletions verified against path policy".to_string(),
+        );
     }
 
     // Secret scanning
     if config.scan_secrets {
-        violations.extend(scan_for_secrets(repo_root, paths)?);
+        violations.extend(scan_for_secrets(repo_root, &readable_paths)?);
     }
 
     // Dangerous pattern detection
     if config.scan_dangerous_patterns {
+        let code_extensions = ["rs", "py", "js", "ts", "sh", "bash", "zsh"];
+        for path in &readable_paths {
+            let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+            let dockerfile = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name == "Dockerfile" || name.starts_with("Dockerfile."));
+            let full_path = repo_root.join(path);
+            let starts_shebang = std::fs::read(&full_path)
+                .map(|b| b.starts_with(b"#!"))
+                .unwrap_or(false);
+            if !code_extensions.contains(&ext)
+                && !dockerfile
+                && !expanded_paths.included.contains(path)
+                && !starts_shebang
+            {
+                scope.push_excluded(
+                    path.to_string_lossy().as_ref(),
+                    "non_code_not_executable",
+                    "dangerous-pattern scan excluded non-code non-executable file; secret and path checks still applied",
+                );
+            }
+        }
         violations.extend(scan_for_dangerous_patterns(
             repo_root,
-            paths,
+            &readable_paths,
             &expanded_paths.included,
         )?);
     }
 
+    Ok((violations, scope))
+}
+
+/// Run all gatekeeper checks
+pub fn run_gatekeeper(
+    repo_root: &Path,
+    paths: &[PathBuf],
+    diff_bytes: u64,
+    config: &GatekeeperConfig,
+) -> Result<GateResult, error::DecapodError> {
+    let (violations, _scope) = execute_gatekeeper_scan(repo_root, paths, diff_bytes, config)?;
     let passed = violations.is_empty();
     Ok(GateResult { passed, violations })
 }

@@ -1872,6 +1872,7 @@ fn late_verdict_write_failure_revokes_readiness_and_pr_instructions() {
         ),
         stage_dispositions: Vec::new(),
         blockers: Vec::new(),
+        detector_evidence: Vec::new(),
         evidence_path: Some(directory.path().to_owned()),
     };
     let report = report.finish(Ok(()));
@@ -2432,6 +2433,7 @@ fn native_completion_write_failures_never_publish_success_artifacts() {
                 ),
                 stage_dispositions: Vec::new(),
                 blockers: Vec::new(),
+                detector_evidence: Vec::new(),
                 evidence_path: Some(directory.path().to_owned()),
             }
             .finish(result);
@@ -2526,6 +2528,167 @@ fn github_source_ci_requires_an_independent_strict_policy() {
             error
                 .to_string()
                 .contains("GITHUB_SOURCE_CI_POLICY_UNSUPPORTED")
+        );
+    }
+}
+
+#[test]
+fn validation_report_apply_detector_evidence_blocks_false_clean_and_stale_2147() {
+    use crate::core::detector_qualification::{
+        CandidateBinding, ControlRunResult, DetectorEvaluationInput, DetectorEvidenceRecord,
+        DetectorExecutionOutcome, QualificationControlReceipt, QualificationKey, ScopeAccounting,
+    };
+
+    let binding = CandidateBinding {
+        repository: "DecapodLabs/decapod".to_string(),
+        base_revision: "1".repeat(40),
+        head_revision: "2".repeat(40),
+        tree_digest: "sha256:t1".to_string(),
+        configuration_digest: "sha256:c1".to_string(),
+    };
+    let key = QualificationKey::new("gatekeeper.safety", "1.1.0", "sha256:r1", "sha256:m1");
+    let pass_qual = QualificationControlReceipt::from_run(
+        key.clone(),
+        ControlRunResult {
+            positive_control_detected: true,
+            clean_control_clean: true,
+            positive_control_observed_units: 1,
+            clean_control_observed_units: 1,
+            control_summary: "controls passed".to_string(),
+        },
+    );
+    let make_green = || ValidationReport {
+        observed_path: super::super::trajectory::path::Judgment::unavailable(false, "fixture"),
+        completed_evidence: None,
+        ready: true,
+        proof_ready: true,
+        laya_readiness: None,
+        scope: READINESS_SCOPE,
+        target: None,
+        resolved_targets: Vec::new(),
+        agent_guidance: ValidationGuidance::for_outcome(true),
+        stage_dispositions: Vec::new(),
+        blockers: Vec::new(),
+        detector_evidence: Vec::new(),
+        evidence_path: None,
+    };
+
+    // Valid qualified evidence with observed units preserves readiness.
+    let mut good_scope = ScopeAccounting::new("staged:2", 2);
+    good_scope.observed_unit_count = 2;
+    good_scope.observed_bytes = 256;
+    let good = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(pass_qual.clone()),
+        scope: good_scope.clone(),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let mut rep = make_green();
+    assert!(!rep.apply_detector_evidence(std::slice::from_ref(&good), Some(&binding)));
+    assert!(rep.ready);
+    assert!(rep.publication_ready());
+
+    // Changed candidate withdraws stale acceptance.
+    let mut moved = binding.clone();
+    moved.head_revision = "3".repeat(40);
+    let mut rep_stale = make_green();
+    assert!(rep_stale.apply_detector_evidence(std::slice::from_ref(&good), Some(&moved)));
+    assert!(!rep_stale.ready);
+    assert!(!rep_stale.proof_ready);
+    assert!(!rep_stale.publication_ready());
+    assert!(
+        rep_stale
+            .blockers
+            .iter()
+            .any(|b| b.code == "DETECTOR_STALE_EVIDENCE")
+    );
+
+    // Unexpectedly empty coverage, incomplete scope, failed control, and interrupted run all block readiness.
+    let unexpectedly_empty = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(pass_qual.clone()),
+        scope: ScopeAccounting::new("staged:3", 3),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let mut incomplete_scope = good_scope.clone();
+    incomplete_scope.push_unchecked("src/missing.rs", "missing_file", "not found");
+    let incomplete = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(pass_qual),
+        scope: incomplete_scope,
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let bad_ctrl = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(QualificationControlReceipt::from_run(
+            key.clone(),
+            ControlRunResult {
+                positive_control_detected: false,
+                clean_control_clean: true,
+                positive_control_observed_units: 1,
+                clean_control_observed_units: 1,
+                control_summary: "positive control missed".to_string(),
+            },
+        )),
+        scope: good_scope.clone(),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let interrupted = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: None,
+        scope: good_scope,
+        raw_outcome: DetectorExecutionOutcome::Interrupted {
+            reason: "cancelled".to_string(),
+        },
+    });
+
+    for (record, expected_code) in [
+        (unexpectedly_empty, "DETECTOR_UNEXPECTEDLY_EMPTY"),
+        (incomplete, "DETECTOR_INCOMPLETE_SCOPE"),
+        (bad_ctrl, "DETECTOR_QUALIFICATION_FAILED"),
+        (interrupted, "DETECTOR_INTERRUPTED"),
+    ] {
+        let mut r = make_green();
+        assert!(r.apply_detector_evidence(&[record], Some(&binding)));
+        assert!(!r.ready, "expected ready=false for {expected_code}");
+        assert!(
+            !r.publication_ready(),
+            "expected publication_ready=false for {expected_code}"
+        );
+        assert!(
+            r.blockers.iter().any(|b| b.code == expected_code),
+            "missing blocker {expected_code}: {:?}",
+            r.blockers
         );
     }
 }

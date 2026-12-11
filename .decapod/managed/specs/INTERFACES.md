@@ -1,3 +1,12 @@
+## Detector Qualification, Observed Coverage, and Review-Finding Contracts (#2147)
+
+- **Core Rust contract (`src/decapod/core/detector_qualification.rs`)**: Exports `DETECTOR_QUALIFICATION_SCHEMA` (`"decapod.detector-qualification.v1"`), `EvidenceClass` (`deterministic_detector` | `advisory_model_review`), `CandidateBinding`, `ScopeBucket` (`checked` | `unchecked` | `excluded` | `unknown`), `ScopeAccounting`, `DetectorExecutionOutcome` (`clean` | `violation_detected` | `unexpectedly_empty` | `incomplete_scope` | `qualification_failed` | `interrupted` | `unavailable` | `not_applicable`), `QualificationKey`, `QualificationControlReceipt`, `qualify_or_reuse`, `DetectorEvidenceRecord::{evaluate, verify_applicability, to_blockers}`, and `ReviewFindingLedger::{record_rejected_hypothesis, evaluate_challenge, substitutes_for_deterministic_detector_proof}`.
+- **Gatekeeper CLI & library surface (`src/decapod/core/gatekeeper.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `gatekeeper::run_gatekeeper_qualified`, `gatekeeper::qualify_gatekeeper_controls`, `gatekeeper_ruleset_digest`, `gatekeeper_coverage_mode_digest`, and optional `--format text|json` on `decapod govern gatekeeper check`, returning structured `{ passed, violation_count, violations, evidence }` in JSON mode and compact observed-coverage + qualification status in text mode while failing closed whenever `!evidence.permits_clean_readiness`.
+- **Validation runtime & observability projections (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections.rs`)**:
+  - Adds additive `detector_evidence: Vec<DetectorEvidenceRecord>` and `ValidationReport::apply_detector_evidence(&mut self, records, current_binding)` on `ValidationReport`, emitting deterministic blocker codes (`DETECTOR_QUALIFICATION_FAILED`, `DETECTOR_UNEXPECTEDLY_EMPTY`, `DETECTOR_INCOMPLETE_SCOPE`, `DETECTOR_INTERRUPTED`, `DETECTOR_UNAVAILABLE`, `DETECTOR_VIOLATION_DETECTED`, `DETECTOR_STALE_EVIDENCE`).
+  - Adds `DetectorCoverageProjection`, `ValidationPlanProjection.detector_coverage`, and `project_validation_plan_with_detectors` so ordinary agents automatically discover applicable required detectors (`gatekeeper.safety`, `validation.publication_privacy`) through `observe.validation_plan` without manual workflow selection.
+- **Verification suites (`tests/security_guarantee_assurance_1964.rs`, `tests/unit/core/gatekeeper_tests.rs`, `tests/unit/core/publication_privacy_tests.rs`, `src/decapod/core/validation_runtime/tests.rs`)**: Covers positive/clean control qualification, cache reuse and ruleset/version invalidation, misconfigured roots, missing/unreadable files, unexpectedly empty coverage, interrupted execution, authorized staged deletions, candidate staleness withdrawal, ordinary CLI discovery/failure/fix/retest workflow, and review-finding rejected-hypothesis retention.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3106,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `72ab87186b1899b011a55b07672e7dadd842d0319297d2201ef68ac4a0723b5f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
