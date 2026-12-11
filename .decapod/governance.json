@@ -1104,7 +1104,14 @@
     "claim:boundary-defect-reconciliation-2146": {
       "statement": "Local and structural defects are represented as evidence-backed dispositions on existing governed obligations, plans, and trajectories; cross-boundary defects route to their authorized boundary owner without silent custody expansion, policy rewrite, cross-agent completion claims, or unrelated-task movement; and upstream dependency, observation, contract/spec, or boundary-defect changes deterministically invalidate dependent proof while preserving historical evidence and leaving unrelated proofs unaffected.",
       "falsifier": "A diagnosing agent silently expands custody, rewrites accepted policy, declares another agent complete, or moves a defect to an unrelated task; a falsely green downstream proof satisfies readiness after an upstream dependency/observation/contract/boundary-defect change without fresh re-earning; an unrelated proof is arbitrarily discarded; or a reachable contradictory/stuck governed phase state is accepted without typed error and legal recovery.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/plan_governance.rs",
+        "tests/obligation_ledger_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1112,6 +1119,11 @@
       "id": "chk-2146-journal-init",
       "summary": "chore(govern): initialize #2146 governance journal, plan, and claim",
       "input_digest": "sha256:6f0da08d061ea703f162b421367782556df24b2c875c33e3b8b11388646f9761"
+    },
+    {
+      "id": "chk-2146-final-govern",
+      "summary": "chore(govern): record #2146 spec reviews, claim evidence, trajectory, and final checkpoint",
+      "input_digest": "sha256:1b976bd7a900deb7ecc5f5657dbe6d9fc58464d2ea85d86499178ede90c16834"
     }
   ],
   "intents": {
@@ -1151,6 +1163,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2146 owning-boundary defect dispositions, dependent proof invalidation, and governed lifecycle assessment across obligation_ledger.rs, plan_governance.rs, trajectory.rs, and merge_reconcile.rs.",
+          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
+          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
+          "spec_material_hash": "4193ac19b5c0721985f0b02c864331f5240f565e2a06d4e4bc855f0e2ff3e722"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2146 versioned schemas (decapod.boundary-defect-reconciliation.v1, decapod.dependent-proof-invalidation.v1, decapod.lifecycle-state-assessment.v1), new InvalidationReason variants, Rust evaluators, and additive optional fields on GovernedPlan and TrajectoryArtifact.",
+          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
+          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
+          "spec_material_hash": "ba7e09ec747c2645d8b9b7dcc773c2e05518e3b943e5aa088853cc3063e08f8b"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No CLI subcommands, deployment runbooks, background jobs, or operational procedures changed for #2146; only the generated codebase attestation fingerprint in OPERATIONS.md was refreshed.",
+          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
+          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented #2146 fail-closed custody guardrails refusing silent custody expansion, unauthorized policy rewrites, cross-agent completion declarations, unrelated-task defect moves, model-rating-only proof, and falsely green stale downstream proofs.",
+          "reviewed_code_fingerprint": "a65bca1557221efe71dbf7506fd820d94d394e56f3960d5b0c1e9d26e4667636",
+          "reviewed_diff_fingerprint": "33bdb980af50309b17d6d99a6e99c6c8895322b6f31a5fa9a0c7217ab6825a3c",
+          "spec_material_hash": "d9de916dc630a74fe8db95352ce2b25d354e1d193d27bda24f708e63fd012e3c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Reconcile defects at their owning boundary and invalidate dependent proof (#2146)",
@@ -1159,14 +1205,39 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796959916Z"
+      "updated_at": "1796962581Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:fa3304a8122d26302f33b13315da976c8790a57da03dcbb50f75c34a0290e34d",
-      "checks": [],
+      "artifact_hash": "sha256:7bbd63d07a5cad64a4cf1c089f87e84fca5b8632beeebbee30425da6dc1ae830",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_governance_document",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_obligation_ledger",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_plan_governance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_trajectory",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1188,10 +1259,17 @@
             "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9HJ6MVWG1K2S0ZGNM32159W",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9HJ6MVWG1K2S0ZGNM32159W": {
@@ -1216,6 +1294,34 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/trajectory.rs",
+                  "src/decapod/core/governance_document/merge_reconcile.rs",
+                  "tests/obligation_ledger_tests.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "tests/obligation_ledger_tests.rs: 17/17 passed including 5 #2146 boundary reconciliation, dependent invalidation, and lifecycle tests",
+                  "tests/unit/plan_governance_tests.rs: 29/29 passed including 2 #2146 contradictory phase recovery and plan defect disposition tests",
+                  "cargo clippy --all-targets -- -D warnings: 0 warnings, 0 errors"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cargo_test_obligation_ledger",
+                  "cargo_test_plan_governance",
+                  "cargo_test_governance_document",
+                  "cargo_test_trajectory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1223,7 +1329,11 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo clippy --all-targets -- -D warnings: 0 warnings, 0 errors",
+        "tests/obligation_ledger_tests.rs: 17/17 passed including 5 #2146 boundary reconciliation, dependent invalidation, and lifecycle tests",
+        "tests/unit/plan_governance_tests.rs: 29/29 passed including 2 #2146 contradictory phase recovery and plan defect disposition tests"
+      ],
       "inspected_files": [
         "src/decapod/core/fleet_coord.rs",
         "src/decapod/core/governance_document/merge_reconcile.rs",
@@ -1233,7 +1343,14 @@
         "src/decapod/plan_governance.rs"
       ],
       "intent_id": "intent:change_01M9HJ6MQ405J1RTHHHMKP5MVY",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/core/governance_document/merge_reconcile.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/trajectory.rs",
+        "src/decapod/plan_governance.rs",
+        "tests/obligation_ledger_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
