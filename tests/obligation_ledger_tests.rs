@@ -2278,7 +2278,10 @@ fn issue_2036_completion_report_green_but_wrong_non_coverage_and_unresolved_ques
         },
     );
     assert!(!green_but_wrong.overall_admissible);
-    assert_eq!(green_but_wrong.outcome_proof.status, DimensionStatus::Failed);
+    assert_eq!(
+        green_but_wrong.outcome_proof.status,
+        DimensionStatus::Failed
+    );
     assert_eq!(
         green_but_wrong.mandatory_uncovered_obligations,
         vec!["obl:jurisdiction-tax-exempt-boundary".to_string()]
@@ -2316,7 +2319,9 @@ fn issue_2036_completion_report_green_but_wrong_non_coverage_and_unresolved_ques
                     "obl:jurisdiction-tax-exempt-boundary".into(),
                 ],
                 does_not_establish: vec![],
-                unverified_environmental_assumptions: vec!["live_rate_provider_availability".into()],
+                unverified_environmental_assumptions: vec![
+                    "live_rate_provider_availability".into(),
+                ],
                 out_of_scope_properties: vec!["pdf_invoice_layout".into()],
                 evidence_producer: Some("independent_ci_or_harness".into()),
                 command_ref: Some("cargo test --test tax_behavioral".into()),
@@ -2335,7 +2340,10 @@ fn issue_2036_completion_report_green_but_wrong_non_coverage_and_unresolved_ques
         },
     );
     assert!(!unresolved_q.overall_admissible);
-    assert_eq!(unresolved_q.outcome_proof.status, DimensionStatus::NotProven);
+    assert_eq!(
+        unresolved_q.outcome_proof.status,
+        DimensionStatus::NotProven
+    );
     assert!(
         unresolved_q
             .open_challenge_blockers
@@ -2355,7 +2363,9 @@ fn issue_2036_completion_report_green_but_wrong_non_coverage_and_unresolved_ques
                     "obl:jurisdiction-tax-exempt-boundary".into(),
                 ],
                 does_not_establish: vec!["unstated_human_semantic_intent".into()],
-                unverified_environmental_assumptions: vec!["live_rate_provider_availability".into()],
+                unverified_environmental_assumptions: vec![
+                    "live_rate_provider_availability".into(),
+                ],
                 out_of_scope_properties: vec!["pdf_invoice_layout".into()],
                 evidence_producer: Some("independent_ci_or_harness".into()),
                 command_ref: Some("cargo test --test tax_behavioral".into()),
