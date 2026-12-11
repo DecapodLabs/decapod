@@ -212,6 +212,12 @@ pub enum GrantRejectionReason {
     AcceptedPolicyUnavailable {
         detail: String,
     },
+    LocalStoreContention {
+        store: String,
+        operation: String,
+        detail: String,
+        retry_guidance: String,
+    },
 }
 
 impl GrantRejectionReason {
@@ -226,6 +232,7 @@ impl GrantRejectionReason {
             Self::ApprovalRequired { .. }
             | Self::ProtectedPathApprovalRequired { .. }
             | Self::AcceptedPolicyUnavailable { .. }
+            | Self::LocalStoreContention { .. }
             | Self::LeaseMissingOrUnspecified { .. } => GrantDecision::Unproven,
             _ => GrantDecision::Denied,
         }
@@ -352,6 +359,14 @@ impl GrantRejectionReason {
             Self::AcceptedPolicyUnavailable { detail } => {
                 format!("GRANT_ACCEPTED_POLICY_UNAVAILABLE: {detail}")
             }
+            Self::LocalStoreContention {
+                store,
+                operation,
+                detail,
+                retry_guidance,
+            } => format!(
+                "LOCAL_STORE_READ_CONTENTION ({store} store during '{operation}'): {detail} {retry_guidance}"
+            ),
         }
     }
 }
@@ -1663,24 +1678,42 @@ fn evaluate_grant(
         } else {
             let todo_db = todo_db_path(store_root);
             if todo_db.exists() {
-                let eval_res = broker.with_conn(
-                    &todo_db,
-                    "decapod",
-                    None,
-                    "effective_grant.todo_inspect",
-                    |conn| {
-                        let task = load_task_custody_row(conn, task_id)?;
-                        let all_events = query_all_on_conn(conn, events::TODO)?;
-                        let policies = extract_delegation_policies(&all_events);
-                        let reservations = extract_delegation_reservations(&all_events);
-                        let ancestors = if let Some(t) = &task {
-                            collect_ancestor_chain(conn, t)?
-                        } else {
-                            Vec::new()
-                        };
-                        Ok((task, ancestors, policies, reservations))
-                    },
-                );
+                let inspect_todo = |conn: &crate::core::db::Connection| {
+                    if !conn.has_table("tasks")? {
+                        return Ok((None, Vec::new(), Vec::new(), Vec::new()));
+                    }
+                    let task = load_task_custody_row(conn, task_id)?;
+                    let all_events = if conn.has_table("events")? {
+                        query_all_on_conn(conn, events::TODO)?
+                    } else {
+                        Vec::new()
+                    };
+                    let policies = extract_delegation_policies(&all_events);
+                    let reservations = extract_delegation_reservations(&all_events);
+                    let ancestors = if let Some(t) = &task {
+                        collect_ancestor_chain(conn, t)?
+                    } else {
+                        Vec::new()
+                    };
+                    Ok((task, ancestors, policies, reservations))
+                };
+                let eval_res = if broker.is_cloud() {
+                    broker.with_conn(
+                        &todo_db,
+                        "decapod",
+                        None,
+                        "effective_grant.todo_inspect",
+                        inspect_todo,
+                    )
+                } else {
+                    crate::core::db::with_local_readonly_bounded(
+                        &todo_db,
+                        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+                        "govern.policy.grant.todo_inspect",
+                        "Retry `decapod govern policy grant` or inspect `decapod todo work-claim --id <id> --format json` once concurrent Local datastore transactions finish.",
+                        inspect_todo,
+                    )
+                };
                 match eval_res {
                     Ok((Some(task), ancestors, policies, reservations)) => {
                         current_task_row = Some(task.clone());
@@ -1806,6 +1839,14 @@ fn evaluate_grant(
                     Ok((None, _, _, _)) => {
                         reasons.push(GrantRejectionReason::MissingMandatoryField {
                             field: format!("task:{task_id}"),
+                        });
+                    }
+                    Err(err) if crate::core::db::is_local_store_read_contention(&err) => {
+                        reasons.push(GrantRejectionReason::LocalStoreContention {
+                            store: "todo".into(),
+                            operation: req.operation.clone(),
+                            detail: err.to_string(),
+                            retry_guidance: "Retry `decapod govern policy grant` or inspect `decapod todo work-claim --id <id> --format json` once concurrent Local datastore transactions finish.".into(),
                         });
                     }
                     Err(err) => {
@@ -1952,37 +1993,62 @@ fn evaluate_grant(
 
         if policy_db.exists() {
             let required_trust = required_trust_for_operation(&req.operation);
-            let approval_check = broker.with_conn(
-                &policy_db,
-                "decapod",
-                None,
-                "effective_grant.policy_check",
-                |conn| {
-                    let trust = actor_trust_level_on_conn(conn, &req.actor_id)?;
-                    let trust_insufficient =
-                        trust_level_to_int(&trust) < trust_level_to_int(required_trust);
-                    let hil = is_high_risk(risk_level) && trust != "core";
-                    let needs = risk_requires_approval
-                        || category_requires_approval
-                        || target_hits_protected_path
-                        || hil;
-                    let scope = req
-                        .task_id
-                        .as_deref()
-                        .filter(|s| !s.is_empty())
-                        .unwrap_or("global");
-                    let scoped_fp = derive_fingerprint(&req.operation, policy_target, scope);
-                    let has_live =
-                        check_approval_on_conn(conn, &req.operation, policy_target, "global")?
-                            || has_live_scoped_approval_on_conn(conn, &scoped_fp, scope)?;
-                    let matched_ids = if let Some(target) = policy_target {
+            let inspect_policy = |conn: &crate::core::db::Connection| {
+                let trust = if conn.has_table("agents")? {
+                    actor_trust_level_on_conn(conn, &req.actor_id)?
+                } else if matches!(req.actor_id.as_str(), "decapod" | "cli" | "operator") {
+                    "core".to_string()
+                } else {
+                    "basic".to_string()
+                };
+                let trust_insufficient =
+                    trust_level_to_int(&trust) < trust_level_to_int(required_trust);
+                let hil = is_high_risk(risk_level) && trust != "core";
+                let needs = risk_requires_approval
+                    || category_requires_approval
+                    || target_hits_protected_path
+                    || hil;
+                let scope = req
+                    .task_id
+                    .as_deref()
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or("global");
+                let scoped_fp = derive_fingerprint(&req.operation, policy_target, scope);
+                let has_approvals = conn.has_table("approvals")?;
+                let has_live = if has_approvals {
+                    check_approval_on_conn(conn, &req.operation, policy_target, "global")?
+                        || has_live_scoped_approval_on_conn(conn, &scoped_fp, scope)?
+                } else {
+                    false
+                };
+                let matched_ids = if has_approvals {
+                    if let Some(target) = policy_target {
                         exact_target_approval_ids_on_conn(conn, &req.operation, target)?
                     } else {
                         Vec::new()
-                    };
-                    Ok((trust, trust_insufficient, needs, has_live, matched_ids))
-                },
-            );
+                    }
+                } else {
+                    Vec::new()
+                };
+                Ok((trust, trust_insufficient, needs, has_live, matched_ids))
+            };
+            let approval_check = if broker.is_cloud() {
+                broker.with_conn(
+                    &policy_db,
+                    "decapod",
+                    None,
+                    "effective_grant.policy_check",
+                    inspect_policy,
+                )
+            } else {
+                crate::core::db::with_local_readonly_bounded(
+                    &policy_db,
+                    crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+                    "govern.policy.grant.policy_check",
+                    "Retry `decapod govern policy grant` once concurrent Local datastore transactions finish.",
+                    inspect_policy,
+                )
+            };
             match approval_check {
                 Ok((actor_trust, trust_insufficient, needs, has_live, matched_ids)) => {
                     approval_required = needs;
@@ -2017,6 +2083,14 @@ fn evaluate_grant(
                             });
                         }
                     }
+                }
+                Err(err) if crate::core::db::is_local_store_read_contention(&err) => {
+                    reasons.push(GrantRejectionReason::LocalStoreContention {
+                        store: "policy".into(),
+                        operation: req.operation.clone(),
+                        detail: err.to_string(),
+                        retry_guidance: "Retry `decapod govern policy grant` once concurrent Local datastore transactions finish.".into(),
+                    });
                 }
                 Err(err) => {
                     reasons.push(GrantRejectionReason::AcceptedPolicyUnavailable {
@@ -2257,12 +2331,15 @@ fn enforce_task_request_if_delegated(
     if !todo_db.exists() {
         return Ok(None);
     }
-    let should_enforce = broker.with_conn(
+    let should_enforce = crate::core::db::with_local_readonly_bounded(
         &todo_db,
-        "decapod",
-        None,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
         "effective_grant.delegation_check",
+        "Retry the governed command or inspect `decapod govern policy grant` once concurrent Local datastore transactions finish.",
         |conn| {
+            if !conn.has_table("tasks")? {
+                return Ok(false);
+            }
             let Some(task) = load_task_custody_row(conn, task_id)? else {
                 return Ok(false);
             };
@@ -2282,7 +2359,11 @@ fn enforce_task_request_if_delegated(
             if !parsed.is_advisory_paths && has_scope_restriction {
                 return Ok(true);
             }
-            let all_events = query_all_on_conn(conn, events::TODO)?;
+            let all_events = if conn.has_table("events")? {
+                query_all_on_conn(conn, events::TODO)?
+            } else {
+                Vec::new()
+            };
             let policies = extract_delegation_policies(&all_events);
             Ok(policies.iter().any(|p| {
                 p.parent_task_id == task_id || p.child_task_id.as_deref() == Some(task_id)
@@ -2312,11 +2393,11 @@ pub fn find_active_task_for_checkout(
     if !todo_db.exists() {
         return Ok(None);
     }
-    broker.with_conn(
+    crate::core::db::with_local_readonly_bounded(
         &todo_db,
-        "decapod",
-        None,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
         "effective_grant.branch_task_lookup",
+        "Retry `decapod workspace publish` or inspect `decapod todo work-claim --id <id> --format json` once concurrent Local datastore transactions finish.",
         |conn| {
             if !conn.has_table("tasks")? {
                 return Ok(None);

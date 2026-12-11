@@ -139,6 +139,14 @@
         "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
         "status": "open"
       },
+      "claim:claim-local-contention-2340": {
+        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
+        "proof_refs": [
+          "tests/concurrent_worktree_integration_1469.rs"
+        ],
+        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1131,6 +1139,11 @@
       "id": "chk-2336-final-governance",
       "summary": "chore(govern): record #2336 trajectory, claims, spec reviews, and final checkpoint",
       "input_digest": "sha256:032f488ab855808e5ba1b9cf59086f388d7a7940004efb2cad12c37a716b7def"
+    },
+    {
+      "id": "chk-2336-merge-01850",
+      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2336",
+      "input_digest": "sha256:4d7d0999f4021be312f93a0ce1cfe07ad59821c480cbe6f230f82e7863adf895"
     }
   ],
   "intents": {
