@@ -1431,6 +1431,11 @@
       "id": "cp-2128-merge-8fd6a0de1",
       "summary": "merge: reconcile origin/master (v0.185.0 8fd6a0de1 #2376) into #2128 with checkpoint",
       "input_digest": "sha256:d34885b6d684462bcd361ecc20390d3058661317ee66da0d698c915694e257ad"
+    },
+    {
+      "id": "cp-2128-v01850-reviews",
+      "summary": "chore(govern): record canonical spec reviews after v0.185.0 reconciliation (#2128)",
+      "input_digest": "sha256:d07296b252b547160daa7b662bdd0bd82221b099e467fc21ae7d0e7daf312f73"
     }
   ],
   "intents": {
@@ -1479,34 +1484,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architecture topology or subsystem boundary changes authored by #2128; v0.184.1 projection pins refreshed.",
-          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
-          "reviewed_diff_fingerprint": "a9fb785dd0b244ee8d5044cc416d1e29687ba9870935f0aafdeada974bc92e06",
-          "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
+          "reason": "No architecture topology or subsystem boundary changes authored by #2128 vs origin/master (8fd6a0de1, v0.185.0); v0.185.0 attestation pins refreshed.",
+          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
+          "reviewed_diff_fingerprint": "e345b0ba4b620015ed819e6b9b291e82a188448f1758eb6224011f1b44406029",
+          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented structured ReadinessGate failure_gate fallback metadata on READINESS_BLOCKED blockers, SAFE_READINESS_GATE_LABELS allowlist, leaf blocker precedence, and child output redaction in qa verify recover (#2128).",
-          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
-          "reviewed_diff_fingerprint": "a9fb785dd0b244ee8d5044cc416d1e29687ba9870935f0aafdeada974bc92e06",
-          "spec_material_hash": "14b6b2d201c90e94cf94dc1361236ee666205d6f812c8ff0b4ea8be6cea08c42"
+          "reason": "Documented structured ReadinessGate failure_gate fallback metadata on READINESS_BLOCKED blockers, SAFE_READINESS_GATE_LABELS allowlist, leaf blocker precedence, and child output redaction in qa verify recover (#2128) reconciled onto origin/master (8fd6a0de1, v0.185.0).",
+          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
+          "reviewed_diff_fingerprint": "e345b0ba4b620015ed819e6b9b291e82a188448f1758eb6224011f1b44406029",
+          "spec_material_hash": "04c882919310ff1b70746db1442f35cfc825c02c3113b44e356edc82c8213f0e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, lifecycle, or operator procedure changes authored by #2128; v0.184.1 projection pins refreshed.",
-          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
-          "reviewed_diff_fingerprint": "a9fb785dd0b244ee8d5044cc416d1e29687ba9870935f0aafdeada974bc92e06",
-          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+          "reason": "No deployment, lifecycle, or operator procedure changes authored by #2128 vs origin/master (8fd6a0de1, v0.185.0); v0.185.0 attestation pins refreshed.",
+          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
+          "reviewed_diff_fingerprint": "e345b0ba4b620015ed819e6b9b291e82a188448f1758eb6224011f1b44406029",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces; v0.184.1 projection pins refreshed.",
-          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
-          "reviewed_diff_fingerprint": "a9fb785dd0b244ee8d5044cc416d1e29687ba9870935f0aafdeada974bc92e06",
-          "spec_material_hash": "b68eebd5fdd810befc4e9cfc07f406acdc212092483303776fc112513fdedbad"
+          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces vs origin/master (8fd6a0de1, v0.185.0); v0.185.0 attestation pins refreshed.",
+          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
+          "reviewed_diff_fingerprint": "e345b0ba4b620015ed819e6b9b291e82a188448f1758eb6224011f1b44406029",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1517,7 +1522,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796956257Z"
+      "updated_at": "1796989889Z"
     },
     "trajectory": {
       "active_boundaries": [
