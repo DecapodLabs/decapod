@@ -1128,6 +1128,11 @@
       "id": "chk-2051-pm-final",
       "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2051",
       "input_digest": "sha256:7d9cc1ae5e468bbb70fc2ffbc1a62e0dacadf8eecb667f1d0e69ad7497d21380"
+    },
+    {
+      "id": "chk-2051-merge-2376",
+      "summary": "merge: reconcile origin/master (#2376 v0.185.0) with checkpoint",
+      "input_digest": "sha256:115ad1199ed6991e7a839cda8fccffd3dce6123a9ce7f1ffa4efd823be3f9ca2"
     }
   ],
   "intents": {
