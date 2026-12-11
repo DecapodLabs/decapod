@@ -1405,6 +1405,11 @@
       "id": "chk-reconcile-0d3b5f14aa07",
       "summary": "merge: reconcile origin/master (0d3b5f14aa07) managed spec projections and governance journal",
       "input_digest": "sha256:7fbfd52c0edbfd826db2e2d8956d04f776626f58960ef71b767f717012097d34"
+    },
+    {
+      "id": "chk-2108-post-0d3b5f14a-reviews",
+      "summary": "Record post-merge canonical spec reviews after origin/master 0d3b5f14a (#2108)",
+      "input_digest": "sha256:2331d39a641cec7d3e05f5902d00d5272fd46e85282be41e52a11b3f76218461"
     }
   ],
   "intents": {
@@ -1450,33 +1455,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md to document scratch-object read-only merge preview, preview_reconcile_merge, and deterministic projection-only workspace reconciliation in workspace_reconcile.rs (#2108).",
-          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
-          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "reason": "Re-verified #2108 architecture specs against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
+          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
           "spec_material_hash": "d21e7bf7d4a407e5b89b848222b11120482c7a78ff90fa20d053b7918fe4a1e5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md to specify decapod workspace reconcile CLI flags, workspace.reconcile RPC/interop schemas, six conflict family diagnostics, and test coverage (#2108).",
-          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
-          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "reason": "Re-verified #2108 CLI/RPC/preflight interface specs against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
+          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
           "spec_material_hash": "b356f92f6fa1c17b3e42dc557225a2f30f72770bde178d3b8ed7ad1a648fa6e3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with the post-merge preview, projection-only recovery, completed-step diagnostics, STALE_SPEC_REVIEW re-review, and validation workflow (#2108).",
-          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
-          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "reason": "Re-verified #2108 reconciliation workflow operations specs against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
+          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
           "spec_material_hash": "68cab532fcbdb4e03b0f37369e7e78a314b68ca3fa1504d9f54ab77c1bfa70b9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md to document fail-closed preview isolation, non-mutation on refusal, explicit resolution requirements for overlapping specs/reviewed config/authority drift, and concurrent base-advance abort semantics (#2108).",
-          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
-          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "reason": "Re-verified #2108 fail-closed security boundaries against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
+          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
           "spec_material_hash": "f5f20175e61d610b71672b5fce05be2687f21740760bede02d0df1c67c7c2c5d"
         }
       ],
@@ -1488,7 +1493,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796952517Z"
+      "updated_at": "1796954534Z"
     },
     "trajectory": {
       "active_boundaries": [
