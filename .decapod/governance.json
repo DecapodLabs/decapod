@@ -1158,6 +1158,11 @@
       "id": "ckpt-2043-merge-2379",
       "summary": "merge: reconcile origin/master (#2379) into #2043 with checkpoint",
       "input_digest": "sha256:2ed21bdd27b359938e9f8c5064c8fb36187cfff83a1122d277421980f3aca7d9"
+    },
+    {
+      "id": "ckpt-2043-2379-govern",
+      "summary": "chore(govern): record post-#2379 canonical spec reviews for #2043",
+      "input_digest": "sha256:04f5c682345bc232ab93a5348e00147b6c2105eb1ddd704a078947673e12b1ed"
     }
   ],
   "intents": {
@@ -1201,33 +1206,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented reflexive_assurance core module, validation_runtime/validation_rules pre-change reference integration alongside Layer A/B (#2375) and boundary reconciliation (#2377), and atomic subsequent-candidate-only promotion (#2043).",
-          "reviewed_code_fingerprint": "97d22e39dd8290cd30c76a3f7feed630bcbc0a6485129c38fa1bcc9d2ff6a417",
-          "reviewed_diff_fingerprint": "305519482100216109f998837d05aca6b317caf581c1fda6b3559439684a5f7d",
+          "reason": "Documented reflexive_assurance core module, validation_runtime/validation_rules pre-change reference integration alongside Layer A/B (#2375), boundary reconciliation (#2377), and CI base-ref isolation (#2379), plus atomic subsequent-candidate-only promotion (#2043).",
+          "reviewed_code_fingerprint": "ca3994d3833b599ae2a26fab8d1217c4c5d80af2fb612804017b3c1f2d9cf9be",
+          "reviewed_diff_fingerprint": "05748765058d1dac4ddbc9dea93764ac1d75fb321f25fbee35b297111b9476bf",
           "spec_material_hash": "4930a19c6a214bb09441fa6b2b87c1519788f9851baa7aeb471ea49e2825cc51"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented decapod.reflexive-assurance.v1 Rust API surface, typed REFLEXIVE_* blocker codes, and cataloged qualification suites in consumer_readiness.rs and policy_self_authorization_1776.rs (#2043).",
-          "reviewed_code_fingerprint": "97d22e39dd8290cd30c76a3f7feed630bcbc0a6485129c38fa1bcc9d2ff6a417",
-          "reviewed_diff_fingerprint": "305519482100216109f998837d05aca6b317caf581c1fda6b3559439684a5f7d",
+          "reviewed_code_fingerprint": "ca3994d3833b599ae2a26fab8d1217c4c5d80af2fb612804017b3c1f2d9cf9be",
+          "reviewed_diff_fingerprint": "05748765058d1dac4ddbc9dea93764ac1d75fb321f25fbee35b297111b9476bf",
           "spec_material_hash": "b979726ee7fa1be11d277860089ecc98b1bf85451729e23000a45fa33013b28d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Reflexive self-modification adjudication adds no new daemon, background worker, storage migration, or deployment/backup operational procedure; only generated codebase attestation refreshed.",
-          "reviewed_code_fingerprint": "97d22e39dd8290cd30c76a3f7feed630bcbc0a6485129c38fa1bcc9d2ff6a417",
-          "reviewed_diff_fingerprint": "305519482100216109f998837d05aca6b317caf581c1fda6b3559439684a5f7d",
+          "reviewed_code_fingerprint": "ca3994d3833b599ae2a26fab8d1217c4c5d80af2fb612804017b3c1f2d9cf9be",
+          "reviewed_diff_fingerprint": "05748765058d1dac4ddbc9dea93764ac1d75fb321f25fbee35b297111b9476bf",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented reflexive self-modification anti-self-authorization boundaries, fail-closed REFLEXIVE_REFERENCE_MISSING blocker, four-way invariant composition (#2047+#2043), and monotonic atomic promotion (#2043).",
-          "reviewed_code_fingerprint": "97d22e39dd8290cd30c76a3f7feed630bcbc0a6485129c38fa1bcc9d2ff6a417",
-          "reviewed_diff_fingerprint": "305519482100216109f998837d05aca6b317caf581c1fda6b3559439684a5f7d",
+          "reviewed_code_fingerprint": "ca3994d3833b599ae2a26fab8d1217c4c5d80af2fb612804017b3c1f2d9cf9be",
+          "reviewed_diff_fingerprint": "05748765058d1dac4ddbc9dea93764ac1d75fb321f25fbee35b297111b9476bf",
           "spec_material_hash": "b838d05f33cfb8027568ee4c1a3f1bdbb6f7dc14ac1bfe27874dddca5e7f7ada"
         }
       ],
@@ -1239,7 +1244,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967765Z"
+      "updated_at": "1796970874Z"
     },
     "trajectory": {
       "active_boundaries": [
