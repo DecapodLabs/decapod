@@ -2802,6 +2802,38 @@ pub fn record_governed_plan_defect_disposition(
         .map(|(_, verdict)| verdict)
 }
 
+pub use crate::plan_governance::{
+    AcceptanceCriterion, CriterionAuthority, CriterionProofRecordInput, CriterionRevision,
+    DeclareAcceptanceCriterionInput, EvidenceProducerClass, ReviseAcceptanceCriterionInput,
+};
+
+/// Predeclare a versioned acceptance criterion on the persisted governed plan (#2036).
+pub fn declare_governed_plan_criterion(
+    project_root: &Path,
+    input: DeclareAcceptanceCriterionInput,
+) -> Result<Vec<AcceptanceCriterion>, crate::core::error::DecapodError> {
+    crate::plan_governance::declare_acceptance_criterion(project_root, input)
+        .map(|plan| plan.acceptance_criteria)
+}
+
+/// Record executed proof for an exact version of a governed plan acceptance criterion (#2036).
+pub fn record_governed_plan_criterion_proof(
+    project_root: &Path,
+    input: CriterionProofRecordInput,
+) -> Result<Vec<AcceptanceCriterion>, crate::core::error::DecapodError> {
+    crate::plan_governance::record_criterion_proof(project_root, input)
+        .map(|plan| plan.acceptance_criteria)
+}
+
+/// Apply a versioned discovery-driven revision to a governed plan acceptance criterion (#2036).
+pub fn revise_governed_plan_criterion(
+    project_root: &Path,
+    input: ReviseAcceptanceCriterionInput,
+) -> Result<Vec<AcceptanceCriterion>, crate::core::error::DecapodError> {
+    crate::plan_governance::revise_acceptance_criterion(project_root, input)
+        .map(|plan| plan.acceptance_criteria)
+}
+
 /// Assess independent lifecycle flags on the persisted `.decapod/governance.json` plan section (#2146).
 pub fn assess_governed_plan_lifecycle_at(
     project_root: &Path,
