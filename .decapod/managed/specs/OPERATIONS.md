@@ -1,5 +1,14 @@
 # Operations
 
+## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
+
+- **Zero-impact local-first default**: Repositories without explicit verification-lane configuration experience zero change to `decapod init`, `decapod validate`, CI discovery, or release readiness. `decapod qa verify lane capabilities --json` (and RPC `verify.lane.capabilities`) executes completely offline with live adapter probes (`anneal_pilot::discover_anneal_capability`, `tear_pilot::discover_tear_capability`), performs no tool installation, creates no database on unconfigured repos, and reports `ordinary_validate_impact = "none"` and `grants_validation_or_release_readiness = false`.
+- **Running live provider obligations, inspecting evidence, and replaying counterexamples**:
+  - Run `decapod qa verify lane run --obligation <obligation.json> --provider-input <provider_input.json> --json` (or RPC `verify.lane.run` with `provider_input`) to execute live Anomaly Tear custody exploration (`tear_custody`, running in disposable `TempDir` SQLite stores with zero mutation to `.decapod/data` or repo checkouts) or ingest/adjudicate a Google Anneal Receipt Schema v3 (`anneal_receipt_v3`), persisting canonical `VerificationEvidenceRecord` entries into `.decapod/data/decapod.db` (`events::VERIFICATION`).
+  - Inspect persisted records and live drift applicability with `decapod qa verify lane inspect [--evidence-id <id>] [--provider anneal|tear] [--context <current_context.json>] --json` (or RPC `verify.lane.inspect`).
+  - Deterministically reproduce persisted Tear `tpbt1_decapod_` counterexamples in a fresh isolated disposable store with `decapod qa verify lane replay --evidence-id <id> --json` (or RPC `verify.lane.replay`).
+- **Host/pilot qualification boundaries & verification commands**: Google Anneal remains `advisory_experimental_only` on non-`x86_64-unknown-linux-gnu` hosts (`aarch64-apple-darwin` fails closed honestly without fabricating live Lean runs; synthetic qualification exercises `#1907`'s `CapacityAccountingState::conservation_holds`). Anomaly Tear CLI external binary discovery probes only an explicit pinned path or `PATH` for `tear 0.3.1` with zero auto-download, while in-process Ring 3 custody exploration runs cleanly via `cargo test --lib deterministic_verification`, `cargo test --lib anneal_pilot`, `cargo test --lib tear_pilot`, `cargo test --lib proof::tests`, `cargo test --lib verify::tests`, `cargo test --lib interop::tests`, and `cargo test --test concurrency_state_machine_2174`.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,8 +608,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
