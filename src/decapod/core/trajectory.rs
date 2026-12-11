@@ -211,6 +211,12 @@ pub struct TrajectoryArtifact {
     /// These records never grant task ownership or establish proof readiness.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub execution_checkpoints: Vec<ExecutionCheckpoint>,
+    /// Evidence-backed local vs structural defect dispositions recorded in this run (#2146).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub defect_dispositions: Vec<crate::core::obligation_ledger::DefectDispositionRecord>,
+    /// Dependency-bound proof records tracked for invalidation across revisions/observations (#2146).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub dependent_proofs: Vec<crate::core::obligation_ledger::DependentProofRecord>,
 }
 
 #[derive(Debug, Default)]
@@ -271,10 +277,35 @@ impl TrajectoryArtifact {
         });
         out.loops
             .dedup_by(|left, right| left.loop_id == right.loop_id && left.attempt == right.attempt);
+        out.defect_dispositions
+            .sort_by(|left, right| left.defect_id.cmp(&right.defect_id));
+        out.defect_dispositions
+            .dedup_by(|left, right| left.defect_id == right.defect_id);
+        out.dependent_proofs
+            .sort_by(|left, right| left.proof_id.cmp(&right.proof_id));
+        out.dependent_proofs
+            .dedup_by(|left, right| left.proof_id == right.proof_id);
         out.proof_status = compute_proof_status(&out.checks);
         out.verdicts = compute_verdicts(&out);
         out.artifact_hash.clear();
         out
+    }
+
+    /// Evaluate all dependency-bound proof records carried on this trajectory against
+    /// current dependency revisions and open defect dispositions (#2146).
+    pub fn evaluate_dependent_proofs(
+        &self,
+        current_candidate_revision: &str,
+        obligation_dependencies: &std::collections::BTreeMap<String, Vec<String>>,
+        current_revisions: &[crate::core::obligation_ledger::CurrentDependencyRevision],
+    ) -> crate::core::obligation_ledger::DependentProofInvalidationReport {
+        crate::core::obligation_ledger::evaluate_dependent_proof_invalidation(
+            current_candidate_revision,
+            obligation_dependencies,
+            current_revisions,
+            &self.defect_dispositions,
+            &self.dependent_proofs,
+        )
     }
 
     pub fn canonical_json_bytes(&self) -> Result<Vec<u8>, serde_json::Error> {
@@ -504,6 +535,8 @@ pub(crate) fn fresh_trajectory(
         artifact_hash: String::new(),
         custody,
         execution_checkpoints: Vec::new(),
+        defect_dispositions: Vec::new(),
+        dependent_proofs: Vec::new(),
     };
     let written = artifact
         .with_recomputed_hash()
