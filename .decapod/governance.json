@@ -1398,6 +1398,11 @@
       "id": "cp-2142-post-merge-reviews-2365",
       "summary": "chore(govern): record post-merge canonical spec reviews for #2142",
       "input_digest": "sha256:e11ae345ac8fe776d66338cd1d1f85d25587e86395c95c6b02f034505267534d"
+    },
+    {
+      "id": "cp-2142-merge-v01841",
+      "summary": "merge: reconcile origin/master (v0.184.1 #2370) into #2142 with checkpoint",
+      "input_digest": "sha256:d0c243089d4177bf56cd3aae812bcbd651adafa86e35a3cc0c53006cba20e41b"
     }
   ],
   "intents": {
