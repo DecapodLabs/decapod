@@ -1,5 +1,10 @@
 # Operations
 
+## Selecting Context Projection Tiers for Small-Window and Native Runtimes (#2274)
+
+- **Compact orientation (`tier: "minimal"`)**: Constrained-context models and native host runtimes call `decapod rpc --op context.resolve --params '{"tier":"minimal","task_id":"<id>","query":"<topic>","host_administered_duties":["session_lifecycle","workspace_isolation"]}'` (and optionally `"limit": 0`) to cut serialized JSON envelope size by more than 50% while retaining accepted intent, proof hooks, constraints, knowledge, authority, mandates, and security orientation.
+- **On-demand expansion**: When a turn needs full living spec prose or broader constitutional doctrine, follow the returned `drill_down_ops` (`context.resolve` with `"tier":"standard"` / `"tier":"full"`, or `context.capsule.query`).
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,7 +604,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

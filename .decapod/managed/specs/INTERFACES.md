@@ -1,3 +1,15 @@
+## Tiered `context.resolve` RPC & Native Boundary Contract (#2274)
+
+- **Request parameters (`src/decapod/core/rpc.rs::ContextResolveParams`)**:
+  - Optional `tier: "minimal" | "standard" | "full"` (defaults to `"standard"`; unrecognized tier strings fail closed with `ValidationError`).
+  - Optional `host_administered_duties: string[]` (up to 32 bounded, non-empty, secret-free labels; invalid entries fail closed and never relax mandates or enforcement).
+- **Additive response fields (`src/decapod/core/rpc.rs::ContextResolveResult`)**:
+  - `tier`: active projection tier (`"minimal"`, `"standard"`, or `"full"`).
+  - `omitted_sections`: omitted bulky/duplicated sections for `"minimal"` tier (e.g., `"scoped_fragments"`, `"local_project_specs.prose"`, `"context_capsule.duplicated_prose"`, optional `"authority_chain"` when empty, and `"fragments"` when `limit: 0`).
+  - `drill_down_ops`: canonical `context.resolve` (`standard`/`full`) and `context.capsule.query` commands to expand omitted prose on demand.
+  - `runtime_administered_duties`: deduplicated host-administered lifecycle duties echoed back for model-facing prompt clarity.
+- **Verification suite (`tests/context_capsule_rpc.rs`)**: `rpc_context_resolve_tiered_minimal_projection_reduces_envelope_without_dropping_mandatory_facts` verifies `< 50%` serialized envelope size for `"minimal"` vs `"standard"`, identical `governed_plan`/`mandates`/`allowed_next_ops`/`resolved_authority`/`canonical_paths`/`knowledge`/`security`, `limit: 0` fragment omission, `"full"` parity, deduplicated `host_administered_duties`, and fail-closed rejection of unknown tiers and blank duties.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3109,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

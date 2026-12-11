@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,44 +1096,114 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
+    "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
-      "status": "supported",
+    "claim-context-tiers-2274": {
+      "statement": "context.resolve honors tier=minimal|standard|full (defaulting to standard for backward compatibility), significantly reduces serialized JSON bytes in minimal tier by deduplicating fragments and omitting verbose excerpts/schema boilerplate, strictly preserves accepted intent, required obligations, custody/scope, unresolved decisions, and proof constraints, and emits omitted_sections and drill_down_ops for explicit drill-down.",
+      "falsifier": "tier=minimal fails to reduce serialized response bytes compared to standard, drops mandatory obligations/intent/scope/proof constraints, accepts invalid tier strings silently, or alters default standard-tier compatibility.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "chk-2274-journal-init",
+      "summary": "chore(govern): initialize #2274 governance journal and plan",
+      "input_digest": "sha256:b6adbd7cffb5270c3f0d0141c3a7b01b06784042b88328855366fd8c3d07dbd9"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "chk-2274-final-governance",
+      "summary": "chore(govern): record #2274 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:a18cd576d67ef0074a45ed24cf83d7e5b99b845e41b7ee9e1db34f1d0b0e0a7e"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "chk-2274-spec-reviews-post-dockerfile",
+      "summary": "chore(govern): refresh #2274 spec reviews after v0.182.9 Dockerfile projection",
+      "input_digest": "sha256:40a65d464e4c3fd3c9991763b7539d73538f18f3fa5039a0ee18037a7dec4f4c"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "chk-2274-merge-45bc748eb",
+      "summary": "chore(merge): reconcile 2274 with origin/master 45bc748eb",
+      "input_digest": "sha256:9ffcc5df646db5bd1fa6cd3e745e40f53ac30440f7b244b5d0ae8ec34ce67780"
+    },
+    {
+      "id": "chk-2274-spec-reviews-45bc748eb",
+      "summary": "chore(govern): refresh 2274 spec reviews after origin/master 45bc748eb merge",
+      "input_digest": "sha256:c241dae05a7192ebfee65288e1cb0e8cb58a5fc47dd68da65fa83d7cc8022d17"
+    },
+    {
+      "id": "chk-2274-merge-5df85b0bb",
+      "summary": "chore(merge): reconcile #2274 with origin/master 5df85b0bb (v0.183.0)",
+      "input_digest": "sha256:0b34357c1a2ffc1c353dee3ad567302223ca0ffa4ae448c1dbc2477cace0a1ba"
+    },
+    {
+      "id": "chk-2274-spec-reviews-5df85b0bb",
+      "summary": "chore(govern): refresh #2274 spec reviews after origin/master 5df85b0bb merge",
+      "input_digest": "sha256:f975ba48b66fc35212a8b4702fa74286bab9df07186a24bbb2c83c99ee43da96"
+    },
+    {
+      "id": "chk-2274-01830-reviews",
+      "summary": "chore(governance): record post-v0.183.0 canonical spec reviews for #2274",
+      "input_digest": "sha256:a05db7b04195e88bca90812c9dbf95b0c87c5ad2ca1b7f4af205c3c2ab98f96c",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
+    },
+    {
+      "id": "chk-2274-security-review-fix",
+      "summary": "chore(governance): record honest unchanged-with-reason SECURITY.md spec review for #2274",
+      "input_digest": "sha256:03189bb5829390e13feec38b1522bea080b0df4eaa357df2265f9f34a43e4a37",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
+    },
+    {
+      "id": "chk-2274-merge-0889e9e3e",
+      "summary": "chore(merge): reconcile #2274 with origin/master 0889e9e3e (#2345/#2340)",
+      "input_digest": "sha256:b0a0a8b82a36f0ebd3f789949108fd353050536968ad413380019fa2a8768867",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
+    },
+    {
+      "id": "chk-2274-reviews-0889e9e3e",
+      "summary": "chore(governance): record post-merge (0889e9e3e) canonical spec reviews for #2274",
+      "input_digest": "sha256:fb985ea4916bafd1bc99c02f4c51be6d1f33a53fc187e6f23c1ec498cc3ec5cb",
+      "proof_refs": [
+        "decapod:0.183.0",
+        "test:context_capsule_rpc"
+      ]
+    },
+    {
+      "id": "chk-2274-merge-8fd6a0de1",
+      "summary": "chore(merge): reconcile #2274 with origin/master 8fd6a0de1 (v0.185.0)",
+      "input_digest": "sha256:95d3aff4daff75f3ab19994744303f4dcd111621b974118e75b801144c7215a0",
+      "proof_refs": [
+        "decapod:0.185.0",
+        "test:context_capsule_rpc"
+      ]
+    },
+    {
+      "id": "chk-2274-reviews-8fd6a0de1",
+      "summary": "chore(governance): record post-merge (8fd6a0de1, v0.185.0) canonical spec reviews for #2274",
+      "input_digest": "sha256:48e94d3c0bf32f7b54c3ae60d60470494cce867292d90d17f576f96dbe098faa",
+      "proof_refs": [
+        "decapod:0.185.0",
+        "test:context_capsule_rpc"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1213,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Add tiered minimal governance context projection to context.resolve (#2274)",
+      "refined_intent": "Add tiered minimal governance context projection to context.resolve (#2274)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,69 +1233,69 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Add explicit tier (minimal|standard|full) support to context.resolve RPC so constrained/small-window models and native runtimes can request a compact projection without duplicated fragments, verbose spec prose, or internal schema boilerplate while preserving accepted intent, required obligations, custody/scope, unresolved decisions, proof requirements, and explicit omitted_sections + drill_down_ops (#2274).",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
-        "decapod validate"
+        "cargo test --locked --test rpc_contracts",
+        "cargo test --locked --lib context_resolve"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Post-merge (8fd6a0de1, v0.185.0) canonical review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract alongside origin/master changes",
+          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
+          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
+          "spec_material_hash": "9d9aa8978237b580f37a44218ed027b80e7767ba34d21cb67e8b33ab565300d8"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Post-merge (8fd6a0de1, v0.185.0) canonical review confirming #2274 ContextProjectionTier, ContextResolveParams, and ContextResolveResult contract alongside origin/master changes",
+          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
+          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
+          "spec_material_hash": "8a0cb5c57695fd98b9220f1fb38d528886323e3d3db67bdd10801b603c340dfa"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Post-merge (8fd6a0de1, v0.185.0) canonical review confirming #2274 compact minimal orientation and drill_down_ops operational guidance alongside origin/master changes",
+          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
+          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
+          "spec_material_hash": "b99425b42546ace1c294f31178f73e74dab1549fecb7190a6e739ad0cb837607"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Post-merge (8fd6a0de1, v0.185.0) review: #2274 preserves all security mandates, session enforcement, and authority boundaries unchanged; no material SECURITY.md prose change needed.",
+          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
+          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Tiered minimal governance context projections for context.resolve (#2274)",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "feat_01m9fr1vk10bnf99"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797012469Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:cbf086ed42fcad781a9eaa68233f62e3821ca725c6e330fd6cde85d3cc16c82b",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "context_capsule_rpc_tests",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "rpc_golden_vectors_tests",
           "status": "passed"
         }
       ],
@@ -1234,20 +1304,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9FR7RGYMJGPFR5R1BX05FQT",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1256,22 +1326,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9FR7RGYMJGPFR5R1BX05FQT": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9FR7RGYMJGPFR5R1BX05FQT",
+            "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/context_capsule_rpc.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "cargo test --locked --test context_capsule_rpc passed 9/9 (57.70s) and cargo test --locked --test rpc_golden_vectors passed 6/6 (0.00s), proving minimal tier reduces serialized envelope by >50% while retaining governed_plan, mandates, allowed_next_ops, resolved_authority, canonical_paths, knowledge, and security, honoring limit=0, deduplicating host_administered_duties, and failing closed on invalid tiers/duties."
                 ],
                 "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
+                  "context_capsule_rpc_tests",
+                  "rpc_golden_vectors_tests"
                 ],
                 "scope": [
                   "root"
@@ -1285,14 +1360,19 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+      "evidence": [
+        "cargo test --locked --test context_capsule_rpc passed 9/9 (57.70s) and cargo test --locked --test rpc_golden_vectors passed 6/6 (0.00s), proving minimal tier reduces serialized envelope by >50% while retaining governed_plan, mandates, allowed_next_ops, resolved_authority, canonical_paths, knowledge, and security, honoring limit=0, deduplicating host_administered_duties, and failing closed on invalid tiers/duties."
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9FR7RBXQ9QT3HW8QA9RQ8WF",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/context_capsule_rpc.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1300,10 +1380,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9FR7RGYMJGPFR5R1BX05FQT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "feat_01m9fr1vk10bnf99",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

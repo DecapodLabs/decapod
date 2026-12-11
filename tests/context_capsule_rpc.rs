@@ -779,3 +779,291 @@ fn rpc_context_resolve_recovers_current_canonical_intent_with_explicit_task_bind
         assert_eq!(payload["result"]["governed_plan"]["state"], "DRAFT");
     }
 }
+
+#[test]
+fn rpc_context_resolve_tiered_minimal_projection_reduces_envelope_without_dropping_mandatory_facts()
+{
+    let (_tmp, dir) = setup_repo();
+
+    // Seed an active governed plan with intent, proof hooks, and forbidden path boundary.
+    let init = run_decapod(
+        &dir,
+        &[
+            "govern",
+            "plan",
+            "init",
+            "--title",
+            "Tiered context projection fixture",
+            "--intent",
+            "Serve compact minimal governance context for constrained models without dropping obligations",
+            "--todo-id",
+            "tier-fixture-2274",
+            "--proof-hook",
+            "cargo test --locked --test context_capsule_rpc",
+            "--forbidden-path",
+            "secrets/",
+        ],
+    );
+    assert!(
+        init.status.success(),
+        "plan init failed: {}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+
+    // Seed local knowledge so we can confirm knowledge survives minimal tier.
+    let know = run_decapod(
+        &dir,
+        &[
+            "data",
+            "knowledge",
+            "add",
+            "--id",
+            "tier-knowledge-2274",
+            "--title",
+            "workspace ownership invariant",
+            "--text",
+            "minimal tier keeps mandatory workspace ownership knowledge",
+            "--provenance",
+            "cmd:tier-fixture",
+        ],
+    );
+    assert!(
+        know.status.success(),
+        "knowledge add failed: {}",
+        String::from_utf8_lossy(&know.stderr)
+    );
+
+    // 1. Default omitted tier remains backwards-compatible `standard`.
+    let default_out = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "task_id": "tier-fixture-2274",
+                "query": "workspace ownership"
+            })
+            .to_string(),
+        ],
+    );
+    assert!(
+        default_out.status.success(),
+        "default context.resolve failed: {}",
+        String::from_utf8_lossy(&default_out.stderr)
+    );
+    let default_bytes = default_out.stdout.len();
+    let default_payload: Value = serde_json::from_slice(&default_out.stdout).unwrap();
+    assert_eq!(default_payload["success"], true);
+    assert_eq!(default_payload["result"]["tier"], "standard");
+    assert!(
+        default_payload["result"]["omitted_sections"].is_null(),
+        "standard tier must not report omitted_sections"
+    );
+
+    // 2. Explicit `tier: "minimal"` with host_administered_duties reduces total serialized
+    //    envelope size substantially while retaining every mandatory governance fact.
+    let minimal_out = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "task_id": "tier-fixture-2274",
+                "query": "workspace ownership",
+                "tier": "minimal",
+                "host_administered_duties": [
+                    "session_lifecycle",
+                    "workspace_isolation",
+                    "session_lifecycle"
+                ]
+            })
+            .to_string(),
+        ],
+    );
+    assert!(
+        minimal_out.status.success(),
+        "minimal context.resolve failed: {}",
+        String::from_utf8_lossy(&minimal_out.stderr)
+    );
+    let minimal_bytes = minimal_out.stdout.len();
+    let minimal_payload: Value = serde_json::from_slice(&minimal_out.stdout).unwrap();
+    assert_eq!(minimal_payload["success"], true);
+    assert_eq!(minimal_payload["result"]["tier"], "minimal");
+    assert!(
+        minimal_bytes * 2 < default_bytes,
+        "minimal envelope ({minimal_bytes} bytes) must be < 50% of standard envelope ({default_bytes} bytes)"
+    );
+
+    // Mandatory facts preserved identically in minimal tier:
+    assert_eq!(
+        minimal_payload["result"]["governed_plan"], default_payload["result"]["governed_plan"],
+        "minimal tier must preserve full governed_plan contract"
+    );
+    assert_eq!(
+        minimal_payload["mandates"], default_payload["mandates"],
+        "minimal tier must never weaken or drop mandates"
+    );
+    assert_eq!(
+        minimal_payload["allowed_next_ops"], default_payload["allowed_next_ops"],
+        "minimal tier must preserve allowed_next_ops"
+    );
+    assert_eq!(
+        minimal_payload["result"]["resolved_authority"],
+        default_payload["result"]["resolved_authority"],
+        "minimal tier must preserve resolved_authority"
+    );
+    assert_eq!(
+        minimal_payload["result"]["local_project_specs"]["canonical_paths"],
+        default_payload["result"]["local_project_specs"]["canonical_paths"]
+    );
+    assert_eq!(
+        minimal_payload["result"]["local_project_specs"]["constitution_refs"],
+        default_payload["result"]["local_project_specs"]["constitution_refs"]
+    );
+    assert!(
+        minimal_payload["result"]["knowledge"]["records"]
+            .as_array()
+            .is_some_and(|rows| rows.iter().any(|row| row["id"] == "tier-knowledge-2274")),
+        "minimal tier must retain relevant knowledge records"
+    );
+    assert_eq!(
+        minimal_payload["context_capsule"]["security"],
+        default_payload["context_capsule"]["security"],
+        "minimal tier must retain security orientation summary"
+    );
+
+    // Duplicated/verbose sections omitted and explicitly reported with drill-down ops:
+    assert_eq!(
+        minimal_payload["result"]["scoped_fragments"],
+        serde_json::json!([])
+    );
+    assert!(minimal_payload["result"]["local_project_specs"]["intent"].is_null());
+    assert!(minimal_payload["result"]["local_project_specs"]["architecture"].is_null());
+    assert!(minimal_payload["result"]["local_project_specs"]["interfaces"].is_null());
+    assert!(minimal_payload["result"]["local_project_specs"]["validation"].is_null());
+    assert!(minimal_payload["result"]["local_project_specs"]["update_guidance"].is_null());
+    assert!(minimal_payload["context_capsule"]["fragments"].is_null());
+    assert!(minimal_payload["context_capsule"]["spec"].is_null());
+    assert!(minimal_payload["context_capsule"]["standards"].is_null());
+    let omitted = minimal_payload["result"]["omitted_sections"]
+        .as_array()
+        .expect("omitted_sections array");
+    for expected in [
+        "scoped_fragments",
+        "local_project_specs.prose",
+        "context_capsule.duplicated_prose",
+    ] {
+        assert!(
+            omitted.iter().any(|v| v == expected),
+            "omitted_sections must include {expected}: {omitted:?}"
+        );
+    }
+    let drill_down = minimal_payload["result"]["drill_down_ops"]
+        .as_array()
+        .expect("drill_down_ops array");
+    assert!(drill_down.iter().any(|v| {
+        v.as_str()
+            .is_some_and(|s| s.contains(r#""tier":"standard""#))
+    }));
+    assert_eq!(
+        minimal_payload["result"]["runtime_administered_duties"],
+        serde_json::json!(["session_lifecycle", "workspace_isolation"]),
+        "host_administered_duties must be deduplicated and surfaced clearly"
+    );
+
+    // 3. `tier: "minimal"` + `limit: 0` omits advisory fragments cleanly and is even smaller.
+    let minimal_zero_out = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "task_id": "tier-fixture-2274",
+                "query": "workspace ownership",
+                "tier": "minimal",
+                "limit": 0
+            })
+            .to_string(),
+        ],
+    );
+    assert!(minimal_zero_out.status.success());
+    let minimal_zero_bytes = minimal_zero_out.stdout.len();
+    let minimal_zero_payload: Value = serde_json::from_slice(&minimal_zero_out.stdout).unwrap();
+    assert_eq!(minimal_zero_payload["success"], true);
+    assert_eq!(
+        minimal_zero_payload["result"]["fragments"],
+        serde_json::json!([])
+    );
+    assert!(
+        minimal_zero_payload["result"]["omitted_sections"]
+            .as_array()
+            .is_some_and(|items| items.iter().any(|v| v == "fragments"))
+    );
+    assert!(
+        minimal_zero_bytes <= minimal_bytes,
+        "limit=0 minimal envelope ({minimal_zero_bytes}) must be <= limit=1 minimal ({minimal_bytes})"
+    );
+
+    // 4. Explicit `tier: "full"` succeeds and reports tier="full".
+    let full_out = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "task_id": "tier-fixture-2274",
+                "query": "workspace ownership",
+                "tier": "full"
+            })
+            .to_string(),
+        ],
+    );
+    assert!(full_out.status.success());
+    let full_payload: Value = serde_json::from_slice(&full_out.stdout).unwrap();
+    assert_eq!(full_payload["success"], true);
+    assert_eq!(full_payload["result"]["tier"], "full");
+    assert!(full_payload["result"]["local_project_specs"]["intent"].is_string());
+
+    // 5. Invalid tier value fails closed.
+    let invalid_tier = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            r#"{"tier":"unsupported_tier"}"#,
+        ],
+    );
+    let invalid_rejected = !invalid_tier.status.success()
+        || serde_json::from_slice::<Value>(&invalid_tier.stdout)
+            .is_ok_and(|v| v["success"] == false);
+    assert!(invalid_rejected, "unknown tier must fail closed");
+
+    // 6. Malformed/empty host_administered_duties fails closed.
+    let invalid_duty = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            r#"{"tier":"minimal","host_administered_duties":["   "]}"#,
+        ],
+    );
+    let duty_rejected = !invalid_duty.status.success()
+        || serde_json::from_slice::<Value>(&invalid_duty.stdout)
+            .is_ok_and(|v| v["success"] == false);
+    assert!(
+        duty_rejected,
+        "blank host_administered_duties entry must fail closed"
+    );
+}
