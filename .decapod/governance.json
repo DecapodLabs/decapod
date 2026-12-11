@@ -1416,6 +1416,11 @@
       "id": "cp-2128-merge-0d3b5f14a",
       "summary": "merge: reconcile origin/master (v0.184.1 0d3b5f14a #2370) into #2128 with checkpoint",
       "input_digest": "sha256:4a77678c76cf179ee99ba8322a256b5d31651db0a112f4356ff8a904e800f7be"
+    },
+    {
+      "id": "cp-2128-post-v01841-reviews",
+      "summary": "chore(govern): record post-v0.184.1 canonical spec reviews for #2128",
+      "input_digest": "sha256:1f8b65cf4957b36beb00491fe34a4dbe4dfd741f9e03392f82b77fb92306b01b"
     }
   ],
   "intents": {
@@ -1464,33 +1469,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architecture topology or subsystem boundary changes authored by #2128; inherited #2365 prose preserved and codebase attestation refreshed after merge.",
-          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
-          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
+          "reason": "No architecture topology or subsystem boundary changes authored by #2128; codebase attestation refreshed after v0.184.1 release merge.",
+          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
+          "reviewed_diff_fingerprint": "fd4bd93ef26db504879042d0e0cf1e9439a049aedbb38be4386274227db5419f",
           "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented structured ReadinessGate failure_gate fallback metadata on READINESS_BLOCKED blockers, SAFE_READINESS_GATE_LABELS allowlist, leaf blocker precedence, and child output redaction in qa verify recover (#2128).",
-          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
-          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
+          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
+          "reviewed_diff_fingerprint": "fd4bd93ef26db504879042d0e0cf1e9439a049aedbb38be4386274227db5419f",
           "spec_material_hash": "14b6b2d201c90e94cf94dc1361236ee666205d6f812c8ff0b4ea8be6cea08c42"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, lifecycle, or operator procedure changes authored by #2128; only generated codebase attestation refreshed after merge.",
-          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
-          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
+          "reason": "No deployment, lifecycle, or operator procedure changes authored by #2128; codebase attestation refreshed after v0.184.1 release merge.",
+          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
+          "reviewed_diff_fingerprint": "fd4bd93ef26db504879042d0e0cf1e9439a049aedbb38be4386274227db5419f",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces; inherited #2365 prose preserved and codebase attestation refreshed after merge.",
-          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
-          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
+          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces; codebase attestation refreshed after v0.184.1 release merge.",
+          "reviewed_code_fingerprint": "109cc9962ac3b3e43405b0e814919cdbae1381c40c6a1291910a5d7ee8dd1764",
+          "reviewed_diff_fingerprint": "fd4bd93ef26db504879042d0e0cf1e9439a049aedbb38be4386274227db5419f",
           "spec_material_hash": "b68eebd5fdd810befc4e9cfc07f406acdc212092483303776fc112513fdedbad"
         }
       ],
@@ -1502,7 +1507,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796951274Z"
+      "updated_at": "1796954705Z"
     },
     "trajectory": {
       "active_boundaries": [
