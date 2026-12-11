@@ -1151,11 +1151,23 @@ request values; absent caller metadata cannot fall back to the leader's values.
 The ordinary session and operation-policy checks still run in that child.
 Context conveys the caller's execution inputs, not a grant of trust or approval.
 
-The local `todo archive` command identifies a typed refusal from its policy
-gate before entering the task transaction. The broker's own child conveys that
-outcome through a reserved exit status. The parent records the denial using
-the existing durable dedupe envelope. Other failing child exits continue to
-leave the requested mutation's outcome uncertain.
+The local `todo archive` and `todo done` commands identify typed refusals from
+their pre-write policy and delegated-grant gates before entering the task
+transaction. Specifically, `todo.done` (`TodoCommand::Done` and
+`complete_task_for_actor` in `src/decapod/core/todo.rs`) maps pre-write
+`enforce_task_operation_if_delegated` denials (`GRANT_CUSTODY_NOT_HELD`,
+`GRANT_LEASE_UNSPECIFIED`, `GRANT_LEASE_EXPIRED`, and other grant denials) and
+pre-transaction `PolicyDenied` refusals to `MutationRejectedBeforeWrite` with
+supported completion-path recovery guidance, and
+`exclusive_lease_completion_gate_on_conn` consults
+`effective_grant::task_requires_delegated_grant_on_conn` so scoped or delegated
+tasks do not advise yielding the lease for plain completion. The broker's own
+child conveys `MutationRejectedBeforeWrite` through the reserved
+`PRE_MUTATION_POLICY_DENIAL_EXIT` status (`src/main.rs`). The parent records the
+denial using the existing durable `NOT_COMMITTED` dedupe envelope
+(`BROKER_POLICY_DENIED`, no commit marker, no retry delay) rather than
+`BROKER_UNKNOWN`. Other failing child exits continue to leave the requested
+mutation's outcome uncertain.
 
 The active session password is transported only on the existing restricted local
 socket, without a debug representation, response echo or durable request storage.
@@ -2520,7 +2532,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,61 +1096,67 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_2118_bugs_01m9gdbhv8ps1a3r",
+    "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-2118-durable-completion-denial": {
+      "statement": "Plain todo done on a yielded scoped/delegated Local task produces a final NOT_COMMITTED broker receipt (commit_marker=None, retry_after_ms_hint=None, error=BROKER_POLICY_DENIED) with GRANT_CUSTODY_NOT_HELD and supported completion path guidance, never BROKER_UNKNOWN, does not re-execute on same-ID replay, preserves task state and worktree custody checks, while an unscoped yielded task completes cleanly via claim->yield->done.",
+      "falsifier": "Real Unix group broker test running todo claim -> todo yield -> todo done on both scoped and unscoped tasks emits BROKER_UNKNOWN, records status!=NOT_COMMITTED or non-null commit_marker on denial, invokes the broker child more than once on same-ID replay, mutates denied task state, or fails to persist unscoped completion.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "tests/group_broker.rs::archive_policy_denial_is_durable_without_reexecution",
+        "tests/group_broker.rs::yielded_scoped_task_completion_denial_is_durable_without_reexecution",
+        "tests/group_broker.rs::yielded_unscoped_task_claim_yield_done_persists_completion"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "chk-2118-00-journal-init",
+      "summary": "chore(govern): initialize #2118 governance journal, approved plan, trajectory, and claim",
+      "input_digest": "sha256:043fb61b0bdacd26a7546321b27381ec628d671ecdc19969c79aff9381cb37a7"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "chk-2118-final-governance",
+      "summary": "chore(govern): record #2118 trajectory, supported claim, spec reviews, and final checkpoint",
+      "input_digest": "sha256:9d5c1f9fd0182fcdb393b62a0d931f04e604105850ec466ed5e63745f0a9377e"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "chk-2118-merge-v01850",
+      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2361 branch and reconcile governance journal",
+      "input_digest": "sha256:91d3e1116424247db24b88e297bf25bf3a91d928ed5e18e03950c202dbcd9a44"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "chk-2118-reconcile-11-governance",
+      "summary": "chore(govern): record v0.185.0 post-merge spec reviews and final checkpoint for #2118",
+      "input_digest": "sha256:d3f94dfccda2ce232cf8441d338053df21c5f091943619cb147e7596d3eb5632"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:run_2118_bugs_01m9gdbhv8ps1a3r": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "preserve ordinary worktree authoring custody checks",
+        "strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "tests/group_broker.rs",
+        ".decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Fix #2118: preserve durable NOT_COMMITTED broker receipt on plain todo done after exclusive lease yield",
+      "refined_intent": "Map pre-write todo.done grant/policy denials to MutationRejectedBeforeWrite with supported completion path guidance, align exclusive-lease conflict advice for scoped vs unscoped tasks, and verify claim->yield->done through the real Unix group broker.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,120 +1169,177 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Ensure pre-write delegated/scoped grant denials on todo.done map to MutationRejectedBeforeWrite with supported completion path guidance so the Unix group broker records a durable NOT_COMMITTED receipt without BROKER_UNKNOWN, align exclusive-lease conflict guidance for scoped vs unscoped tasks, and add real-broker claim->yield->done integration tests.",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
+        "cargo test --test group_broker",
+        "cargo test --lib core::effective_grant",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Preserved #2118 authored Broker caller custody updates alongside v0.185.0 origin/master changes and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
+          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
+          "spec_material_hash": "34c0255ca1ff87df3bb13df16750ec10da20b7a721faa9fa7c2342b185179d7a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Preserved #2118 authored todo.done pre-write broker receipt, scoped lease guidance, and group_broker.rs contract alongside v0.185.0 origin/master changes and refreshed codebase attestation.",
+          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
+          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
+          "spec_material_hash": "2302677ecfd68162c74a33741926735b574774c4fc9f011df10bb7ec0c53182e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Only machine-generated codebase attestation fingerprint refreshed after merging v0.185.0 origin/master; #2118 does not change operational runbooks, deployment topology, or maintenance procedures.",
+          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
+          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Only machine-generated codebase attestation fingerprint refreshed after merging v0.185.0 origin/master; #2118 preserves all existing worktree authoring custody, session authentication, and delegated grant enforcement boundaries unchanged.",
+          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
+          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Fix #2118: durable NOT_COMMITTED broker receipt on plain todo done after exclusive lease yield",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "bugs_01m9gdbhv8ps1a3r"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797010672Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "preserve ordinary worktree authoring custody checks",
+        "strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:4cb77d3f863958d43bb0fba64076fb6370b5755a8aed2fdfd62a0c6b7ebe1f21",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_clippy_targeted",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "integration_group_broker_2118",
+          "status": "passed"
+        },
+        {
+          "name": "unit_core_effective_grant",
+          "status": "passed"
+        },
+        {
+          "name": "unit_core_group_broker",
+          "status": "passed"
+        },
+        {
+          "name": "unit_core_todo",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:run_2118_bugs_01m9gdbhv8ps1a3r",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run_2118_bugs_01m9gdbhv8ps1a3r",
+            "event_id": "event:5",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "run_2118_bugs_01m9gdbhv8ps1a3r": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "run_2118_bugs_01m9gdbhv8ps1a3r",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "plan",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/main.rs",
+                  "src/decapod/core/group_broker.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/lib.rs",
+                  "tests/group_broker.rs"
                 ],
-                "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/*",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verify",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Focused real-broker integration tests (3/3: yielded_scoped_task_completion_denial_is_durable_without_reexecution, yielded_unscoped_task_claim_yield_done_persists_completion, archive_policy_denial_is_durable_without_reexecution) and unit suites (core::effective_grant 7/7, core::group_broker 17/17, core::todo 95/95) plus cargo fmt --check and cargo clippy --lib --bins --test group_broker -- -D warnings all passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_targeted",
+                  "unit_core_effective_grant",
+                  "unit_core_group_broker",
+                  "unit_core_todo",
+                  "integration_group_broker_2118"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/*",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1285,25 +1348,36 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Focused real-broker integration tests (3/3: yielded_scoped_task_completion_denial_is_durable_without_reexecution, yielded_unscoped_task_claim_yield_done_persists_completion, archive_policy_denial_is_durable_without_reexecution) and unit suites (core::effective_grant 7/7, core::group_broker 17/17, core::todo 95/95) plus cargo fmt --check and cargo clippy --lib --bins --test group_broker -- -D warnings all passed."
+      ],
       "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/group_broker.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "src/main.rs",
+        "tests/group_broker.rs"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "tests/group_broker.rs"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/*",
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "tests/group_broker.rs"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "run_2118_bugs_01m9gdbhv8ps1a3r",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "bugs_01m9gdbhv8ps1a3r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
