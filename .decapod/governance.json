@@ -1128,6 +1128,11 @@
       "id": "chk-2196-merge-origin-master",
       "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2196",
       "input_digest": "sha256:68a5a91f46d6bc5f5922d141833aacc310706e690551b02e369e12d75fafd717"
+    },
+    {
+      "id": "chk-2196-postmerge-govern",
+      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2196",
+      "input_digest": "sha256:a6cc0e36f5810c8a74874bc62d5735513524a522aa0478de02f8e9cd8e5df3b8"
     }
   ],
   "intents": {
@@ -1187,34 +1192,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented canonical two-surface proof persistence in decapod.db, unreconciled-observation guard across health/obligation/supervisory consumers, and ancillary health_cache degradation isolation for #2196.",
-          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
-          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
-          "spec_material_hash": "578ad3d85a5d7ef94a23e40bbb27deff259a2f2ef21baa2bd7b4c8f050b7b432"
+          "reason": "Preserves all origin/master v0.185.0 architecture prose and adds #2196 two-surface proof persistence, unreconciled-observation guard, and ancillary health_cache degradation boundary; attestation refreshed to current repo signal fingerprint.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "50cd0806d311b1c62d6036f7c526eb61231f65c88f43bd9abf6053372c1b0b50",
+          "spec_material_hash": "caea737511fb255769a59f8ca6a5979ae9041420d137ce3c258a8841d2a1fe95"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented govern proof reconcile CLI subcommand, typed PROOF_OBSERVATION_UNRECORDED / PROOF_CLAIM_CONFLICT / PROOF_OBSERVATION_CONFLICT / HEALTH_CACHE_PROJECTION_DEGRADED contracts, Rust APIs, and RPC UnknownOutcome classification for #2196.",
-          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
-          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
-          "spec_material_hash": "323b25eb1c1230e16e9700b16de5d31ce610933d7e78cb5f8ab1c5ee20d621a9"
+          "reason": "Preserves all origin/master v0.185.0 interface prose and adds #2196 govern proof reconcile CLI, proof/health/RPC contracts, and regression suites; attestation refreshed to current repo signal fingerprint.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "50cd0806d311b1c62d6036f7c526eb61231f65c88f43bd9abf6053372c1b0b50",
+          "spec_material_hash": "d50b82f45d3413f4021e1d6e101e79839841db00aad4394712a09868fd3b4ee0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented operator and agent recovery steps for PROOF_OBSERVATION_UNRECORDED via zero-rerun govern proof reconcile, Cloud fail-closed/get_operation boundaries, and non-blocking health_cache degradation for #2196.",
-          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
-          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
-          "spec_material_hash": "1a7e69010ef7c69a0c6c407bb36df69ebeb15c37f74bf47782a46af94367bf40"
+          "reason": "Preserves all origin/master v0.185.0 operations prose and adds #2196 runbook for diagnosing PROOF_OBSERVATION_UNRECORDED, zero-rerun reconcile, and Cloud/health_cache boundaries; attestation refreshed to current repo signal fingerprint.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "50cd0806d311b1c62d6036f7c526eb61231f65c88f43bd9abf6053372c1b0b50",
+          "spec_material_hash": "641bbb2b30ce53bb965a60d208633e0a75a81447f823ef93b8c205b874a1892d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed proof evidence integrity preventing stale-pass survival after unrecorded checks, transactional proof_events+assurance commits with independent readback, strict claim/observation conflict rejection, and Cloud backend isolation for #2196.",
-          "reviewed_code_fingerprint": "4233effe234f28df7fcab918799472f92ae3d82f4e575e8763cc3eb983e20639",
-          "reviewed_diff_fingerprint": "e21a2e31836774a9f4be4d6f0bdd819da7d79c6f13bfe63e65c105300af8bad4",
-          "spec_material_hash": "65207ecace3c8b83836b826952856cfb559ab3b5ab0d356553b397cb6b1f9b0d"
+          "reason": "Preserves all origin/master v0.185.0 security prose and adds #2196 anti-stale-pass guarantees, PROOF_CLAIM_CONFLICT/PROOF_OBSERVATION_CONFLICT rejection, and Cloud fail-closed isolation; attestation refreshed to current repo signal fingerprint.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "50cd0806d311b1c62d6036f7c526eb61231f65c88f43bd9abf6053372c1b0b50",
+          "spec_material_hash": "c56fa20874091e72e2bd694ea87bf001e41b070329b626e1079e6f820151c937"
         }
       ],
       "state": "APPROVED",
@@ -1225,7 +1230,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796924043Z"
+      "updated_at": "1797006559Z"
     },
     "trajectory": {
       "active_boundaries": [
