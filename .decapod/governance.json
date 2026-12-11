@@ -1406,6 +1406,11 @@
       "id": "cp-2128-merge-aa0f2f0f1",
       "summary": "merge: reconcile origin/master (aa0f2f0f1 #2365) into #2128 with checkpoint",
       "input_digest": "sha256:3853cb0711b66121f27250cad523318c7477b1d2c5803d9d2b55cf0b3958dac9"
+    },
+    {
+      "id": "cp-2128-post-merge-reviews",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2128",
+      "input_digest": "sha256:3a08940a32d9ce178834ff15d86c19b98f7b9f2ff35420251b8d0d8c3b6ffbe5"
     }
   ],
   "intents": {
@@ -1454,34 +1459,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architecture topology or subsystem boundary changes; only generated codebase attestation refreshed for #2128.",
-          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
-          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
-          "spec_material_hash": "f5fce096666dbca06c380b43f25fe594ce3e7eef3371ce44affd837f41588382"
+          "reason": "No architecture topology or subsystem boundary changes authored by #2128; inherited #2365 prose preserved and codebase attestation refreshed after merge.",
+          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
+          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
+          "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented structured ReadinessGate failure_gate fallback metadata on READINESS_BLOCKED blockers, SAFE_READINESS_GATE_LABELS allowlist, leaf blocker precedence, and child output redaction in qa verify recover (#2128).",
-          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
-          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
+          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
+          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
           "spec_material_hash": "14b6b2d201c90e94cf94dc1361236ee666205d6f812c8ff0b4ea8be6cea08c42"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, lifecycle, or operator procedure changes; only generated codebase attestation refreshed for #2128.",
-          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
-          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
+          "reason": "No deployment, lifecycle, or operator procedure changes authored by #2128; only generated codebase attestation refreshed after merge.",
+          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
+          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces; only generated codebase attestation refreshed for #2128.",
-          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
-          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
-          "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
+          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces; inherited #2365 prose preserved and codebase attestation refreshed after merge.",
+          "reviewed_code_fingerprint": "50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d",
+          "reviewed_diff_fingerprint": "cdf230d445a523d4dbfe75c896771e84633c6e36f1e3c35d1e3a71a6a8be93f3",
+          "spec_material_hash": "b68eebd5fdd810befc4e9cfc07f406acdc212092483303776fc112513fdedbad"
         }
       ],
       "state": "APPROVED",
@@ -1492,7 +1497,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796950906Z"
+      "updated_at": "1796951274Z"
     },
     "trajectory": {
       "active_boundaries": [
