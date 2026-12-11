@@ -215,6 +215,11 @@ pub fn dispatch_observe_http_request(
 ) -> HttpResponse {
     if req.method == "GET" {
         let params = parse_query_params(&req.query);
+        let requested_schema_version = params
+            .get("schema_version")
+            .cloned()
+            .or_else(|| req.headers.get("x-decapod-observe-version").cloned());
+        let backend_profile = params.get("backend_profile").cloned();
         let offset = params
             .get("offset")
             .and_then(|v| v.parse::<usize>().ok())
@@ -241,6 +246,8 @@ pub fn dispatch_observe_http_request(
                         .get("end_line")
                         .and_then(|v| v.parse::<usize>().ok())
                         .unwrap_or(0),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_specs_and_governance(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
@@ -254,6 +261,8 @@ pub fn dispatch_observe_http_request(
                         .unwrap_or(0),
                     limit,
                     stream: params.get("stream").cloned(),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_activity_timeline(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
@@ -272,6 +281,8 @@ pub fn dispatch_observe_http_request(
                         .get("end_line")
                         .and_then(|v| v.parse::<usize>().ok())
                         .unwrap_or(0),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                     ..WorkspaceProjectionQuery::default()
                 };
                 encode_projection_result(project_workspace_observation(repo_root, &q), |p| {
@@ -279,13 +290,30 @@ pub fn dispatch_observe_http_request(
                 })
             }
             "/observe/v1/validation-plan" => {
-                let q = ValidationPlanQuery::default();
+                let q = ValidationPlanQuery {
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
+                    expected_repo_id: params.get("expected_repo_id").cloned(),
+                    expected_task_id: params.get("expected_task_id").cloned(),
+                    expected_policy_revision: params.get("expected_policy_revision").cloned(),
+                    expected_custody_holder: params.get("expected_custody_holder").cloned(),
+                    expected_lease_generation: params
+                        .get("expected_lease_generation")
+                        .and_then(|v| v.parse::<i64>().ok()),
+                    expected_grant_ref: params.get("expected_grant_ref").cloned(),
+                    subject_sha: params.get("subject_sha").cloned(),
+                    ..ValidationPlanQuery::default()
+                };
                 encode_projection_result(project_validation_plan(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
                 })
             }
             "/observe/v1/pr-manifest" => {
-                let q = PrManifestQuery::default();
+                let q = PrManifestQuery {
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
+                    ..PrManifestQuery::default()
+                };
                 encode_projection_result(project_pr_manifest(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
                 })
@@ -299,6 +327,8 @@ pub fn dispatch_observe_http_request(
                         .get("repo_id")
                         .cloned()
                         .or_else(|| Some(repo_id.to_string())),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_context_provenance(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
@@ -323,6 +353,8 @@ pub fn dispatch_observe_http_request(
                         .cloned()
                         .or_else(|| Some(repo_id.to_string())),
                     expected_head_sha: params.get("expected_head_sha").cloned(),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_execution_telemetry(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()

@@ -3664,12 +3664,30 @@ pub(crate) enum ObserveCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
-    /// Read-only validation-plan applicability, requirement coverage, and joint checks (#1730)
+    /// Read-only validation-plan applicability, requirement coverage, and joint checks (#1730, #2239)
     ValidationPlan {
         #[clap(short, long)]
         dir: Option<PathBuf>,
         #[clap(long = "require")]
         accepted_requirements: Vec<String>,
+        #[clap(long)]
+        subject_sha: Option<String>,
+        #[clap(long)]
+        expected_repo_id: Option<String>,
+        #[clap(long)]
+        expected_task_id: Option<String>,
+        #[clap(long)]
+        expected_policy_revision: Option<String>,
+        #[clap(long)]
+        expected_custody_holder: Option<String>,
+        #[clap(long)]
+        expected_lease_generation: Option<i64>,
+        #[clap(long)]
+        expected_grant_ref: Option<String>,
+        #[clap(long)]
+        backend_profile: Option<String>,
+        #[clap(long)]
+        schema_version: Option<String>,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },

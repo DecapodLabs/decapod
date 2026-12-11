@@ -3,10 +3,18 @@
 
 use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH, GovernanceDocument};
+use crate::core::observability_projections::qualification::{
+    AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, ExactReceiptBinding,
+    HistoricalValidity, PublicationDisposition, ScopedEntityRef, TotalsSemantics,
+    TypedRelationshipEdge, build_bounded_coverage, build_endpoint_semantics,
+    build_typed_relationship_paths, load_qualification_db_state_readonly,
+    resolve_and_validate_backend_profile, validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
     DEFAULT_MAX_ANCHOR_BYTES, OBSERVE_SCHEMA_VERSION, ObservationSnapshot, SourceAnchor,
-    TaskRecordView, capture_observation_with, is_secret_sensitive_path, read_source_anchor,
-    read_tasks_readonly, run_git_stdout_trimmed, sha256_hex, validate_repo_bounded_path,
+    TaskRecordView, capture_observation_with, is_cloud_backend, is_secret_sensitive_path,
+    read_source_anchor, read_tasks_readonly_for_backend, run_git_stdout_trimmed, sha256_hex,
+    validate_repo_bounded_path,
 };
 use crate::core::project_specs::{LOCAL_PROJECT_SPECS, LOCAL_PROJECT_SPECS_MANIFEST};
 use crate::core::trace;
@@ -32,6 +40,10 @@ pub struct SpecsProjectionQuery {
     pub start_line: usize,
     #[serde(default)]
     pub end_line: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
 }
 
 fn default_specs_limit() -> usize {
@@ -199,6 +211,10 @@ pub struct SpecsGovernanceProjection {
     pub schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
     pub snapshot: ObservationSnapshot,
     pub manifest: SpecsManifestProjection,
     pub specs_tree: Vec<SpecFileProjection>,
@@ -207,6 +223,8 @@ pub struct SpecsGovernanceProjection {
     pub objectives: Vec<TaskRecordView>,
     pub diff_files_since_base: Vec<String>,
     pub traversal_edges: Vec<TraversalEdge>,
+    #[serde(default)]
+    pub relationship_paths: Vec<TypedRelationshipEdge>,
     pub missing_obligations: Vec<MissingObligation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_anchor: Option<SourceAnchor>,
@@ -389,9 +407,17 @@ pub(crate) fn inspect_validation_receipt_value(
 
     match serde_json::from_value::<ValidationReceipt>(val.clone()) {
         Ok(receipt) => {
-            let stale_vs_head = head_commit
-                .map(|head| receipt.git_revision != head)
-                .unwrap_or(false);
+            let recorded_rev = receipt.git_revision.trim();
+            let stale_vs_head = if recorded_rev.is_empty() {
+                true
+            } else {
+                head_commit.map(|head| recorded_rev != head).unwrap_or(true)
+            };
+            let recorded_rev_opt = if recorded_rev.is_empty() {
+                None
+            } else {
+                Some(recorded_rev.to_string())
+            };
             match receipt.validate_integrity() {
                 Ok(()) => ReceiptIntegrityProjection {
                     present: true,
@@ -399,7 +425,7 @@ pub(crate) fn inspect_validation_receipt_value(
                     forged_or_tampered: false,
                     integrity_error: None,
                     status: Some(receipt.status),
-                    git_revision: Some(receipt.git_revision),
+                    git_revision: recorded_rev_opt,
                     stale_vs_head,
                     pass_count: receipt.pass_count,
                     fail_count: receipt.fail_count,
@@ -415,7 +441,7 @@ pub(crate) fn inspect_validation_receipt_value(
                         forged_or_tampered: forged,
                         integrity_error: Some(msg),
                         status: Some(receipt.status),
-                        git_revision: Some(receipt.git_revision),
+                        git_revision: recorded_rev_opt,
                         stale_vs_head,
                         pass_count: receipt.pass_count,
                         fail_count: receipt.fail_count,
@@ -463,6 +489,9 @@ pub fn project_specs_and_governance(
     repo_root: &Path,
     query: &SpecsProjectionQuery,
 ) -> Result<SpecsGovernanceProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
+    let is_cloud = is_cloud_backend(repo_root);
     let limit = query.limit.clamp(1, 256);
 
     let (snapshot, inner) = capture_observation_with(repo_root, |root, data_root| {
@@ -639,8 +668,10 @@ pub fn project_specs_and_governance(
             Err(err) => (None, Some(err.to_string())),
         };
 
-        // 4. Objectives (read-only tasks)
-        let objectives = read_tasks_readonly(data_root, 256);
+        // 4. Objectives (read-only tasks; never falls back to local SQLite in cloud mode)
+        let objectives = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
+        let db_state =
+            load_qualification_db_state_readonly(data_root, is_cloud, objectives.clone(), 0);
 
         Ok((
             manifest,
@@ -650,10 +681,12 @@ pub fn project_specs_and_governance(
             doc_opt,
             schema_error,
             objectives,
+            db_state,
         ))
     })?;
 
-    let (manifest, all_specs, gov_present, gov_sha, doc_opt, schema_error, objectives) = inner;
+    let (manifest, all_specs, gov_present, gov_sha, doc_opt, schema_error, objectives, db_state) =
+        inner;
     let plan_opt: Option<GovernedPlan> = doc_opt
         .as_ref()
         .and_then(|d| d.sections.get("plan"))
@@ -881,10 +914,91 @@ pub fn project_specs_and_governance(
     let end = (start + limit).min(total_specs);
     let paged_specs = all_specs[start..end].to_vec();
 
+    let spec_paths: Vec<String> = all_specs
+        .iter()
+        .filter(|s| s.present)
+        .map(|s| s.path.clone())
+        .collect();
+    let receipt_binding = ExactReceiptBinding {
+        subject_ref: ScopedEntityRef::new(
+            &snapshot.repository.repo_id,
+            "validation_receipt",
+            governance
+                .validation_receipt
+                .git_revision
+                .as_deref()
+                .unwrap_or("receipt:unpinned_or_absent"),
+        ),
+        repo_id: Some(snapshot.repository.repo_id.clone()),
+        intent_id: governance.intent_lineage.intent_id.clone(),
+        candidate_head_sha: governance.validation_receipt.git_revision.clone(),
+        receipt_hash: governance.validation_receipt.receipt_hash.clone(),
+        historical_validity: if governance.validation_receipt.integrity_valid
+            && governance.validation_receipt.fail_count == 0
+            && governance.validation_receipt.pass_count > 0
+        {
+            HistoricalValidity::ValidOnImmutableSubject
+        } else if governance.validation_receipt.forged_or_tampered {
+            HistoricalValidity::Tampered
+        } else if governance.validation_receipt.fail_count > 0 {
+            HistoricalValidity::Failed
+        } else {
+            HistoricalValidity::Absent
+        },
+        current_applicability: if governance.validation_receipt.integrity_valid
+            && !governance.validation_receipt.stale_vs_head
+            && governance.validation_receipt.fail_count == 0
+            && governance.validation_receipt.pass_count > 0
+        {
+            crate::core::observability_projections::qualification::CurrentApplicability::Applicable
+        } else if governance.validation_receipt.integrity_valid
+            && governance.validation_receipt.stale_vs_head
+            && governance.validation_receipt.fail_count == 0
+            && governance.validation_receipt.pass_count > 0
+        {
+            crate::core::observability_projections::qualification::CurrentApplicability::HistoricalValidNotCurrentlyApplicable
+        } else {
+            crate::core::observability_projections::qualification::CurrentApplicability::NotProven
+        },
+        publication_disposition: PublicationDisposition::Unknown,
+        ..ExactReceiptBinding::default()
+    };
+    let relationship_paths = build_typed_relationship_paths(
+        &snapshot,
+        doc_opt.as_ref(),
+        plan_opt.as_ref(),
+        &objectives,
+        &db_state.obligations,
+        &receipt_binding,
+        &spec_paths,
+    );
+    let endpoint_semantics = build_endpoint_semantics(
+        &snapshot,
+        "observe.specs",
+        "specs_governance",
+        governance
+            .change_id
+            .as_deref()
+            .or(snapshot.worktree.head_commit.as_deref())
+            .unwrap_or("repository"),
+        "decapod::core::project_specs + governance_document",
+        AuthorityEvidenceClass::RecordedObservation,
+    );
+    let coverage = build_bounded_coverage(
+        &snapshot,
+        "specs_and_governance",
+        paged_specs.len(),
+        Some(total_specs),
+        TotalsSemantics::Exact,
+        end < total_specs,
+    );
+
     Ok(SpecsGovernanceProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics,
+        coverage,
         snapshot,
         manifest,
         specs_tree: paged_specs.clone(),
@@ -899,6 +1013,7 @@ pub fn project_specs_and_governance(
         objectives,
         diff_files_since_base,
         traversal_edges,
+        relationship_paths,
         missing_obligations,
         source_anchor,
     })
