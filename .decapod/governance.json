@@ -1104,7 +1104,14 @@
     "claim-convergence-2036": {
       "statement": "Governed plans, active claims, trajectories, and proof-plan/readiness projections distinguish accepted user outcome, derived duties, candidate interpretation, versioned predeclared acceptance criteria, admissible falsifiers, evidence producers, check non-coverage/environmental assumption disclosures, and enforce the challenge -> evidence -> correction -> retest convergence loop without breaking terse requests or backward compatibility.",
       "falsifier": "A post-result criterion rewrite preserves prior proof without invalidation, an unaddressed claim challenge still permits supported/ready status, stale pre-correction proof clears a post-correction claim, partial/narrow check non-coverage or environmental assumptions are hidden as full proof, or terse requests fail.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/obligation_ledger_tests.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/core/governance_document_tests.rs",
+        "tests/unit/core/trajectory_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1117,6 +1124,11 @@
       "id": "ckpt-2036-merge-master",
       "summary": "chore(merge): reconcile origin/master (#2377) into #2036 branch",
       "input_digest": "sha256:471de5661df17bcb4b0eec7ac941e8f244508c973579e36f58aa66f2a016307c"
+    },
+    {
+      "id": "ckpt-2036-36",
+      "summary": "chore(govern): record canonical spec reviews and supported #2036 claim",
+      "input_digest": "sha256:93d955f53ece4f70bdc6899c0f27077e8185a016204c89364dd82618543a008f"
     }
   ],
   "intents": {
@@ -1156,6 +1168,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Added source-grounded architecture documentation for #2036 predeclared criteria, non-coverage disclosures, and claim convergence loop across plan_governance, governance_document, trajectory, obligation_ledger, and validation_plan.",
+          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
+          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "spec_material_hash": "8af75b7bcdabafc8b3639bcdc99cceba813f858c809ee055db3047a2323aa18e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented all #2036 additive serde fields, public Rust types/functions, projection contracts, and regression test suites.",
+          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
+          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "spec_material_hash": "8ff5c8fa3724ca4dbb9ee161590df7db102a4b8848f1ff5d1d048a3897c41bb0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Authored operational procedures are unchanged because #2036 introduces no new CLI commands, runtime flags, daemons, or operator workflows; only the machine-generated spec attestation block was refreshed.",
+          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
+          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented #2036 anti-rationalization criterion authority enforcement, non-bypassable challenge blocking, stale pre-correction proof refusal, and green-but-wrong refusal invariants.",
+          "reviewed_code_fingerprint": "c53535480dc9e56112f4e024ca0c2bc8a52db9578488be5c843acf7d83f8837e",
+          "reviewed_diff_fingerprint": "e1c637bf77bd872130dd222209cfbb9474e5a6039953de305a2ca512a8859f29",
+          "spec_material_hash": "d51c11f5d18214518121ce89eceb0bc0cb690efdbae96e0df620ce8adfbcdea0"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement issue #2036 claim convergence accountability",
@@ -1164,7 +1210,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967377Z"
+      "updated_at": "1796970426Z"
     },
     "trajectory": {
       "active_boundaries": [
