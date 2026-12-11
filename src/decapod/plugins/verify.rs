@@ -9,6 +9,7 @@ use crate::core::store::Store;
 use crate::core::todo;
 use crate::core::validation_epoch::{ValidationEpochMetadata, active_validation_epoch};
 use crate::core::validation_history::{self, HistoricalValidationProof, IntegrationWitness};
+use crate::core::validation_runtime::ReadinessGate;
 use crate::core::workspace;
 use crate::plugins::federation;
 use clap::{Parser, Subcommand};
@@ -769,6 +770,27 @@ const SAFE_BLOCKER_LABELS: &[&str] = &[
     "READINESS_BLOCKED",
 ];
 
+// These identify a structured blocker in the same readiness report. Free-form
+// child messages and subprocess output cannot supply one of these gate labels.
+const SAFE_READINESS_GATE_LABELS: &[&str] = &[
+    ReadinessGate::Invocation.code(),
+    ReadinessGate::ProjectConfiguration.code(),
+    ReadinessGate::PublicationPrerequisites.code(),
+    ReadinessGate::RepositoryIdentity.code(),
+    ReadinessGate::TaskHistory.code(),
+    ReadinessGate::ProjectPrerequisites.code(),
+    ReadinessGate::SourceIdentity.code(),
+    ReadinessGate::AcceptedTarget.code(),
+    ReadinessGate::PublicationPrivacy.code(),
+    ReadinessGate::AdapterSelection.code(),
+    ReadinessGate::ProofPlanning.code(),
+    ReadinessGate::EvidenceStorage.code(),
+    ReadinessGate::ProofExecution.code(),
+    ReadinessGate::ProofRecheck.code(),
+    ReadinessGate::ReadinessAssessment.code(),
+    ReadinessGate::Finalization.code(),
+];
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct SafeValidationDiagnostic {
     stage: Option<&'static str>,
@@ -1290,6 +1312,15 @@ fn extract_from_validation_json(
                     && let Some(label) = canonical_safe_label(code)
                 {
                     push_unique_label(&mut labels, label);
+                    if label == "READINESS_BLOCKED"
+                        && let Some(gate) = blocker_obj.get("failure_gate").and_then(|v| v.as_str())
+                        && let Some(gate_label) = SAFE_READINESS_GATE_LABELS
+                            .iter()
+                            .copied()
+                            .find(|candidate| *candidate == gate)
+                    {
+                        push_unique_label(&mut labels, gate_label);
+                    }
                 }
             }
         }
@@ -1339,6 +1370,14 @@ fn build_safe_validation_diagnostic(
     scope: Option<&'static str>,
     mut labels: Vec<&'static str>,
 ) -> SafeValidationDiagnostic {
+    // The gate labels are fallback context. Existing precise child labels
+    // remain the primary report when the failing prerequisite emits one.
+    if labels
+        .iter()
+        .any(|label| !SAFE_READINESS_GATE_LABELS.contains(label) && label_priority(label) == 0)
+    {
+        labels.retain(|label| !SAFE_READINESS_GATE_LABELS.contains(label));
+    }
     labels.sort_by_key(|label| label_priority(label));
 
     let header = format_diagnostic_header(stage, scope);
