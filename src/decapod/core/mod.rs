@@ -147,6 +147,7 @@ pub(crate) mod workspace_diagnostic;
 pub mod workspace_gc;
 pub mod workspace_ledger;
 pub mod workspace_lifecycle;
+pub mod workspace_reconcile;
 pub mod workspace_storage;
 pub mod workunit;
 
