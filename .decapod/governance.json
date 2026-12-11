@@ -1163,6 +1163,11 @@
       "id": "ckpt-2043-2379-govern",
       "summary": "chore(govern): record post-#2379 canonical spec reviews for #2043",
       "input_digest": "sha256:04f5c682345bc232ab93a5348e00147b6c2105eb1ddd704a078947673e12b1ed"
+    },
+    {
+      "id": "ckpt-2043-merge-v01850",
+      "summary": "merge: reconcile origin/master (v0.185.0 #2376) into #2043 with checkpoint",
+      "input_digest": "sha256:0136469227b51199fcbd5d49ee826e17b6ddeae453290b689333eaba7b63f295"
     }
   ],
   "intents": {
