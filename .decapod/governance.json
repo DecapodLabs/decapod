@@ -1116,6 +1116,11 @@
       "id": "cp-2382-dockerfile",
       "summary": "chore(decapod): refresh managed Dockerfile pin for v0.185.0 (#2382)",
       "input_digest": "sha256:b7ef8d84f7f8f04e1aa95f6ca1bcd5931ccdec4da0df62be53dfb50b0f447b41"
+    },
+    {
+      "id": "cp-2382-manifest",
+      "summary": "chore(specs): refresh managed specs manifest for v0.185.0 (#2382)",
+      "input_digest": "sha256:a4dd0c083117c993677221b3f3da5468dac6052007c8c0208485c2c654314709"
     }
   ],
   "intents": {
@@ -1197,7 +1202,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796978595Z"
+      "updated_at": "1796978794Z"
     },
     "trajectory": {
       "active_boundaries": [
