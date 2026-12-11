@@ -1169,6 +1169,14 @@
       "proof_refs": [
         "file:.decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2050-45-v01850-reviews",
+      "summary": "chore(govern): record canonical spec reviews after v0.185.0 projection alignment (#2050)",
+      "input_digest": "sha256:033ab2e1b9764f30548601ceda1122acdaae8a11d54397c9ceb537db1b28bc31",
+      "proof_refs": [
+        "file:.decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1218,7 +1226,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented core::evidence_query allowlisted AST, #2277/#2239 semantic entity/relation descriptors, deterministic read-only snapshot/cursor replay engine, and RPC integration (#2050).",
           "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
+          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
           "spec_material_hash": "bfea11948214be2b56f611a6a4f9dbd352d1616669b12f8bb117873d83abe136"
         },
         {
@@ -1226,7 +1234,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented decapod.evidence-query-plan.v1 / decapod.evidence-query-result.v1 schemas, context.evidence.query RPC op, optional context.resolve evidence_plan/evidence_query fields, and verification suites (#2050).",
           "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
+          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
           "spec_material_hash": "210ea1bb5d129b703c1651a828771be72fdb7adbaee29bc0684881a2b1fe775c"
         },
         {
@@ -1234,7 +1242,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Issue #2050 introduces strictly read-only in-process retrieval over existing projections with zero new daemons, databases, deployment services, or operational runbook procedures.",
           "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
+          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
@@ -1242,7 +1250,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented fail-closed AST admission, rejection of unknown operators/SQL escapes/unbounded limits/mutating intents, per-node non-reachability authorization checks, revoked-grant redaction, and stale-replay invalidation (#2050).",
           "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
+          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
           "spec_material_hash": "29c2475a2036ff7c7fadf7b5396474c065ef91cd4a31ecc8365ba298d4d3d7f5"
         }
       ],
@@ -1254,7 +1262,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796972839Z"
+      "updated_at": "1796974327Z"
     },
     "trajectory": {
       "active_boundaries": [
