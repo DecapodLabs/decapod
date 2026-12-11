@@ -1140,6 +1140,11 @@
       "id": "cp-2042-00",
       "summary": "chore(gov): record approved plan, trajectory, and claims (#2042)",
       "input_digest": "sha256:29b6f63af5f2d10d6fafc674326611d342d8d02dd79c253a4b67eae5c0346c5e"
+    },
+    {
+      "id": "cp-2042-23",
+      "summary": "chore(gov): record final spec reviews against refreshed projections (#2042)",
+      "input_digest": "sha256:5736cc5f19d59dd973ddf24fd3beb80f866b6291f71dc083902f59cbcf5a2608"
     }
   ],
   "intents": {
@@ -1187,32 +1192,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented core::cloud_mfa module, AAL1->AAL2 session refresh on mfa_step_up_required, interactive setup MFA handoff polling, and agent todo/admin resumption.",
-          "reviewed_code_fingerprint": "94d4215eefa90e3a50747b5cc9b41cb0b1d16254d3d400d39fafca3149ec4411",
-          "reviewed_diff_fingerprint": "37b5352dfc6d25a7176cf8c576742c1a4620e0dccfc13d3f41ee008b9fcaf8ea",
+          "reviewed_code_fingerprint": "21963b369b4eba5f486205a70f27e451342f6528071c303408f40593dbddf824",
+          "reviewed_diff_fingerprint": "a7a737f677d3916262d24c806a97f519fe09d6f47e1ae7c205d3dae19188b3a8",
           "spec_material_hash": "df55979bb1ad73f2f96d90bfb33a63026721cd63ea9ec711408eb222fb4d52ef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented cloud_mfa public API, sanitized CloudAuthDiagnostic/DecapodError contracts, mfa_step_up_required authorization_url handoff, and regression coverage.",
-          "reviewed_code_fingerprint": "94d4215eefa90e3a50747b5cc9b41cb0b1d16254d3d400d39fafca3149ec4411",
-          "reviewed_diff_fingerprint": "37b5352dfc6d25a7176cf8c576742c1a4620e0dccfc13d3f41ee008b9fcaf8ea",
+          "reviewed_code_fingerprint": "21963b369b4eba5f486205a70f27e451342f6528071c303408f40593dbddf824",
+          "reviewed_diff_fingerprint": "a7a737f677d3916262d24c806a97f519fe09d6f47e1ae7c205d3dae19188b3a8",
           "spec_material_hash": "a4c2b93820ba272d2c843a4f13604b95324324bde9213efdbde63274250395ea"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented interactive Cloud setup MFA browser handoff, agent config-first/admin-first resumption, and masked 6-digit retry/reconciliation operations.",
-          "reviewed_code_fingerprint": "94d4215eefa90e3a50747b5cc9b41cb0b1d16254d3d400d39fafca3149ec4411",
-          "reviewed_diff_fingerprint": "37b5352dfc6d25a7176cf8c576742c1a4620e0dccfc13d3f41ee008b9fcaf8ea",
+          "reviewed_code_fingerprint": "21963b369b4eba5f486205a70f27e451342f6528071c303408f40593dbddf824",
+          "reviewed_diff_fingerprint": "a7a737f677d3916262d24c806a97f519fe09d6f47e1ae7c205d3dae19188b3a8",
           "spec_material_hash": "d0a6cffe1ee81896e9151875f2dd817e0319565eaa608df6b0cf32a6953c09c6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented browser-only TOTP setup key custody, zero-leak redaction/omission boundaries, masked zeroizing MfaCode entry, non-replaying reconciliation, and zero SQLite fallback.",
-          "reviewed_code_fingerprint": "94d4215eefa90e3a50747b5cc9b41cb0b1d16254d3d400d39fafca3149ec4411",
-          "reviewed_diff_fingerprint": "37b5352dfc6d25a7176cf8c576742c1a4620e0dccfc13d3f41ee008b9fcaf8ea",
+          "reviewed_code_fingerprint": "21963b369b4eba5f486205a70f27e451342f6528071c303408f40593dbddf824",
+          "reviewed_diff_fingerprint": "a7a737f677d3916262d24c806a97f519fe09d6f47e1ae7c205d3dae19188b3a8",
           "spec_material_hash": "df4521506e59a8c8c8e6d44bba0522f98883082cf62a41ed41a48db2a9e333e3"
         }
       ],
@@ -1224,7 +1229,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796962873Z"
+      "updated_at": "1796963581Z"
     },
     "trajectory": {
       "active_boundaries": [
