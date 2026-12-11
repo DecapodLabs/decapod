@@ -370,14 +370,20 @@ pub fn run_proofs(
 
         append_proof_event(store, &event)?;
 
-        // Also record to health database for claim tracking
+        // Also record to health database for claim tracking with canonical actor
+        // attribution for independently observed proof executions (#2193).
         let health_result = if result.passed { "pass" } else { "fail" };
-        let _ = health::record_proof(
+        let _ = health::record_observed_proof_for_actor(
             store,
+            actor,
             &format!("proof.{}", proof_def.name),
             &format!("{} {}", proof_def.command, proof_def.args.join(" ")),
             health_result,
             86400, // 24 hour SLA for proofs
+            "observed_execution",
+            None,
+            None,
+            None,
         );
 
         if result.passed {
