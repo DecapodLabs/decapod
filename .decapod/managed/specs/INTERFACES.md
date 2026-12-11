@@ -1,3 +1,13 @@
+## Independent Deterministic Verification Lane CLI, RPC & Rust Contracts (#2380)
+
+- **CLI surface (`src/decapod/plugins/verify.rs::VerifyCommand::Lane`, `VerifyLaneCli`, `VerifyLaneCommand`, `run_verify_lane_cli`)**: Extends `decapod qa verify` without modifying any existing subcommand (`commit`, `todo`, `regen`, `prune`, `recover`, `completion`) or flags (`--json`, `--stale`):
+  - `decapod qa verify lane capabilities [--config <path>] [--platform <os-arch>] [--json]`: Offline capability discovery for optional pinned providers (`anneal`, `tear`) routed via `verify::is_read_only_lane_lookup` in `src/decapod/lib.rs` before datastore initialization, session mutation, or worktree repair.
+  - `decapod qa verify lane run --obligation <json> [--config <json>] [--observation <json>] [--no-persist] [--json]`: Adjudicates a `VerificationObligation` and persists canonical `VerificationEvidenceRecord` into `decapod.db:events/verification`.
+  - `decapod qa verify lane inspect [--evidence-id <id>] [--obligation-id <id>] [--provider anneal|tear] [--commit-sha <sha>] [--limit <n>] [--context <json>] [--json]`: Inspects persisted records, checks `record_digest` integrity, and optionally evaluates live dependency applicability.
+  - `decapod qa verify lane replay --evidence-id <id> [--observation <json>] [--context <json>] [--json]`: Verifies deterministic replayability while preserving `reproducibility_distinct_from_correctness: true` and `grants_validation_or_release_readiness: false`.
+- **RPC & interop surface (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Registers `verify.lane.capabilities` (`read_only: true`), `verify.lane.run` (`read_only: false`), `verify.lane.inspect` (`read_only: true`), and `verify.lane.replay` (`read_only: true`) in `interop::OP_META` / `RPC_OPS`, `rpc::generate_capabilities()`, `rpc::is_read_only_rpc_op()`, and `lib.rs` `rpc_handlers::handle_verify_lane_*` with typed parameter structs (`VerifyLaneCapabilitiesParams`, `VerifyLaneRunParams`, `VerifyLaneInspectParams`, `VerifyLaneReplayParams`).
+- **Rust APIs & verification (`src/decapod/core/deterministic_verification.rs`, `tests/unit/core/proof_tests.rs`, `tests/unit/plugins/verify_tests.rs`)**: Exports `discover_verification_providers`, `evaluate_verification_run`, `run_verification_obligation`, `inspect_verification_evidence`, `replay_verification_evidence`, `evaluate_verification_applicability`, `consume_verification_evidence_for_obligation`, `bridge_formal_obligation_verdict`, `compute_verification_runner_attestation`, `compute_replay_digest`, and `compute_evidence_record_digest`.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3107,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `efd1a458657500073e8a705c4f4c1af0bacc6e2598dd04fce21edb1cf0433d62`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

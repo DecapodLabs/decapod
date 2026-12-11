@@ -1,3 +1,11 @@
+## Deterministic Verification Lane Anti-Self-Authorization & Trust Boundaries (#2380)
+
+- **Fail-closed anti-self-authorization (`src/decapod/core/deterministic_verification.rs::evaluate_verification_run`)**:
+  - Refuses candidate-defined checkers (`CANDIDATE_DEFINED_CHECKER_FORBIDDEN`), unaccepted property/specification revisions (`PROPERTY_NOT_ACCEPTED_BY_AUTHORITY`), whole-program correctness claims (`WHOLE_PROGRAM_CLAIM_FORBIDDEN`), self-attested observations lacking trusted isolated runner verification (`SELF_ATTESTATION_REJECTED`, `RUNNER_ATTESTATION_MISMATCH` over `VERIFICATION_LANE_ATTESTATION_DOMAIN`), mismatched executable digests (`EXECUTABLE_SHA256_MISMATCH`), unpinned provider revisions (`UNPINNED_PROVIDER_REVISION`), and unreviewed license/supply-chain entries (`SUPPLY_CHAIN_OR_LICENSE_UNREVIEWED`).
+  - Rejects vacuous proofs and admitted holes (`sorry`, `admit`, `implemented_by`, `unsafe`, `vacuous`, zero exploration states/transitions -> `VACUOUS_OR_ADMITTED_HOLE_REJECTED`, `ZERO_EXPLORATION_COVERAGE`), silent exploration budget shrinkage (`BUDGET_DOWNGRADED_REJECTED`), and silent assumption weakening against prior baselines (`ASSUMPTION_DOWNGRADE_REJECTED`).
+- **Isolated execution & zero-credential boundary (`src/decapod/core/deterministic_verification.rs`)**: Enforces bounded `ResourceCeiling` (timeout `<= 600s`, memory `<= 8192 MiB`, output `<= 16 MiB`), forbids automatic network installation (`NETWORK_INSTALL_FORBIDDEN`), forbids production credentials (`PRODUCTION_CREDENTIALS_FORBIDDEN`), requires network isolation (`NETWORK_ISOLATION_REQUIRED`), and classifies missing binaries, timeouts, resource exhaustion, and unavailable sandboxes as `InfrastructureOrCheckerFailure`.
+- **Non-conflation, unfabricated review status, and dependency invalidation**: Never collapses the six `VerificationAssuranceClass` values into a generic verified flag; preserves unestablished `tcb_audit_status` and `spec_review_status` explicitly in limitations instead of claiming review occurred; invalidates evidence to `StaleOrInapplicable` via `evaluate_verification_applicability` whenever `record_digest`, `custody_revoked`, `repository_id`, `commit_sha`, `tree_sha`, `property_digest`, `model_digest`, `config_digest`, `toolchain_digest`, or `provider_revision` drifts; and guarantees `grants_validation_or_release_readiness: false` across every run, inspection, replay, and obligation consumption path (`consume_verification_evidence_for_obligation`).
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,8 +1787,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `efd1a458657500073e8a705c4f4c1af0bacc6e2598dd04fce21edb1cf0433d62`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
