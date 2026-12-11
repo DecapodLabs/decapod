@@ -98,7 +98,8 @@ const ALLOWED_PANIC_STRATEGIES: &[&str] = &["unwind", "abort"];
 const ALLOWED_ENDIANS: &[&str] = &["little", "big"];
 
 /// Pinned immutable metadata for upstream `google/anneal`.
-#[derive(Debug, Clone)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone)]
 pub struct AnnealUpstreamMetadata {
     pub provider_id: String,
     pub upstream_repository: String,
@@ -258,7 +259,8 @@ pub fn inventory_pure_scalar_predicates() -> Vec<PurePredicateInventoryEntry> {
 }
 
 /// Pinned independently accepted specification for one Anneal pilot property.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct AnnealPropertySpec {
     pub schema: String,
     pub property_id: String,
@@ -489,26 +491,26 @@ pub fn verify_pilot_subject_rust_conformance() -> PilotConformanceOutcome {
 // (`trusted/cargo-anneal/src/core/inspect/schema.rs`).
 // ---------------------------------------------------------------------------
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealReceiptParseError {
     pub code: String,
     pub message: String,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealToolchainIdentity {
     pub sha256_locked: Vec<String>,
     pub sha256_recorded: Vec<String>,
     pub unhashed: Vec<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealScopeInstantiation {
     pub path: String,
     pub args: Vec<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealReceiptScope {
     pub kind: String,
     pub roots: Vec<String>,
@@ -517,14 +519,14 @@ pub struct AnnealReceiptScope {
     pub assumed_stubs: Vec<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealSelectedBody {
     pub def_id: u64,
     pub path: String,
     pub body_index: u64,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealCensusItem {
     pub def_id: u64,
     pub path: String,
@@ -536,13 +538,13 @@ pub struct AnnealCensusItem {
     pub excluded_by: Option<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealSourceIdentity {
     pub relative_path: String,
     pub sha256: String,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealCompilationConfig {
     pub crate_root: String,
     pub crate_name: String,
@@ -561,14 +563,14 @@ pub struct AnnealCompilationConfig {
     pub declared_source_files: Vec<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealTimingMs {
     pub capture: u64,
     pub proof_and_audit: u64,
     pub total: u64,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealSpecWarning {
     pub code: String,
     pub declaration: String,
@@ -576,13 +578,13 @@ pub struct AnnealSpecWarning {
     pub body: Option<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealClosureNode {
     pub name: String,
     pub module: String,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealAuditBindings {
     pub request_sha256: String,
     pub capture_sha256: String,
@@ -590,14 +592,14 @@ pub struct AnnealAuditBindings {
     pub specification_manifest_sha256: String,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealAuditSourceEntry {
     pub module: String,
     pub role: String,
     pub source_sha256: String,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealAuditRecord {
     pub theorem: String,
     pub canonical_root: String,
@@ -621,7 +623,7 @@ pub struct AnnealAuditRecord {
     pub toolchain: Option<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealCorrespondenceProvenance {
     pub applicable: bool,
     pub reason: Option<String>,
@@ -630,7 +632,7 @@ pub struct AnnealCorrespondenceProvenance {
     pub build_lean_toolchain: Option<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealSuccessReceiptV3 {
     pub schema_version: u64,
     pub status: String,
@@ -659,7 +661,7 @@ pub struct AnnealSuccessReceiptV3 {
     pub artifacts: Option<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealFailureReceiptV3 {
     pub schema_version: u64,
     pub status: String,
@@ -672,13 +674,13 @@ pub struct AnnealFailureReceiptV3 {
     pub artifacts: Option<String>,
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub enum AnnealReceiptV3 {
     Success(Box<AnnealSuccessReceiptV3>),
     Failure(AnnealFailureReceiptV3),
 }
 
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct ParsedAnnealReceiptV3 {
     pub receipt_sha256: String,
     pub receipt: AnnealReceiptV3,
@@ -1605,7 +1607,8 @@ pub enum AnnealExecutionOrigin {
 
 /// Cryptographic runner attestation binding a receipt to an actual isolated
 /// runner invocation over exact candidate commit and pinned executable digest.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct AnnealRunnerAttestation {
     pub candidate_commit_sha: String,
     pub observed_executable_sha256: String,
@@ -1660,7 +1663,8 @@ impl AnnealRunnerAttestation {
 
 /// Independently pinned authority context against which any Anneal Receipt v3
 /// is evaluated. Candidate-authored output never mutates these expectations.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct AnnealVerificationContext {
     pub repository_id: String,
     pub candidate_commit_sha: String,
@@ -1687,7 +1691,8 @@ pub struct AnnealVerificationContext {
 }
 
 /// Canonical Decapod typed evidence envelope translated from an Anneal receipt.
-#[derive(Debug, Clone)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone)]
 pub struct AnnealEvidenceEnvelope {
     pub schema: String,
     pub provider_id: String,
@@ -2175,7 +2180,8 @@ pub fn evaluate_anneal_receipt_evidence(
 // ---------------------------------------------------------------------------
 
 /// Pinned executable descriptor for optional local `cargo-anneal` invocation.
-#[derive(Debug, Clone)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone)]
 pub struct AnnealExecutablePin {
     pub executable_path: PathBuf,
     pub expected_sha256: String,
@@ -2184,7 +2190,7 @@ pub struct AnnealExecutablePin {
 }
 
 /// Fail-closed capability discovery report for the optional Anneal provider.
-#[derive(Debug)]
+#[cfg_attr(test, derive(Debug))]
 pub struct AnnealCapabilityReport {
     pub provider_id: String,
     pub host_target: String,
