@@ -159,7 +159,8 @@ Proceed only when the command exits successfully and returns `"status": "allow"`
 - **Respect the Schema:** Consult Decapod configuration to understand the current repo's policy (e.g., if container isolation is required).
 - **Maintain Custody:** Update `specs/INTENT.md` if your research reveals that the original task intent needs refinement.
 - **Preserve State:** Do not rely on chat history as the only record. Use Decapod todos, workspaces, specs, context capsules, validation, and proof artifacts so future agents and reviewers can recover the work from the repository.
-- **Continue After Recoverable Failure:** Validation failure means a required condition remains unsatisfied. Inspect the result, identify the violated invariant, perform the sanctioned remediation, update the affected artifact, re-run validation, and continue toward publication. Stop when remediation is unsupported or a decision gate requires human judgment.
+- **Continue After Recoverable Failure:** Validation failure means a required condition remains unsatisfied. Inspect the result, identify the violated invariant, perform the sanctioned remediation, update the affected artifact, re-run validation, and continue toward publication. Stop only when remediation is unsupported, an externally enforced access boundary blocks action, or irreducible requirement conflict requires human judgment.
+- **Foundational Authority Model (#2294, #1949):** Session establishes operational authority. Intent establishes purpose. Custody establishes ownership of execution. Trajectory establishes continuity. Proof establishes admissibility. Kernel enforces invariants. Zero mandatory human authorization ceremonies exist in the governed engineering lifecycle; repository contract transitions are deterministically machine-adjudicated via Layer A monotonic non-weakening checks and Layer B dual-root local verification.
 
 ## Documentation Index
 
