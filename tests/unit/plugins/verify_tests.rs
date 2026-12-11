@@ -1251,6 +1251,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
     // 1. Unconfigured repo orthogonality: read-only capabilities via CLI & RPC work
     //    offline without creating a database or altering ordinary repo state.
     let unconfigured = tempdir().expect("unconfigured repo");
+    std::fs::create_dir_all(unconfigured.path().join(".decapod")).expect("unconfigured .decapod");
     let unconfigured_data = unconfigured.path().join(".decapod/data");
     let unconfigured_store = Store {
         kind: StoreKind::Repo,
