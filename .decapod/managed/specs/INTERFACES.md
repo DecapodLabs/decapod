@@ -1846,9 +1846,17 @@ is global and applies to every `qa verify` subcommand, including
 `last_verified_at` and `verification_policy_days`) and returns without
 running any child validation (#1527). Closing a task via `todo done` without
 `--validated` records `verification_status: "CLAIMED"` and actionable `remediation`
-pointing to `todo done <id> --validated --commit <sha>` (when a recorded candidate
-exists via `validation_history::latest_candidate_for_task`), `qa verify regen <id>`,
-or `qa verify recover --artifact <id>=<file>`. `PROOF_HOOK_FAILED` and
+pointing to `todo done <id> --validated --commit <sha>` when a full,
+non-target-scoped `validation.completed` record decodes cleanly and passes
+canonical task-journal custody replay (`validation_history::latest_candidate_for_task`
+via `todo::check_validation_binding_on_conn` with `allow_lifecycle_progress = true`),
+or to `qa verify regen <id>` and `qa verify recover --artifact <id>=<file>` for
+fresh evidence (#2142). When no custody-intact historical candidate qualifies
+(such as after same-generation session cleanup and reclaim interruptions),
+`missing_artifacts_remediation` omits the stale historical-commit command and
+`PROOF_HOOK_FAILED` states that historical completion requires an integrated
+validation record and an intact recorded task custody chain. The historical
+completion command still verifies the integrated candidate and actor. `PROOF_HOOK_FAILED` and
 `verify_target` surface the same self-service recovery paths, and `qa verify regen <id>`
 enters `VerifyingTodosGuard` around its baseline capture so regenerating proof for
 an unverified `done` task cannot self-deadlock on its own `CLAIMED` entry. Explicit
@@ -3097,7 +3105,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `b6cf0e6bf763f6e7854002acc1665773db071a4839a10a6b6343aecb727b955f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

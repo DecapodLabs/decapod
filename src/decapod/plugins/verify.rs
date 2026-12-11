@@ -2781,7 +2781,7 @@ fn missing_artifacts_remediation(store_root: &Path, todo_id: &str, prefix: &str)
         )
     } else {
         format!(
-            "{prefix} Remediation: capture proof with `decapod qa verify regen {todo_id}` or `decapod qa verify recover --artifact {todo_id}=<current-file>` (or `decapod todo done {todo_id} --validated --commit <sha>` if a historical validation commit exists)."
+            "{prefix} Remediation: capture proof with `decapod qa verify regen {todo_id}` or `decapod qa verify recover --artifact {todo_id}=<current-file>`."
         )
     }
 }
