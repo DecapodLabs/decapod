@@ -1408,6 +1408,11 @@
       "id": "cp-2142-post-merge-reviews-v01841",
       "summary": "chore(govern): record post-v0.184.1 canonical spec reviews for #2142",
       "input_digest": "sha256:9c1f74c7cac73e9d218288ba04d5c0c087fb6d57b7c407981287c0361b2ab2f9"
+    },
+    {
+      "id": "cp-2142-govern-reviews-01841",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.184.1 projections (#2142)",
+      "input_digest": "sha256:011e7f5beabfee384e6c20f15210f2ce5bf8a8a7217751cbcb384f3f50a81c77"
     }
   ],
   "intents": {
@@ -1456,7 +1461,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Issue #2142 narrows advisory historical-candidate lookup and remediation text within existing validation_history, verify, and validate owners without changing repository architecture or module ownership; only the generated codebase attestation fingerprint was refreshed.",
           "reviewed_code_fingerprint": "256b7dffcf7e11a4c2e2ac7dab447dca2ffd09a35403c6e9630d2ed4f8089f8d",
-          "reviewed_diff_fingerprint": "6a2cd987af2da3884a61790cd13accee9b2909b0d8fd238d0c4e91157fabbd8b",
+          "reviewed_diff_fingerprint": "c7bf740041508a36a1b00ce8693f8fe3f6fa4cc49c4f30d8e80aac8a00443356",
           "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
         },
         {
@@ -1464,7 +1469,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated INTERFACES.md authored prose for #2142 to document canonical validation.completed decoding, non-target-scoped filtering, and task-journal custody replay in validation_history::latest_candidate_for_task and updated missing_artifacts_remediation / PROOF_HOOK_FAILED guidance.",
           "reviewed_code_fingerprint": "256b7dffcf7e11a4c2e2ac7dab447dca2ffd09a35403c6e9630d2ed4f8089f8d",
-          "reviewed_diff_fingerprint": "6a2cd987af2da3884a61790cd13accee9b2909b0d8fd238d0c4e91157fabbd8b",
+          "reviewed_diff_fingerprint": "c7bf740041508a36a1b00ce8693f8fe3f6fa4cc49c4f30d8e80aac8a00443356",
           "spec_material_hash": "930b86253dd607c10f64c448f055c17a69d4f4f80b19db4011b6041aa12eb3b4"
         },
         {
@@ -1472,7 +1477,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Issue #2142 does not change deployment topology, runbooks, or operational lifecycle procedures; only the generated codebase attestation fingerprint was refreshed.",
           "reviewed_code_fingerprint": "256b7dffcf7e11a4c2e2ac7dab447dca2ffd09a35403c6e9630d2ed4f8089f8d",
-          "reviewed_diff_fingerprint": "6a2cd987af2da3884a61790cd13accee9b2909b0d8fd238d0c4e91157fabbd8b",
+          "reviewed_diff_fingerprint": "c7bf740041508a36a1b00ce8693f8fe3f6fa4cc49c4f30d8e80aac8a00443356",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
@@ -1480,7 +1485,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated SECURITY.md authored prose for #2142 under Recorded custody for historical completion to document fail-closed advisory guidance custody replay rejecting same-generation reclaim interruptions, target-scoped records, and foreign-task receipts.",
           "reviewed_code_fingerprint": "256b7dffcf7e11a4c2e2ac7dab447dca2ffd09a35403c6e9630d2ed4f8089f8d",
-          "reviewed_diff_fingerprint": "6a2cd987af2da3884a61790cd13accee9b2909b0d8fd238d0c4e91157fabbd8b",
+          "reviewed_diff_fingerprint": "c7bf740041508a36a1b00ce8693f8fe3f6fa4cc49c4f30d8e80aac8a00443356",
           "spec_material_hash": "0918c5d3a5964b108b18959a43ca69715efdc18cb4b10eb0056f9c7a04dcc3ab"
         }
       ],
@@ -1492,7 +1497,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796954632Z"
+      "updated_at": "1796956231Z"
     },
     "trajectory": {
       "active_boundaries": [
