@@ -1,3 +1,8 @@
+## Fail-Closed Proof Evidence Integrity and Conflict Rejection (#2196)
+
+- **Zero stale-pass authorization after unrecorded checks (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/obligation.rs`)**: Because `proof::run_proofs` persists every executed check to the canonical `verification` journal before updating `proof_events` and all health/obligation/autonomy/supervisory consumers check `find_unreconciled_proof_execution`, a refused or interrupted health write can never leave an older passing observation authoritative. Both `proof_events` and `events(assurance)` commit atomically inside one `DbBroker::with_transaction` followed by independent readback verification.
+- **Strict identity conflict and backend isolation enforcement (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/cloud_proof.rs`)**: Claim sync rejects subject/kind/provenance drift (`PROOF_CLAIM_CONFLICT`) rather than overwriting or ignoring errors; observation replay rejects payload mutation under an existing `operation_id` (`PROOF_OBSERVATION_CONFLICT`); broker mutation policy denials (`PolicyDenied`) propagate truthfully; Cloud repositories fail closed (`CLOUD_BACKEND_UNAVAILABLE`) on local proof/health SQLite paths with zero SQLite fallback; and Cloud `outcome_unknown` reconciles strictly via read-only `get_operation` rejecting mismatched `operation_id` or `fingerprint` receipts (`CLOUD_PROOF_RECEIPT_INVALID`).
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,7 +1784,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

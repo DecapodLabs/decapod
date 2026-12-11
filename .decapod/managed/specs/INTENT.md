@@ -1,3 +1,11 @@
+## Surface Proof Evidence-Persistence Failures and Reconcile Executed Checks Durably (#2196)
+
+Separates a proof command's execution outcome from durable evidence acceptance so an observation never silently disappears or leaves an older passing observation authoritative when a newer required result failed to record:
+
+- **Distinct execution verdict vs durable evidence acceptance (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`)**: `run_proofs` and `decapod govern proof run` never swallow claim-sync or health-observation write errors. Claim synchronization (`health::ensure_claim`) distinguishes expected idempotent duplicates from mismatched claim identity/kind/provenance (`PROOF_CLAIM_CONFLICT`), invalid claims (`PROOF_CLAIM_INVALID`), policy/scope denials, and storage/IO failures. Health persistence failures preserve the independent execution verdict (`passed` / `exit_code`) alongside the durable `verification` journal `event_id` and return typed `PROOF_OBSERVATION_UNRECORDED` rather than misrepresenting a persistence failure as an executed test failure or a verified pass.
+- **No stale-pass survival & durable idempotent reconciliation without rerunning commands (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/events.rs`, `src/decapod/core/observability_projections/supervisory.rs`)**: Health derivation (`derive_claim_health_from_connection`, `inspect_claim`, `get_autonomy_at`), obligation verification (`obligation::derive_obligation_status`, `validate_obligations`), and supervisory projections cross-check canonical `events` (`stream = "verification"`, `event_type = "proof.executed"`) against `proof_events`; any unreconciled execution invalidates stale prior passes (`ASSERTED` + `PROOF_OBSERVATION_UNRECORDED`) until durably reconciled via `decapod govern proof reconcile` using the exact original `operation_id`, timestamp, actor, candidate commit, and proof definition digest with independent readback and zero command re-execution.
+- **Cloud fail-closed parity & non-blocking ancillary cache boundary (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/cloud_proof.rs`)**: Cloud repositories fail closed with `CLOUD_BACKEND_UNAVAILABLE` on local proof/health SQLite paths without fallback, while hosted Cloud proof capture preserves read-only `get_operation` reconciliation on ambiguous post-send `outcome_unknown`. Failures in the non-authoritative `health_cache` projection surface `HEALTH_CACHE_PROJECTION_DEGRADED` truthfully without failing authoritative health reads or blocking unrelated verified obligation completion.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1717,7 +1725,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

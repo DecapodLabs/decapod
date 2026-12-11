@@ -1,3 +1,15 @@
+## Proof Evidence Persistence, Typed Unrecorded Diagnostics, and Durable Reconciliation Contracts (#2196)
+
+- **CLI (`src/decapod/cli.rs::ProofSubCommand`, `src/decapod/core/proof.rs`)**:
+  - Adds `decapod govern proof reconcile [--operation-id <ID>]` (`ProofSubCommand::Reconcile`), emitting `ProofReconcileReport` (`schema = "decapod.proof.reconcile.v1"`, `reconciled`, `already_recorded`, `conflicts`, `failed`, `items`) and exiting non-zero with `PROOF_OBSERVATION_CONFLICT` or `PROOF_OBSERVATION_UNRECORDED` if any item conflicts or remains unrecorded.
+  - `decapod govern proof run` emits structured `ProofRunSummary` diagnostics on stderr and exits non-zero with `PROOF_OBSERVATION_UNRECORDED` whenever durable persistence fails, preserving each proof's independent `execution_verdict` (`pass`/`fail`), `exit_code`, `operation_id`, `journal_event_id`, `evidence_status`, and `persistence_failure_kind` separately from normal recorded execution failures (`"Required proof plan is incomplete or failed"`).
+  - `decapod govern health get --id <claim>` prints an explicit `HEALTH_CACHE_PROJECTION_DEGRADED` warning to stderr when the non-authoritative `health_cache` write fails while still succeeding with authoritative `HealthState`.
+- **Rust & RPC contracts (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/rpc.rs`)**:
+  - Exports `ProofEvidenceStatus` (`recorded`, `unrecorded`, `outcome_unknown`), `ProofPersistenceFailureKind`, `ProofReconcileItemStatus`, `ProofReconcileItem`, `ProofReconcileReport`, `compute_proof_definition_digest`, `classify_persistence_error`, and `reconcile_proof_observations` alongside extended `ProofResult`, `ProofEvent`, and `ProofRunSummary` (`unrecorded`, `evidence_complete`).
+  - Exports `health::ClaimSyncOutcome`, `health::ProofObservationWriteOutcome`, `health::ObservedProofRecordInput`, `health::HealthProjectionDegradation`, `health::HealthReadResult`, `health::ensure_claim`, `health::record_observed_proof_with_operation_id`, and `health::get_health_with_projection_status`.
+  - Classifies `PROOF_OBSERVATION_UNRECORDED`, `PROOF_EVIDENCE_UNRECONCILED`, and `CLOUD_OUTCOME_UNKNOWN` as `unknown_outcome_readback_required` (`recovery_mode = "readback_before_retry"`) in `rpc::derive_failure_recovery`, preventing blind retry recommendations.
+- **Verification suites (`tests/unit/core/proof_tests.rs`, `tests/unit/plugins/health_tests.rs`, `tests/unit/core/cloud_proof_tests.rs`, `tests/health_inspection_2194.rs`)**: Covers duplicate vs conflicting/invalid claim sync, injected `proof_events` failures after passing and failing checks with existing stale passes, zero-rerun restart reconciliation, idempotent replay, payload conflict rejection, policy/scope denial, lock/IO classification, Cloud fail-closed & `outcome_unknown` readback reconciliation, and non-blocking `health_cache` degradation on the real compiled CLI.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3109,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

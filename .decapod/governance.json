@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,61 +1096,81 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_2196_bugs_01m9gb9xdw6yysrc",
+    "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "proof-evidence-persistence-2196": {
+      "statement": "Proof execution outcomes and durable evidence acceptance remain distinct: claim sync distinguishes idempotent duplicates from conflicts/invalid claims/storage or policy errors; health persistence failures return typed PROOF_OBSERVATION_UNRECORDED preserving execution verdict and stable operation/journal identity; stale passing proof_events never satisfy health or obligation readiness while an unreconciled verification journal execution exists; durable reconciliation replays exact observations idempotently without rerunning commands; Cloud paths fail closed without local SQLite fallback and reconcile outcome_unknown via read-only lookup; ancillary health_cache degradation is reported truthfully without falsely blocking verified completion.",
+      "falsifier": "Any ignored health or claim persistence error, stale passing proof_events satisfying health/obligation readiness after an unrecorded execution, duplicate/conflicting replay manufacturing new events or corrupting evidence, Cloud local SQLite fallback, or health_cache write failure blocking authoritative verified completion.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "tests/health_inspection_2194.rs",
+        "tests/unit/core/cloud_proof_tests.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/health_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "chk-2196-journal-init",
+      "summary": "chore(govern): initialize #2196 governance journal and approved plan",
+      "input_digest": "sha256:3365d1f5017027c2e4686010c754f85c71ac67a2fcbcd22de94565641f5973b5"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "chk-2196-final-governance",
+      "summary": "chore(govern): record #2196 trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:fc069e7817a820d31ef079cde7ee16bd2269846a8fee0bc43162a0eb5c1d7bbb"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "chk-2196-merge-origin-master",
+      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2196",
+      "input_digest": "sha256:68a5a91f46d6bc5f5922d141833aacc310706e690551b02e369e12d75fafd717"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "chk-2196-postmerge-govern",
+      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2196",
+      "input_digest": "sha256:a6cc0e36f5810c8a74874bc62d5735513524a522aa0478de02f8e9cd8e5df3b8"
+    },
+    {
+      "id": "chk-2196-postmerge-govern-docs",
+      "summary": "chore(govern): update trajectory scope, canonical spec reviews, and checkpoint after docs sync (#2196)",
+      "input_digest": "sha256:a774fc225da52d8f38fdd857342e08e95ec2c3ed16f9ff887fba2434594dcda6"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:run_2196_bugs_01m9gb9xdw6yysrc": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "No new database; reuse canonical decapod.db events, claims, proof_events, health_cache",
+        "No new tests/*.rs files; append integration tests to tests/health_inspection_2194.rs",
+        "Strict 1-file-per-commit history with matching Decapod-Checkpoint trailers"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/proof.rs",
+        "src/decapod/plugins/health.rs",
+        "src/decapod/core/events.rs",
+        "src/decapod/cli.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/health_tests.rs",
+        "tests/unit/core/cloud_proof_tests.rs",
+        "tests/health_inspection_2194.rs",
+        ".decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Resolve DecapodLabs/decapod#2196: [kernel/proof] Surface evidence-persistence failures and reconcile executed checks durably",
+      "refined_intent": "Separate execution verdicts from durable health persistence, surface typed PROOF_OBSERVATION_UNRECORDED and claim/conflict/policy/IO/Cloud failures, reject stale passing proof_events while unreconciled verification observations exist, add idempotent reconciliation via stable operation_id without rerunning commands, and report ancillary health_cache degradation without blocking verified completion.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,120 +1183,204 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Separate proof command execution verdicts from durable evidence persistence, surface typed PROOF_OBSERVATION_UNRECORDED and claim-sync/conflict/policy/IO/Cloud-outcome-unknown failures, prevent stale persisted passes from satisfying health/obligation readiness while observations remain unreconciled, support durable idempotent reconciliation via stable operation identity without rerunning commands, and preserve non-blocking degradation boundaries for ancillary health_cache projections.",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
-        "decapod validate"
+        "decapod validate",
+        "cargo test --lib core::proof",
+        "cargo test --lib plugins::health",
+        "cargo test --lib core::cloud_proof",
+        "cargo test --test health_inspection_2194"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Preserves all origin/master v0.185.0 architecture prose and adds #2196 two-surface proof persistence, unreconciled-observation guard, and ancillary health_cache degradation boundary; attestation refreshed to current repo signal fingerprint.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
+          "spec_material_hash": "caea737511fb255769a59f8ca6a5979ae9041420d137ce3c258a8841d2a1fe95"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Preserves all origin/master v0.185.0 interface prose and adds #2196 govern proof reconcile CLI, proof/health/RPC contracts, and regression suites; synced docs/agent/config-schema.md via docs build; attestation refreshed.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
+          "spec_material_hash": "d50b82f45d3413f4021e1d6e101e79839841db00aad4394712a09868fd3b4ee0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Preserves all origin/master v0.185.0 operations prose and adds #2196 runbook for diagnosing PROOF_OBSERVATION_UNRECORDED, zero-rerun reconcile, and Cloud/health_cache boundaries; attestation refreshed to current repo signal fingerprint.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
+          "spec_material_hash": "641bbb2b30ce53bb965a60d208633e0a75a81447f823ef93b8c205b874a1892d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Preserves all origin/master v0.185.0 security prose and adds #2196 anti-stale-pass guarantees, PROOF_CLAIM_CONFLICT/PROOF_OBSERVATION_CONFLICT rejection, and Cloud fail-closed isolation; attestation refreshed to current repo signal fingerprint.",
+          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
+          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
+          "spec_material_hash": "c56fa20874091e72e2bd694ea87bf001e41b070329b626e1079e6f820151c937"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Surface proof evidence-persistence failures and reconcile executed checks durably (#2196)",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "bugs_01m9gb9xdw6yysrc"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797007203Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "No new database; reuse canonical decapod.db events, claims, proof_events, health_cache",
+        "No new tests/*.rs files; append integration tests to tests/health_inspection_2194.rs",
+        "Strict 1-file-per-commit history with matching Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:22e2793f9f4e6ef78d81e14deb1aec1ae194c4bbe48d3a096286294a415b1d58",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo-clippy",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "integration-health-inspection-2194",
+          "status": "passed"
+        },
+        {
+          "name": "unit-core-cloud-proof",
+          "status": "passed"
+        },
+        {
+          "name": "unit-core-proof",
+          "status": "passed"
+        },
+        {
+          "name": "unit-plugins-health",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:run_2196_bugs_01m9gb9xdw6yysrc",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run_2196_bugs_01m9gb9xdw6yysrc",
+            "event_id": "event:5",
+            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "run_2196_bugs_01m9gb9xdw6yysrc": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "run_2196_bugs_01m9gb9xdw6yysrc",
+            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/plugins/health.rs",
+                  "src/decapod/core/obligation.rs",
+                  "src/decapod/core/events.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/events.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/health.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/proof.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/health_tests.rs",
+                  "tests/unit/core/cloud_proof_tests.rs",
+                  "tests/health_inspection_2194.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
                 ],
                 "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
+                  "cargo-fmt-check",
+                  "cargo-clippy",
+                  "unit-core-proof",
+                  "unit-plugins-health",
+                  "unit-core-cloud-proof",
+                  "integration-health-inspection-2194"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/events.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/health.rs",
+                  "tests/health_inspection_2194.rs",
+                  "tests/unit/core/cloud_proof_tests.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/health_tests.rs"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "docs/agent/config-schema.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs/",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/events.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/proof.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/health.rs",
+                  "tests/health_inspection_2194.rs",
+                  "tests/unit/core/cloud_proof_tests.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/health_tests.rs"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1284,26 +1388,53 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/events.rs",
+        "src/decapod/core/obligation.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/plugins/health.rs"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/events.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/unit/core/cloud_proof_tests.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/health_tests.rs"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/",
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/events.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/proof.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/unit/core/cloud_proof_tests.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/health_tests.rs"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "run_2196_bugs_01m9gb9xdw6yysrc",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "bugs_01m9gb9xdw6yysrc",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

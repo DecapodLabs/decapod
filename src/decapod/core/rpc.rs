@@ -2371,6 +2371,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "outcome_unknown",
+            "cloud_outcome_unknown",
             "unknown_mutation_outcome",
             "restart_required",
             "unknown_outcome",
@@ -2378,9 +2379,18 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "cancelled_unknown_outcome",
             "idempotency_in_progress",
             "idempotency_conflict",
+            "proof_observation_unrecorded",
+            "proof_evidence_unreconciled",
         ],
-    ) || contains_any(&msg_lc, &["outcome is unknown", "uncertain write"])
-    {
+    ) || contains_any(
+        &msg_lc,
+        &[
+            "outcome is unknown",
+            "uncertain write",
+            "proof_observation_unrecorded",
+            "cloud_outcome_unknown",
+        ],
+    ) {
         return FailureClass::UnknownOutcome;
     }
 
