@@ -1,3 +1,8 @@
+## Fail-Closed Local Custody Preflight for Hosted Lease Renewal (#2336)
+
+- **Zero unauthorized network probes or local SQLite fallback on unbound renewal (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/todo.rs`)**: `CloudCustodyStore::has_custody_candidate` verifies that a non-symlink machine-scoped local custody record matches `(task_id, actor, is_compatible_cloud_project_id, optional repository)` before `cloud_heartbeat_or_renew_lease` initiates `DactylProofControlTransport::from_context` or `run_cloud_todo_command_with_factory` invokes `CloudTodoStoreFactory::build`. Missing or mismatched custody records fail closed with `CLOUD_CUSTODY_UNBOUND` without issuing external Cloud transport calls or initializing `.decapod/data/decapod.db`.
+- **No relaxation of server-routed authorization or fencing**: A positive `has_custody_candidate` preflight result grants zero authority by itself; renewal still requires `DactylProofControlTransport::from_context`, exact `&routed.canonical_name` project matching in `CloudCustodyStore::find_custody_for_task`, `expected_generation` fencing validation, and server-side `custody_renew_or_reconcile`.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,7 +1784,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

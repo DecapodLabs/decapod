@@ -1,3 +1,9 @@
+## Hosted Lease Renewal & Heartbeat Preflight Contract (#2336)
+
+- **CLI & Rust dispatch contract (`src/decapod/core/todo.rs`, `src/decapod/core/cloud_workspace.rs`)**: `decapod todo renew --id <id> [--agent <actor>] [--lease-seconds <60..=86400>] [--heartbeat]` under `[repo].backend = "cloud"` dispatches through `dispatch_cloud_renew` before `CloudTodoStoreFactory::build`, validating actor identity and TTL (`validate_cloud_renew_inputs`) and checking `CloudCustodyStore::has_custody_candidate` before `DactylProofControlTransport::from_context`.
+- **Fail-closed error contract**: Unbound or mismatched checkouts return `DecapodError::ValidationError("CLOUD_CUSTODY_UNBOUND: ...")` deterministically without external transport, online authentication, hosted task-store construction, or `.decapod/data/decapod.db` creation; compatible local custody bindings continue to require live Cloud authentication, exact routed `project_id` lookup, and fencing-generation verification.
+- **Verification (`tests/cloud_cli_boundary.rs`)**: `production_cli_dispatch_uses_remote_store_and_never_local_sqlite` and `hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate` cover unbound `renew` and `renew --heartbeat`, mismatched actor/repository bindings, zero `CloudTodoStoreFactory::build` calls, zero SQLite initialization, and live Cloud auth progression for compatible local custody records.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3103,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

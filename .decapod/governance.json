@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -128,6 +128,15 @@
       "claim:claim-2163-continuity": {
         "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+        "status": "open"
+      },
+      "claim:claim-actor-autonomy-2193": {
+        "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
+        "proof_refs": [
+          "tests/health_autonomy_2193.rs",
+          "tests/unit/plugins/health_tests.rs"
+        ],
+        "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
         "status": "open"
       },
       "claim:claim-local-contention-2340": {
@@ -1096,44 +1105,59 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+    "base_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-2336-bound-preserves-auth": {
+      "statement": "When a compatible local custody binding candidate exists for the task, actor, and repository identity, hosted renewal still requires the exact authenticated Cloud project route and fencing-generation validation.",
+      "falsifier": "A compatible local custody candidate bypasses DactylProofControlTransport::from_context, skips exact routed project_id lookup, or ignores fencing-generation checks.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "tests/cloud_cli_boundary.rs::hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate",
+        "tests/cloud_lease_fencing_1809.rs::hosted_custody_heartbeat_handoff_expiry_release_and_identical_agent_label_isolation"
+      ]
+    },
+    "claim-2336-unbound-before-cloud": {
+      "statement": "Hosted todo renew and heartbeat reject missing local workspace custody bindings with CLOUD_CUSTODY_UNBOUND before constructing a hosted task store or contacting Cloud, without creating local SQLite.",
+      "falsifier": "Running hosted todo renew or renew --heartbeat without a local custody binding increments CloudTodoStoreFactory::build, returns an online auth/offline error instead of CLOUD_CUSTODY_UNBOUND, or creates .decapod/data/decapod.db.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs::hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate",
+        "tests/cloud_cli_boundary.rs::production_cli_dispatch_uses_remote_store_and_never_local_sqlite"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "chk-2336-journal-init",
+      "summary": "chore(govern): initialize #2336 governance plan, claims, and trajectory",
+      "input_digest": "sha256:31f32402ffc49c85a341c8203760291231f994b224078608e28a300eb4327dd4"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "chk-2336-final-governance",
+      "summary": "chore(govern): record #2336 trajectory, claims, spec reviews, and final checkpoint",
+      "input_digest": "sha256:032f488ab855808e5ba1b9cf59086f388d7a7940004efb2cad12c37a716b7def"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "chk-2336-merge-01850",
+      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2336",
+      "input_digest": "sha256:4d7d0999f4021be312f93a0ce1cfe07ad59821c480cbe6f230f82e7863adf895"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "chk-2336-reconcile-12-govern",
+      "summary": "chore(govern): record post-merge canonical spec reviews and final checkpoint for #2336 on v0.185.0",
+      "input_digest": "sha256:682e25c8220532eff24bede33600f9698bfa4cfc2021672430148b6e3afa5e71"
+    },
+    {
+      "id": "chk-2336-reconcile-final-govern",
+      "summary": "chore(govern): record canonical spec reviews and final checkpoint after cloud_cli_boundary env lock",
+      "input_digest": "sha256:3ecb15d68fa8eae50e39929b6edb8241e54139a18986e9a3c8a94f1a440d231f"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1167,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Reject unbound hosted lease renewal before contacting Cloud (#2336)\n\nReject unbound hosted lease renewal and heartbeat before contacting Cloud or constructing a hosted task store, with deterministic tests and no SQLite fallback (#2336)",
+      "refined_intent": "Reject unbound hosted lease renewal before contacting Cloud (#2336)\n\nReject unbound hosted lease renewal and heartbeat before contacting Cloud or constructing a hosted task store, with deterministic tests and no SQLite fallback (#2336)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,69 +1187,91 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Check local machine-scoped custody bindings before constructing a hosted task store or contacting Cloud during hosted lease renewal and heartbeat, failing closed with CLOUD_CUSTODY_UNBOUND and zero SQLite fallback while preserving exact authenticated project-route and fencing-generation checks when a local binding exists (#2336).",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
+        "cargo test --locked --test cloud_cli_boundary -- --test-threads=1",
+        "cargo fmt --check",
+        "cargo clippy --all-targets -- -D warnings",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Preserved #2336 authored prose for custody-first hosted renewal dispatch after reconciling origin/master v0.185.0 and serializing parallel cloud_cli_boundary env mutation.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
+          "spec_material_hash": "7f2f6903933deb3a1318031126648e2029d4af674f31d35f815436a6a539c705"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Preserved #2336 authored prose for hosted todo renew/heartbeat fail-closed CLOUD_CUSTODY_UNBOUND preflight contract and parallel-safe cloud_cli_boundary coverage on v0.185.0.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
+          "spec_material_hash": "4e25cae000935a80a561cd1f1874650e0584bd56a197278fc3edb2bd1f5359b7"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Preserved #2336 authored prose for hosted lease renewal custody binding operational guidance on v0.185.0.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
+          "spec_material_hash": "bd11ae3c00dee55e71b2f8708950b1ca5367eefa8878955e51207b6600311e52"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Preserved #2336 authored prose for fail-closed local custody preflight trust boundary and preserved live Cloud auth/fencing checks on v0.185.0.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
+          "spec_material_hash": "51d477a418ed80ce46ca7928e6f617f3f59b8f71ae31906322a218da978ef06e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Reject unbound hosted lease renewal before contacting Cloud (#2336)",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "bugs_01m9g2av2203b7v8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797020275Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:41fbb31389c455b0b5289c4e0b80985cfaffaad74638957b164b1dbc043d00da",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_check_no_default_features",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_cli_boundary_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_command_path_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_lease_fencing_1809_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_workspace_unit_tests",
           "status": "passed"
         }
       ],
@@ -1234,49 +1280,88 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9G2SQG3B31B21WQKMXRK0TV",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9G2SQG3B31B21WQKMXRK0TV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9G2SQG3B31B21WQKMXRK0TV": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9G2SQG3B31B21WQKMXRK0TV",
+            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/dactyl_todo.rs",
+                  "tests/cloud_cli_boundary.rs"
                 ],
-                "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": [
+                  "Unbound hosted lease renewal fails in production_cli_boundary because run_cloud_todo_command_with_factory builds a task store and cloud_heartbeat_or_renew_lease contacts Cloud authentication before inspecting local CloudCustodyStore."
+                ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/cloud_cli_boundary.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo test --locked --test cloud_cli_boundary -- --test-threads=1 (6/6 passed)",
+                  "cargo test --locked --test cloud_lease_fencing_1809 -- --test-threads=1 (4/4 passed)",
+                  "cargo test --locked --test cloud_command_path (2/2 passed)",
+                  "cargo test --locked --lib cloud_workspace (10/10 passed)",
+                  "cargo clippy --locked --all-targets -- -D warnings and cargo fmt --check passed"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "cargo_check_no_default_features",
+                  "cloud_cli_boundary_tests",
+                  "cloud_lease_fencing_1809_tests",
+                  "cloud_command_path_tests",
+                  "cloud_workspace_unit_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1285,14 +1370,28 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+      "evidence": [
+        "cargo clippy --locked --all-targets -- -D warnings and cargo fmt --check passed",
+        "cargo test --locked --lib cloud_workspace (10/10 passed)",
+        "cargo test --locked --test cloud_cli_boundary -- --test-threads=1 (6/6 passed)",
+        "cargo test --locked --test cloud_command_path (2/2 passed)",
+        "cargo test --locked --test cloud_lease_fencing_1809 -- --test-threads=1 (4/4 passed)"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "inspected_files": [
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/dactyl_todo.rs",
+        "src/decapod/core/todo.rs",
+        "tests/cloud_cli_boundary.rs"
+      ],
+      "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/todo.rs",
+        "tests/cloud_cli_boundary.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1300,12 +1399,14 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9G2SQG3B31B21WQKMXRK0TV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "bugs_01m9g2av2203b7v8",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Unbound hosted lease renewal fails in production_cli_boundary because run_cloud_todo_command_with_factory builds a task store and cloud_heartbeat_or_renew_lease contacts Cloud authentication before inspecting local CloudCustodyStore."
+      ]
     }
   },
   "legacy_digests": {

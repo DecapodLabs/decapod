@@ -159,42 +159,69 @@ fn cloud_project() -> TempDir {
     project
 }
 
-#[test]
-fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
-    let machine = tempfile::tempdir().unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(machine.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+static CLOUD_ENV_LOCK: Mutex<()> = Mutex::new(());
+
+struct ScopedCloudEnv {
+    prev_config: Option<std::ffi::OsString>,
+    prev_data: Option<std::ffi::OsString>,
+    prev_custody: Option<std::ffi::OsString>,
+    custody_dir: std::path::PathBuf,
+    _machine: TempDir,
+    _lock: std::sync::MutexGuard<'static, ()>,
+}
+
+impl ScopedCloudEnv {
+    fn enter() -> Self {
+        let lock = CLOUD_ENV_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let machine = tempfile::tempdir().unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(machine.path(), std::fs::Permissions::from_mode(0o700))
+                .unwrap();
+        }
+        let prev_config = std::env::var_os("XDG_CONFIG_HOME");
+        let prev_data = std::env::var_os("XDG_DATA_HOME");
+        let prev_custody = std::env::var_os("DECAPOD_CLOUD_CUSTODY_DIR");
+        let custody_dir = machine.path().join("cloud-custody");
+        unsafe {
+            std::env::set_var("XDG_CONFIG_HOME", machine.path());
+            std::env::set_var("XDG_DATA_HOME", machine.path());
+            std::env::set_var("DECAPOD_CLOUD_CUSTODY_DIR", &custody_dir);
+        }
+        Self {
+            prev_config,
+            prev_data,
+            prev_custody,
+            custody_dir,
+            _machine: machine,
+            _lock: lock,
+        }
     }
-    let prev_config = std::env::var_os("XDG_CONFIG_HOME");
-    let prev_data = std::env::var_os("XDG_DATA_HOME");
-    struct RestoreXdg {
-        prev_config: Option<std::ffi::OsString>,
-        prev_data: Option<std::ffi::OsString>,
-    }
-    impl Drop for RestoreXdg {
-        fn drop(&mut self) {
-            unsafe {
-                match &self.prev_config {
-                    Some(v) => std::env::set_var("XDG_CONFIG_HOME", v),
-                    None => std::env::remove_var("XDG_CONFIG_HOME"),
-                }
-                match &self.prev_data {
-                    Some(v) => std::env::set_var("XDG_DATA_HOME", v),
-                    None => std::env::remove_var("XDG_DATA_HOME"),
+}
+
+impl Drop for ScopedCloudEnv {
+    fn drop(&mut self) {
+        unsafe {
+            for (key, val) in [
+                ("XDG_CONFIG_HOME", &self.prev_config),
+                ("XDG_DATA_HOME", &self.prev_data),
+                ("DECAPOD_CLOUD_CUSTODY_DIR", &self.prev_custody),
+            ] {
+                match val {
+                    Some(v) => std::env::set_var(key, v),
+                    None => std::env::remove_var(key),
                 }
             }
         }
     }
-    let _restore_xdg = RestoreXdg {
-        prev_config,
-        prev_data,
-    };
-    unsafe {
-        std::env::set_var("XDG_CONFIG_HOME", machine.path());
-        std::env::set_var("XDG_DATA_HOME", machine.path());
-    }
+}
+
+#[test]
+fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
+    let _cloud_env = ScopedCloudEnv::enter();
     let project = cloud_project();
     let data_root = project.path().join(".decapod/data");
     let todo_db = data_root.join("decapod.db");
@@ -248,9 +275,9 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
         &factory,
     )
     .expect("cloud claim");
-    let renewal = run_todo_cli_with_cloud_factory(
-        &decapod_store,
-        parse_todo(&[
+    let builds_before_renewal = *factory.builds.lock().expect("builds lock");
+    for heartbeat in [false, true] {
+        let mut args = vec![
             "renew",
             "--id",
             "cloud-cli-1",
@@ -258,19 +285,29 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
             "cloud-cli-agent",
             "--lease-seconds",
             "300",
-        ]),
-        &factory,
-    )
-    .expect_err("a hosted claim cannot renew without a hosted write");
-    let renewal_msg = renewal.to_string();
-    assert!(
-        matches!(
-            renewal,
-            DecapodError::CloudAuth(_) | DecapodError::ValidationError(_)
-        ) && (renewal_msg.contains("CLOUD_")
-            || renewal_msg.contains("Dactyl cloud")
-            || renewal_msg.contains("login")),
-        "hosted renew without bound custody / configured transport must fail closed with typed cloud error: {renewal_msg}"
+        ];
+        if heartbeat {
+            args.push("--heartbeat");
+        }
+        let renewal = run_todo_cli_with_cloud_factory(&decapod_store, parse_todo(&args), &factory)
+            .expect_err("a hosted claim cannot renew without a custody fence");
+        assert!(
+            matches!(
+                &renewal,
+                DecapodError::ValidationError(message)
+                    if message.starts_with("CLOUD_CUSTODY_UNBOUND:")
+            ),
+            "hosted renew (heartbeat={heartbeat}) must reject missing custody before authentication: {renewal}"
+        );
+        assert!(
+            !todo_db.exists(),
+            "unbound hosted renewal must not initialize local todo SQLite"
+        );
+    }
+    assert_eq!(
+        *factory.builds.lock().expect("builds lock"),
+        builds_before_renewal,
+        "unbound hosted renewal and heartbeat must not construct a hosted task store"
     );
     let route = BackendRoute::Cloud {
         repository: resolve_repository_identity(project.path()).expect("fixture repository"),
@@ -310,7 +347,7 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
         store.calls(),
         ["list", "add", "list", "list", "claim", "complete", "list"]
     );
-    assert_eq!(*factory.builds.lock().expect("builds lock"), 8);
+    assert_eq!(*factory.builds.lock().expect("builds lock"), 7);
     assert!(
         factory
             .identities
@@ -364,7 +401,150 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
             .last()
             .is_some_and(|identity| identity == "someone/decapod")
     );
-    assert_eq!(*factory.builds.lock().expect("builds lock"), 9);
+    assert_eq!(*factory.builds.lock().expect("builds lock"), 8);
+}
+
+#[test]
+fn hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate() {
+    use decapod::core::cloud_workspace::{CloudCustodyRecord, CloudCustodyStore};
+
+    let cloud_env = ScopedCloudEnv::enter();
+    let custody_dir = cloud_env.custody_dir.clone();
+
+    let project = cloud_project();
+    let data_root = project.path().join(".decapod/data");
+    let todo_db = data_root.join("decapod.db");
+    let decapod_store = Store {
+        kind: StoreKind::Repo,
+        root: data_root,
+    };
+    let factory = MockFactory {
+        store: MockPropodusStore::default(),
+        builds: Arc::new(Mutex::new(0)),
+        identities: Arc::new(Mutex::new(Vec::new())),
+    };
+    let custody_store = CloudCustodyStore::at(&custody_dir);
+    let canonical_project = project
+        .path()
+        .canonicalize()
+        .unwrap_or_else(|_| project.path().to_path_buf());
+
+    // 1. Mismatched actor or repository custody record must still fail closed with
+    //    CLOUD_CUSTODY_UNBOUND before Cloud contact or hosted store construction.
+    let mismatched = CloudCustodyRecord {
+        version: 1,
+        origin: "https://api.dactyl.example".into(),
+        project_id: "other-org/other-repo".into(),
+        repository: Some("other-org/other-repo".into()),
+        task_id: "cloud-cli-1".into(),
+        task_title: "Mismatched repo task".into(),
+        native_task_version: 1,
+        workspace_id: "ws_mismatched".into(),
+        worktree_path: canonical_project.clone(),
+        branch: "agent/other/cloud-cli-1".into(),
+        actor: "other-agent".into(),
+        custody_id: "custody_mismatched".into(),
+        pending_operation_id: None,
+        pending_custody_id: None,
+        pending_native_task_version: None,
+        task_revision: Some(1),
+        fencing_generation: Some(1),
+        expires_at: None,
+        invocation_id: None,
+        container_expected: false,
+        container_runtime: None,
+        container_name: None,
+        container_id: None,
+    };
+    custody_store
+        .save(&canonical_project, &mismatched)
+        .expect("save mismatched custody");
+
+    for heartbeat in [false, true] {
+        let mut args = vec![
+            "renew",
+            "--id",
+            "cloud-cli-1",
+            "--agent",
+            "cloud-cli-agent",
+            "--lease-seconds",
+            "300",
+        ];
+        if heartbeat {
+            args.push("--heartbeat");
+        }
+        let err = run_todo_cli_with_cloud_factory(&decapod_store, parse_todo(&args), &factory)
+            .expect_err("mismatched custody must fail before Cloud contact");
+        assert!(
+            matches!(
+                &err,
+                DecapodError::ValidationError(message)
+                    if message.starts_with("CLOUD_CUSTODY_UNBOUND:")
+            ),
+            "expected CLOUD_CUSTODY_UNBOUND for mismatched custody (heartbeat={heartbeat}), got: {err}"
+        );
+    }
+    assert_eq!(
+        *factory.builds.lock().expect("builds lock"),
+        0,
+        "mismatched custody preflight must not construct a hosted task store"
+    );
+    assert!(!todo_db.exists());
+
+    // 2. Compatible local custody binding passes preflight and proceeds to live
+    //    Cloud authentication/routing (never returning CLOUD_CUSTODY_UNBOUND
+    //    or bypassing Cloud auth when unauthenticated).
+    let bound = CloudCustodyRecord {
+        project_id: "DecapodLabs/decapod".into(),
+        repository: Some("DecapodLabs/decapod".into()),
+        actor: "cloud-cli-agent".into(),
+        workspace_id: "ws_bound_2336".into(),
+        custody_id: "custody_bound_2336".into(),
+        branch: "agent/cloud-cli-agent/cloud-cli-1".into(),
+        fencing_generation: Some(2),
+        ..mismatched
+    };
+    custody_store
+        .save(&canonical_project, &bound)
+        .expect("save bound custody");
+
+    for heartbeat in [false, true] {
+        let mut args = vec![
+            "renew",
+            "--id",
+            "cloud-cli-1",
+            "--agent",
+            "cloud-cli-agent",
+            "--lease-seconds",
+            "300",
+        ];
+        if heartbeat {
+            args.push("--heartbeat");
+        }
+        let err = run_todo_cli_with_cloud_factory(&decapod_store, parse_todo(&args), &factory)
+            .expect_err("bound custody without Cloud credentials must fail at live auth");
+        let msg = err.to_string();
+        assert!(
+            !msg.contains("CLOUD_CUSTODY_UNBOUND"),
+            "bound custody candidate must reach live Cloud auth instead of CLOUD_CUSTODY_UNBOUND (heartbeat={heartbeat}): {msg}"
+        );
+        assert!(
+            matches!(
+                &err,
+                DecapodError::CloudAuth(_) | DecapodError::ValidationError(_)
+            ),
+            "expected typed Cloud auth/control error for bound custody without credentials (heartbeat={heartbeat}), got: {err}"
+        );
+    }
+    assert_eq!(
+        *factory.builds.lock().expect("builds lock"),
+        0,
+        "bound hosted renewal uses custody transport and never builds a task store"
+    );
+    assert!(
+        !todo_db.exists(),
+        "bound hosted renewal failure must never initialize local todo SQLite"
+    );
 }
 
 #[test]
