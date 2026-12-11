@@ -7232,7 +7232,7 @@ fn validate_plan_governed_execution_gate(
             .take(2)
             .collect();
         let historical_clause = if historical_hints.is_empty() {
-            "If a task was already validated before merge, repair it with `decapod todo done <id> --validated --commit <sha>`.".to_string()
+            "Historical completion requires an integrated validation record and an intact recorded task custody chain.".to_string()
         } else {
             format!(
                 "For already-validated merged commits, repair directly with {}.",
