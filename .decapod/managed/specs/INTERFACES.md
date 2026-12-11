@@ -3087,7 +3087,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c`
+- Repository signal fingerprint: `92dcb8a789cf420b79c2356b3a4e907572722b48ea8210d82366414a17cc8adc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3297,3 +3297,10 @@ A successful `validate.run` returns the verified Local scope as
 scopes prove the accepted repository contract and return
 `publication_ready: false`. The same Local scope appears in the direct
 CLI validation report.
+
+### Effective Local checkout custody horizon (#2083)
+
+- `src/decapod/core/workspace_diagnostic.rs::local_custody_horizon` computes the effective usable deadline for an authenticated, registered, admitted isolated Local checkout as `min(session.expires_at_epoch_secs, task.lease_expires_at)` and reports `observed_at_epoch_secs`, `expires_at_epoch_secs`, `remaining_seconds`, `limiting_deadline` (`"session"`, `"session_and_task_lease"`, or `"task_lease"`), `session_expires_at_epoch_secs`, `task_lease_expires_at_epoch_secs`, and `source` (`"authenticated_local_checkout_session_and_canonical_task_lease"`).
+- `decapod workspace diagnose --json` exposes this object at `active_todo.usable_horizon` (or `null` when unauthenticated, expired, or outside an admitted isolated checkout).
+- `src/decapod/core/todo.rs::attach_local_usable_horizon` attaches `result.usable_horizon` to Local `decapod todo claim`, `decapod todo renew`, and `decapod todo renew --heartbeat` JSON responses inside admitted isolated workspaces so callers immediately observe when checkout session expiry precedes a longer task lease.
+- `src/decapod/lib.rs::validation_session_budget_advisory` emits `VALIDATION_SESSION_TTL_LOW:` on `stderr` with `decapod session renew` guidance when session TTL is shorter than the validation budget, and `src/decapod/plugins/verify.rs::is_non_blocking_advisory_line` filters `VALIDATION_SESSION_TTL_LOW:` alongside `VALIDATION_LEASE_TTL_LOW:` so `qa verify` never misclassifies session TTL advisories as failure blockers.
