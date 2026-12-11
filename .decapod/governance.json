@@ -1156,6 +1156,11 @@
       "id": "chk-2271-final-v01850",
       "summary": "chore(govern): record final #2271 spec reviews for v0.185.0",
       "input_digest": "sha256:34ea980e8da6cfad4b438fcc1ed2c47dbf3dbf7c2b99132995ed90d422f94b9a"
+    },
+    {
+      "id": "chk-2271-final-v01850-docs",
+      "summary": "chore(govern): record final #2271 spec reviews after v0.185.0 docs sync",
+      "input_digest": "sha256:6b4c7c1f10c9fe67598d38a2a835bb2162a2a3cb37bd4a76c8eab660249adc4f"
     }
   ],
   "intents": {
@@ -1201,33 +1206,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2271 headless architecture spec against final v0.185.0 merged tree.",
+          "reason": "Verified #2271 headless architecture spec against final v0.185.0 merged tree with synced config-schema.md.",
           "reviewed_code_fingerprint": "575e2ba1e99a46d781a03faeb521074ee85caf89b8dc520e1732b461a9c8d31e",
-          "reviewed_diff_fingerprint": "752b0fd082cc30c617c36d3c4b6d13a69fbcb1b2b3ccbaaeda56720eec6fb392",
+          "reviewed_diff_fingerprint": "efd60cb513c3db59b5ddbd3cdb47861d5707d664ea025aa3f726762924f0a7e2",
           "spec_material_hash": "ab3e4e7d7b973075f539b12bb6f3cf08631b25986705b473e37bb3de197e95f5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2271 headless CLI, RPC, and escalation JSON schema interfaces against final v0.185.0 merged tree.",
+          "reason": "Verified #2271 headless CLI, RPC, and escalation JSON schema interfaces against final v0.185.0 merged tree with synced config-schema.md.",
           "reviewed_code_fingerprint": "575e2ba1e99a46d781a03faeb521074ee85caf89b8dc520e1732b461a9c8d31e",
-          "reviewed_diff_fingerprint": "752b0fd082cc30c617c36d3c4b6d13a69fbcb1b2b3ccbaaeda56720eec6fb392",
+          "reviewed_diff_fingerprint": "efd60cb513c3db59b5ddbd3cdb47861d5707d664ea025aa3f726762924f0a7e2",
           "spec_material_hash": "ece5d4eed36a0157970b15e7ee98314e5e8b1e384d2fbdcc6247a30ec2413028"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified #2271 unattended headless operations and cold resume workflow against final v0.185.0 merged tree.",
+          "reason": "Verified #2271 unattended headless operations and cold resume workflow against final v0.185.0 merged tree with synced config-schema.md.",
           "reviewed_code_fingerprint": "575e2ba1e99a46d781a03faeb521074ee85caf89b8dc520e1732b461a9c8d31e",
-          "reviewed_diff_fingerprint": "752b0fd082cc30c617c36d3c4b6d13a69fbcb1b2b3ccbaaeda56720eec6fb392",
+          "reviewed_diff_fingerprint": "efd60cb513c3db59b5ddbd3cdb47861d5707d664ea025aa3f726762924f0a7e2",
           "spec_material_hash": "333a9591e59c2a02c4b2f7daf97ffb4a392f50b3dd7ea0f20b261a81d94d02b7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2271 security posture against final v0.185.0 merged tree: zero self-authorization, P0 #1949/#2294 CLI-noise sanitization enforced; no authored SECURITY.md prose change required.",
+          "reason": "Verified #2271 security posture against final v0.185.0 merged tree with synced config-schema.md: zero self-authorization, P0 #1949/#2294 CLI-noise sanitization enforced; no authored SECURITY.md prose change required.",
           "reviewed_code_fingerprint": "575e2ba1e99a46d781a03faeb521074ee85caf89b8dc520e1732b461a9c8d31e",
-          "reviewed_diff_fingerprint": "752b0fd082cc30c617c36d3c4b6d13a69fbcb1b2b3ccbaaeda56720eec6fb392",
+          "reviewed_diff_fingerprint": "efd60cb513c3db59b5ddbd3cdb47861d5707d664ea025aa3f726762924f0a7e2",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
@@ -1239,7 +1244,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797019873Z"
+      "updated_at": "1797020790Z"
     },
     "trajectory": {
       "active_boundaries": [
