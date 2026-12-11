@@ -61,8 +61,11 @@ pub struct ResolvedTransitionSubject {
 }
 
 pub(crate) struct ApprovalInput {
+    #[allow(dead_code)]
     pub(super) ci_local: bool,
+    #[allow(dead_code)]
     pub(super) signed: Option<std::ffi::OsString>,
+    #[allow(dead_code)]
     pub(super) cloud_decision: Option<std::ffi::OsString>,
     pub(crate) ci_target: Option<String>,
 }
@@ -79,22 +82,13 @@ impl ApprovalInput {
                 .find(|value| !value.is_empty()),
         }
     }
-
-    #[cfg(test)]
-    pub(crate) fn ci_with_signature(signed: String) -> Self {
-        Self {
-            ci_local: true,
-            signed: Some(signed.into()),
-            cloud_decision: None,
-            ci_target: Some("main".into()),
-        }
-    }
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Signers {
     schema: String,
+    #[serde(default)]
     keys: BTreeMap<String, String>,
 }
 
@@ -167,13 +161,14 @@ fn verify_signed_approval_record(
     Some(approval)
 }
 
+#[cfg(test)]
 fn signed_approval_is_live(keys: &[u8], envelope: &[u8], expected_id: &str, now: i64) -> bool {
     verify_signed_approval_record(keys, envelope, expected_id, now).is_some()
 }
 
 /// Resolve the machine-local maintainer signer trust store path
 /// (`$XDG_CONFIG_HOME/decapod/maintainer-signers.json` or `~/.config/decapod/maintainer-signers.json`).
-fn local_maintainer_signers_path() -> Option<PathBuf> {
+pub(crate) fn local_maintainer_signers_path() -> Option<PathBuf> {
     if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
         return Some(PathBuf::from(xdg).join("decapod/maintainer-signers.json"));
     }
@@ -199,15 +194,14 @@ fn read_bounded_regular_file(path: &Path, max_bytes: u64) -> Result<Vec<u8>, Dec
     std::fs::read(path).map_err(DecapodError::IoError)
 }
 
-/// Load trusted Ed25519 signer keys.
+/// Load trusted Ed25519 maintainer signer keys.
 ///
 /// 1. Always checks `{base}:.decapod/repository-policy-signers.json` on the protected
 ///    base commit first. When present, only those pinned repository signers are trusted.
 /// 2. In non-`ci_local` mode only, if the repository does not pin signers on base,
 ///    falls back to the machine-local maintainer signer trust store
-///    (`~/.config/decapod/maintainer-signers.json`), enabling local/solo repos to
-///    use Ed25519 receipts without needing Cloud.
-fn load_trusted_signers(
+///    (`~/.config/decapod/maintainer-signers.json`).
+pub(crate) fn load_trusted_signers(
     root: &Path,
     base: &str,
     ci_local: bool,
@@ -219,7 +213,7 @@ fn load_trusted_signers(
         && let Some(local_path) = local_maintainer_signers_path()
         && local_path.exists()
     {
-        return read_bounded_regular_file(&local_path, 16 * 1024).map_err(|e| {
+        return read_bounded_regular_file(&local_path, 32 * 1024).map_err(|e| {
             invalid(format!(
                 "POLICY_APPROVAL_SIGNERS_INVALID: local maintainer signers unavailable: {e}"
             ))
@@ -268,22 +262,6 @@ pub(crate) fn git_rev_text(root: &Path, args: &[&str]) -> Result<String, Decapod
                 "POLICY_APPROVAL_GIT_SUBJECT_INVALID: non-UTF-8 git output".into(),
             )
         })
-}
-
-pub(super) fn verify_signed(
-    root: &Path,
-    base: &str,
-    transition_id: &str,
-    envelope: &[u8],
-    ci_local: bool,
-) -> Result<bool, PlanningFailure> {
-    let keys = load_trusted_signers(root, base, ci_local)?;
-    Ok(signed_approval_is_live(
-        &keys,
-        envelope,
-        transition_id,
-        time::OffsetDateTime::now_utc().unix_timestamp(),
-    ))
 }
 
 fn resolve_repo_label(root: &Path) -> String {
@@ -413,14 +391,14 @@ pub(crate) fn verify_signed_receipt_input(
 ) -> Result<VerifiedReceiptDetails, DecapodError> {
     let trimmed = receipt_arg.trim();
     let envelope_bytes = if trimmed.starts_with('{') {
-        if trimmed.len() > 4096 {
+        if trimmed.len() > 16 * 1024 {
             return Err(DecapodError::ValidationError(
-                "POLICY_APPROVAL_ENVELOPE_INVALID: signed receipt exceeds 4096 bytes".into(),
+                "POLICY_APPROVAL_ENVELOPE_INVALID: signed receipt exceeds 16384 bytes".into(),
             ));
         }
         trimmed.as_bytes().to_vec()
     } else {
-        read_bounded_regular_file(Path::new(trimmed), 4096)?
+        read_bounded_regular_file(Path::new(trimmed), 16 * 1024)?
     };
     let envelope_str = String::from_utf8(envelope_bytes.clone()).map_err(|_| {
         DecapodError::ValidationError(
@@ -785,32 +763,6 @@ pub(crate) fn verify_github_pr_review(
     )
 }
 
-pub(super) fn cloud_backend(root: &Path, base: &str) -> Result<bool, PlanningFailure> {
-    #[derive(Deserialize, Default)]
-    struct BackendConfig {
-        #[serde(default)]
-        repo: crate::cli::RepoContext,
-    }
-    let read = |bytes: &[u8]| -> Result<bool, PlanningFailure> {
-        let text = std::str::from_utf8(bytes).map_err(|_| {
-            invalid("POLICY_APPROVAL_CONFIG_INVALID: expected UTF-8 project policy")
-        })?;
-        let config: BackendConfig = toml::from_str(text).map_err(|_| {
-            invalid("POLICY_APPROVAL_CONFIG_INVALID: could not read repository backend")
-        })?;
-        Ok(config.repo.effective_backend().is_cloud())
-    };
-    if read(&git_object(
-        root,
-        &["show", &format!("{base}:.decapod/config.toml")],
-    )?)? {
-        return Ok(true);
-    }
-    let candidate = std::fs::read(root.join(".decapod/config.toml"))
-        .map_err(|_| invalid("POLICY_APPROVAL_CONFIG_INVALID: missing candidate configuration"))?;
-    read(&candidate)
-}
-
 #[cfg(feature = "supabase-cloud")]
 mod cloud {
     use super::*;
@@ -1023,16 +975,6 @@ mod cloud {
             time::OffsetDateTime::now_utc(),
         );
         Ok(live.map(|d| (routed.canonical_name, d)))
-    }
-
-    pub(super) fn verify(
-        root: &Path,
-        base: &str,
-        head: &str,
-        transition_id: &str,
-        decision: &str,
-    ) -> Result<bool, DecapodError> {
-        Ok(verify_with_details(root, base, head, transition_id, decision)?.is_some())
     }
 
     /// Query `propodus_governance_v1` `action="resolve_live_decision"` for the
@@ -1269,56 +1211,6 @@ mod cloud {
                     .is_none()
             );
         }
-    }
-}
-
-#[cfg(feature = "supabase-cloud")]
-pub(super) fn verify_cloud(
-    root: &Path,
-    base: &str,
-    head: &str,
-    transition_id: &str,
-    decision: &str,
-) -> Result<bool, PlanningFailure> {
-    cloud::verify(root, base, head, transition_id, decision).map_err(|_| {
-        invalid("CLOUD_POLICY_APPROVAL_DECISION_UNAVAILABLE: verify the exact decision ID and authenticated repository access")
-    })
-}
-
-#[cfg(not(feature = "supabase-cloud"))]
-pub(super) fn verify_cloud(
-    _root: &Path,
-    _base: &str,
-    _head: &str,
-    _transition_id: &str,
-    _decision: &str,
-) -> Result<bool, PlanningFailure> {
-    Err(invalid(
-        "CLOUD_POLICY_APPROVAL_UNSUPPORTED: this build requires the supabase-cloud capability",
-    ))
-}
-
-/// Automatically query Decapod Cloud `resolve_live_decision` during validation.
-/// Gracefully returns `Ok(false)` when unavailable or unsupported by the server.
-pub(super) fn resolve_live_cloud_for_validation(
-    root: &Path,
-    base: &str,
-    head: &str,
-    transition_id: &str,
-) -> Result<bool, PlanningFailure> {
-    #[cfg(feature = "supabase-cloud")]
-    {
-        Ok(
-            cloud::resolve_live_decision(root, base, head, transition_id)
-                .ok()
-                .flatten()
-                .is_some(),
-        )
-    }
-    #[cfg(not(feature = "supabase-cloud"))]
-    {
-        let _ = (root, base, head, transition_id);
-        Ok(false)
     }
 }
 
