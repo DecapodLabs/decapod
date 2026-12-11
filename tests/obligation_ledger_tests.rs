@@ -2208,6 +2208,7 @@ fn issue_2146_trajectory_dependent_proof_invalidation_on_observation_and_boundar
                 historical_preserved: true,
             },
         ],
+        check_disclosures: vec![],
     };
 
     let current_revs = vec![
