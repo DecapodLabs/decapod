@@ -5043,7 +5043,9 @@ fn is_workspace_file_operation(
     matches!(
         command,
         Command::Workspace(WorkspaceCli {
-            command: WorkspaceCommand::Status | WorkspaceCommand::Publish { .. },
+            command: WorkspaceCommand::Status
+                | WorkspaceCommand::Publish { .. }
+                | WorkspaceCommand::Reconcile { .. },
         }) | Command::Govern(GovernCli {
             command: GovernCommand::Artifacts(ArtifactsCli {
                 command: ArtifactsCommand::Checkpoint { .. },
@@ -5061,7 +5063,7 @@ fn is_workspace_file_operation(
             && rpc_request.is_some_and(|request| {
                 matches!(
                     request.op.as_str(),
-                    "workspace.status" | "policy.grant.explain"
+                    "workspace.status" | "workspace.reconcile" | "policy.grant.explain"
                 )
             }))
 }
@@ -5117,6 +5119,7 @@ fn is_cloud_file_only_command(
                 | WorkspaceCommand::Detach
                 | WorkspaceCommand::Gc { .. }
                 | WorkspaceCommand::Storage { .. }
+                | WorkspaceCommand::Reconcile { .. }
         ),
         Command::Infer(infer_cli) => matches!(
             infer_cli.command,
@@ -5146,6 +5149,7 @@ fn is_cloud_file_only_command(
                     | "todo.claim"
                     | "workspace.gc"
                     | "workspace.storage"
+                    | "workspace.reconcile"
                     | "todo.done"
                     | "todo.list"
                     | "validate.run"
@@ -16128,6 +16132,79 @@ fn run_workspace_command(
                 );
             }
         }
+        WorkspaceCommand::Reconcile {
+            dry_run,
+            apply,
+            commit,
+            base_branch,
+            checkpoint_id,
+            json,
+        } => {
+            let effective_apply = apply && !dry_run;
+            let opts = core::workspace_reconcile::ReconcileOptions {
+                apply: effective_apply,
+                commit: effective_apply && commit,
+                base_branch,
+                checkpoint_id,
+            };
+            let report =
+                core::workspace_reconcile::run_workspace_reconciliation(project_root, &opts)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                match &report {
+                    core::workspace_reconcile::WorkspaceReconciliationReport::Preview(preview) => {
+                        println!(
+                            "Workspace Reconcile Preview ({} -> {}): status={:?} auto_recoverable={} conflicts={} recoverable={} blocking={}",
+                            preview.workspace_branch,
+                            preview.base_ref,
+                            preview.status,
+                            preview.auto_recoverable,
+                            preview.conflicts.len(),
+                            preview.recoverable_paths.len(),
+                            preview.blocking_paths.len(),
+                        );
+                        println!(
+                            "  head={} base={}",
+                            preview.head_commit, preview.base_commit
+                        );
+                        for conflict in &preview.conflicts {
+                            println!(
+                                "  {} {:?} (auto_recoverable={}): {}",
+                                conflict.family.as_str(),
+                                conflict.path,
+                                conflict.auto_recoverable,
+                                conflict.detail
+                            );
+                        }
+                        for step in &preview.next_steps {
+                            println!("  next: {step}");
+                        }
+                    }
+                    core::workspace_reconcile::WorkspaceReconciliationReport::Applied(applied) => {
+                        println!(
+                            "Workspace Reconcile Applied ({} <- {}): committed={} recovered_specs={} refreshed_manifest={} governance_reconciled={} spec_review_fresh={}",
+                            applied.workspace_branch,
+                            applied.base_ref,
+                            applied.merge_committed,
+                            applied.recovered_spec_paths.len(),
+                            applied.refreshed_manifest,
+                            applied.governance_reconciled,
+                            applied.spec_review.fresh,
+                        );
+                        for step in &applied.completed_steps {
+                            println!("  step {} [{}]: {}", step.step, step.status, step.detail);
+                        }
+                        for next in &applied.next_required_steps {
+                            println!("  next: {next}");
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Ok(())
@@ -16922,6 +16999,65 @@ mod rpc_handlers {
             ctx.request.params.clone(),
             Some(serde_json::to_value(report).map_err(|e| {
                 error::DecapodError::ValidationError(format!("serialize storage report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_workspace_reconcile(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let apply = ctx
+            .request
+            .params
+            .get("apply")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let dry_run = ctx
+            .request
+            .params
+            .get("dry_run")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(!apply);
+        let effective_apply = apply && !dry_run;
+        let commit = effective_apply
+            && ctx
+                .request
+                .params
+                .get("commit")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+        let base_branch = ctx
+            .request
+            .params
+            .get("base_branch")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let checkpoint_id = ctx
+            .request
+            .params
+            .get("checkpoint_id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let opts = crate::core::workspace_reconcile::ReconcileOptions {
+            apply: effective_apply,
+            commit,
+            base_branch,
+            checkpoint_id,
+        };
+        let report = crate::core::workspace_reconcile::run_workspace_reconciliation(
+            ctx.project_root,
+            &opts,
+        )?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize reconcile report: {e}"))
             })?),
             vec![],
             None,
@@ -21497,6 +21633,7 @@ fn dispatch_rpc_request_internal(
         "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
         "workspace.gc" => rpc_handlers::handle_workspace_gc(&rpc_ctx),
         "workspace.storage" => rpc_handlers::handle_workspace_storage(&rpc_ctx),
+        "workspace.reconcile" => rpc_handlers::handle_workspace_reconcile(&rpc_ctx),
         "todo.done" => rpc_handlers::handle_todo_done(&rpc_ctx),
         "todo.list" => rpc_handlers::handle_todo_list(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
@@ -22099,7 +22236,11 @@ fn run_preflight_command(
             required_capsules.push("interfaces/TESTING");
             if workspace_status.git.is_protected {}
         }
-        "workspace.ensure" | "workspace.status" | "workspace.gc" | "workspace.storage" => {
+        "workspace.ensure"
+        | "workspace.status"
+        | "workspace.gc"
+        | "workspace.storage"
+        | "workspace.reconcile" => {
             required_capsules.push("core/DECAPOD");
             required_capsules.push("core/PLUGINS");
         }
