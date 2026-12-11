@@ -18,6 +18,27 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+/// Caller-supplied coverage, non-coverage, and environmental assumption disclosure
+/// for an executed check projected into `ValidationPlanProjection` (#2036).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ExecutedCheckCoverageDisclosure {
+    pub check_id: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supports_obligations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub does_not_establish: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unverified_environmental_assumptions: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub out_of_scope_properties: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command_ref: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_ref: Option<String>,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ValidationPlanQuery {
     /// Optional declared accepted requirement IDs (e.g. `["R1", "R2", "R3"]`)
@@ -35,6 +56,10 @@ pub struct ValidationPlanQuery {
     /// `ZERO_ASSERTION_SUITE` so empty tests never imply readiness!).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub observed_assertion_count: Option<usize>,
+    /// Optional explicit per-check coverage, non-coverage, and environmental
+    /// assumption disclosures merged with persisted trajectory disclosures (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub executed_check_disclosures: Vec<ExecutedCheckCoverageDisclosure>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -139,6 +164,33 @@ pub struct RequirementCoverageEntry {
     pub missing_mapping: bool,
     pub missing_acceptance_criteria: bool,
     pub zero_assertion_warning: bool,
+    /// Human-sourced accepted outcome kept distinct from agent interpretation (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_user_outcome: Option<String>,
+    /// Derived professional duties bound to this requirement/claim (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub derived_duties: Vec<String>,
+    /// Agent candidate interpretation distinct from accepted user outcome (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_interpretation: Option<String>,
+    /// Predeclared acceptance criteria for this claim (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub acceptance_criteria: Vec<String>,
+    /// Admissible falsifiers for this claim (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub admissible_falsifiers: Vec<String>,
+    /// Evidence producer provenance (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+    /// Current version of predeclared acceptance criteria (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub criterion_version: Option<u32>,
+    /// Open/unresolved challenge IDs currently blocking support (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub open_challenge_ids: Vec<String>,
+    /// Recorded correction IDs addressing earlier challenges (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub correction_ids: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -151,6 +203,24 @@ pub struct PlannedCheckProjection {
     pub freshness: EvidenceFreshness,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub receipt_ref: Option<String>,
+    /// Material obligations this executed check actually supports (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supports_obligations: Vec<String>,
+    /// Material obligations this check does NOT establish (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub does_not_establish: Vec<String>,
+    /// Environmental assumptions left unverified by this check (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unverified_environmental_assumptions: Vec<String>,
+    /// Explicitly out-of-scope / unmeasured properties (neither failure nor proof) (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub out_of_scope_properties: Vec<String>,
+    /// Provenance of the evidence producer for this check (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+    /// Exact command reference where available (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command_ref: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -183,6 +253,24 @@ pub struct ValidationPlanProjection {
     pub relation_consistency: ConstraintConsistencyReport,
     pub unresolved_decisions: Vec<String>,
     pub blockers: Vec<String>,
+    /// Mandatory uncovered or stale obligations that block applicable completion (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mandatory_uncovered_obligations: Vec<String>,
+    /// Explicitly out-of-scope / unmeasured properties (does not imply failure or proof) (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub explicitly_out_of_scope_properties: Vec<String>,
+    /// Environmental assumptions not established by executed checks (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub environmental_assumptions_unverified: Vec<String>,
+    /// Concise coverage limitations surfaced alongside readiness summary (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub coverage_limitations: Vec<String>,
+    /// Open/unresolved claim challenges blocking readiness (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub open_claim_challenges: Vec<String>,
+    /// Versioned criterion revisions and assumption changes with authority and impact (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub assumption_changes: Vec<String>,
 }
 
 /// Evaluate global satisfiability of equality/inequality constraint relations
@@ -468,11 +556,39 @@ pub fn project_validation_plan(
         ),
     });
 
-    // 2. Requirement coverage (#1730 / #1768)
+    // 2. Requirement coverage, predeclared criteria, and challenge accountability (#1730 / #1768 / #2036)
     let mut requirement_coverage = Vec::new();
+    let mut mandatory_uncovered_obligations: BTreeSet<String> = BTreeSet::new();
+    let mut open_claim_challenges: Vec<String> = Vec::new();
+    let mut assumption_changes: Vec<String> = Vec::new();
     let zero_assertions = query.observed_assertion_count == Some(0);
     if zero_assertions {
         blockers.push("ZERO_ASSERTION_SUITE".to_string());
+    }
+
+    if let Some(ref plan) = plan_opt {
+        for criterion in &plan.acceptance_criteria {
+            for rev in &criterion.revision_history {
+                assumption_changes.push(format!(
+                    "plan_criterion:{}@v{} ({:?}): {}",
+                    criterion.criterion_id, rev.version, rev.authority, rev.impact
+                ));
+            }
+            let fresh_for_version = criterion.proven_version == Some(criterion.version)
+                && !criterion.current_proof_refs.is_empty();
+            if !fresh_for_version {
+                mandatory_uncovered_obligations
+                    .insert(format!("plan_criterion:{}", criterion.criterion_id));
+                if !criterion.revision_history.is_empty() {
+                    blockers.push(format!(
+                        "CRITERION_REVISED_PROOF_STALE:{}",
+                        criterion.criterion_id
+                    ));
+                } else {
+                    blockers.push(format!("CRITERION_UNPROVEN:{}", criterion.criterion_id));
+                }
+            }
+        }
     }
 
     let mut mapped_ids: BTreeSet<String> = BTreeSet::new();
@@ -483,15 +599,42 @@ pub fn project_validation_plan(
             if missing_criteria {
                 blockers.push(format!("MISSING_ACCEPTANCE_CRITERIA:{claim_id}"));
             }
-            let has_proof = !claim.proof_refs.is_empty();
-            let status = if zero_assertions || missing_criteria {
+            for rev in &claim.criteria_revisions {
+                assumption_changes.push(format!(
+                    "claim:{claim_id}@v{} ({}): {}",
+                    rev.version, rev.authority, rev.impact
+                ));
+            }
+            let open_challenges = claim.open_challenge_ids();
+            for ch_id in &open_challenges {
+                let tag = format!("OPEN_CLAIM_CHALLENGE:{claim_id}:{ch_id}");
+                open_claim_challenges.push(tag.clone());
+                blockers.push(tag);
+            }
+            let invalidated_refs = claim.all_invalidated_proof_refs();
+            let has_stale_invalidated_proof = claim
+                .proof_refs
+                .iter()
+                .any(|r| invalidated_refs.contains(r));
+            let has_proof = !claim.proof_refs.is_empty() && !has_stale_invalidated_proof;
+            let criterion_revised_without_fresh_proof =
+                !claim.criteria_revisions.is_empty() && !has_proof;
+            if criterion_revised_without_fresh_proof || has_stale_invalidated_proof {
+                blockers.push(format!("CRITERION_REVISED_PROOF_STALE:{claim_id}"));
+            }
+
+            let status = if !open_challenges.is_empty() {
+                "challenged_blocked"
+            } else if criterion_revised_without_fresh_proof || has_stale_invalidated_proof {
+                "stale"
+            } else if zero_assertions || missing_criteria {
                 "not_proven"
             } else if !has_proof {
                 "uncovered"
             } else if receipt_verdict == RuleVerdict::Pass
                 && matches!(
                     claim.status.to_ascii_lowercase().as_str(),
-                    "verified" | "proven"
+                    "supported" | "verified" | "proven"
                 )
             {
                 "proven"
@@ -502,7 +645,22 @@ pub fn project_validation_plan(
             };
             if status != "proven" {
                 blockers.push(format!("REQUIREMENT_NOT_PROVEN:{claim_id}"));
+                mandatory_uncovered_obligations.insert(claim_id.clone());
             }
+            let admissible_falsifiers = if claim.admissible_falsifiers.is_empty() {
+                if claim.falsifier.trim().is_empty() {
+                    Vec::new()
+                } else {
+                    vec![claim.falsifier.clone()]
+                }
+            } else {
+                claim.admissible_falsifiers.clone()
+            };
+            let correction_ids = claim
+                .corrections
+                .iter()
+                .map(|c| c.correction_id.clone())
+                .collect();
             requirement_coverage.push(RequirementCoverageEntry {
                 requirement_id: claim_id.clone(),
                 source_revision: lineage.instruction_revision.clone(),
@@ -517,6 +675,25 @@ pub fn project_validation_plan(
                 missing_mapping: false,
                 missing_acceptance_criteria: missing_criteria,
                 zero_assertion_warning: zero_assertions,
+                accepted_user_outcome: claim.accepted_user_outcome.clone().or_else(|| {
+                    plan_opt.as_ref().and_then(|p| {
+                        p.accepted_user_outcome
+                            .clone()
+                            .or_else(|| p.original_request.clone())
+                    })
+                }),
+                derived_duties: claim.derived_duties.clone(),
+                candidate_interpretation: claim.candidate_interpretation.clone().or_else(|| {
+                    plan_opt
+                        .as_ref()
+                        .and_then(|p| p.candidate_interpretation.clone())
+                }),
+                acceptance_criteria: claim.acceptance_criteria.clone(),
+                admissible_falsifiers,
+                evidence_producer: claim.evidence_producer.clone(),
+                criterion_version: claim.criterion_version,
+                open_challenge_ids: open_challenges,
+                correction_ids,
             });
         }
     }
@@ -528,6 +705,7 @@ pub fn project_validation_plan(
             .any(|cid| cid.eq_ignore_ascii_case(req_id) || cid.contains(req_id.as_str()));
         if !covered {
             blockers.push(format!("UNCOVERED_ACCEPTED_REQUIREMENT:{req_id}"));
+            mandatory_uncovered_obligations.insert(req_id.clone());
             requirement_coverage.push(RequirementCoverageEntry {
                 requirement_id: req_id.clone(),
                 source_revision: lineage.instruction_revision.clone(),
@@ -539,6 +717,19 @@ pub fn project_validation_plan(
                 missing_mapping: true,
                 missing_acceptance_criteria: true,
                 zero_assertion_warning: zero_assertions,
+                accepted_user_outcome: plan_opt.as_ref().and_then(|p| {
+                    p.accepted_user_outcome
+                        .clone()
+                        .or_else(|| p.original_request.clone())
+                }),
+                derived_duties: Vec::new(),
+                candidate_interpretation: None,
+                acceptance_criteria: Vec::new(),
+                admissible_falsifiers: Vec::new(),
+                evidence_producer: None,
+                criterion_version: None,
+                open_challenge_ids: Vec::new(),
+                correction_ids: Vec::new(),
             });
         }
     }
@@ -547,7 +738,39 @@ pub fn project_validation_plan(
         blockers.push("MISSING_ACCEPTANCE_CRITERIA:no_claims_recorded".to_string());
     }
 
-    // 3. Local checks vs Joint/Integration checks (#1730)
+    // 3. Local checks vs Joint/Integration checks + non-coverage disclosures (#1730 / #2036)
+    let mut disclosure_by_check: BTreeMap<String, ExecutedCheckCoverageDisclosure> =
+        BTreeMap::new();
+    if let Some(ref doc) = doc
+        && let Some(traj_val) = doc.sections.get("trajectory")
+        && let Ok(traj) =
+            serde_json::from_value::<crate::core::trajectory::TrajectoryArtifact>(traj_val.clone())
+    {
+        for disc in traj.check_disclosures {
+            disclosure_by_check.insert(
+                disc.check_name.clone(),
+                ExecutedCheckCoverageDisclosure {
+                    check_id: disc.check_name,
+                    supports_obligations: disc.supports,
+                    does_not_establish: disc.does_not_establish,
+                    unverified_environmental_assumptions: disc.environmental_assumptions,
+                    out_of_scope_properties: disc.out_of_scope,
+                    evidence_producer: disc.evidence_producer,
+                    command_ref: None,
+                    artifact_ref: None,
+                },
+            );
+        }
+    }
+    for disc in &query.executed_check_disclosures {
+        disclosure_by_check.insert(disc.check_id.clone(), disc.clone());
+    }
+
+    let mut explicitly_out_of_scope_properties: BTreeSet<String> = BTreeSet::new();
+    let mut environmental_assumptions_unverified: BTreeSet<String> = BTreeSet::new();
+    environmental_assumptions_unverified.insert("unstated_human_semantic_preferences".to_string());
+    let mut coverage_limitations: BTreeSet<String> = BTreeSet::new();
+
     let mut local_checks = Vec::new();
     let hooks = plan_opt
         .as_ref()
@@ -564,14 +787,91 @@ pub fn project_validation_plan(
                 RuleVerdict::Unverifiable => "unrun",
             }
         };
+        let disc = disclosure_by_check.get(&hook);
+        let supports_obligations = disc
+            .map(|d| d.supports_obligations.clone())
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| vec![format!("declared_hook:{hook}")]);
+        let mut does_not_establish: BTreeSet<String> = disc
+            .map(|d| d.does_not_establish.iter().cloned().collect())
+            .unwrap_or_default();
+        does_not_establish.insert("unstated_human_semantic_intent".to_string());
+        for uncovered in &mandatory_uncovered_obligations {
+            if !supports_obligations.contains(uncovered) {
+                does_not_establish.insert(format!("uncovered_obligation:{uncovered}"));
+            }
+        }
+        let mut unverified_env: BTreeSet<String> = disc
+            .map(|d| {
+                d.unverified_environmental_assumptions
+                    .iter()
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
+        unverified_env.insert("unobserved_runtime_environment_assumptions".to_string());
+        let out_of_scope: Vec<String> = disc
+            .map(|d| d.out_of_scope_properties.clone())
+            .unwrap_or_default();
+        for prop in &out_of_scope {
+            explicitly_out_of_scope_properties.insert(prop.clone());
+        }
+        for env in &unverified_env {
+            environmental_assumptions_unverified.insert(env.clone());
+        }
+        for lim in &does_not_establish {
+            coverage_limitations.insert(format!("{hook} does not establish {lim}"));
+        }
         local_checks.push(PlannedCheckProjection {
-            check_id: hook,
+            check_id: hook.clone(),
             category: "local_proof_hook".to_string(),
             scope: "single_worktree".to_string(),
             status: status.to_string(),
             exact_candidate_match: receipt_verdict == RuleVerdict::Pass,
             freshness: receipt_freshness,
-            receipt_ref: receipt.receipt_hash.clone(),
+            receipt_ref: disc
+                .and_then(|d| d.artifact_ref.clone())
+                .or_else(|| receipt.receipt_hash.clone()),
+            supports_obligations,
+            does_not_establish: does_not_establish.into_iter().collect(),
+            unverified_environmental_assumptions: unverified_env.into_iter().collect(),
+            out_of_scope_properties: out_of_scope,
+            evidence_producer: disc.and_then(|d| d.evidence_producer.clone()),
+            command_ref: disc.and_then(|d| d.command_ref.clone()).or(Some(hook)),
+        });
+    }
+    // Also surface any extra executed check disclosures not already listed in plan proof_hooks.
+    for (check_id, disc) in &disclosure_by_check {
+        if local_checks.iter().any(|c| &c.check_id == check_id) {
+            continue;
+        }
+        for prop in &disc.out_of_scope_properties {
+            explicitly_out_of_scope_properties.insert(prop.clone());
+        }
+        for env in &disc.unverified_environmental_assumptions {
+            environmental_assumptions_unverified.insert(env.clone());
+        }
+        for lim in &disc.does_not_establish {
+            coverage_limitations.insert(format!("{check_id} does not establish {lim}"));
+        }
+        local_checks.push(PlannedCheckProjection {
+            check_id: check_id.clone(),
+            category: "declared_executed_check".to_string(),
+            scope: "declared_check_scope".to_string(),
+            status: if zero_assertions {
+                "not_proven".to_string()
+            } else {
+                "observed".to_string()
+            },
+            exact_candidate_match: receipt_verdict == RuleVerdict::Pass,
+            freshness: receipt_freshness,
+            receipt_ref: disc.artifact_ref.clone(),
+            supports_obligations: disc.supports_obligations.clone(),
+            does_not_establish: disc.does_not_establish.clone(),
+            unverified_environmental_assumptions: disc.unverified_environmental_assumptions.clone(),
+            out_of_scope_properties: disc.out_of_scope_properties.clone(),
+            evidence_producer: disc.evidence_producer.clone(),
+            command_ref: disc.command_ref.clone(),
         });
     }
 
@@ -608,6 +908,7 @@ pub fn project_validation_plan(
                 status.to_ascii_uppercase(),
                 jc.check_id
             ));
+            mandatory_uncovered_obligations.insert(format!("joint_check:{}", jc.check_id));
         }
         joint_integration_checks.push(JointCheckProjection {
             check_id: jc.check_id.clone(),
@@ -632,13 +933,19 @@ pub fn project_validation_plan(
 
     blockers.sort();
     blockers.dedup();
+    open_claim_challenges.sort();
+    open_claim_challenges.dedup();
+    assumption_changes.sort();
+    assumption_changes.dedup();
 
     let overall_readiness = if blockers.is_empty() && snapshot.consistency.consistent {
         OverallReadinessVerdict::Ready
-    } else if blockers
-        .iter()
-        .any(|b| b.contains("FORGED") || b.contains("FAILED") || b.contains("CONTRADICTION"))
-    {
+    } else if blockers.iter().any(|b| {
+        b.contains("FORGED")
+            || b.contains("FAILED")
+            || b.contains("CONTRADICTION")
+            || b.contains("CHALLENGE")
+    }) {
         OverallReadinessVerdict::Blocked
     } else if blockers
         .iter()
@@ -648,6 +955,7 @@ pub fn project_validation_plan(
     } else if blockers.iter().any(|b| {
         b.contains("UNCOVERED")
             || b.contains("NOT_PROVEN")
+            || b.contains("UNPROVEN")
             || b.contains("ZERO_ASSERTION")
             || b.contains("MISSING")
             || b.contains("UNRUN")
@@ -673,5 +981,15 @@ pub fn project_validation_plan(
         relation_consistency,
         unresolved_decisions,
         blockers,
+        mandatory_uncovered_obligations: mandatory_uncovered_obligations.into_iter().collect(),
+        explicitly_out_of_scope_properties: explicitly_out_of_scope_properties
+            .into_iter()
+            .collect(),
+        environmental_assumptions_unverified: environmental_assumptions_unverified
+            .into_iter()
+            .collect(),
+        coverage_limitations: coverage_limitations.into_iter().collect(),
+        open_claim_challenges,
+        assumption_changes,
     })
 }

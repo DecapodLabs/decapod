@@ -72,9 +72,9 @@ pub use timeline::{
 pub use validation_plan::{
     ApplicableRuleProjection, CandidateIdentity, ConstraintConsistencyReport,
     ConstraintContradiction, ConstraintRelation, ConstraintRelationKind, EvidenceFreshness,
-    JointCheckProjection, JointCheckSpec, OverallReadinessVerdict, PlannedCheckProjection,
-    RequirementCoverageEntry, ValidationPlanProjection, ValidationPlanQuery,
-    evaluate_constraint_relations, project_validation_plan,
+    ExecutedCheckCoverageDisclosure, JointCheckProjection, JointCheckSpec, OverallReadinessVerdict,
+    PlannedCheckProjection, RequirementCoverageEntry, ValidationPlanProjection,
+    ValidationPlanQuery, evaluate_constraint_relations, project_validation_plan,
 };
 pub use workspace::{
     ClaimedEffectRecord, FleetObservabilitySummary, StatusAuthorityClass, WorkspaceEvolutionRecord,
@@ -132,7 +132,7 @@ pub fn render_timeline_human(proj: &ActivityTimelineProjection) -> String {
 
 pub fn render_validation_plan_human(proj: &ValidationPlanProjection) -> String {
     format!(
-        "Decapod Validation Plan ({})\n  snapshot_id: {} (consistent={})\n  overall_readiness: {:?} | semantic_assurance: {} | dirty={}\n  rules: {} | requirements: {} | local_checks: {} | joint_checks: {} | relation_consistency: {}\n  blockers: {}\n",
+        "Decapod Validation Plan ({})\n  snapshot_id: {} (consistent={})\n  overall_readiness: {:?} | semantic_assurance: {} | dirty={}\n  rules: {} | requirements: {} | local_checks: {} | joint_checks: {} | relation_consistency: {}\n  open_challenges: {} | mandatory_uncovered: {} | out_of_scope: {} | env_assumptions_unverified: {}\n  blockers: {}\n",
         proj.schema_version,
         proj.snapshot.snapshot_id,
         proj.snapshot.consistency.consistent,
@@ -144,6 +144,10 @@ pub fn render_validation_plan_human(proj: &ValidationPlanProjection) -> String {
         proj.local_checks.len(),
         proj.joint_integration_checks.len(),
         proj.relation_consistency.status,
+        proj.open_claim_challenges.len(),
+        proj.mandatory_uncovered_obligations.len(),
+        proj.explicitly_out_of_scope_properties.len(),
+        proj.environmental_assumptions_unverified.len(),
         if proj.blockers.is_empty() {
             "none".to_string()
         } else {

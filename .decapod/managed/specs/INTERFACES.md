@@ -1,3 +1,14 @@
+## Claim Convergence Accountability, Non-Coverage Disclosures, and Retest Contracts (#2036)
+
+- **Governed plan acceptance criteria APIs (`src/decapod/plan_governance.rs`, re-exported via `src/decapod/core/obligation_ledger.rs`)**:
+  - Exports `CriterionAuthority`, `EvidenceProducerClass`, `CriterionRevision`, `AcceptanceCriterion`, `DeclareAcceptanceCriterionInput`, `ReviseAcceptanceCriterionInput`, `CriterionProofRecordInput`, `declare_governed_plan_criterion`, `record_governed_plan_criterion_proof`, and `revise_governed_plan_criterion`.
+  - Adds backward-compatible `#[serde(default, skip_serializing_if = ...)]` fields `accepted_user_outcome`, `candidate_interpretation`, and `acceptance_criteria` to `GovernedPlan`.
+- **Active claim convergence APIs (`src/decapod/core/governance_document.rs`)**:
+  - Exports `ClaimCriterionRevision`, `ClaimChallengeStatus`, `ClaimChallenge`, `ClaimCorrection`, `AccountableClaimInput`, `record_claim_accountable`, `revise_claim_criteria`, `challenge_claim`, `resolve_claim_challenge_with_evidence`, `correct_and_retest_claim`, and `mark_claim_challenge_unresolved`, alongside additive optional fields on `ActiveClaim` (`has_open_challenges`, `open_challenge_ids`, `all_invalidated_proof_refs`). Preserves existing `record_claim` signature while retaining existing challenge/revision history on re-record.
+- **Check non-coverage & readiness projection contracts (`src/decapod/core/trajectory.rs`, `src/decapod/core/obligation_ledger.rs`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections.rs`)**:
+  - Exports `TrajectoryCheckDisclosure` on `TrajectoryArtifact`/`TrajectoryUpdate`, `CheckCoverageDisclosure`, `ClaimConvergenceReportInput`, and `build_completion_report_4d_with_convergence` on `CompletionReport4D`, and `ExecutedCheckCoverageDisclosure` on `ValidationPlanQuery` with additive non-coverage, environmental assumption, open challenge, and assumption-change fields on `PlannedCheckProjection`, `RequirementCoverageEntry`, and `ValidationPlanProjection` (`render_validation_plan_human` surfaces open challenges, uncovered mandatory obligations, out-of-scope counts, and unverified environmental assumptions).
+- **Verification (`tests/unit/plan_governance_tests.rs`, `tests/unit/core/governance_document_tests.rs`, `tests/unit/core/trajectory_tests.rs`, `tests/obligation_ledger_tests.rs`, `tests/observability_projections.rs`)**: Covers post-result criterion rewrite proof invalidation, unauthorized rewrite refusal, unaddressed challenge blocking, stale pre-correction proof rejection, correction + fresh retest convergence provenance, green-but-wrong negative-control detection, material unresolved questions, check non-coverage vs out-of-scope separation, and zero-ceremony terse requests.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3108,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

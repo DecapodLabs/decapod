@@ -1614,3 +1614,223 @@ fn issue_2146_plan_defect_dispositions_block_done_and_preserve_advisory_negative
         "got: {done_err}"
     );
 }
+
+#[test]
+fn issue_2036_predeclared_criteria_versioned_revision_invalidates_prior_proof_and_terse_requests_work()
+ {
+    // 1. Terse request without predeclared acceptance_criteria completes cleanly with zero ceremony.
+    let terse_dir = tempfile::tempdir().unwrap();
+    init_plan(
+        terse_dir.path(),
+        InitPlanInput {
+            title: "Fix README typo".into(),
+            intent: "Fix typo in README".into(),
+            todo_ids: vec!["todo-terse".into()],
+            proof_hooks: vec!["cargo test".into()],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+    patch_plan(
+        terse_dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let terse_done = patch_plan(
+        terse_dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Done),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(terse_done.state, PlanState::Done);
+    assert!(terse_done.acceptance_criteria.is_empty());
+
+    // 2. Consequential governed plan distinguishes accepted_user_outcome, candidate_interpretation,
+    //    acceptance_criteria, admissible_falsifier, authority, and evidence_producer.
+    let dir = tempfile::tempdir().unwrap();
+    init_plan(
+        dir.path(),
+        InitPlanInput {
+            title: "Enforce tenant isolation".into(),
+            intent: "Isolate tenant data across queries".into(),
+            todo_ids: vec!["todo-2036".into()],
+            proof_hooks: vec!["cargo test tenant".into()],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+    let declared = declare_acceptance_criterion(
+        dir.path(),
+        DeclareAcceptanceCriterionInput {
+            criterion_id: "crit-tenant-read".into(),
+            statement: "Tenant A queries never return Tenant B records".into(),
+            admissible_falsifier: "Cross-tenant negative control query returns foreign row".into(),
+            authority: CriterionAuthority::HumanAccepted,
+            evidence_producer: EvidenceProducerClass::ExternalBehavioralCheck,
+            linked_duty_ids: vec!["duty:tenant-isolation".into()],
+            declared_at_revision: Some("rev-1".into()),
+            accepted_user_outcome: Some("Strict per-tenant data isolation".into()),
+            candidate_interpretation: Some(
+                "Filter all SQL reads by authenticated tenant_id".into(),
+            ),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        declared.accepted_user_outcome.as_deref(),
+        Some("Strict per-tenant data isolation")
+    );
+    assert_eq!(
+        declared.candidate_interpretation.as_deref(),
+        Some("Filter all SQL reads by authenticated tenant_id")
+    );
+    assert_eq!(declared.acceptance_criteria.len(), 1);
+    assert_eq!(declared.acceptance_criteria[0].version, 1);
+
+    // Unproven criterion blocks PlanState::Done.
+    patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let unproven_err = patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Done),
+            ..Default::default()
+        },
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        unproven_err.contains("UNPROVEN_ACCEPTANCE_CRITERION"),
+        "got: {unproven_err}"
+    );
+
+    // Record v1 proof; now Done is permitted.
+    let v1_proven = record_criterion_proof(
+        dir.path(),
+        CriterionProofRecordInput {
+            criterion_id: "crit-tenant-read".into(),
+            criterion_version: 1,
+            proof_refs: vec!["ci://run-1/tenant-read-v1".into()],
+            evidence_producer: Some(EvidenceProducerClass::IndependentCiOrHarness),
+        },
+    )
+    .unwrap();
+    assert_eq!(v1_proven.acceptance_criteria[0].proven_version, Some(1));
+
+    // Unauthorized agent-only rewrite of a HumanAccepted criterion MUST be rejected!
+    let unauth_err = revise_acceptance_criterion(
+        dir.path(),
+        ReviseAcceptanceCriterionInput {
+            criterion_id: "crit-tenant-read".into(),
+            updated_statement: "Best-effort tenant filtering when header is present".into(),
+            updated_falsifier: "Manual inspection only".into(),
+            authority: CriterionAuthority::AgentCandidate,
+            impact: "Weaken check so existing test stays green".into(),
+            rationale: None,
+            authorized_by: None,
+            evidence_producer: None,
+        },
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        unauth_err.contains("UNAUTHORIZED_CRITERION_REWRITE"),
+        "got: {unauth_err}"
+    );
+
+    // Legitimate discovery-driven revision with HumanAccepted authority & impact
+    // increments version (v1 -> v2), preserves invalidated_proof_refs, and clears current proof!
+    let revised = revise_acceptance_criterion(
+        dir.path(),
+        ReviseAcceptanceCriterionInput {
+            criterion_id: "crit-tenant-read".into(),
+            updated_statement: "Tenant A queries and exports never return Tenant B records".into(),
+            updated_falsifier: "Cross-tenant read or CSV export returns foreign row".into(),
+            authority: CriterionAuthority::HumanAccepted,
+            impact: "Extends isolation boundary to bulk export endpoint discovered in review"
+                .into(),
+            rationale: Some("Export path shares read helper".into()),
+            authorized_by: Some("human:reviewer-1".into()),
+            evidence_producer: Some(EvidenceProducerClass::ExternalBehavioralCheck),
+        },
+    )
+    .unwrap();
+    assert_eq!(revised.state, PlanState::Draft);
+    assert_eq!(revised.acceptance_criteria[0].version, 2);
+    assert_eq!(revised.acceptance_criteria[0].proven_version, None);
+    assert!(revised.acceptance_criteria[0].current_proof_refs.is_empty());
+    assert_eq!(
+        revised.acceptance_criteria[0].revision_history[0].invalidated_proof_refs,
+        vec!["ci://run-1/tenant-read-v1".to_string()]
+    );
+
+    // Reusing invalidated v1 proof ref against v2 MUST fail closed!
+    let stale_reuse = record_criterion_proof(
+        dir.path(),
+        CriterionProofRecordInput {
+            criterion_id: "crit-tenant-read".into(),
+            criterion_version: 2,
+            proof_refs: vec!["ci://run-1/tenant-read-v1".into()],
+            evidence_producer: None,
+        },
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        stale_reuse.contains("STALE_POST_REVISION_PROOF"),
+        "got: {stale_reuse}"
+    );
+
+    // Fresh proof on v2 + re-approval permits Done cleanly!
+    record_criterion_proof(
+        dir.path(),
+        CriterionProofRecordInput {
+            criterion_id: "crit-tenant-read".into(),
+            criterion_version: 2,
+            proof_refs: vec!["ci://run-2/tenant-read-and-export-v2".into()],
+            evidence_producer: Some(EvidenceProducerClass::IndependentCiOrHarness),
+        },
+    )
+    .unwrap();
+    patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let done = patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Done),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(done.state, PlanState::Done);
+    assert_eq!(done.acceptance_criteria[0].proven_version, Some(2));
+}

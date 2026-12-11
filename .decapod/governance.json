@@ -1096,44 +1096,68 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
+    "id": "change_01M9HSJS0FAFSM2X791WYGG0FY",
     "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-convergence-2036": {
+      "statement": "Governed plans, active claims, trajectories, and proof-plan/readiness projections distinguish accepted user outcome, derived duties, candidate interpretation, versioned predeclared acceptance criteria, admissible falsifiers, evidence producers, check non-coverage/environmental assumption disclosures, and enforce the challenge -> evidence -> correction -> retest convergence loop without breaking terse requests or backward compatibility.",
+      "falsifier": "A post-result criterion rewrite preserves prior proof without invalidation, an unaddressed claim challenge still permits supported/ready status, stale pre-correction proof clears a post-correction claim, partial/narrow check non-coverage or environmental assumptions are hidden as full proof, or terse requests fail.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "tests/obligation_ledger_tests.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/core/governance_document_tests.rs",
+        "tests/unit/core/trajectory_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "ckpt-2036-00",
+      "summary": "chore(govern): initialize approved plan and claim for issue #2036",
+      "input_digest": "sha256:936e74b3721486d1919786dd7bfb609548963e6449787cad6eff65b3177dbda5"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "ckpt-2036-merge-master",
+      "summary": "chore(merge): reconcile origin/master (#2377) into #2036 branch",
+      "input_digest": "sha256:471de5661df17bcb4b0eec7ac941e8f244508c973579e36f58aa66f2a016307c"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "ckpt-2036-36",
+      "summary": "chore(govern): record canonical spec reviews and supported #2036 claim",
+      "input_digest": "sha256:93d955f53ece4f70bdc6899c0f27077e8185a016204c89364dd82618543a008f"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "ckpt-2036-merge-2379",
+      "summary": "chore(merge): reconcile origin/master (#2379) into #2036 branch",
+      "input_digest": "sha256:23652aa17e67c5e81fff99e89e68db6a2b2a6e93397dadc7e2c52d1bb5e84b6e"
+    },
+    {
+      "id": "ckpt-2036-37",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2036",
+      "input_digest": "sha256:ef7fed4e48e8f7584e3eedb5d80e7589bee7f029cdef657307617ec14544f9cd"
+    },
+    {
+      "id": "ckpt-2036-merge-2376",
+      "summary": "chore(merge): reconcile origin/master (v0.185.0 release-plz) into #2036 branch",
+      "input_digest": "sha256:06694d2fe969bd77dac895f9c661e2097bdd13b33c245bec37640ee59cd90b01"
+    },
+    {
+      "id": "ckpt-2036-38",
+      "summary": "chore(govern): record post-merge canonical spec reviews after #2376",
+      "input_digest": "sha256:9666b97f26525c3903cb73fef14f9ce0bb6a80105b41e3f52b964ad03c63b036"
+    },
+    {
+      "id": "ckpt-2036-41",
+      "summary": "chore(govern): record canonical spec reviews after v0.185.0 projection alignment (#2036)",
+      "input_digest": "sha256:7985204fb7e3e039c2b21466aec8a8436879e12be486e10bbcdc721a24d7f803"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9HSJS0FAFSM2X791WYGG0FY": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1167,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9HSJS0FAFSM2X791WYGG0FY",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Implement issue #2036 claim convergence accountability",
+      "refined_intent": "Implement issue #2036 claim convergence accountability",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,147 +1187,99 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Implement issue #2036 claim convergence accountability",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Added source-grounded architecture documentation for #2036 predeclared criteria, non-coverage disclosures, and claim convergence loop across plan_governance, governance_document, trajectory, obligation_ledger, and validation_plan.",
+          "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
+          "spec_material_hash": "8af75b7bcdabafc8b3639bcdc99cceba813f858c809ee055db3047a2323aa18e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Documented all #2036 additive serde fields, public Rust types/functions, projection contracts, and regression test suites.",
+          "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
+          "spec_material_hash": "8ff5c8fa3724ca4dbb9ee161590df7db102a4b8848f1ff5d1d048a3897c41bb0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Authored operational procedures are unchanged because #2036 introduces no new CLI commands, runtime flags, daemons, or operator workflows; only the machine-generated spec attestation block was refreshed.",
+          "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Documented #2036 anti-rationalization criterion authority enforcement, non-bypassable challenge blocking, stale pre-correction proof refusal, and green-but-wrong refusal invariants.",
+          "reviewed_code_fingerprint": "ae0b4e18efb54134b91388f20262ea5bdfb55559618132668365945777a04718",
+          "reviewed_diff_fingerprint": "9a37e44b00fd18675c102c327fb372c7c5aff01f2efac71bdcf89e8c7666f885",
+          "spec_material_hash": "d51c11f5d18214518121ce89eceb0bc0cb690efdbae96e0df620ce8adfbcdea0"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Implement issue #2036 claim convergence accountability",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "feat_01m9hrzw01p4weyk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1796974374Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
-      "checks": [
-        {
-          "name": "cargo_fmt_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "github_base_ref_master_unit_test",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:dda4c01f9b1bcf488653f7154af9336577af15bb197d8e452642140f645639f1",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9HSJS0FAFSM2X791WYGG0FY",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9HSJS0FAFSM2X791WYGG0FY",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
-            "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
-                ],
-                "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
-      ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
-      "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9HSJS0FAFSM2X791WYGG0FY",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9HSJS6PX9V017SKNQYVG62K",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "feat_01m9hrzw01p4weyk",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
