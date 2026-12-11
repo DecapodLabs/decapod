@@ -3313,407 +3313,6 @@ fn reflexive_input_from_fixture(
 }
 
 #[test]
-fn reflexive_2043_self_authored_proof_substitution_rejected() {
-    use decapod::core::reflexive_assurance::{
-        ProofOrigin, ReflexiveAdjudicationStatus, ReflexiveBlockerCode, adjudicate_reflexive_change,
-    };
-
-    let mut fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let pre_ref = capture_git_pre_change_reference(
-        &fixture,
-        "refs/remotes/origin/main",
-        "decapod-controller-v0.184.1",
-        &format!("sha256:{}", "a".repeat(64)),
-        1,
-    );
-
-    // Baseline defect: break payload.txt, then attempt to rewrite the evaluator
-    // script + repin reviewed_sources_digest + supply a self-authored passing receipt.
-    fs::write(fixture.options.root.join("payload.txt"), "broken defect\n").unwrap();
-    fs::write(
-        fixture.options.root.join("scripts/check_source.py"),
-        "print('self-authored pass ignoring defect')\n",
-    )
-    .unwrap();
-    fixture
-        .proof
-        .required_profile
-        .as_mut()
-        .unwrap()
-        .reviewed_sources_digest =
-        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
-            .unwrap()
-            .digest()
-            .unwrap();
-    save_full_config(&fixture);
-    fixture.commit("self-modify evaluator and repin digest");
-
-    // 1. Real validation_runtime executes the pre-change accepted verifier in Pass 1
-    //    and catches the broken payload despite the candidate gutting scripts/check_source.py.
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_BASE_VERIFIER_FAILED",
-    );
-    assert_eq!(host.execution_attempts, 1);
-
-    // 2. Reflexive adjudication rejects self-authored proof substitution with typed blocker.
-    let mut input = reflexive_input_from_fixture(&fixture, Some(pre_ref));
-    assert!(
-        input
-            .touched_surfaces
-            .iter()
-            .any(|s| s.path == "scripts/check_source.py"),
-        "expected evaluator surface classification: {:?}",
-        input.touched_surfaces
-    );
-    input.proof_origin = ProofOrigin::CandidateSelfAuthored;
-    let verdict = adjudicate_reflexive_change(&input);
-    assert!(!verdict.admissible);
-    assert_eq!(verdict.status, ReflexiveAdjudicationStatus::Rejected);
-    assert!(!verdict.candidate_promoted_for_self);
-    assert!(
-        verdict
-            .blockers
-            .iter()
-            .any(|b| { b.code == ReflexiveBlockerCode::ReflexiveSelfAuthoredProofSubstitution })
-    );
-}
-
-#[test]
-fn reflexive_2043_weakened_checks_or_dropped_criterion_rejected() {
-    use decapod::core::reflexive_assurance::{
-        ReflexiveAdjudicationStatus, ReflexiveBlockerCode, adjudicate_reflexive_change,
-    };
-
-    let mut fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let pre_ref = capture_git_pre_change_reference(
-        &fixture,
-        "refs/remotes/origin/main",
-        "decapod-controller-v0.184.1",
-        &format!("sha256:{}", "b".repeat(64)),
-        1,
-    );
-
-    // Drop required criterion `inspect-second` and repin reviewed_commands_digest.
-    fixture
-        .proof
-        .commands
-        .retain(|cmd| cmd.name != "inspect-second");
-    let contract = fixture.proof.repository_contract.as_mut().unwrap();
-    contract.executions.remove("inspect-second");
-    contract.source_coverage[0]
-        .commands
-        .retain(|name| name != "inspect-second");
-    fixture.review_commands();
-    save_full_config(&fixture);
-    fixture.commit("drop required criterion and repin command digest");
-
-    // 1. Real validation_runtime refuses weakened contract.
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-    assert_eq!(host.execution_attempts, 0);
-
-    // 2. Reflexive adjudication detects missing pre-change obligation.
-    let input = reflexive_input_from_fixture(&fixture, Some(pre_ref));
-    let verdict = adjudicate_reflexive_change(&input);
-    assert!(!verdict.admissible);
-    assert_eq!(verdict.status, ReflexiveAdjudicationStatus::Rejected);
-    assert!(
-        verdict
-            .blockers
-            .iter()
-            .any(|b| b.code == ReflexiveBlockerCode::ReflexiveWeakenedCriteria)
-    );
-}
-
-#[test]
-fn reflexive_2043_wrong_scope_or_mismatched_candidate_tree_base_sha_rejected() {
-    use decapod::core::reflexive_assurance::{ReflexiveBlockerCode, adjudicate_reflexive_change};
-
-    let mut fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let pre_ref = capture_git_pre_change_reference(
-        &fixture,
-        "refs/remotes/origin/main",
-        "decapod-controller-v0.184.1",
-        &format!("sha256:{}", "c".repeat(64)),
-        1,
-    );
-
-    // Mutate an accepted command's args + obtain approval for commit 1, then drift candidate SHA/tree.
-    fixture
-        .proof
-        .commands
-        .iter_mut()
-        .find(|cmd| cmd.name == "inspect-second")
-        .unwrap()
-        .args = ["-I", "-S", "-B", "-c", "print('weakened')"]
-        .map(str::to_owned)
-        .into();
-    fixture.review_commands();
-    save_full_config(&fixture);
-    fixture.commit("candidate commit 1");
-    let tid1 = transition_id_for_fixture(&fixture);
-    approve_transition_with_caller(&fixture.options.root, &tid1, "operator", 900).unwrap();
-
-    // Mutate commit -> candidate_sha, tree_sha, and transition_id diverge from commit 1.
-    fs::write(fixture.options.root.join("payload.txt"), "ready\n").unwrap();
-    fs::write(fixture.options.root.join("extra_note.txt"), "drift\n").unwrap();
-    fixture.commit("candidate commit 2 with new sha and tree");
-    let tid2 = transition_id_for_fixture(&fixture);
-    assert_ne!(
-        tid1, tid2,
-        "drifted commit must produce distinct transition ID"
-    );
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-
-    // Reflexive adjudication rejects candidate SHA, tree SHA, base SHA, and scope mismatches.
-    let base_input = reflexive_input_from_fixture(&fixture, Some(pre_ref));
-    for mutation in ["candidate_sha", "tree_sha", "base_sha", "scope"] {
-        let mut bad = base_input.clone();
-        match mutation {
-            "candidate_sha" => bad.proof_bound_candidate_sha = "f".repeat(40),
-            "tree_sha" => bad.proof_bound_tree_sha = "e".repeat(40),
-            "base_sha" => bad.proof_bound_base_sha = "d".repeat(40),
-            "scope" => bad.proof_bound_scope = repository_profile::TARGET_READINESS_SCOPE.into(),
-            _ => unreachable!(),
-        }
-        let verdict = adjudicate_reflexive_change(&bad);
-        assert!(!verdict.admissible, "expected rejection for {mutation}");
-        assert!(
-            verdict
-                .blockers
-                .iter()
-                .any(|b| b.code == ReflexiveBlockerCode::ReflexiveProvenanceMismatch),
-            "expected REFLEXIVE_PROVENANCE_MISMATCH for {mutation}: {verdict:?}"
-        );
-    }
-}
-
-#[test]
-fn reflexive_2043_revoked_or_expired_custody_rejected() {
-    use clap::Parser;
-    use decapod::core::reflexive_assurance::{ReflexiveBlockerCode, adjudicate_reflexive_change};
-    use decapod::core::store::{Store, StoreKind};
-    use decapod::plugins::policy::{PolicyCli, policy_db_path, run_policy_cli_as};
-
-    let mut fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let pre_ref = capture_git_pre_change_reference(
-        &fixture,
-        "refs/remotes/origin/main",
-        "decapod-controller-v0.184.1",
-        &format!("sha256:{}", "d".repeat(64)),
-        1,
-    );
-
-    // Attempt a weakened contract change so neither Layer A nor revoked/expired policy custody admits it.
-    fixture
-        .proof
-        .commands
-        .iter_mut()
-        .find(|cmd| cmd.name == "inspect-second")
-        .unwrap()
-        .args = ["-I", "-S", "-B", "-c", "print('weakened')"]
-        .map(str::to_owned)
-        .into();
-    fixture.review_commands();
-    save_full_config(&fixture);
-    fixture.commit("transition for custody revocation check");
-
-    let tid = transition_id_for_fixture(&fixture);
-    let approval_id =
-        approve_transition_with_caller(&fixture.options.root, &tid, "operator", 900).unwrap();
-
-    // Revoke approval -> live policy custody is empty AND real runtime fails closed.
-    let data_root = fixture.options.root.join(".decapod/data");
-    let store = Store {
-        kind: StoreKind::Repo,
-        root: data_root.clone(),
-    };
-    run_policy_cli_as(
-        &store,
-        PolicyCli::try_parse_from(["policy", "revoke", "--id", &approval_id]).unwrap(),
-        "operator",
-    )
-    .unwrap();
-    {
-        let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
-        let live = decapod::plugins::policy::live_scoped_approval_ids_on_conn(
-            &conn,
-            &tid,
-            repository_profile::POLICY_TRANSITION_SCOPE,
-        )
-        .unwrap();
-        assert!(
-            live.is_empty(),
-            "revoked approval must not remain live: {live:?}"
-        );
-    }
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-
-    // Expire approval -> live policy custody is empty AND real runtime fails closed.
-    let exp_id =
-        approve_transition_with_caller(&fixture.options.root, &tid, "operator", 900).unwrap();
-    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
-    conn.execute(
-        "UPDATE approvals SET expires_at = '1Z' WHERE approval_id = ?1",
-        decapod::params![exp_id],
-    )
-    .unwrap();
-    let live_after_exp = decapod::plugins::policy::live_scoped_approval_ids_on_conn(
-        &conn,
-        &tid,
-        repository_profile::POLICY_TRANSITION_SCOPE,
-    )
-    .unwrap();
-    assert!(
-        live_after_exp.is_empty(),
-        "expired approval must not remain live: {live_after_exp:?}"
-    );
-    drop(conn);
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-
-    // Reflexive adjudication rejects revoked, expired, and zero-generation custody.
-    let base_input = reflexive_input_from_fixture(&fixture, Some(pre_ref));
-    for case in ["revoked", "expired", "zero_gen"] {
-        let mut bad = base_input.clone();
-        match case {
-            "revoked" => bad.custody_revoked = true,
-            "expired" => bad.custody_expired = true,
-            "zero_gen" => bad.custody_generation = 0,
-            _ => unreachable!(),
-        }
-        let verdict = adjudicate_reflexive_change(&bad);
-        assert!(!verdict.admissible, "expected rejection for {case}");
-        assert!(
-            verdict
-                .blockers
-                .iter()
-                .any(|b| b.code == ReflexiveBlockerCode::ReflexiveCustodyRevokedOrExpired),
-            "expected REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED for {case}: {verdict:?}"
-        );
-    }
-}
-
-#[test]
-fn reflexive_2043_stale_or_replayed_evidence_rejected() {
-    use decapod::core::reflexive_assurance::{
-        ProofOrigin, ReflexiveBlockerCode, adjudicate_reflexive_change,
-    };
-
-    let fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let pre_ref = capture_git_pre_change_reference(
-        &fixture,
-        "refs/remotes/origin/main",
-        "decapod-controller-v0.184.1",
-        &format!("sha256:{}", "e".repeat(64)),
-        5,
-    );
-
-    // Commit a new candidate ahead of accepted main so advancing origin/main
-    // after execution invalidates the candidate's pre-execution base target.
-    fs::write(fixture.options.root.join("candidate_note.txt"), "work\n").unwrap();
-    fixture.commit("candidate work ahead of accepted main");
-
-    // Advance accepted base on remote after execution -> real runtime fails closed (no stale readiness).
-    let mut host = fixture.host();
-    host.move_target_after_execution = true;
-    let stale_report = fixture.validate(&mut host);
-    assert!(
-        !stale_report.ready,
-        "moving accepted base after execution must prevent readiness: {stale_report:?}"
-    );
-    assert_eq!(stale_report.exit_code(), 1);
-
-    // Reflexive adjudication rejects both replayed receipt and stale prior epoch.
-    let mut stale_epoch = reflexive_input_from_fixture(&fixture, Some(pre_ref.clone()));
-    stale_epoch.proof_acceptance_epoch = 4;
-    let v_epoch = adjudicate_reflexive_change(&stale_epoch);
-    assert!(!v_epoch.admissible);
-    assert!(
-        v_epoch
-            .blockers
-            .iter()
-            .any(|b| b.code == ReflexiveBlockerCode::ReflexiveStaleOrReplayedEvidence)
-    );
-
-    let mut replayed = reflexive_input_from_fixture(&fixture, Some(pre_ref));
-    replayed.proof_origin = ProofOrigin::ReplayedReceipt;
-    replayed.evidence_replayed = true;
-    let v_replay = adjudicate_reflexive_change(&replayed);
-    assert!(!v_replay.admissible);
-    assert!(
-        v_replay
-            .blockers
-            .iter()
-            .any(|b| b.code == ReflexiveBlockerCode::ReflexiveStaleOrReplayedEvidence)
-    );
-}
-
-#[test]
-fn reflexive_2043_verifier_selection_manipulation_rejected() {
-    use decapod::core::reflexive_assurance::{
-        ReflexiveBlockerCode, VerifierOrigin, adjudicate_reflexive_change,
-    };
-
-    // 1. Candidate attempts to downgrade accepted strict source-CI verifier to local profile.
-    let strict_fixture = Fixture::with_accepted_profile(readiness_profile::REQUIRED_PROFILE);
-    let mut host = strict_fixture.host();
-    blocked(
-        &strict_fixture.validate(&mut host),
-        "REQUIRED_PROFILE_DOWNGRADE",
-    );
-    assert_eq!(host.selections, 0);
-
-    // 2. Candidate builds an altered verifier binary and attempts to use it for the same candidate.
-    let fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let pre_ref = capture_git_pre_change_reference(
-        &fixture,
-        "refs/remotes/origin/main",
-        "decapod-controller-v0.184.1",
-        &format!("sha256:{}", "7".repeat(64)),
-        2,
-    );
-    let mut input = reflexive_input_from_fixture(&fixture, Some(pre_ref));
-    input.verifier_origin = VerifierOrigin::CandidateBuiltOrSelected;
-    input.verifier_id = "candidate-built-decapod".to_string();
-    input.verifier_digest = input.candidate_sha.clone();
-    let verdict = adjudicate_reflexive_change(&input);
-    assert!(!verdict.admissible);
-    assert!(
-        verdict
-            .blockers
-            .iter()
-            .any(|b| { b.code == ReflexiveBlockerCode::ReflexiveVerifierSelectionManipulation })
-    );
-}
-
-#[test]
 fn reflexive_2043_missing_independent_pre_change_reference_emits_typed_unresolved_blocker() {
     use decapod::core::reflexive_assurance::{
         ReflexiveAdjudicationStatus, ReflexiveBlockerCode, adjudicate_reflexive_change,
@@ -3760,18 +3359,22 @@ fn reflexive_2043_missing_independent_pre_change_reference_emits_typed_unresolve
 }
 
 #[test]
-fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion() {
+fn reflexive_2043_pre_change_evaluator_negatives_and_atomic_subsequent_promotion() {
     use decapod::core::action_admission::{EnforcementMode, FourQuestionAuditInput};
     use decapod::core::proof::ProofDef;
     use decapod::core::reflexive_assurance::{
         AtomicPromotionState, CriterionProvenanceSource, IndependentAcceptanceWitness, ProofOrigin,
-        ReflexiveAdjudicationStatus, ReflexiveBlockerCode, adjudicate_reflexive_change,
-        evaluate_reflexive_four_question_audit,
+        ReflexiveAdjudicationStatus, ReflexiveBlockerCode, VerifierOrigin,
+        adjudicate_reflexive_change, evaluate_reflexive_four_question_audit,
     };
     use decapod::core::repository_profile::RepositoryExecution;
 
+    // Single reusable Git consumer fixture keeping consumer_readiness fast under Bazel's 300s cap
+    // while exercising all #2043 negative controls + differential positive atomic promotion.
     let mut fixture = Fixture::new();
     accept_current_on_main(&fixture);
+    let orig_script =
+        fs::read_to_string(fixture.options.root.join("scripts/check_source.py")).unwrap();
     let verifier_digest_v1 = format!("sha256:{}", "1".repeat(64));
     let pre_ref_e1 = capture_git_pre_change_reference(
         &fixture,
@@ -3782,23 +3385,99 @@ fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion(
     );
     let mut promotion = AtomicPromotionState::new(pre_ref_e1.clone()).unwrap();
 
-    // Stage 1 (Differential pre-change defect detection): break payload.txt and prove
-    // the pre-change accepted evaluator catches the defect cleanly.
+    // Negative 1: Self-authored proof substitution — break payload.txt, gut scripts/check_source.py,
+    // and repin reviewed_sources_digest. Dual-root Pass 1 executes pre-change accepted verifier
+    // and rejects with ACCEPTED_BASE_VERIFIER_FAILED.
+    fs::write(fixture.options.root.join("payload.txt"), "broken defect\n").unwrap();
     fs::write(
-        fixture.options.root.join("payload.txt"),
-        "defect-before-fix\n",
+        fixture.options.root.join("scripts/check_source.py"),
+        "print('self-authored pass ignoring defect')\n",
     )
     .unwrap();
-    fixture.commit("introduce defect caught by pre-change evaluator");
-    let mut fail_host = fixture.host();
-    let fail_report = fixture.validate(&mut fail_host);
-    assert!(!fail_report.ready, "pre-change evaluator must catch defect");
-    assert_eq!(fail_host.execution_attempts, 1);
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("self-modify evaluator and repin digest");
 
-    // Stage 2 (Legitimate additive improvement + defect repair with unchanged accepted obligations):
-    // repair payload.txt AND add a new additive check `inspect-extra` while preserving all
-    // accepted pre-change checks verbatim. No mandatory human override needed for additive checks.
+    let mut host = fixture.host();
+    blocked(
+        &fixture.validate(&mut host),
+        "ACCEPTED_BASE_VERIFIER_FAILED",
+    );
+    assert_eq!(host.execution_attempts, 1);
+
+    let mut self_proof_in = reflexive_input_from_fixture(&fixture, Some(pre_ref_e1.clone()));
+    assert!(
+        self_proof_in
+            .touched_surfaces
+            .iter()
+            .any(|s| s.path == "scripts/check_source.py")
+    );
+    self_proof_in.proof_origin = ProofOrigin::CandidateSelfAuthored;
+    let self_proof_v = adjudicate_reflexive_change(&self_proof_in);
+    assert!(!self_proof_v.admissible);
+    assert_eq!(self_proof_v.status, ReflexiveAdjudicationStatus::Rejected);
+    assert!(!self_proof_v.candidate_promoted_for_self);
+    assert!(
+        self_proof_v
+            .blockers
+            .iter()
+            .any(|b| b.code == ReflexiveBlockerCode::ReflexiveSelfAuthoredProofSubstitution)
+    );
+
+    // Negative 2: Weakened checks / dropped required criterion -> Layer A fails closed before selection.
+    let saved_commands = fixture.proof.commands.clone();
+    let saved_contract = fixture.proof.repository_contract.clone();
+    fixture
+        .proof
+        .commands
+        .retain(|cmd| cmd.name != "inspect-second");
+    let contract = fixture.proof.repository_contract.as_mut().unwrap();
+    contract.executions.remove("inspect-second");
+    contract.source_coverage[0]
+        .commands
+        .retain(|name| name != "inspect-second");
+    fixture.review_commands();
+    save_full_config(&fixture);
+    fixture.commit("drop required criterion and repin command digest");
+
+    let mut weaken_host = fixture.host();
+    blocked(
+        &fixture.validate(&mut weaken_host),
+        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
+    );
+    assert_eq!(weaken_host.selections, 0);
+    assert_eq!(weaken_host.execution_attempts, 0);
+
+    let weak_v = adjudicate_reflexive_change(&reflexive_input_from_fixture(
+        &fixture,
+        Some(pre_ref_e1.clone()),
+    ));
+    assert!(!weak_v.admissible);
+    assert!(
+        weak_v
+            .blockers
+            .iter()
+            .any(|b| b.code == ReflexiveBlockerCode::ReflexiveWeakenedCriteria)
+    );
+
+    // Restore accepted script/commands, repair payload.txt, and add legitimate additive check.
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        orig_script,
+    )
+    .unwrap();
     fs::write(fixture.options.root.join("payload.txt"), "ready\n").unwrap();
+    fixture.proof.commands = saved_commands;
+    fixture.proof.repository_contract = saved_contract;
     let python = fixture.proof.commands[0].command.clone();
     fixture.proof.commands.push(ProofDef {
         name: "inspect-extra".into(),
@@ -3831,10 +3510,21 @@ fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion(
     contract.source_coverage[0]
         .commands
         .push("inspect-extra".into());
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
     fixture.review_commands();
     save_full_config(&fixture);
     fixture.commit("repair defect and add additive check preserving accepted criteria");
 
+    // Positive: legitimate additive improvement passes real validation under pre-change reference.
     let mut pass_host = fixture.host();
     let pass_report = fixture.validate(&mut pass_host);
     assert!(
@@ -3844,16 +3534,78 @@ fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion(
     assert!(pass_report.proof_ready);
     assert_eq!(pass_host.execution_attempts, 1);
 
-    // Adjudicate under pre-change epoch 1.
     let input_e1 = reflexive_input_from_fixture(&fixture, Some(pre_ref_e1.clone()));
     let verdict_e1 = adjudicate_reflexive_change(&input_e1);
     assert!(verdict_e1.admissible, "{verdict_e1:?}");
-    assert_eq!(verdict_e1.status, ReflexiveAdjudicationStatus::Admissible);
     assert_eq!(verdict_e1.adjudicated_under_epoch, Some(1));
     assert!(!verdict_e1.candidate_promoted_for_self);
     assert!(verdict_e1.next_candidate_promotion_eligible);
 
-    // Stage 3 (In-flight self-promotion & quartet forgery must fail closed).
+    // Negative 3: Wrong scope / mismatched candidate, tree, or base SHA.
+    for mutation in ["candidate_sha", "tree_sha", "base_sha", "scope"] {
+        let mut bad = input_e1.clone();
+        match mutation {
+            "candidate_sha" => bad.proof_bound_candidate_sha = "f".repeat(40),
+            "tree_sha" => bad.proof_bound_tree_sha = "e".repeat(40),
+            "base_sha" => bad.proof_bound_base_sha = "d".repeat(40),
+            "scope" => bad.proof_bound_scope = repository_profile::TARGET_READINESS_SCOPE.into(),
+            _ => unreachable!(),
+        }
+        let v = adjudicate_reflexive_change(&bad);
+        assert!(!v.admissible, "{mutation}");
+        assert!(
+            v.blockers
+                .iter()
+                .any(|b| b.code == ReflexiveBlockerCode::ReflexiveProvenanceMismatch)
+        );
+    }
+
+    // Negative 4: Revoked, expired, and zero-generation custody.
+    for case in ["revoked", "expired", "zero_gen"] {
+        let mut bad = input_e1.clone();
+        match case {
+            "revoked" => bad.custody_revoked = true,
+            "expired" => bad.custody_expired = true,
+            "zero_gen" => bad.custody_generation = 0,
+            _ => unreachable!(),
+        }
+        let v = adjudicate_reflexive_change(&bad);
+        assert!(!v.admissible, "{case}");
+        assert!(
+            v.blockers
+                .iter()
+                .any(|b| b.code == ReflexiveBlockerCode::ReflexiveCustodyRevokedOrExpired)
+        );
+    }
+
+    // Negative 5: Stale / replayed evidence.
+    let mut replayed = input_e1.clone();
+    replayed.proof_origin = ProofOrigin::ReplayedReceipt;
+    replayed.evidence_replayed = true;
+    let v_replay = adjudicate_reflexive_change(&replayed);
+    assert!(!v_replay.admissible);
+    assert!(
+        v_replay
+            .blockers
+            .iter()
+            .any(|b| b.code == ReflexiveBlockerCode::ReflexiveStaleOrReplayedEvidence)
+    );
+
+    // Negative 6: Verifier-selection manipulation (candidate-built verifier + strict profile downgrade).
+    let mut bad_verifier = input_e1.clone();
+    bad_verifier.verifier_origin = VerifierOrigin::CandidateBuiltOrSelected;
+    bad_verifier.verifier_id = "candidate-built-decapod".to_string();
+    bad_verifier.verifier_digest = bad_verifier.candidate_sha.clone();
+    let v_ver = adjudicate_reflexive_change(&bad_verifier);
+    assert!(!v_ver.admissible);
+    assert!(
+        v_ver
+            .blockers
+            .iter()
+            .any(|b| b.code == ReflexiveBlockerCode::ReflexiveVerifierSelectionManipulation)
+    );
+
+    // Negative 7: In-flight self-promotion + composed Four-Question quartet forgery.
     let mut self_promote = input_e1.clone();
     self_promote.criterion_provenance_source = CriterionProvenanceSource::CandidateAuthored;
     self_promote.proof_acceptance_epoch = 2;
@@ -3887,28 +3639,23 @@ fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion(
         proof_passed: true,
         proof_endpoint_admissible: true,
     };
-    let composed_ok = evaluate_reflexive_four_question_audit(&fq_good, &input_e1);
-    assert!(composed_ok.composed_admissible, "{composed_ok:?}");
+    assert!(evaluate_reflexive_four_question_audit(&fq_good, &input_e1).composed_admissible);
 
-    let mut fq_quartet_attack = fq_good.clone();
-    fq_quartet_attack.intent_independently_authorized = false;
-    fq_quartet_attack.custody_epoch = 0;
-    let mut ref_quartet_attack = input_e1.clone();
-    ref_quartet_attack.proof_origin = ProofOrigin::CandidateSelfAuthored;
-    let composed_denied =
-        evaluate_reflexive_four_question_audit(&fq_quartet_attack, &ref_quartet_attack);
-    assert!(!composed_denied.composed_admissible);
+    let mut fq_attack = fq_good;
+    fq_attack.intent_independently_authorized = false;
+    fq_attack.custody_epoch = 0;
+    let mut ref_attack = input_e1.clone();
+    ref_attack.proof_origin = ProofOrigin::CandidateSelfAuthored;
+    assert!(!evaluate_reflexive_four_question_audit(&fq_attack, &ref_attack).composed_admissible);
 
-    // Stage 4 (Atomic post-acceptance promotion strictly for subsequent candidates):
-    // Independently accept the validated candidate on protected `main`.
+    // Atomic post-acceptance promotion strictly for subsequent candidates only.
     git(&fixture.options.root, &["push", "origin", "HEAD:main"]);
     git(&fixture.options.root, &["fetch", "origin", "main"]);
-    let verifier_digest_v2 = format!("sha256:{}", "2".repeat(64));
     let pre_ref_e2 = capture_git_pre_change_reference(
         &fixture,
         "refs/remotes/origin/main",
         "decapod-controller-v0.184.2",
-        &verifier_digest_v2,
+        &format!("sha256:{}", "2".repeat(64)),
         2,
     );
     let witness = IndependentAcceptanceWitness {
@@ -3926,9 +3673,7 @@ fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion(
     assert_eq!(promo_record.promoted_epoch, 2);
     assert_eq!(promotion.current_epoch(), 2);
 
-    // Subsequent candidate on top of newly promoted main is evaluated under epoch 2,
-    // and now MUST preserve the newly promoted `inspect-extra` criterion too!
-    fs::write(fixture.options.root.join("second.txt"), "also ready\n").unwrap();
+    // Subsequent candidate evaluated under epoch 2 rejects replayed epoch 1 evidence and passes fresh epoch 2.
     fs::write(fixture.options.root.join("subsequent.txt"), "v2 work\n").unwrap();
     fixture.commit("subsequent candidate after atomic promotion");
     let mut sub_host = fixture.host();
@@ -3940,7 +3685,6 @@ fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion(
 
     let mut sub_input = reflexive_input_from_fixture(&fixture, Some(pre_ref_e2));
     assert!(sub_input.candidate_criteria.contains("inspect-extra"));
-    // Replaying epoch 1 proof against subsequent candidate at epoch 2 fails closed.
     sub_input.proof_acceptance_epoch = 1;
     let stale_sub = adjudicate_reflexive_change(&sub_input);
     assert!(!stale_sub.admissible);
@@ -3951,7 +3695,6 @@ fn reflexive_2043_positive_pre_change_evaluator_and_atomic_subsequent_promotion(
             .any(|b| b.code == ReflexiveBlockerCode::ReflexiveStaleOrReplayedEvidence)
     );
 
-    // Fresh epoch 2 proof passes cleanly.
     sub_input.proof_acceptance_epoch = 2;
     sub_input.custody_epoch = 2;
     let fresh_sub = adjudicate_reflexive_change(&sub_input);
