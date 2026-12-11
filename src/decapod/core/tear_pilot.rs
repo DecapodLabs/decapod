@@ -402,7 +402,7 @@ impl PersistedCustodySnapshot {
 }
 
 /// Single executed transition with exact before/after persisted SQLite snapshots.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct TearTransitionRecord {
     pub step_index: usize,
     pub operation: TearOperation,
@@ -413,7 +413,7 @@ pub struct TearTransitionRecord {
 }
 
 /// Complete trace of one explored deterministic schedule.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct TearScheduleTrace {
     pub schedule_index: usize,
     pub seed: u64,
@@ -535,7 +535,7 @@ impl TearReplayToken {
 }
 
 /// Preserved minimized counterexample with exact SQLite before/after state and replay token.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct TearCounterexample {
     pub violated_invariant_id: String,
     pub violation_detail: String,
@@ -550,7 +550,7 @@ pub struct TearCounterexample {
 }
 
 /// Quantified bounded exploration metrics for comparison against `#2174`.
-#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct TearCoverageMetrics {
     pub schedules_explored: usize,
     pub transitions_executed: usize,
@@ -562,7 +562,7 @@ pub struct TearCoverageMetrics {
 }
 
 /// Top-level versioned Tear exploration evidence record.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct TearExplorationResult {
     pub schema: String,
     pub disposition: TearAssuranceDisposition,
@@ -590,7 +590,7 @@ pub struct TearExplorationResult {
 }
 
 /// Result of optional external `tear` CLI binary discovery (fail-closed, zero auto-download).
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct TearCliDiscovery {
     pub available: bool,
     pub executable_path: Option<PathBuf>,
