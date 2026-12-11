@@ -1151,6 +1151,11 @@
       "id": "evref-32-merge-v01850",
       "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2350 (#2127) and reconcile governance",
       "input_digest": "sha256:6979e44b8ddb25284af013cccd6d048283f4e7e0a5c9f93852802819c7d727fb"
+    },
+    {
+      "id": "evref-44-final-reviews-01850",
+      "summary": "Record final v0.185.0 current-content-bound Living Spec reviews (#2127)",
+      "input_digest": "sha256:9e60543efdcb7853a6929d293bc8340fc5a1ce4b19ced302572046fd652a3e2f"
     }
   ],
   "intents": {
@@ -1260,34 +1265,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified final v0.183.0 ARCHITECTURE.md documents strictly read-only evidence_ref.rs 7-step fail-closed admission pipeline, historical revision predecessor diffing, and logical_contract_v1.json reconciliation for #2127.",
-          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
-          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
-          "spec_material_hash": "9ada9f06bb7144baa136e51c7e0682b789c43db2d02ed79002043beaa62a53e0"
+          "reason": "Verified final v0.185.0 ARCHITECTURE.md documents strictly read-only evidence_ref.rs 7-step fail-closed admission pipeline, historical revision predecessor diffing, and logical_contract_v1.json reconciliation for #2127 alongside all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
+          "spec_material_hash": "8613778f9d2123288382783b899e947f12bbd575de81908d1d38e42990adb392"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified final v0.183.0 INTERFACES.md documents observe.evidence_ref RPC/HTTP/CLI contracts, EvidenceRefQuery/ResolvedEvidenceRef schemas, 7 typed outcomes, and verification suites for #2127.",
-          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
-          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
-          "spec_material_hash": "5164992871c16d8f91f1a375ec8987cfc0a7129e3cf51bd6f1c1fa70e09c9ac5"
+          "reason": "Verified final v0.185.0 INTERFACES.md documents observe.evidence_ref RPC/HTTP/CLI contracts, EvidenceRefQuery/ResolvedEvidenceRef schemas, 7 typed outcomes, and verification suites for #2127 alongside all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
+          "spec_material_hash": "6a67770893bc711338a900f92fa52eafb5dd004d86d13fb19dcb6ce7ac963d82"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified final v0.183.0 OPERATIONS.md documents compact handle discovery, bounded readback, historical accepted-branch inspection, and honest local-vs-cloud boundary reporting for #2127.",
-          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
-          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
-          "spec_material_hash": "3049ac38c03535fa84d8f35a37030599c0df40b883901e89086a9ccb8e775433"
+          "reason": "Verified final v0.185.0 OPERATIONS.md documents compact handle discovery, bounded readback, historical accepted-branch inspection, and honest local-vs-cloud boundary reporting for #2127 alongside all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
+          "spec_material_hash": "7e41f4c388fb65c8308cccd97a7069a198c8f373821b4181cd239487c9f04cf8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified final v0.183.0 SECURITY.md against final tree: observe.evidence_ref is strictly read-only, non-authoritative, enforces secret-path/traversal/storage-key/cross-scope/revocation fail-closed boundaries, and introduces no new privilege escalation.",
-          "reviewed_code_fingerprint": "9837c761e798140002f6d8ff3ddb8080e7f2f583a6325a340fc9166b7b80f7bd",
-          "reviewed_diff_fingerprint": "cd182fa70a6e0dcec1afdf517a112046eb03fd4eb77400fddc1d04415aeca2d6",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Verified final v0.185.0 SECURITY.md against final tree: only generated Codebase Attestation refreshed; observe.evidence_ref is strictly read-only, non-authoritative, enforces secret-path/traversal/storage-key/cross-scope/revocation fail-closed boundaries, and introduces no new privilege escalation or security model change.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1298,7 +1303,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796907726Z"
+      "updated_at": "1797025947Z"
     },
     "trajectory": {
       "active_boundaries": [
