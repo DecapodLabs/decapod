@@ -1346,6 +1346,11 @@
       "id": "reconcile-merge-8fd6a0de1",
       "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2331 branch",
       "input_digest": "sha256:2853d701bd7716ff1bca686b2daa7b829c0f881dd1356ecf3583ca14d4f454a8"
+    },
+    {
+      "id": "reconcile-01850-spec-reviews",
+      "summary": "Record canonical spec review dispositions against origin/master v0.185.0",
+      "input_digest": "sha256:3446459448b7fda4faace88ea2314de181d22c902329f4798a3454ac645c4377"
     }
   ],
   "intents": {
@@ -1392,26 +1397,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
-          "reviewed_code_fingerprint": "361901e52b3ec0185246fe48177dec14ceeaa771fa0d795798478159d24c4954",
-          "reviewed_diff_fingerprint": "2ad6dbe030ad51d7e8f8727795b2c7eaee96059709f22212b851ec3e51cb9975",
-          "spec_material_hash": "e0433b2931cf44240e15df7f4a666c72482e51aba77eefb4d7f66f0ab23f9233"
+          "reason": "Updated ARCHITECTURE.md with authored section documenting native snapshot reference isolation under concurrent Git work (#2325) while preserving all origin/master v0.185.0 architecture sections.",
+          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
+          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
+          "spec_material_hash": "d34ce9399a2b5face656a0396eb99f22c1df14a878cb6c503fcbed2eeeef272d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
-          "reviewed_code_fingerprint": "361901e52b3ec0185246fe48177dec14ceeaa771fa0d795798478159d24c4954",
-          "reviewed_diff_fingerprint": "2ad6dbe030ad51d7e8f8727795b2c7eaee96059709f22212b851ec3e51cb9975",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "PR #2331 narrows internal native_proof::snapshot ref freshness comparison to captured refs only without altering CLI commands, RPC schemas, or public interfaces; only codebase attestation was refreshed.",
+          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
+          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
+          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "PR #2331 modifies internal native snapshot ref comparison and integration tests without changing operator runbooks, workspace GC, or deployment procedures; only codebase attestation was refreshed.",
+          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
+          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserve the authored contract while inheriting the accepted release requirements.",
-          "reviewed_code_fingerprint": "361901e52b3ec0185246fe48177dec14ceeaa771fa0d795798478159d24c4954",
-          "reviewed_diff_fingerprint": "2ad6dbe030ad51d7e8f8727795b2c7eaee96059709f22212b851ec3e51cb9975",
-          "spec_material_hash": "032f799e501d19bbd5548f8c23ff3b8a28362282d8902d60b8a51fafdfcffc58"
+          "reason": "Updated SECURITY.md with authored section proving unrelated Git refs contribute no authority and tag/target movement remains fail-closed (#2325), while preserving all origin/master v0.185.0 security sections.",
+          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
+          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
+          "spec_material_hash": "910a5ae6f08e731e5ae0077847c778cd7b33bc8ed59c4c8115f8967d79940e11"
         }
       ],
       "state": "APPROVED",
@@ -1422,7 +1435,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796812254Z"
+      "updated_at": "1797033252Z"
     },
     "trajectory": {
       "active_boundaries": [
