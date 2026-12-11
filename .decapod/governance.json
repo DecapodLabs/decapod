@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
+    "accepted_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,62 +1096,42 @@
     }
   },
   "change": {
-    "id": "change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
-    "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
+    "id": "change_01M9HJ0WRKP5MJXZYWXN498XFT",
+    "base_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-ambient-git-config-2356": {
-      "statement": "validation_history accepts well-formed ambient GIT_CONFIG_COUNT/KEY_*/VALUE_* vectors containing only exact benign harness safety defaults (safe.bareRepository=explicit, credential.interactive=never|false, core.fsmonitor=false, core.hooksPath=/dev/null, gc.auto=0, maintenance.auto=false, submodule.recurse=false) while continuing to reject fail-closed any repository/object/remote/signing/hook-path/malformed/orphan/mixed Git overrides, and workspace readiness Git helpers scrub ambient Git config/redirect variables before spawning child git commands.",
-      "falsifier": "Any safe Copilot CLI ambient GIT_CONFIG_* set fails decapod validate with VALIDATION_HISTORY or breaks bare delivery remote inspection, OR any non-allowlisted key, unsafe value, malformed GIT_CONFIG_COUNT, orphan KEY/VALUE, GIT_CONFIG_PARAMETERS, or GIT_DIR/GIT_WORK_TREE override is accepted.",
+    "claim-2043-atomic-promotion": {
+      "statement": "Legitimate evaluator and repository-contract improvements are qualified by the pre-change accepted evaluator without self-authorization and promote atomically strictly for subsequent candidates after independent acceptance.",
+      "falsifier": "An in-flight candidate adjudicates itself under epoch E+1, a failed promotion mutates current accepted authority, or a legitimate pre-change-evaluated additive/repaired change fails after independent acceptance.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/workspace_tests.rs",
-        "tests/workunit_verified_proof_1660.rs"
+        "src/decapod/core/reflexive_assurance.rs",
+        "tests/consumer_readiness.rs"
+      ]
+    },
+    "claim-2043-pre-change-ref": {
+      "statement": "Evaluator, verifier, proof-harness, and repository-contract changes are adjudicated strictly against the independently accepted pre-change reference with exact candidate/tree/base SHA and criterion provenance; missing independent references fail closed with typed REFLEXIVE_REFERENCE_MISSING.",
+      "falsifier": "Any candidate that weakens criteria, substitutes self-authored proof, manipulates verifier selection, mismatches candidate/tree/base SHA, uses revoked/expired custody or replayed evidence, or lacks an independent pre-change reference achieves ready=true or Pass.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/reflexive_assurance.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "tests/consumer_readiness.rs",
+        "tests/policy_self_authorization_1776.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2356-journal-init",
-      "summary": "chore(govern): initialize #2356 governance journal, plan, and claim",
-      "input_digest": "sha256:7f8eb939faae473f970463d0a6b6bb21ca9f27739591a92961286c529da8c16e"
-    },
-    {
-      "id": "chk-2356-final-governance",
-      "summary": "chore(govern): record #2356 spec reviews, claim evidence, trajectory, and final checkpoint",
-      "input_digest": "sha256:95125a948f05ef6313134e9853697d5083516b5886df4e87e30a1d4eec4b4497"
-    },
-    {
-      "id": "chk-2356-merge-2348",
-      "summary": "merge: reconcile origin/master (#2348) into #2356 with refreshed specs and checkpoint",
-      "input_digest": "sha256:23411c2970265d64deb989a52bb1a5c8aec3a0e006d27aff6d05e4c1c0e7f60f"
-    },
-    {
-      "id": "chk-2356-post-merge-reviews",
-      "summary": "chore(govern): record post-merge canonical spec reviews for #2356",
-      "input_digest": "sha256:3cb3c9d49f31dde2d72463b019fcf53262cc6b6f13514f8f6514771ec7f412bd"
-    },
-    {
-      "id": "chk-2356-merge-v01840",
-      "summary": "merge: reconcile origin/master (v0.184.0 #2355) into #2356 with refreshed specs and checkpoint",
-      "input_digest": "sha256:41741492899c5548c3556ed69d405d2206e2472ed0ed7c188244348779250ca4"
-    },
-    {
-      "id": "chk-2356-post-v01840-reviews",
-      "summary": "chore(govern): record post-v0.184.0 canonical spec reviews for #2356",
-      "input_digest": "sha256:55ad09ffc5338ef7a9766301e9e4fefe852615a02806554d7c53bf883bde6113"
-    },
-    {
-      "id": "chk-2356-v01840-reviews",
-      "summary": "chore(govern): refresh canonical spec reviews after v0.184.0 projections (#2356)",
-      "input_digest": "sha256:3bbf27bfa0bbb5a6837480b40aa60acc623ec1f98c01608115958c0847c80c4a"
+      "id": "ckpt-2043-00",
+      "summary": "chore(govern): record #2043 plan approval, claims, trajectory, and canonical spec reviews",
+      "input_digest": "sha256:3fcf6b1bede6cecfb81032056b1ad8ff30fb87288e7e217a0ff38d53f2c8a398"
     }
   ],
   "intents": {
-    "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2": {
+    "intent:change_01M9HJ0WRKP5MJXZYWXN498XFT": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1161,14 +1141,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+      "id": "intent:change_01M9HJ0WRKP5MJXZYWXN498XFT",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2356: handle safe ambient GIT_CONFIG_* overrides in validation_history",
-      "refined_intent": "Fix #2356: handle safe ambient GIT_CONFIG_* overrides in validation_history",
+      "raw_intent": "Deliver reflexive assurance enforcement and qualification suite for issue #2043",
+      "refined_intent": "Deliver reflexive assurance enforcement and qualification suite for issue #2043",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1181,64 +1161,61 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #2356 so decapod validate succeeds when agent shells set safe ambient GIT_CONFIG_COUNT/KEY_*/VALUE_* hardening defaults (such as Copilot CLI safe.bareRepository=explicit, credential.interactive=never, core.fsmonitor=false) while preserving fail-closed VALIDATION_HISTORY rejection of dangerous/malformed Git overrides and scrubbing ambient Git overrides in workspace readiness Git helpers.",
+      "intent": "Deliver reflexive assurance enforcement and qualification suite for issue #2043",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --lib core::validation_history",
-        "cargo test --lib core::workspace",
-        "cargo test --test workunit_verified_proof_1660"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified against v0.184.0 projections while documenting structured ambient GIT_CONFIG_* validation in core::validation_history and hermetic Git override scrubbing in core::workspace (#2356).",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
-          "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
+          "reason": "Documented reflexive_assurance core module, validation_runtime/validation_rules pre-change reference integration, and atomic subsequent-candidate-only promotion (#2043).",
+          "reviewed_code_fingerprint": "9f880f795f2e33cd55e10c1e4258d2e1cdc747569090761d27dae8a46972240e",
+          "reviewed_diff_fingerprint": "a83bd2e3c9c8dcbb5f1c5065d781f7b0133f6d21d91bbfaf088d8f501fe8f009",
+          "spec_material_hash": "b2ec0ba93c0b5c427d6ffc4079daf7185696389dd9f3405eede1ca6005eb4f74"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, config schema, or error-code contract changed by #2356; only generated spec fingerprint and v0.184.0 projections refreshed.",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
-          "spec_material_hash": "07c5b4dba84ff7412f7a427b48b4f1fdff8b7f60c4eab36d3a0abd7d1120907c"
+          "reason": "Documented decapod.reflexive-assurance.v1 Rust API surface, typed REFLEXIVE_* blocker codes, and cataloged qualification suites in consumer_readiness.rs and policy_self_authorization_1776.rs (#2043).",
+          "reviewed_code_fingerprint": "9f880f795f2e33cd55e10c1e4258d2e1cdc747569090761d27dae8a46972240e",
+          "reviewed_diff_fingerprint": "a83bd2e3c9c8dcbb5f1c5065d781f7b0133f6d21d91bbfaf088d8f501fe8f009",
+          "spec_material_hash": "00e879fc01bf9068385c08e4aaa55bcb32b8763cdacc89a9c41e5cf4266dbc55"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, storage, or operational runbook procedures changed by #2356; only generated spec fingerprint and v0.184.0 projections refreshed.",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
+          "reason": "Reflexive self-modification adjudication adds no new daemon, background worker, storage migration, or deployment/backup operational procedure; only generated codebase attestation refreshed.",
+          "reviewed_code_fingerprint": "9f880f795f2e33cd55e10c1e4258d2e1cdc747569090761d27dae8a46972240e",
+          "reviewed_diff_fingerprint": "a83bd2e3c9c8dcbb5f1c5065d781f7b0133f6d21d91bbfaf088d8f501fe8f009",
           "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified against v0.184.0 projections while documenting ambient Git override allowlist, fail-closed rejections, and child Git scrubbing defense-in-depth under Historical validation trust boundary (#2356).",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
-          "spec_material_hash": "b68eebd5fdd810befc4e9cfc07f406acdc212092483303776fc112513fdedbad"
+          "reason": "Documented reflexive self-modification anti-self-authorization boundaries, fail-closed REFLEXIVE_REFERENCE_MISSING blocker, four-way invariant composition (#2047+#2043), and monotonic atomic promotion (#2043).",
+          "reviewed_code_fingerprint": "9f880f795f2e33cd55e10c1e4258d2e1cdc747569090761d27dae8a46972240e",
+          "reviewed_diff_fingerprint": "a83bd2e3c9c8dcbb5f1c5065d781f7b0133f6d21d91bbfaf088d8f501fe8f009",
+          "spec_material_hash": "0d22ffafea129494489e94f09b77268cae87741fff131f77c662e628fa7ca734"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #2356: accept benign harness ambient GIT_CONFIG_* defaults and scrub readiness Git subprocesses",
+      "title": "Deliver reflexive assurance enforcement and qualification suite for issue #2043",
       "todo_ids": [
-        "bugs_01m9gq5ehbqm36ef"
+        "bugs_01m9hhrqme008tsg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796941252Z"
+      "updated_at": "1796962024Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:aaded2cc18cd11366307f270fd6c9583792cb4db93156751aca24016b716fdff",
+      "artifact_hash": "sha256:49f409e4dee1eb9e629c03b82e048fbcfae4661e3b94399ac90aa0b36d88aa93",
       "checks": [
         {
           "name": "cargo-clippy-all-targets",
@@ -1249,95 +1226,89 @@
           "status": "passed"
         },
         {
-          "name": "e2e-workunit-verified-proof-1660-2356",
+          "name": "cargo-test-1776-2043",
           "status": "passed"
         },
         {
-          "name": "unit-validation-history",
+          "name": "cargo-test-consumer-readiness-2043",
           "status": "passed"
         },
         {
-          "name": "unit-workspace",
+          "name": "cargo-test-reflexive-assurance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-validation-rules",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-validation-runtime",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "intent_id": "intent:change_01M9HJ0WRKP5MJXZYWXN498XFT",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "intent_id": "intent:change_01M9HJ0WRKP5MJXZYWXN498XFT",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
+            "detail": "trajectory:branch_01M9HJ0WWSPWN0RMC2EKWPKJFX",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "intent_id": "intent:change_01M9HJ0WRKP5MJXZYWXN498XFT",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9GQNWH06B9HPEJMGT5ZQTRS": {
+          "branch_01M9HJ0WWSPWN0RMC2EKWPKJFX": {
             "evidence_only": true,
-            "id": "branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "id": "branch_01M9HJ0WWSPWN0RMC2EKWPKJFX",
+            "intent_id": "intent:change_01M9HJ0WRKP5MJXZYWXN498XFT",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/workunit_verified_proof_1660.rs"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/unit/core/workspace_tests.rs",
-                  "tests/workunit_verified_proof_1660.rs",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  "cargo test --lib core::validation_history (37 passed, 0 failed), cargo test --lib core::workspace (passed), cargo test --test workunit_verified_proof_1660 ambient_safe_harness_git_config_passes_validate_while_unsafe_overrides_fail_2356 (passed), cargo fmt --check (clean), cargo clippy --all-targets -- -D warnings (clean)"
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "tests/consumer_readiness.rs",
+                  "tests/policy_self_authorization_1776.rs",
+                  "src/decapod/core/reflexive_assurance.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/consumer_readiness.rs",
+                  "tests/policy_self_authorization_1776.rs"
                 ],
                 "proof_refs": [
                   "cargo-fmt-check",
                   "cargo-clippy-all-targets",
-                  "unit-validation-history",
-                  "unit-workspace",
-                  "e2e-workunit-verified-proof-1660-2356"
+                  "cargo-test-reflexive-assurance",
+                  "cargo-test-validation-rules",
+                  "cargo-test-validation-runtime",
+                  "cargo-test-consumer-readiness-2043",
+                  "cargo-test-1776-2043"
                 ],
                 "scope": [
                   "root"
                 ],
-                "sequence": 5,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -1346,22 +1317,24 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "cargo test --lib core::validation_history (37 passed, 0 failed), cargo test --lib core::workspace (passed), cargo test --test workunit_verified_proof_1660 ambient_safe_harness_git_config_passes_validate_while_unsafe_overrides_fail_2356 (passed), cargo fmt --check (clean), cargo clippy --all-targets -- -D warnings (clean)"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/workunit_verified_proof_1660.rs"
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "tests/consumer_readiness.rs",
+        "tests/policy_self_authorization_1776.rs"
       ],
-      "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+      "intent_id": "intent:change_01M9HJ0WRKP5MJXZYWXN498XFT",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/workspace_tests.rs",
-        "tests/workunit_verified_proof_1660.rs"
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/reflexive_assurance.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/consumer_readiness.rs",
+        "tests/policy_self_authorization_1776.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1369,10 +1342,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
+      "run_id": "branch_01M9HJ0WWSPWN0RMC2EKWPKJFX",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9gq5ehbqm36ef",
+      "task_id": "bugs_01m9hhrqme008tsg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
