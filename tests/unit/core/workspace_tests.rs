@@ -242,26 +242,162 @@ fn detects_no_base_branch_outside_git_without_failing() {
 }
 
 #[test]
-fn merge_preflight_detects_conflicts_against_configured_base() {
+fn merge_preflight_reports_reconciliation_paths() {
     let tmp = tempdir().expect("tempdir");
-    git(tmp.path(), &["init", "-q"]);
-    git(tmp.path(), &["config", "user.email", "test@test.com"]);
-    git(tmp.path(), &["config", "user.name", "Test"]);
-    std::fs::write(tmp.path().join("file.txt"), "base\n").expect("write base");
-    git(tmp.path(), &["add", "file.txt"]);
-    git(tmp.path(), &["commit", "-m", "initial"]);
-    git(tmp.path(), &["branch", "-M", "main"]);
-    git(tmp.path(), &["checkout", "-b", "feature"]);
-    std::fs::write(tmp.path().join("file.txt"), "feature\n").expect("write feature");
-    git(tmp.path(), &["commit", "-am", "feature"]);
-    git(tmp.path(), &["checkout", "main"]);
-    std::fs::write(tmp.path().join("file.txt"), "base-update\n").expect("write base update");
-    git(tmp.path(), &["commit", "-am", "base update"]);
-    git(tmp.path(), &["checkout", "feature"]);
+    let root = tmp.path();
+    let projection = ".decapod/managed/specs/INTENT.md";
+    let authored = ".decapod/managed/specs/INTERFACES.md";
+    std::fs::create_dir_all(root.join(".decapod/managed/specs")).expect("managed spec directory");
+    let write_version = |version: &str| {
+        let attestation = format!(
+            "<!-- decapod:codebase-attestation:start -->\n{version}\n<!-- decapod:codebase-attestation:end -->\n"
+        );
+        let files = [
+            ("file.txt", version.to_owned()),
+            (".decapod/governance.json", version.to_owned()),
+            (".decapod/config.toml", version.to_owned()),
+            (".decapod/managed/.manifest.json", version.to_owned()),
+            (
+                projection,
+                format!("Same authored intent.\n\n{attestation}"),
+            ),
+            (
+                authored,
+                format!("Authored interface {version}.\n\n{attestation}"),
+            ),
+        ];
+        for (path, body) in files {
+            std::fs::write(root.join(path), body).expect("write fixture");
+        }
+    };
+    git(root, &["init", "-q"]);
+    git(root, &["config", "user.email", "test@test.com"]);
+    git(root, &["config", "user.name", "Test"]);
+    write_version("fork");
+    git(root, &["add", "."]);
+    git(root, &["commit", "-m", "initial"]);
+    git(root, &["branch", "-M", "main"]);
+    git(root, &["checkout", "-b", "feature"]);
+    write_version("candidate");
+    git(root, &["commit", "-am", "feature"]);
+    git(root, &["checkout", "main"]);
+    write_version("target");
+    git(root, &["commit", "-am", "base update"]);
+    git(root, &["checkout", "feature"]);
 
-    let error = check_merge_conflicts(tmp.path(), "main").expect_err("conflict expected");
-    assert!(error.to_string().contains("PR_MERGE_CONFLICT"));
-    assert!(error.to_string().contains("rebase or merge main"));
+    let before_objects = git_output(root, &["count-objects", "-v"]).expect("read objects");
+    let before_index = git_output(root, &["ls-files", "--stage"]).expect("read index");
+    let error = check_merge_conflicts(root, "main")
+        .expect_err("conflict expected")
+        .to_string();
+    assert_eq!(
+        git_output(root, &["count-objects", "-v"]).unwrap(),
+        before_objects
+    );
+    assert_eq!(
+        git_output(root, &["ls-files", "--stage"]).unwrap(),
+        before_index
+    );
+
+    for expected in [
+        "PR_MERGE_CONFLICT",
+        "rebase or merge main",
+        "managed_spec_projection \".decapod/managed/specs/INTENT.md\"",
+        "authored_spec_review \".decapod/managed/specs/INTERFACES.md\"",
+        "managed_spec_manifest \".decapod/managed/.manifest.json\"",
+        "governance_lineage \".decapod/governance.json\"",
+        "reviewed_configuration \".decapod/config.toml\"",
+        "source_conflict \"file.txt\"",
+    ] {
+        assert!(error.contains(expected), "missing {expected}: {error}");
+    }
+    assert!(
+        git_output(root, &["status", "--porcelain"])
+            .unwrap()
+            .is_empty()
+    );
+    assert!(git_output(root, &["rev-parse", "--verify", "MERGE_HEAD"]).is_none());
+}
+
+#[test]
+fn merge_preview_preserves_objects_from_linked_worktree() {
+    let tmp = tempdir().expect("tempdir");
+    let repo = tmp.path().join("repo with spaces");
+    std::fs::create_dir_all(&repo).expect("create repo dir");
+    git(&repo, &["init", "-q"]);
+    git(&repo, &["config", "user.email", "test@test.com"]);
+    git(&repo, &["config", "user.name", "Test"]);
+    std::fs::write(repo.join("guide.md"), "fork\n").expect("write fork");
+    git(&repo, &["add", "guide.md"]);
+    git(&repo, &["commit", "-m", "initial"]);
+    git(&repo, &["branch", "-M", "main"]);
+
+    let wt = tmp.path().join("linked worktree");
+    git(
+        &repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "feature",
+            wt.to_str().unwrap(),
+            "main",
+        ],
+    );
+    std::fs::write(wt.join("guide.md"), "candidate\n").expect("write candidate");
+    git(&wt, &["commit", "-am", "candidate"]);
+    std::fs::write(repo.join("guide.md"), "target\n").expect("write target");
+    git(&repo, &["commit", "-am", "target"]);
+
+    let before_objects = git_output(&repo, &["count-objects", "-v"]).expect("objects");
+    let before_index = git_output(&wt, &["ls-files", "--stage"]).expect("index");
+    let preview =
+        crate::core::workspace_reconcile::preview_workspace_reconciliation(&wt, Some("main"))
+            .expect("preview");
+    assert_eq!(
+        preview.status,
+        crate::core::workspace_reconcile::ReconciliationStatus::ManualResolutionRequired
+    );
+    assert!(!preview.mutated);
+    assert_eq!(preview.blocking_paths, vec!["guide.md".to_string()]);
+    assert_eq!(
+        git_output(&repo, &["count-objects", "-v"]).unwrap(),
+        before_objects
+    );
+    assert_eq!(
+        git_output(&wt, &["ls-files", "--stage"]).unwrap(),
+        before_index
+    );
+    assert!(
+        git_output(&wt, &["status", "--porcelain"])
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn managed_spec_3way_merge_retains_disjoint_authored_prose_and_blocks_overlap() {
+    let before = "# Spec\n\n## Alpha\nOriginal alpha.\n\n## Beta\nOriginal beta.\n\n<!-- decapod:codebase-attestation:start -->\n- Repository signal fingerprint: `fork`\n<!-- decapod:codebase-attestation:end -->\n";
+    let candidate = "# Spec\n\n## Alpha\nCandidate alpha update.\n\n## Beta\nOriginal beta.\n\n<!-- decapod:codebase-attestation:start -->\n- Repository signal fingerprint: `candidate`\n<!-- decapod:codebase-attestation:end -->\n";
+    let target = "# Spec\n\n## Alpha\nOriginal alpha.\n\n## Beta\nAccepted target beta update.\n\n<!-- decapod:codebase-attestation:start -->\n- Repository signal fingerprint: `target`\n<!-- decapod:codebase-attestation:end -->\n";
+
+    let merged =
+        crate::core::workspace_reconcile::try_merge_managed_spec_blobs(before, candidate, target)
+            .expect("disjoint authored edits + attestation churn must merge cleanly");
+    assert!(merged.contains("Candidate alpha update."));
+    assert!(merged.contains("Accepted target beta update."));
+    assert!(!merged.contains("<<<<<<<"));
+
+    let overlapping_target = "# Spec\n\n## Alpha\nConflicting target alpha update.\n\n## Beta\nOriginal beta.\n\n<!-- decapod:codebase-attestation:start -->\n- Repository signal fingerprint: `target`\n<!-- decapod:codebase-attestation:end -->\n";
+    assert!(
+        crate::core::workspace_reconcile::try_merge_managed_spec_blobs(
+            before,
+            candidate,
+            overlapping_target,
+        )
+        .is_none(),
+        "overlapping authored edits must require explicit review"
+    );
 }
 
 #[test]
