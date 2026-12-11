@@ -1,3 +1,8 @@
+## Anomaly Tear Pilot Fail-Closed Determinism & Anti-Conflation Boundaries (#2382, #2380)
+
+- **Refusal of exact-replay claims under uncontrolled external effects (`src/decapod/core/tear_pilot.rs::TearDeterminismBoundary::validate_exact_replay_claim`)**: Any non-empty `uncontrolled_external_effects`, unpinned upstream commit (differing from `0ec1fd441f5b0ab795ccaf195c20804da3d31a1a`), non-`MIT` license, or uncontrolled boundary entry fails closed with `TearAssuranceDisposition::InconclusiveOrUnsupported` (`UNCONTROLLED_EXTERNAL_EFFECTS_PRESENT`) across `parse_tear_cli_output`, `run_custody_exploration`, and `replay_from_token`. Local SQLite simulation explicitly declares its controlled stand-ins and never claims hosted Cloud or external production verification.
+- **Non-conflated verdict translation & anti-false-green controls (`parse_tear_cli_output`, `discover_tear_capability`, `evaluate_result_freshness`, `TearReplayToken::decode`)**: Empty stdout (`TEAR_EMPTY_OUTPUT`), timed-out exploration (`TEAR_EXPLORATION_TIMED_OUT`), exit `0` with zero trials (`TEAR_UNVERIFIED_OR_ZERO_TRIALS`), exit `1` without counterexample details (`TEAR_FAIL_WITHOUT_COUNTEREXAMPLE`), and upstream exit `2` (`unknown`/`BOUNDED`) all classify strictly as `InconclusiveOrUnsupported` and are never inferred as passing. Missing or unpinned external `tear` binaries and exit `3` classify as `InfrastructureOrUsageFailure` with zero auto-download. Any drift in `candidate_sha`, `model_digest`, `seed`, or `scheduler` invalidates prior evidence to `StaleOrInapplicable`, tampered `tpbt1_decapod_` tokens fail SHA-256 integrity decoding, and bounded exploration results permanently enforce `is_exhaustive_proof = false` and `grants_validation_readiness = false`.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,8 +1784,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `fb5596eafd0db3a746b88f917fa9bfe06ef0de9e406b1b56dc0e18f5f547479c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
