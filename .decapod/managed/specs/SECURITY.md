@@ -546,6 +546,11 @@ candidate and original base, exact check plan and results, original task
 contract, owner and lease lineage. SHA lookup is a bounded read-only operation;
 malformed, oversized, ambiguous or digest-inconsistent records fail closed.
 
+- **Ambient Git override boundary (`src/decapod/core/validation_history.rs`, `src/decapod/core/workspace.rs`, `#2356`)**:
+  - `validation_history::repository_identity` validates the calling shell's ambient Git environment via `has_disallowed_ambient_git_overrides` before invoking `workspace::resolve_readiness_repository`. Alongside exact inert runner hardening (`GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_COUNT=0`), it admits well-formed `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<i>` / `GIT_CONFIG_VALUE_<i>` vectors (canonical decimal count `0..=32`, contiguous indices `0..count`, no duplicates or orphan keys/values) strictly when every pair matches the exact non-redirecting, non-executing harness safety allowlist in `is_safe_ambient_git_config_entry` (`safe.bareRepository=explicit`, `credential.interactive=never|false`, `core.fsmonitor=false`, `core.hooksPath=/dev/null`, `gc.auto=0`, `maintenance.auto=false`, `submodule.recurse=false`).
+  - Any repository, worktree, index, object, graft, replace-ref, exec-path, namespace, ceiling, `GIT_CONFIG`, `GIT_CONFIG_PARAMETERS`, malformed/non-canonical count or index, orphan `GIT_CONFIG_KEY_*`/`GIT_CONFIG_VALUE_*`, non-allowlisted key (including `remote.*`, `url.*`, `commit.gpgsign`, `safe.directory`, `core.bare`, `core.sshCommand`, `core.pager`, `include.*`), or unsafe value on an allowlisted key (such as `safe.bareRepository=all`, `core.fsmonitor=/tmp/evil`, `core.hooksPath=/tmp/hooks`, or `credential.interactive=always`) remains rejected fail-closed with `VALIDATION_HISTORY`.
+  - As defense-in-depth, `workspace::scrub_ambient_git_overrides` strips ambient Git redirect and `GIT_CONFIG_*` variables and pins `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_COUNT=0`, `GIT_OPTIONAL_LOCKS=0`, `GIT_NO_REPLACE_OBJECTS=1`, and `GIT_GRAFT_FILE=/dev/null` on readiness Git inspection helpers (`is_bare_git_repository`, `accepted_base_project_config`, `git_remote_names`, `git_remote_url`, and `read_git_remote_ref_line`) so benign ambient defaults like `safe.bareRepository=explicit` never break bare delivery remote verification or influence remote resolution.
+
 Historical completion independently checks integration and the complete supported
 task lineage. Reassignment, renewed custody, intent edits later reverted,
 missing history and concurrent task mutations cannot inherit an older pass.
@@ -1769,7 +1774,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707`
+- Repository signal fingerprint: `50c90cac5765511cecea39303e59a52616bf913c02608130ec95c91fb999f39d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
