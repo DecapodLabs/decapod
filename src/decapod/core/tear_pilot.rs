@@ -964,7 +964,7 @@ pub fn run_custody_exploration(config: &TearExplorationConfig) -> TearExploratio
                     config.bounds.max_schedules, coverage.duration_ms
                 )],
             );
-            coverage.evidence_bytes = serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
+            coverage.evidence_bytes = estimate_evidence_bytes(&result);
             result.coverage = coverage;
             return result;
         }
@@ -1081,8 +1081,7 @@ pub fn run_custody_exploration(config: &TearExplorationConfig) -> TearExploratio
                             format!("schedule:{schedule_idx}"),
                         ],
                     };
-                    coverage.evidence_bytes =
-                        serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
+                    coverage.evidence_bytes = estimate_evidence_bytes(&result);
                     result.coverage = coverage;
                     return result;
                 }
@@ -1145,7 +1144,7 @@ pub fn run_custody_exploration(config: &TearExplorationConfig) -> TearExploratio
             config.seed, coverage.schedules_explored, coverage.transitions_executed
         )],
     };
-    coverage.evidence_bytes = serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
+    coverage.evidence_bytes = estimate_evidence_bytes(&result);
     result.coverage = coverage;
     result
 }
@@ -1248,9 +1247,47 @@ pub fn replay_from_token(
         rejection_reasons,
         evidence_refs: vec![format!("exact_replay:{}", token.digest_sha256)],
     };
-    coverage.evidence_bytes = serde_json::to_vec(&result).map(|v| v.len()).unwrap_or(0);
+    coverage.evidence_bytes = estimate_evidence_bytes(&result);
     result.coverage = coverage;
     Ok(result)
+}
+
+fn estimate_evidence_bytes(result: &TearExplorationResult) -> usize {
+    let mut total = result.schema.len()
+        + result.scope.len()
+        + result.candidate_sha.len()
+        + result.model_digest.len()
+        + result.provider_name.len()
+        + result.provider_pinned_commit.len()
+        + result.provider_version.len()
+        + result.scheduler.len()
+        + 256;
+    for b in &result.boundary.controlled_boundaries {
+        total += b.domain.len() + b.mechanism.len() + b.notes.len() + 32;
+    }
+    for s in result
+        .boundary
+        .uncontrolled_external_effects
+        .iter()
+        .chain(&result.boundary.real_exercised_operations)
+        .chain(&result.boundary.reference_model_expectations)
+        .chain(&result.boundary.external_stand_ins)
+        .chain(&result.coverage.distinct_operation_kinds)
+        .chain(&result.coverage.distinct_invariants_checked)
+        .chain(&result.rejection_reasons)
+        .chain(&result.evidence_refs)
+    {
+        total += s.len() + 8;
+    }
+    if let Some(ref cx) = result.counterexample {
+        total += cx.violated_invariant_id.len()
+            + cx.violation_detail.len()
+            + cx.replay_token.token.len()
+            + cx.replay_token.digest_sha256.len()
+            + cx.minimized_operations.len() * 48
+            + 128;
+    }
+    total
 }
 
 // ============================================================================
