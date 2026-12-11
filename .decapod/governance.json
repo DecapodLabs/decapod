@@ -1139,6 +1139,11 @@
       "id": "ckpt-2036-37",
       "summary": "chore(govern): record post-merge canonical spec reviews for #2036",
       "input_digest": "sha256:ef7fed4e48e8f7584e3eedb5d80e7589bee7f029cdef657307617ec14544f9cd"
+    },
+    {
+      "id": "ckpt-2036-merge-2376",
+      "summary": "chore(merge): reconcile origin/master (v0.185.0 release-plz) into #2036 branch",
+      "input_digest": "sha256:06694d2fe969bd77dac895f9c661e2097bdd13b33c245bec37640ee59cd90b01"
     }
   ],
   "intents": {
