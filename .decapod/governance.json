@@ -1148,6 +1148,11 @@
       "id": "cp-reviews-v01841",
       "summary": "chore(govern): refresh canonical spec reviews after v0.184.1 projections (#2083)",
       "input_digest": "sha256:ce4a8a724951ce11fef7e5fc421a67240085b313cd5edebf750ece47b7e8ba5a"
+    },
+    {
+      "id": "cp-merge-v01850-8fd6a0de1",
+      "summary": "merge: reconcile origin/master (v0.185.0 8fd6a0de1) into #2083 with checkpoint",
+      "input_digest": "sha256:310ad8cde36429e08d076c83749a770625a09ba3bb21836884658b177e61cc43"
     }
   ],
   "intents": {
