@@ -122,6 +122,18 @@ Scoped recovery diagnostics (`qa verify recover --json` and
 - `VALIDATION_LEASE_TTL_LOW` on `stderr` is an advisory warning when the active
   lease TTL is shorter than the default readiness timeout budget; it is not a
   failure blocker and does not indicate stale task history on its own.
+- `VALIDATION_SESSION_TTL_LOW` on `stderr` is an advisory warning when the
+  authenticated Local checkout session has less time remaining than the
+  validation budget; it is not a failure blocker on its own. Inspect the
+  effective custody horizon (`usable_horizon` in `decapod workspace diagnose --json`,
+  `decapod todo claim`, and `decapod todo renew --heartbeat`) and run
+  `decapod session renew` before expiry to extend the checkout session without
+  resetting task custody. If a checkout session expires or is revoked before
+  proof archival, archival refuses with `VALIDATION_HISTORY_PERSIST_FAILED` /
+  `TASK_LEASE_EXPIRED_OR_RELEASED` while preserving recoverable work and active
+  peer-worktree custody; re-acquire the session (`decapod session acquire`),
+  reclaim task custody (`decapod todo claim --id <task-id>`), and revalidate
+  the exact source and accepted base under current custody.
 - `EXECUTION_STATE_CHANGED` with its concrete subcode (`EXECUTION_POLICY_CHANGED`,
   `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`,
   `EXECUTION_PLAN_OR_INTENT_CHANGED`, or
