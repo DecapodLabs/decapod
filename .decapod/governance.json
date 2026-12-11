@@ -1128,6 +1128,11 @@
       "id": "ckpt-2043-00",
       "summary": "chore(govern): record #2043 plan approval, claims, trajectory, and canonical spec reviews",
       "input_digest": "sha256:3fcf6b1bede6cecfb81032056b1ad8ff30fb87288e7e217a0ff38d53f2c8a398"
+    },
+    {
+      "id": "ckpt-2043-merge-2375",
+      "summary": "merge: reconcile origin/master (#2375) into #2043 with checkpoint",
+      "input_digest": "sha256:f5d46b12d8cfcfd4aafa4201ce6200731a959e4b64c75ae93e8367d764387d61"
     }
   ],
   "intents": {

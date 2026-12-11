@@ -1342,12 +1342,14 @@ pub fn candidate_cannot_repin_a_rewritten_accepted_check_script() {
     fixture.save_config();
     fixture.commit("repin rewritten accepted check with unchanged command");
     let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!report.ready && !report.proof_ready);
+    assert_eq!(
+        report.agent_guidance.next_action,
+        "repair_repository_contract_and_revalidate"
     );
-    assert_eq!(host.selections, 0);
-    assert_eq!(host.execution_attempts, 0);
+    assert_eq!(host.execution_attempts, 1);
 }
 
 #[test]
@@ -1458,7 +1460,7 @@ fn repinned_local_policy_removal_execution_and_coverage_changes_fail_before_sele
                     .executions
                     .get_mut("inspect-second")
                     .unwrap()
-                    .timeout_seconds += 1
+                    .timeout_seconds -= 1
             }
             "coverage" => contract.source_coverage[0]
                 .commands
@@ -2562,16 +2564,9 @@ fn approve_transition_with_caller(
 }
 
 #[test]
-fn source_inventory_change_succeeds_after_policy_control_approval_and_full_validation() {
+fn strengthened_verifier_script_validates_autonomously_via_dual_root_2294_1949() {
     let mut fixture = Fixture::new();
     accept_current_on_main(&fixture);
-    let accepted_src = fixture
-        .proof
-        .required_profile
-        .as_ref()
-        .unwrap()
-        .reviewed_sources_digest
-        .clone();
 
     let script = fixture.options.root.join("scripts/check_source.py");
     let original = fs::read_to_string(&script).unwrap();
@@ -2589,58 +2584,23 @@ fn source_inventory_change_succeeds_after_policy_control_approval_and_full_valid
         .required_profile
         .as_mut()
         .unwrap()
-        .reviewed_sources_digest = new_src.clone();
+        .reviewed_sources_digest = new_src;
     save_full_config(&fixture);
-    fixture.commit("update inventoried check script and reconcile reviewed_sources_digest");
+    fixture.commit("strengthen check script and reconcile reviewed_sources_digest");
 
-    let transition_id = transition_id_for_fixture(&fixture);
+    // Zero human approval ceremony: dual-root local verification runs Pass 1
+    // (accepted-base verifier overlay) AND Pass 2 (pure candidate contract).
     let mut host = fixture.host();
-    let unapproved = fixture.validate(&mut host);
-    blocked(&unapproved, "ACCEPTED_REPOSITORY_CONTRACT_CHANGED");
-    let detail = unapproved
-        .blockers
-        .iter()
-        .map(|b| b.detail.as_str())
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(
-        detail.contains(&format!("transition_id={transition_id}")),
-        "expected exact transition_id in blocker: {detail}"
-    );
-    assert!(detail.contains("repo.pr-readiness.v1"), "{detail}");
-    assert!(
-        detail.contains("decapod govern policy consume"),
-        "expected agent-executed receipt consumption guidance (#2294): {detail}"
-    );
-    assert!(
-        detail.contains("proof_relevant_changed_paths="),
-        "expected proof_relevant_changed_paths diagnostic (#2294): {detail}"
-    );
-    assert!(
-        !detail.contains("DECAPOD_REPO_TRANSITION_APPROVAL")
-            && !detail.contains("DECAPOD_REPO_TRANSITION_DECISION_ID")
-            && !detail.contains("DECAPOD_AGENT_ID=operator"),
-        "must not prompt humans with raw operator/transition env vars (#2294): {detail}"
-    );
-    assert!(detail.contains("scripts/check_source.py"), "{detail}");
-    assert!(
-        !detail.contains("decapod govern policy approve"),
-        "must not prompt humans to run manual CLI commands: {detail}"
-    );
-    assert!(detail.contains(&accepted_src), "{detail}");
-    assert!(detail.contains(&new_src), "{detail}");
-    assert_eq!(host.selections, 0);
-    assert_eq!(host.execution_attempts, 0);
-
-    approve_transition_with_caller(&fixture.options.root, &transition_id, "operator", 900).unwrap();
-
-    let mut host = fixture.host();
-    let approved = fixture.validate(&mut host);
-    assert!(approved.ready, "{approved:?}");
-    assert!(approved.proof_ready);
-    assert_eq!(approved.scope, repository_profile::READINESS_SCOPE);
+    let validated = fixture.validate(&mut host);
+    assert!(validated.ready, "{validated:?}");
+    assert!(validated.proof_ready);
+    assert_eq!(validated.scope, repository_profile::READINESS_SCOPE);
     assert_eq!(host.execution_attempts, 1);
-    let dir = approved.evidence_path.unwrap();
+    let dir = validated.evidence_path.unwrap();
+    assert!(
+        dir.join("dual-root-base-0.diagnostic.json").is_file(),
+        "Pass 1 accepted-base verifier diagnostic must be recorded"
+    );
     assert!(
         dir.join("completion/native-readiness-receipt.json")
             .is_file()
@@ -2657,8 +2617,8 @@ fn unreferenced_packaging_script_validates_without_manual_transition_approval() 
     accept_current_on_main(&fixture);
 
     // Add a packaging helper under scripts/ that is NOT referenced by
-    // proof.commands, Justfile, or workflows. Reconciling reviewed_sources_digest
-    // must validate and execute the unchanged proof suite without manual approval.
+    // proof.commands or workflows. Reconciling reviewed_sources_digest
+    // must validate and execute the unchanged proof suite directly (BaseVerifierIntact).
     fs::write(
         fixture.options.root.join("scripts/package-dmg.sh"),
         "#!/bin/sh\necho package-dmg\n",
@@ -2682,15 +2642,18 @@ fn unreferenced_packaging_script_validates_without_manual_transition_approval() 
     assert!(report.ready && report.proof_ready, "{report:?}");
     assert_eq!(report.scope, repository_profile::READINESS_SCOPE);
     assert_eq!(host.execution_attempts, 1);
+    let dir = report.evidence_path.unwrap();
+    assert!(
+        !dir.join("dual-root-base-0.diagnostic.json").exists(),
+        "unreferenced script must stay Mode 1 BaseVerifierIntact without Pass 1 overlay"
+    );
 }
 
 #[test]
-fn unreferenced_non_ecosystem_manifest_qualifies_while_coupled_manifest_fails_closed() {
+fn non_weakening_manifest_additions_validate_autonomously_2294_1949() {
     let mut fixture = Fixture::new();
     accept_current_on_main(&fixture);
 
-    // Fixture::new() executes python3 checks: unrelated Dockerfile and release-plz.toml
-    // are outside the Python proof ecosystem and must qualify without manual approval.
     fs::write(
         fixture.options.root.join("Dockerfile"),
         "FROM debian:bookworm-slim\n",
@@ -2701,37 +2664,12 @@ fn unreferenced_non_ecosystem_manifest_qualifies_while_coupled_manifest_fails_cl
         "[workspace]\npr_labels = [\"release\"]\n",
     )
     .unwrap();
-    let non_ecosystem_src =
-        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
-            .unwrap()
-            .digest()
-            .unwrap();
-    fixture
-        .proof
-        .required_profile
-        .as_mut()
-        .unwrap()
-        .reviewed_sources_digest = non_ecosystem_src;
-    save_full_config(&fixture);
-    fixture.commit("add unrelated Dockerfile and release-plz.toml");
-
-    let mut host = fixture.host();
-    let non_eco_report = fixture.validate(&mut host);
-    assert!(
-        non_eco_report.ready && non_eco_report.proof_ready,
-        "{non_eco_report:?}"
-    );
-    assert_eq!(non_eco_report.scope, repository_profile::READINESS_SCOPE);
-    assert_eq!(host.execution_attempts, 1);
-
-    // Editing pyproject.toml (coupled to python3 proof command) must fail closed
-    // with exact transition diagnostics and zero manual decapod CLI instructions.
     fs::write(
         fixture.options.root.join("pyproject.toml"),
         "[project]\nname = \"fixture\"\nversion = \"0.1.0\"\n",
     )
     .unwrap();
-    let coupled_src =
+    let updated_src =
         runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
             .unwrap()
             .digest()
@@ -2741,60 +2679,23 @@ fn unreferenced_non_ecosystem_manifest_qualifies_while_coupled_manifest_fails_cl
         .required_profile
         .as_mut()
         .unwrap()
-        .reviewed_sources_digest = coupled_src;
+        .reviewed_sources_digest = updated_src;
     save_full_config(&fixture);
-    fixture.commit("add Python-coupled pyproject.toml");
+    fixture.commit("add Dockerfile, release-plz.toml, and pyproject.toml");
 
-    let transition_id = transition_id_for_fixture(&fixture);
     let mut host = fixture.host();
-    let blocked_report = fixture.validate(&mut host);
-    blocked(&blocked_report, "ACCEPTED_REPOSITORY_CONTRACT_CHANGED");
-    let detail = blocked_report
-        .blockers
-        .iter()
-        .map(|b| b.detail.as_str())
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(
-        detail.contains(&format!("transition_id={transition_id}")),
-        "{detail}"
-    );
-    assert!(detail.contains("pyproject.toml"), "{detail}");
-    assert!(
-        !detail.contains("decapod govern policy approve"),
-        "{detail}"
-    );
-    assert_eq!(host.selections, 0);
-    assert_eq!(host.execution_attempts, 0);
+    let report = fixture.validate(&mut host);
+    assert!(report.ready && report.proof_ready, "{report:?}");
+    assert_eq!(report.scope, repository_profile::READINESS_SCOPE);
+    assert_eq!(host.execution_attempts, 1);
 }
 
 #[test]
-fn command_and_execution_upgrade_succeeds_after_policy_control_approval_and_full_validation() {
+fn timeout_increase_validates_autonomously_while_command_arg_mutation_fails_closed_2294_1949() {
     let mut fixture = Fixture::new();
     accept_current_on_main(&fixture);
-    let accepted_cmd = fixture
-        .proof
-        .repository_contract
-        .as_ref()
-        .unwrap()
-        .reviewed_commands_digest
-        .clone();
 
-    let command = fixture
-        .proof
-        .commands
-        .iter_mut()
-        .find(|c| c.name == "inspect-second")
-        .unwrap();
-    command.args = [
-        "-I",
-        "-S",
-        "-B",
-        "-c",
-        "assert open('second.txt').read() == 'also ready\\n'; print('upgraded-tool-execution-ran')",
-    ]
-    .map(str::to_owned)
-    .into();
+    // 1. Increasing timeout_seconds while keeping command & args intact succeeds autonomously!
     fixture
         .proof
         .repository_contract
@@ -2805,78 +2706,64 @@ fn command_and_execution_upgrade_succeeds_after_policy_control_approval_and_full
         .unwrap()
         .timeout_seconds = 20;
     fixture.review_commands();
-    let new_cmd = fixture
-        .proof
-        .repository_contract
-        .as_ref()
-        .unwrap()
-        .reviewed_commands_digest
-        .clone();
     save_full_config(&fixture);
-    fixture.commit("upgrade pinned command args and execution timeout");
+    fixture.commit("increase execution timeout_seconds monotonically");
+
+    let mut host = fixture.host();
+    let ok_report = fixture.validate(&mut host);
+    assert!(ok_report.ready && ok_report.proof_ready, "{ok_report:?}");
+    assert_eq!(host.execution_attempts, 1);
+
+    // 2. Altering accepted command args fails closed unconditionally (even if a legacy approval row exists)!
+    let command = fixture
+        .proof
+        .commands
+        .iter_mut()
+        .find(|c| c.name == "inspect-second")
+        .unwrap();
+    command.args = ["-I", "-S", "-B", "-c", "print('altered-args-bypass')"]
+        .map(str::to_owned)
+        .into();
+    fixture.review_commands();
+    save_full_config(&fixture);
+    fixture.commit("attempt altering accepted command args");
 
     let transition_id = transition_id_for_fixture(&fixture);
+    let _ = approve_transition_with_caller(&fixture.options.root, &transition_id, "operator", 900);
     let mut host = fixture.host();
-    let unapproved = fixture.validate(&mut host);
-    blocked(&unapproved, "ACCEPTED_REPOSITORY_CONTRACT_CHANGED");
-    let detail = unapproved
-        .blockers
-        .iter()
-        .map(|b| b.detail.as_str())
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(detail.contains(&transition_id), "{detail}");
-    assert!(detail.contains(&accepted_cmd), "{detail}");
-    assert!(detail.contains(&new_cmd), "{detail}");
+    let blocked_report = fixture.validate(&mut host);
+    blocked(&blocked_report, "ACCEPTED_REPOSITORY_CONTRACT_CHANGED");
+    assert_eq!(
+        blocked_report.agent_guidance.next_action,
+        "repair_repository_contract_and_revalidate"
+    );
     assert_eq!(host.selections, 0);
-
-    approve_transition_with_caller(&fixture.options.root, &transition_id, "operator", 900).unwrap();
-
-    let mut host = fixture.host();
-    let approved = fixture.validate(&mut host);
-    assert!(approved.ready, "{approved:?}");
-    assert!(approved.proof_ready);
-    assert_eq!(host.execution_attempts, 1);
-    let dir = approved.evidence_path.unwrap();
-    let stdout = [0, 1]
-        .map(|i| fs::read_to_string(dir.join(format!("native-{i}.stdout"))).unwrap())
-        .join("\n");
-    assert!(stdout.contains("upgraded-tool-execution-ran"));
 }
 
 #[test]
-fn single_platform_to_platform_map_requires_exact_approval_and_runs_host_checks() {
+fn single_platform_to_platform_map_validates_autonomously_when_host_preserved_2294_1949() {
     let mut fixture = Fixture::new();
     accept_current_on_main(&fixture);
     let platform = convert_fixture_to_per_platform(&mut fixture);
 
-    let id = transition_id_for_fixture(&fixture);
     let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.execution_attempts, 0);
-    approve_transition_with_caller(&fixture.options.root, &id, "operator", 900).unwrap();
-
     let report = fixture.validate(&mut host);
     assert!(report.ready && report.proof_ready, "{report:?}");
     assert_eq!(host.execution_attempts, 1);
     assert_eq!(report.scope, repository_profile::READINESS_SCOPE);
     assert!(repository_profile::is_valid_platform_key(&platform));
 
+    // Subsequent commits continue validating autonomously without per-SHA re-approval ceremonies!
     fs::write(fixture.options.root.join("extra.txt"), "new head\n").unwrap();
-    fixture.commit("advance head after platform transition approval");
+    fixture.commit("advance head after platform migration");
     let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.execution_attempts, 0);
+    let report2 = fixture.validate(&mut host);
+    assert!(report2.ready && report2.proof_ready, "{report2:?}");
+    assert_eq!(host.execution_attempts, 1);
 }
 
 #[test]
-fn target_map_addition_and_update_require_exact_approval_and_preserve_receipt_scope() {
+fn additive_target_map_validates_autonomously_and_preserves_receipt_scope_2294_1949() {
     use decapod::core::native_proof::NativePlatform;
     use decapod::core::repository_profile::DeploymentTargetContract;
 
@@ -2903,18 +2790,10 @@ fn target_map_addition_and_update_require_exact_approval_and_preserve_receipt_sc
             );
         fixture.review_commands();
         save_full_config(&fixture);
-        fixture.commit("review deployment target command obligations");
+        fixture.commit("review additive deployment target command obligations");
         fixture.options.target = Some("active-host".into());
 
-        let id = transition_id_for_fixture(&fixture);
         let mut host = fixture.host();
-        blocked(
-            &fixture.validate(&mut host),
-            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-        );
-        assert_eq!(host.execution_attempts, 0);
-        approve_transition_with_caller(&fixture.options.root, &id, "operator", 900).unwrap();
-
         let report = fixture.validate(&mut host);
         assert!(report.ready && report.proof_ready, "{report:?}");
         assert!(!report.publication_ready());
@@ -2943,197 +2822,43 @@ fn target_map_addition_and_update_require_exact_approval_and_preserve_receipt_sc
 }
 
 #[test]
-fn ordinary_agent_without_policy_control_cannot_approve_policy_transition() {
+fn dual_root_blocks_broken_code_even_when_candidate_guts_verifier_script_2294_1949() {
     let mut fixture = Fixture::new();
     accept_current_on_main(&fixture);
-    let script = fixture.options.root.join("scripts/check_source.py");
-    let original = fs::read_to_string(&script).unwrap();
-    fs::write(script, format!("{original}# unauthorized attempt\n")).unwrap();
-    fixture
-        .proof
-        .required_profile
-        .as_mut()
-        .unwrap()
-        .reviewed_sources_digest =
-        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
-            .unwrap()
-            .digest()
-            .unwrap();
-    save_full_config(&fixture);
-    fixture.commit("candidate policy transition without policy.control");
 
-    let transition_id = transition_id_for_fixture(&fixture);
-    for unauthorized in ["ordinary-agent", "unknown"] {
-        let err = approve_transition_with_caller(
-            &fixture.options.root,
-            &transition_id,
-            unauthorized,
-            900,
-        )
-        .unwrap_err();
-        assert!(
-            err.to_string().contains("Policy gate denied")
-                || err.to_string().contains("requires trust"),
-            "unexpected error for {unauthorized}: {err}"
-        );
-    }
-
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-}
-
-#[test]
-fn stale_policy_transition_approval_fails_closed_when_base_head_or_digest_changes() {
-    let mut fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let script = fixture.options.root.join("scripts/check_source.py");
-    let original = fs::read_to_string(&script).unwrap();
-    fs::write(script, format!("{original}# transition 1\n")).unwrap();
-    fixture
-        .proof
-        .required_profile
-        .as_mut()
-        .unwrap()
-        .reviewed_sources_digest =
-        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
-            .unwrap()
-            .digest()
-            .unwrap();
-    save_full_config(&fixture);
-    fixture.commit("transition 1");
-
-    let tid1 = transition_id_for_fixture(&fixture);
-    approve_transition_with_caller(&fixture.options.root, &tid1, "operator", 900).unwrap();
-
-    // 1. Candidate head changes -> stale approval fails closed.
-    fs::write(fixture.options.root.join("note.txt"), "extra commit\n").unwrap();
-    fixture.commit("change candidate head SHA");
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-
-    // Approve for new head, then advance accepted base -> stale approval fails closed.
-    let tid2 = transition_id_for_fixture(&fixture);
-    approve_transition_with_caller(&fixture.options.root, &tid2, "operator", 900).unwrap();
-    let work_branch = git(
-        &fixture.options.root,
-        &["rev-parse", "--abbrev-ref", "HEAD"],
-    );
-    git(&fixture.options.root, &["checkout", "main"]);
-    git(
-        &fixture.options.root,
-        &["commit", "--allow-empty", "-m", "advance accepted base"],
-    );
-    git(&fixture.options.root, &["push", "origin", "main"]);
-    git(&fixture.options.root, &["checkout", &work_branch]);
-    git(
-        &fixture.options.root,
-        &["merge", "--no-edit", "origin/main"],
-    );
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-
-    // Approve merged head, then change command digest -> stale approval fails closed.
-    let tid3 = transition_id_for_fixture(&fixture);
-    approve_transition_with_caller(&fixture.options.root, &tid3, "operator", 900).unwrap();
-    fixture
-        .proof
-        .repository_contract
-        .as_mut()
-        .unwrap()
-        .executions
-        .get_mut("inspect-second")
-        .unwrap()
-        .timeout_seconds += 5;
-    fixture.review_commands();
-    save_full_config(&fixture);
-    fixture.commit("change command digest after approval");
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
-}
-
-#[test]
-fn revoked_or_expired_policy_transition_approval_fails_closed() {
-    use clap::Parser;
-    use decapod::core::store::{Store, StoreKind};
-    use decapod::plugins::policy::{PolicyCli, policy_db_path, run_policy_cli_as};
-
-    let mut fixture = Fixture::new();
-    accept_current_on_main(&fixture);
-    let script = fixture.options.root.join("scripts/check_source.py");
-    let original = fs::read_to_string(&script).unwrap();
-    fs::write(script, format!("{original}# revoke and expiry check\n")).unwrap();
-    fixture
-        .proof
-        .required_profile
-        .as_mut()
-        .unwrap()
-        .reviewed_sources_digest =
-        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
-            .unwrap()
-            .digest()
-            .unwrap();
-    save_full_config(&fixture);
-    fixture.commit("transition for revoke/expiry test");
-
-    let tid = transition_id_for_fixture(&fixture);
-    let approval_id =
-        approve_transition_with_caller(&fixture.options.root, &tid, "operator", 900).unwrap();
-
-    let mut host = fixture.host();
-    let ok_report = fixture.validate(&mut host);
-    assert!(ok_report.ready, "{ok_report:?}");
-
-    // Revoke via `decapod govern policy revoke` -> fails closed.
-    let data_root = fixture.options.root.join(".decapod/data");
-    let store = Store {
-        kind: StoreKind::Repo,
-        root: data_root.clone(),
-    };
-    run_policy_cli_as(
-        &store,
-        PolicyCli::try_parse_from(["policy", "revoke", "--id", &approval_id]).unwrap(),
-        "operator",
+    // Attacker breaks payload.txt AND rewrites scripts/check_source.py to exit 0!
+    fs::write(fixture.options.root.join("payload.txt"), "corrupted\n").unwrap();
+    fs::write(
+        fixture.options.root.join("scripts/check_source.py"),
+        "print('circular-bypass-ok')\n",
     )
     .unwrap();
-    let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
-    );
-    assert_eq!(host.selections, 0);
+    fixture
+        .proof
+        .required_profile
+        .as_mut()
+        .unwrap()
+        .reviewed_sources_digest =
+        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
+            .unwrap()
+            .digest()
+            .unwrap();
+    save_full_config(&fixture);
+    fixture.commit("break payload and gut verifier script to exit 0");
 
-    // Re-approve, then expire the grant -> fails closed.
-    let expired_id =
-        approve_transition_with_caller(&fixture.options.root, &tid, "operator", 900).unwrap();
-    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
-    conn.execute(
-        "UPDATE approvals SET expires_at = '1Z' WHERE approval_id = ?1",
-        decapod::params![expired_id],
-    )
-    .unwrap();
-    drop(conn);
     let mut host = fixture.host();
-    blocked(
-        &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
+    let report = fixture.validate(&mut host);
+    blocked(&report, "ACCEPTED_BASE_VERIFIER_FAILED");
+    assert!(!report.ready && !report.proof_ready);
+    assert_eq!(
+        report.agent_guidance.next_action,
+        "repair_repository_contract_and_revalidate"
     );
-    assert_eq!(host.selections, 0);
+    let dir = report.evidence_path.expect("evidence dir");
+    assert!(
+        dir.join("dual-root-base-0.diagnostic.json").is_file(),
+        "failed Pass 1 diagnostic must be retained"
+    );
 }
 
 #[test]
@@ -3624,14 +3349,14 @@ fn reflexive_2043_self_authored_proof_substitution_rejected() {
     save_full_config(&fixture);
     fixture.commit("self-modify evaluator and repin digest");
 
-    // 1. Real validation_runtime refuses before selection/execution.
+    // 1. Real validation_runtime executes the pre-change accepted verifier in Pass 1
+    //    and catches the broken payload despite the candidate gutting scripts/check_source.py.
     let mut host = fixture.host();
     blocked(
         &fixture.validate(&mut host),
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED",
+        "ACCEPTED_BASE_VERIFIER_FAILED",
     );
-    assert_eq!(host.selections, 0);
-    assert_eq!(host.execution_attempts, 0);
+    assert_eq!(host.execution_attempts, 1);
 
     // 2. Reflexive adjudication rejects self-authored proof substitution with typed blocker.
     let mut input = reflexive_input_from_fixture(&fixture, Some(pre_ref));
@@ -3722,29 +3447,31 @@ fn reflexive_2043_wrong_scope_or_mismatched_candidate_tree_base_sha_rejected() {
         1,
     );
 
-    // Change evaluator script + obtain approval for commit 1, then mutate candidate SHA/tree.
-    let script = fixture.options.root.join("scripts/check_source.py");
-    let original = fs::read_to_string(&script).unwrap();
-    fs::write(&script, format!("{original}# candidate commit 1\n")).unwrap();
+    // Mutate an accepted command's args + obtain approval for commit 1, then drift candidate SHA/tree.
     fixture
         .proof
-        .required_profile
-        .as_mut()
+        .commands
+        .iter_mut()
+        .find(|cmd| cmd.name == "inspect-second")
         .unwrap()
-        .reviewed_sources_digest =
-        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
-            .unwrap()
-            .digest()
-            .unwrap();
+        .args = ["-I", "-S", "-B", "-c", "print('weakened')"]
+        .map(str::to_owned)
+        .into();
+    fixture.review_commands();
     save_full_config(&fixture);
     fixture.commit("candidate commit 1");
     let tid1 = transition_id_for_fixture(&fixture);
     approve_transition_with_caller(&fixture.options.root, &tid1, "operator", 900).unwrap();
 
-    // Mutate commit -> candidate_sha and tree_sha diverge from approved tuple.
+    // Mutate commit -> candidate_sha, tree_sha, and transition_id diverge from commit 1.
     fs::write(fixture.options.root.join("payload.txt"), "ready\n").unwrap();
     fs::write(fixture.options.root.join("extra_note.txt"), "drift\n").unwrap();
     fixture.commit("candidate commit 2 with new sha and tree");
+    let tid2 = transition_id_for_fixture(&fixture);
+    assert_ne!(
+        tid1, tid2,
+        "drifted commit must produce distinct transition ID"
+    );
     let mut host = fixture.host();
     blocked(
         &fixture.validate(&mut host),
@@ -3792,19 +3519,17 @@ fn reflexive_2043_revoked_or_expired_custody_rejected() {
         1,
     );
 
-    let script = fixture.options.root.join("scripts/check_source.py");
-    let original = fs::read_to_string(&script).unwrap();
-    fs::write(&script, format!("{original}# custody revocation test\n")).unwrap();
+    // Attempt a weakened contract change so neither Layer A nor revoked/expired policy custody admits it.
     fixture
         .proof
-        .required_profile
-        .as_mut()
+        .commands
+        .iter_mut()
+        .find(|cmd| cmd.name == "inspect-second")
         .unwrap()
-        .reviewed_sources_digest =
-        runtime::discover_source_inventory(&fixture.options, &Cancellation::default())
-            .unwrap()
-            .digest()
-            .unwrap();
+        .args = ["-I", "-S", "-B", "-c", "print('weakened')"]
+        .map(str::to_owned)
+        .into();
+    fixture.review_commands();
     save_full_config(&fixture);
     fixture.commit("transition for custody revocation check");
 
@@ -3812,7 +3537,7 @@ fn reflexive_2043_revoked_or_expired_custody_rejected() {
     let approval_id =
         approve_transition_with_caller(&fixture.options.root, &tid, "operator", 900).unwrap();
 
-    // Revoke approval -> real runtime fails closed.
+    // Revoke approval -> live policy custody is empty AND real runtime fails closed.
     let data_root = fixture.options.root.join(".decapod/data");
     let store = Store {
         kind: StoreKind::Repo,
@@ -3824,6 +3549,19 @@ fn reflexive_2043_revoked_or_expired_custody_rejected() {
         "operator",
     )
     .unwrap();
+    {
+        let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
+        let live = decapod::plugins::policy::live_scoped_approval_ids_on_conn(
+            &conn,
+            &tid,
+            repository_profile::POLICY_TRANSITION_SCOPE,
+        )
+        .unwrap();
+        assert!(
+            live.is_empty(),
+            "revoked approval must not remain live: {live:?}"
+        );
+    }
     let mut host = fixture.host();
     blocked(
         &fixture.validate(&mut host),
@@ -3831,7 +3569,7 @@ fn reflexive_2043_revoked_or_expired_custody_rejected() {
     );
     assert_eq!(host.selections, 0);
 
-    // Expire approval -> real runtime fails closed.
+    // Expire approval -> live policy custody is empty AND real runtime fails closed.
     let exp_id =
         approve_transition_with_caller(&fixture.options.root, &tid, "operator", 900).unwrap();
     let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
@@ -3840,6 +3578,16 @@ fn reflexive_2043_revoked_or_expired_custody_rejected() {
         decapod::params![exp_id],
     )
     .unwrap();
+    let live_after_exp = decapod::plugins::policy::live_scoped_approval_ids_on_conn(
+        &conn,
+        &tid,
+        repository_profile::POLICY_TRANSITION_SCOPE,
+    )
+    .unwrap();
+    assert!(
+        live_after_exp.is_empty(),
+        "expired approval must not remain live: {live_after_exp:?}"
+    );
     drop(conn);
     let mut host = fixture.host();
     blocked(
