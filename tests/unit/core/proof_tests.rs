@@ -860,7 +860,7 @@ fn unified_2380_common_typed_evidence_non_conflation_drift_and_orthogonality() {
                 .specification_manifest_sha256
                 .clone(),
             declared_scope: "selected_unit".to_string(),
-            scope_kind: VerificationScopeKind::PureFunction,
+            scope_kind: VerificationScopeKind::FunctionOrModuleSubset,
             claims_whole_program_correctness: false,
         },
         expected_provider_revision: ANNEAL_PINNED_REVISION.to_string(),
@@ -889,7 +889,7 @@ fn unified_2380_common_typed_evidence_non_conflation_drift_and_orthogonality() {
         None,
         Some(&ProviderRunInput::AnnealReceiptV3 {
             receipt_json: anneal_receipt_json,
-            context: anneal_ctx,
+            context: Box::new(anneal_ctx),
         }),
         true,
     )
@@ -913,7 +913,7 @@ fn unified_2380_common_typed_evidence_non_conflation_drift_and_orthogonality() {
             specification_revision: "custody-model-v1".to_string(),
             property_digest: tear_model_digest.clone(),
             declared_scope: "repository_local_custody_pilot".to_string(),
-            scope_kind: VerificationScopeKind::StateMachineModel,
+            scope_kind: VerificationScopeKind::BoundedStateMachineExploration,
             claims_whole_program_correctness: false,
         },
         expected_provider_revision: TEAR_PINNED_REVISION.to_string(),
@@ -940,7 +940,9 @@ fn unified_2380_common_typed_evidence_non_conflation_drift_and_orthogonality() {
         None,
         &tear_ob,
         None,
-        Some(&ProviderRunInput::TearCustody { config: tear_cfg }),
+        Some(&ProviderRunInput::TearCustody {
+            config: Box::new(tear_cfg),
+        }),
         true,
     )
     .expect("persist live tear evidence");
