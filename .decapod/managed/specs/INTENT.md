@@ -1,3 +1,10 @@
+## Externally Provisioned Workspace Attach/Detach RPC, `interop.manifest`, and `native_boundary` Parity (#2270)
+
+Completes external orchestrator parity atop `#2215` by exposing `workspace.attach` and `workspace.detach` through the canonical JSON-RPC dispatcher, `static_capabilities`, `interop.manifest` (`governed-task-execution` profile optional ops), and cooperative `native_boundary` (`decapod infer boundary`):
+
+- **Negotiated catalog & zero authorization drift (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `rpc:workspace.attach` and `rpc:workspace.detach` with `session_required = true` (strictly aligned with `interop.drift.check` and `rpc_op_bypasses_session`), reusing `workspace::attach_external_workspace` and `workspace::detach_external_workspace` without weakening protected-branch, symlink, Cloud, or `decapod_managed` worktree boundaries.
+- **Cooperative host boundary (`src/decapod/core/interop/native_boundary.rs`)**: Adds `Boundary::WorkspaceAttach` (`workspace_attach`) and `Boundary::WorkspaceDetach` (`workspace_detach`) with bounded secret-free label validation so external orchestrators and embedded runtimes can attach and detach externally provisioned Git worktrees through one uniform contract while preserving external worktree files on detach.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1717,7 +1724,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `60748d93e637d8afc9f5870498ef105a698f57243aabad2eab32013f461bbf29`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

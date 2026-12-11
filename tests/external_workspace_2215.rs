@@ -1339,3 +1339,241 @@ fn external_workspace_prune_and_detach_preserve_files_branch_and_worktree() {
         ClaimMode::Exclusive,
     );
 }
+
+#[test]
+fn external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270() {
+    let tmp = TempDir::new().expect("tempdir");
+    let main_repo = tmp.path().join("repo");
+    fs::create_dir_all(&main_repo).expect("create repo dir");
+    setup_governed_repo(&main_repo, false);
+
+    let pw = acquire_session(&main_repo, "agent-rpc-2270");
+
+    // 1. interop.manifest advertises workspace.attach and workspace.detach as implemented,
+    //    and interop.drift.check reports zero dispatcher/authorization drift.
+    let manifest_out = run_decapod(
+        &main_repo,
+        "agent-rpc-2270",
+        Some(&pw),
+        &["rpc", "--op", "interop.manifest", "--params", "{}"],
+        &[],
+    );
+    assert!(
+        manifest_out.status.success(),
+        "interop.manifest failed: {}",
+        String::from_utf8_lossy(&manifest_out.stderr)
+    );
+    let manifest_json: Value =
+        serde_json::from_slice(&manifest_out.stdout).expect("parse interop.manifest");
+    assert_eq!(manifest_json["success"], true);
+    let capabilities = manifest_json["result"]["manifest"]["capabilities"]
+        .as_array()
+        .expect("manifest capabilities");
+    for op_id in ["rpc:workspace.attach", "rpc:workspace.detach"] {
+        let cap = capabilities
+            .iter()
+            .find(|c| c["id"] == op_id)
+            .unwrap_or_else(|| panic!("interop.manifest missing {op_id}"));
+        assert_eq!(cap["implementation_status"], "implemented");
+        assert_eq!(cap["implementation"]["session_required"], true);
+    }
+
+    let drift_out = run_decapod(
+        &main_repo,
+        "agent-rpc-2270",
+        Some(&pw),
+        &["rpc", "--op", "interop.drift.check", "--params", "{}"],
+        &[],
+    );
+    assert!(
+        drift_out.status.success(),
+        "interop.drift.check failed: {}",
+        String::from_utf8_lossy(&drift_out.stderr)
+    );
+    let drift_json: Value =
+        serde_json::from_slice(&drift_out.stdout).expect("parse interop.drift.check");
+    assert_eq!(drift_json["success"], true);
+    assert_eq!(
+        drift_json["result"]["clean"], true,
+        "interop.drift.check must stay clean: {drift_json}"
+    );
+
+    // 2. Create and claim a task, then provision an external worktree outside .decapod/workspaces/.
+    let task_id = create_and_claim_task(
+        &main_repo,
+        "agent-rpc-2270",
+        &pw,
+        "Attach and detach external worktree via RPC (#2270)",
+    );
+    let ext_wt = tmp.path().join("external-rpc-2270");
+    run_git(
+        &main_repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "orchestrator/rpc-2270",
+            ext_wt.to_str().unwrap(),
+        ],
+    );
+    fs::write(ext_wt.join("external_marker.txt"), "keep-me\n").expect("write marker");
+
+    // 3. Attach via RPC `workspace.attach` and verify custody + workspace status.
+    let attach_out = run_decapod(
+        &ext_wt,
+        "agent-rpc-2270",
+        Some(&pw),
+        &[
+            "rpc",
+            "--op",
+            "workspace.attach",
+            "--params",
+            &serde_json::json!({
+                "task_id": task_id,
+                "external_ref": "runner:job-2270"
+            })
+            .to_string(),
+        ],
+        &[],
+    );
+    assert!(
+        attach_out.status.success(),
+        "workspace.attach RPC failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&attach_out.stdout),
+        String::from_utf8_lossy(&attach_out.stderr)
+    );
+    let attach_json: Value =
+        serde_json::from_slice(&attach_out.stdout).expect("parse workspace.attach");
+    assert_eq!(attach_json["success"], true);
+    assert_eq!(
+        attach_json["result"]["ownership_kind"],
+        OWNERSHIP_KIND_EXTERNALLY_PROVISIONED
+    );
+    assert_eq!(attach_json["result"]["task_id"], task_id);
+    assert_eq!(attach_json["result"]["external_ref"], "runner:job-2270");
+    assert_eq!(attach_json["result"]["can_work"], true);
+
+    // 4. Detach via RPC `workspace.detach` and verify custody released while external files stay intact.
+    let detach_out = run_decapod(
+        &ext_wt,
+        "agent-rpc-2270",
+        Some(&pw),
+        &["rpc", "--op", "workspace.detach", "--params", "{}"],
+        &[],
+    );
+    assert!(
+        detach_out.status.success(),
+        "workspace.detach RPC failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&detach_out.stdout),
+        String::from_utf8_lossy(&detach_out.stderr)
+    );
+    let detach_json: Value =
+        serde_json::from_slice(&detach_out.stdout).expect("parse workspace.detach");
+    assert_eq!(detach_json["success"], true);
+    assert_eq!(detach_json["result"]["detached"], true);
+    assert_eq!(detach_json["result"]["worktree_preserved"], true);
+    assert_eq!(
+        fs::read_to_string(ext_wt.join("external_marker.txt")).expect("marker preserved"),
+        "keep-me\n"
+    );
+
+    // 5. Verify native_boundary WorkspaceAttach + WorkspaceDetach round-trip via `decapod infer boundary`.
+    let attach_req = tmp.path().join("native-attach.json");
+    fs::write(
+        &attach_req,
+        serde_json::json!({
+            "schema_version": "decapod.native-boundary.v1",
+            "agent_id": "agent-rpc-2270",
+            "boundary": {
+                "kind": "workspace_attach",
+                "task_id": task_id,
+                "external_ref": "native:job-2270"
+            }
+        })
+        .to_string(),
+    )
+    .expect("write attach request");
+    let nb_attach = run_decapod(
+        &ext_wt,
+        "agent-rpc-2270",
+        Some(&pw),
+        &["infer", "boundary", "--input", attach_req.to_str().unwrap()],
+        &[],
+    );
+    assert!(
+        nb_attach.status.success(),
+        "native-boundary workspace_attach failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&nb_attach.stdout),
+        String::from_utf8_lossy(&nb_attach.stderr)
+    );
+    let nb_attach_json: Value =
+        serde_json::from_slice(&nb_attach.stdout).expect("parse native-boundary attach");
+    assert_eq!(nb_attach_json["boundary"], "workspace_attach");
+    assert_eq!(nb_attach_json["native_exit_success"], true);
+    assert_eq!(
+        nb_attach_json["native_result"]["result"]["external_ref"],
+        "native:job-2270"
+    );
+
+    let detach_req = tmp.path().join("native-detach.json");
+    fs::write(
+        &detach_req,
+        serde_json::json!({
+            "schema_version": "decapod.native-boundary.v1",
+            "agent_id": "agent-rpc-2270",
+            "boundary": {
+                "kind": "workspace_detach"
+            }
+        })
+        .to_string(),
+    )
+    .expect("write detach request");
+    let nb_detach = run_decapod(
+        &ext_wt,
+        "agent-rpc-2270",
+        Some(&pw),
+        &["infer", "boundary", "--input", detach_req.to_str().unwrap()],
+        &[],
+    );
+    assert!(
+        nb_detach.status.success(),
+        "native-boundary workspace_detach failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&nb_detach.stdout),
+        String::from_utf8_lossy(&nb_detach.stderr)
+    );
+    let nb_detach_json: Value =
+        serde_json::from_slice(&nb_detach.stdout).expect("parse native-boundary detach");
+    assert_eq!(nb_detach_json["boundary"], "workspace_detach");
+    assert_eq!(nb_detach_json["native_exit_success"], true);
+    assert_eq!(nb_detach_json["native_result"]["result"]["detached"], true);
+    assert_eq!(
+        nb_detach_json["native_result"]["result"]["worktree_preserved"],
+        true
+    );
+
+    // 6. Managed Decapod worktrees still refuse workspace.detach over RPC fail-closed.
+    let ensure_managed = run_decapod(
+        &main_repo,
+        "agent-rpc-2270",
+        Some(&pw),
+        &["workspace", "ensure"],
+        &[],
+    );
+    assert!(ensure_managed.status.success());
+    let managed_json: Value = serde_json::from_slice(&ensure_managed.stdout).unwrap();
+    let managed_path = PathBuf::from(managed_json["worktree_path"].as_str().unwrap());
+    let managed_detach = run_decapod(
+        &managed_path,
+        "agent-rpc-2270",
+        Some(&pw),
+        &["rpc", "--op", "workspace.detach", "--params", "{}"],
+        &[],
+    );
+    let managed_rejected = !managed_detach.status.success()
+        || serde_json::from_slice::<Value>(&managed_detach.stdout)
+            .is_ok_and(|v| v["success"] == false);
+    assert!(
+        managed_rejected,
+        "workspace.detach RPC must fail closed on decapod_managed worktrees"
+    );
+}

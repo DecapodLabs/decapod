@@ -1,3 +1,9 @@
+## External Workspace RPC, Interop Manifest, and Native Boundary Architecture (#2270)
+
+- **RPC schemas & capability registration (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**: Adds `WorkspaceAttachParams { task_id, external_ref }` and `WorkspaceDetachParams {}` (both `#[serde(deny_unknown_fields)]`), adds `"workspace.attach"` and `"workspace.detach"` to `static_capabilities()`, registers both in `interop::rpc_catalog!` with `read_only = false, session_required = true`, and lists both as `optional_ops` of the `governed-task-execution` profile.
+- **Dispatcher & guard parity (`src/decapod/lib.rs`)**: Wires `rpc_handlers::handle_workspace_attach` and `rpc_handlers::handle_workspace_detach` directly to `workspace::attach_external_workspace` and `workspace::detach_external_workspace`, adds both ops to `is_cloud_file_only_command`, `rpc_op_requires_worktree` exemptions (because attach runs before binding and detach validates worktree ownership directly), `rpc_op_skips_mandate_enforcement`, and preflight classification, while keeping them OUT of `rpc_op_bypasses_session` so dispatcher session enforcement matches `interop.drift.check` 1-to-1.
+- **Native boundary adapter (`src/decapod/core/interop/native_boundary.rs`)**: Extends `Boundary` with `WorkspaceAttach { task_id, external_ref }` (`"workspace_attach"`) and `WorkspaceDetach` (`"workspace_detach"`), validating bounded secret-free labels before delegating directly to `decapod rpc --op workspace.{attach,detach}`.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2520,7 +2526,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `60748d93e637d8afc9f5870498ef105a698f57243aabad2eab32013f461bbf29`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

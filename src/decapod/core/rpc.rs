@@ -246,6 +246,18 @@ pub struct WorkspaceEnsureResult {
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct WorkspaceAttachParams {
+    pub task_id: String,
+    #[serde(default)]
+    pub external_ref: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkspaceDetachParams {}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct WorkspacePublishParams {
     pub title: Option<String>,
     pub description: Option<String>,
@@ -1723,6 +1735,22 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.attach".to_string(),
+                description:
+                    "Attach an externally provisioned Git worktree into Decapod authoring custody"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.detach".to_string(),
+                description:
+                    "Release Decapod custody for an externally provisioned worktree without deleting it"
+                        .to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
             },
