@@ -326,6 +326,9 @@ fn red_green_2_rejects_copied_parent_grant_forged_approval_plan_approved_and_can
         delivery_endpoint: None,
         delivery_phase: None,
         defect_dispositions: vec![],
+        accepted_user_outcome: None,
+        candidate_interpretation: None,
+        acceptance_criteria: vec![],
     };
     save_plan(root, &plan).unwrap();
 
