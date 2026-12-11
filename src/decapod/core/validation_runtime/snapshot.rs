@@ -1367,6 +1367,7 @@ mod tests {
             release: None,
             catalog,
             target_scope: None,
+            dual_root_verification: None,
             identity_inputs: IdentityInputs {
                 root: root.into(),
                 git_program: PathBuf::from("/usr/bin/git").canonicalize().unwrap(),

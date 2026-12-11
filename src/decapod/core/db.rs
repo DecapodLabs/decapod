@@ -198,6 +198,70 @@ pub fn db_connect_readonly_bounded(
     .map_err(error::DecapodError::StorageError)
 }
 
+/// Canonical typed contention marker emitted when a bounded Local read-only
+/// probe cannot complete within its deadline due to concurrent SQLite locking.
+pub const LOCAL_READ_CONTENTION_CODE: &str = "LOCAL_STORE_READ_CONTENTION";
+
+/// Default wall-clock budget for bounded read-only Local datastore queries
+/// (aligned with `authoring::check_authoring`).
+pub const DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// Returns `true` when an error represents Local SQLite read/lock contention.
+pub fn is_local_store_read_contention(err: &error::DecapodError) -> bool {
+    err.storage_failure_kind().is_contention()
+        || err.to_string().contains(LOCAL_READ_CONTENTION_CODE)
+}
+
+/// Execute a read-only Local SQLite query under a bounded wall-clock budget
+/// without acquiring writer locks or running DDL migrations.
+///
+/// Concurrent non-exclusive writers (`BEGIN IMMEDIATE`) allow this reader to
+/// succeed immediately within the deadline. Exclusive reader-blocking locks
+/// (`BEGIN EXCLUSIVE`) fail closed with a typed `LOCAL_STORE_READ_CONTENTION`
+/// error containing actionable readback/retry guidance instead of raw SQLite
+/// `Busy` or `BROKER_UNKNOWN`.
+pub fn with_local_readonly_bounded<T, F>(
+    db_path: &Path,
+    timeout: Duration,
+    operation: &str,
+    retry_guidance: &str,
+    mut f: F,
+) -> Result<T, error::DecapodError>
+where
+    F: FnMut(&Connection) -> Result<T, error::DecapodError>,
+{
+    let path_str = db_path.to_str().ok_or_else(|| {
+        error::DecapodError::ValidationError(format!(
+            "LOCAL_STORE_PATH_INVALID: operation '{operation}' received non-UTF-8 datastore path"
+        ))
+    })?;
+    let bounded_total = timeout.max(Duration::from_millis(1));
+    let started = std::time::Instant::now();
+    loop {
+        let remaining = bounded_total.saturating_sub(started.elapsed());
+        let attempt_timeout = remaining
+            .min(Duration::from_millis(250))
+            .max(Duration::from_millis(1));
+        let result = db_connect_readonly_bounded(path_str, attempt_timeout).and_then(|conn| {
+            crate::core::storage_compaction::check_read_compatibility(&conn)?;
+            f(&conn)
+        });
+        match result {
+            Err(err) if err.storage_failure_kind().is_contention() => {
+                let remaining = bounded_total.saturating_sub(started.elapsed());
+                if remaining.is_zero() {
+                    return Err(error::DecapodError::ValidationError(format!(
+                        "{LOCAL_READ_CONTENTION_CODE}: operation '{operation}' could not read Local datastore within {}ms due to concurrent SQLite lock contention. No governed write was admitted. {retry_guidance}",
+                        bounded_total.as_millis()
+                    )));
+                }
+                std::thread::sleep(remaining.min(Duration::from_millis(25)));
+            }
+            other => return other,
+        }
+    }
+}
+
 /// Discover live foreground ownership before taking any physical datastore lock.
 /// Transport errors never fall through to another local execution attempt.
 fn owner_connection(
