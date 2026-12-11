@@ -1155,6 +1155,11 @@
       "id": "cp-2042-final-spec-reviews",
       "summary": "chore(govern): record final post-merge canonical spec reviews (#2042)",
       "input_digest": "sha256:b0003a5a40893bdf5fe0a7cd5a1b72c30f68d57b01d85f8f2670da28bfb20ae2"
+    },
+    {
+      "id": "cp-2042-merge-01850",
+      "summary": "Merge origin/master (8fd6a0de1, v0.185.0) into cloud-mfa-2042 (#2042)",
+      "input_digest": "sha256:823fa4ed408f984f60797b5e86b9978686105faec8bd8d3e05b2d187ff112ac8"
     }
   ],
   "intents": {
