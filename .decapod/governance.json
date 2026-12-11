@@ -1120,6 +1120,11 @@
       "id": "chk_final_ci_basefix",
       "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
       "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+    },
+    {
+      "id": "chk_merge_2377",
+      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
+      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
     }
   ],
   "intents": {
