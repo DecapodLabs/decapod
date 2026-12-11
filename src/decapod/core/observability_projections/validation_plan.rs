@@ -585,10 +585,7 @@ pub fn project_validation_plan(
                         criterion.criterion_id
                     ));
                 } else {
-                    blockers.push(format!(
-                        "CRITERION_UNPROVEN:{}",
-                        criterion.criterion_id
-                    ));
+                    blockers.push(format!("CRITERION_UNPROVEN:{}", criterion.criterion_id));
                 }
             }
         }
@@ -679,9 +676,11 @@ pub fn project_validation_plan(
                 missing_acceptance_criteria: missing_criteria,
                 zero_assertion_warning: zero_assertions,
                 accepted_user_outcome: claim.accepted_user_outcome.clone().or_else(|| {
-                    plan_opt
-                        .as_ref()
-                        .and_then(|p| p.accepted_user_outcome.clone().or_else(|| p.original_request.clone()))
+                    plan_opt.as_ref().and_then(|p| {
+                        p.accepted_user_outcome
+                            .clone()
+                            .or_else(|| p.original_request.clone())
+                    })
                 }),
                 derived_duties: claim.derived_duties.clone(),
                 candidate_interpretation: claim.candidate_interpretation.clone().or_else(|| {
@@ -718,9 +717,11 @@ pub fn project_validation_plan(
                 missing_mapping: true,
                 missing_acceptance_criteria: true,
                 zero_assertion_warning: zero_assertions,
-                accepted_user_outcome: plan_opt
-                    .as_ref()
-                    .and_then(|p| p.accepted_user_outcome.clone().or_else(|| p.original_request.clone())),
+                accepted_user_outcome: plan_opt.as_ref().and_then(|p| {
+                    p.accepted_user_outcome
+                        .clone()
+                        .or_else(|| p.original_request.clone())
+                }),
                 derived_duties: Vec::new(),
                 candidate_interpretation: None,
                 acceptance_criteria: Vec::new(),
@@ -738,7 +739,8 @@ pub fn project_validation_plan(
     }
 
     // 3. Local checks vs Joint/Integration checks + non-coverage disclosures (#1730 / #2036)
-    let mut disclosure_by_check: BTreeMap<String, ExecutedCheckCoverageDisclosure> = BTreeMap::new();
+    let mut disclosure_by_check: BTreeMap<String, ExecutedCheckCoverageDisclosure> =
+        BTreeMap::new();
     if let Some(ref doc) = doc
         && let Some(traj_val) = doc.sections.get("trajectory")
         && let Ok(traj) =
@@ -835,9 +837,7 @@ pub fn project_validation_plan(
             unverified_environmental_assumptions: unverified_env.into_iter().collect(),
             out_of_scope_properties: out_of_scope,
             evidence_producer: disc.and_then(|d| d.evidence_producer.clone()),
-            command_ref: disc
-                .and_then(|d| d.command_ref.clone())
-                .or(Some(hook)),
+            command_ref: disc.and_then(|d| d.command_ref.clone()).or(Some(hook)),
         });
     }
     // Also surface any extra executed check disclosures not already listed in plan proof_hooks.
