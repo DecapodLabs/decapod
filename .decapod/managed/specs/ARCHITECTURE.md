@@ -2510,7 +2510,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (167): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+151 more)
+- Core modules (165): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+149 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2519,8 +2519,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `21963b369b4eba5f486205a70f27e451342f6528071c303408f40593dbddf824`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (305 files), `tests/` (321 files)
+- Repository signal fingerprint: `110ac25f941b9e7078e167357d9e89fa06e4e3a6a4edc7f1d727065eae86958d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2731,3 +2731,9 @@ A missing, uninitialized ledger represents an empty inventory. Unreadable
 records, malformed events and unexpected filesystem types block storage
 and workstream capacity calculations. Reconciliation preserves resources
 until the authoritative inventory can be read.
+
+## Deterministic, non-circular repository contract transition adjudication (#2294, #1949)
+
+- **Elimination of ceremonial human-authorization gates:** Removed `src/decapod/core/local_approval.rs`, `PolicyCommand::Request` / `request_local_transition_approval_in_workspace` in `src/decapod/plugins/policy.rs`, and WebAuthn `v2` receipt verification in `src/decapod/core/repository_policy_approval.rs`. Updated `decapod.policy.accepted_repository_contract` (`src/decapod/core/validation_rules.rs`), `ValidationGuidance::for_repository_contract_repair` (`src/decapod/core/validation_runtime.rs`), `src/decapod/core/recovery_plan.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/projection.rs`, and `src/decapod/lib.rs` so contract and verifier failures direct autonomous agent repair (`human_authorization_required: false`, `autonomous_remediation_permitted: true`).
+- **Layer A — Deterministic Monotonic Non-Weakening Adjudication (`src/decapod/core/repository_profile.rs::verify_accepted_transition_mode`, `preserve_accepted_monotonic`):** Verifies strict candidate self-consistency (`reviewed_sources_digest`, `reviewed_commands_digest`, `validate_contract`), immutable authority boundaries (`decapod.pr-readiness.v1` strict profile, `canonical_local_target`, `non_verification_paths`), target monotonicity (additive targets/commands/dependencies/shared inputs/platforms allowed; removals fail closed), command/execution monotonicity (`required = true`, identical `command`, `args`, `directory`, `environment`, `timeout_seconds >= accepted`, identical `program` and `toolchain_files` for every accepted platform; additive commands/platforms and legacy bootstrap allowed), and source-coverage monotonicity (existing `!ci_only` workflows cannot downgrade to `ci_only` or drop commands; newly discovered workflows may map locally or declare `ci_only = true` with a nonempty reason).
+- **Layer B — Non-Circular Dual-Root Local Verification (`src/decapod/core/repository_profile.rs::collect_accepted_command_verifier_paths`, `compute_dual_root_verifier_changes`, `src/decapod/core/native_proof/snapshot.rs::overlay_accepted_base_verifiers`, `src/decapod/core/validation_runtime.rs::execute_dual_root_base_verifiers`):** Computes the accepted command verifier closure from direct `accepted_commands` references, invoked `package.json` `scripts`, and non-`ci_only` workflows, tracing static imports/sources only within `scripts/` and `assets/{scripts,tools,build}/`. When unchanged (`TransitionExecutionMode::BaseVerifierIntact`), the non-weakened candidate contract runs once on the frozen candidate snapshot. When changed (`TransitionExecutionMode::DualRootRequired`), Pass 1 overlays exact `accepted_base_sha` verifier bytes/modes (and accepted-base `package.json` `scripts` when an invoked script changed) onto a frozen candidate snapshot and runs all accepted commands (failing closed with `ACCEPTED_BASE_VERIFIER_FAILED` on any failure), followed by Pass 2 running all candidate commands on a fresh pure candidate snapshot.

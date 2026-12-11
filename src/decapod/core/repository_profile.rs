@@ -261,66 +261,301 @@ fn invalid(message: impl Into<String>) -> PlanningFailure {
     PlanningFailure::InvalidPlan(format!("REPOSITORY_CONTRACT_INVALID: {}", message.into()))
 }
 
-/// Candidate review digests establish internal consistency, not authority to
-/// replace requirements already accepted on the target. Additive checks are
-/// allowed; accepted execution, coverage and deployment target obligations
-/// must remain intact. The target map requires review even for additions.
+/// Execution mode determined by deterministic, non-circular, machine-adjudicated
+/// repository contract transition verification (#2294, #1949).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransitionExecutionMode {
+    /// Every accepted proof command entrypoint and its static verifier helpers
+    /// are byte-for-byte identical between `accepted_base_sha` and `candidate_head_sha`.
+    /// Execute the non-weakened candidate contract directly against the frozen candidate snapshot.
+    BaseVerifierIntact,
+    /// One or more files in the accepted command verifier closure changed between
+    /// `accepted_base_sha` and `candidate_head_sha`. Execute two sealed frozen-snapshot
+    /// passes: (1) accepted-base verifier bytes overlaid onto the candidate tree running
+    /// `accepted_commands`, and (2) pure candidate tree running `candidate_commands`.
+    DualRootRequired {
+        base_verifier_paths: BTreeSet<String>,
+        /// When `accepted_commands` invokes `npm`/`pnpm`/`yarn`/`bun` scripts and the
+        /// named script entry in `package.json` changed, Pass 1 overlays the accepted
+        /// base `package.json` `scripts` object while preserving candidate dependencies.
+        overlay_package_json_scripts: bool,
+    },
+}
+
+/// Layer A monotonic non-weakening contract adjudication (#2294, #1949).
+///
+/// Enforces immutable authority boundaries (`canonical_local_target`,
+/// `non_verification_paths`), target monotonicity, command/execution
+/// monotonicity, and source-coverage monotonicity without requiring human
+/// authorization ceremonies. Additive checks, platforms, targets, and `ci_only`
+/// declarations for newly discovered workflows are permitted.
+#[cfg(test)]
 pub(crate) fn preserve_accepted(
     commands: &[ProofDef],
     contract: Option<&RepositoryContract>,
     accepted_commands: &[ProofDef],
     accepted_contract: Option<&RepositoryContract>,
 ) -> Result<(), PlanningFailure> {
-    let changed = || {
-        invalid(
-            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: preserve the accepted local checks, execution declarations and coverage; replacement requires a separately accepted policy transition, not a candidate-authored review digest",
-        )
-    };
-    let accepted = accepted_contract.ok_or_else(changed)?;
-    let candidate = contract.ok_or_else(changed)?;
-    if accepted.canonical_local_target != candidate.canonical_local_target
-        || accepted.targets != candidate.targets
-        || accepted.non_verification_paths != candidate.non_verification_paths
-        || accepted_commands.is_empty()
+    preserve_accepted_monotonic(
+        commands,
+        contract,
+        accepted_commands,
+        accepted_contract,
+        None,
+    )
+}
+
+fn preserve_accepted_monotonic(
+    commands: &[ProofDef],
+    contract: Option<&RepositoryContract>,
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+    candidate_workflows: Option<&BTreeSet<String>>,
+) -> Result<(), PlanningFailure> {
+    let rejected =
+        |detail: String| invalid(format!("ACCEPTED_REPOSITORY_CONTRACT_CHANGED: {detail}"));
+    let accepted = accepted_contract
+        .ok_or_else(|| rejected("accepted repository_contract is missing".to_string()))?;
+    let candidate =
+        contract.ok_or_else(|| rejected("candidate repository_contract is missing".to_string()))?;
+    if accepted.canonical_local_target != candidate.canonical_local_target {
+        return Err(rejected(
+            "canonical_local_target is an immutable authority boundary and cannot change".into(),
+        ));
+    }
+    if accepted.non_verification_paths != candidate.non_verification_paths {
+        return Err(rejected(
+            "non_verification_paths is an immutable authority boundary and cannot be mutated or widened by a candidate".into(),
+        ));
+    }
+    if accepted_commands.is_empty()
         || command_contract_digest(accepted_commands, accepted)?
             != accepted.reviewed_commands_digest
     {
-        return Err(changed());
+        return Err(rejected(
+            "accepted repository contract digest is invalid".into(),
+        ));
     }
-    for required in accepted_commands {
-        let current = commands
+
+    // Target monotonicity: every accepted target must remain with at least all
+    // accepted commands, depends_on, shared_inputs, and platforms. Additive
+    // targets/commands/deps/shared_inputs/platforms are permitted.
+    for (target_name, acc_target) in &accepted.targets {
+        let Some(cand_target) = candidate.targets.get(target_name) else {
+            return Err(rejected(format!(
+                "accepted deployment target {target_name:?} cannot be removed"
+            )));
+        };
+        if !acc_target
+            .commands
             .iter()
-            .find(|command| command.name == required.name)
-            .ok_or_else(changed)?;
-        if !required.required
-            || !current.required
-            || current.command != required.command
-            || current.args != required.args
-            || !accepted.executions.contains_key(&required.name)
-            || candidate.executions.get(&required.name) != accepted.executions.get(&required.name)
+            .all(|cmd| cand_target.commands.contains(cmd))
         {
-            return Err(changed());
+            return Err(rejected(format!(
+                "accepted deployment target {target_name:?} cannot remove required commands"
+            )));
+        }
+        if !acc_target
+            .depends_on
+            .iter()
+            .all(|dep| cand_target.depends_on.contains(dep))
+        {
+            return Err(rejected(format!(
+                "accepted deployment target {target_name:?} cannot remove depends_on entries"
+            )));
+        }
+        if !acc_target
+            .shared_inputs
+            .iter()
+            .all(|inp| cand_target.shared_inputs.contains(inp))
+        {
+            return Err(rejected(format!(
+                "accepted deployment target {target_name:?} cannot remove shared_inputs entries"
+            )));
+        }
+        if (acc_target.platforms.is_empty() && !cand_target.platforms.is_empty())
+            || (!acc_target.platforms.is_empty()
+                && !acc_target
+                    .platforms
+                    .iter()
+                    .all(|plat| cand_target.platforms.contains(plat)))
+        {
+            return Err(rejected(format!(
+                "accepted deployment target {target_name:?} cannot remove or restrict platforms"
+            )));
         }
     }
+
+    // Command & execution monotonicity: every accepted command must remain
+    // required=true with identical command, args, directory, environment,
+    // timeout_seconds >= accepted, and identical program + toolchain_files for
+    // every accepted platform (or single-platform declaration).
+    let current_host_platform = super::native_proof::NativePlatform::current()
+        .ok()
+        .and_then(platform_key);
+    for required in accepted_commands {
+        if !required.required {
+            return Err(rejected(format!(
+                "accepted command {:?} must be required=true",
+                required.name
+            )));
+        }
+        let Some(current) = commands
+            .iter()
+            .find(|command| command.name == required.name)
+        else {
+            return Err(rejected(format!(
+                "accepted required command {:?} cannot be removed",
+                required.name
+            )));
+        };
+        let Some(acc_exec) = accepted.executions.get(&required.name) else {
+            return Err(rejected(format!(
+                "accepted execution declaration missing for {:?}",
+                required.name
+            )));
+        };
+        let Some(cand_exec) = candidate.executions.get(&required.name) else {
+            return Err(rejected(format!(
+                "candidate execution declaration missing for accepted command {:?}",
+                required.name
+            )));
+        };
+        let is_single_to_multi = acc_exec.platforms.is_empty() && !cand_exec.platforms.is_empty();
+        let expected_bare_name = Path::new(&acc_exec.program)
+            .file_name()
+            .and_then(|name| name.to_str());
+        let command_preserved = current.command == required.command
+            || (is_single_to_multi
+                && expected_bare_name.is_some_and(|bare| current.command == bare)
+                && (required.command == acc_exec.program
+                    || expected_bare_name.is_some_and(|bare| required.command == bare)));
+        if !current.required || !command_preserved || current.args != required.args {
+            return Err(rejected(format!(
+                "accepted required command {:?} cannot be weakened or have its command/args altered",
+                required.name
+            )));
+        }
+        if cand_exec.directory != acc_exec.directory
+            || cand_exec.environment != acc_exec.environment
+        {
+            return Err(rejected(format!(
+                "execution directory or environment for accepted command {:?} cannot change",
+                required.name
+            )));
+        }
+        if cand_exec.timeout_seconds < acc_exec.timeout_seconds {
+            return Err(rejected(format!(
+                "execution timeout_seconds for accepted command {:?} cannot shrink ({} < {})",
+                required.name, cand_exec.timeout_seconds, acc_exec.timeout_seconds
+            )));
+        }
+        if acc_exec.platforms.is_empty() {
+            if cand_exec.platforms.is_empty() {
+                if cand_exec.program != acc_exec.program
+                    || cand_exec.toolchain_files != acc_exec.toolchain_files
+                {
+                    return Err(rejected(format!(
+                        "execution program or toolchain_files for accepted command {:?} cannot change",
+                        required.name
+                    )));
+                }
+            } else {
+                // Single-platform -> multi-platform migration is allowed only when
+                // the exact accepted (program, toolchain_files) is preserved intact
+                // (including for the active host platform when applicable).
+                let matches_accepted = |p: &PlatformExecution| {
+                    p.program == acc_exec.program && p.toolchain_files == acc_exec.toolchain_files
+                };
+                if !cand_exec.platforms.values().any(matches_accepted) {
+                    return Err(rejected(format!(
+                        "platform migration for accepted command {:?} must preserve exact accepted program and toolchain_files",
+                        required.name
+                    )));
+                }
+                if let Some(host_key) = current_host_platform
+                    && let Some(host_exec) = cand_exec.platforms.get(host_key)
+                    && Path::new(&acc_exec.program).exists()
+                    && !matches_accepted(host_exec)
+                {
+                    return Err(rejected(format!(
+                        "platform migration for accepted command {:?} altered host platform {host_key:?} program or toolchain_files",
+                        required.name
+                    )));
+                }
+            }
+        } else {
+            if cand_exec.platforms.is_empty() {
+                return Err(rejected(format!(
+                    "accepted multi-platform execution for {:?} cannot be collapsed to single-platform",
+                    required.name
+                )));
+            }
+            for (pkey, acc_plat) in &acc_exec.platforms {
+                if cand_exec.platforms.get(pkey) != Some(acc_plat) {
+                    return Err(rejected(format!(
+                        "accepted platform {pkey:?} execution (program/toolchain_files) for {:?} cannot be removed or altered",
+                        required.name
+                    )));
+                }
+            }
+        }
+    }
+
+    // Source coverage monotonicity: for every accepted row whose source still
+    // exists in the candidate tree:
+    // - !ci_only MUST stay !ci_only and retain every accepted command (superset allowed)
+    // - ci_only may stay ci_only (with non-empty reason) OR upgrade to !ci_only with commands
     for coverage in &accepted.source_coverage {
-        let current = candidate
+        if let Some(workflows) = candidate_workflows
+            && !workflows.contains(&coverage.source)
+        {
+            continue;
+        }
+        let Some(current) = candidate
             .source_coverage
             .iter()
             .find(|row| row.source == coverage.source)
-            .ok_or_else(changed)?;
+        else {
+            return Err(rejected(format!(
+                "existing workflow {:?} cannot be dropped from source_coverage",
+                coverage.source
+            )));
+        };
         if coverage.ci_only {
-            // A candidate cannot turn an accepted external limitation into an
-            // unsupported local-equivalence claim.
-            if current != coverage {
-                return Err(changed());
+            if current.ci_only {
+                if !current.commands.is_empty()
+                    || current
+                        .reason
+                        .as_deref()
+                        .map(str::trim)
+                        .is_none_or(str::is_empty)
+                {
+                    return Err(rejected(format!(
+                        "ci_only workflow {:?} requires a nonempty reason and no local commands",
+                        coverage.source
+                    )));
+                }
+            } else if current.commands.is_empty() {
+                return Err(rejected(format!(
+                    "upgrading ci_only workflow {:?} to local coverage requires at least one required command",
+                    coverage.source
+                )));
             }
-        } else if current.ci_only
-            || !coverage
-                .commands
-                .iter()
-                .all(|name| current.commands.contains(name))
+        } else if current.ci_only {
+            return Err(rejected(format!(
+                "locally mapped workflow {:?} cannot be downgraded to ci_only",
+                coverage.source
+            )));
+        } else if !coverage
+            .commands
+            .iter()
+            .all(|name| current.commands.contains(name))
         {
-            return Err(changed());
+            return Err(rejected(format!(
+                "locally mapped workflow {:?} must retain every accepted command",
+                coverage.source
+            )));
         }
     }
     Ok(())
@@ -487,78 +722,6 @@ fn preserve_legacy_accepted_commands(
     Ok(())
 }
 
-/// Evaluate independent transition approval for an exact `transition_id`.
-fn evaluate_transition_approval(
-    checkout_root: &Path,
-    accepted_base_sha: &str,
-    candidate_head_sha: &str,
-    transition_id: &str,
-    approval: transition_approval::ApprovalInput,
-) -> Result<bool, PlanningFailure> {
-    if let Some(envelope) = approval.signed {
-        let envelope = envelope
-            .to_str()
-            .ok_or_else(|| invalid("POLICY_APPROVAL_ENVELOPE_INVALID: expected UTF-8 JSON"))?;
-        transition_approval::verify_signed(
-            checkout_root,
-            accepted_base_sha,
-            transition_id,
-            envelope.as_bytes(),
-            approval.ci_local,
-        )
-    } else if transition_approval::cloud_backend(checkout_root, accepted_base_sha)? {
-        // Cloud decision verification authenticates directly against the remote
-        // control plane for the exact base/head/tree/transition tuple, so it
-        // applies in both local and ci_local execution without local SQLite trust.
-        match approval.cloud_decision {
-            Some(decision) => {
-                let decision = decision.to_str().ok_or_else(|| {
-                    invalid("CLOUD_POLICY_APPROVAL_DECISION_ID_INVALID: expected UTF-8 UUID")
-                })?;
-                transition_approval::verify_cloud(
-                    checkout_root,
-                    accepted_base_sha,
-                    candidate_head_sha,
-                    transition_id,
-                    decision,
-                )
-            }
-            None => {
-                // First check any cryptographically re-verified consumed Ed25519 receipt
-                // in canonical local DB (non-CI), then query Cloud `resolve_live_decision`
-                // so maintainers approving in Cloud UI never need to copy/paste UUIDs (#2294).
-                if !approval.ci_local
-                    && has_active_policy_transition_approval_for_subject(
-                        checkout_root,
-                        accepted_base_sha,
-                        candidate_head_sha,
-                        transition_id,
-                        true,
-                    )?
-                {
-                    return Ok(true);
-                }
-                transition_approval::resolve_live_cloud_for_validation(
-                    checkout_root,
-                    accepted_base_sha,
-                    candidate_head_sha,
-                    transition_id,
-                )
-            }
-        }
-    } else if approval.ci_local {
-        Ok(false)
-    } else {
-        has_active_policy_transition_approval_for_subject(
-            checkout_root,
-            accepted_base_sha,
-            candidate_head_sha,
-            transition_id,
-            false,
-        )
-    }
-}
-
 /// Canonical deterministic policy-transition approval identifier bound to the
 /// exact accepted base, candidate head, source-inventory digests, and
 /// command-contract digests under scope `"repo.pr-readiness.v1"`.
@@ -667,181 +830,126 @@ pub(crate) fn has_active_policy_transition_approval(
     .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))
 }
 
-fn has_active_policy_transition_approval_for_subject(
+/// Deterministic, non-circular, machine-adjudicated verification of accepted
+/// `repo.pr-readiness.v1` contract transitions (#2294, #1949).
+///
+/// Layer A enforces strict self-consistency, immutable authority boundaries,
+/// target monotonicity, command/execution monotonicity, and source-coverage
+/// monotonicity fail-closed with zero human authorization ceremonies.
+/// Layer B computes the accepted command verifier closure and returns
+/// `TransitionExecutionMode::DualRootRequired` whenever any accepted verifier
+/// entrypoint, static verifier helper, or invoked `package.json` script changed
+/// between `accepted_base_sha` and `candidate_head_sha`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn verify_accepted_transition_mode(
     checkout_root: &Path,
     accepted_base_sha: &str,
     candidate_head_sha: &str,
-    transition_id: &str,
-    require_cryptographic_proof: bool,
-) -> Result<bool, PlanningFailure> {
-    let Ok(main_root) = super::workspace::get_main_repo_root(checkout_root) else {
-        return Ok(false);
-    };
-    let data_root = main_root.join(".decapod").join("data");
-    let db_path = crate::plugins::policy::policy_db_path(&data_root);
-    match std::fs::symlink_metadata(&db_path) {
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(false),
-        Err(_) => return Ok(false),
-        Ok(meta) if meta.file_type().is_symlink() || !meta.is_file() => {
-            return Err(invalid(
-                "POLICY_STORE_UNSAFE: canonical policy datastore must be a regular file",
-            ));
-        }
-        Ok(_) => {}
-    }
-    if [checkout_root, main_root.as_path()]
-        .into_iter()
-        .any(|root| {
-            transition_approval::git_object(root, &["ls-files", "-z", "--", ".decapod/data"])
-                .map_or(true, |tracked| !tracked.is_empty())
-        })
+    accepted_profile: Option<&ProfileDeclaration>,
+    candidate_profile: Option<&ProfileDeclaration>,
+    accepted_commands: &[ProofDef],
+    candidate_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+    candidate_contract: Option<&RepositoryContract>,
+    _approval: transition_approval::ApprovalInput,
+) -> Result<TransitionExecutionMode, PlanningFailure> {
+    if accepted_profile.is_some_and(|p| p.id == super::readiness_profile::REQUIRED_PROFILE)
+        && candidate_profile.is_some_and(|p| p.id == REQUIRED_PROFILE)
     {
         return Err(invalid(
-            "POLICY_STORE_UNSAFE: canonical policy data must be outside tracked repository content",
+            "REQUIRED_PROFILE_DOWNGRADE: the accepted target requires Decapod's strict source-CI proof",
         ));
     }
-    let Some(db_str) = db_path.to_str() else {
+    let Some(_accepted_decl) = accepted_profile.filter(|p| p.id == REQUIRED_PROFILE) else {
+        return Ok(TransitionExecutionMode::BaseVerifierIntact);
+    };
+    let Some(candidate_decl) = candidate_profile.filter(|p| p.id == REQUIRED_PROFILE) else {
         return Err(invalid(
-            "POLICY_STORE_UNSAFE: canonical policy datastore path is not valid UTF-8",
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: another profile cannot replace accepted repository-local checks",
         ));
     };
-    let conn = super::db::db_connect_for_validate(db_str)
-        .map_err(|e| invalid(format!("POLICY_STORE_UNAVAILABLE: {e}")))?;
-    let active_ids = crate::plugins::policy::live_scoped_approval_ids_on_conn(
-        &conn,
-        transition_id,
-        POLICY_TRANSITION_SCOPE,
-    )
-    .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))?;
-    if active_ids.is_empty() {
-        return Ok(false);
-    }
-    let head_tree_oid = transition_approval::git_rev_text(
-        checkout_root,
-        &[
-            "rev-parse",
-            "--verify",
-            &format!("{candidate_head_sha}^{{tree}}"),
-        ],
-    )
-    .ok();
-    let consumed_receipts =
-        crate::plugins::policy::consumed_transition_receipts_on_conn(&conn, transition_id)
-            .map_err(|e| invalid(format!("POLICY_APPROVAL_CHECK_FAILED: {e}")))?;
-    drop(conn);
+    let candidate = candidate_contract.ok_or_else(|| {
+        invalid("ACCEPTED_REPOSITORY_CONTRACT_CHANGED: preserve the accepted local checks, execution declarations and coverage; candidate repository_contract is missing")
+    })?;
 
-    for approval_id in &active_ids {
-        if let Some(receipt) = consumed_receipts
-            .iter()
-            .find(|r| r.approval_id == *approval_id)
-        {
-            let tree_matches = head_tree_oid
-                .as_deref()
-                .is_some_and(|tree| tree.eq_ignore_ascii_case(&receipt.decision_subject.tree_oid));
-            if receipt.decision_subject.scope != POLICY_TRANSITION_SCOPE
-                || !receipt
-                    .decision_subject
-                    .transition_id
-                    .eq_ignore_ascii_case(transition_id)
-                || !receipt
-                    .decision_subject
-                    .base_sha
-                    .eq_ignore_ascii_case(accepted_base_sha)
-                || !receipt
-                    .decision_subject
-                    .head_sha
-                    .eq_ignore_ascii_case(candidate_head_sha)
-                || !tree_matches
-            {
-                continue;
-            }
-            if receipt.authority_basis == "ed25519_signed_receipt" {
-                let Some(envelope) = receipt.signed_envelope_json.as_deref() else {
-                    continue;
-                };
-                if transition_approval::verify_signed(
-                    checkout_root,
-                    accepted_base_sha,
-                    transition_id,
-                    envelope.as_bytes(),
-                    false,
+    let mut blob_cache = BTreeMap::new();
+    let base_tree =
+        compute_git_tree_source_inventory(checkout_root, accepted_base_sha, &mut blob_cache)
+            .ok_or_else(|| {
+                invalid(
+                    "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: could not inspect accepted base source inventory",
                 )
-                .unwrap_or(false)
-                {
-                    return Ok(true);
-                }
-                continue;
-            }
-            if receipt.authority_basis == crate::core::local_approval::WEBAUTHN_AUTHORITY_BASIS {
-                let Some(envelope) = receipt.signed_envelope_json.as_deref() else {
-                    continue;
-                };
-                if transition_approval::verify_signed_webauthn_subject(
-                    checkout_root,
-                    accepted_base_sha,
-                    candidate_head_sha,
-                    &receipt.decision_subject.tree_oid,
-                    POLICY_TRANSITION_SCOPE,
-                    transition_id,
-                    envelope.as_bytes(),
-                    false,
+            })?;
+    let head_tree =
+        compute_git_tree_source_inventory(checkout_root, candidate_head_sha, &mut blob_cache)
+            .ok_or_else(|| {
+                invalid(
+                    "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: could not inspect candidate head source inventory",
                 )
-                .unwrap_or(false)
-                {
-                    return Ok(true);
-                }
-                continue;
-            }
-            if require_cryptographic_proof {
-                continue;
-            }
-            let subject = transition_approval::ResolvedTransitionSubject {
-                repo: receipt.decision_subject.repo.clone(),
-                base_sha: accepted_base_sha.to_string(),
-                head_sha: candidate_head_sha.to_string(),
-                tree_oid: receipt.decision_subject.tree_oid.clone(),
-                transition_id: transition_id.to_string(),
-            };
-            let live = match receipt.authority_basis.as_str() {
-                "github_pr_review" => receipt
-                    .github_pr_number
-                    .zip(receipt.github_review_id)
-                    .and_then(|(pr, review)| {
-                        transition_approval::verify_github_pr_review(
-                            checkout_root,
-                            &subject,
-                            POLICY_TRANSITION_SCOPE,
-                            pr,
-                            Some(review),
-                        )
-                        .ok()
-                    }),
-                "cloud_governance_decision" => {
-                    receipt.cloud_decision_id.as_deref().and_then(|id| {
-                        transition_approval::verify_cloud_receipt(
-                            checkout_root,
-                            &subject,
-                            POLICY_TRANSITION_SCOPE,
-                            Some(id),
-                        )
-                        .ok()
-                    })
-                }
-                _ => None,
-            };
-            if live.is_some_and(|current| current.receipt_digest == receipt.receipt_digest) {
-                return Ok(true);
-            }
-        } else if !require_cryptographic_proof {
-            // Backward-compatible local approval row recorded by a pre-authenticated core-trust principal.
-            return Ok(true);
+            })?;
+
+    // Layer A.1: Strict digest reconciliation before transition adjudication.
+    if head_tree.inventory.digest()? != candidate_decl.reviewed_sources_digest {
+        return Err(PlanningFailure::SourceContractChanged);
+    }
+    if command_contract_digest(candidate_commands, candidate)? != candidate.reviewed_commands_digest
+    {
+        return Err(invalid(
+            "STALE_COMMAND_CONTRACT: review commands, execution inputs and source coverage before updating the digest",
+        ));
+    }
+
+    // Layer A.2: Monotonic non-weakening transition adjudication (zero human override).
+    match accepted_contract {
+        None => {
+            preserve_legacy_accepted_commands(accepted_commands, candidate_commands, candidate)?;
+        }
+        Some(accepted) => {
+            let candidate_workflows: BTreeSet<String> = head_tree
+                .entries
+                .keys()
+                .filter(|path| super::init_reconciliation::is_workflow(path))
+                .cloned()
+                .collect();
+            preserve_accepted_monotonic(
+                candidate_commands,
+                Some(candidate),
+                accepted_commands,
+                Some(accepted),
+                Some(&candidate_workflows),
+            )?;
         }
     }
-    Ok(false)
+
+    // Layer A.3: Full candidate contract self-consistency (cycles, workflows, schemas).
+    validate_contract(
+        candidate_decl,
+        &head_tree.inventory,
+        candidate_commands,
+        candidate,
+    )?;
+
+    // Layer B: Accepted command verifier closure & dual-root mode determination.
+    let (base_verifier_paths, overlay_package_json_scripts) = compute_dual_root_verifier_changes(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        &base_tree,
+        &head_tree,
+        accepted_commands,
+        accepted_contract,
+    );
+    if base_verifier_paths.is_empty() && !overlay_package_json_scripts {
+        Ok(TransitionExecutionMode::BaseVerifierIntact)
+    } else {
+        Ok(TransitionExecutionMode::DualRootRequired {
+            base_verifier_paths,
+            overlay_package_json_scripts,
+        })
+    }
 }
 
-/// Enforce accepted `repo.pr-readiness.v1` preservation unless an independent
-/// authority approved this exact base, head, source and command transition.
+/// Enforce monotonic non-weakening `repo.pr-readiness.v1` transitions (#2294, #1949).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn verify_accepted_transition(
     checkout_root: &Path,
@@ -855,161 +963,20 @@ pub(crate) fn verify_accepted_transition(
     candidate_contract: Option<&RepositoryContract>,
     approval: transition_approval::ApprovalInput,
 ) -> Result<(), PlanningFailure> {
-    let Some(accepted_decl) = accepted_profile.filter(|p| p.id == REQUIRED_PROFILE) else {
-        return Ok(());
-    };
-    let Some(candidate_decl) = candidate_profile.filter(|p| p.id == REQUIRED_PROFILE) else {
-        return Err(invalid(
-            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: another profile cannot replace accepted repository-local checks",
-        ));
-    };
-    let candidate = candidate_contract.ok_or_else(|| {
-        invalid("ACCEPTED_REPOSITORY_CONTRACT_CHANGED: preserve the accepted local checks, execution declarations and coverage; candidate repository_contract is missing")
-    })?;
-    let Some(accepted) = accepted_contract else {
-        // Narrow, independently authorized legacy bootstrap recovery (#2231):
-        // accepted bases that declared `repo.pr-readiness.v1` and `proof.commands`
-        // prior to `proof.repository_contract` cannot publish the initial contract
-        // without an independent transition approval bound to the exact base, head,
-        // source digests, legacy accepted commands, and proposed candidate contract.
-        preserve_legacy_accepted_commands(accepted_commands, candidate_commands, candidate)?;
-        let accepted_commands_digest = legacy_accepted_commands_digest(accepted_commands)?;
-        let transition_id = repo_policy_transition_id(
-            accepted_base_sha,
-            candidate_head_sha,
-            &accepted_decl.reviewed_sources_digest,
-            &candidate_decl.reviewed_sources_digest,
-            &accepted_commands_digest,
-            &candidate.reviewed_commands_digest,
-        )?;
-        let approved = evaluate_transition_approval(
-            checkout_root,
-            accepted_base_sha,
-            candidate_head_sha,
-            &transition_id,
-            approval,
-        )?;
-        if approved {
-            return Ok(());
-        }
-        let changed_paths =
-            changed_inventory_paths_between(checkout_root, accepted_base_sha, candidate_head_sha);
-        let proof_relevant_changed_paths: Vec<String> = changed_paths
-            .iter()
-            .map(|p| format!("{p} (legacy_bootstrap_unverified)"))
-            .collect();
-        return Err(invalid(format!(
-            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap requires an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, legacy_commands: {accepted_commands_digest} -> {}, changed_paths={changed_paths:?}, proof_relevant_changed_paths={proof_relevant_changed_paths:?}). Present the bounded decision subject to a human maintainer and consume the resulting independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), then rerun `decapod validate`.",
-            accepted_decl.reviewed_sources_digest,
-            candidate_decl.reviewed_sources_digest,
-            candidate.reviewed_commands_digest,
-        )));
-    };
-    if accepted.canonical_local_target != candidate.canonical_local_target {
-        return Err(invalid(
-            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: canonical_local_target cannot change through a candidate policy transition",
-        ));
-    }
-    if accepted_commands.is_empty()
-        || command_contract_digest(accepted_commands, accepted)?
-            != accepted.reviewed_commands_digest
-    {
-        return Err(invalid(
-            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: accepted repository contract digest is invalid",
-        ));
-    }
-    let sources_unchanged =
-        candidate_decl.reviewed_sources_digest == accepted_decl.reviewed_sources_digest;
-    let commands_preserved = preserve_accepted(
+    verify_accepted_transition_mode(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        accepted_profile,
+        candidate_profile,
+        accepted_commands,
         candidate_commands,
-        Some(candidate),
-        accepted_commands,
-        Some(accepted),
-    )
-    .is_ok();
-    if sources_unchanged && commands_preserved {
-        return Ok(());
-    }
-    if command_contract_digest(candidate_commands, candidate)? != candidate.reviewed_commands_digest
-    {
-        return Err(invalid(
-            "STALE_COMMAND_CONTRACT: review commands, execution inputs and source coverage before updating the digest",
-        ));
-    }
-    if commands_preserved
-        && candidate.reviewed_commands_digest == accepted.reviewed_commands_digest
-        && (qualifies_release_only_inventory_transition(
-            checkout_root,
-            accepted_base_sha,
-            &accepted_decl.reviewed_sources_digest,
-            &candidate_decl.reviewed_sources_digest,
-        ) || qualifies_candidate_self_version_bump_transition(
-            checkout_root,
-            accepted_base_sha,
-            candidate_head_sha,
-            &accepted_decl.reviewed_sources_digest,
-            &candidate_decl.reviewed_sources_digest,
-        ) || qualifies_non_proof_source_inventory_transition(
-            checkout_root,
-            accepted_base_sha,
-            candidate_head_sha,
-            &accepted_decl.reviewed_sources_digest,
-            &candidate_decl.reviewed_sources_digest,
-            accepted_commands,
-            accepted,
-        ) || qualifies_stale_accepted_base_inventory_reconciliation(
-            checkout_root,
-            accepted_base_sha,
-            candidate_head_sha,
-            &accepted_decl.reviewed_sources_digest,
-            &candidate_decl.reviewed_sources_digest,
-        ))
-    {
-        return Ok(());
-    }
-    let transition_id = repo_policy_transition_id(
-        accepted_base_sha,
-        candidate_head_sha,
-        &accepted_decl.reviewed_sources_digest,
-        &candidate_decl.reviewed_sources_digest,
-        &accepted.reviewed_commands_digest,
-        &candidate.reviewed_commands_digest,
-    )?;
-    let approved = evaluate_transition_approval(
-        checkout_root,
-        accepted_base_sha,
-        candidate_head_sha,
-        &transition_id,
+        accepted_contract,
+        candidate_contract,
         approval,
-    )?;
-    if approved {
-        return Ok(());
-    }
-    let changed_paths =
-        changed_inventory_paths_between(checkout_root, accepted_base_sha, candidate_head_sha);
-    let proof_relevant_changed = classify_proof_relevant_changed_paths(
-        checkout_root,
-        accepted_base_sha,
-        candidate_head_sha,
-        accepted_commands,
-        accepted,
-        !commands_preserved
-            || candidate.reviewed_commands_digest != accepted.reviewed_commands_digest,
-    );
-    let proof_relevant_summary: Vec<String> = proof_relevant_changed
-        .iter()
-        .map(|item| format!("{} ({})", item.path, item.reason))
-        .collect();
-    Err(invalid(format!(
-        "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: repository proof policy or proof-relevant source inventory changed without an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, commands: {} -> {}, changed_paths={changed_paths:?}, proof_relevant_changed_paths={proof_relevant_summary:?}). Initiate a native local WebAuthn approval ceremony via `decapod govern policy request` or consume an independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519/WebAuthn receipt, live maintainer GitHub PR approval, or Decapod Cloud decision), then rerun `decapod validate`.",
-        accepted_decl.reviewed_sources_digest,
-        candidate_decl.reviewed_sources_digest,
-        accepted.reviewed_commands_digest,
-        candidate.reviewed_commands_digest,
-    )))
+    )
+    .map(|_| ())
 }
-
-const RELEASE_ONLY_HISTORY_DEPTH: &str = "16";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct GitTreeEntry {
@@ -1237,214 +1204,6 @@ fn compute_git_tree_source_inventory(
     })
 }
 
-fn parse_strict_semver(version: &str) -> Option<(u64, u64, u64)> {
-    let mut parts = version.split('.');
-    let major = parts.next()?;
-    let minor = parts.next()?;
-    let patch = parts.next()?;
-    if parts.next().is_some() {
-        return None;
-    }
-    let parse_component = |part: &str| -> Option<u64> {
-        if part.is_empty()
-            || !part.bytes().all(|b| b.is_ascii_digit())
-            || (part.len() > 1 && part.starts_with('0'))
-        {
-            return None;
-        }
-        part.parse::<u64>().ok()
-    };
-    Some((
-        parse_component(major)?,
-        parse_component(minor)?,
-        parse_component(patch)?,
-    ))
-}
-
-fn parse_version_assignment_line(line: &str) -> Option<(&str, &str, &str)> {
-    let first_quote = line.find('"')?;
-    let prefix = &line[..=first_quote];
-    let rest = &line[first_quote + 1..];
-    let second_quote = rest.find('"')?;
-    let version = &rest[..second_quote];
-    let suffix = &rest[second_quote..];
-    let before_quote = line[..first_quote].trim();
-    let key = before_quote.strip_suffix('=')?.trim();
-    if key != "version" {
-        return None;
-    }
-    // Suffix starts with the closing quote; disallow trailing comments or tokens.
-    if !suffix[1..].trim().is_empty() {
-        return None;
-    }
-    Some((prefix, version, suffix))
-}
-
-fn parse_release_only_cargo_toml_bump(
-    old_toml: &str,
-    new_toml: &str,
-) -> Option<(String, String, String)> {
-    let old_lines: Vec<&str> = old_toml.split_inclusive('\n').collect();
-    let new_lines: Vec<&str> = new_toml.split_inclusive('\n').collect();
-    if old_lines.len() != new_lines.len() {
-        return None;
-    }
-    let mut diff_index = None;
-    for (idx, (old_line, new_line)) in old_lines.iter().zip(&new_lines).enumerate() {
-        if old_line != new_line {
-            if diff_index.is_some() {
-                return None;
-            }
-            diff_index = Some(idx);
-        }
-    }
-    let diff_idx = diff_index?;
-
-    let mut current_section: Option<&str> = None;
-    for line in &old_lines[..diff_idx] {
-        let trimmed = line.trim();
-        if trimmed.is_empty() || trimmed.starts_with('#') {
-            continue;
-        }
-        if trimmed.starts_with("[[") {
-            current_section = None;
-        } else if let Some(inner) = trimmed.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
-            current_section = Some(inner.trim());
-        }
-    }
-    if current_section != Some("package") {
-        return None;
-    }
-
-    let (old_prefix, old_ver, old_suffix) = parse_version_assignment_line(old_lines[diff_idx])?;
-    let (new_prefix, new_ver, new_suffix) = parse_version_assignment_line(new_lines[diff_idx])?;
-    if old_prefix != new_prefix || old_suffix != new_suffix {
-        return None;
-    }
-    if parse_strict_semver(new_ver)? <= parse_strict_semver(old_ver)? {
-        return None;
-    }
-
-    let mut old_doc: toml::Value = toml::from_str(old_toml).ok()?;
-    let new_doc: toml::Value = toml::from_str(new_toml).ok()?;
-    let pkg_name = old_doc.get("package")?.get("name")?.as_str()?.to_owned();
-    if pkg_name.is_empty() || new_doc.get("package")?.get("name")?.as_str()? != pkg_name {
-        return None;
-    }
-    if old_doc.get("package")?.get("version")?.as_str()? != old_ver
-        || new_doc.get("package")?.get("version")?.as_str()? != new_ver
-    {
-        return None;
-    }
-    old_doc
-        .get_mut("package")?
-        .as_table_mut()?
-        .insert("version".into(), toml::Value::String(new_ver.to_owned()));
-    if old_doc != new_doc {
-        return None;
-    }
-
-    Some((pkg_name, old_ver.to_owned(), new_ver.to_owned()))
-}
-
-fn is_release_only_cargo_lock_bump(
-    old_lock: &str,
-    new_lock: &str,
-    pkg_name: &str,
-    old_ver: &str,
-    new_ver: &str,
-) -> bool {
-    let old_lines: Vec<&str> = old_lock.split_inclusive('\n').collect();
-    let new_lines: Vec<&str> = new_lock.split_inclusive('\n').collect();
-    if old_lines.len() != new_lines.len() {
-        return false;
-    }
-    let mut diff_index = None;
-    for (idx, (old_line, new_line)) in old_lines.iter().zip(&new_lines).enumerate() {
-        if old_line != new_line {
-            if diff_index.is_some() {
-                return false;
-            }
-            diff_index = Some(idx);
-        }
-    }
-    let Some(diff_idx) = diff_index else {
-        return false;
-    };
-    let Some((old_prefix, parsed_old, old_suffix)) =
-        parse_version_assignment_line(old_lines[diff_idx])
-    else {
-        return false;
-    };
-    let Some((new_prefix, parsed_new, new_suffix)) =
-        parse_version_assignment_line(new_lines[diff_idx])
-    else {
-        return false;
-    };
-    if old_prefix != new_prefix
-        || old_suffix != new_suffix
-        || parsed_old != old_ver
-        || parsed_new != new_ver
-    {
-        return false;
-    }
-
-    let (Ok(mut old_doc), Ok(new_doc)) = (
-        toml::from_str::<toml::Value>(old_lock),
-        toml::from_str::<toml::Value>(new_lock),
-    ) else {
-        return false;
-    };
-    let (Some(old_pkgs), Some(new_pkgs)) = (
-        old_doc.get("package").and_then(toml::Value::as_array),
-        new_doc.get("package").and_then(toml::Value::as_array),
-    ) else {
-        return false;
-    };
-    if old_pkgs.len() != new_pkgs.len() {
-        return false;
-    }
-    let mut diff_pkg = None;
-    for (idx, (old_pkg, new_pkg)) in old_pkgs.iter().zip(new_pkgs).enumerate() {
-        if old_pkg != new_pkg {
-            if diff_pkg.is_some() {
-                return false;
-            }
-            diff_pkg = Some(idx);
-        }
-    }
-    let Some(pkg_idx) = diff_pkg else {
-        return false;
-    };
-    let (Some(old_pkg), Some(new_pkg)) =
-        (old_pkgs[pkg_idx].as_table(), new_pkgs[pkg_idx].as_table())
-    else {
-        return false;
-    };
-    if old_pkg.get("name").and_then(toml::Value::as_str) != Some(pkg_name)
-        || new_pkg.get("name").and_then(toml::Value::as_str) != Some(pkg_name)
-        || old_pkg.contains_key("source")
-        || new_pkg.contains_key("source")
-        || old_pkg.contains_key("checksum")
-        || new_pkg.contains_key("checksum")
-        || old_pkg.get("version").and_then(toml::Value::as_str) != Some(old_ver)
-        || new_pkg.get("version").and_then(toml::Value::as_str) != Some(new_ver)
-    {
-        return false;
-    }
-    if let Some(pkg_table) = old_doc
-        .get_mut("package")
-        .and_then(toml::Value::as_array_mut)
-        .and_then(|pkgs| pkgs.get_mut(pkg_idx))
-        .and_then(toml::Value::as_table_mut)
-    {
-        pkg_table.insert("version".into(), toml::Value::String(new_ver.to_owned()));
-    } else {
-        return false;
-    }
-    old_doc == new_doc
-}
-
 fn read_bounded_utf8_blob(checkout_root: &Path, entry: &GitTreeEntry) -> Option<String> {
     if !is_regular_git_mode(&entry.mode) || entry.size > super::init_reconciliation::MAX_FILE_BYTES
     {
@@ -1456,602 +1215,6 @@ fn read_bounded_utf8_blob(checkout_root: &Path, entry: &GitTreeEntry) -> Option<
         return None;
     }
     String::from_utf8(bytes).ok()
-}
-
-fn is_release_only_cargo_bump(
-    checkout_root: &Path,
-    prior: &GitTreeInventory,
-    base: &GitTreeInventory,
-) -> bool {
-    if prior.entries.len() != base.entries.len() || !prior.entries.keys().eq(base.entries.keys()) {
-        return false;
-    }
-    for (path, base_entry) in &base.entries {
-        if path != "Cargo.toml" && path != "Cargo.lock" {
-            let Some(prior_entry) = prior.entries.get(path) else {
-                return false;
-            };
-            if prior_entry.mode != base_entry.mode
-                || prior_entry.oid != base_entry.oid
-                || prior.inventory.files.get(path) != base.inventory.files.get(path)
-            {
-                return false;
-            }
-        }
-    }
-
-    let (Some(prior_toml_entry), Some(base_toml_entry)) = (
-        prior.entries.get("Cargo.toml"),
-        base.entries.get("Cargo.toml"),
-    ) else {
-        return false;
-    };
-    if prior_toml_entry.mode != base_toml_entry.mode || prior_toml_entry.oid == base_toml_entry.oid
-    {
-        return false;
-    }
-    let (Some(old_toml), Some(new_toml)) = (
-        read_bounded_utf8_blob(checkout_root, prior_toml_entry),
-        read_bounded_utf8_blob(checkout_root, base_toml_entry),
-    ) else {
-        return false;
-    };
-    let Some((pkg_name, old_ver, new_ver)) =
-        parse_release_only_cargo_toml_bump(&old_toml, &new_toml)
-    else {
-        return false;
-    };
-
-    if let (Some(prior_lock_entry), Some(base_lock_entry)) = (
-        prior.entries.get("Cargo.lock"),
-        base.entries.get("Cargo.lock"),
-    ) {
-        if prior_lock_entry.mode != base_lock_entry.mode
-            || prior_lock_entry.oid == base_lock_entry.oid
-        {
-            return false;
-        }
-        let (Some(old_lock), Some(new_lock)) = (
-            read_bounded_utf8_blob(checkout_root, prior_lock_entry),
-            read_bounded_utf8_blob(checkout_root, base_lock_entry),
-        ) else {
-            return false;
-        };
-        if !is_release_only_cargo_lock_bump(&old_lock, &new_lock, &pkg_name, &old_ver, &new_ver) {
-            return false;
-        }
-    }
-
-    true
-}
-
-/// Qualify an automatic `repo.pr-readiness.v1` source-inventory transition when
-/// the candidate introduces zero reviewed-source changes relative to
-/// `accepted_base_sha`, and `accepted_base_sha` itself advanced from a bounded
-/// first-parent ancestor matching `accepted_sources_digest` solely via a strict
-/// SemVer release version bump in root `Cargo.toml` (and matching root package
-/// entry in `Cargo.lock`, when present).
-pub(crate) fn qualifies_release_only_inventory_transition(
-    checkout_root: &Path,
-    accepted_base_sha: &str,
-    accepted_sources_digest: &str,
-    candidate_sources_digest: &str,
-) -> bool {
-    if accepted_sources_digest == candidate_sources_digest {
-        return false;
-    }
-    let mut blob_cache = BTreeMap::new();
-    let Some(base_tree) =
-        compute_git_tree_source_inventory(checkout_root, accepted_base_sha, &mut blob_cache)
-    else {
-        return false;
-    };
-    if base_tree.inventory.digest().ok().as_deref() != Some(candidate_sources_digest) {
-        return false;
-    }
-
-    let Ok(rev_list_raw) = transition_approval::git_object(
-        checkout_root,
-        &[
-            "rev-list",
-            "--first-parent",
-            "--max-count",
-            RELEASE_ONLY_HISTORY_DEPTH,
-            accepted_base_sha,
-        ],
-    ) else {
-        return false;
-    };
-    let Ok(rev_list) = std::str::from_utf8(&rev_list_raw) else {
-        return false;
-    };
-
-    for prior_sha in rev_list.lines().map(str::trim).filter(|s| !s.is_empty()) {
-        if prior_sha == accepted_base_sha {
-            continue;
-        }
-        let Some(prior_tree) =
-            compute_git_tree_source_inventory(checkout_root, prior_sha, &mut blob_cache)
-        else {
-            continue;
-        };
-        if prior_tree.inventory.digest().ok().as_deref() == Some(accepted_sources_digest) {
-            return is_release_only_cargo_bump(checkout_root, &prior_tree, &base_tree);
-        }
-    }
-
-    false
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct CargoSelfVersionBump {
-    /// `Some(name)` for root `[package].version`; `None` for `[workspace.package].version`.
-    root_package_name: Option<String>,
-    old_version: String,
-    new_version: String,
-}
-
-fn parse_candidate_cargo_toml_self_version_bump(
-    old_toml: &str,
-    new_toml: &str,
-) -> Option<CargoSelfVersionBump> {
-    let old_doc: toml::Value = toml::from_str(old_toml).ok()?;
-    let new_doc: toml::Value = toml::from_str(new_toml).ok()?;
-    if old_doc == new_doc {
-        return None;
-    }
-
-    // Case 1: `[package].version` self-version bump.
-    if let (Some(old_pkg), Some(new_pkg)) = (
-        old_doc.get("package").and_then(toml::Value::as_table),
-        new_doc.get("package").and_then(toml::Value::as_table),
-    ) {
-        let old_name = old_pkg.get("name").and_then(toml::Value::as_str);
-        let new_name = new_pkg.get("name").and_then(toml::Value::as_str);
-        let old_ver = old_pkg.get("version").and_then(toml::Value::as_str);
-        let new_ver = new_pkg.get("version").and_then(toml::Value::as_str);
-        if let (Some(pkg_name), Some(new_pkg_name), Some(old_ver), Some(new_ver)) =
-            (old_name, new_name, old_ver, new_ver)
-            && !pkg_name.is_empty()
-            && pkg_name == new_pkg_name
-            && old_ver != new_ver
-            && parse_strict_semver(old_ver).is_some()
-            && parse_strict_semver(new_ver).is_some()
-        {
-            let mut patched = old_doc.clone();
-            patched
-                .get_mut("package")?
-                .as_table_mut()?
-                .insert("version".into(), toml::Value::String(new_ver.to_owned()));
-            if patched == new_doc {
-                return Some(CargoSelfVersionBump {
-                    root_package_name: Some(pkg_name.to_owned()),
-                    old_version: old_ver.to_owned(),
-                    new_version: new_ver.to_owned(),
-                });
-            }
-        }
-    }
-
-    // Case 2: `[workspace.package].version` self-version bump.
-    if let (Some(old_ws_pkg), Some(new_ws_pkg)) = (
-        old_doc
-            .get("workspace")
-            .and_then(|w| w.get("package"))
-            .and_then(toml::Value::as_table),
-        new_doc
-            .get("workspace")
-            .and_then(|w| w.get("package"))
-            .and_then(toml::Value::as_table),
-    ) {
-        let old_ver = old_ws_pkg.get("version").and_then(toml::Value::as_str);
-        let new_ver = new_ws_pkg.get("version").and_then(toml::Value::as_str);
-        if let (Some(old_ver), Some(new_ver)) = (old_ver, new_ver)
-            && old_ver != new_ver
-            && parse_strict_semver(old_ver).is_some()
-            && parse_strict_semver(new_ver).is_some()
-        {
-            let mut patched = old_doc.clone();
-            patched
-                .get_mut("workspace")?
-                .get_mut("package")?
-                .as_table_mut()?
-                .insert("version".into(), toml::Value::String(new_ver.to_owned()));
-            if patched == new_doc {
-                return Some(CargoSelfVersionBump {
-                    root_package_name: None,
-                    old_version: old_ver.to_owned(),
-                    new_version: new_ver.to_owned(),
-                });
-            }
-        }
-    }
-
-    None
-}
-
-fn is_candidate_cargo_lock_self_version_bump(
-    old_lock: &str,
-    new_lock: &str,
-    bump: &CargoSelfVersionBump,
-) -> bool {
-    let (Ok(mut old_doc), Ok(new_doc)) = (
-        toml::from_str::<toml::Value>(old_lock),
-        toml::from_str::<toml::Value>(new_lock),
-    ) else {
-        return false;
-    };
-    let (Some(old_pkgs), Some(new_pkgs)) = (
-        old_doc.get("package").and_then(toml::Value::as_array),
-        new_doc.get("package").and_then(toml::Value::as_array),
-    ) else {
-        return false;
-    };
-    if old_pkgs.len() != new_pkgs.len() {
-        return false;
-    }
-
-    let mut diff_indices = Vec::new();
-    for (idx, (old_pkg, new_pkg)) in old_pkgs.iter().zip(new_pkgs).enumerate() {
-        if old_pkg != new_pkg {
-            diff_indices.push(idx);
-        }
-    }
-    if diff_indices.is_empty() {
-        return false;
-    }
-    if bump.root_package_name.is_some() && diff_indices.len() != 1 {
-        return false;
-    }
-
-    for &pkg_idx in &diff_indices {
-        let (Some(old_pkg), Some(new_pkg)) =
-            (old_pkgs[pkg_idx].as_table(), new_pkgs[pkg_idx].as_table())
-        else {
-            return false;
-        };
-        let Some(old_name) = old_pkg.get("name").and_then(toml::Value::as_str) else {
-            return false;
-        };
-        let Some(new_name) = new_pkg.get("name").and_then(toml::Value::as_str) else {
-            return false;
-        };
-        if old_name.is_empty() || old_name != new_name {
-            return false;
-        }
-        if let Some(expected_name) = bump.root_package_name.as_deref()
-            && old_name != expected_name
-        {
-            return false;
-        }
-        // Only local workspace/root packages (no `source` and no `checksum`) may update.
-        if old_pkg.contains_key("source")
-            || new_pkg.contains_key("source")
-            || old_pkg.contains_key("checksum")
-            || new_pkg.contains_key("checksum")
-            || old_pkg.get("version").and_then(toml::Value::as_str)
-                != Some(bump.old_version.as_str())
-            || new_pkg.get("version").and_then(toml::Value::as_str)
-                != Some(bump.new_version.as_str())
-        {
-            return false;
-        }
-    }
-
-    if let Some(pkgs) = old_doc
-        .get_mut("package")
-        .and_then(toml::Value::as_array_mut)
-    {
-        for pkg_idx in diff_indices {
-            let Some(pkg_table) = pkgs.get_mut(pkg_idx).and_then(toml::Value::as_table_mut) else {
-                return false;
-            };
-            pkg_table.insert(
-                "version".into(),
-                toml::Value::String(bump.new_version.clone()),
-            );
-        }
-    } else {
-        return false;
-    }
-
-    old_doc == new_doc
-}
-
-fn is_candidate_cargo_self_version_bump(
-    checkout_root: &Path,
-    base_tree: &GitTreeInventory,
-    head_tree: &GitTreeInventory,
-    changed_paths: &[String],
-) -> bool {
-    if changed_paths.is_empty()
-        || !changed_paths
-            .iter()
-            .all(|p| p == "Cargo.toml" || p == "Cargo.lock")
-        || !changed_paths.iter().any(|p| p == "Cargo.toml")
-    {
-        return false;
-    }
-
-    let (Some(base_toml_entry), Some(head_toml_entry)) = (
-        base_tree.entries.get("Cargo.toml"),
-        head_tree.entries.get("Cargo.toml"),
-    ) else {
-        return false;
-    };
-    if base_toml_entry.mode != head_toml_entry.mode || base_toml_entry.oid == head_toml_entry.oid {
-        return false;
-    }
-    let (Some(old_toml), Some(new_toml)) = (
-        read_bounded_utf8_blob(checkout_root, base_toml_entry),
-        read_bounded_utf8_blob(checkout_root, head_toml_entry),
-    ) else {
-        return false;
-    };
-    let Some(bump) = parse_candidate_cargo_toml_self_version_bump(&old_toml, &new_toml) else {
-        return false;
-    };
-
-    if changed_paths.iter().any(|p| p == "Cargo.lock") {
-        let (Some(base_lock_entry), Some(head_lock_entry)) = (
-            base_tree.entries.get("Cargo.lock"),
-            head_tree.entries.get("Cargo.lock"),
-        ) else {
-            return false;
-        };
-        if base_lock_entry.mode != head_lock_entry.mode
-            || base_lock_entry.oid == head_lock_entry.oid
-        {
-            return false;
-        }
-        let (Some(old_lock), Some(new_lock)) = (
-            read_bounded_utf8_blob(checkout_root, base_lock_entry),
-            read_bounded_utf8_blob(checkout_root, head_lock_entry),
-        ) else {
-            return false;
-        };
-        if !is_candidate_cargo_lock_self_version_bump(&old_lock, &new_lock, &bump) {
-            return false;
-        }
-    }
-
-    true
-}
-
-fn is_candidate_node_self_version_bump(
-    checkout_root: &Path,
-    base_tree: &GitTreeInventory,
-    head_tree: &GitTreeInventory,
-    changed_paths: &[String],
-) -> bool {
-    if changed_paths.is_empty()
-        || !changed_paths
-            .iter()
-            .all(|p| p == "package.json" || p == "package-lock.json")
-        || !changed_paths.iter().any(|p| p == "package.json")
-    {
-        return false;
-    }
-
-    let (Some(base_pkg_entry), Some(head_pkg_entry)) = (
-        base_tree.entries.get("package.json"),
-        head_tree.entries.get("package.json"),
-    ) else {
-        return false;
-    };
-    if base_pkg_entry.mode != head_pkg_entry.mode || base_pkg_entry.oid == head_pkg_entry.oid {
-        return false;
-    }
-    let (Some(old_pkg_raw), Some(new_pkg_raw)) = (
-        read_bounded_utf8_blob(checkout_root, base_pkg_entry),
-        read_bounded_utf8_blob(checkout_root, head_pkg_entry),
-    ) else {
-        return false;
-    };
-    let (Ok(mut old_pkg), Ok(new_pkg)) = (
-        serde_json::from_str::<serde_json::Value>(&old_pkg_raw),
-        serde_json::from_str::<serde_json::Value>(&new_pkg_raw),
-    ) else {
-        return false;
-    };
-    let (Some(old_obj), Some(new_obj)) = (old_pkg.as_object(), new_pkg.as_object()) else {
-        return false;
-    };
-    let Some(pkg_name) = old_obj
-        .get("name")
-        .and_then(serde_json::Value::as_str)
-        .map(str::to_owned)
-    else {
-        return false;
-    };
-    if pkg_name.is_empty()
-        || new_obj.get("name").and_then(serde_json::Value::as_str) != Some(pkg_name.as_str())
-    {
-        return false;
-    }
-    let Some(old_ver) = old_obj
-        .get("version")
-        .and_then(serde_json::Value::as_str)
-        .map(str::to_owned)
-    else {
-        return false;
-    };
-    let Some(new_ver) = new_obj
-        .get("version")
-        .and_then(serde_json::Value::as_str)
-        .map(str::to_owned)
-    else {
-        return false;
-    };
-    if old_ver == new_ver
-        || parse_strict_semver(&old_ver).is_none()
-        || parse_strict_semver(&new_ver).is_none()
-    {
-        return false;
-    }
-    if let Some(obj) = old_pkg.as_object_mut() {
-        obj.insert("version".into(), serde_json::Value::String(new_ver.clone()));
-    } else {
-        return false;
-    }
-    if old_pkg != new_pkg {
-        return false;
-    }
-
-    if changed_paths.iter().any(|p| p == "package-lock.json") {
-        let (Some(base_lock_entry), Some(head_lock_entry)) = (
-            base_tree.entries.get("package-lock.json"),
-            head_tree.entries.get("package-lock.json"),
-        ) else {
-            return false;
-        };
-        if base_lock_entry.mode != head_lock_entry.mode
-            || base_lock_entry.oid == head_lock_entry.oid
-        {
-            return false;
-        }
-        let (Some(old_lock_raw), Some(new_lock_raw)) = (
-            read_bounded_utf8_blob(checkout_root, base_lock_entry),
-            read_bounded_utf8_blob(checkout_root, head_lock_entry),
-        ) else {
-            return false;
-        };
-        let (Ok(mut old_lock), Ok(new_lock)) = (
-            serde_json::from_str::<serde_json::Value>(&old_lock_raw),
-            serde_json::from_str::<serde_json::Value>(&new_lock_raw),
-        ) else {
-            return false;
-        };
-        let (Some(old_lobj), Some(new_lobj)) = (old_lock.as_object(), new_lock.as_object()) else {
-            return false;
-        };
-        if old_lobj.get("name").and_then(serde_json::Value::as_str) != Some(pkg_name.as_str())
-            || new_lobj.get("name").and_then(serde_json::Value::as_str) != Some(pkg_name.as_str())
-        {
-            return false;
-        }
-        if old_lobj.get("version").and_then(serde_json::Value::as_str) != Some(old_ver.as_str())
-            || new_lobj.get("version").and_then(serde_json::Value::as_str) != Some(new_ver.as_str())
-        {
-            return false;
-        }
-        if let Some(obj) = old_lock.as_object_mut() {
-            obj.insert("version".into(), serde_json::Value::String(new_ver.clone()));
-            if let Some(root_pkg) = obj
-                .get_mut("packages")
-                .and_then(serde_json::Value::as_object_mut)
-                .and_then(|pkgs| pkgs.get_mut(""))
-                .and_then(serde_json::Value::as_object_mut)
-                && root_pkg.get("version").and_then(serde_json::Value::as_str)
-                    == Some(old_ver.as_str())
-            {
-                root_pkg.insert("version".into(), serde_json::Value::String(new_ver.clone()));
-            }
-        } else {
-            return false;
-        }
-        if old_lock != new_lock {
-            return false;
-        }
-    }
-
-    true
-}
-
-/// Qualify an automatic `repo.pr-readiness.v1` source-inventory transition when
-/// a candidate PR performs a pure repository self-version bump (`Cargo.toml` /
-/// `Cargo.lock` or `package.json` / `package-lock.json`) with ZERO dependency,
-/// feature, build-script, workflow, or command changes.
-pub(crate) fn qualifies_candidate_self_version_bump_transition(
-    checkout_root: &Path,
-    accepted_base_sha: &str,
-    candidate_head_sha: &str,
-    accepted_sources_digest: &str,
-    candidate_sources_digest: &str,
-) -> bool {
-    if accepted_sources_digest == candidate_sources_digest
-        || accepted_base_sha == candidate_head_sha
-    {
-        return false;
-    }
-    let mut blob_cache = BTreeMap::new();
-    let Some(base_tree) =
-        compute_git_tree_source_inventory(checkout_root, accepted_base_sha, &mut blob_cache)
-    else {
-        return false;
-    };
-    let Some(head_tree) =
-        compute_git_tree_source_inventory(checkout_root, candidate_head_sha, &mut blob_cache)
-    else {
-        return false;
-    };
-    if base_tree.inventory.digest().ok().as_deref() != Some(accepted_sources_digest)
-        || head_tree.inventory.digest().ok().as_deref() != Some(candidate_sources_digest)
-    {
-        return false;
-    }
-    let changed_paths = compute_inventory_diff_paths(&base_tree, &head_tree);
-    if changed_paths.is_empty() {
-        return false;
-    }
-    is_candidate_cargo_self_version_bump(checkout_root, &base_tree, &head_tree, &changed_paths)
-        || is_candidate_node_self_version_bump(
-            checkout_root,
-            &base_tree,
-            &head_tree,
-            &changed_paths,
-        )
-}
-
-/// Qualify an automatic `repo.pr-readiness.v1` source-inventory reconciliation
-/// when `accepted_base_sha` itself carries a stale `reviewed_sources_digest`
-/// in `.decapod/config.toml` that does not match its own Git tree inventory,
-/// `commands_preserved` and `reviewed_commands_digest` match verbatim, both
-/// `accepted_base_sha` and `candidate_head_sha` have identical inventoried Git
-/// trees matching `candidate_sources_digest`, and `changed_paths` is empty.
-pub(crate) fn qualifies_stale_accepted_base_inventory_reconciliation(
-    checkout_root: &Path,
-    accepted_base_sha: &str,
-    candidate_head_sha: &str,
-    accepted_sources_digest: &str,
-    candidate_sources_digest: &str,
-) -> bool {
-    if accepted_sources_digest == candidate_sources_digest
-        || accepted_base_sha == candidate_head_sha
-    {
-        return false;
-    }
-    let resolve_commit = |rev: &str| -> Option<String> {
-        let raw = transition_approval::git_object(
-            checkout_root,
-            &["rev-parse", "--verify", &format!("{rev}^{{commit}}")],
-        )
-        .ok()?;
-        String::from_utf8(raw).ok().map(|s| s.trim().to_owned())
-    };
-    let (Some(base_oid), Some(head_oid)) = (
-        resolve_commit(accepted_base_sha),
-        resolve_commit(candidate_head_sha),
-    ) else {
-        return false;
-    };
-    if base_oid == head_oid {
-        return false;
-    }
-    let mut blob_cache = BTreeMap::new();
-    let Some(base_tree) =
-        compute_git_tree_source_inventory(checkout_root, accepted_base_sha, &mut blob_cache)
-    else {
-        return false;
-    };
-    let Some(head_tree) =
-        compute_git_tree_source_inventory(checkout_root, candidate_head_sha, &mut blob_cache)
-    else {
-        return false;
-    };
-    base_tree.inventory.digest().ok().as_deref() == Some(candidate_sources_digest)
-        && head_tree.inventory.digest().ok().as_deref() == Some(candidate_sources_digest)
-        && compute_inventory_diff_paths(&base_tree, &head_tree).is_empty()
 }
 
 fn compute_inventory_diff_paths(
@@ -2362,6 +1525,11 @@ fn same_dir_helper_referenced_in_text(referrer: &str, target: &str, text: &str) 
     }
     let dot_slash_base = format!("./{target_base}");
     let slash_base = format!("/{target_base}");
+    let target_stem = target_base
+        .rsplit_once('.')
+        .map(|(stem, _)| stem)
+        .filter(|stem| !stem.is_empty());
+    let dot_slash_stem = target_stem.map(|stem| format!("./{stem}"));
     for line in text.lines() {
         let tokens: Vec<&str> = line
             .split(|ch: char| {
@@ -2378,13 +1546,26 @@ fn same_dir_helper_referenced_in_text(referrer: &str, target: &str, text: &str) 
             continue;
         }
         let has_explicit_path = tokens.iter().any(|token| {
-            *token == dot_slash_base || *token == slash_base || token.ends_with(&slash_base)
+            *token == dot_slash_base
+                || *token == slash_base
+                || token.ends_with(&slash_base)
+                || dot_slash_stem.as_deref().is_some_and(|s| *token == s)
         });
         if has_explicit_path {
             return true;
         }
         if tokens.contains(&target_base) && line_has_sibling_invocation_or_import_context(&tokens) {
             return true;
+        }
+        // Detect Python / JS sibling module imports (`import helper`, `from helper import ...`, `from .helper import ...`).
+        if let Some(stem) = target_stem {
+            let dot_stem = format!(".{stem}");
+            let is_import_line = tokens
+                .first()
+                .is_some_and(|t| matches!(*t, "import" | "from"));
+            if is_import_line && tokens.iter().skip(1).any(|t| *t == stem || *t == dot_stem) {
+                return true;
+            }
         }
     }
     false
@@ -2729,76 +1910,360 @@ pub(crate) fn classify_proof_relevant_changed_paths(
     results
 }
 
-/// Qualify an automatic `repo.pr-readiness.v1` source-inventory transition when
-/// `accepted_commands` and `accepted_contract` are preserved verbatim and every
-/// added, modified, or removed inventoried path between `accepted_base_sha` and
-/// `candidate_head_sha` is either:
-/// - explicitly listed in `accepted_contract.non_verification_paths` (read strictly
-///   from the protected base contract, never overlapping commands/executions/workflows),
-/// - a non-workflow helper file under `scripts/`, `assets/scripts/`, `assets/tools/`,
-///   or `assets/build/` that is not transitively referenced by `accepted_commands`,
-///   `accepted_contract`, or any non-`ci_only` proof-relevant inventoried file in
-///   `accepted_base_sha`, or
-/// - a routine package/container/release manifest or lockfile whose ecosystem is not
-///   coupled to `accepted_commands`, `accepted_contract`, or any non-`ci_only`
-///   proof-relevant file.
-pub(crate) fn qualifies_non_proof_source_inventory_transition(
+/// Check whether `path` is directly referenced by any accepted command's
+/// `command`, `args`, or `executions[*].environment` (optionally relative to
+/// `executions[*].directory`), excluding `source_coverage` workflows.
+fn path_is_directly_referenced_in_commands(
+    path: &str,
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+) -> bool {
+    let clean = path.strip_prefix("./").unwrap_or(path);
+    for cmd in accepted_commands {
+        if path_is_referenced_in_contract_text(clean, &cmd.command)
+            || cmd
+                .args
+                .iter()
+                .any(|arg| path_is_referenced_in_contract_text(clean, arg))
+        {
+            return true;
+        }
+        if let Some(execution) = accepted_contract.and_then(|c| c.executions.get(&cmd.name)) {
+            if execution
+                .environment
+                .values()
+                .any(|val| path_is_referenced_in_contract_text(clean, val))
+            {
+                return true;
+            }
+            let dir = execution.directory.trim_end_matches('/');
+            if !dir.is_empty()
+                && dir != "."
+                && let Some(rel) = clean.strip_prefix(&format!("{dir}/"))
+                && (path_is_referenced_in_contract_text(rel, &cmd.command)
+                    || cmd
+                        .args
+                        .iter()
+                        .any(|arg| path_is_referenced_in_contract_text(rel, arg))
+                    || execution
+                        .environment
+                        .values()
+                        .any(|val| path_is_referenced_in_contract_text(rel, val)))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Extract `package.json` script names invoked by `accepted_commands` via
+/// `npm`, `pnpm`, `yarn`, or `bun`.
+fn extract_package_json_script_names(accepted_commands: &[ProofDef]) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    for cmd in accepted_commands {
+        let bin = Path::new(&cmd.command)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(&cmd.command)
+            .to_ascii_lowercase();
+        if !matches!(bin.as_str(), "npm" | "pnpm" | "yarn" | "bun") {
+            continue;
+        }
+        let non_flag_args: Vec<&str> = cmd
+            .args
+            .iter()
+            .map(String::as_str)
+            .filter(|arg| !arg.starts_with('-'))
+            .collect();
+        match non_flag_args.as_slice() {
+            ["run" | "run-script", script, ..] => {
+                names.insert((*script).to_string());
+            }
+            ["test", ..] => {
+                names.insert("test".to_string());
+            }
+            ["start", ..] => {
+                names.insert("start".to_string());
+            }
+            [first, ..]
+                if matches!(bin.as_str(), "pnpm" | "yarn" | "bun")
+                    && !matches!(
+                        *first,
+                        "install"
+                            | "i"
+                            | "ci"
+                            | "add"
+                            | "remove"
+                            | "exec"
+                            | "dlx"
+                            | "init"
+                            | "publish"
+                            | "pack"
+                    ) =>
+            {
+                names.insert((*first).to_string());
+            }
+            _ => {}
+        }
+    }
+    names
+}
+
+fn git_blob_entry_at_rev(checkout_root: &Path, rev: &str, path: &str) -> Option<(String, String)> {
+    let raw =
+        transition_approval::git_object(checkout_root, &["ls-tree", "-z", rev, "--", path]).ok()?;
+    let record = raw.split(|b| *b == 0).find(|r| !r.is_empty())?;
+    let text = std::str::from_utf8(record).ok()?;
+    let (header, entry_path) = text.split_once('\t')?;
+    if entry_path != path {
+        return None;
+    }
+    let mut parts = header.split_whitespace();
+    let mode = parts.next()?;
+    let obj_type = parts.next()?;
+    let oid = parts.next()?;
+    if obj_type != "blob" || !is_regular_git_mode(mode) {
+        return None;
+    }
+    Some((mode.to_owned(), oid.to_owned()))
+}
+
+fn candidate_command_path_tokens(
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+) -> BTreeSet<String> {
+    let mut paths = BTreeSet::new();
+    let mut push_token = |raw: &str, dir: Option<&str>| {
+        let clean = raw.trim().strip_prefix("./").unwrap_or(raw.trim());
+        if clean.is_empty() || clean.starts_with('-') || clean.starts_with('/') {
+            return;
+        }
+        if is_valid_inventory_path(clean) {
+            paths.insert(clean.to_owned());
+        }
+        if let Some(d) = dir.filter(|d| !d.is_empty() && *d != ".") {
+            let joined = format!("{}/{clean}", d.trim_end_matches('/'));
+            if is_valid_inventory_path(&joined) {
+                paths.insert(joined);
+            }
+        }
+    };
+    for cmd in accepted_commands {
+        let dir = accepted_contract
+            .and_then(|c| c.executions.get(&cmd.name))
+            .map(|e| e.directory.as_str());
+        push_token(&cmd.command, dir);
+        for arg in &cmd.args {
+            push_token(arg, dir);
+        }
+        if let Some(exec) = accepted_contract.and_then(|c| c.executions.get(&cmd.name)) {
+            for val in exec.environment.values() {
+                push_token(val, dir);
+            }
+        }
+    }
+    paths
+}
+
+/// Compute the accepted command verifier closure on `base_tree` (#2294, #1949):
+///
+/// Seeds strictly from:
+/// 1. Files directly named in `accepted_commands` (`command`, `args`, `executions[*].environment`,
+///    and script bodies in `package.json` for invoked `npm`/`pnpm`/`yarn`/`bun` scripts).
+/// 2. Non-`ci_only` workflows in `accepted_contract.source_coverage`.
+///
+/// Traces direct static imports/sources ONLY within `scripts/` or
+/// `assets/{scripts,tools,build}/` (never `package.json`, never `ci_only = true`
+/// workflows, and never unreferenced scripts).
+fn collect_accepted_command_verifier_paths(
+    checkout_root: &Path,
+    base_tree: &GitTreeInventory,
+    accepted_commands: &[ProofDef],
+    accepted_contract: Option<&RepositoryContract>,
+) -> (BTreeSet<String>, BTreeSet<String>) {
+    let mut closure = BTreeSet::new();
+    let mut extra_script_tokens = BTreeSet::new();
+    let mut visited = BTreeSet::new();
+    let mut queue = VecDeque::new();
+
+    let is_exempt = |path: &str| {
+        accepted_contract
+            .is_some_and(|c| path_matches_accepted_non_verification(path, accepted_commands, c))
+    };
+
+    // 1. Direct command / args / environment references in base_tree.
+    for path in base_tree.entries.keys() {
+        if is_exempt(path) {
+            continue;
+        }
+        if path_is_directly_referenced_in_commands(path, accepted_commands, accepted_contract) {
+            closure.insert(path.clone());
+            if visited.insert(path.clone()) {
+                queue.push_back(path.clone());
+            }
+        }
+    }
+
+    // 2. Non-ci_only workflows in accepted_contract.source_coverage.
+    if let Some(contract) = accepted_contract {
+        for row in &contract.source_coverage {
+            if !row.ci_only && base_tree.entries.contains_key(&row.source) {
+                closure.insert(row.source.clone());
+                if visited.insert(row.source.clone()) {
+                    queue.push_back(row.source.clone());
+                }
+            }
+        }
+    }
+
+    // 3. Script targets referenced inside `package.json` `scripts[name]` when
+    //    `accepted_commands` invokes `npm`/`pnpm`/`yarn`/`bun`.
+    let invoked_scripts = extract_package_json_script_names(accepted_commands);
+    if !invoked_scripts.is_empty()
+        && let Some(base_pkg_entry) = base_tree.entries.get("package.json")
+        && let Some(base_pkg_raw) = read_bounded_utf8_blob(checkout_root, base_pkg_entry)
+        && let Ok(base_pkg_json) = serde_json::from_str::<serde_json::Value>(&base_pkg_raw)
+        && let Some(scripts_obj) = base_pkg_json.get("scripts").and_then(|v| v.as_object())
+    {
+        for script_name in &invoked_scripts {
+            let Some(cmd_text) = scripts_obj.get(script_name).and_then(|v| v.as_str()) else {
+                continue;
+            };
+            for path in base_tree.entries.keys() {
+                if !is_non_ci_helper_path(path) || is_exempt(path) {
+                    continue;
+                }
+                if path_is_referenced_in_contract_text(path, cmd_text) {
+                    closure.insert(path.clone());
+                    if visited.insert(path.clone()) {
+                        queue.push_back(path.clone());
+                    }
+                }
+            }
+            for raw in cmd_text.split(|ch: char| {
+                ch.is_whitespace() || matches!(ch, '\'' | '"' | '`' | ',' | ';' | '|' | '&')
+            }) {
+                let clean = raw.trim().strip_prefix("./").unwrap_or(raw.trim());
+                if !clean.is_empty()
+                    && !clean.starts_with('-')
+                    && !clean.starts_with('/')
+                    && is_valid_inventory_path(clean)
+                    && !base_tree.entries.contains_key(clean)
+                {
+                    extra_script_tokens.insert(clean.to_owned());
+                }
+            }
+        }
+    }
+
+    // 4. Static import/source BFS strictly within helper script paths.
+    while let Some(current) = queue.pop_front() {
+        let Some(entry) = base_tree.entries.get(&current) else {
+            continue;
+        };
+        let Some(content) = read_bounded_utf8_blob(checkout_root, entry) else {
+            continue;
+        };
+        for candidate in base_tree.entries.keys() {
+            if !is_non_ci_helper_path(candidate)
+                || visited.contains(candidate)
+                || is_exempt(candidate)
+            {
+                continue;
+            }
+            if path_is_referenced_in_source_text(candidate, &content)
+                || same_dir_helper_referenced_in_text(&current, candidate, &content)
+            {
+                closure.insert(candidate.clone());
+                visited.insert(candidate.clone());
+                queue.push_back(candidate.clone());
+            }
+        }
+    }
+
+    (closure, extra_script_tokens)
+}
+
+/// Layer B verifier diff computation: returns `(changed_verifier_paths, overlay_package_json_scripts)`.
+fn compute_dual_root_verifier_changes(
     checkout_root: &Path,
     accepted_base_sha: &str,
     candidate_head_sha: &str,
-    accepted_sources_digest: &str,
-    candidate_sources_digest: &str,
+    base_tree: &GitTreeInventory,
+    head_tree: &GitTreeInventory,
     accepted_commands: &[ProofDef],
-    accepted_contract: &RepositoryContract,
-) -> bool {
-    if accepted_sources_digest == candidate_sources_digest {
-        return false;
-    }
-    let mut blob_cache = BTreeMap::new();
-    let Some(base_tree) =
-        compute_git_tree_source_inventory(checkout_root, accepted_base_sha, &mut blob_cache)
-    else {
-        return false;
-    };
-    let Some(head_tree) =
-        compute_git_tree_source_inventory(checkout_root, candidate_head_sha, &mut blob_cache)
-    else {
-        return false;
-    };
-    if base_tree.inventory.digest().ok().as_deref() != Some(accepted_sources_digest)
-        || head_tree.inventory.digest().ok().as_deref() != Some(candidate_sources_digest)
-    {
-        return false;
-    }
-    let changed_paths = compute_inventory_diff_paths(&base_tree, &head_tree);
-    if changed_paths.is_empty() {
-        return false;
-    }
-    let Some(proof_relevant) = collect_proof_relevant_blobs(
+    accepted_contract: Option<&RepositoryContract>,
+) -> (BTreeSet<String>, bool) {
+    let (closure, extra_script_tokens) = collect_accepted_command_verifier_paths(
         checkout_root,
-        &base_tree,
+        base_tree,
         accepted_commands,
         accepted_contract,
-    ) else {
-        return false;
-    };
-    changed_paths.iter().all(|path| {
-        if path_matches_accepted_non_verification(path, accepted_commands, accepted_contract) {
-            return true;
+    );
+    let mut changed_verifier_paths = BTreeSet::new();
+
+    for path in &closure {
+        let base_entry = base_tree.entries.get(path);
+        let head_entry = head_tree.entries.get(path);
+        let base_digest = base_tree.inventory.files.get(path);
+        let head_digest = head_tree.inventory.files.get(path);
+        let differs = match (base_entry, head_entry) {
+            (Some(b), Some(h)) => b.mode != h.mode || b.oid != h.oid || base_digest != head_digest,
+            _ => true,
+        };
+        if differs {
+            changed_verifier_paths.insert(path.clone());
         }
-        is_candidate_non_proof_path(path, accepted_commands, accepted_contract)
-            && !proof_relevant.paths.contains(path)
-            && !path_is_directly_referenced_in_contract(path, accepted_commands, accepted_contract)
-            && proof_relevant
-                .transitive_sources
-                .iter()
-                .all(|(other, content)| {
-                    !path_is_referenced_in_source_text(path, content)
-                        && !same_dir_helper_referenced_in_text(other, path, content)
-                        && !routine_manifest_ecosystem(path)
-                            .is_some_and(|eco| ecosystem_is_coupled_to_text(eco, content))
-                })
-    })
+    }
+
+    // Also detect edits to explicit repo-relative verifier files directly named in
+    // accepted_commands (or invoked package.json scripts) outside SOURCE_DIRECTORIES.
+    let mut outside_tokens = candidate_command_path_tokens(accepted_commands, accepted_contract);
+    outside_tokens.extend(extra_script_tokens);
+    for path in outside_tokens {
+        if base_tree.entries.contains_key(&path) || closure.contains(&path) {
+            continue;
+        }
+        if let Some(base_blob) = git_blob_entry_at_rev(checkout_root, accepted_base_sha, &path) {
+            let head_blob = git_blob_entry_at_rev(checkout_root, candidate_head_sha, &path);
+            if head_blob.as_ref() != Some(&base_blob) {
+                changed_verifier_paths.insert(path);
+            }
+        }
+    }
+
+    // Check whether any `package.json` script invoked by `accepted_commands` changed.
+    let mut overlay_package_json_scripts = false;
+    let invoked_scripts = extract_package_json_script_names(accepted_commands);
+    if !invoked_scripts.is_empty()
+        && let Some(base_pkg_entry) = base_tree.entries.get("package.json")
+        && let Some(base_pkg_raw) = read_bounded_utf8_blob(checkout_root, base_pkg_entry)
+        && let Ok(base_pkg_json) = serde_json::from_str::<serde_json::Value>(&base_pkg_raw)
+    {
+        let head_pkg_json = head_tree
+            .entries
+            .get("package.json")
+            .and_then(|e| read_bounded_utf8_blob(checkout_root, e))
+            .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok());
+        for script_name in &invoked_scripts {
+            let base_cmd = base_pkg_json
+                .get("scripts")
+                .and_then(|s| s.get(script_name))
+                .and_then(|v| v.as_str());
+            let head_cmd = head_pkg_json
+                .as_ref()
+                .and_then(|j| j.get("scripts"))
+                .and_then(|s| s.get(script_name))
+                .and_then(|v| v.as_str());
+            if base_cmd != head_cmd {
+                overlay_package_json_scripts = true;
+                break;
+            }
+        }
+    }
+
+    (changed_verifier_paths, overlay_package_json_scripts)
 }
 fn relative(path: &str) -> bool {
     !path.is_empty()

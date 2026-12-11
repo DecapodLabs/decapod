@@ -1145,6 +1145,11 @@
       "id": "cp-2042-23",
       "summary": "chore(gov): record final spec reviews against refreshed projections (#2042)",
       "input_digest": "sha256:5736cc5f19d59dd973ddf24fd3beb80f866b6291f71dc083902f59cbcf5a2608"
+    },
+    {
+      "id": "cp-2042-merge",
+      "summary": "Merge origin/master into cloud-mfa-2042 (#2042)",
+      "input_digest": "sha256:f161eecb7aaa6f301e7b32f5959c6d78571d2ad60786d38416000d63d87175b3"
     }
   ],
   "intents": {
