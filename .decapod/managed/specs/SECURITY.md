@@ -115,12 +115,23 @@ on this decision. Registered worktree reuse preserves the existing checkout.
 - **Mandatory causal witness verification (`verify_security_readiness_for_candidate`)**: Under accepted `host_mediated` or `oci_confined`, every authored candidate file outside kernel-generated control-plane projections must match a verified, reconciled authoritative `ActionEffectReceipt` + `KernelExecutionWitness` (`recompute_witness_digest` verified) meeting minimum qualification (`observed_host_mediated` or `observed_oci_isolation`) at exact current SHA-256; unmediated edits, post-witness disk tampering, unreconciled execution claims, and unremediated adverse receipts fail `decapod validate` and `workspace publish` even when downstream source checks pass.
 - **Dactyl `0.23.0` compatibility (`tests/release_dependency_policy.rs`)**: Pins official registry `dactyl-db = "=0.23.0"` (checksum `0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628`) while preserving `quinn-proto >= 0.11.19`, `quinn-udp >= 0.5.16`, and `rustix >= 1.1.6` floors.
 
-## Recorded custody for historical completion (#2065)
+## Recorded custody for historical completion (#2065, #2142)
 
 The historical completion grant admits the original task's time-only lease
 expiry using an internally loaded validation record. Repository and delegation
 policy, actor authentication, task and generation matching, and current
 transactional verification remain required.
+
+Advisory historical-repair guidance (`src/decapod/core/validation_history.rs::latest_candidate_for_task`,
+`src/decapod/plugins/verify.rs::missing_artifacts_remediation`, and
+`src/decapod/core/validate.rs::validate_plan_governed_execution_gate`) enforces
+the same fail-closed custody replay (`todo::check_validation_binding_on_conn`
+with `allow_lifecycle_progress = true`) and non-target-scoped full record
+filtering before recommending `decapod todo done <id> --validated --commit <sha>`.
+Interrupted custody chains (including same-generation `todo.session.cleanup` and
+`todo.claim` reacquisition), target-scoped records, and foreign-task receipts
+cannot be surfaced or reused; intact post-completion release remains recoverable
+strictly for the verified task without mutating unrelated tasks or journal history.
 
 # Security
 
