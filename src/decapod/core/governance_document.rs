@@ -46,7 +46,84 @@ pub struct ChangeIdentity {
     pub target_base: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+/// Versioned discovery-driven revision of a claim's acceptance criteria (#2036).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClaimCriterionRevision {
+    pub version: u32,
+    pub authority: String,
+    pub impact: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub previous_criteria: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub updated_criteria: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invalidated_proof_refs: Vec<String>,
+    pub recorded_at: String,
+}
+
+/// Lifecycle state of a claim challenge in the convergence loop (#2036).
+#[derive(Clone, Debug, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ClaimChallengeStatus {
+    Open,
+    ResolvedByIndependentEvidence,
+    SupersededByCorrectionAndRetest,
+    ConfirmedFailure,
+    UnresolvedMissingFact,
+}
+
+impl ClaimChallengeStatus {
+    pub fn blocks_support(self) -> bool {
+        matches!(
+            self,
+            Self::Open | Self::ConfirmedFailure | Self::UnresolvedMissingFact
+        )
+    }
+}
+
+/// Recorded challenge or counterexample against an active claim (#2036).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClaimChallenge {
+    pub challenge_id: String,
+    pub challenger: String,
+    #[serde(default)]
+    pub independent_of_author: bool,
+    pub reason: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub counterexample_ref: Option<String>,
+    pub challenged_candidate_revision: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub challenged_criterion_version: Option<u32>,
+    pub status: ClaimChallengeStatus,
+    /// Proof refs that existed before this challenge and are invalidated until reconciled/retested.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invalidated_proof_refs: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolution_evidence_ref: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolved_by_correction_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub missing_fact: Option<String>,
+}
+
+/// Recorded correction + fresh retest superseding a challenged claim (#2036).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClaimCorrection {
+    pub correction_id: String,
+    pub addresses_challenge_id: String,
+    pub previous_candidate_revision: String,
+    pub corrected_candidate_revision: String,
+    pub summary: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub retest_proof_refs: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ActiveClaim {
     pub statement: String,
@@ -54,6 +131,89 @@ pub struct ActiveClaim {
     pub status: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub proof_refs: Vec<String>,
+    /// Human-sourced accepted outcome kept distinct from agent interpretation (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_user_outcome: Option<String>,
+    /// Derived professional duties bound to this claim (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub derived_duties: Vec<String>,
+    /// Agent candidate interpretation distinct from accepted user outcome (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_interpretation: Option<String>,
+    /// Predeclared acceptance criteria governing this claim (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub acceptance_criteria: Vec<String>,
+    /// Authority class of the active acceptance criteria (e.g. `human_accepted`, `agent_candidate`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub criterion_authority: Option<String>,
+    /// Version number of `acceptance_criteria` (incremented on every discovery-driven revision).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub criterion_version: Option<u32>,
+    /// Admissible falsifiers capable of refuting this claim (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub admissible_falsifiers: Vec<String>,
+    /// Producer of the evidence backing this claim (e.g. `independent_ci_or_harness`, `author_written_check`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+    /// Exact candidate revision currently covered by this claim and its proof_refs (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_revision: Option<String>,
+    /// Versioned history of discovery-driven criterion revisions (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub criteria_revisions: Vec<ClaimCriterionRevision>,
+    /// Recorded challenges / counterexamples against this claim (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub challenges: Vec<ClaimChallenge>,
+    /// Recorded corrections + fresh retests superseding challenged revisions (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub corrections: Vec<ClaimCorrection>,
+}
+
+impl ActiveClaim {
+    pub fn has_open_challenges(&self) -> bool {
+        self.challenges.iter().any(|c| c.status.blocks_support())
+    }
+
+    pub fn open_challenge_ids(&self) -> Vec<String> {
+        self.challenges
+            .iter()
+            .filter(|c| c.status.blocks_support())
+            .map(|c| c.challenge_id.clone())
+            .collect()
+    }
+
+    pub fn all_invalidated_proof_refs(&self) -> BTreeSet<String> {
+        let mut refs = BTreeSet::new();
+        for rev in &self.criteria_revisions {
+            for r in &rev.invalidated_proof_refs {
+                refs.insert(r.clone());
+            }
+        }
+        for ch in &self.challenges {
+            for r in &ch.invalidated_proof_refs {
+                refs.insert(r.clone());
+            }
+        }
+        refs
+    }
+}
+
+/// Structured input for recording a claim with full accountability metadata (#2036).
+#[derive(Clone, Debug, Default)]
+pub struct AccountableClaimInput {
+    pub id: String,
+    pub statement: String,
+    pub falsifier: String,
+    pub status: String,
+    pub proof_refs: Vec<String>,
+    pub accepted_user_outcome: Option<String>,
+    pub derived_duties: Vec<String>,
+    pub candidate_interpretation: Option<String>,
+    pub acceptance_criteria: Vec<String>,
+    pub criterion_authority: Option<String>,
+    pub admissible_falsifiers: Vec<String>,
+    pub evidence_producer: Option<String>,
+    pub candidate_revision: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -626,6 +786,132 @@ fn validate_claim(id: &str, claim: &ActiveClaim) -> Result<(), DecapodError> {
         return Err(invalid(
             "Claims require an ID, statement, falsifier, bounded status, and proof references for support",
         ));
+    }
+    let invalidated_refs = claim.all_invalidated_proof_refs();
+    if claim
+        .proof_refs
+        .iter()
+        .any(|reference| invalidated_refs.contains(reference))
+    {
+        return Err(invalid(format!(
+            "STALE_INVALIDATED_PROOF_REF: claim '{id}' reuses a proof reference invalidated by a criterion revision or challenge; execute fresh proof"
+        )));
+    }
+    let mut rev_versions = BTreeSet::new();
+    for rev in &claim.criteria_revisions {
+        if rev.version < 2
+            || !rev_versions.insert(rev.version)
+            || rev.authority.trim().is_empty()
+            || rev.impact.trim().is_empty()
+            || rev.updated_criteria.is_empty()
+            || rev.updated_criteria.iter().any(|c| c.trim().is_empty())
+        {
+            return Err(invalid(format!(
+                "INVALID_CRITERION_REVISION: claim '{id}' has an invalid criterion revision entry"
+            )));
+        }
+    }
+    let mut correction_map: BTreeMap<&str, &ClaimCorrection> = BTreeMap::new();
+    for corr in &claim.corrections {
+        if corr.correction_id.trim().is_empty()
+            || corr.addresses_challenge_id.trim().is_empty()
+            || corr.previous_candidate_revision.trim().is_empty()
+            || corr.corrected_candidate_revision.trim().is_empty()
+            || corr.corrected_candidate_revision == corr.previous_candidate_revision
+            || corr.summary.trim().is_empty()
+            || corr.retest_proof_refs.is_empty()
+            || corr.retest_proof_refs.iter().any(|r| r.trim().is_empty())
+            || correction_map
+                .insert(corr.correction_id.as_str(), corr)
+                .is_some()
+        {
+            return Err(invalid(format!(
+                "INVALID_CLAIM_CORRECTION: claim '{id}' correction '{}' requires a distinct corrected candidate revision and non-empty fresh retest proof refs",
+                corr.correction_id
+            )));
+        }
+    }
+    let mut challenge_ids = BTreeSet::new();
+    for ch in &claim.challenges {
+        if ch.challenge_id.trim().is_empty()
+            || !challenge_ids.insert(ch.challenge_id.as_str())
+            || ch.challenger.trim().is_empty()
+            || ch.reason.trim().is_empty()
+            || ch.challenged_candidate_revision.trim().is_empty()
+        {
+            return Err(invalid(format!(
+                "INVALID_CLAIM_CHALLENGE: claim '{id}' has a malformed or duplicate challenge"
+            )));
+        }
+        match ch.status {
+            ClaimChallengeStatus::Open | ClaimChallengeStatus::ConfirmedFailure => {}
+            ClaimChallengeStatus::UnresolvedMissingFact => {
+                if ch
+                    .missing_fact
+                    .as_deref()
+                    .is_none_or(|fact| fact.trim().is_empty())
+                {
+                    return Err(invalid(format!(
+                        "INVALID_CLAIM_CHALLENGE: unresolved challenge '{}' on claim '{id}' must specify the exact missing_fact",
+                        ch.challenge_id
+                    )));
+                }
+            }
+            ClaimChallengeStatus::ResolvedByIndependentEvidence => {
+                let Some(ev_ref) = ch
+                    .resolution_evidence_ref
+                    .as_deref()
+                    .filter(|s| !s.trim().is_empty())
+                else {
+                    return Err(invalid(format!(
+                        "MISSING_INDEPENDENT_EVIDENCE: resolved challenge '{}' on claim '{id}' requires a non-empty resolution_evidence_ref",
+                        ch.challenge_id
+                    )));
+                };
+                if invalidated_refs.contains(ev_ref) {
+                    return Err(invalid(format!(
+                        "STALE_INVALIDATED_PROOF_REF: challenge '{}' on claim '{id}' cannot be resolved with invalidated proof ref '{ev_ref}'",
+                        ch.challenge_id
+                    )));
+                }
+            }
+            ClaimChallengeStatus::SupersededByCorrectionAndRetest => {
+                let Some(corr_id) = ch
+                    .resolved_by_correction_id
+                    .as_deref()
+                    .filter(|s| !s.trim().is_empty())
+                else {
+                    return Err(invalid(format!(
+                        "MISSING_CORRECTION_PROVENANCE: superseded challenge '{}' on claim '{id}' requires resolved_by_correction_id",
+                        ch.challenge_id
+                    )));
+                };
+                let Some(corr) = correction_map.get(corr_id) else {
+                    return Err(invalid(format!(
+                        "UNKNOWN_CORRECTION_ID: challenge '{}' on claim '{id}' references unknown correction '{corr_id}'",
+                        ch.challenge_id
+                    )));
+                };
+                if corr.addresses_challenge_id != ch.challenge_id
+                    || corr.corrected_candidate_revision == ch.challenged_candidate_revision
+                    || corr
+                        .retest_proof_refs
+                        .iter()
+                        .any(|r| invalidated_refs.contains(r))
+                {
+                    return Err(invalid(format!(
+                        "STALE_PRE_CORRECTION_PROOF: correction '{corr_id}' for challenge '{}' on claim '{id}' must target a new candidate revision with fresh non-invalidated retest proof refs",
+                        ch.challenge_id
+                    )));
+                }
+            }
+        }
+    }
+    if claim.status == "supported" && claim.has_open_challenges() {
+        return Err(invalid(format!(
+            "CLAIM_CHALLENGE_UNRESOLVED: claim '{id}' cannot be marked 'supported' while challenges {:?} remain open or unresolved",
+            claim.open_challenge_ids()
+        )));
     }
     Ok(())
 }
@@ -1596,20 +1882,414 @@ pub fn record_claim(
 ) -> Result<GovernanceDocument, DecapodError> {
     proof_refs.sort();
     proof_refs.dedup();
-    let claim = ActiveClaim {
-        statement: statement.into(),
-        falsifier: falsifier.into(),
-        status: status.into(),
-        proof_refs,
-    };
-    validate_claim(id, &claim)?;
     with_lock(root, || {
         let mut document =
             load(root)?.ok_or_else(|| invalid("Begin a PR before recording claims"))?;
         if document.change.is_none() {
             return Err(invalid("Begin a PR before recording claims"));
         }
+        // Preserve existing accountability metadata, criterion revisions, challenges,
+        // and corrections so paraphrasing or re-recording a claim can never silently
+        // erase an open challenge or re-admit invalidated proof (#2036).
+        let mut claim = document.claims.get(id).cloned().unwrap_or_default();
+        claim.statement = statement.into();
+        claim.falsifier = falsifier.into();
+        claim.status = status.into();
+        claim.proof_refs = proof_refs;
+        validate_claim(id, &claim)?;
         document.claims.insert(id.into(), claim);
+        save(root, &document)?;
+        Ok(document)
+    })
+}
+
+/// Record a claim with explicit accepted-outcome, derived-duty, candidate-interpretation,
+/// predeclared-criteria, admissible-falsifier, and evidence-producer accountability (#2036).
+pub fn record_claim_accountable(
+    root: &Path,
+    mut input: AccountableClaimInput,
+) -> Result<GovernanceDocument, DecapodError> {
+    input.proof_refs.sort();
+    input.proof_refs.dedup();
+    input.derived_duties.sort();
+    input.derived_duties.dedup();
+    input.admissible_falsifiers.sort();
+    input.admissible_falsifiers.dedup();
+    with_lock(root, || {
+        let mut document =
+            load(root)?.ok_or_else(|| invalid("Begin a PR before recording claims"))?;
+        if document.change.is_none() {
+            return Err(invalid("Begin a PR before recording claims"));
+        }
+        let mut claim = document.claims.get(&input.id).cloned().unwrap_or_default();
+        claim.statement = input.statement;
+        claim.falsifier = input.falsifier;
+        claim.status = input.status;
+        claim.proof_refs = input.proof_refs;
+        if input.accepted_user_outcome.is_some() {
+            claim.accepted_user_outcome = input.accepted_user_outcome;
+        }
+        if !input.derived_duties.is_empty() {
+            claim.derived_duties = input.derived_duties;
+        }
+        if input.candidate_interpretation.is_some() {
+            claim.candidate_interpretation = input.candidate_interpretation;
+        }
+        if !input.acceptance_criteria.is_empty() {
+            claim.acceptance_criteria = input.acceptance_criteria;
+            if claim.criterion_version.is_none() {
+                claim.criterion_version = Some(1);
+            }
+        }
+        if input.criterion_authority.is_some() {
+            claim.criterion_authority = input.criterion_authority;
+        }
+        if !input.admissible_falsifiers.is_empty() {
+            claim.admissible_falsifiers = input.admissible_falsifiers;
+        }
+        if input.evidence_producer.is_some() {
+            claim.evidence_producer = input.evidence_producer;
+        }
+        if input.candidate_revision.is_some() {
+            claim.candidate_revision = input.candidate_revision;
+        }
+        validate_claim(&input.id, &claim)?;
+        document.claims.insert(input.id, claim);
+        save(root, &document)?;
+        Ok(document)
+    })
+}
+
+/// Apply a versioned discovery-driven revision to a claim's acceptance criteria (#2036).
+/// Rejects unauthorized agent-only rewrites of human/policy criteria, increments
+/// `criterion_version`, moves all prior `proof_refs` into `invalidated_proof_refs`,
+/// and downgrades `supported` claims to `open` until fresh proof is recorded.
+pub fn revise_claim_criteria(
+    root: &Path,
+    claim_id: &str,
+    updated_criteria: Vec<String>,
+    authority: &str,
+    impact: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    if updated_criteria.is_empty()
+        || updated_criteria.iter().any(|c| c.trim().is_empty())
+        || authority.trim().is_empty()
+        || impact.trim().is_empty()
+    {
+        return Err(invalid(
+            "INVALID_CRITERION_REVISION: criterion revision requires non-empty updated_criteria, authority, and impact",
+        ));
+    }
+    with_lock(root, || {
+        let mut document =
+            load(root)?.ok_or_else(|| invalid("Begin a PR before revising claim criteria"))?;
+        if document.change.is_none() {
+            return Err(invalid("Begin a PR before revising claim criteria"));
+        }
+        let claim = document
+            .claims
+            .get_mut(claim_id)
+            .ok_or_else(|| invalid(format!("Unknown claim '{claim_id}'")))?;
+        let existing_protected = matches!(
+            claim.criterion_authority.as_deref(),
+            Some("human_accepted" | "accepted_base_policy")
+        );
+        let new_protected = matches!(authority, "human_accepted" | "accepted_base_policy");
+        if existing_protected && !new_protected {
+            return Err(invalid(format!(
+                "UNAUTHORIZED_CRITERION_REWRITE: claim '{claim_id}' criteria carry protected authority '{:?}' and cannot be rewritten under '{authority}'",
+                claim.criterion_authority
+            )));
+        }
+        let next_version = claim.criterion_version.unwrap_or(1).saturating_add(1);
+        let invalidated_proof_refs = std::mem::take(&mut claim.proof_refs);
+        let previous_criteria = std::mem::replace(&mut claim.acceptance_criteria, updated_criteria.clone());
+        claim.criterion_version = Some(next_version);
+        claim.criterion_authority = Some(authority.to_string());
+        claim.criteria_revisions.push(ClaimCriterionRevision {
+            version: next_version,
+            authority: authority.to_string(),
+            impact: impact.to_string(),
+            previous_criteria,
+            updated_criteria,
+            invalidated_proof_refs,
+            recorded_at: crate::core::time::now_epoch_z(),
+        });
+        if claim.status == "supported" {
+            claim.status = "open".to_string();
+        }
+        validate_claim(claim_id, claim)?;
+        save(root, &document)?;
+        Ok(document)
+    })
+}
+
+/// Open a challenge or counterexample against an active claim (#2036).
+/// Invalidates current pre-challenge `proof_refs` (preserving them in the challenge's
+/// `invalidated_proof_refs` history) and blocks the claim until resolved by independent
+/// evidence or a recorded correction + fresh retest on an updated candidate revision.
+#[allow(clippy::too_many_arguments)]
+pub fn challenge_claim(
+    root: &Path,
+    claim_id: &str,
+    challenge_id: &str,
+    challenger: &str,
+    independent_of_author: bool,
+    reason: &str,
+    counterexample_ref: Option<String>,
+    challenged_candidate_revision: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    if challenge_id.trim().is_empty()
+        || challenger.trim().is_empty()
+        || reason.trim().is_empty()
+        || challenged_candidate_revision.trim().is_empty()
+    {
+        return Err(invalid(
+            "INVALID_CLAIM_CHALLENGE: challenge requires non-empty challenge_id, challenger, reason, and challenged_candidate_revision",
+        ));
+    }
+    with_lock(root, || {
+        let mut document =
+            load(root)?.ok_or_else(|| invalid("Begin a PR before challenging claims"))?;
+        if document.change.is_none() {
+            return Err(invalid("Begin a PR before challenging claims"));
+        }
+        let claim = document
+            .claims
+            .get_mut(claim_id)
+            .ok_or_else(|| invalid(format!("Unknown claim '{claim_id}'")))?;
+        if claim
+            .challenges
+            .iter()
+            .any(|c| c.challenge_id == challenge_id)
+        {
+            return Err(invalid(format!(
+                "DUPLICATE_CLAIM_CHALLENGE: challenge '{challenge_id}' already exists on claim '{claim_id}'"
+            )));
+        }
+        let invalidated_proof_refs = std::mem::take(&mut claim.proof_refs);
+        claim.challenges.push(ClaimChallenge {
+            challenge_id: challenge_id.to_string(),
+            challenger: challenger.to_string(),
+            independent_of_author,
+            reason: reason.to_string(),
+            counterexample_ref,
+            challenged_candidate_revision: challenged_candidate_revision.to_string(),
+            challenged_criterion_version: claim.criterion_version,
+            status: ClaimChallengeStatus::Open,
+            invalidated_proof_refs,
+            resolution_evidence_ref: None,
+            resolved_by_correction_id: None,
+            missing_fact: None,
+        });
+        claim.status = "blocked".to_string();
+        validate_claim(claim_id, claim)?;
+        save(root, &document)?;
+        Ok(document)
+    })
+}
+
+/// Resolve an open claim challenge with fresh independent reconciling/disproving evidence (#2036).
+/// Critique prose or stale invalidated proof refs cannot clear the challenge.
+pub fn resolve_claim_challenge_with_evidence(
+    root: &Path,
+    claim_id: &str,
+    challenge_id: &str,
+    resolution_evidence_ref: &str,
+    evidence_producer: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    if resolution_evidence_ref.trim().is_empty() || evidence_producer.trim().is_empty() {
+        return Err(invalid(
+            "MISSING_INDEPENDENT_EVIDENCE: resolving a claim challenge requires non-empty resolution_evidence_ref and evidence_producer",
+        ));
+    }
+    if matches!(
+        evidence_producer.to_ascii_lowercase().as_str(),
+        "critique_prose" | "author_assertion" | "model_summary"
+    ) {
+        return Err(invalid(
+            "UNSUPPORTED_EVIDENCE_PRODUCER: critique prose or self-assertion cannot resolve a claim challenge without independent executed evidence",
+        ));
+    }
+    with_lock(root, || {
+        let mut document =
+            load(root)?.ok_or_else(|| invalid("Begin a PR before resolving claim challenges"))?;
+        if document.change.is_none() {
+            return Err(invalid("Begin a PR before resolving claim challenges"));
+        }
+        let claim = document
+            .claims
+            .get_mut(claim_id)
+            .ok_or_else(|| invalid(format!("Unknown claim '{claim_id}'")))?;
+        let invalidated = claim.all_invalidated_proof_refs();
+        if invalidated.contains(resolution_evidence_ref) {
+            return Err(invalid(format!(
+                "STALE_INVALIDATED_PROOF_REF: evidence ref '{resolution_evidence_ref}' was previously invalidated and cannot resolve challenge '{challenge_id}'"
+            )));
+        }
+        let challenge = claim
+            .challenges
+            .iter_mut()
+            .find(|c| c.challenge_id == challenge_id)
+            .ok_or_else(|| {
+                invalid(format!(
+                    "Unknown challenge '{challenge_id}' on claim '{claim_id}'"
+                ))
+            })?;
+        challenge.status = ClaimChallengeStatus::ResolvedByIndependentEvidence;
+        challenge.resolution_evidence_ref = Some(resolution_evidence_ref.to_string());
+        if !claim.proof_refs.iter().any(|r| r == resolution_evidence_ref) {
+            claim.proof_refs.push(resolution_evidence_ref.to_string());
+            claim.proof_refs.sort();
+            claim.proof_refs.dedup();
+        }
+        claim.evidence_producer = Some(evidence_producer.to_string());
+        if !claim.has_open_challenges() {
+            claim.status = "supported".to_string();
+        }
+        validate_claim(claim_id, claim)?;
+        save(root, &document)?;
+        Ok(document)
+    })
+}
+
+/// Record a correction on a new candidate revision plus fresh retest proof refs
+/// to supersede an open challenge (#2036). Stale pre-correction proof refs or
+/// unchanged candidate revisions are rejected.
+#[allow(clippy::too_many_arguments)]
+pub fn correct_and_retest_claim(
+    root: &Path,
+    claim_id: &str,
+    correction_id: &str,
+    addresses_challenge_id: &str,
+    corrected_candidate_revision: &str,
+    summary: &str,
+    mut retest_proof_refs: Vec<String>,
+    evidence_producer: Option<String>,
+) -> Result<GovernanceDocument, DecapodError> {
+    retest_proof_refs.sort();
+    retest_proof_refs.dedup();
+    if correction_id.trim().is_empty()
+        || addresses_challenge_id.trim().is_empty()
+        || corrected_candidate_revision.trim().is_empty()
+        || summary.trim().is_empty()
+        || retest_proof_refs.is_empty()
+        || retest_proof_refs.iter().any(|r| r.trim().is_empty())
+    {
+        return Err(invalid(
+            "INVALID_CLAIM_CORRECTION: correction requires non-empty correction_id, challenge id, corrected_candidate_revision, summary, and fresh retest_proof_refs",
+        ));
+    }
+    with_lock(root, || {
+        let mut document =
+            load(root)?.ok_or_else(|| invalid("Begin a PR before correcting claims"))?;
+        if document.change.is_none() {
+            return Err(invalid("Begin a PR before correcting claims"));
+        }
+        let claim = document
+            .claims
+            .get_mut(claim_id)
+            .ok_or_else(|| invalid(format!("Unknown claim '{claim_id}'")))?;
+        if claim
+            .corrections
+            .iter()
+            .any(|c| c.correction_id == correction_id)
+        {
+            return Err(invalid(format!(
+                "DUPLICATE_CLAIM_CORRECTION: correction '{correction_id}' already exists on claim '{claim_id}'"
+            )));
+        }
+        let invalidated = claim.all_invalidated_proof_refs();
+        if retest_proof_refs.iter().any(|r| invalidated.contains(r)) {
+            return Err(invalid(format!(
+                "STALE_PRE_CORRECTION_PROOF: retest_proof_refs for correction '{correction_id}' cannot reuse invalidated pre-correction proof references"
+            )));
+        }
+        let previous_candidate_revision = {
+            let challenge = claim
+                .challenges
+                .iter()
+                .find(|c| c.challenge_id == addresses_challenge_id)
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "Unknown challenge '{addresses_challenge_id}' on claim '{claim_id}'"
+                    ))
+                })?;
+            if challenge.challenged_candidate_revision == corrected_candidate_revision {
+                return Err(invalid(format!(
+                    "UNCHANGED_CANDIDATE_REVISION: correction '{correction_id}' must reference a new candidate revision distinct from challenged revision '{}'",
+                    challenge.challenged_candidate_revision
+                )));
+            }
+            challenge.challenged_candidate_revision.clone()
+        };
+        claim.corrections.push(ClaimCorrection {
+            correction_id: correction_id.to_string(),
+            addresses_challenge_id: addresses_challenge_id.to_string(),
+            previous_candidate_revision,
+            corrected_candidate_revision: corrected_candidate_revision.to_string(),
+            summary: summary.to_string(),
+            retest_proof_refs: retest_proof_refs.clone(),
+            evidence_producer: evidence_producer.clone(),
+        });
+        if let Some(challenge) = claim
+            .challenges
+            .iter_mut()
+            .find(|c| c.challenge_id == addresses_challenge_id)
+        {
+            challenge.status = ClaimChallengeStatus::SupersededByCorrectionAndRetest;
+            challenge.resolved_by_correction_id = Some(correction_id.to_string());
+        }
+        claim.candidate_revision = Some(corrected_candidate_revision.to_string());
+        claim.proof_refs = retest_proof_refs;
+        if let Some(producer) = evidence_producer {
+            claim.evidence_producer = Some(producer);
+        }
+        if !claim.has_open_challenges() {
+            claim.status = "supported".to_string();
+        }
+        validate_claim(claim_id, claim)?;
+        save(root, &document)?;
+        Ok(document)
+    })
+}
+
+/// Mark a claim challenge as irreducibly unresolved with the exact missing fact
+/// so unknown questions are never tested away or reported as supported (#2036).
+pub fn mark_claim_challenge_unresolved(
+    root: &Path,
+    claim_id: &str,
+    challenge_id: &str,
+    missing_fact: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    if missing_fact.trim().is_empty() {
+        return Err(invalid(
+            "INVALID_CLAIM_CHALLENGE: marking a challenge unresolved requires an explicit missing_fact",
+        ));
+    }
+    with_lock(root, || {
+        let mut document =
+            load(root)?.ok_or_else(|| invalid("Begin a PR before updating claim challenges"))?;
+        if document.change.is_none() {
+            return Err(invalid("Begin a PR before updating claim challenges"));
+        }
+        let claim = document
+            .claims
+            .get_mut(claim_id)
+            .ok_or_else(|| invalid(format!("Unknown claim '{claim_id}'")))?;
+        let challenge = claim
+            .challenges
+            .iter_mut()
+            .find(|c| c.challenge_id == challenge_id)
+            .ok_or_else(|| {
+                invalid(format!(
+                    "Unknown challenge '{challenge_id}' on claim '{claim_id}'"
+                ))
+            })?;
+        challenge.status = ClaimChallengeStatus::UnresolvedMissingFact;
+        challenge.missing_fact = Some(missing_fact.to_string());
+        claim.status = "blocked".to_string();
+        validate_claim(claim_id, claim)?;
         save(root, &document)?;
         Ok(document)
     })
