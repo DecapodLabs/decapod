@@ -1165,6 +1165,11 @@
       "id": "cp-2042-pm01850-spec-reviews",
       "summary": "chore(govern): record post-merge v0.185.0 canonical spec reviews (#2042)",
       "input_digest": "sha256:14a337a725c6bd0c2fa11115d5ce783f5bb940d3393561627ff6bdf787ba3aa1"
+    },
+    {
+      "id": "cp-2042-pm01850-spec-reviews-v2",
+      "summary": "chore(govern): re-record canonical spec reviews after v0.185.0 Dockerfile pin (#2042)",
+      "input_digest": "sha256:7aa08b6b0d88d107f07cc758d6e7d8a0082aaf2c2d05503cfebdd46f83cf1b38"
     }
   ],
   "intents": {
@@ -1211,33 +1216,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with Issue #2042 Cloud MFA browser-handoff architecture, AAL1-to-AAL2 session refresh flow in cloud_client.rs, masked interactive step-up transport in cloud_mfa.rs, and zero-SQLite resume boundaries, reconciled onto origin/master 8fd6a0de1 (v0.185.0).",
+          "reason": "Updated ARCHITECTURE.md with Issue #2042 Cloud MFA browser-handoff architecture, AAL1-to-AAL2 session refresh flow in cloud_client.rs, masked interactive step-up transport in cloud_mfa.rs, and zero-SQLite resume boundaries, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
           "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
-          "reviewed_diff_fingerprint": "b2d28478aad8d6133892efae9fd47a296f31e16a4c182bca40e5d8fbd30befe1",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
           "spec_material_hash": "ba8fb9c4f37524256249391a387d8d0db857ebaa2f1916ef7aeb456751b2751f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with Issue #2042 sanitized CloudAuthDiagnostic surface, browser handoff URL validation, agent config-first/admin-first MFA recovery contracts, and masked interactive TOTP prompt/reconciliation contract, reconciled onto origin/master 8fd6a0de1 (v0.185.0).",
+          "reason": "Updated INTERFACES.md with Issue #2042 sanitized CloudAuthDiagnostic surface, browser handoff URL validation, agent config-first/admin-first MFA recovery contracts, and masked interactive TOTP prompt/reconciliation contract, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
           "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
-          "reviewed_diff_fingerprint": "b2d28478aad8d6133892efae9fd47a296f31e16a4c182bca40e5d8fbd30befe1",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
           "spec_material_hash": "c7605dbd000f1955da8e9f14e1ca28922fa8a1b9e48cb0c90f7c3abf55577884"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with Issue #2042 interactive browser MFA completion and inline polling in decapod init/cloud login, agent operation-id resumption, expired/rejected code retry, and ambiguous verification reconciliation, reconciled onto origin/master 8fd6a0de1 (v0.185.0).",
+          "reason": "Updated OPERATIONS.md with Issue #2042 interactive browser MFA completion and inline polling in decapod init/cloud login, agent operation-id resumption, expired/rejected code retry, and ambiguous verification reconciliation, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
           "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
-          "reviewed_diff_fingerprint": "b2d28478aad8d6133892efae9fd47a296f31e16a4c182bca40e5d8fbd30befe1",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
           "spec_material_hash": "c90b8a912bebef37cd360c8172b3131311e10cc8ebf805e638cea59fd95f0249"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with Issue #2042 terminal secret-non-exposure invariant, otpauth/base32/QR/OTP/token redaction and JSON omission rules, zeroizing MfaCode handling, and negative assertions, reconciled onto origin/master 8fd6a0de1 (v0.185.0).",
+          "reason": "Updated SECURITY.md with Issue #2042 terminal secret-non-exposure invariant, otpauth/base32/QR/OTP/token redaction and JSON omission rules, zeroizing MfaCode handling, and negative assertions, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
           "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
-          "reviewed_diff_fingerprint": "b2d28478aad8d6133892efae9fd47a296f31e16a4c182bca40e5d8fbd30befe1",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
           "spec_material_hash": "4330f37dc288f881c6fb699c196a392a7960cb3e6b3d7256bdbf00349ae3cf77"
         }
       ],
@@ -1249,7 +1254,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796990188Z"
+      "updated_at": "1796995957Z"
     },
     "trajectory": {
       "active_boundaries": [
