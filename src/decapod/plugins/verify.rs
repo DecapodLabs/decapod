@@ -999,9 +999,12 @@ fn strip_error_wrappers(mut current: &str) -> &str {
 }
 
 /// Return true for non-fatal advisory notices emitted to stderr so advisory
-/// prose (such as `VALIDATION_LEASE_TTL_LOW`) is never mistaken for a failure.
+/// prose (such as `VALIDATION_LEASE_TTL_LOW` or `VALIDATION_SESSION_TTL_LOW`)
+/// is never mistaken for a failure.
 fn is_non_blocking_advisory_line(line: &str) -> bool {
-    line.trim_start().starts_with("VALIDATION_LEASE_TTL_LOW:")
+    let trimmed = line.trim_start();
+    trimmed.starts_with("VALIDATION_LEASE_TTL_LOW:")
+        || trimmed.starts_with("VALIDATION_SESSION_TTL_LOW:")
 }
 
 /// Extract canonical labels from bounded structured stderr lines while ignoring

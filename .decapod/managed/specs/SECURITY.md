@@ -1779,7 +1779,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `48a419ff08435b838875e353946ff2d74a1c3c6716ab0332e7d2f5aafa610b66`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1917,3 +1917,8 @@ Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Coo
 - **No circular self-validation:** Removing mandatory human authorization ceremonies does not allow candidate branches to weaken proof obligations or rubber-stamp broken code. Layer A unconditionally rejects profile downgrades (`REQUIRED_PROFILE_DOWNGRADE`), `canonical_local_target` or `non_verification_paths` mutations, target/command/execution weakening, `!ci_only` -> `ci_only` downgrades, and stale digests with no human override. Layer B defeats verifier-tampering attacks structurally by executing Pass 1 with exact `accepted_base_sha` verifier blobs and invoked `package.json` `scripts` overlaid onto a frozen candidate snapshot before Pass 2 runs the candidate contract (`ACCEPTED_BASE_VERIFIER_FAILED` if Pass 1 fails).
 - **Symlink-safe snapshot overlays:** `native_proof::snapshot::overlay_accepted_base_verifiers` verifies `accepted_base_sha` against the snapshot's standalone Git store, rejects symlinks and non-regular objects, writes overlaid files with `O_NOFOLLOW`, and never mutates the source worktree or repository refs.
 - **Preserved `#2043` and `#1776` invariants:** A session authorizes in-scope operation, never self-acceptance, privilege escalation, protected-path erasure, container-isolation downgrade, backend switching, or bypass of externally imposed OS/infrastructure/resource-access boundaries. All `#1776` negative controls (`tests/policy_self_authorization_1776.rs`) remain strictly fail-closed.
+
+### Authenticated Local custody horizon and pre-archival session enforcement (#2083)
+
+- **Fail-closed session timing observation (`src/decapod/core/workspace_diagnostic.rs::local_custody_horizon`)**: Observing `usable_horizon` requires `verify_strict_local_agent_session(root, root, actor, &password)` plus an exact `session.token` match on the checkout's own session record. Unauthenticated callers, wrong passwords, expired sessions, or governance-root fallback records receive `usable_horizon: null` and cannot infer checkout session deadlines.
+- **Session-gated proof archival (`src/decapod/lib.rs::verify_local_session_before_archive`, `archive_workbranch_readiness_with_session`)**: Before archiving a passing Local validation proof, Decapod deduplicates and runs `cleanup_expired_sessions` for the checkout (scoped to that checkout's bound task while leaving active peer worktrees untouched) and verifies that a live Local session still backs the captured session scope. Expired or revoked sessions block archival before any `VERIFICATION` event is appended, while explicit `decapod session release` continues to enforce repository-wide actor revocation across open tasks.

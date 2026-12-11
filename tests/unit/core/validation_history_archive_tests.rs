@@ -782,3 +782,251 @@ fn publication_readiness_survives_active_heartbeat_renewal_and_rejects_custody_r
         "generation rotation must fail PublicationReadiness::verify_current: {err}"
     );
 }
+
+#[test]
+fn session_expiry_revocation_and_renewal_govern_validation_proof_archival() {
+    let _agent_guard =
+        crate::core::todo::test_current_agent_id_guard("session-archival-boundary-agent");
+    let (_temp, repo, store, _accepted_base) = fixture();
+    let agent_id = crate::current_agent_id();
+    let head = git(&repo, &["rev-parse", "HEAD"]);
+    let now_secs = crate::core::time::now_epoch_z()
+        .trim_end_matches('Z')
+        .parse::<u64>()
+        .unwrap();
+
+    // Seed a 7,500s task lease for our test actor.
+    let seeded = todo::renew_claim_lease(&store.root, TASK, &agent_id, Some(7500)).unwrap();
+    assert_eq!(seeded["status"], "ok");
+
+    fs::create_dir_all(repo.join(".decapod/managed/sessions")).unwrap();
+    let session_path = repo
+        .join(".decapod/managed/sessions")
+        .join(format!("{}.json", agent_id.to_ascii_lowercase()));
+    let write_session = |token: &str, expires_at: u64| {
+        fs::write(
+            &session_path,
+            serde_json::to_vec_pretty(&serde_json::json!({
+                "agent_id": agent_id,
+                "token": token,
+                "password_hash": "fixture_hash",
+                "issued_at_epoch_secs": now_secs.saturating_sub(10),
+                "expires_at_epoch_secs": expires_at,
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    };
+
+    let git_program = crate::readiness_installed_tool(&repo, "git").unwrap();
+    let input_identity = crate::core::native_proof::IdentityInputs {
+        root: repo.canonicalize().unwrap(),
+        git_program,
+        repository: "example/archive".into(),
+        base_branch: "master".into(),
+        accepted_base_ref: "refs/heads/master".into(),
+        declared_untracked: std::iter::once(
+            ".decapod/managed/governance-document.lock".to_string(),
+        )
+        .collect(),
+        configuration: [".decapod/config.toml", ".gitignore"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+        workflows: [".gitignore"].into_iter().map(str::to_owned).collect(),
+        candidate_inputs: ["tracked.txt"].into_iter().map(str::to_owned).collect(),
+    };
+    let captured_material = crate::core::native_proof::capture_readonly_identity(
+        &input_identity,
+        &[],
+        crate::core::native_proof::SuiteLimits {
+            timeout: std::time::Duration::from_secs(30),
+            max_checks: 1024,
+            max_hashed_bytes: 2 * 1024 * 1024 * 1024,
+            max_output_bytes: 1024 * 1024,
+            git_output_limit: 1024 * 1024,
+        },
+        &crate::core::bounded_process::Cancellation::default(),
+    )
+    .unwrap();
+    let current_inputs = CurrentEvidenceInputs::capture(
+        &input_identity,
+        &validation_runtime::ExecutionSelection {
+            policy: crate::core::readiness_profile::ExecutionPolicy {
+                buildkite_preflights: false,
+                github_actions_preflights: false,
+                executors: Default::default(),
+            },
+            bindings: Default::default(),
+            native_invocations: Default::default(),
+        },
+    )
+    .unwrap();
+    let laya_cfg = crate::core::laya_readiness::configuration(&repo).unwrap();
+    let governance_bytes = fs::read(repo.join(GOVERNANCE)).unwrap();
+    let raw: Value = serde_json::from_slice(&governance_bytes).unwrap();
+    let raw_trajectory_digest = evidence::digest(&raw["sections"]["trajectory"]).unwrap();
+
+    let make_report = |invocation_id: &str| {
+        let mut completed = test_fixture::record().proof;
+        completed.invocation_id = invocation_id.to_string();
+        completed.material = captured_material.clone();
+        completed.governance_digest = format!("sha256:{:x}", Sha256::digest(&governance_bytes));
+        completed.trajectory_digest = raw_trajectory_digest.clone();
+        completed.suite.before = completed.material.clone();
+        completed.suite.after = completed.material.clone();
+        completed.suite.facts.target_branch = completed.material.base_branch.clone();
+        for result in &mut completed.suite.results {
+            result.identity = completed.material.clone();
+        }
+        completed.suite.expected_plan_digest = completed.expected_plan.digest().unwrap();
+        completed.laya.mode = laya_cfg.mode;
+        completed.laya.binding.configuration_digest = evidence::digest(&laya_cfg).unwrap();
+        completed.laya.binding.material = completed.material.clone();
+        completed.laya.binding.governance_digest = completed.governance_digest.clone();
+        completed.laya.binding.proof_plan_digest = completed.expected_plan.digest().unwrap();
+        completed.laya.binding.evidence_digest = evidence::digest(&completed.suite).unwrap();
+        completed.laya.binding.trajectory_run_id.clear();
+        completed.laya.request_id = evidence::digest(&completed.laya.binding).unwrap();
+        let completed = CompletedReadinessEvidence::from_runtime(
+            &completed.invocation_id,
+            &completed.scope,
+            None,
+            &completed.material,
+            &completed.governance_digest,
+            &completed.trajectory_digest,
+            &completed.expected_plan,
+            &completed.suite,
+            &completed.laya,
+            Some(current_inputs.clone()),
+        )
+        .unwrap();
+        let temp_ev = tempfile::tempdir().unwrap();
+        fs::write(
+            temp_ev.path().join(PROOF_FILE),
+            serde_json::to_vec_pretty(&completed).unwrap(),
+        )
+        .unwrap();
+        let report = ValidationReport {
+            observed_path: crate::core::trajectory::path::Judgment::unavailable(
+                false,
+                "fixture has no path witness",
+            ),
+            ready: true,
+            proof_ready: true,
+            laya_readiness: Some(completed.laya.clone()),
+            scope: validation_runtime::READINESS_SCOPE,
+            target: None,
+            resolved_targets: vec![],
+            agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
+            stage_dispositions: vec![],
+            blockers: vec![],
+            evidence_path: Some(temp_ev.path().to_path_buf()),
+            completed_evidence: Some(completed),
+        };
+        (temp_ev, report)
+    };
+
+    // 1. Short session active at capture time, then revoked/removed before archival:
+    //    must refuse archival without writing any completion record and preserve proof_ready + HEAD.
+    write_session("local_01M9TESTREVOKED0000000000", now_secs + 120);
+    let binding_revoked = capture_task_binding(&store, &repo).unwrap().unwrap();
+    fs::remove_file(&session_path).unwrap();
+    let (_ev_revoked, mut report_revoked) = make_report("inv_session_revoked");
+    crate::archive_workbranch_readiness_with_session(
+        &store,
+        &repo,
+        &agent_id,
+        Some(&binding_revoked),
+        Some(&repo),
+        &mut report_revoked,
+    );
+    assert!(!report_revoked.ready);
+    assert!(report_revoked.proof_ready);
+    assert!(report_revoked.blockers.iter().any(|b| {
+        b.code == "VALIDATION_HISTORY_PERSIST_FAILED"
+            && b.detail.contains("TASK_LEASE_EXPIRED_OR_RELEASED")
+    }));
+    assert!(lookup(&repo, &store, &head).is_err());
+    assert_eq!(git(&repo, &["rev-parse", "HEAD"]), head);
+
+    // 2. Short session expires before archival while the 7,500s task lease still has time left:
+    //    session cleanup runs before archival, clears task lease, refuses archival,
+    //    and preserves recoverable work (HEAD untouched, proof_ready preserved).
+    write_session("local_01M9TESTEXPIRED0000000000", now_secs + 120);
+    let binding_expired = capture_task_binding(&store, &repo).unwrap().unwrap();
+    write_session("local_01M9TESTEXPIRED0000000000", 0);
+    let (_ev_expired, mut report_expired) = make_report("inv_session_expired");
+    crate::archive_workbranch_readiness_with_session(
+        &store,
+        &repo,
+        &agent_id,
+        Some(&binding_expired),
+        Some(&repo),
+        &mut report_expired,
+    );
+    assert!(!report_expired.ready);
+    assert!(report_expired.proof_ready);
+    assert!(report_expired.blockers.iter().any(|b| {
+        b.code == "VALIDATION_HISTORY_PERSIST_FAILED"
+            && b.detail.contains("TASK_LEASE_EXPIRED_OR_RELEASED")
+    }));
+    assert!(
+        !session_path.exists(),
+        "expired session file must be cleaned up"
+    );
+    assert!(lookup(&repo, &store, &head).is_err());
+    assert_eq!(git(&repo, &["rev-parse", "HEAD"]), head);
+
+    // Confirm expired cleanup cleared lease_expires_at and marked lifecycle expired.
+    let db_path = todo::todo_db_path(&store.root);
+    let (assigned_after, lease_after, lifecycle_after): (String, Option<String>, String) =
+        DbBroker::new(&store.root)
+            .with_conn(&db_path, "test", None, "test.read_cleaned", |conn| {
+                conn.query_row(
+                    "SELECT COALESCE(assigned_to,''), lease_expires_at, COALESCE(lease_lifecycle,'') FROM tasks WHERE id = ?1",
+                    db::params![TASK],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .map_err(crate::core::error::DecapodError::from)
+            })
+            .unwrap();
+    assert_eq!(assigned_after, "");
+    assert_eq!(lease_after, None);
+    assert_eq!(lifecycle_after, "expired");
+
+    // 3. Recovery + controlled session transition (renewal before expiry):
+    //    re-establish session, reclaim custody on the unchanged source HEAD, renew session,
+    //    and confirm archival succeeds under current authority.
+    write_session("local_01M9TESTRECOVER0000000000", now_secs + 120);
+    let reclaimed = todo::claim_task_with_lease_local(
+        &store.root,
+        TASK,
+        &agent_id,
+        todo::ClaimMode::Exclusive,
+        Some(7500),
+        None,
+    )
+    .unwrap();
+    assert_eq!(reclaimed["status"], "ok");
+    let binding_recovered = capture_task_binding(&store, &repo).unwrap().unwrap();
+    // Simulate controlled session renewal extending TTL well past the task lease.
+    write_session("local_01M9TESTRENEWED0000000000", now_secs + 14400);
+    let (_ev_ok, mut report_ok) = make_report("inv_session_recovered");
+    crate::archive_workbranch_readiness_with_session(
+        &store,
+        &repo,
+        &agent_id,
+        Some(&binding_recovered),
+        Some(&repo),
+        &mut report_ok,
+    );
+    assert!(
+        report_ok.ready,
+        "archival must succeed under renewed current session custody: {:?}",
+        report_ok.blockers
+    );
+    assert!(report_ok.blockers.is_empty());
+    let persisted = lookup(&repo, &store, &head).unwrap();
+    assert_eq!(persisted.task_binding(), &binding_recovered.task);
+}

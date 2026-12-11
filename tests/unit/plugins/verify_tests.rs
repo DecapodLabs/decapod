@@ -540,7 +540,7 @@ fn scoped_validation_diagnostics_ignore_ttl_low_advisory_and_expose_execution_st
             }]
         }
     });
-    let stderr_warning = b"VALIDATION_LEASE_TTL_LOW: remaining task claim lease (3590s) for 'code_01m7yeeq4kzbm5q8' is shorter than the validation budget (7500s); validation continues without mutating custody, but a lease that expires mid-run fails with VALIDATION_HISTORY_TASK_STALE; run `decapod todo renew --id code_01m7yeeq4kzbm5q8 --lease-seconds 7500` and refresh any workunit/governance checkpoint before running validation\n";
+    let stderr_warning = b"VALIDATION_LEASE_TTL_LOW: remaining task claim lease (3590s) for 'code_01m7yeeq4kzbm5q8' is shorter than the validation budget (7500s); validation continues without mutating custody, but a lease that expires mid-run fails with VALIDATION_HISTORY_TASK_STALE; run `decapod todo renew --id code_01m7yeeq4kzbm5q8 --lease-seconds 7500` and refresh any workunit/governance checkpoint before running validation\nVALIDATION_SESSION_TTL_LOW: the Local session for this checkout has 120s remaining against a 7200s validation budget. Session cleanup can release task custody before proof archival; run `decapod session renew` to extend the checkout session before validation.\n";
 
     let diag = super::extract_safe_validation_diagnostic(
         serde_json::to_string(&child_json).unwrap().as_bytes(),

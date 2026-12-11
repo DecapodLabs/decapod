@@ -10508,6 +10508,9 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 let _ =
                     crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.claim", false);
             }
+            if claim_ok {
+                attach_local_usable_horizon(&mut out, workspace_root, agent_id);
+            }
 
             out
         }
@@ -10531,11 +10534,13 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             let default_agent =
                 env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
             let agent_id = agent.as_deref().unwrap_or(&default_agent);
-            if *heartbeat {
+            let mut out = if *heartbeat {
                 heartbeat_claim_lease(root, id, agent_id, *lease_seconds, None)?
             } else {
                 renew_claim_lease(root, id, agent_id, *lease_seconds)?
-            }
+            };
+            attach_local_usable_horizon(&mut out, workspace_root, agent_id);
+            out
         }
         TodoCommand::Yield { id, agent, reason } => {
             let default_agent =
@@ -11169,6 +11174,30 @@ pub(crate) fn prepare_validated_done_handoff(
     };
     let path = verify::write_prepared_done_handoff(store, request_id, &prepared)?;
     Ok(Some(path))
+}
+
+fn attach_local_usable_horizon(out: &mut serde_json::Value, workspace_root: &Path, agent_id: &str) {
+    let checkout = crate::core::workspace::observe_checkout(workspace_root);
+    if !checkout.registered
+        || !crate::core::workspace::is_admitted_isolated_workspace(workspace_root)
+    {
+        return;
+    }
+    let Some(lease_expires_at) = out
+        .get("result")
+        .and_then(|r| r.get("lease_expires_at"))
+        .cloned()
+    else {
+        return;
+    };
+    if let Some(horizon) = crate::core::workspace_diagnostic::local_custody_horizon(
+        workspace_root,
+        agent_id,
+        &lease_expires_at,
+    ) && let Some(result_obj) = out.get_mut("result").and_then(|r| r.as_object_mut())
+    {
+        result_obj.insert("usable_horizon".to_string(), horizon);
+    }
 }
 
 pub fn is_heartbeat_command(cli: &TodoCli) -> bool {
