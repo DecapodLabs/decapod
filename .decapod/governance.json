@@ -1369,12 +1369,20 @@
     "claim-2108-deterministic-recovery": {
       "statement": "Write-side projection-only reconciliation deterministically recovers managed spec projection, manifest, and governance lineage conflicts using existing governance_document::reconcile_merge and project_specs::refresh_specs_from_codebase, preserves both branches authored prose and signed checkpoint history, surfaces STALE_SPEC_REVIEW and completed steps, and fails closed without mutation on overlapping authored spec edits, reviewed configuration conflicts, source conflicts, or concurrent base advances.",
       "falsifier": "Any loss of authored prose, erased/rewritten checkpoint history, silent auto-resolution of overlapping authored prose or reviewed config, or missed concurrent base advance fails the claim.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_reconcile.rs",
+        "tests/merged_governance_journal_1780.rs"
+      ]
     },
     "claim-2108-readonly-preview": {
       "statement": "Read-only reconciliation preview classifies managed_spec_projection, authored_spec_review, managed_spec_manifest, governance_lineage, reviewed_configuration, and source_conflict paths against immutable base/head commits using a scratch GIT_OBJECT_DIRECTORY without mutating repository objects, index, or working tree.",
       "falsifier": "Any conflict classification mismatch or any change in git count-objects, git ls-files --stage, git status, or MERGE_HEAD after preview fails the claim.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/merged_governance_journal_1780.rs",
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1387,6 +1395,11 @@
       "id": "chk-reconcile-aa0f2f0f1d5c",
       "summary": "merge: reconcile origin/master (aa0f2f0f1d5c) managed spec projections and governance journal",
       "input_digest": "sha256:b0e0cd108b1bffc28a14c8cc72c46a0b655ae4e685cda17482923ca5b789b77f"
+    },
+    {
+      "id": "chk-2108-18-final-governance",
+      "summary": "Record supported claims, trajectory checks, and four canonical spec reviews for #2108",
+      "input_digest": "sha256:5f0801c6166215fa481e23084ecd14cd54075d684469ca38cb4e2136e8038be7"
     }
   ],
   "intents": {
@@ -1428,6 +1441,40 @@
         "cargo test --test merged_governance_journal_1780"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md to document scratch-object read-only merge preview, preview_reconcile_merge, and deterministic projection-only workspace reconciliation in workspace_reconcile.rs (#2108).",
+          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
+          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "spec_material_hash": "d21e7bf7d4a407e5b89b848222b11120482c7a78ff90fa20d053b7918fe4a1e5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md to specify decapod workspace reconcile CLI flags, workspace.reconcile RPC/interop schemas, six conflict family diagnostics, and test coverage (#2108).",
+          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
+          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "spec_material_hash": "b356f92f6fa1c17b3e42dc557225a2f30f72770bde178d3b8ed7ad1a648fa6e3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with the post-merge preview, projection-only recovery, completed-step diagnostics, STALE_SPEC_REVIEW re-review, and validation workflow (#2108).",
+          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
+          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "spec_material_hash": "68cab532fcbdb4e03b0f37369e7e78a314b68ca3fa1504d9f54ab77c1bfa70b9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md to document fail-closed preview isolation, non-mutation on refusal, explicit resolution requirements for overlapping specs/reviewed config/authority drift, and concurrent base-advance abort semantics (#2108).",
+          "reviewed_code_fingerprint": "063cdc4af53e44b5cfc5a34122d1f2107b2abaf10611b08539372c7fcdc720cb",
+          "reviewed_diff_fingerprint": "1917afeb25c74431f7299e5cb325e9e98c96de72ce3a2e3a1d7003e48482348b",
+          "spec_material_hash": "f5f20175e61d610b71672b5fce05be2687f21740760bede02d0df1c67c7c2c5d"
+        }
+      ],
       "state": "DRAFT",
       "stop_conditions": [],
       "title": "Recover managed spec projection conflicts after an accepted merge (#2108)",
@@ -1436,14 +1483,39 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796949003Z"
+      "updated_at": "1796952517Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a1205bed0430b79a2666f5e65f2e8dcb9ff87da859d8787dc036a368b6affa26",
-      "checks": [],
+      "artifact_hash": "sha256:847eecf3d4f5fd88964d5c874dd40da7b3686198b79f3b9f2d7d19e31bf1a3e6",
+      "checks": [
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_reconcile_integration_tests",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_reconcile_unit_tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1465,10 +1537,17 @@
             "intent_id": "intent:change_01M9H7RNFW0SH02RQ9F1429EVP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9H7RNM5TJTVA0QVDPF2FZGT",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9H7RNFW0SH02RQ9F1429EVP",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9H7RNM5TJTVA0QVDPF2FZGT": {
@@ -1494,6 +1573,41 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/governance_document/merge_reconcile.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/workspace_reconcile.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "tests/merged_governance_journal_1780.rs",
+                  "docs/agent/config-schema.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "workspace_reconcile_unit_tests",
+                  "workspace_reconcile_integration_tests",
+                  "doc_alignment",
+                  "interop_conformance"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1512,7 +1626,24 @@
         "tests/merged_governance_journal_1780.rs"
       ],
       "intent_id": "intent:change_01M9H7RNFW0SH02RQ9F1429EVP",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/config-schema.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/governance_document.rs",
+        "src/decapod/core/governance_document/merge_reconcile.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_reconcile.rs",
+        "src/decapod/lib.rs",
+        "tests/merged_governance_journal_1780.rs",
+        "tests/unit/core/workspace_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
