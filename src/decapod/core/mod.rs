@@ -59,6 +59,7 @@ pub mod entrypoint_integrity;
 pub mod epistemic_claims;
 pub mod error;
 pub mod events;
+pub mod evidence_query;
 pub mod external_action;
 pub mod fleet_coord;
 pub mod flight_recorder;
