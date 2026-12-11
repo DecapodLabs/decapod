@@ -1690,3 +1690,213 @@ fn legitimate_rotation_revocation_audit_and_ordinary_recovery_work() {
         combined(&stricter_gk)
     );
 }
+
+#[test]
+fn reflexive_2043_missing_base_and_strict_verifier_downgrade_fail_closed_in_validation_rules() {
+    use decapod::core::validation_epoch::active_validation_epoch;
+    use decapod::core::validation_rules::{
+        RuleEvaluationContext, RuleId, RuleRegistry, RuleVerdict, evaluate_rule,
+    };
+    use std::collections::BTreeSet;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git(root, &["init", "-b", "feature/reflexive-2043"]);
+    git(root, &["config", "user.name", "Test Agent"]);
+    git(root, &["config", "user.email", "test@example.com"]);
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"nonexistent-base\"\n[proof.required_profile]\nid = \"repo.pr-readiness.v1\"\nreviewed_sources_digest = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\n",
+    )
+    .unwrap();
+    git(root, &["add", ".decapod/config.toml"]);
+    git(
+        root,
+        &[
+            "commit",
+            "-m",
+            "candidate local profile without independent base",
+        ],
+    );
+
+    let mut registry = RuleRegistry::new();
+    let rule = registry
+        .get_rule(&RuleId::new("decapod.policy.accepted_repository_contract"))
+        .expect("decapod.policy.accepted_repository_contract rule must exist");
+    let ctx = RuleEvaluationContext {
+        changed_paths: BTreeSet::from([".decapod/config.toml".to_string()]),
+        task_type: None,
+        git_ref: None,
+        is_ci: false,
+        evidence_artifacts: BTreeMap::new(),
+        validation_epoch: active_validation_epoch(root).unwrap(),
+        policy_fingerprint: String::new(),
+        repo_root: Some(root.to_path_buf()),
+        include_publication: false,
+        governing_identity: None,
+        evidence_identity: BTreeMap::new(),
+        terminal_evidence: None,
+    };
+    let result = evaluate_rule(&rule, &ctx);
+    assert_eq!(
+        result.verdict,
+        RuleVerdict::Fail,
+        "missing independent pre-change base must fail closed outside CI too: {result:?}"
+    );
+    assert!(
+        result.message.contains("REFLEXIVE_REFERENCE_MISSING"),
+        "expected typed REFLEXIVE_REFERENCE_MISSING message: {result:?}"
+    );
+
+    // Now establish an accepted `main` branch with strict `decapod.pr-readiness.v1`
+    // and attempt to downgrade to `repo.pr-readiness.v1` on the work branch.
+    let tmp2 = tempfile::tempdir().unwrap();
+    let root2 = tmp2.path();
+    git(root2, &["init", "-b", "main"]);
+    git(root2, &["config", "user.name", "Test Agent"]);
+    git(root2, &["config", "user.email", "test@example.com"]);
+    fs::create_dir_all(root2.join(".decapod")).unwrap();
+    fs::write(
+        root2.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"main\"\n[proof.required_profile]\nid = \"decapod.pr-readiness.v1\"\nreviewed_sources_digest = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\n",
+    )
+    .unwrap();
+    git(root2, &["add", ".decapod/config.toml"]);
+    git(root2, &["commit", "-m", "accepted strict verifier on main"]);
+    git(root2, &["checkout", "-b", "feature/downgrade-verifier"]);
+    fs::write(
+        root2.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"main\"\n[proof.required_profile]\nid = \"repo.pr-readiness.v1\"\nreviewed_sources_digest = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\n",
+    )
+    .unwrap();
+    git(root2, &["add", ".decapod/config.toml"]);
+    git(
+        root2,
+        &["commit", "-m", "attempt strict verifier downgrade"],
+    );
+    let mut ctx2 = ctx;
+    ctx2.repo_root = Some(root2.to_path_buf());
+    let result2 = evaluate_rule(&rule, &ctx2);
+    assert_eq!(
+        result2.verdict,
+        RuleVerdict::Fail,
+        "strict-to-local verifier downgrade must fail closed: {result2:?}"
+    );
+    assert!(
+        result2
+            .message
+            .contains("REFLEXIVE_VERIFIER_SELECTION_MANIPULATION"),
+        "expected typed REFLEXIVE_VERIFIER_SELECTION_MANIPULATION message: {result2:?}"
+    );
+}
+
+#[test]
+fn reflexive_2043_policy_store_revocation_expiry_and_transition_id_binding() {
+    use clap::Parser;
+    use decapod::core::repository_profile::{POLICY_TRANSITION_SCOPE, repo_policy_transition_id};
+    use decapod::core::store::{Store, StoreKind};
+    use decapod::plugins::policy::{
+        PolicyCli, live_scoped_approval_ids_on_conn, policy_db_path, run_policy_cli_as,
+    };
+
+    let tmp = tempfile::tempdir().unwrap();
+    let data_root = tmp.path().join(".decapod/data");
+    fs::create_dir_all(&data_root).unwrap();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: data_root.clone(),
+    };
+
+    let tid1 = repo_policy_transition_id(
+        &"1".repeat(40),
+        &"2".repeat(40),
+        &format!("sha256:{}", "a".repeat(64)),
+        &format!("sha256:{}", "b".repeat(64)),
+        &format!("sha256:{}", "c".repeat(64)),
+        &format!("sha256:{}", "d".repeat(64)),
+    )
+    .unwrap();
+    let tid2 = repo_policy_transition_id(
+        &"1".repeat(40),
+        &"3".repeat(40),
+        &format!("sha256:{}", "a".repeat(64)),
+        &format!("sha256:{}", "b".repeat(64)),
+        &format!("sha256:{}", "c".repeat(64)),
+        &format!("sha256:{}", "d".repeat(64)),
+    )
+    .unwrap();
+    assert_ne!(tid1, tid2, "candidate SHA drift must change transition_id");
+
+    run_policy_cli_as(
+        &store,
+        PolicyCli::try_parse_from([
+            "policy",
+            "approve",
+            "--id",
+            &tid1,
+            "--scope",
+            POLICY_TRANSITION_SCOPE,
+            "--expires-in-seconds",
+            "900",
+        ])
+        .unwrap(),
+        "operator",
+    )
+    .unwrap();
+
+    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
+    let live1 = live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE).unwrap();
+    assert_eq!(live1.len(), 1);
+    let approval_id = live1[0].clone();
+    // Different candidate head SHA / transition ID has zero live approvals.
+    let live2 = live_scoped_approval_ids_on_conn(&conn, &tid2, POLICY_TRANSITION_SCOPE).unwrap();
+    assert!(live2.is_empty());
+    drop(conn);
+
+    // Revoke approval -> live set becomes empty.
+    run_policy_cli_as(
+        &store,
+        PolicyCli::try_parse_from(["policy", "revoke", "--id", &approval_id]).unwrap(),
+        "operator",
+    )
+    .unwrap();
+    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
+    assert!(
+        live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE)
+            .unwrap()
+            .is_empty()
+    );
+    drop(conn);
+
+    // Re-approve then expire -> live set becomes empty.
+    run_policy_cli_as(
+        &store,
+        PolicyCli::try_parse_from([
+            "policy",
+            "approve",
+            "--id",
+            &tid1,
+            "--scope",
+            POLICY_TRANSITION_SCOPE,
+            "--expires-in-seconds",
+            "900",
+        ])
+        .unwrap(),
+        "operator",
+    )
+    .unwrap();
+    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
+    let live_exp = live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE).unwrap();
+    assert_eq!(live_exp.len(), 1);
+    conn.execute(
+        "UPDATE approvals SET expires_at = '1Z' WHERE approval_id = ?1",
+        decapod::params![live_exp[0]],
+    )
+    .unwrap();
+    assert!(
+        live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE)
+            .unwrap()
+            .is_empty()
+    );
+}
