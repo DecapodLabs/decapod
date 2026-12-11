@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.184.1](https://github.com/DecapodLabs/decapod/compare/v0.184.0...v0.184.1) - 2026-12-11
+
+### Fixed
+
+- *(workspace)* scrub ambient Git overrides in readiness Git helpers ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(history)* allow benign ambient harness GIT_CONFIG_* defaults ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+
+### Other
+
+- *(govern)* refresh canonical spec reviews after v0.184.0 projections ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(specs)* refresh .manifest.json pin for v0.184.0 ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(release)* refresh Dockerfile.decapod pin for v0.184.0 ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(govern)* record post-v0.184.0 canonical spec reviews for #2356
+- reconcile origin/master (v0.184.0 #2355) into #2356 with checkpoint
+- *(govern)* record post-merge canonical spec reviews for #2356
+- reconcile origin/master ([#2348](https://github.com/DecapodLabs/decapod/pull/2348)) into #2356 with checkpoint
+- *(govern)* record #2356 spec reviews, claim evidence, trajectory, and final checkpoint
+- *(specs)* refresh VALIDATION.md for #2356
+- *(specs)* refresh SEMANTICS.md for #2356
+- *(specs)* refresh README.md for #2356
+- *(specs)* refresh OPERATIONS.md for #2356
+- *(specs)* refresh INTERFACES.md for #2356
+- *(specs)* refresh INTENT.md for #2356
+- *(specs)* update SECURITY.md for ambient Git config trust boundary ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(specs)* update ARCHITECTURE.md for ambient Git config handling ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(specs)* refresh .manifest.json for #2356
+- *(validate)* verify safe ambient GIT_CONFIG_* passes and unsafe fails ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(workspace)* verify ambient Git override scrubbing on readiness helpers ([#2356](https://github.com/DecapodLabs/decapod/pull/2356))
+- *(govern)* initialize #2356 governance journal, plan, and claim
+
 ## [0.184.0](https://github.com/DecapodLabs/decapod/compare/v0.183.0...v0.184.0) - 2026-12-10
 
 ### Added
