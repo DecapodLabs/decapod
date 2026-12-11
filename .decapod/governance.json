@@ -1135,6 +1135,11 @@
       "id": "chk_unified_49_gov_final3",
       "summary": "chore(governance): refresh spec reviews after binary-size trim (#2380)",
       "input_digest": "sha256:612c2418c244b8c2a9ce0575f97094eb917a516f0c46cf85c559abd690361a84"
+    },
+    {
+      "id": "chk_unified_62_gov_final4",
+      "summary": "chore(governance): refresh spec reviews after second binary-size trim (#2380)",
+      "input_digest": "sha256:daf9b1360c7d8cc5b2158a0f892f36fb4131c089c9d87d722db1fb1ffa072b3e"
     }
   ],
   "intents": {
@@ -1178,33 +1183,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed fingerprint after trimming test-only Anneal fixtures and unused Deserialize derives to stay well under the 128 MiB setup-bazel artifact bound.",
-          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
-          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
+          "reason": "Refreshed fingerprint after trimming unused Serialize/PartialEq/Clone derives to bring bazel-bin/decapod comfortably below 128 MiB.",
+          "reviewed_code_fingerprint": "3f4b1408e66c52539de291f71e1b4e73aada5226309a68f67cce2f6d1804f2d4",
+          "reviewed_diff_fingerprint": "3d7a8129ddaa01c5d0fc24a68b1ccd7e141afa4bd74664e82f0381b97730e315",
           "spec_material_hash": "8276afaccc8ba275bc06849083d8b9b326e0d964b574121c498fc0f6159b3dda"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed fingerprint after trimming unused Deserialize derives on output-only verification structs; public APIs and JSON output schemas unchanged.",
-          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
-          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
+          "reason": "Refreshed fingerprint after trimming unused internal derives; all CLI/RPC/JSON contracts unchanged.",
+          "reviewed_code_fingerprint": "3f4b1408e66c52539de291f71e1b4e73aada5226309a68f67cce2f6d1804f2d4",
+          "reviewed_diff_fingerprint": "3d7a8129ddaa01c5d0fc24a68b1ccd7e141afa4bd74664e82f0381b97730e315",
           "spec_material_hash": "4ac658c9f1518ab7f128f7470667e71c041a6fb103da21416a67405ee6d009d8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed fingerprint after binary-size trim; verification-lane operational workflow unchanged.",
-          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
-          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
+          "reason": "Refreshed fingerprint after binary-size trim; operational behavior unchanged.",
+          "reviewed_code_fingerprint": "3f4b1408e66c52539de291f71e1b4e73aada5226309a68f67cce2f6d1804f2d4",
+          "reviewed_diff_fingerprint": "3d7a8129ddaa01c5d0fc24a68b1ccd7e141afa4bd74664e82f0381b97730e315",
           "spec_material_hash": "f46a931a7ce734ad4a051ba4e05856366feefb43ce932208313f3554df79c97d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed fingerprint after binary-size trim; all anti-self-authorization, non-conflation, and fail-closed guarantees unchanged.",
-          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
-          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
+          "reason": "Refreshed fingerprint after binary-size trim; all security boundaries unchanged.",
+          "reviewed_code_fingerprint": "3f4b1408e66c52539de291f71e1b4e73aada5226309a68f67cce2f6d1804f2d4",
+          "reviewed_diff_fingerprint": "3d7a8129ddaa01c5d0fc24a68b1ccd7e141afa4bd74664e82f0381b97730e315",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
@@ -1216,7 +1221,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796992225Z"
+      "updated_at": "1796997234Z"
     },
     "trajectory": {
       "active_boundaries": [
