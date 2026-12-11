@@ -1410,6 +1410,11 @@
       "id": "chk-2108-post-0d3b5f14a-reviews",
       "summary": "Record post-merge canonical spec reviews after origin/master 0d3b5f14a (#2108)",
       "input_digest": "sha256:2331d39a641cec7d3e05f5902d00d5272fd46e85282be41e52a11b3f76218461"
+    },
+    {
+      "id": "chk-2108-v01841-spec-reviews",
+      "summary": "Record canonical spec reviews after v0.184.1 Dockerfile and manifest refresh (#2108)",
+      "input_digest": "sha256:116cc6ded446e5757badb75c122b989fcbdf1283436b110a873c7b0a7adc9e8d"
     }
   ],
   "intents": {
@@ -1455,33 +1460,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified #2108 architecture specs against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reason": "Verified #2108 architecture specs against final post-v0.184.1 projection bytes (scratch-object merge preview, preview_reconcile_merge, deterministic recovery).",
           "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
-          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
+          "reviewed_diff_fingerprint": "ed42602e4a027c89d119a1bfc44c94eeae3fa2df5b8be460bdb5af6e4e710921",
           "spec_material_hash": "d21e7bf7d4a407e5b89b848222b11120482c7a78ff90fa20d053b7918fe4a1e5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified #2108 CLI/RPC/preflight interface specs against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reason": "Verified #2108 CLI/RPC/preflight interface specs against final post-v0.184.1 projection bytes (decapod workspace reconcile, workspace.reconcile, six conflict families).",
           "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
-          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
+          "reviewed_diff_fingerprint": "ed42602e4a027c89d119a1bfc44c94eeae3fa2df5b8be460bdb5af6e4e710921",
           "spec_material_hash": "b356f92f6fa1c17b3e42dc557225a2f30f72770bde178d3b8ed7ad1a648fa6e3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified #2108 reconciliation workflow operations specs against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reason": "Verified #2108 reconciliation workflow operations specs against final post-v0.184.1 projection bytes (preview, apply, completed_steps, STALE_SPEC_REVIEW re-review).",
           "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
-          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
+          "reviewed_diff_fingerprint": "ed42602e4a027c89d119a1bfc44c94eeae3fa2df5b8be460bdb5af6e4e710921",
           "spec_material_hash": "68cab532fcbdb4e03b0f37369e7e78a314b68ca3fa1504d9f54ab77c1bfa70b9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified #2108 fail-closed security boundaries against current merged bytes after origin/master 0d3b5f14a (v0.184.1) merge.",
+          "reason": "Verified #2108 fail-closed security boundaries against final post-v0.184.1 projection bytes (zero side effects on preview/refusal, explicit resolution on overlap/config/base advance).",
           "reviewed_code_fingerprint": "17d21970ae29a76351d656f222f21f18291450b662908cb6cb82d94f7005ac50",
-          "reviewed_diff_fingerprint": "212e8a6a68269f04f5ef01a30ee7a0006a88269281070e4d8482348e22e33807",
+          "reviewed_diff_fingerprint": "ed42602e4a027c89d119a1bfc44c94eeae3fa2df5b8be460bdb5af6e4e710921",
           "spec_material_hash": "f5f20175e61d610b71672b5fce05be2687f21740760bede02d0df1c67c7c2c5d"
         }
       ],
@@ -1493,7 +1498,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796954534Z"
+      "updated_at": "1796957147Z"
     },
     "trajectory": {
       "active_boundaries": [
