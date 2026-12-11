@@ -1,3 +1,11 @@
+## Sender-Bound Cloud Consent Request and Readback Verification (#2322)
+
+- **Unit tests (`src/decapod/core/repository_policy_approval.rs`, `cargo test --lib transition_approval`, `7/7` passed)**: Covers `validate_consent_url` rejection of HTTP, userinfo, fragments, oversized URLs, credential/grant query parameters, and mismatched `request_id`; `extract_live_decision` attribution (`actor_account_id` and `approved_by`) and fail-closed checks on expiry, generation mismatch, and candidate commit mismatch; and `evaluate_poll_response` across `pending`, client-detected `expired`, `denied`, `superseded`, `authorized` (requiring independent live resolution), revoked authority (`live_valid = false`), and `uncertain`.
+- **Adversarial end-to-end CLI integration suite (`tests/cloud_consent_request_2322.rs`, `cargo test --test cloud_consent_request_2322`, `3/3` passed)**: Exercises the compiled `decapod` CLI binary against a loopback Propodus `#570`-faithful authorized service fixture enforcing real Ed25519 DPoP verification (`verify_dpop_proof`), distinct requesting agent sessions (`agent-a` vs `agent-b`), and a separate human maintainer decision-making session (`POST /functions/v1/decapod-onboarding/governance-decisions` with `MAINTAINER_HUMAN_JWT`, rejecting DPoP with `403 mfa_step_up_required`) with zero human CLI commands:
+  - `agent_consent_request_lost_response_reconciliation_and_sender_bound_consumption`: verifies lost-response `uncertain` outcome preserving `operation_id`, idempotent `--request-id` reconciliation (`reused_existing: true`, bounded confirmation link, `grant_carried: false`, single server row), `pending` refusal (`CLOUD_CONSENT_PENDING`), distinct maintainer authorization, cross-account sender isolation (`agent-b` rejected), `poll` + `consume --cloud-request-id` + `consume --cloud-lookup` without creating `.decapod/data/decapod.db`, and fail-closed rejection after provider-authority revocation (`CLOUD_CONSENT_AUTHORITY_INVALID`).
+  - `adversarial_outcomes_denied_expired_superseded_uncertain_and_tampering`: verifies `denied` (`CLOUD_CONSENT_DENIED`), `expired` (`CLOUD_CONSENT_EXPIRED`), `superseded` + authority-generation rotation (`CLOUD_CONSENT_SUPERSEDED`), `uncertain` poll/consume (`CLOUD_CONSENT_UNCERTAIN`), tampered candidate commit (`CLOUD_CONSENT_BINDING_MISMATCH`), and credential-bearing `consent_url` (`CLOUD_CONSENT_LINK_INVALID`).
+  - `preserves_local_approval_and_historical_receipt_behavior`: verifies historical `--cloud-decision-id` (`verify_decision` over `propodus_governance_agent_v1`) and Local-backend Ed25519 signed receipt consumption (`--receipt`) remain intact.
+
 ## Pull-Request CI Fixture Isolation for Machine-Adjudicated Transitions (#2294, #1949)
 
 - `core::validation_rules::tests::accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony` (`src/decapod/core/validation_rules.rs`) explicitly binds `ApprovalInput.ci_target = Some("main")` when evaluating its `fresh-ci` `main`-branched fixture under `context.is_ci = true`, preventing ambient pull-request runner `GITHUB_BASE_REF=master` environment variables from leaking into unit test evaluation while preserving production `ApprovalInput::from_environment(context.is_ci)` resolution.
@@ -3039,15 +3047,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (203): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+187 more)
+- Integration test targets (204): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+188 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `8cc59c5e16c9afab286bbd04358b60c22001fdf4a58995eb97409dcbb02b512a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
