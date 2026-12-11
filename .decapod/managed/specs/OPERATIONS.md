@@ -1,5 +1,11 @@
 # Operations
 
+## Running and Inspecting the Independent Deterministic Verification Lane (#2380)
+
+- **Zero impact on unconfigured repositories and ordinary validation**: Unconfigured repositories run `decapod init` and `decapod validate` identically with zero extra toolchains, zero network downloads, zero new CI checks, and zero background daemons. Run `decapod qa verify lane capabilities --json` (or RPC `verify.lane.capabilities`) offline to inspect pinned provider readiness (`anneal` commit `f0489d845663878455604fc70e83fcebf484de7a`, `tear` commit `0ec1fd441f5b0ab795ccaf195c20804da3d31a1a`), host platform support, SHA-256 binary verification, and explicit TCB/spec review limitations.
+- **Explicit bounded execution, inspection, and deterministic replay**: Invoke `decapod qa verify lane run --obligation <json> [--config <json>] [--observation <json>] --json` to adjudicate and persist evidence into `.decapod/data/decapod.db` (`events/verification`). Use `decapod qa verify lane inspect --evidence-id <id> [--context <json>] --json` to verify digest integrity and dependency applicability (detecting stale commit/tree/property/model/config/toolchain/provider or revoked custody), and `decapod qa verify lane replay --evidence-id <id> [--observation <json>] --json` to confirm replayability without conflating reproducibility with behavioral correctness or release readiness.
+- **Companion provider pilots**: Actual Rust/Lean Anneal and bounded Tear implementation pilots are tracked separately in companion issues `#2381` and `#2382`; experimental provider results remain non-blocking until independently qualified.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,8 +605,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `efd1a458657500073e8a705c4f4c1af0bacc6e2598dd04fce21edb1cf0433d62`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
