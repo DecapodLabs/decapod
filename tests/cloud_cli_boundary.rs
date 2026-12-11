@@ -159,42 +159,69 @@ fn cloud_project() -> TempDir {
     project
 }
 
-#[test]
-fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
-    let machine = tempfile::tempdir().unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(machine.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+static CLOUD_ENV_LOCK: Mutex<()> = Mutex::new(());
+
+struct ScopedCloudEnv {
+    prev_config: Option<std::ffi::OsString>,
+    prev_data: Option<std::ffi::OsString>,
+    prev_custody: Option<std::ffi::OsString>,
+    custody_dir: std::path::PathBuf,
+    _machine: TempDir,
+    _lock: std::sync::MutexGuard<'static, ()>,
+}
+
+impl ScopedCloudEnv {
+    fn enter() -> Self {
+        let lock = CLOUD_ENV_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let machine = tempfile::tempdir().unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(machine.path(), std::fs::Permissions::from_mode(0o700))
+                .unwrap();
+        }
+        let prev_config = std::env::var_os("XDG_CONFIG_HOME");
+        let prev_data = std::env::var_os("XDG_DATA_HOME");
+        let prev_custody = std::env::var_os("DECAPOD_CLOUD_CUSTODY_DIR");
+        let custody_dir = machine.path().join("cloud-custody");
+        unsafe {
+            std::env::set_var("XDG_CONFIG_HOME", machine.path());
+            std::env::set_var("XDG_DATA_HOME", machine.path());
+            std::env::set_var("DECAPOD_CLOUD_CUSTODY_DIR", &custody_dir);
+        }
+        Self {
+            prev_config,
+            prev_data,
+            prev_custody,
+            custody_dir,
+            _machine: machine,
+            _lock: lock,
+        }
     }
-    let prev_config = std::env::var_os("XDG_CONFIG_HOME");
-    let prev_data = std::env::var_os("XDG_DATA_HOME");
-    struct RestoreXdg {
-        prev_config: Option<std::ffi::OsString>,
-        prev_data: Option<std::ffi::OsString>,
-    }
-    impl Drop for RestoreXdg {
-        fn drop(&mut self) {
-            unsafe {
-                match &self.prev_config {
-                    Some(v) => std::env::set_var("XDG_CONFIG_HOME", v),
-                    None => std::env::remove_var("XDG_CONFIG_HOME"),
-                }
-                match &self.prev_data {
-                    Some(v) => std::env::set_var("XDG_DATA_HOME", v),
-                    None => std::env::remove_var("XDG_DATA_HOME"),
+}
+
+impl Drop for ScopedCloudEnv {
+    fn drop(&mut self) {
+        unsafe {
+            for (key, val) in [
+                ("XDG_CONFIG_HOME", &self.prev_config),
+                ("XDG_DATA_HOME", &self.prev_data),
+                ("DECAPOD_CLOUD_CUSTODY_DIR", &self.prev_custody),
+            ] {
+                match val {
+                    Some(v) => std::env::set_var(key, v),
+                    None => std::env::remove_var(key),
                 }
             }
         }
     }
-    let _restore_xdg = RestoreXdg {
-        prev_config,
-        prev_data,
-    };
-    unsafe {
-        std::env::set_var("XDG_CONFIG_HOME", machine.path());
-        std::env::set_var("XDG_DATA_HOME", machine.path());
-    }
+}
+
+#[test]
+fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
+    let _cloud_env = ScopedCloudEnv::enter();
     let project = cloud_project();
     let data_root = project.path().join(".decapod/data");
     let todo_db = data_root.join("decapod.db");
@@ -381,47 +408,8 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
 fn hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate() {
     use decapod::core::cloud_workspace::{CloudCustodyRecord, CloudCustodyStore};
 
-    let machine = tempfile::tempdir().unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(machine.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
-    }
-    let prev_config = std::env::var_os("XDG_CONFIG_HOME");
-    let prev_data = std::env::var_os("XDG_DATA_HOME");
-    let prev_custody = std::env::var_os("DECAPOD_CLOUD_CUSTODY_DIR");
-    struct RestoreEnv {
-        prev_config: Option<std::ffi::OsString>,
-        prev_data: Option<std::ffi::OsString>,
-        prev_custody: Option<std::ffi::OsString>,
-    }
-    impl Drop for RestoreEnv {
-        fn drop(&mut self) {
-            unsafe {
-                for (key, val) in [
-                    ("XDG_CONFIG_HOME", &self.prev_config),
-                    ("XDG_DATA_HOME", &self.prev_data),
-                    ("DECAPOD_CLOUD_CUSTODY_DIR", &self.prev_custody),
-                ] {
-                    match val {
-                        Some(v) => std::env::set_var(key, v),
-                        None => std::env::remove_var(key),
-                    }
-                }
-            }
-        }
-    }
-    let _restore_env = RestoreEnv {
-        prev_config,
-        prev_data,
-        prev_custody,
-    };
-    let custody_dir = machine.path().join("cloud-custody");
-    unsafe {
-        std::env::set_var("XDG_CONFIG_HOME", machine.path());
-        std::env::set_var("XDG_DATA_HOME", machine.path());
-        std::env::set_var("DECAPOD_CLOUD_CUSTODY_DIR", &custody_dir);
-    }
+    let cloud_env = ScopedCloudEnv::enter();
+    let custody_dir = cloud_env.custody_dir.clone();
 
     let project = cloud_project();
     let data_root = project.path().join(".decapod/data");
