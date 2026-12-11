@@ -1,3 +1,13 @@
+## Opt-In Google Anneal Verification Evidence & Qualification Interfaces (#2381, #2380)
+
+- **Versioned schemas & Rust APIs (`src/decapod/core/anneal_pilot.rs`)**:
+  - Exports `ANNEAL_PROPERTY_SPEC_SCHEMA` (`"decapod.anneal-property-spec.v1"`), `ANNEAL_EVIDENCE_ENVELOPE_SCHEMA` (`"decapod.anneal-evidence-envelope.v1"`), `ANNEAL_QUALIFICATION_REPORT_SCHEMA` (`"decapod.anneal-qualification-report.v1"`), and `ANNEAL_RUNNER_ATTESTATION_DOMAIN` (`"decapod.anneal-runner-attestation.v1"`), along with pinned upstream constants (`ANNEAL_PINNED_COMMIT`, `ANNEAL_PINNED_VERSION`, `ANNEAL_PINNED_LEAN_TOOLCHAIN`, `ANNEAL_SUPPORTED_TARGET`, `ANNEAL_SUPPORTED_PROFILE`, `ANNEAL_RECEIPT_SCHEMA_VERSION = 3`, `ANNEAL_SPECIFICATION_MANIFEST_VERSION = 2`).
+  - Inventory & property APIs: `pinned_anneal_metadata`, `inventory_pure_scalar_predicates`, `pilot_capacity_conservation_spec`, `verify_pilot_subject_rust_conformance`, `compute_anneal_specification_manifest_sha256`, and `AnnealPropertySpec::{compute_accepted_spec_digest, verify_accepted_digest}`.
+  - Receipt parser & evidence adapter APIs: `parse_anneal_receipt_v3` -> `ParsedAnnealReceiptV3`, `AnnealRunnerAttestation::signed_by_runner`, `compute_anneal_runner_attestation`, and `evaluate_anneal_receipt_evidence` -> `AnnealEvidenceEnvelope` with explicit `AnnealAssuranceDisposition` and `AnnealExecutionOrigin` (`LivePinnedRunner`, `SyntheticQualificationFixture`, `NotExecutedHostUnsupported`).
+  - Optional isolated capability discovery & invocation: `current_host_target_triple`, `discover_anneal_capability`, and `invoke_pinned_anneal` (accepting `AnnealExecutablePin` with SHA-256 verification and scrubbed subprocess environment).
+  - Qualification & comparative assessment APIs: `build_synthetic_valid_receipt_and_context`, `run_synthetic_qualification_corpus` -> `AnnealQualificationReport`, and `build_qualification_assessment` -> `AnnealQualificationAssessment`.
+- **Orthogonality & verification (`tests/unit/core/proof_tests.rs`)**: Introduces zero CLI/RPC breaking changes, zero `.decapod/config.toml` changes, zero `Cargo.toml` dependencies, and zero `decapod validate` changes. `anneal_pilot_2381_controlled_seven_case_qualification_and_orthogonality` and `core::anneal_pilot::tests` exercise all 7 controlled qualification cases, `#1907` production conformance, `UnitTheorem` vs `CrateTheorem` scope checks, `aarch64-apple-darwin` fail-closed capability refusal, and isolated pinned-executable mock control execution.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3107,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `afcefe84f80954b7abf836138a58c74b1390ae103136fefd883a09818c957a57`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
