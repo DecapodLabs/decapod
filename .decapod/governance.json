@@ -130,6 +130,14 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-local-contention-2340": {
+        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
+        "proof_refs": [
+          "tests/concurrent_worktree_integration_1469.rs"
+        ],
+        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1166,6 +1174,15 @@
       "proof_refs": [
         "decapod:0.183.0",
         "test:interop_conformance"
+      ]
+    },
+    {
+      "id": "chk-2270-merge-8fd6a0de1",
+      "summary": "chore(merge): reconcile #2270 with origin/master 8fd6a0de1 (v0.185.0)",
+      "input_digest": "sha256:f5bd7a8748efec58222c56d768f9f4610c320b57e032e31b8abcbada86027e6e",
+      "proof_refs": [
+        "decapod:0.185.0",
+        "test:external_workspace_2215"
       ]
     }
   ],

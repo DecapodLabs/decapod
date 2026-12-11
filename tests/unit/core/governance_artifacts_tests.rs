@@ -42,6 +42,8 @@ fn trajectory() -> TrajectoryArtifact {
         artifact_hash: "sha256:trajectory-proof".to_string(),
         custody: CustodyState::default(),
         execution_checkpoints: Vec::new(),
+        defect_dispositions: Vec::new(),
+        dependent_proofs: Vec::new(),
     }
 }
 
