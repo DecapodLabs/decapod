@@ -1153,6 +1153,14 @@
       "proof_refs": [
         "file:.decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2050-23-merge-v01850",
+      "summary": "merge: reconcile origin/master (8fd6a0de1, v0.185.0 release commit) with checkpoint",
+      "input_digest": "sha256:5b434c92fd061723304fb738a39680d143cf6a34483545ccd64fc192b9d223ce",
+      "proof_refs": [
+        "file:.decapod/governance.json"
+      ]
     }
   ],
   "intents": {
