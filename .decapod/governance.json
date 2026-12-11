@@ -1138,6 +1138,11 @@
       "id": "chk-2051-pm2-final",
       "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint after #2376 (#2051)",
       "input_digest": "sha256:4c0569d951d144818d52705282691f75d3bd453fa4705b767732df8e2d18537b"
+    },
+    {
+      "id": "chk-2051-185-final",
+      "summary": "chore(govern): record canonical spec reviews for Decapod v0.185.0 (#2051)",
+      "input_digest": "sha256:1f687bc23a1728eca059a3c5fe2fc3ef99de9d38ba85ace934be686b27a92502"
     }
   ],
   "intents": {
@@ -1187,7 +1192,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented separated TemporalFacets, TemporalLineageRef, contextual temporal selection, and (repository, stream, sequence, event_id) evolution lineage across knowledge, federation, compositional_authority, and observability timeline (#2051).",
           "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "9f4aca87c099692eb2657878cf35bf4bc3e60568b31ebec5fe7eee45a0f77f51",
+          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
           "spec_material_hash": "bb6ba706767cdcfca077de7899b648ebfcb9f76587285e603ed23ccb2f79ed66"
         },
         {
@@ -1195,7 +1200,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented ContextResolveParams.as_of, KnowledgeContext historical_references and evaluation_mode, TemporalFacets/TemporalLineageRef fields, canonical event temporal metadata/revocation APIs, and TimelineHistoryMarkers (#2051).",
           "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "9f4aca87c099692eb2657878cf35bf4bc3e60568b31ebec5fe7eee45a0f77f51",
+          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
           "spec_material_hash": "395dbbd21155a26c1efe70842e4cb900c7f19ae7311786335e46484fd367c02f"
         },
         {
@@ -1203,7 +1208,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No deployment, storage migration, daemon, or operational runbook procedures changed; temporal facets and evolution lineage ride on existing canonical SQLite event streams and read-only projections (#2051).",
           "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "9f4aca87c099692eb2657878cf35bf4bc3e60568b31ebec5fe7eee45a0f77f51",
+          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
@@ -1211,7 +1216,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No authentication, credential, trust boundary, or privilege surfaces changed; existing task-scope confinement, secret redaction, and non-binding advisory authority guarantees are preserved unchanged (#2051).",
           "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "9f4aca87c099692eb2657878cf35bf4bc3e60568b31ebec5fe7eee45a0f77f51",
+          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
@@ -1223,7 +1228,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796972921Z"
+      "updated_at": "1796974646Z"
     },
     "trajectory": {
       "active_boundaries": [
