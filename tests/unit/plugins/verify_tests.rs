@@ -1240,6 +1240,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
         VerificationObligation, VerificationProviderId, VerificationScopeKind,
         VerificationSubjectBinding,
     };
+    use crate::core::store::{Store, StoreKind};
     use crate::core::tear_pilot::{
         TEAR_PILOT_TOKEN_PREFIX, TearExplorationConfig, TearFaultInjection,
         compute_custody_model_digest,
@@ -1330,7 +1331,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
                 .specification_manifest_sha256
                 .clone(),
             declared_scope: "selected_unit".to_string(),
-            scope_kind: VerificationScopeKind::PureFunction,
+            scope_kind: VerificationScopeKind::FunctionOrModuleSubset,
             claims_whole_program_correctness: false,
         },
         expected_provider_revision: ANNEAL_PINNED_REVISION.to_string(),
@@ -1363,7 +1364,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
                 "obligation": anneal_ob,
                 "provider_input": ProviderRunInput::AnnealReceiptV3 {
                     receipt_json: anneal_receipt_json,
-                    context: anneal_ctx,
+                    context: Box::new(anneal_ctx),
                 },
                 "persist": true
             }),
@@ -1399,7 +1400,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
             specification_revision: "custody-model-v1".to_string(),
             property_digest: tear_model_digest.clone(),
             declared_scope: "repository_local_custody_pilot".to_string(),
-            scope_kind: VerificationScopeKind::StateMachineModel,
+            scope_kind: VerificationScopeKind::BoundedStateMachineExploration,
             claims_whole_program_correctness: false,
         },
         expected_provider_revision: TEAR_PINNED_REVISION.to_string(),
@@ -1432,7 +1433,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
     std::fs::write(
         &tear_in_path,
         serde_json::to_string_pretty(&ProviderRunInput::TearCustody {
-            config: clean_tear_cfg,
+            config: Box::new(clean_tear_cfg),
         })
         .unwrap(),
     )
@@ -1507,7 +1508,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
     let mut fault_cfg = TearExplorationConfig::canonical_custody_pilot(&commit_sha, 31);
     fault_cfg.bounds.max_schedules = 4;
     fault_cfg.bounds.max_steps_per_schedule = 8;
-    fault_cfg.fault_injection = TearFaultInjection::AllowStaleGenerationMutation;
+    fault_cfg.fault_injection = TearFaultInjection::BypassStaleGenerationFence;
     let mut tear_fault_ob = tear_clean_ob.clone();
     tear_fault_ob.obligation_id = "obl-e2e-tear-fault".to_string();
 
@@ -1519,7 +1520,7 @@ fn unified_2380_end_to_end_cli_rpc_anneal_tear_non_conflation_and_live_replay() 
             op: "verify.lane.run".to_string(),
             params: serde_json::json!({
                 "obligation": tear_fault_ob,
-                "provider_input": ProviderRunInput::TearCustody { config: fault_cfg },
+                "provider_input": ProviderRunInput::TearCustody { config: Box::new(fault_cfg) },
                 "persist": true
             }),
             request_id: Some("req-e2e-tear-fault".to_string()),
