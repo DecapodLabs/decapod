@@ -1790,3 +1790,113 @@ fn reflexive_2043_missing_base_and_strict_verifier_downgrade_fail_closed_in_vali
         "expected typed REFLEXIVE_VERIFIER_SELECTION_MANIPULATION message: {result2:?}"
     );
 }
+
+#[test]
+fn reflexive_2043_policy_store_revocation_expiry_and_transition_id_binding() {
+    use clap::Parser;
+    use decapod::core::repository_profile::{POLICY_TRANSITION_SCOPE, repo_policy_transition_id};
+    use decapod::core::store::{Store, StoreKind};
+    use decapod::plugins::policy::{
+        PolicyCli, live_scoped_approval_ids_on_conn, policy_db_path, run_policy_cli_as,
+    };
+
+    let tmp = tempfile::tempdir().unwrap();
+    let data_root = tmp.path().join(".decapod/data");
+    fs::create_dir_all(&data_root).unwrap();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: data_root.clone(),
+    };
+
+    let tid1 = repo_policy_transition_id(
+        &"1".repeat(40),
+        &"2".repeat(40),
+        &format!("sha256:{}", "a".repeat(64)),
+        &format!("sha256:{}", "b".repeat(64)),
+        &format!("sha256:{}", "c".repeat(64)),
+        &format!("sha256:{}", "d".repeat(64)),
+    )
+    .unwrap();
+    let tid2 = repo_policy_transition_id(
+        &"1".repeat(40),
+        &"3".repeat(40),
+        &format!("sha256:{}", "a".repeat(64)),
+        &format!("sha256:{}", "b".repeat(64)),
+        &format!("sha256:{}", "c".repeat(64)),
+        &format!("sha256:{}", "d".repeat(64)),
+    )
+    .unwrap();
+    assert_ne!(tid1, tid2, "candidate SHA drift must change transition_id");
+
+    run_policy_cli_as(
+        &store,
+        PolicyCli::try_parse_from([
+            "policy",
+            "approve",
+            "--id",
+            &tid1,
+            "--scope",
+            POLICY_TRANSITION_SCOPE,
+            "--expires-in-seconds",
+            "900",
+        ])
+        .unwrap(),
+        "operator",
+    )
+    .unwrap();
+
+    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
+    let live1 = live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE).unwrap();
+    assert_eq!(live1.len(), 1);
+    let approval_id = live1[0].clone();
+    // Different candidate head SHA / transition ID has zero live approvals.
+    let live2 = live_scoped_approval_ids_on_conn(&conn, &tid2, POLICY_TRANSITION_SCOPE).unwrap();
+    assert!(live2.is_empty());
+    drop(conn);
+
+    // Revoke approval -> live set becomes empty.
+    run_policy_cli_as(
+        &store,
+        PolicyCli::try_parse_from(["policy", "revoke", "--id", &approval_id]).unwrap(),
+        "operator",
+    )
+    .unwrap();
+    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
+    assert!(
+        live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE)
+            .unwrap()
+            .is_empty()
+    );
+    drop(conn);
+
+    // Re-approve then expire -> live set becomes empty.
+    run_policy_cli_as(
+        &store,
+        PolicyCli::try_parse_from([
+            "policy",
+            "approve",
+            "--id",
+            &tid1,
+            "--scope",
+            POLICY_TRANSITION_SCOPE,
+            "--expires-in-seconds",
+            "900",
+        ])
+        .unwrap(),
+        "operator",
+    )
+    .unwrap();
+    let conn = decapod::core::db::Connection::open(policy_db_path(&data_root)).unwrap();
+    let live_exp = live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE).unwrap();
+    assert_eq!(live_exp.len(), 1);
+    conn.execute(
+        "UPDATE approvals SET expires_at = '1Z' WHERE approval_id = ?1",
+        decapod::params![live_exp[0]],
+    )
+    .unwrap();
+    assert!(
+        live_scoped_approval_ids_on_conn(&conn, &tid1, POLICY_TRANSITION_SCOPE)
+            .unwrap()
+            .is_empty()
+    );
+}
