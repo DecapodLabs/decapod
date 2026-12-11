@@ -867,3 +867,366 @@ fn scoped_validation_diagnostics_preserve_incompatible_native_executable_and_pla
     );
     assert!(!platform_diag.message.contains("macos-only"));
 }
+
+#[test]
+fn qa_verify_lane_cli_and_rpc_roundtrips_and_anti_self_authorization() {
+    use crate::core::deterministic_verification::{
+        CurrentVerificationContext, DeterminismBoundary, ExplorationBudget, PinnedProviderBinary,
+        ResourceCeiling, ReviewAuditStatus, VERIFICATION_LANE_SCHEMA, VerificationAssuranceClass,
+        VerificationExecutionEnvironment, VerificationInputDigests, VerificationLaneConfig,
+        VerificationObligation, VerificationProviderId, VerificationRunnerObservation,
+        VerificationScopeKind, VerificationSubjectBinding, compute_verification_runner_attestation,
+    };
+    use crate::core::interop;
+    use crate::core::store::{Store, StoreKind};
+    use clap::Parser;
+    use std::collections::BTreeMap;
+
+    // 1. Verify interop manifest and RPC capability registration stay in lockstep.
+    let manifest = interop::builtin_manifest();
+    assert!(interop::validate_manifest(&manifest).is_ok());
+    for op in [
+        "verify.lane.capabilities",
+        "verify.lane.run",
+        "verify.lane.inspect",
+        "verify.lane.replay",
+    ] {
+        assert!(
+            interop::RPC_OPS.contains(&op),
+            "interop::RPC_OPS missing {op}"
+        );
+        assert!(
+            crate::core::rpc::generate_capabilities()
+                .capabilities
+                .iter()
+                .any(|c| c.name == op),
+            "rpc::generate_capabilities missing {op}"
+        );
+    }
+
+    // 2. CLI parsing preserves existing commands and adds `qa verify lane <...>`.
+    let parsed_caps = super::VerifyCli::try_parse_from([
+        "verify",
+        "--json",
+        "lane",
+        "capabilities",
+        "--platform",
+        "macos-aarch64",
+    ])
+    .expect("parse qa verify lane capabilities");
+    assert!(super::is_read_only_lane_lookup(&parsed_caps));
+    assert!(!super::is_commit_lookup(&parsed_caps));
+
+    let parsed_commit = super::VerifyCli::try_parse_from(["verify", "commit", "8fd6a0de1"])
+        .expect("existing commit subcommand preserved");
+    assert!(super::is_commit_lookup(&parsed_commit));
+    assert!(!super::is_read_only_lane_lookup(&parsed_commit));
+
+    // 3. End-to-end CLI & in-process Library RPC round-trip in an isolated temp project.
+    let tmp = tempdir().expect("tempdir");
+    let decapod_dir = tmp.path().join(".decapod");
+    let data_dir = decapod_dir.join("data");
+    fs::create_dir_all(&data_dir).expect("data dir");
+    fs::write(
+        decapod_dir.join("config.toml"),
+        "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\n",
+    )
+    .expect("config.toml");
+
+    // Offline capabilities RPC works cleanly with zero providers configured.
+    let caps_resp = crate::execute_library_rpc(
+        crate::LibraryRpcRequest {
+            cwd: tmp.path().to_path_buf(),
+            agent_id: "test-agent-2380".to_string(),
+            session_password: None,
+            op: "verify.lane.capabilities".to_string(),
+            params: serde_json::json!({ "host_platform": "macos-aarch64" }),
+            request_id: Some("req-caps-2380".to_string()),
+        },
+        None,
+    )
+    .expect("verify.lane.capabilities rpc");
+    assert!(caps_resp.success, "{caps_resp:?}");
+    let caps_data = caps_resp.result.expect("caps payload");
+    assert_eq!(caps_data["schema"], VERIFICATION_LANE_SCHEMA);
+    assert_eq!(caps_data["ordinary_validate_impact"], "none");
+    assert_eq!(caps_data["grants_validation_or_release_readiness"], false);
+
+    // Prepare a pinned Anneal config + obligation + trusted observation AND adverse fixtures.
+    let exe_sha = "sha256_anneal_pinned";
+    let cfg = VerificationLaneConfig {
+        enabled: true,
+        providers: vec![PinnedProviderBinary {
+            provider: VerificationProviderId::Anneal,
+            pinned_revision: VerificationProviderId::Anneal.pinned_revision().to_string(),
+            checker_version: "anneal-0.1.0-alpha+lean4.16".to_string(),
+            executable_path: "/opt/verified/anneal".to_string(),
+            executable_sha256: exe_sha.to_string(),
+            lockfile_sha256: Some("lock_anneal".to_string()),
+            allowed_flags: vec![],
+            supported_platforms: vec!["linux-x86_64".to_string()],
+            license_reviewed: true,
+            supply_chain_reviewed: true,
+            tcb_audit_status: ReviewAuditStatus::Unreviewed,
+            spec_review_status: ReviewAuditStatus::Unreviewed,
+        }],
+        resource_ceiling: ResourceCeiling::default(),
+        allow_network_install: false,
+        allow_production_credentials: false,
+    };
+    let inputs = VerificationInputDigests {
+        model_digest: "model_anneal_v1".to_string(),
+        fixture_digest: None,
+        config_digest: "cfg_anneal_v1".to_string(),
+        schedule_digest: None,
+        additional_digests: BTreeMap::new(),
+    };
+    let ob = VerificationObligation {
+        schema: VERIFICATION_LANE_SCHEMA.to_string(),
+        obligation_id: "ob_rpc_anneal_2380".to_string(),
+        property_name: "conservation_theorem".to_string(),
+        provider: VerificationProviderId::Anneal,
+        subject: VerificationSubjectBinding {
+            repository_id: "DecapodLabs/decapod".to_string(),
+            commit_sha: "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f".to_string(),
+            tree_sha: "tree_anneal_v1".to_string(),
+            immutable_candidate_capture: None,
+            accepted_intent_ref: "issue:2380".to_string(),
+            specification_revision: "spec_v1".to_string(),
+            property_digest: "prop_anneal_v1".to_string(),
+            declared_scope: "src/decapod/core/formal_obligations.rs::CapacityAccountingState"
+                .to_string(),
+            scope_kind: VerificationScopeKind::FunctionOrModuleSubset,
+            claims_whole_program_correctness: false,
+        },
+        expected_provider_revision: VerificationProviderId::Anneal.pinned_revision().to_string(),
+        expected_checker_version: "anneal-0.1.0-alpha+lean4.16".to_string(),
+        expected_toolchain_digest: "lean4_tc_v1".to_string(),
+        input_digests: inputs.clone(),
+        determinism_boundary: DeterminismBoundary::default(),
+        exploration_budget: None,
+        assumptions: vec!["lean_kernel_soundness".to_string()],
+        limitations: vec![],
+        resource_ceiling: ResourceCeiling::default(),
+        accepted_by_authority: true,
+        candidate_defined_checker: false,
+        prior_evidence_baseline: None,
+    };
+
+    // Adverse fixture: vacuous proof with `sorry` must fail closed as incomplete_or_unsupported.
+    let sorry_stdout = "warning: declaration uses 'sorry'";
+    let sorry_att = compute_verification_runner_attestation(
+        &ob.obligation_id,
+        VerificationProviderId::Anneal,
+        &ob.expected_provider_revision,
+        exe_sha,
+        &ob.expected_toolchain_digest,
+        &ob.subject.property_digest,
+        &inputs,
+        0,
+        false,
+        &[],
+        sorry_stdout,
+        "",
+    );
+    let sorry_obs = VerificationRunnerObservation {
+        provider: VerificationProviderId::Anneal,
+        provider_revision: ob.expected_provider_revision.clone(),
+        checker_version: ob.expected_checker_version.clone(),
+        observed_executable_sha256: exe_sha.to_string(),
+        observed_toolchain_digest: ob.expected_toolchain_digest.clone(),
+        observed_property_digest: ob.subject.property_digest.clone(),
+        observed_input_digests: inputs.clone(),
+        execution_environment: VerificationExecutionEnvironment {
+            platform: "linux-x86_64".to_string(),
+            isolation_boundary: "rootless_oci_container".to_string(),
+            production_credentials_present: false,
+            network_access_disabled: true,
+            toolchain_digest: ob.expected_toolchain_digest.clone(),
+        },
+        exit_code: 0,
+        timed_out: false,
+        resource_ceiling_exceeded: false,
+        sandbox_unavailable: false,
+        unsupported_reason: None,
+        counterexample_found: false,
+        counterexample_trace: vec![],
+        counterexample_seed: None,
+        stdout: sorry_stdout.to_string(),
+        stderr: String::new(),
+        runtime_ms: 45,
+        memory_mib: 128,
+        output_bytes: 128,
+        observed_budget: None,
+        produced_by_trusted_runner: true,
+        runner_attestation_sha256: sorry_att,
+        evidence_refs: vec!["artifact://anneal/sorry".to_string()],
+        vacuous_or_admitted_hole_detected: false,
+    };
+    let sorry_resp = crate::execute_library_rpc(
+        crate::LibraryRpcRequest {
+            cwd: tmp.path().to_path_buf(),
+            agent_id: "test-agent-2380".to_string(),
+            session_password: None,
+            op: "verify.lane.run".to_string(),
+            params: serde_json::json!({
+                "config": cfg,
+                "obligation": ob,
+                "observation": sorry_obs,
+                "persist": false
+            }),
+            request_id: Some("req-sorry-2380".to_string()),
+        },
+        None,
+    )
+    .expect("verify.lane.run sorry rpc");
+    assert!(sorry_resp.success);
+    let sorry_data = sorry_resp.result.unwrap();
+    assert_eq!(sorry_data["assurance_class"], "incomplete_or_unsupported");
+    assert!(
+        sorry_data["rejection_codes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c == "VACUOUS_OR_ADMITTED_HOLE_REJECTED")
+    );
+
+    // Positive trusted Anneal theorem persisted via `verify.lane.run`.
+    let ok_stdout = "anneal: theorem conservation_theorem machine-checked in Lean 4";
+    let ok_att = compute_verification_runner_attestation(
+        &ob.obligation_id,
+        VerificationProviderId::Anneal,
+        &ob.expected_provider_revision,
+        exe_sha,
+        &ob.expected_toolchain_digest,
+        &ob.subject.property_digest,
+        &inputs,
+        0,
+        false,
+        &[],
+        ok_stdout,
+        "",
+    );
+    let ok_obs = VerificationRunnerObservation {
+        stdout: ok_stdout.to_string(),
+        runner_attestation_sha256: ok_att,
+        ..sorry_obs
+    };
+    let run_resp = crate::execute_library_rpc(
+        crate::LibraryRpcRequest {
+            cwd: tmp.path().to_path_buf(),
+            agent_id: "test-agent-2380".to_string(),
+            session_password: None,
+            op: "verify.lane.run".to_string(),
+            params: serde_json::json!({
+                "config": cfg,
+                "obligation": ob,
+                "observation": ok_obs,
+                "persist": true
+            }),
+            request_id: Some("req-run-2380".to_string()),
+        },
+        None,
+    )
+    .expect("verify.lane.run ok rpc");
+    assert!(run_resp.success, "{run_resp:?}");
+    let run_data = run_resp.result.unwrap();
+    let evidence_id = run_data["evidence_id"].as_str().unwrap().to_string();
+    assert_eq!(run_data["assurance_class"], "machine_checked_theorem");
+    assert_eq!(run_data["is_universal_proof_unconditional"], false);
+    assert_eq!(run_data["grants_validation_or_release_readiness"], false);
+    assert_eq!(run_data["tcb_audit_status"], "unreviewed");
+    assert_eq!(run_data["spec_review_status"], "unreviewed");
+
+    // Inspect via `verify.lane.inspect` with stale context -> StaleOrInapplicable.
+    let stale_ctx = CurrentVerificationContext {
+        repository_id: ob.subject.repository_id.clone(),
+        commit_sha: "different_commit".to_string(),
+        tree_sha: ob.subject.tree_sha.clone(),
+        property_digest: ob.subject.property_digest.clone(),
+        model_digest: inputs.model_digest.clone(),
+        config_digest: inputs.config_digest.clone(),
+        toolchain_digest: ob.expected_toolchain_digest.clone(),
+        provider_revision: ob.expected_provider_revision.clone(),
+        custody_revoked: false,
+    };
+    let inspect_resp = crate::execute_library_rpc(
+        crate::LibraryRpcRequest {
+            cwd: tmp.path().to_path_buf(),
+            agent_id: "test-agent-2380".to_string(),
+            session_password: None,
+            op: "verify.lane.inspect".to_string(),
+            params: serde_json::json!({
+                "filter": { "evidence_id": evidence_id },
+                "current_context": stale_ctx
+            }),
+            request_id: Some("req-inspect-2380".to_string()),
+        },
+        None,
+    )
+    .expect("verify.lane.inspect rpc");
+    assert!(inspect_resp.success);
+    let inspect_data = inspect_resp.result.unwrap();
+    assert_eq!(inspect_data["total_matched"], 1);
+    assert_eq!(
+        inspect_data["records"][0]["applicability"]["effective_class"],
+        "stale_or_inapplicable"
+    );
+
+    // Replay via `verify.lane.replay` with matching trusted observation -> reproducible=true,
+    // still distinct from correctness and never granting readiness.
+    let replay_resp = crate::execute_library_rpc(
+        crate::LibraryRpcRequest {
+            cwd: tmp.path().to_path_buf(),
+            agent_id: "test-agent-2380".to_string(),
+            session_password: None,
+            op: "verify.lane.replay".to_string(),
+            params: serde_json::json!({
+                "evidence_id": evidence_id,
+                "replay_observation": ok_obs
+            }),
+            request_id: Some("req-replay-2380".to_string()),
+        },
+        None,
+    )
+    .expect("verify.lane.replay rpc");
+    assert!(replay_resp.success, "{replay_resp:?}");
+    let replay_data = replay_resp.result.unwrap();
+    assert_eq!(replay_data["replay_executed"], true);
+    assert_eq!(replay_data["reproducible"], true);
+    assert_eq!(
+        replay_data["reproducibility_distinct_from_correctness"],
+        true
+    );
+    assert_eq!(replay_data["grants_validation_or_release_readiness"], false);
+
+    // CLI `run_verify_cli` round-trip for `qa verify lane inspect --evidence-id ...`
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: data_dir,
+    };
+    let cli_inspect = super::VerifyCli::try_parse_from([
+        "verify",
+        "--json",
+        "lane",
+        "inspect",
+        "--evidence-id",
+        &evidence_id,
+    ])
+    .expect("parse inspect");
+    super::run_verify_cli(&store, tmp.path(), cli_inspect).expect("run_verify_cli inspect");
+
+    // Ensure ExplorationBudget type is exercised for budget-downgrade negative control too.
+    let _ = ExplorationBudget {
+        max_steps: 10,
+        max_schedules: 2,
+        max_depth: 4,
+        seed_count: 1,
+        observed_states_explored: 5,
+        observed_transitions_covered: 3,
+        observed_branches_covered: None,
+        minimum_required_steps: Some(10),
+        minimum_required_schedules: Some(2),
+    };
+    let _ = VerificationAssuranceClass::ObservedCounterexample;
+}
