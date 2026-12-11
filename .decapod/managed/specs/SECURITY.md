@@ -1774,7 +1774,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c`
+- Repository signal fingerprint: `92dcb8a789cf420b79c2356b3a4e907572722b48ea8210d82366414a17cc8adc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1906,3 +1906,8 @@ The native status response derives custody from the explicit caller with a verif
 ## Keep Cloud security evidence separate from retained Local storage
 
 Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+
+### Authenticated Local custody horizon and pre-archival session enforcement (#2083)
+
+- **Fail-closed session timing observation (`src/decapod/core/workspace_diagnostic.rs::local_custody_horizon`)**: Observing `usable_horizon` requires `verify_strict_local_agent_session(root, root, actor, &password)` plus an exact `session.token` match on the checkout's own session record. Unauthenticated callers, wrong passwords, expired sessions, or governance-root fallback records receive `usable_horizon: null` and cannot infer checkout session deadlines.
+- **Session-gated proof archival (`src/decapod/lib.rs::verify_local_session_before_archive`, `archive_workbranch_readiness_with_session`)**: Before archiving a passing Local validation proof, Decapod deduplicates and runs `cleanup_expired_sessions` for the checkout (scoped to that checkout's bound task while leaving active peer worktrees untouched) and verifies that a live Local session still backs the captured session scope. Expired or revoked sessions block archival before any `VERIFICATION` event is appended, while explicit `decapod session release` continues to enforce repository-wide actor revocation across open tasks.
