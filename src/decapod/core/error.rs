@@ -155,6 +155,19 @@ pub enum CloudAuthErrorCode {
     PaymentPending,
     BillingBindingRequired,
     LiveSaleDisabled,
+    // dactyl-db 0.26.0 portable relation, cursor, snapshot, and reference codes (#166, #168)
+    CapabilityUnsupported,
+    StaleCursor,
+    CursorExpired,
+    CursorVersionMismatch,
+    CursorScopeMismatch,
+    SnapshotChanged,
+    SnapshotStale,
+    GenerationMismatch,
+    ReferenceNotFound,
+    ReferenceRedacted,
+    ReferenceExpired,
+    ReferenceDigestMismatch,
 }
 
 impl CloudAuthErrorCode {
@@ -233,6 +246,18 @@ impl CloudAuthErrorCode {
             Self::PaymentPending => "payment_pending",
             Self::BillingBindingRequired => "billing_binding_required",
             Self::LiveSaleDisabled => "live_sale_disabled",
+            Self::CapabilityUnsupported => "capability_unsupported",
+            Self::StaleCursor => "stale_cursor",
+            Self::CursorExpired => "cursor_expired",
+            Self::CursorVersionMismatch => "cursor_version_mismatch",
+            Self::CursorScopeMismatch => "cursor_scope_mismatch",
+            Self::SnapshotChanged => "snapshot_changed",
+            Self::SnapshotStale => "snapshot_stale",
+            Self::GenerationMismatch => "generation_mismatch",
+            Self::ReferenceNotFound => "reference_not_found",
+            Self::ReferenceRedacted => "reference_redacted",
+            Self::ReferenceExpired => "reference_expired",
+            Self::ReferenceDigestMismatch => "reference_digest_mismatch",
         }
     }
 
@@ -311,6 +336,18 @@ impl CloudAuthErrorCode {
             "payment_pending" => Some(Self::PaymentPending),
             "billing_binding_required" => Some(Self::BillingBindingRequired),
             "live_sale_disabled" => Some(Self::LiveSaleDisabled),
+            "capability_unsupported" => Some(Self::CapabilityUnsupported),
+            "stale_cursor" => Some(Self::StaleCursor),
+            "cursor_expired" => Some(Self::CursorExpired),
+            "cursor_version_mismatch" => Some(Self::CursorVersionMismatch),
+            "cursor_scope_mismatch" => Some(Self::CursorScopeMismatch),
+            "snapshot_changed" => Some(Self::SnapshotChanged),
+            "snapshot_stale" => Some(Self::SnapshotStale),
+            "generation_mismatch" => Some(Self::GenerationMismatch),
+            "reference_not_found" => Some(Self::ReferenceNotFound),
+            "reference_redacted" => Some(Self::ReferenceRedacted),
+            "reference_expired" => Some(Self::ReferenceExpired),
+            "reference_digest_mismatch" => Some(Self::ReferenceDigestMismatch),
             _ => None,
         }
     }
@@ -450,7 +487,16 @@ impl CloudAuthDiagnostic {
                 | CloudAuthErrorCode::CustodyConflict
                 | CloudAuthErrorCode::VersionConflict
                 | CloudAuthErrorCode::PolicyTemplateConflict
-                | CloudAuthErrorCode::IdempotencyConflict => {
+                | CloudAuthErrorCode::IdempotencyConflict
+                | CloudAuthErrorCode::StaleCursor
+                | CloudAuthErrorCode::CursorExpired
+                | CloudAuthErrorCode::CursorVersionMismatch
+                | CloudAuthErrorCode::SnapshotChanged
+                | CloudAuthErrorCode::SnapshotStale
+                | CloudAuthErrorCode::GenerationMismatch
+                | CloudAuthErrorCode::ReferenceNotFound
+                | CloudAuthErrorCode::ReferenceExpired
+                | CloudAuthErrorCode::ReferenceDigestMismatch => {
                     return CloudFailureClass::StateConflict;
                 }
                 CloudAuthErrorCode::MfaStepUpRequired
@@ -491,7 +537,10 @@ impl CloudAuthDiagnostic {
                 | CloudAuthErrorCode::SignupRequired
                 | CloudAuthErrorCode::RepositoryNotApproved
                 | CloudAuthErrorCode::SeatAvailableForAssignment
-                | CloudAuthErrorCode::RepositoryAccessDenied => {
+                | CloudAuthErrorCode::RepositoryAccessDenied
+                | CloudAuthErrorCode::CapabilityUnsupported
+                | CloudAuthErrorCode::CursorScopeMismatch
+                | CloudAuthErrorCode::ReferenceRedacted => {
                     return CloudFailureClass::AuthorizationDenied;
                 }
                 _ => {}

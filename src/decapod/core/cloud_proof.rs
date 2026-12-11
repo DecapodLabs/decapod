@@ -443,10 +443,59 @@ fn map_dactyl_control_error(
             detail,
         };
     }
-    if code == "proof_acceptance_not_found" {
+    if matches!(
+        code.as_str(),
+        "proof_acceptance_not_found" | "reference_not_found" | "reference_expired"
+    ) {
         return CloudControlError {
             kind: CloudControlDenialKind::InvalidRequest,
             http_status: Some(404),
+            code,
+            detail,
+        };
+    }
+    if matches!(
+        code.as_str(),
+        "stale_cursor"
+            | "cursor_expired"
+            | "snapshot_changed"
+            | "snapshot_stale"
+            | "generation_mismatch"
+            | "receipt_cursor_mismatch"
+    ) {
+        return CloudControlError {
+            kind: CloudControlDenialKind::Conflict,
+            http_status: Some(409),
+            code,
+            detail,
+        };
+    }
+    if code == "capability_unsupported" {
+        return CloudControlError {
+            kind: CloudControlDenialKind::InvalidRequest,
+            http_status: Some(501),
+            code,
+            detail,
+        };
+    }
+    if matches!(
+        code.as_str(),
+        "cursor_scope_mismatch" | "reference_redacted"
+    ) {
+        return CloudControlError {
+            kind: CloudControlDenialKind::EntitlementForbidden,
+            http_status: Some(403),
+            code,
+            detail,
+        };
+    }
+    if matches!(
+        code.as_str(),
+        "cursor_version_mismatch" | "reference_digest_mismatch"
+    ) {
+        return CloudControlError {
+            kind: CloudControlDenialKind::Conflict,
+            http_status: Some(409),
             code,
             detail,
         };

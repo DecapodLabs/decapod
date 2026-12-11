@@ -1,3 +1,13 @@
+## Dactyl v0.26.0 Consumer Qualification Verification (`DecapodLabs/dactyl#166`, `#168`, `DecapodLabs/decapod#2277` Phase 3)
+
+- `tests/dactyl_consumer_qualification_166_168.rs` (`5/5` passed):
+  - `bounded_graph_neighborhood_mutation_and_supervisory_read_through_cli_rpc`: exercises real `decapod` CLI/RPC dispatch (`todo add`, `data federation --format json add/link/graph`, `rpc --op observe.supervisory`, `observe supervisory --format json`, and `dispatch_observe_rpc_op`) verifying bounded depth-1/depth-2 graph neighborhoods, atomic mutation+event durability, paginated read-only projections, and SHA-256 byte-identity of `decapod.db` and `.decapod/governance.json`.
+  - `read_only_atomic_snapshot_coherence_under_concurrent_decapod_mutations`: verifies `DactylBridge::open_local(..., AccessMode::ReadOnly)::atomic()` (`dactyl-db 0.26.0` `BEGIN DEFERRED` + `ReadSnapshotGuard`) observes zero torn reads across 120 concurrent read batches during 35 paired atomic `tasks`+`nodes` writes and fails closed on read-only mutation attempts.
+  - `distinct_stream_sequences_bounded_pagination_and_missing_ref_refusals`: confirms independent overlapping sequence numbers (`1, 2, 3, ...`) across `todo` and `federation` streams in canonical `events`, bounded `observe.timeline` pagination, and typed missing/unknown ref refusals (`federation get/graph`, `todo get`, `rpc --op store.query`) with zero raw DB/HTTP advice.
+  - `typed_refusal_covers_all_twelve_portable_166_168_transport_error_codes`: verifies Dactyl `0.26.0` `ServiceOutcomeClass`, `transport_error_for_operation`, and `rpc::error_response` for all 12 portable `#166`/`#168` error codes plus `receipt_cursor_mismatch` with `retry_safe == false` and zero forbidden workaround terms.
+  - `honest_separation_between_local_consumer_verification_and_pending_hosted_cloud_roundtrips`: records explicit separation between verified Local consumer qualification and pending live hosted Cloud `/batch`/cursor/snapshot/reference round-trips.
+- Regression suites verified alongside `dactyl-db = "=0.26.0"`: `tests/release_dependency_policy.rs` (`5/5`, verifying `=0.26.0` and crates.io SHA-256 `bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`), `tests/cloud_resilience_2163.rs` (`11/11`), and `tests/supervisory_reentry_2053_2054.rs` (`6/6`).
+
 ## Pull-Request CI Fixture Isolation for Machine-Adjudicated Transitions (#2294, #1949)
 
 - `core::validation_rules::tests::accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony` (`src/decapod/core/validation_rules.rs`) explicitly binds `ApprovalInput.ci_target = Some("main")` when evaluating its `fresh-ci` `main`-branched fixture under `context.is_ci = true`, preventing ambient pull-request runner `GITHUB_BASE_REF=master` environment variables from leaking into unit test evaluation while preserving production `ApprovalInput::from_environment(context.is_ci)` resolution.
@@ -3039,15 +3049,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (203): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+187 more)
+- Integration test targets (204): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+188 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `bc2679739402788f05304275e62a21fa43b4d1074b5c5b14649d0f5ae7009a58`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
