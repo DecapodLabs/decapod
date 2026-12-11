@@ -459,6 +459,57 @@ pub struct CounterexampleEvaluateParams {
     pub include_sarif: bool,
 }
 
+/// Parameters for offline `verify.lane.capabilities` discovery (`#2380`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VerifyLaneCapabilitiesParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<crate::core::deterministic_verification::VerificationLaneConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_platform: Option<String>,
+}
+
+/// Parameters for bounded `verify.lane.run` adjudication and canonical persistence (`#2380`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneRunParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<crate::core::deterministic_verification::VerificationLaneConfig>,
+    pub obligation: crate::core::deterministic_verification::VerificationObligation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation: Option<crate::core::deterministic_verification::VerificationRunnerObservation>,
+    #[serde(default = "default_verify_lane_persist")]
+    pub persist: bool,
+}
+
+fn default_verify_lane_persist() -> bool {
+    true
+}
+
+/// Parameters for read-only `verify.lane.inspect` canonical evidence inspection (`#2380`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VerifyLaneInspectParams {
+    #[serde(default)]
+    pub filter: crate::core::deterministic_verification::VerificationInspectFilter,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_context:
+        Option<crate::core::deterministic_verification::CurrentVerificationContext>,
+}
+
+/// Parameters for read-only `verify.lane.replay` deterministic replay verification (`#2380`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneReplayParams {
+    pub evidence_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replay_observation:
+        Option<crate::core::deterministic_verification::VerificationRunnerObservation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_context:
+        Option<crate::core::deterministic_verification::CurrentVerificationContext>,
+}
+
 /// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -1721,6 +1772,38 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "verify.lane.capabilities".to_string(),
+                description:
+                    "Offline capability discovery for optional pinned deterministic verification providers (Anneal/Tear) without altering ordinary validate (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.run".to_string(),
+                description:
+                    "Adjudicate and persist a bounded deterministic verification obligation under the 6-class non-collapsing assurance taxonomy (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "verify.lane.inspect".to_string(),
+                description:
+                    "Inspect canonical deterministic verification-lane evidence with digest integrity and dependency invalidation checks (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.replay".to_string(),
+                description:
+                    "Verify deterministic replayability of persisted verification-lane evidence separating reproducibility from correctness (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
                 stability: "stable".to_string(),
@@ -2645,6 +2728,9 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "action.matrix"
                 | "action.status"
                 | "action.audit"
+                | "verify.lane.capabilities"
+                | "verify.lane.inspect"
+                | "verify.lane.replay"
                 | "cloud.orgs"
         )
 }
