@@ -1149,6 +1149,11 @@
       "id": "chk-2336-reconcile-12-govern",
       "summary": "chore(govern): record post-merge canonical spec reviews and final checkpoint for #2336 on v0.185.0",
       "input_digest": "sha256:682e25c8220532eff24bede33600f9698bfa4cfc2021672430148b6e3afa5e71"
+    },
+    {
+      "id": "chk-2336-reconcile-final-govern",
+      "summary": "chore(govern): record canonical spec reviews and final checkpoint after cloud_cli_boundary env lock",
+      "input_digest": "sha256:3ecb15d68fa8eae50e39929b6edb8241e54139a18986e9a3c8a94f1a440d231f"
     }
   ],
   "intents": {
@@ -1195,33 +1200,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2336 authored prose for custody-first hosted renewal dispatch (dispatch_cloud_renew, validate_cloud_renew_inputs, CloudCustodyStore::has_custody_candidate, find_matching_custody) after reconciling origin/master v0.185.0.",
-          "reviewed_code_fingerprint": "5cc6af1e9420aee1eaa9578906219f0deea02144400ad1f99b5c7bd36364c896",
-          "reviewed_diff_fingerprint": "7f6e4c49991cdd26bb2843151280402a52158c1883bf6e54ed59cac57769a4f7",
+          "reason": "Preserved #2336 authored prose for custody-first hosted renewal dispatch after reconciling origin/master v0.185.0 and serializing parallel cloud_cli_boundary env mutation.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
           "spec_material_hash": "7f2f6903933deb3a1318031126648e2029d4af674f31d35f815436a6a539c705"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2336 authored prose for hosted todo renew/heartbeat fail-closed CLOUD_CUSTODY_UNBOUND preflight contract and cloud_cli_boundary coverage after reconciling origin/master v0.185.0.",
-          "reviewed_code_fingerprint": "5cc6af1e9420aee1eaa9578906219f0deea02144400ad1f99b5c7bd36364c896",
-          "reviewed_diff_fingerprint": "7f6e4c49991cdd26bb2843151280402a52158c1883bf6e54ed59cac57769a4f7",
+          "reason": "Preserved #2336 authored prose for hosted todo renew/heartbeat fail-closed CLOUD_CUSTODY_UNBOUND preflight contract and parallel-safe cloud_cli_boundary coverage on v0.185.0.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
           "spec_material_hash": "4e25cae000935a80a561cd1f1874650e0584bd56a197278fc3edb2bd1f5359b7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2336 authored prose for hosted lease renewal custody binding operational guidance and deterministic cloud_cli_boundary reproduction command after reconciling origin/master v0.185.0.",
-          "reviewed_code_fingerprint": "5cc6af1e9420aee1eaa9578906219f0deea02144400ad1f99b5c7bd36364c896",
-          "reviewed_diff_fingerprint": "7f6e4c49991cdd26bb2843151280402a52158c1883bf6e54ed59cac57769a4f7",
+          "reason": "Preserved #2336 authored prose for hosted lease renewal custody binding operational guidance on v0.185.0.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
           "spec_material_hash": "bd11ae3c00dee55e71b2f8708950b1ca5367eefa8878955e51207b6600311e52"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2336 authored prose for fail-closed local custody preflight trust boundary, zero unauthorized Cloud probes or SQLite fallback, and preserved live Cloud auth/fencing checks after reconciling origin/master v0.185.0.",
-          "reviewed_code_fingerprint": "5cc6af1e9420aee1eaa9578906219f0deea02144400ad1f99b5c7bd36364c896",
-          "reviewed_diff_fingerprint": "7f6e4c49991cdd26bb2843151280402a52158c1883bf6e54ed59cac57769a4f7",
+          "reason": "Preserved #2336 authored prose for fail-closed local custody preflight trust boundary and preserved live Cloud auth/fencing checks on v0.185.0.",
+          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
+          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
           "spec_material_hash": "51d477a418ed80ce46ca7928e6f617f3f59b8f71ae31906322a218da978ef06e"
         }
       ],
@@ -1233,7 +1238,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797018241Z"
+      "updated_at": "1797020275Z"
     },
     "trajectory": {
       "active_boundaries": [
