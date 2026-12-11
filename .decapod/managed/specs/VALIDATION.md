@@ -8,6 +8,10 @@
   - `honest_separation_between_local_consumer_verification_and_pending_hosted_cloud_roundtrips`: records explicit separation between verified Local consumer qualification and pending live hosted Cloud `/batch`/cursor/snapshot/reference round-trips.
 - Regression suites verified alongside `dactyl-db = "=0.26.0"`: `tests/release_dependency_policy.rs` (`5/5`, verifying `=0.26.0` and crates.io SHA-256 `bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`), `tests/cloud_resilience_2163.rs` (`11/11`), and `tests/supervisory_reentry_2053_2054.rs` (`6/6`).
 
+## Pull-Request CI Fixture Isolation for Machine-Adjudicated Transitions (#2294, #1949)
+
+- `core::validation_rules::tests::accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony` (`src/decapod/core/validation_rules.rs`) explicitly binds `ApprovalInput.ci_target = Some("main")` when evaluating its `fresh-ci` `main`-branched fixture under `context.is_ci = true`, preventing ambient pull-request runner `GITHUB_BASE_REF=master` environment variables from leaking into unit test evaluation while preserving production `ApprovalInput::from_environment(context.is_ci)` resolution.
+
 ## Legacy `repo.pr-readiness.v1` bootstrap & Cloud routed-identity DPoP verification (#2231, #2037)
 
 - `tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle` exercises disposable Git repositories reproducing the exact accepted `DecapodLabs/pincher` (`cargo-clippy`, `cargo-fmt`, `cargo-test`) and `DecapodLabs/amnion` (`cargo-clippy --all-targets --all-features`, `cargo-fmt`, `cargo-test`) legacy configurations (no `proof.repository_contract`, omitted `required` defaulting to `false`), confirming rejection of unauthorized bootstrap, dropped/weakened commands, `required = false`, `canonical_local_target = true`, stale digests, untrusted signers, expired approvals, and head-commit replay, alongside acceptance of exact maintainer-signed Ed25519 receipts and clean post-bootstrap ordinary PR transitions (`39/39` `core::repository_profile::tests` passed, `17/17` `core::validation_rules::tests` passed).
@@ -3052,7 +3056,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc30e996ed631d38064b1a99990869d007637a9dba10c4b47a235c614370fc04`
+- Repository signal fingerprint: `bc2679739402788f05304275e62a21fa43b4d1074b5c5b14649d0f5ae7009a58`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3236,3 +3240,10 @@ The regression checks that the eligible checkout is removed, its
 physical reclamation receipt survives, and the protected files remain.
 A separate fixture exercises a corrupt lifecycle record with Cloud
 configuration and checks that GC exits before evaluating candidates.
+
+### Standalone Git uniqueness regression
+
+The fixture compares a clean integrated standalone clone with clones
+holding a private reference, an annotated tag absent from the canonical
+ref inventory, and a commit visible only in another branch's reflog.
+Only the clean clone is retired.

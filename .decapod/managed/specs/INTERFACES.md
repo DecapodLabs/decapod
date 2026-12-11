@@ -5,6 +5,39 @@
 - **Consumer qualification test suite (`tests/dactyl_consumer_qualification_166_168.rs`)**:
   - Exercises compiled `decapod` CLI/RPC dispatch (`todo add/get`, `data federation add/link/get/graph`, `observe supervisory`, `rpc --op observe.supervisory`, `rpc --op observe.timeline`, `rpc --op store.query`) inside governed isolated worktrees alongside concurrent `DactylBridge::open_local(..., AccessMode::ReadOnly)::atomic()` snapshot coherence, independent per-stream sequence numbers (`todo` vs `federation` in canonical `events`), bounded pagination, missing/unknown ref refusals, all 12 portable `#166`/`#168` transport error classifications, and explicit separation of verified Local consumer execution vs pending live hosted Cloud round-trips.
 
+## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
+
+- **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
+  - Exports `BOUNDARY_DEFECT_SCHEMA` (`"decapod.boundary-defect-reconciliation.v1"`), `DEPENDENT_PROOF_INVALIDATION_SCHEMA` (`"decapod.dependent-proof-invalidation.v1"`), and `LIFECYCLE_ASSESSMENT_SCHEMA` (`"decapod.lifecycle-state-assessment.v1"`).
+  - Defect disposition types & evaluators: `DefectScopeDisposition`, `DefectBoundaryKind`, `DefectHandoffState`, `AuthorizedTradeoff`, `DefectImpactAssessment`, `DefectDispositionRecord`, `DefectAttemptedAction`, `BoundaryReconciliationRequest`, `BoundaryReconciliationRejectionCode`, `BoundaryHandoffPacket`, `BoundaryReconciliationReceipt`, `BoundaryReconciliationVerdict`, `evaluate_defect_reconciliation`, `reconcile_owner_handoff`, and `record_governed_plan_defect_disposition`.
+  - Dependent proof invalidation types & evaluators: extends `InvalidationReason` with `DependencyRevisionChanged`, `ObservationChanged`, `ContractOrSpecRevised`, and `OwningBoundaryDefectOpen`; adds `DependencyProofBinding`, `CurrentDependencyRevision`, `DependentProofRecord`, `DependencyDriftDetail`, `InvalidatedProofEntry`, `DependentProofInvalidationReport`, `evaluate_dependent_proof_invalidation`, and `apply_dependent_invalidation_to_ledger`.
+  - Governed lifecycle assessment types & evaluators: `LifecycleFindingKind`, `LifecycleFinding`, `LifecycleAssessmentReport`, `assess_governed_plan_lifecycle_at`, and `assess_obligation_lifecycle`.
+- **Additive optional fields on existing governance artifacts (`src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`)**: Adds `#[serde(default, skip_serializing_if = "Vec::is_empty")]` fields `GovernedPlan.defect_dispositions`, `TrajectoryArtifact.defect_dispositions`, and `TrajectoryArtifact.dependent_proofs`, plus `TrajectoryArtifact::evaluate_dependent_proofs`, preserving byte-identical serialization for artifacts without defect/dependency records.
+- **Verification (`tests/obligation_ledger_tests.rs`, `tests/unit/plan_governance_tests.rs`)**: Regression coverage across local custody repair, cross-boundary handoff and authority guardrails, direct and transitive dependent proof invalidation with unrelated-proof preservation, trajectory observation invalidation, and contradictory/delayed/advisory lifecycle recovery.
+
+## Native Local WebAuthn Approval CLI & `v2` Receipt Contract (#2294)
+
+- **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Adds `decapod govern policy request [--transition-id <64-hex>] [--scope <scope>] [--rationale <text>] [--consequences <text>] [--expires-in-seconds <secs>] [--timeout-seconds <secs>] [--bind-port <port>] [--no-browser] [--format text|json]`, executable by any `basic`-trust agent. Emits the approval URL (`http://localhost:<port>/approve/<request-id>` plus `ssh -L` hint when headless) to stderr, blocks up to `timeout_seconds`, verifies the WebAuthn `UV=1` assertion fail-closed, consumes it into `approvals`/`events`, and emits `ConsumedTransitionReceipt` (`authority_basis = "webauthn_user_verified_receipt"`, `human_decision_maker = "webauthn:<key_id>"`).
+- **Receipt & trust-store schemas (`src/decapod/core/local_approval.rs`, `src/decapod/core/repository_policy_approval.rs`)**: Extends `decapod.repository-policy-signers.v1` with optional `webauthn_keys` (`WebAuthnSignerKey { credential_id, public_key_hex, rp_id, sign_count, enrolled_at }`) and supports `decapod.repository-policy-approval.v2` (`WebAuthnSignedApproval`) in both `decapod govern policy request` and `decapod govern policy consume --receipt <path-or-json>`.
+- **Diagnostics & docs (`src/decapod/core/repository_profile.rs`, `docs/agent/{repository-readiness,error-recovery}.md`, `tests/plugins/policy.rs`)**: `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` guides agents to `decapod govern policy request` alongside `decapod govern policy consume`, verified by `local_webauthn_approval_ceremony_enrolls_verifies_consumes_and_rejects_forgeries_2294`.
+
+## Local Store Read Contention Diagnostics & Grant Rejection Contract (#2340)
+
+- **Core DB helper (`src/decapod/core/db.rs`)**: Exposes `pub const LOCAL_READ_CONTENTION_CODE: &str = "LOCAL_STORE_READ_CONTENTION"`, `pub const DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT: Duration`, `pub fn is_local_store_read_contention(&DecapodError) -> bool`, and `pub fn with_local_readonly_bounded<T, F>(db_path, timeout, operation, retry_guidance, f) -> Result<T, DecapodError>`.
+- **Effective grant rejection variant (`src/decapod/core/effective_grant.rs`)**: Adds `GrantRejectionReason::LocalStoreContention { store, operation, detail, retry_guidance }` (serialized as `"code": "local_store_contention"`, classified as `GrantDecision::Unproven` in `decision_class()`, and rendered with `LOCAL_STORE_READ_CONTENTION` in `summary()`).
+- **CLI & marker outputs (`src/decapod/plan_governance.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `decapod govern plan check-execute --todo-id <id> --format json` emits `LOCAL_STORE_READ_CONTENTION` marker JSON (`retryable: true`, `safe_readback`, `safe_retry`) under exclusive lock contention instead of raw SQLite `Busy`.
+  - `decapod govern policy grant ... --format json` emits `decision: "unproven"` with `"code": "local_store_contention"` and `retry_guidance` under exclusive lock contention instead of raw SQLite `Busy`.
+  - `decapod todo work-claim --id <id> --format json` and `decapod todo claim-status --id <id> --format json` execute via a single read-only Local snapshot and emit `LOCAL_STORE_READ_CONTENTION` (never `BROKER_UNKNOWN` or raw `Busy`) on exclusive lock timeout.
+- **Regression suite (`tests/concurrent_worktree_integration_1469.rs`)**: `execution_checks_grants_and_claim_readback_handle_local_contention_2340` exercises two claimed worktrees across `BEGIN IMMEDIATE`, `BEGIN EXCLUSIVE`, cross-actor custody RBAC refusal (`custody_not_held`), and post-rollback recovery including `workspace publish --dry-run` exact `head_oid` verification.
+
+## Actor-Attributed Health Autonomy API & CLI Contract (#2193)
+
+- **Additive `AutonomyStatus` JSON schema (`src/decapod/plugins/health.rs`)**: Preserves `actor_id`, `tier`, `success_count`, `failure_count`, and `reasons`, and adds `advisory_only: true`, `authoritative_grant: false`, `evidence_code` (`"HEALTH_ACTOR_EVIDENCE_QUALIFIED"` | `"HEALTH_ACTOR_EVIDENCE_UNQUALIFIED"`), `scope`, `evaluated_at_epoch_s`, `attributed_claims`, and `unqualified_counts` (`missing_attribution`, `self_asserted`, `revoked`, `expired_or_stale`, `cross_scope`, `duplicate_ignored`).
+- **Rust APIs (`src/decapod/plugins/health.rs`)**: Exports `get_autonomy_at(store, actor_id, now_secs)`, `record_observed_proof_for_actor(...)`, `revoke_actor_proof_evidence(...)`, and `ActorEvidenceUnqualifiedCounts`.
+- **CLI & fail-closed contracts (`decapod govern health autonomy --id <actor>`)**: Executes read-only without mutating `.decapod/data/decapod.db`, fails closed with `HEALTH_ACTOR_NO_AUDIT` for unknown actors, returns `HEALTH_ACTOR_EVIDENCE_UNQUALIFIED` with zero counts when no qualified actor-attributed proofs exist, and fails closed with `HEALTH_AUTONOMY_CLOUD_UNSUPPORTED` on `[repo].backend = "cloud"`.
+- **Verification (`tests/health_inspection_2194.rs`, `tests/unit/plugins/health_tests.rs`)**: Covers unknown actors, two actors with distinct histories, unattributed legacy proofs, self-asserted provenance, cross-scope proofs, duplicate passes, SLA expiry, revocation, observed failures, read-only byte-identity, and Cloud refusal.
+
 ## Supervisory Re-entry Projection & Phase 2 Read-Side Observation Contract (#2053, #2054, #2277)
 
 - **RPC & HTTP observability surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
@@ -3071,7 +3104,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fc30e996ed631d38064b1a99990869d007637a9dba10c4b47a235c614370fc04`
+- Repository signal fingerprint: `bc2679739402788f05304275e62a21fa43b4d1074b5c5b14649d0f5ae7009a58`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3281,3 +3314,10 @@ A successful `validate.run` returns the verified Local scope as
 scopes prove the accepted repository contract and return
 `publication_ready: false`. The same Local scope appears in the direct
 CLI validation report.
+
+## Autonomous repository contract transition interfaces (#2294, #1949)
+
+- **Removed CLI surface:** `decapod govern policy request` (`PolicyCommand::Request` and `request_local_transition_approval_in_workspace` in `src/decapod/plugins/policy.rs`) and `src/decapod/core/local_approval.rs` are removed.
+- **Transition adjudication surface (`src/decapod/core/repository_profile.rs`):** Exposes `pub enum TransitionExecutionMode { BaseVerifierIntact, DualRootRequired { base_verifier_paths, overlay_package_json_scripts } }` and `verify_accepted_transition_mode(...)` (wrapped by `verify_accepted_transition(...)`).
+- **Dual-root execution and guidance surface (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/native_proof/snapshot.rs`):** `CurrentProject::dual_root_verification` (`Option<DualRootBaseVerification>`) drives `execute_dual_root_base_verifiers` and `overlay_accepted_base_verifiers`, emitting blocker code `ACCEPTED_BASE_VERIFIER_FAILED` and `ValidationGuidance::for_repository_contract_repair()` (`next_action: "repair_repository_contract_and_revalidate"`) instead of human-ceremony prompts.
+- **RPC, recovery, and projection surfaces (`src/decapod/core/rpc.rs`, `src/decapod/core/recovery_plan.rs`, `src/decapod/core/projection.rs`):** `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` and `ACCEPTED_BASE_VERIFIER_FAILED` classify as autonomously repairable contract/validation failures rather than `AuthorityRequired` / `MissingHumanAuthority` blocks.
