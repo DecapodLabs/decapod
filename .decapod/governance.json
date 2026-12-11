@@ -1130,6 +1130,11 @@
       "id": "chk_unified_36_gov_final2",
       "summary": "chore(governance): refresh spec reviews after verify_tests hermetic CI fix (#2380)",
       "input_digest": "sha256:64618b2cdee5456ce3d830a6d333418ae7832e35e6f6dce21a378b328d130029"
+    },
+    {
+      "id": "chk_unified_49_gov_final3",
+      "summary": "chore(governance): refresh spec reviews after binary-size trim (#2380)",
+      "input_digest": "sha256:612c2418c244b8c2a9ce0575f97094eb917a516f0c46cf85c559abd690361a84"
     }
   ],
   "intents": {
@@ -1173,33 +1178,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 architecture remains current.",
-          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
-          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
+          "reason": "Refreshed fingerprint after trimming test-only Anneal fixtures and unused Deserialize derives to stay well under the 128 MiB setup-bazel artifact bound.",
+          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
+          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
           "spec_material_hash": "8276afaccc8ba275bc06849083d8b9b326e0d964b574121c498fc0f6159b3dda"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 interfaces remain current.",
-          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
-          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
+          "reason": "Refreshed fingerprint after trimming unused Deserialize derives on output-only verification structs; public APIs and JSON output schemas unchanged.",
+          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
+          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
           "spec_material_hash": "4ac658c9f1518ab7f128f7470667e71c041a6fb103da21416a67405ee6d009d8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 operations remain current.",
-          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
-          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
+          "reason": "Refreshed fingerprint after binary-size trim; verification-lane operational workflow unchanged.",
+          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
+          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
           "spec_material_hash": "f46a931a7ce734ad4a051ba4e05856366feefb43ce932208313f3554df79c97d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed fingerprint after hermetic Linux CI fix in verify_tests.rs; unified #2380/#2381/#2382 security boundaries remain current.",
-          "reviewed_code_fingerprint": "572ea5979b41aa68fdf0adebc2507dedb941b7510fcc62bcaeb5149e50bdefdb",
-          "reviewed_diff_fingerprint": "60c76f22916ac34848bc5f273a887d1339d68bef23ad0634cdc4867ef52545f0",
+          "reason": "Refreshed fingerprint after binary-size trim; all anti-self-authorization, non-conflation, and fail-closed guarantees unchanged.",
+          "reviewed_code_fingerprint": "e9309313e856fd74b2a09a43acd0a0c8548eb8aa9a136bedab2f68c1e08daf2e",
+          "reviewed_diff_fingerprint": "6f129bacb7e1c4331f144a1484df2b16d6789b9048c08ad4c55a92b482801285",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
@@ -1211,7 +1216,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796988045Z"
+      "updated_at": "1796992225Z"
     },
     "trajectory": {
       "active_boundaries": [
