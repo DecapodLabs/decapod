@@ -1414,3 +1414,61 @@ fn readiness_can_retry_failed_history_without_rewriting_it_or_ignoring_boundarie
         verify_trajectory_binding_for_readiness(root, "agent/test/bugs_123456").unwrap_err();
     assert!(error.to_string().contains("Human decision required"));
 }
+
+#[test]
+fn scrub_ambient_git_overrides_strips_redirects_and_pins_zero_config_count() {
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let envs: std::collections::BTreeMap<std::ffi::OsString, Option<std::ffi::OsString>> = cmd
+        .get_envs()
+        .map(|(k, v)| (k.to_os_string(), v.map(std::ffi::OsStr::to_os_string)))
+        .collect();
+
+    assert_eq!(
+        envs.get(std::ffi::OsStr::new("GIT_CONFIG_NOSYSTEM"))
+            .and_then(|v| v.as_deref()),
+        Some(std::ffi::OsStr::new("1"))
+    );
+    assert_eq!(
+        envs.get(std::ffi::OsStr::new("GIT_CONFIG_GLOBAL"))
+            .and_then(|v| v.as_deref()),
+        Some(std::ffi::OsStr::new("/dev/null"))
+    );
+    assert_eq!(
+        envs.get(std::ffi::OsStr::new("GIT_CONFIG_COUNT"))
+            .and_then(|v| v.as_deref()),
+        Some(std::ffi::OsStr::new("0"))
+    );
+    assert_eq!(
+        envs.get(std::ffi::OsStr::new("GIT_GRAFT_FILE"))
+            .and_then(|v| v.as_deref()),
+        Some(std::ffi::OsStr::new("/dev/null"))
+    );
+    for removed in [
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_COMMON_DIR",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_CONFIG",
+        "GIT_CONFIG_PARAMETERS",
+        "GIT_EXEC_PATH",
+        "GIT_NAMESPACE",
+        "GIT_REPLACE_REF_BASE",
+        "GIT_CEILING_DIRECTORIES",
+        "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+    ] {
+        assert_eq!(
+            envs.get(std::ffi::OsStr::new(removed)),
+            Some(&None),
+            "{removed} must be explicitly removed from child git environment"
+        );
+    }
+
+    // Verify bare repository inspection works cleanly through the scrubbed helper
+    // even when a caller supplies safe.bareRepository=explicit in its own shell.
+    let bare_dir = tempdir().unwrap();
+    git(bare_dir.path(), &["init", "--bare", "-q"]);
+    assert!(is_bare_git_repository(bare_dir.path()));
+}

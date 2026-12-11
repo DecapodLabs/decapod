@@ -2856,6 +2856,45 @@ pub(crate) fn is_local_filesystem_remote_url(url: &str) -> bool {
     !is_network_remote_url(url)
 }
 
+/// Remove ambient Git repository and configuration override variables from a
+/// child `git` command and pin `GIT_CONFIG_COUNT=0` so read-only readiness and
+/// remote inspection helpers cannot be redirected or broken by ambient harness
+/// config (such as `safe.bareRepository=explicit` when inspecting a bare local
+/// delivery remote).
+fn scrub_ambient_git_overrides(command: &mut Command) {
+    const OVERRIDES: &[&str] = &[
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_COMMON_DIR",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_CONFIG",
+        "GIT_CONFIG_PARAMETERS",
+        "GIT_EXEC_PATH",
+        "GIT_NAMESPACE",
+        "GIT_REPLACE_REF_BASE",
+        "GIT_GRAFT_FILE",
+        "GIT_CEILING_DIRECTORIES",
+        "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+    ];
+    for key in OVERRIDES {
+        command.env_remove(key);
+    }
+    for (name, _) in std::env::vars_os() {
+        if name.to_string_lossy().starts_with("GIT_CONFIG_") {
+            command.env_remove(name);
+        }
+    }
+    command
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_COUNT", "0")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .env("GIT_NO_REPLACE_OBJECTS", "1")
+        .env("GIT_GRAFT_FILE", "/dev/null");
+}
+
 fn is_bare_git_repository(path: &Path) -> bool {
     if !path.is_dir() {
         return false;
@@ -2863,11 +2902,9 @@ fn is_bare_git_repository(path: &Path) -> bool {
     let Some(dir) = path.to_str() else {
         return false;
     };
-    Command::new("git")
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_OPTIONAL_LOCKS", "0")
-        .args(["-C", dir, "rev-parse", "--is-bare-repository"])
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    cmd.args(["-C", dir, "rev-parse", "--is-bare-repository"])
         .bounded_output(CONTROL_TIMEOUT)
         .ok()
         .is_some_and(|out| {
@@ -2879,10 +2916,9 @@ fn accepted_base_project_config(repo_root: &Path) -> Option<crate::cli::DecapodP
     let base_branch = resolve_base_branch(repo_root, None);
     let base_ref = base_ref_for_branch(repo_root, &base_branch)?;
     let dir = repo_root.to_str()?;
-    let output = Command::new("git")
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_OPTIONAL_LOCKS", "0")
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let output = cmd
         .args([
             "-C",
             dir,
@@ -3046,6 +3082,7 @@ pub(crate) fn read_git_remote_ref_line(
         .env_clear()
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_COUNT", "0")
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_NO_LAZY_FETCH", "1")
         .env("GIT_NO_REPLACE_OBJECTS", "1")
@@ -3146,7 +3183,9 @@ fn github_repo_slug(url: &str) -> Option<String> {
 
 fn git_remote_names(repo_root: &Path) -> Result<Vec<String>, DecapodError> {
     let dir = repo_root.to_str().unwrap_or(".");
-    let remotes = Command::new("git")
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let remotes = cmd
         .args(["-C", dir, "remote"])
         .bounded_output(CONTROL_TIMEOUT)
         .map_err(DecapodError::IoError)?;
@@ -3166,12 +3205,16 @@ fn git_remote_names(repo_root: &Path) -> Result<Vec<String>, DecapodError> {
 
 fn git_remote_url(repo_root: &Path, name: &str) -> Option<String> {
     let dir = repo_root.to_str().unwrap_or(".");
-    let mut remote = Command::new("git")
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let mut remote = cmd
         .args(["-C", dir, "remote", "get-url", "--push", name])
         .bounded_output(CONTROL_TIMEOUT)
         .ok()?;
     if !remote.status.success() {
-        remote = Command::new("git")
+        let mut fallback = Command::new("git");
+        scrub_ambient_git_overrides(&mut fallback);
+        remote = fallback
             .args(["-C", dir, "remote", "get-url", name])
             .bounded_output(CONTROL_TIMEOUT)
             .ok()?;
