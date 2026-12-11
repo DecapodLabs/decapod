@@ -1143,6 +1143,11 @@
       "id": "ckpt-2043-opt-govern",
       "summary": "chore(govern): refresh canonical spec reviews after #2043 test consolidation",
       "input_digest": "sha256:9072e07c5b7d15b2187b4a8e3e510e518d1b60d8aff8e8a0ea5f9b03243fc8f2"
+    },
+    {
+      "id": "ckpt-2043-merge-2377",
+      "summary": "merge: reconcile origin/master (#2377) into #2043 with checkpoint",
+      "input_digest": "sha256:cff2072a245a5ccd1fe1d646468ea8a1b99a9f9dfa9558885a1bb68fb1f50786"
     }
   ],
   "intents": {
