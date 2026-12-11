@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,44 +1096,70 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
+    "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim:bounded-evidence-ref-resolution-2127": {
+      "statement": "observe.evidence_ref resolves typed logical resource references (historical_revision, governance_claim, validation_receipt, source_anchor, claim, proof_event, decision, knowledge, federation_node, task) with canonical repo/scope isolation, explicit typed outcomes (resolved, denied, stale, superseded, partial, unavailable, unsupported), and invariant reference_is_not_authority=true / reference_is_not_proof=true without mutating Git or SQLite/WAL/SHM bytes.",
+      "falsifier": "Any reference or digest grants authority or satisfies proof, equal IDs across kinds/tenants collide, wrong scope/revoked authority/secret path/malformed ref resolves, or read-only invocation mutates SQLite/WAL/SHM or working tree.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "tests/observability_projections.rs::cli_observe_subcommands_and_rpc_ops_end_to_end",
+        "tests/observability_projections.rs::issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit"
+      ]
+    },
+    "claim:evidence-ref-contract-interop-parity-2127": {
+      "statement": "observe.evidence_ref is consistently registered across ALLOWLISTED_OBSERVE_RPC_OPS, interop::RPC_OPS, static_capabilities, lib.rs RPC/CLI dispatch, and docs/datastore-v2/logical_contract_v1.json with honest local_support=implemented_operational and non-overclaimed cloud_support.",
+      "falsifier": "Any two-way dispatcher/manifest/session drift or datastore logical_contract_v1.json 1-to-1 allowlist mismatch occurs.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs::dispatcher_authorization_two_way_drift_detection",
+        "tests/datastore_contract.rs::logical_schema_inventory_is_structurally_valid_and_matches_runtime_core",
+        "tests/interop_conformance.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "evref-00-governance-init",
+      "summary": "Record #2127 bounded evidence reference governance plan and claims",
+      "input_digest": "sha256:bf8c6cf3f44101d7566db014f0cb2a247a8464ff42eb530dfd84e795158b4f28"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "evref-10-merge-origin-master",
+      "summary": "Merge origin/master (45bc748eb) and reconcile governance journal",
+      "input_digest": "sha256:5c2ac65112923780bf54d9b694b0e59bf928e0a7852e483cd20ccb2bf0bf528f"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "evref-20-final-governance",
+      "summary": "Record #2127 trajectory, supported claims, and current-content-bound Living Spec reviews",
+      "input_digest": "sha256:83b90d77bbfe89dd9d2cbd569550c2261c83a5f845bf0e49f78e9d3b76dc0f83"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "evref-21-merge-v01830",
+      "summary": "Merge origin/master (5df85b0bb, release v0.183.0)",
+      "input_digest": "sha256:bb019ed8f2b631a270c9414c31038fc5b4651ff54a4764637666d9e728feeb68"
+    },
+    {
+      "id": "evref-32-final-reviews-01830",
+      "summary": "Record final v0.183.0 current-content-bound Living Spec reviews (#2127)",
+      "input_digest": "sha256:3969c869e7ce1d618bca2ef74352ce30e3adda238505b77b2b57964d75b47c0f"
+    },
+    {
+      "id": "evref-32-merge-v01850",
+      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2350 (#2127) and reconcile governance",
+      "input_digest": "sha256:6979e44b8ddb25284af013cccd6d048283f4e7e0a5c9f93852802819c7d727fb"
+    },
+    {
+      "id": "evref-44-final-reviews-01850",
+      "summary": "Record final v0.185.0 current-content-bound Living Spec reviews (#2127)",
+      "input_digest": "sha256:9e60543efdcb7853a6929d293bc8340fc5a1ce4b19ced302572046fd652a3e2f"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1169,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Implement #2127 bounded evidence reference resolution through governed interfaces",
+      "refined_intent": "Implement #2127 bounded evidence reference resolution through governed interfaces",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1162,92 +1188,174 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Findings cite exact observed files, symbols, and command outputs.",
+          "applicability_rationale": "Explicit analysis/draft scope requires source-grounded findings without unrequested mutation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:grounded_findings",
+          "evidence_kind": "source_backed_business_artifact",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "explicit_human_request",
+          "originating_outcome": "Implement Decapod #2127: Resolve bounded evidence references through governed interfaces with logical record kind + canonical repo/scope + immutable revision/digest, never granting authority or proof from a reference or digest, historical accepted-source inspection, explicit typed outcomes, and full conformance/parity tests. | Resolve bounded evidence references through governed interfaces (#2127) | Add strictly read-only observe.evidence_ref RPC/CLI/HTTP surface resolving logical resource references and historical accepted-branch revisions with fail-closed scope/authority checks, explicit typed outcomes, and byte-identical SQLite read-only execution.",
+          "owner": "antigravity-decapod-2127",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "94b9d03746984fe79e28f80c173e1480d7a9f03c"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Implement Decapod #2127: Resolve bounded evidence references through governed interfaces with logical record kind + canonical repo/scope + immutable revision/digest, never granting authority or proof from a reference or digest, historical accepted-source inspection, explicit typed outcomes, and full conformance/parity tests. | Resolve bounded evidence references through governed interfaces (#2127) | Add strictly read-only observe.evidence_ref RPC/CLI/HTTP surface resolving logical resource references and historical accepted-branch revisions with fail-closed scope/authority checks, explicit typed outcomes, and byte-identical SQLite read-only execution.",
+          "owner": "antigravity-decapod-2127",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "94b9d03746984fe79e28f80c173e1480d7a9f03c"
+        }
+      ],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Add strictly read-only observe.evidence_ref RPC/CLI/HTTP surface resolving logical resource references and historical accepted-branch revisions with fail-closed scope/authority checks, explicit typed outcomes, and byte-identical SQLite read-only execution.",
+      "original_request": "Implement Decapod #2127: Resolve bounded evidence references through governed interfaces with logical record kind + canonical repo/scope + immutable revision/digest, never granting authority or proof from a reference or digest, historical accepted-source inspection, explicit typed outcomes, and full conformance/parity tests.",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
-        "decapod validate"
+        "cargo test --test observability_projections",
+        "cargo test --test datastore_contract",
+        "cargo test --test interop_conformance",
+        "cargo test --test agent_interop_conformance dispatcher_authorization_two_way_drift_detection"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Verified final v0.185.0 ARCHITECTURE.md documents strictly read-only evidence_ref.rs 7-step fail-closed admission pipeline, historical revision predecessor diffing, and logical_contract_v1.json reconciliation for #2127 alongside all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
+          "spec_material_hash": "8613778f9d2123288382783b899e947f12bbd575de81908d1d38e42990adb392"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Verified final v0.185.0 INTERFACES.md documents observe.evidence_ref RPC/HTTP/CLI contracts, EvidenceRefQuery/ResolvedEvidenceRef schemas, 7 typed outcomes, and verification suites for #2127 alongside all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
+          "spec_material_hash": "6a67770893bc711338a900f92fa52eafb5dd004d86d13fb19dcb6ce7ac963d82"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Verified final v0.185.0 OPERATIONS.md documents compact handle discovery, bounded readback, historical accepted-branch inspection, and honest local-vs-cloud boundary reporting for #2127 alongside all origin/master v0.185.0 sections.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
+          "spec_material_hash": "7e41f4c388fb65c8308cccd97a7069a198c8f373821b4181cd239487c9f04cf8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
+          "reason": "Verified final v0.185.0 SECURITY.md against final tree: only generated Codebase Attestation refreshed; observe.evidence_ref is strictly read-only, non-authoritative, enforces secret-path/traversal/storage-key/cross-scope/revocation fail-closed boundaries, and introduces no new privilege escalation or security model change.",
+          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
+          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Resolve bounded evidence references through governed interfaces (#2127)",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "feat_01m9fv4gyjjvsga9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797025947Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Strictly read-only non-authoritative observe.evidence_ref; zero SQLite/WAL/SHM/Git mutation; reference_is_not_authority=true and reference_is_not_proof=true"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:a46ad513b79297f49ecaaf9876a38a2ebefc7cb4f53098d9f204ffb23f182409",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "agent_interop_conformance",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "clippy",
+          "status": "passed"
+        },
+        {
+          "name": "datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "fmt",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9FVBVPETCARW9RY5XPGVSNH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1256,22 +1364,49 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9FVBVPETCARW9RY5XPGVSNH": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9FVBVPETCARW9RY5XPGVSNH",
+            "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "validation",
+                "command": "cargo fmt --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections/provenance.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/datastore_contract.rs",
+                  "tests/observability_projections.rs",
+                  "src/decapod/core/observability_projections/evidence_ref.rs",
+                  "src/decapod/core/observability_projections.rs",
+                  "src/decapod/core/observability_projections/server.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "tests/observability_projections.rs",
+                  "tests/observability_projections.rs: 12 passed, 0 failed (including issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit and cli_observe_subcommands_and_rpc_ops_end_to_end)",
+                  "tests/datastore_contract.rs: 6 passed, 0 failed (1-to-1 ALLOWLISTED_OBSERVE_RPC_OPS and logical_contract_v1.json inventory_digest verified)",
+                  "tests/interop_conformance.rs: 13 passed, 0 failed; tests/agent_interop_conformance.rs::dispatcher_authorization_two_way_drift_detection: 1 passed, 0 failed",
+                  "cargo fmt --check and cargo clippy --lib --bins --test observability_projections -- -D warnings passed with 0 warnings"
                 ],
                 "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
+                  "observability_projections",
+                  "datastore_contract",
+                  "interop_conformance",
+                  "agent_interop_conformance",
+                  "clippy",
+                  "fmt"
                 ],
                 "scope": [
                   "root"
@@ -1283,27 +1418,59 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+      "declared_commands": [
+        "cargo clippy --lib --bins --test observability_projections -- -D warnings",
+        "cargo fmt --check",
+        "cargo test --test agent_interop_conformance dispatcher_authorization_two_way_drift_detection",
+        "cargo test --test datastore_contract",
+        "cargo test --test interop_conformance",
+        "cargo test --test observability_projections"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "destination": "pull request",
+      "evidence": [
+        "cargo fmt --check and cargo clippy --lib --bins --test observability_projections -- -D warnings passed with 0 warnings",
+        "tests/datastore_contract.rs: 6 passed, 0 failed (1-to-1 ALLOWLISTED_OBSERVE_RPC_OPS and logical_contract_v1.json inventory_digest verified)",
+        "tests/interop_conformance.rs: 13 passed, 0 failed; tests/agent_interop_conformance.rs::dispatcher_authorization_two_way_drift_detection: 1 passed, 0 failed",
+        "tests/observability_projections.rs: 12 passed, 0 failed (including issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit and cli_observe_subcommands_and_rpc_ops_end_to_end)"
+      ],
+      "inspected_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/provenance.rs",
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/observability_projections/supervisory.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/datastore_contract.rs",
+        "tests/observability_projections.rs"
+      ],
+      "intent_id": "intent:change_01M9FVBVJ4A7EKZ3KEG88TXXQ6",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/observability_projections.rs",
+        "src/decapod/core/observability_projections/evidence_ref.rs",
+        "src/decapod/core/observability_projections/server.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/observability_projections.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run full decapod validate against exact candidate commit and open PR"
       ],
       "repo_scope": [
-        "root"
+        "root",
+        "src/decapod/core/observability_projections/,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/cli.rs,src/decapod/lib.rs,docs/datastore-v2/logical_contract_v1.json,tests/observability_projections.rs"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9FVBVPETCARW9RY5XPGVSNH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "feat_01m9fv4gyjjvsga9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

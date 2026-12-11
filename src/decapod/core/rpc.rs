@@ -1988,6 +1988,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "observe.evidence_ref".to_string(),
+                description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution with fail-closed scope/authority checks (#2127)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "cloud.orgs".to_string(),
                 description: "List verified cloud organizations, org-admin roles vs paid repository seat access (#215), and paid repo counts".to_string(),
                 stability: "beta".to_string(),

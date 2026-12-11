@@ -3739,6 +3739,39 @@ pub(crate) enum ObserveCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
+    /// Read-only bounded logical evidence reference and historical accepted-branch revision resolution (#2127)
+    EvidenceRef {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        kind: Option<String>,
+        #[clap(long)]
+        subject_id: Option<String>,
+        #[clap(long)]
+        repo_id: Option<String>,
+        #[clap(long)]
+        scope: Option<String>,
+        #[clap(long)]
+        revision: Option<String>,
+        #[clap(long)]
+        digest: Option<String>,
+        #[clap(long)]
+        expected_ref: Option<String>,
+        #[clap(long)]
+        purpose: Option<String>,
+        #[clap(long)]
+        max_bytes: Option<usize>,
+        #[clap(long)]
+        include_excerpt: bool,
+        #[clap(long, default_value_t = true)]
+        include_relations: bool,
+        #[clap(long)]
+        list_available: bool,
+        #[clap(long, default_value_t = 32)]
+        limit: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
     /// Serve strictly read-only observability projections over authenticated loopback HTTP (#874, #1719, #1720)
     Serve {
         #[clap(short, long)]

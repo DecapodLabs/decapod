@@ -16,7 +16,7 @@
     "storage_scope": 1
   },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
-  "inventory_digest": "sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a",
+  "inventory_digest": "sha256:e2347e8c3a46c906b41f1cfb094385ce592fa5bafda7cbca1f017f2bebf1ff41",
   "qualification_boundary": {
     "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_9",
     "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
@@ -858,7 +858,10 @@
           "observe.supervisory",
           "data.database.inspect"
         ]
-      }
+      },
+      "supported_read_operations": [
+        "observe.evidence_ref"
+      ]
     },
     {
       "logical_name": "cron_jobs",
@@ -1140,7 +1143,10 @@
           "observe.supervisory",
           "data.database.inspect"
         ]
-      }
+      },
+      "supported_read_operations": [
+        "observe.evidence_ref"
+      ]
     },
     {
       "logical_name": "events",
@@ -1612,7 +1618,10 @@
           "observe.context_provenance",
           "data.database.inspect"
         ]
-      }
+      },
+      "supported_read_operations": [
+        "observe.evidence_ref"
+      ]
     },
     {
       "logical_name": "legacy_event_imports",
@@ -1857,7 +1866,10 @@
           "observe.supervisory",
           "data.database.inspect"
         ]
-      }
+      },
+      "supported_read_operations": [
+        "observe.evidence_ref"
+      ]
     },
     {
       "logical_name": "nodes",
@@ -2041,7 +2053,10 @@
           "observe.supervisory",
           "data.database.inspect"
         ]
-      }
+      },
+      "supported_read_operations": [
+        "observe.evidence_ref"
+      ]
     },
     {
       "logical_name": "obligation_edges",
@@ -2588,7 +2603,10 @@
           "observe.supervisory",
           "data.database.inspect"
         ]
-      }
+      },
+      "supported_read_operations": [
+        "observe.evidence_ref"
+      ]
     },
     {
       "logical_name": "reflexes",
@@ -4205,7 +4223,10 @@
           "observe.supervisory",
           "data.database.inspect"
         ]
-      }
+      },
+      "supported_read_operations": [
+        "observe.evidence_ref"
+      ]
     }
   ],
   "graph_model": {
@@ -5313,6 +5334,41 @@
           "instruction_revision",
           "governance_doc_sha256",
           "tasks.revision"
+        ]
+      },
+      {
+        "operation_id": "observe.evidence_ref",
+        "schema_version": "decapod.observe.v1",
+        "projection_schema_version": "decapod.observe-evidence-ref.v1",
+        "read_only": true,
+        "authoritative": false,
+        "session_required": false,
+        "requires_snapshot_consistency": true,
+        "local_support": "implemented_operational",
+        "cloud_support": "specified_pending_hosted_parity",
+        "canonical_tables_read": [
+          "claims",
+          "proof_events",
+          "decisions",
+          "knowledge",
+          "nodes",
+          "node_edges",
+          "tasks"
+        ],
+        "non_db_artifacts_read": [
+          ".decapod/governance.json",
+          "git:<revision>:.decapod/governance.json",
+          "git:<revision>:.decapod/managed/.manifest.json",
+          "workspace_source_anchors"
+        ],
+        "temporal_and_revision_coordinates": [
+          "git_head_sha",
+          "historical_commit_sha",
+          "historical_tree_sha",
+          "content_digest_sha256",
+          "tasks.revision",
+          "knowledge.expires_ts",
+          "nodes.effective_to"
         ]
       }
     ]
