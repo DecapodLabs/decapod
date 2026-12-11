@@ -23,7 +23,10 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::{Path, PathBuf};
+#[cfg(test)]
+use std::path::Path;
+use std::path::PathBuf;
+#[cfg(test)]
 use std::process::{Command, Stdio};
 #[cfg(test)]
 use std::time::Instant;
@@ -95,7 +98,7 @@ const ALLOWED_PANIC_STRATEGIES: &[&str] = &["unwind", "abort"];
 const ALLOWED_ENDIANS: &[&str] = &["little", "big"];
 
 /// Pinned immutable metadata for upstream `google/anneal`.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct AnnealUpstreamMetadata {
     pub provider_id: String,
     pub upstream_repository: String,
@@ -486,26 +489,26 @@ pub fn verify_pilot_subject_rust_conformance() -> PilotConformanceOutcome {
 // (`trusted/cargo-anneal/src/core/inspect/schema.rs`).
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealReceiptParseError {
     pub code: String,
     pub message: String,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealToolchainIdentity {
     pub sha256_locked: Vec<String>,
     pub sha256_recorded: Vec<String>,
     pub unhashed: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealScopeInstantiation {
     pub path: String,
     pub args: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealReceiptScope {
     pub kind: String,
     pub roots: Vec<String>,
@@ -514,14 +517,14 @@ pub struct AnnealReceiptScope {
     pub assumed_stubs: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealSelectedBody {
     pub def_id: u64,
     pub path: String,
     pub body_index: u64,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealCensusItem {
     pub def_id: u64,
     pub path: String,
@@ -529,19 +532,17 @@ pub struct AnnealCensusItem {
     pub has_body: bool,
     pub selected: bool,
     pub required: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub assumed_stub_reason: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub excluded_by: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealSourceIdentity {
     pub relative_path: String,
     pub sha256: String,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealCompilationConfig {
     pub crate_root: String,
     pub crate_name: String,
@@ -560,29 +561,28 @@ pub struct AnnealCompilationConfig {
     pub declared_source_files: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealTimingMs {
     pub capture: u64,
     pub proof_and_audit: u64,
     pub total: u64,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealSpecWarning {
     pub code: String,
     pub declaration: String,
     pub message: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub body: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealClosureNode {
     pub name: String,
     pub module: String,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealAuditBindings {
     pub request_sha256: String,
     pub capture_sha256: String,
@@ -590,14 +590,14 @@ pub struct AnnealAuditBindings {
     pub specification_manifest_sha256: String,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealAuditSourceEntry {
     pub module: String,
     pub role: String,
     pub source_sha256: String,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealAuditRecord {
     pub theorem: String,
     pub canonical_root: String,
@@ -615,28 +615,22 @@ pub struct AnnealAuditRecord {
     pub specification_closure: Vec<AnnealClosureNode>,
     pub bindings: AnnealAuditBindings,
     pub sources: Vec<AnnealAuditSourceEntry>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub audit_mode: Option<String>,
     pub kernels_passed: Vec<String>,
     pub kernels_skipped: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub toolchain: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealCorrespondenceProvenance {
     pub applicable: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub upstream_repository: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub upstream_commit: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub build_lean_toolchain: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealSuccessReceiptV3 {
     pub schema_version: u64,
     pub status: String,
@@ -649,7 +643,6 @@ pub struct AnnealSuccessReceiptV3 {
     pub model_manifest_sha256: String,
     pub specification_manifest_version: u64,
     pub specification_manifest_sha256: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub spec_closure_sha256: Option<String>,
     pub toolchain_identity: AnnealToolchainIdentity,
     pub correspondence_provenance: AnnealCorrespondenceProvenance,
@@ -663,35 +656,29 @@ pub struct AnnealSuccessReceiptV3 {
     pub assumptions: Vec<String>,
     pub deferred: Vec<String>,
     pub spec_warnings: Vec<AnnealSpecWarning>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub artifacts: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealFailureReceiptV3 {
     pub schema_version: u64,
     pub status: String,
     pub taint_reasons: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub elaboration_sandbox: Option<String>,
     pub phase: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     pub detail: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub artifacts: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[derive(Debug)]
 pub enum AnnealReceiptV3 {
     Success(Box<AnnealSuccessReceiptV3>),
     Failure(AnnealFailureReceiptV3),
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct ParsedAnnealReceiptV3 {
     pub receipt_sha256: String,
     pub receipt: AnnealReceiptV3,
@@ -1700,7 +1687,7 @@ pub struct AnnealVerificationContext {
 }
 
 /// Canonical Decapod typed evidence envelope translated from an Anneal receipt.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct AnnealEvidenceEnvelope {
     pub schema: String,
     pub provider_id: String,
@@ -1710,27 +1697,16 @@ pub struct AnnealEvidenceEnvelope {
     pub property_id: String,
     pub rust_symbol_path: String,
     pub candidate_commit_sha: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verified_scope_kind: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub canonical_theorem_root: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub specification_declaration: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub specification_manifest_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capture_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capture_binary_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model_manifest_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub receipt_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lean_toolchain: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_triple: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub elaboration_sandbox: Option<String>,
     pub taint_reasons: Vec<String>,
     pub axioms: Vec<String>,
@@ -2199,7 +2175,7 @@ pub fn evaluate_anneal_receipt_evidence(
 // ---------------------------------------------------------------------------
 
 /// Pinned executable descriptor for optional local `cargo-anneal` invocation.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct AnnealExecutablePin {
     pub executable_path: PathBuf,
     pub expected_sha256: String,
@@ -2208,7 +2184,7 @@ pub struct AnnealExecutablePin {
 }
 
 /// Fail-closed capability discovery report for the optional Anneal provider.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct AnnealCapabilityReport {
     pub provider_id: String,
     pub host_target: String,
@@ -2364,6 +2340,7 @@ pub fn discover_anneal_capability(
 /// Invoke an independently pinned `cargo-anneal` executable with a scrubbed
 /// environment and fail closed on unsupported host, missing/tampered binary,
 /// non-zero infrastructure error, or invalid Receipt Schema v3 output.
+#[cfg(test)]
 pub fn invoke_pinned_anneal(
     pin: &AnnealExecutablePin,
     request_path: &Path,
@@ -2491,7 +2468,7 @@ pub struct QualificationCaseOutcome {
 }
 
 #[cfg(test)]
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct AnnealQualificationReport {
     pub schema: String,
     pub upstream_metadata: AnnealUpstreamMetadata,
