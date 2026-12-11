@@ -1,3 +1,10 @@
+## Anomaly Tear Exploration, Replay Token & Evidence Translation Contracts (#2382, #2380)
+
+- **Versioned schema & pinned provider constants (`src/decapod/core/tear_pilot.rs`)**: Exports `TEAR_PILOT_SCHEMA` (`"decapod.tear-pilot.v1"`), `TEAR_UPSTREAM_REPO` (`"https://github.com/anomalyco/tear"`), `TEAR_PINNED_COMMIT` (`"0ec1fd441f5b0ab795ccaf195c20804da3d31a1a"`), `TEAR_PINNED_CLI_VERSION` (`"0.3.1"`), `TEAR_LICENSE` (`"MIT"`), `TEAR_REPLAY_TOKEN_PREFIX` (`"tpbt1_"`), `TEAR_PILOT_TOKEN_PREFIX` (`"tpbt1_decapod_"`), and `ALL_CUSTODY_INVARIANTS` (`INV-SINGLE-CUSTODY-OWNER`, `INV-NO-ACK-LOSS-OR-DUPLICATE`, `INV-NO-STALE-GEN-MUTATION`, `INV-TRUTHFUL-UNKNOWN-OUTCOME`, `INV-SAFE-RECOVERY`).
+- **Typed exploration, trace, token & disposition records (`src/decapod/core/tear_pilot.rs`)**: Exports `TearDeterminismRing`, `DeterminismBoundaryEntry`, `TearDeterminismBoundary`, `TearAssuranceDisposition` (`BoundedExplorationNoCounterexample`, `CounterexampleObserved`, `InconclusiveOrUnsupported`, `InfrastructureOrUsageFailure`, `StaleOrInapplicable`), `TearRunBounds`, `TearFaultInjection`, `TearExplorationConfig`, `DeliveryMode`, `TearOperation`, `ExercisedSurface`, `PersistedCustodySnapshot`, `TearTransitionRecord`, `TearScheduleTrace`, `TearReplayToken` (`build`, `decode`), `TearCounterexample`, `TearCoverageMetrics`, `TearExplorationResult`, and `TearCliDiscovery`.
+- **Execution, replay, CLI discovery & freshness functions (`src/decapod/core/tear_pilot.rs`)**: Exports `compute_custody_model_digest`, `discover_tear_capability`, `parse_tear_cli_output` (mapping pinned `tear-cli` exit codes `0=pass`, `1=fail`, `2=unknown/BOUNDED`, `3=error` without conflation), `evaluate_result_freshness`, `run_custody_exploration`, and `replay_from_token`.
+- **Verification suite (`tests/concurrency_state_machine_2174.rs`)**: Appends `tear_2382_positive_control_real_sqlite_custody_bounded_exploration` (`60` schedules / `569` transitions / `61` reached states / `10` operation kinds / `4,362` bytes evidence), `tear_2382_negative_control_stale_generation_bypass_minimized_and_replayed`, `tear_2382_negative_control_duplicate_owner_and_dropped_unknown_receipt_replay`, and `tear_2382_adverse_fail_closed_controls_and_staleness` alongside the existing `#2174` suite without adding new `tests/*.rs` binaries.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3104,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `fb5596eafd0db3a746b88f917fa9bfe06ef0de9e406b1b56dc0e18f5f547479c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
