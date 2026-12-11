@@ -1690,3 +1690,103 @@ fn legitimate_rotation_revocation_audit_and_ordinary_recovery_work() {
         combined(&stricter_gk)
     );
 }
+
+#[test]
+fn reflexive_2043_missing_base_and_strict_verifier_downgrade_fail_closed_in_validation_rules() {
+    use decapod::core::validation_epoch::active_validation_epoch;
+    use decapod::core::validation_rules::{
+        RuleEvaluationContext, RuleId, RuleRegistry, RuleVerdict, evaluate_rule,
+    };
+    use std::collections::BTreeSet;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git(root, &["init", "-b", "feature/reflexive-2043"]);
+    git(root, &["config", "user.name", "Test Agent"]);
+    git(root, &["config", "user.email", "test@example.com"]);
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"nonexistent-base\"\n[proof.required_profile]\nid = \"repo.pr-readiness.v1\"\nreviewed_sources_digest = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\n",
+    )
+    .unwrap();
+    git(root, &["add", ".decapod/config.toml"]);
+    git(
+        root,
+        &[
+            "commit",
+            "-m",
+            "candidate local profile without independent base",
+        ],
+    );
+
+    let mut registry = RuleRegistry::new();
+    let rule = registry
+        .get_rule(&RuleId::new("decapod.policy.accepted_repository_contract"))
+        .expect("decapod.policy.accepted_repository_contract rule must exist");
+    let ctx = RuleEvaluationContext {
+        changed_paths: BTreeSet::from([".decapod/config.toml".to_string()]),
+        task_type: None,
+        git_ref: None,
+        is_ci: false,
+        evidence_artifacts: BTreeMap::new(),
+        validation_epoch: active_validation_epoch(root).unwrap(),
+        policy_fingerprint: String::new(),
+        repo_root: Some(root.to_path_buf()),
+        include_publication: false,
+        governing_identity: None,
+        evidence_identity: BTreeMap::new(),
+        terminal_evidence: None,
+    };
+    let result = evaluate_rule(&rule, &ctx);
+    assert_eq!(
+        result.verdict,
+        RuleVerdict::Fail,
+        "missing independent pre-change base must fail closed outside CI too: {result:?}"
+    );
+    assert!(
+        result.message.contains("REFLEXIVE_REFERENCE_MISSING"),
+        "expected typed REFLEXIVE_REFERENCE_MISSING message: {result:?}"
+    );
+
+    // Now establish an accepted `main` branch with strict `decapod.pr-readiness.v1`
+    // and attempt to downgrade to `repo.pr-readiness.v1` on the work branch.
+    let tmp2 = tempfile::tempdir().unwrap();
+    let root2 = tmp2.path();
+    git(root2, &["init", "-b", "main"]);
+    git(root2, &["config", "user.name", "Test Agent"]);
+    git(root2, &["config", "user.email", "test@example.com"]);
+    fs::create_dir_all(root2.join(".decapod")).unwrap();
+    fs::write(
+        root2.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"main\"\n[proof.required_profile]\nid = \"decapod.pr-readiness.v1\"\nreviewed_sources_digest = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\n",
+    )
+    .unwrap();
+    git(root2, &["add", ".decapod/config.toml"]);
+    git(root2, &["commit", "-m", "accepted strict verifier on main"]);
+    git(root2, &["checkout", "-b", "feature/downgrade-verifier"]);
+    fs::write(
+        root2.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[repo]\nbase_branch = \"main\"\n[proof.required_profile]\nid = \"repo.pr-readiness.v1\"\nreviewed_sources_digest = \"sha256:0000000000000000000000000000000000000000000000000000000000000000\"\n",
+    )
+    .unwrap();
+    git(root2, &["add", ".decapod/config.toml"]);
+    git(
+        root2,
+        &["commit", "-m", "attempt strict verifier downgrade"],
+    );
+    let mut ctx2 = ctx;
+    ctx2.repo_root = Some(root2.to_path_buf());
+    let result2 = evaluate_rule(&rule, &ctx2);
+    assert_eq!(
+        result2.verdict,
+        RuleVerdict::Fail,
+        "strict-to-local verifier downgrade must fail closed: {result2:?}"
+    );
+    assert!(
+        result2
+            .message
+            .contains("REFLEXIVE_VERIFIER_SELECTION_MANIPULATION"),
+        "expected typed REFLEXIVE_VERIFIER_SELECTION_MANIPULATION message: {result2:?}"
+    );
+}
