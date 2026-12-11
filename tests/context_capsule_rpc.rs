@@ -779,3 +779,159 @@ fn rpc_context_resolve_recovers_current_canonical_intent_with_explicit_task_bind
         assert_eq!(payload["result"]["governed_plan"]["state"], "DRAFT");
     }
 }
+
+#[test]
+fn issue_2051_rpc_context_resolve_separates_as_of_historical_from_current_operative_with_scope_isolation()
+ {
+    use decapod::core::{
+        broker::DbBroker,
+        db,
+        store::{Store, StoreKind},
+    };
+    use decapod::plugins::federation;
+
+    let (_tmp, dir) = setup_repo();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: decapod::core::store::find_governance_root(&dir).join(".decapod/data"),
+    };
+    db::initialize_knowledge_db(&store.root).unwrap();
+    federation::initialize_federation_db(&store.root).unwrap();
+    DbBroker::new(&store.root)
+        .with_conn(
+            &federation::federation_db_path(&store.root),
+            "decapod",
+            None,
+            "policy.init",
+            |conn| {
+                conn.execute(
+                    "INSERT OR REPLACE INTO agents(agent_id, trust_level, updated_at) VALUES('fixture-2051', 'verified', '1Z')",
+                    [],
+                )?;
+                Ok(())
+            },
+        )
+        .unwrap();
+
+    // Day 1 accepted decision for `task-a`, Day 2 untrusted observation, Day 3 revocation,
+    // plus an unrelated `task-b` decision that must never leak.
+    let decision = federation::add_node(
+        &store,
+        "Release rollout window",
+        "decision",
+        "notable",
+        "human_confirmed",
+        "Release canary rollout requires staged freeze",
+        "commit:9999aaaa",
+        "accepted",
+        "task:task-a",
+        Some("2030-01-01T00:00:00Z"),
+        "fixture-2051",
+    )
+    .unwrap();
+    federation::record_node_temporal_metadata(
+        &store,
+        &decision.id,
+        &serde_json::json!({
+            "event_time": "2030-01-01T00:00:00Z",
+            "observed_at": "2030-01-01T00:05:00Z",
+            "source_revision": "commit:9999aaaa",
+            "repository": "repo:decapod-rpc-2051",
+        }),
+        "fixture-2051",
+    )
+    .unwrap();
+    let _other_task = federation::add_node(
+        &store,
+        "Release rollout window",
+        "decision",
+        "notable",
+        "human_confirmed",
+        "Task B confidential canary rollout secret",
+        "commit:8888bbbb",
+        "accepted",
+        "task:task-b",
+        Some("2030-01-01T00:00:00Z"),
+        "fixture-2051",
+    )
+    .unwrap();
+    federation::revoke_node_at(
+        &store,
+        &decision.id,
+        Some("2030-01-03T00:00:00Z"),
+        "Revoked after canary incident",
+        "fixture-2051",
+    )
+    .unwrap();
+
+    let fed_id = format!("federation:{}", decision.id);
+
+    // 1. Fresh agent session queries historical `as_of` Day 1.5 -> answers "what was accepted then?"
+    let hist = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "query": "canary",
+                "task_id": "task-a",
+                "as_of": "2030-01-01T12:00:00Z"
+            })
+            .to_string(),
+        ],
+    );
+    assert!(
+        hist.status.success(),
+        "{}",
+        String::from_utf8_lossy(&hist.stderr)
+    );
+    let hist_json: Value = serde_json::from_slice(&hist.stdout).unwrap();
+    assert_eq!(hist_json["success"], true);
+    let hist_k = &hist_json["result"]["knowledge"];
+    assert_eq!(hist_k["evaluation_mode"], "historical_as_of");
+    assert_eq!(hist_k["as_of"], "2030-01-01T12:00:00Z");
+    assert_eq!(hist_k["records"].as_array().unwrap().len(), 1);
+    assert_eq!(hist_k["records"][0]["id"], fed_id);
+    assert_eq!(
+        hist_k["records"][0]["temporal"]["decision_effective_at"],
+        "2030-01-01T00:00:00Z"
+    );
+    assert_eq!(
+        hist_k["records"][0]["temporal"]["decision_revoked_at"],
+        "2030-01-03T00:00:00Z"
+    );
+    assert!(!hist_json.to_string().contains("Task B confidential"));
+
+    // 2. Fresh agent session queries Day 4 (`as_of = 2030-01-04T00:00:00Z`) and current operative ->
+    //    revoked decision is NOT active, preserved in `historical_references`, zero cross-task leak.
+    let now_resp = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "query": "canary",
+                "task_id": "task-a",
+                "as_of": "2030-01-04T00:00:00Z"
+            })
+            .to_string(),
+        ],
+    );
+    assert!(
+        now_resp.status.success(),
+        "{}",
+        String::from_utf8_lossy(&now_resp.stderr)
+    );
+    let now_json: Value = serde_json::from_slice(&now_resp.stdout).unwrap();
+    assert_eq!(now_json["success"], true);
+    let now_k = &now_json["result"]["knowledge"];
+    assert!(now_k["records"].as_array().unwrap().is_empty());
+    assert_eq!(now_k["excluded"]["decision_revoked"], 1);
+    assert_eq!(now_k["historical_references"][0]["id"], fed_id);
+    assert_eq!(now_k["historical_references"][0]["status"], "revoked");
+    assert!(!now_json.to_string().contains("Task B confidential"));
+}
