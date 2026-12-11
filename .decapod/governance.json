@@ -1112,6 +1112,11 @@
       "id": "ckpt-2036-00",
       "summary": "chore(govern): initialize approved plan and claim for issue #2036",
       "input_digest": "sha256:936e74b3721486d1919786dd7bfb609548963e6449787cad6eff65b3177dbda5"
+    },
+    {
+      "id": "ckpt-2036-merge-master",
+      "summary": "chore(merge): reconcile origin/master (#2377) into #2036 branch",
+      "input_digest": "sha256:471de5661df17bcb4b0eec7ac941e8f244508c973579e36f58aa66f2a016307c"
     }
   ],
   "intents": {

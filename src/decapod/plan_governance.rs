@@ -128,6 +128,10 @@ pub struct GovernedPlan {
     /// Current delivery progression status (#1983).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delivery_phase: Option<crate::core::professional_defaults::DeliveryPhaseStatus>,
+    /// Evidence-backed local vs structural defect dispositions attached to this plan (#2146).
+    /// Never grants authority or replaces independent proof.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub defect_dispositions: Vec<crate::core::obligation_ledger::DefectDispositionRecord>,
     /// Human-sourced accepted outcome kept distinct from agent candidate interpretation (#2036).
     /// Terse requests fall back cleanly to `original_request` / `intent` without extra ceremony.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -502,6 +506,7 @@ pub fn init_plan(
             derived_duties: Vec::new(),
             delivery_endpoint: None,
             delivery_phase: None,
+            defect_dispositions: Vec::new(),
             accepted_user_outcome: None,
             candidate_interpretation: None,
             acceptance_criteria: Vec::new(),
@@ -1397,6 +1402,18 @@ pub(crate) fn validate_plan_progress_at(
             None,
         ));
     }
+    if plan.state == PlanState::Done
+        && plan
+            .defect_dispositions
+            .iter()
+            .any(crate::core::obligation_ledger::DefectDispositionRecord::is_open_blocking)
+    {
+        return Err(marker_error(
+            "OPEN_BOUNDARY_DEFECT_UNRECONCILED",
+            "Plan cannot reach DONE while an open blocking local or structural defect disposition remains unreconciled.",
+            None,
+        ));
+    }
     validate_duty_coverage_if_applicable(None, plan)?;
     validate_acceptance_criteria_if_applicable(plan)?;
     Ok(())
@@ -1434,6 +1451,18 @@ pub(crate) fn validate_plan_progress_at_root(
         return Err(marker_error(
             "PHASE_GATE_NOT_SATISFIED",
             "Completed phases must satisfy every gate in the current contract; revise the contract and replay its phase progress.",
+            None,
+        ));
+    }
+    if plan.state == PlanState::Done
+        && plan
+            .defect_dispositions
+            .iter()
+            .any(crate::core::obligation_ledger::DefectDispositionRecord::is_open_blocking)
+    {
+        return Err(marker_error(
+            "OPEN_BOUNDARY_DEFECT_UNRECONCILED",
+            "Plan cannot reach DONE while an open blocking local or structural defect disposition remains unreconciled.",
             None,
         ));
     }
@@ -1513,7 +1542,8 @@ pub(crate) fn validate_acceptance_criteria_if_applicable(
 
 fn validate_phase_contract(phases: &[Phase]) -> Result<(), error::DecapodError> {
     let mut ids = std::collections::BTreeSet::new();
-    for phase in phases {
+    let mut active_phases = Vec::new();
+    for (idx, phase) in phases.iter().enumerate() {
         if phase.id.trim().is_empty() || phase.name.trim().is_empty() {
             return Err(marker_error(
                 "INVALID_PHASE_CONTRACT",
@@ -1535,6 +1565,39 @@ fn validate_phase_contract(phases: &[Phase]) -> Result<(), error::DecapodError> 
                 None,
             ));
         }
+        if phase.entered && !phase.completed {
+            active_phases.push(phase.id.as_str());
+        }
+        if phase.entered && phases[..idx].iter().any(|prev| !prev.completed) {
+            return Err(marker_error(
+                "PHASE_LIFECYCLE_CONTRADICTION",
+                &format!(
+                    "Phase '{}' is entered while an earlier declared phase is incomplete; revise the plan contract and replay phases in order.",
+                    phase.id
+                ),
+                None,
+            ));
+        }
+        if phase.entered && phase.entry_gates.iter().any(|gate| !gate.satisfied) {
+            return Err(marker_error(
+                "PHASE_GATE_NOT_SATISFIED",
+                &format!(
+                    "Entered phase '{}' has unsatisfied entry gates; revise the contract and satisfy entry gates before entering.",
+                    phase.id
+                ),
+                None,
+            ));
+        }
+    }
+    if active_phases.len() > 1 {
+        return Err(marker_error(
+            "PHASE_LIFECYCLE_CONTRADICTION",
+            &format!(
+                "Multiple phases ({:?}) are simultaneously active; revise the plan contract to restore single-phase execution.",
+                active_phases
+            ),
+            None,
+        ));
     }
     Ok(())
 }
@@ -2855,6 +2918,58 @@ pub fn revise_acceptance_criterion(
         plan.updated_at = crate::core::time::now_epoch_z();
         save_plan(project_root, &plan)?;
         Ok(plan)
+    })
+}
+
+/// Evaluate and record an evidence-backed local, structural, or advisory defect disposition
+/// onto the active [`GovernedPlan`] (#2146).
+///
+/// Refuses unauthorized custody expansion, silent policy rewrites, cross-agent completion
+/// declarations, unrelated-task moves, and unproven blocking claims without modifying the plan.
+/// Structural boundary defects invalidate prior plan acceptance until reconciled at the
+/// owning boundary and re-approved; local and advisory dispositions preserve existing acceptance.
+pub fn record_plan_defect_disposition(
+    project_root: &Path,
+    req: &crate::core::obligation_ledger::BoundaryReconciliationRequest,
+) -> Result<
+    (
+        GovernedPlan,
+        crate::core::obligation_ledger::BoundaryReconciliationVerdict,
+    ),
+    error::DecapodError,
+> {
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        let verdict = crate::core::obligation_ledger::evaluate_defect_reconciliation(req);
+        if !verdict.admitted {
+            return Err(marker_error(
+                "BOUNDARY_DEFECT_REJECTED",
+                &verdict.detail,
+                Some(json!({
+                    "defect_id": req.defect.defect_id,
+                    "rejection_codes": verdict.rejection_codes,
+                })),
+            ));
+        }
+        plan.defect_dispositions
+            .retain(|existing| existing.defect_id != verdict.effective_disposition.defect_id);
+        plan.defect_dispositions
+            .push(verdict.effective_disposition.clone());
+        plan.defect_dispositions
+            .sort_by(|a, b| a.defect_id.cmp(&b.defect_id));
+        if verdict.effective_disposition.is_open_structural() {
+            invalidate_plan_acceptance(&mut plan);
+        }
+        plan.schema_version = PLAN_SCHEMA_VERSION.to_string();
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok((plan, verdict))
     })
 }
 
