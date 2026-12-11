@@ -1135,6 +1135,11 @@
       "id": "cp-merge-2247-8fd6a0de1",
       "summary": "chore(merge): reconcile with origin/master 8fd6a0de1 (#2247)",
       "input_digest": "sha256:0785ac3c8b19b36a73011f72bdab665c17d7922d714f010630944221669cb532"
+    },
+    {
+      "id": "cp-reviews-2247-8fd6a0de1",
+      "summary": "chore(govern): refresh canonical spec reviews after origin/master 8fd6a0de1 merge (#2247)",
+      "input_digest": "sha256:30d852ad06808458a766ea865779e12ae3a9ecbfee78e0bc85d9bc553b233605"
     }
   ],
   "intents": {
@@ -1178,34 +1183,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master 5df85b0bb preserving early allowlisted observe.* RPC dispatch, trace suppression, StorageLock::acquire_existing_shared_readonly, and db_connect_readonly_snapshot_bounded (#2247)",
-          "reviewed_code_fingerprint": "a3ab80a510d6735d3f0761785fcc635270c811130676491520649ea92cc4a706",
-          "reviewed_diff_fingerprint": "c0cbd1832d14ccaa4be37e1ca3b0e074b6d92cc4589f60f89eba8879d865ec47",
-          "spec_material_hash": "a16a5ca49eb72f2c7a8fd5fdecb3262adb3fcf98b0b4d1f1a1c4de413f47e158"
+          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving early allowlisted observe.* RPC dispatch, trace suppression, StorageLock::acquire_existing_shared_readonly, and db_connect_readonly_snapshot_bounded (#2247)",
+          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
+          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
+          "spec_material_hash": "58e267607e6ad9c64999254121ca84c68269b6627f1742d17523f4b7f2152e48"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master 5df85b0bb preserving zero-write observe.* RPC parity, StorageLock/db snapshot APIs, and #2247 integration test coverage",
-          "reviewed_code_fingerprint": "a3ab80a510d6735d3f0761785fcc635270c811130676491520649ea92cc4a706",
-          "reviewed_diff_fingerprint": "c0cbd1832d14ccaa4be37e1ca3b0e074b6d92cc4589f60f89eba8879d865ec47",
-          "spec_material_hash": "c083cfecb2280f05ad33eb3410ac8b07c2e800e160010caab636b4cee41915fe"
+          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving zero-write observe.* RPC parity, StorageLock/db snapshot APIs, and #2247 integration test coverage",
+          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
+          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
+          "spec_material_hash": "303da27d1eda0d4c81db882700fa988c1574491c1e71091c269e0ff07bd2ac4d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with origin/master 5df85b0bb preserving zero-write observation behavior over cold, warm, and active-WAL Local repositories (#2247)",
-          "reviewed_code_fingerprint": "a3ab80a510d6735d3f0761785fcc635270c811130676491520649ea92cc4a706",
-          "reviewed_diff_fingerprint": "c0cbd1832d14ccaa4be37e1ca3b0e074b6d92cc4589f60f89eba8879d865ec47",
-          "spec_material_hash": "a1e60e3a2715e1e53e29bd7bf02d29be9e35aa2d28050934aa5c9dabb55b8ad0"
+          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving zero-write observation behavior over cold, warm, and active-WAL Local repositories (#2247)",
+          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
+          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
+          "spec_material_hash": "9982ae4ef305b11ceb179c5cdeacdf6088ebe03acd39995052d789efb823adbd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after origin/master 5df85b0bb merge: #2247 strengthens read-only isolation without weakening config validation, cross-scope denial, Dactyl AccessMode::ReadOnly, or mutator session/custody gates",
-          "reviewed_code_fingerprint": "a3ab80a510d6735d3f0761785fcc635270c811130676491520649ea92cc4a706",
-          "reviewed_diff_fingerprint": "c0cbd1832d14ccaa4be37e1ca3b0e074b6d92cc4589f60f89eba8879d865ec47",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Verified SECURITY.md after origin/master 8fd6a0de1 (v0.185.0) merge: #2247 strengthens read-only isolation without weakening config validation, cross-scope denial, Dactyl AccessMode::ReadOnly, or mutator session/custody gates",
+          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
+          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1216,7 +1221,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796909886Z"
+      "updated_at": "1797026251Z"
     },
     "trajectory": {
       "active_boundaries": [
