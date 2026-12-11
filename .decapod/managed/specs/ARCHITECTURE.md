@@ -2505,7 +2505,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (166): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+150 more)
+- Core modules (167): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+151 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2514,8 +2514,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
+- Repository signal fingerprint: `9f880f795f2e33cd55e10c1e4258d2e1cdc747569090761d27dae8a46972240e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (305 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2726,3 +2726,9 @@ A missing, uninitialized ledger represents an empty inventory. Unreadable
 records, malformed events and unexpected filesystem types block storage
 and workstream capacity calculations. Reconciliation preserves resources
 until the authoritative inventory can be read.
+
+## Reflexive self-modification assurance & pre-change reference adjudication (#2043)
+
+- **Core adjudication module (`src/decapod/core/reflexive_assurance.rs`, exported from `src/decapod/core/mod.rs`)**: Introduces `IndependentPreChangeReference`, `ReflexiveAdjudicationInput`, `ReflexiveAdjudicationVerdict`, `ReflexiveBlockerCode`, `classify_reflexive_surfaces`, `adjudicate_reflexive_change`, `AtomicPromotionState`, and `evaluate_reflexive_four_question_audit`. Candidate changes touching repository contracts (`.decapod/config.toml`, `.decapod/OVERRIDE.md`, `.decapod/policy/*`), evaluator/verifier code (`src/decapod/core/{validate,validation_runtime,validation_rules,repository_profile,repository_policy_approval,action_admission,governed_transition,readiness_profile,native_proof,proof,reflexive_assurance}.rs`, `src/decapod/plugins/{verify,policy}.rs`, `assets/tools/source_ci*`), or proof-harness/coverage files are classified against the accepted pre-change contract rather than candidate-authored exclusions.
+- **Validation runtime & rule integration (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/validation_rules.rs`, `src/decapod/plugins/verify.rs`)**: `validation_runtime::load_project` resolves `HEAD^{tree}`, `accepted_base_ref^{commit}`, and `{base}^{tree}` fail-closed with typed `REFLEXIVE_REFERENCE_MISSING` errors, invokes `reflexive_assurance::verify_workbranch_reflexive_reference`, reuses the already-loaded pre-change `accepted` configuration for `ci_attested::verify_policy_acceptance`, and preserves exact `REFLEXIVE_*` blocker codes in `ValidationReport::finish` and `verify.rs`. `validation_rules::evaluate_policy_transition_with_approval` fails closed with `REFLEXIVE_REFERENCE_MISSING` whenever a `repo.pr-readiness.v1` candidate lacks an independent base reference (both inside and outside CI) and rejects strict-to-local profile downgrades with `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`.
+- **Atomic subsequent-candidate-only promotion**: `ReflexiveAdjudicationVerdict` always records `candidate_promoted_for_self = false`; `AtomicPromotionState::promote_accepted_candidate` advances the acceptance epoch strictly from `E` to `E + 1` only after independent post-acceptance observation (`IndependentAcceptanceWitness` with observer distinct from candidate author) on the exact adjudicated `(candidate_sha, tree_sha, base_sha)`, leaving prior authority untouched on any failure.
