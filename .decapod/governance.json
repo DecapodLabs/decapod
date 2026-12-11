@@ -130,6 +130,14 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-local-contention-2340": {
+        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
+        "proof_refs": [
+          "tests/concurrent_worktree_integration_1469.rs"
+        ],
+        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1380,6 +1388,11 @@
       "id": "cp-2142-govern-final",
       "summary": "chore(govern): record canonical spec reviews and verification evidence for #2142",
       "input_digest": "sha256:0d1ce0c84089b9d4d8cec140e4b136ca423ff12f58a16c2313a6baf86d3c623c"
+    },
+    {
+      "id": "cp-2142-merge-2365",
+      "summary": "merge: reconcile origin/master (#2365) into #2142 with checkpoint",
+      "input_digest": "sha256:50a74ff7641b2d4dedc08efd2185ea879b11bf8ea78c97f454d826ef19153a93"
     }
   ],
   "intents": {

@@ -1723,3 +1723,132 @@ fn falsifier_5_and_6_split_store_retained_as_not_proven_audit_and_converged_task
     }
     publish_gate_result.expect("repaired canonical VERIFIED workunit must pass publish gate");
 }
+
+#[test]
+fn ambient_safe_harness_git_config_passes_validate_while_unsafe_overrides_fail_2356() {
+    let mut fixture = GovernedRepoFixture::new(None);
+    let agent = "wu1660-2356";
+    let (task_id, _branch, workspace, password) =
+        fixture.claim_and_prepare_workspace(agent, "Issue 2356 ambient safe GIT_CONFIG_* defaults");
+    fixture.init_and_checkpoint_workunit(&workspace, agent, &password, &task_id);
+
+    let run_validate_with_env = |extra_env: &[(&str, &str)]| -> (Output, serde_json::Value) {
+        let mut cmd = governed_command_with_pass(
+            &workspace,
+            &fixture.storage,
+            agent,
+            &password,
+            &["validate", "--format", "json"],
+        );
+        for &(key, value) in extra_env {
+            cmd.env(key, value);
+        }
+        let output = cmd.bounded_output(Duration::from_secs(180)).unwrap();
+        let value = serde_json::from_slice(&output.stdout).unwrap_or(serde_json::Value::Null);
+        (output, value)
+    };
+
+    // Positive control (#2356): GitHub Copilot CLI ambient safety defaults must pass `decapod validate`.
+    let (safe_out, safe_json) = run_validate_with_env(&[
+        ("GIT_CONFIG_COUNT", "3"),
+        ("GIT_CONFIG_KEY_0", "safe.bareRepository"),
+        ("GIT_CONFIG_VALUE_0", "explicit"),
+        ("GIT_CONFIG_KEY_1", "credential.interactive"),
+        ("GIT_CONFIG_VALUE_1", "never"),
+        ("GIT_CONFIG_KEY_2", "core.fsmonitor"),
+        ("GIT_CONFIG_VALUE_2", "false"),
+    ]);
+    assert!(
+        safe_out.status.success(),
+        "safe Copilot CLI ambient GIT_CONFIG_* defaults must pass validate; stdout={safe_json}; stderr={}",
+        String::from_utf8_lossy(&safe_out.stderr)
+    );
+    assert_eq!(safe_json["readiness"]["ready"], true, "{safe_json}");
+    assert_eq!(safe_json["readiness"]["proof_ready"], true, "{safe_json}");
+
+    // Negative control 1: safe defaults mixed with a remote URL override must remain blocked with VALIDATION_HISTORY.
+    let (mixed_out, mixed_json) = run_validate_with_env(&[
+        ("GIT_CONFIG_COUNT", "4"),
+        ("GIT_CONFIG_KEY_0", "safe.bareRepository"),
+        ("GIT_CONFIG_VALUE_0", "explicit"),
+        ("GIT_CONFIG_KEY_1", "credential.interactive"),
+        ("GIT_CONFIG_VALUE_1", "never"),
+        ("GIT_CONFIG_KEY_2", "core.fsmonitor"),
+        ("GIT_CONFIG_VALUE_2", "false"),
+        ("GIT_CONFIG_KEY_3", "remote.origin.url"),
+        ("GIT_CONFIG_VALUE_3", "https://example.invalid/evil.git"),
+    ]);
+    assert!(
+        !mixed_out.status.success(),
+        "mixed unsafe ambient GIT_CONFIG_* must fail validate: {mixed_json}"
+    );
+    let mixed_combined = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&mixed_out.stdout),
+        String::from_utf8_lossy(&mixed_out.stderr)
+    );
+    assert!(
+        mixed_combined.contains("VALIDATION_HISTORY")
+            && mixed_combined.contains("ambient Git repository or configuration overrides"),
+        "expected VALIDATION_HISTORY ambient override refusal, got:\n{mixed_combined}"
+    );
+
+    // Negative control 2: signing override (commit.gpgsign=false) must remain blocked with VALIDATION_HISTORY.
+    let (sign_out, sign_json) = run_validate_with_env(&[
+        ("GIT_CONFIG_COUNT", "1"),
+        ("GIT_CONFIG_KEY_0", "commit.gpgsign"),
+        ("GIT_CONFIG_VALUE_0", "false"),
+    ]);
+    assert!(
+        !sign_out.status.success(),
+        "signing override must fail validate: {sign_json}"
+    );
+    let sign_combined = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&sign_out.stdout),
+        String::from_utf8_lossy(&sign_out.stderr)
+    );
+    assert!(
+        sign_combined.contains("VALIDATION_HISTORY")
+            && sign_combined.contains("ambient Git repository or configuration overrides"),
+        "expected VALIDATION_HISTORY ambient override refusal for signing key, got:\n{sign_combined}"
+    );
+
+    // Negative control 3: ambient GIT_CONFIG_PARAMETERS must remain blocked with VALIDATION_HISTORY
+    // even alongside safe GIT_CONFIG_* entries.
+    let (params_out, params_json) = run_validate_with_env(&[
+        ("GIT_CONFIG_COUNT", "1"),
+        ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+        ("GIT_CONFIG_VALUE_0", "false"),
+        (
+            "GIT_CONFIG_PARAMETERS",
+            "'remote.origin.url=https://example.invalid'",
+        ),
+    ]);
+    assert!(
+        !params_out.status.success(),
+        "ambient GIT_CONFIG_PARAMETERS must fail validate: {params_json}"
+    );
+    let params_combined = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&params_out.stdout),
+        String::from_utf8_lossy(&params_out.stderr)
+    );
+    assert!(
+        params_combined.contains("VALIDATION_HISTORY")
+            && params_combined.contains("ambient Git repository or configuration overrides"),
+        "expected VALIDATION_HISTORY ambient override refusal for GIT_CONFIG_PARAMETERS, got:\n{params_combined}"
+    );
+
+    // Negative control 4: ambient GIT_DIR redirect must fail closed (rejected at workspace or history boundary).
+    let (dir_out, dir_json) = run_validate_with_env(&[
+        ("GIT_CONFIG_COUNT", "1"),
+        ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+        ("GIT_CONFIG_VALUE_0", "false"),
+        ("GIT_DIR", "/tmp/nonexistent-redirect-repo.git"),
+    ]);
+    assert!(
+        !dir_out.status.success(),
+        "ambient GIT_DIR must fail validate closed: {dir_json}"
+    );
+}
