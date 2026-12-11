@@ -343,7 +343,7 @@ pub struct VerificationLaneConfig {
 
 /// Live offline probe facts returned by a real provider adapter
 /// (`anneal_pilot::discover_anneal_capability` or `tear_pilot::discover_tear_capability`).
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ProviderLiveProbeSummary {
     pub adapter: String,
     pub host_target: String,
@@ -379,7 +379,7 @@ pub enum ProviderRunInput {
 }
 
 /// Capability discovery descriptor for a single pinned provider.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ProviderCapabilityDescriptor {
     pub provider_id: VerificationProviderId,
     pub pinned_revision: String,
@@ -405,7 +405,7 @@ pub struct ProviderCapabilityDescriptor {
 }
 
 /// Offline capability discovery report for the verification lane.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct VerificationCapabilitiesReport {
     pub schema: String,
     pub host_platform: String,
@@ -691,7 +691,7 @@ pub struct CurrentVerificationContext {
 
 /// Result of checking whether previously recorded verification evidence remains
 /// applicable to the exact current candidate/spec/model/toolchain/custody state.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct VerificationApplicability {
     pub evidence_id: String,
     pub recorded_class: VerificationAssuranceClass,
@@ -716,7 +716,7 @@ pub struct AcceptedProofObligationRequirement {
 
 /// Canonical proof-judgment consumption result enforcing strict orthogonality
 /// between deterministic verification and ordinary validation/publication.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ObligationEvidenceJudgment {
     pub schema: String,
     pub obligation_id: String,
@@ -747,7 +747,7 @@ pub struct VerificationInspectFilter {
 }
 
 /// Single inspected record with integrity check and optional live applicability.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct InspectedVerificationEvidence {
     pub record: VerificationEvidenceRecord,
     pub record_digest_valid: bool,
@@ -756,7 +756,7 @@ pub struct InspectedVerificationEvidence {
 }
 
 /// Canonical inspection report over `events::VERIFICATION` in `decapod.db`.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct VerificationInspectReport {
     pub schema: String,
     pub storage_stream: String,
@@ -766,7 +766,7 @@ pub struct VerificationInspectReport {
 }
 
 /// Deterministic replay verification report.
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize)]
 pub struct VerificationReplayReport {
     pub schema: String,
     pub evidence_id: String,
