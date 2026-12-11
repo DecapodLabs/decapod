@@ -1,10 +1,3 @@
-## Sender-Bound Cloud Consent Requests and Readback in the Released CLI (#2322, #1949, #2294)
-
-Completes the agent-initiated Cloud human-consent loop so an eligible agent operating on a Cloud repository can request out-of-band human authorization without self-authorizing, without human terminal CLI commands, and without dropping lost-response reconciliation state:
-
-- **Agent-initiated consent request (`src/decapod/core/repository_policy_approval.rs::request_cloud_consent`, `src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Routes `decapod govern policy request` on Cloud repositories through the existing DPoP-signed Cloud control transport (`propodus_governance_agent_v1` `action="request_exception"` over `/functions/v1/decapod-onboarding/cloud-control`), binding exact `project_id`, `base_commit`, `candidate_commit`, `affected_commit`, `tree_oid`, `capability`, `obligation_id`, `rationale`, `consequences`, and `request_id` (`operation_id`). Returns a validated bounded HTTPS confirmation link (`consent_url`) and stable operation identifier (`request_id`/`operation_id`) for idempotent lost-response reconciliation, always setting `grant_carried = false`.
-- **Sender-bound readback, independent authority verification, and SQLite-free Cloud consumption (`src/decapod/core/repository_policy_approval.rs::{poll_cloud_consent, verify_cloud_consent_request_receipt}`, `src/decapod/plugins/policy.rs::{PolicyCommand::Poll, PolicyCommand::Consume}`)**: Adds `decapod govern policy poll --request-id <uuid>` and `decapod govern policy consume --cloud-request-id <uuid>` (alongside DPoP routing of `--cloud-lookup` and `--cloud-decision-id` via `propodus_governance_agent_v1`), independently validating current provider authority, expiry, and exact candidate binding before consumption, classifying `pending`, `authorized`, `denied`, `expired`, `superseded`, and `uncertain` outcomes distinctly, avoiding local `.decapod/data/decapod.db` writes for Cloud decisions on Cloud repositories, and preserving Local approval (including `#2294` WebAuthn and Ed25519) and historical receipt behavior unchanged.
-
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1716,16 +1709,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 700 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (304), `tests/` (322)
-- Core modules: 166 | Workflows: 10 | Integration targets: 204
+- Tracked significant codebase files: 698 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (303), `tests/` (321)
+- Core modules: 165 | Workflows: 10 | Integration targets: 203
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7fa191f6cd7bebf0f54c8b1dd1190f32ea4f81f58745656429d1e6dec1bb006c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (322 files)
+- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1832,3 +1825,7 @@ unknown mutation outcomes requiring authoritative readback.
 ### Cloud account commands
 
 Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
+
+## Machine-adjudicated repository contract transitions and elimination of ceremonial human gates (#2294, #1949)
+
+Decapod enforces the foundational authority model across the autonomous engineering lifecycle: **session establishes operational authority, intent establishes purpose, custody establishes ownership of execution, trajectory establishes continuity, proof establishes admissibility, and the kernel enforces invariants.** No secondary mandatory human authorization layer (WebAuthn, Touch ID, passkeys, approval links, hand-signed receipts, manual CLI ceremonies, or Decapod-imposed maintainer PR-review ceremonies) sits inside the governed engineering loop. Repository proof contract transitions under `repo.pr-readiness.v1` are deterministically, non-circularly machine-adjudicated while preserving `#2043` independent accepted reference authority, exact-scope session custody, `#1776` kernel security invariants, and externally enforced access boundaries.

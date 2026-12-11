@@ -224,178 +224,33 @@ rejects before broker handoff. An unknown write outcome still requires inspectio
 never replay it merely because an override was removed. Direct unrestricted Git
 and filesystem access remain outside this local operation boundary.
 
-### Updating an accepted local verification-source inventory or proof policy (#1738, #2294)
+### Machine-Adjudicated Repository Contract Transitions (#1738, #2294, #1949)
 
-For an already accepted `repo.pr-readiness.v1` contract, candidate review cannot
-self-authorize a changed `reviewed_sources_digest` or replacement
-`commands`/`executions`/`source_coverage`/`non_verification_paths` declarations.
-Without independent acceptance, `decapod validate` fails closed before execution
-selection with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`, reporting the old-to-new
-digests, `changed_paths`, `proof_relevant_changed_paths` (with classification
-reasons), and the exact deterministic `<transition-id>`.
+**Foundational Authority Model:** Session establishes operational authority. Intent establishes purpose. Custody establishes ownership of execution. Trajectory establishes continuity. Proof establishes admissibility. Kernel enforces invariants. Zero mandatory human authorization ceremonies (no WebAuthn, Touch ID, passkeys, approval links, hand-signed receipts, manual CLI ceremonies, or Decapod-imposed maintainer PR-review ceremonies) exist in the governed engineering lifecycle.
 
-Decapod enforces strict separation of responsibilities: **humans decide; agents
-execute; Decapod adjudicates.** Never ask a human to open a terminal and run
-`decapod` CLI commands or set privileged environment variables. Instead, the
-requesting agent presents the bounded decision subject (`transition_id`, `scope`,
-digests, and `proof_relevant_changed_paths`) to a human maintainer, obtains an
-independently authenticated decision receipt, and consumes it autonomously under
-its own `basic`-trust agent identity:
+For an already accepted `repo.pr-readiness.v1` contract, Decapod adjudicates every transition **deterministically and non-circularly in two layers**:
 
-```console
-# Native local WebAuthn (Passkey / Touch ID / Windows Hello / FIDO2) ceremony (zero human CLI or Cloud required):
-decapod govern policy request
-# Headless / remote SSH host (prints localhost URL for `ssh -L <port>:127.0.0.1:<port>`):
-decapod govern policy request --no-browser --bind-port 8443
-# Or consume an independently authenticated receipt directly:
-decapod govern policy consume --receipt <path-or-json>
-# or from a live maintainer GitHub PR approval referencing <transition-id>:
-decapod govern policy consume --github-pr <pr-number>
-# or from Decapod Cloud after maintainer approval in Cloud UI:
-decapod govern policy consume --cloud-lookup
-```
+1. **Layer A — Deterministic Monotonic Non-Weakening Adjudication:**
+   - **Strict candidate self-consistency:** `reviewed_sources_digest` MUST match the current Git tree source inventory (`PROOF_PROFILE_RECONCILIATION_REQUIRED` if stale), `reviewed_commands_digest` MUST match `command_contract_digest` (`STALE_COMMAND_CONTRACT` if stale), and `validate_contract` MUST pass completely.
+   - **Immutable authority boundaries (ALWAYS fail-closed, NO human override):**
+     - Downgrading `decapod.pr-readiness.v1` to `repo.pr-readiness.v1` (`REQUIRED_PROFILE_DOWNGRADE`) or replacing `repo.pr-readiness.v1` with another profile is rejected.
+     - Mutating `canonical_local_target` or mutating/widening `non_verification_paths` is rejected.
+     - Weakening `targets` (removing an accepted target, command, `depends_on`, `shared_inputs`, or compatible platform) is rejected; additive targets, commands, dependencies, shared inputs, and platforms are allowed.
+   - **Command & execution monotonicity:** Every accepted command MUST remain present with `required = true`, identical `command`, `args`, `directory`, `environment`, `timeout_seconds >= accepted`, and identical `program` and `toolchain_files` for every accepted platform (or single-platform declaration). Adding new `required = true` commands or new canonical platform keys is strictly additive and allowed. Legacy bases without `proof.repository_contract` (`accepted_contract == None`) bootstrap autonomously once `preserve_legacy_accepted_commands` and `validate_contract` pass.
+   - **Source coverage monotonicity:** For every accepted `source_coverage` row whose workflow still exists in the candidate tree:
+     - Locally mapped workflows (`ci_only = false`) MUST remain `ci_only = false` and retain every accepted command (supersets allowed); downgrading `!ci_only` to `ci_only = true` fails closed.
+     - `ci_only = true` workflows may remain `ci_only = true` (with a nonempty reason) or upgrade to `ci_only = false` with required local commands.
+     - Newly discovered workflows may be mapped to required local commands or declared `ci_only = true` with a nonempty reason (reported as an explicit limitation, never counted as passed).
+   - Weakening any accepted obligation fails closed with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`. Because `autonomous_remediation_permitted = true` and `human_authorization_required = false`, the agent repairs the contract or reconciles stale digests autonomously and reruns `decapod validate`.
 
-`<transition-id>` (`repository_profile::repo_policy_transition_id`) is a
-64-hex-character SHA-256 digest bound to the exact
-`(accepted_base_sha, candidate_head_sha, accepted_sources_digest,
-candidate_sources_digest, accepted_commands_digest, candidate_commands_digest)`
-tuple under scope `repo.pr-readiness.v1`.
+2. **Layer B — Non-Circular Dual-Root Local Verification:**
+   - Decapod computes the **accepted command verifier closure** starting strictly from files directly named in `accepted_commands` (`command`, `args`, `executions[*].environment`, plus invoked `package.json` `scripts` entries) and non-`ci_only` workflows in `accepted.source_coverage`, tracing direct static imports/sources only within `scripts/` and `assets/{scripts,tools,build}/` (never `package.json`, never `ci_only = true` workflows, never unreferenced scripts).
+   - **Mode 1 (`BaseVerifierIntact`):** When every path in the accepted command verifier closure (and every invoked `package.json` script entry) is byte-for-byte identical between `accepted_base_sha` and `candidate_head_sha`, Decapod executes the non-weakened candidate contract directly against the frozen candidate snapshot with zero extra overhead.
+   - **Mode 2 (`DualRootRequired`):** When one or more verifier entrypoints, static verifier helpers, or invoked `package.json` script entries changed, Decapod executes **two sealed frozen-snapshot passes**:
+     1. **Pass 1 (Accepted-Base Verifier Overlay):** Materializes a frozen snapshot of `candidate_head_sha`, overlays exact `accepted_base_sha` blob bytes and modes for every changed verifier path (and accepted-base `package.json` `scripts` when an invoked script changed), and runs every accepted proof command. Failure rejects fail-closed with `ACCEPTED_BASE_VERIFIER_FAILED` — preventing circular self-validation by weakening a verifier script against broken code.
+     2. **Pass 2 (Pure Candidate Contract):** Executes every candidate command against a fresh, un-overlaid frozen candidate snapshot. Both Pass 1 and Pass 2 MUST pass.
 
-1. **Structural self-consistency first:** Update the candidate's reviewed
-   digests (`reviewed_sources_digest` via `rpc --op agent.init` and
-   `reviewed_commands_digest` via `command_contract_digest`), stage and commit
-   the candidate, then run `decapod validate`. Unreconciled source inventories or
-   stale command digests still fail with `PROOF_PROFILE_RECONCILIATION_REQUIRED`
-   or `STALE_COMMAND_CONTRACT`. Routine edits to unreferenced helper scripts,
-   uncoupled manifests, or reviewed `non_verification_paths` (read strictly from
-   the protected base contract, never self-exempted by candidate PRs) qualify
-   automatically without transition approval.
-2. **5-way principal separation & agent receipt consumption:** `decapod govern
-   policy consume` is executable by any `basic`-trust agent because authority
-   comes solely from fail-closed verification of the independent human receipt
-   before persistence — never from the requesting agent or local session labels.
-   Each persisted approval records `requesting_agent`, `executing_principal`,
-   `human_decision_maker`, `decision_subject` (`scope`, `repo`, `base_sha`,
-   `head_sha`, `tree_oid`, `transition_id`), and `resulting_effect`. Direct
-   `policy.control` mutations remain gated on core trust, and privileged or
-   reserved identities never auto-acquire sessions.
-3. **Bounded, exact-subject validity:** Consumed receipts carry a bounded
-   lifetime (at most 24 hours) and can be revoked at any time. Any change to the
-   accepted base SHA, candidate head SHA, candidate tree OID,
-   `reviewed_sources_digest`, or `reviewed_commands_digest`, as well as wrong
-   scope, expiration, or revocation, invalidates the receipt and fails closed
-   with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`.
-4. **Full execution through the standard gate:** When a valid active receipt
-   matches the exact transition, validation admits the candidate's reviewed
-   `repo.pr-readiness.v1` contract into the normal validation engine so all
-   transitioned required checks run against the exact candidate before
-   `workspace publish`. First adoption remains supported; additive commands under
-   the existing inventory remain possible without transition approval; and
-   downgrading an accepted `decapod.pr-readiness.v1` strict profile to
-   `repo.pr-readiness.v1` remains unconditionally blocked with
-   `REQUIRED_PROFILE_DOWNGRADE`.
-
-#### Independently Authenticated Decision Receipt Carriers (Local, CI, and Decapod Cloud)
-
-1. **Native local WebAuthn (`ES256`, `UV=1`, `UP=1`) ceremony (`decapod govern policy request`):**
-   Executable by any `basic`-trust agent without human CLI execution, manual
-   key generation, manual receipt JSON construction, or Cloud dependency. The
-   agent starts an ephemeral, daemonless loopback ceremony on `127.0.0.1`
-   (`http://localhost:<port>/approve/<request-id>`), hardened with strict
-   `Host`, `Origin`, `Sec-Fetch-Site`, and per-ceremony CSRF token checks.
-   - **Desktop environments:** Opens the approval page in the maintainer's browser
-     showing the exact repository, scope, base/head SHAs, tree OID, transition ID,
-     proof-relevant changed paths, and expiry. On first solo-local use (when no
-     repository signers are pinned on `{base}`), one click enrolls a hardware/OS
-     Passkey (Touch ID / Windows Hello / FIDO2) into
-     `~/.config/decapod/maintainer-signers.json` (`webauthn_keys`, mode `0600`)
-     with mandatory `UP=1` and `UV=1`, then signs the exact transition challenge.
-     If `.decapod/repository-policy-signers.json` is pinned on `{base}`, local
-     enrollment is disabled and only pinned repository signers are accepted.
-   - **Headless / SSH environments:** Passing `--no-browser` (or setting
-     `DECAPOD_NO_BROWSER=1` / `DECAPOD_HEADLESS=1` / running over SSH without a
-     display) prints the exact `http://localhost:<port>/approve/<request-id>` URL
-     and `ssh -L <port>:127.0.0.1:<port>` forwarding hint so the maintainer can
-     authorize with their local browser Passkey/FIDO2 authenticator.
-   - **Receipt verification & consumption:** Decapod verifies the W3C WebAuthn
-     assertion (`decapod.repository-policy-approval.v2`, `ECDSA_P256_SHA256_ASN1`,
-     `rpIdHash == SHA-256("localhost")`, `UP=1 & UV=1`, monotonic `signCount`,
-     single-use `challenge_nonce`, exact `(scope, transition_id, base_sha, head_sha,
-     tree_oid)`, and bounded `<= 24h` lifetime) fail-closed before persisting the
-     consumed approval (`authority_basis = "webauthn_user_verified_receipt"`,
-     `human_decision_maker = "webauthn:<key_id>"`), closes the loopback listener
-     immediately (`INV-DAEMONLESS`), and re-verifies the stored cryptographic
-     envelope on every subsequent `decapod validate` call.
-
-2. **Maintainer-signed Ed25519 receipt:** Maintain trusted public keys in
-   `.decapod/repository-policy-signers.json` on the protected base branch (or,
-   for solo local repositories without a repo signers file, in
-   `~/.config/decapod/maintainer-signers.json` for non-CI validation). Each
-   value holds the raw 32-byte Ed25519 public key encoded as 64 hexadecimal
-   characters:
-
-```json
-{
-  "schema": "decapod.repository-policy-signers.v1",
-  "keys": {"maintainer": "<raw-public-key-hex>"}
-}
-```
-
-For a reviewed transition, the maintainer signing environment signs the compact
-UTF-8 JSON array
-`["decapod.repository-policy-approval.v1",key_id,transition_id,issued_at,expires_at]`
-with the corresponding Ed25519 private key (integer Unix seconds, interval at
-most 24 hours) and emits the following receipt JSON, which the agent consumes
-via `decapod govern policy consume --receipt <path-or-json>` (existing CI
-harnesses may continue passing the same signed receipt envelope via their
-configured secret input):
-
-```json
-{
-  "schema": "decapod.repository-policy-approval.v1",
-  "key_id": "maintainer",
-  "transition_id": "<exact-transition-id>",
-  "issued_at": 1800000000,
-  "expires_at": 1800000900,
-  "signature": "<raw-signature-hex>"
-}
-```
-
-3. **Live GitHub PR approval:** When a human repository maintainer (`ADMIN`,
-   `MAINTAIN`, or `WRITE` permission) submits an `APPROVED` review on the PR
-   for the exact candidate `head.sha` and accepted `base.sha` referencing the
-   exact 64-hex `<transition-id>`, the agent consumes it via
-   `decapod govern policy consume --github-pr <number>`. Decapod checks the
-   complete review list, verifies the reviewer's repository permission, and
-   requires the reviewer to be distinct from the PR author and the authenticated
-   GitHub reader. A review expires one hour after submission. Validation reads
-   the same review again and requires that its approval and permission are
-   still current.
-
-4. **Decapod Cloud governance decision:** In Cloud mode, once a repository
-   maintainer authorizes the exact transition in Decapod Cloud, `decapod
-   validate` automatically queries the Cloud governance service for the live
-   exact-subject decision (`resolve_live_decision`) — no UUID copying or manual
-   environment-variable configuration is needed. Agents may also explicitly
-   consume a Cloud decision via `decapod govern policy consume --cloud-lookup`
-   or `--cloud-decision-id <uuid>`. The validator verifies the routed project,
-   authority generation, expiration, both commits, candidate tree, and full
-   transition ID.
-
-Run CI with an independently configured checkout of the candidate commit and
-the protected target available as a remote-tracking ref under `origin`. For
-pull requests, the verifier uses the provider's base branch metadata. A job
-without a PR base uses `origin/HEAD` or an unambiguous `origin/main` or
-`origin/master`. An approval expires at its deadline or when any bound Git
-revision or digest changes. Updating the accepted signer list also changes the
-protected base, so it invalidates earlier approvals.
-
-A release that changes how the source inventory is measured can require a
-reviewed digest update even if the inventoried files are unchanged. Refresh the
-reviewed digest with the current toolchain and obtain an authenticated decision
-receipt for the resulting exact transition. Approval admits the changed policy
-to the normal required checks. The `ci_local` result remains bounded to
-CI-local verification.
+Run CI with an independently configured checkout of the candidate commit and the protected target available as a remote-tracking ref under `origin`. Independent accepted reference authority (`#2043`), exact-scope session custody, `#1776` kernel security invariants, and externally imposed OS/infrastructure/resource-access boundaries remain fail-closed. The `ci_local` result remains bounded to CI-local verification.
 
 ## Offline canonical local Git targets
 
