@@ -651,3 +651,130 @@ fn missing_artifacts_remediation_surfaces_historical_commit_and_regen_guidance()
     )));
     assert!(msg.contains(&format!("decapod qa verify regen {ID}")));
 }
+
+#[test]
+fn missing_artifacts_remediation_omits_receipt_after_same_generation_reclaim() {
+    let fixture = fixture();
+    let actor = crate::current_agent_id();
+    mutate(&fixture, "todo.session.cleanup", |conn| {
+        conn.execute(
+            "UPDATE tasks SET assigned_to='', assigned_at=NULL, owner=NULL, revision=revision+1
+             WHERE id=?1",
+            [ID],
+        )?;
+        Ok(())
+    });
+    mutate(&fixture, "todo.claim", |conn| {
+        conn.execute(
+            "UPDATE tasks SET assigned_to=?1, owner=?1, assigned_at='2Z', revision=revision+1
+             WHERE id=?2",
+            params![actor, ID],
+        )?;
+        Ok(())
+    });
+    claimed_done(&fixture);
+
+    let done = target(&fixture);
+    assert_eq!(done.status, "done");
+    let original_events = transactional_events(&fixture);
+    let guidance =
+        missing_artifacts_remediation(&fixture.store.root, ID, "Missing verification_artifacts.");
+    assert!(
+        !guidance.contains(fixture.proof.candidate_sha()),
+        "{guidance}"
+    );
+    assert!(!guidance.contains("decapod todo done"), "{guidance}");
+    assert!(guidance.contains(&format!("decapod qa verify regen {ID}")));
+    assert!(guidance.contains(&format!("decapod qa verify recover --artifact {ID}=")));
+    let failure = prepare_historical_completion_from_evidence(
+        &fixture.store,
+        &fixture.repo,
+        done,
+        fixture.proof.clone(),
+        fixture.integration.clone(),
+    )
+    .unwrap_err();
+    assert!(
+        failure
+            .to_string()
+            .contains("VALIDATION_HISTORY_TASK_STALE")
+    );
+    assert_eq!(target(&fixture).status, "done");
+    assert_eq!(transactional_events(&fixture), original_events);
+}
+
+#[test]
+fn post_completion_release_keeps_historical_repair_scoped_to_verified_task() {
+    let fixture = fixture();
+    claimed_done(&fixture);
+    let other_id = "code_unrelated_claimed";
+    connection(&fixture.store, |conn| {
+        conn.execute(
+            "INSERT INTO tasks(id,hash,title,status,created_at,updated_at,completed_at,dir_path,scope,depends_on,revision)
+            VALUES(?1,'other','Unrelated done task','done','2Z','2Z','2Z','.','','',1)",
+            [other_id],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO task_verification(todo_id,proof_plan,last_verified_status,updated_at)
+            VALUES(?1,'[\"validate_passes\"]','CLAIMED','2Z')",
+            [other_id],
+        )
+        .unwrap();
+    });
+
+    let verified_guidance =
+        missing_artifacts_remediation(&fixture.store.root, ID, "Missing verification_artifacts.");
+    assert!(
+        verified_guidance.contains(&format!(
+            "decapod todo done {ID} --validated --commit {}",
+            fixture.proof.candidate_sha()
+        )),
+        "{verified_guidance}"
+    );
+
+    let unrelated_guidance = missing_artifacts_remediation(
+        &fixture.store.root,
+        other_id,
+        "Missing verification_artifacts.",
+    );
+    assert!(
+        !unrelated_guidance.contains(fixture.proof.candidate_sha()),
+        "{unrelated_guidance}"
+    );
+    assert!(
+        !unrelated_guidance.contains("decapod todo done"),
+        "{unrelated_guidance}"
+    );
+    assert!(unrelated_guidance.contains(&format!("decapod qa verify regen {other_id}")));
+
+    let before_unverified =
+        crate::plan_governance::collect_unverified_done_todos(&fixture.store.root).unwrap();
+    assert!(before_unverified.iter().any(|id| id == ID));
+    assert!(before_unverified.iter().any(|id| id == other_id));
+
+    let before_rev = todo::get_task(&fixture.store.root, ID)
+        .unwrap()
+        .unwrap()
+        .revision;
+    let prepared = prepare(&fixture);
+    complete_historical_done_task(&fixture.store, &prepared).unwrap();
+    assert_eq!(
+        todo::get_task(&fixture.store.root, ID)
+            .unwrap()
+            .unwrap()
+            .revision,
+        before_rev
+    );
+
+    let after_unverified =
+        crate::plan_governance::collect_unverified_done_todos(&fixture.store.root).unwrap();
+    assert!(
+        !after_unverified.iter().any(|id| id == ID),
+        "repaired task should be cleared from unverified list: {after_unverified:?}"
+    );
+    assert!(
+        after_unverified.iter().any(|id| id == other_id),
+        "unrelated task must remain unaffected by repairing {ID}: {after_unverified:?}"
+    );
+}
