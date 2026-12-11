@@ -101,6 +101,7 @@ pub mod question_continuity;
 pub mod readiness_evidence;
 pub mod readiness_profile;
 pub mod recovery_plan;
+pub mod reflexive_assurance;
 pub mod release_archive;
 pub mod repository_profile;
 pub mod state;
