@@ -1361,17 +1361,26 @@
     "claim-2128-cli-regression": {
       "statement": "Real-binary CLI regression proves ordinary decapod validate stops at aggregate PROOF_HOOK_FAILED while qa verify recover surfaces the recovery child's distinct prerequisite failure without leaking paths or tool names.",
       "falsifier": "Ordinary validate does not stop at PROOF_HOOK_FAILED or scoped recovery fails to report the distinct prerequisite blocker safely.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/recovery_workflows_1956_1957.rs::scoped_recovery_reports_the_exact_readiness_gate"
+      ]
     },
     "claim-2128-recover-fallback": {
       "statement": "qa verify recover surfaces SAFE_READINESS_GATE_LABELS only from structured READINESS_BLOCKED blockers as fallback when no precise leaf blocker exists, and never from free-form child detail or stderr.",
       "falsifier": "A free-form READINESS_GATE_* string in blocker detail/stderr is surfaced, or a precise leaf blocker (including READINESS_GATE_OVERRIDE_UNSUPPORTED) is suppressed or displaced.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/plugins/verify_tests.rs::scoped_recovery_gate_comes_from_structured_blockers"
+      ]
     },
     "claim-2128-structured-gate": {
       "statement": "Opaque READINESS_BLOCKED blockers carry a typed ReadinessGate failure_gate code without exposing private diagnostic text.",
       "falsifier": "An opaque readiness failure emits READINESS_BLOCKED without failure_gate or leaks raw error detail into safe diagnostics.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/tests.rs::late_verdict_write_failure_revokes_readiness_and_pr_instructions"
+      ]
     }
   },
   "checkpoints": [
@@ -1379,6 +1388,11 @@
       "id": "cp-2128-00-govern-init",
       "summary": "chore(govern): initialize approved plan, claims, and trajectory for #2128",
       "input_digest": "sha256:0323e8868ae090354010fd1c4c5efe801254d98cf0d688ea421ed129eab85ff1"
+    },
+    {
+      "id": "cp-2128-22-final-govern",
+      "summary": "chore(govern): record claims, verification trajectory, canonical spec reviews, and final checkpoint for #2128",
+      "input_digest": "sha256:b1f234422d0a47c7d755e0f6b6237a0609d83c9d1501646f81bd2a936d0fff86"
     }
   ],
   "intents": {
@@ -1423,6 +1437,40 @@
         "cargo test --test recovery_workflows_1956_1957"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architecture topology or subsystem boundary changes; only generated codebase attestation refreshed for #2128.",
+          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
+          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
+          "spec_material_hash": "f5fce096666dbca06c380b43f25fe594ce3e7eef3371ce44affd837f41588382"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented structured ReadinessGate failure_gate fallback metadata on READINESS_BLOCKED blockers, SAFE_READINESS_GATE_LABELS allowlist, leaf blocker precedence, and child output redaction in qa verify recover (#2128).",
+          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
+          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
+          "spec_material_hash": "14b6b2d201c90e94cf94dc1361236ee666205d6f812c8ff0b4ea8be6cea08c42"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, lifecycle, or operator procedure changes; only generated codebase attestation refreshed for #2128.",
+          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
+          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
+          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces; only generated codebase attestation refreshed for #2128.",
+          "reviewed_code_fingerprint": "d5bf179f94dec31e31c1a85525598d391d24361bacc33cb1d2383d65cb8a4707",
+          "reviewed_diff_fingerprint": "784d0e69c5c024da4948b97f887b4ea0fa80f4d37b316e3ffdfd8e8343ef7b6d",
+          "spec_material_hash": "1920f17cd5329fd3c7ca5c40cd60eccec68242e8e38b61f20d52eecb5322b9eb"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Identify blocking readiness gate when proof recovery reports READINESS_BLOCKED (#2128)",
@@ -1431,15 +1479,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796948957Z"
+      "updated_at": "1796950906Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b9f10336a88d0293f3d275bc304dd9fc814bcccb833bf4672b9810b097bed999",
-      "checks": [],
-      "current_phase": "design",
+      "artifact_hash": "sha256:544bffc57206972d5fe2dfc1d1ed1f1efdbad93d9d97ab71fee226fd44446c87",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "integration_recovery_workflows_1956_1957",
+          "status": "passed"
+        },
+        {
+          "name": "unit_validation_runtime_tests",
+          "status": "passed"
+        },
+        {
+          "name": "unit_verify_tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1460,10 +1529,17 @@
             "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9H7W4ZPZ31CVJ05W6PYE7HE",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9H7W4ZPZ31CVJ05W6PYE7HE": {
@@ -1491,6 +1567,36 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "src/decapod/core/validation_runtime/snapshot/derived_import.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/core/validation_runtime/tests.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/unit/plugins/verify_tests.rs",
+                  "tests/recovery_workflows_1956_1957.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; late_verdict_write_failure_revokes_readiness_and_pr_instructions, native_completion_write_failures_never_publish_success_artifacts, scoped_recovery_gate_comes_from_structured_blockers, scoped_validation_diagnostics (4 tests), and scoped_recovery_reports_the_exact_readiness_gate all passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "unit_validation_runtime_tests",
+                  "unit_verify_tests",
+                  "integration_recovery_workflows_1956_1957"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1498,7 +1604,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; late_verdict_write_failure_revokes_readiness_and_pr_instructions, native_completion_write_failures_never_publish_success_artifacts, scoped_recovery_gate_comes_from_structured_blockers, scoped_validation_diagnostics (4 tests), and scoped_recovery_reports_the_exact_readiness_gate all passed."
+      ],
       "inspected_files": [
         "src/decapod/core/validation_runtime.rs",
         "src/decapod/core/validation_runtime/snapshot.rs",
@@ -1511,10 +1619,23 @@
         "tests/unit/plugins/verify_tests.rs"
       ],
       "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/validation_runtime/snapshot/derived_import.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "src/decapod/core/validation_runtime/tests.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/recovery_workflows_1956_1957.rs",
+        "tests/unit/plugins/verify_tests.rs"
+      ],
       "next_transitions": [
         "Implement ReadinessGate failure_gate metadata, verify.rs structured gate extraction, and regression tests",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Verify checkpoints and run full decapod validate"
       ],
       "repo_scope": [
         "root"
