@@ -1123,6 +1123,11 @@
       "id": "chk-2051-merge-2379",
       "summary": "merge: reconcile origin/master (#2379) with checkpoint",
       "input_digest": "sha256:5bddd3f2dfa9e04c155f4247d8c0010a4ea9765f8202dc179eb8618569fa982b"
+    },
+    {
+      "id": "chk-2051-pm-final",
+      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2051",
+      "input_digest": "sha256:7d9cc1ae5e468bbb70fc2ffbc1a62e0dacadf8eecb667f1d0e69ad7497d21380"
     }
   ],
   "intents": {
@@ -1171,32 +1176,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented separated TemporalFacets, TemporalLineageRef, contextual temporal selection, and (repository, stream, sequence, event_id) evolution lineage across knowledge, federation, compositional_authority, and observability timeline (#2051).",
-          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
-          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
+          "reviewed_code_fingerprint": "02bcc364868cda5daba1dbcc1b1bfc1a08f8ef2d8680b86910c8a778ffbac1ab",
+          "reviewed_diff_fingerprint": "11ba4e5fb06439fe4766555e105e68d990a50a393ff60d5cfa4482ecf56d36d3",
           "spec_material_hash": "bb6ba706767cdcfca077de7899b648ebfcb9f76587285e603ed23ccb2f79ed66"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented ContextResolveParams.as_of, KnowledgeContext historical_references and evaluation_mode, TemporalFacets/TemporalLineageRef fields, canonical event temporal metadata/revocation APIs, and TimelineHistoryMarkers (#2051).",
-          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
-          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
+          "reviewed_code_fingerprint": "02bcc364868cda5daba1dbcc1b1bfc1a08f8ef2d8680b86910c8a778ffbac1ab",
+          "reviewed_diff_fingerprint": "11ba4e5fb06439fe4766555e105e68d990a50a393ff60d5cfa4482ecf56d36d3",
           "spec_material_hash": "395dbbd21155a26c1efe70842e4cb900c7f19ae7311786335e46484fd367c02f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No deployment, storage migration, daemon, or operational runbook procedures changed; temporal facets and evolution lineage ride on existing canonical SQLite event streams and read-only projections (#2051).",
-          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
-          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
+          "reviewed_code_fingerprint": "02bcc364868cda5daba1dbcc1b1bfc1a08f8ef2d8680b86910c8a778ffbac1ab",
+          "reviewed_diff_fingerprint": "11ba4e5fb06439fe4766555e105e68d990a50a393ff60d5cfa4482ecf56d36d3",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No authentication, credential, trust boundary, or privilege surfaces changed; existing task-scope confinement, secret redaction, and non-binding advisory authority guarantees are preserved unchanged (#2051).",
-          "reviewed_code_fingerprint": "f3986283325538e768d39724261805e9643fac1ce882a71d298c56b308c53980",
-          "reviewed_diff_fingerprint": "b44cc5aecb9e37f89d6dd0b87dce412acc9ca781d627411c42bb8498470e085b",
+          "reviewed_code_fingerprint": "02bcc364868cda5daba1dbcc1b1bfc1a08f8ef2d8680b86910c8a778ffbac1ab",
+          "reviewed_diff_fingerprint": "11ba4e5fb06439fe4766555e105e68d990a50a393ff60d5cfa4482ecf56d36d3",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
@@ -1208,7 +1213,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796972313Z"
+      "updated_at": "1796972574Z"
     },
     "trajectory": {
       "active_boundaries": [
