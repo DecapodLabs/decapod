@@ -3097,7 +3097,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3282,9 +3282,11 @@ Full workbranch validation reports the denied candidate path through PUBLICATION
   - Registers `todo.add` (`TodoAddParams`, mutating, session-required), `todo.done` (`TodoDoneParams`, mutating, session-required), and `todo.list` (`TodoListParams`, read-only, session-optional) in `rpc_catalog!` / `RPC_OPS` / `static_capabilities()` alongside `todo.claim`, `agent.init`, `workspace.{status,ensure,publish}`, `context.resolve`, `validate.run`, `interop.{manifest,negotiate,drift.check}`, and `observe.{specs,workspace,timeline}` while maintaining zero dispatcher-vs-manifest-vs-session-guard drift.
 - **Standalone Rust host reference (`examples/embedded_host.rs`)**: Compiles via `cargo build --example embedded_host` and demonstrates discovery, one-time Local initialization, caller-isolated session acquisition, task custody, isolated worktree creation, context resolution, observation, validation, and cold continuation by a second caller with zero `decapod` binary on `PATH` and zero daemon.
 
-## Keep Cloud security evidence separate from retained Local storage
+## Authoritative Cloud security evidence interface (#2179)
 
-Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+- **Backend-aware security readiness contract (`src/decapod/core/action_admission.rs`)**: `verify_security_readiness_for_candidate` selects the Local SQLite reader (`load_local_security_evidence`, `evidence_source = Some("local_sqlite")`) for Local checkouts and the Cloud receipt stream reader (`load_cloud_security_evidence`, `evidence_source = Some("cloud_receipt_stream")` or `Some("cloud_unavailable")`) for Cloud checkouts, including Local-to-Cloud cutover worktrees with a retained inactive `.decapod/data/decapod.db`.
+- **Cloud transport & typed payload schema (`src/decapod/core/dactyl.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/action_admission.rs`)**: `cloud_client::connect_existing_read_only` establishes a non-interactive read-only `CloudConnector` and `StorageContext` (never launching browser onboarding or opening Local SQLite). `DactylBridge::from_connector_and_context` exposes `stream_action_receipts`, `append_action_receipt`, and `reconcile_action_receipt` over Dactyl's `dactyl_receipt_stream_v1` / `/cloud-receipt-stream` endpoints with bounded cursor pagination (`action_receipt_stream_id(org_id, repo_id)`). `CloudSecurityEvidencePayload` (`CLOUD_SECURITY_EVIDENCE_SCHEMA = "decapod.cloud-security-evidence.v1"`) encodes `ActionAdmission`, `ExecutionClaim`, `ExecutionWitness`, `ReconcileReceipt`, and `FlowTaint` inside hash-chained `ActionReceiptEnvelope.payload` alongside `compute_kernel_execution_witness_digest`.
+- **Fail-closed refusal semantics**: When required Cloud action evidence cannot be loaded or fails hash-chain/cursor validation, `verify_security_readiness_for_candidate` sets `cloud_evidence_unavailable = true` and emits `SECURITY_CLOUD_EVIDENCE_UNAVAILABLE` without touching retained Local SQLite or manufacturing positive proof. Under cooperative profiles, policy anti-downgrade, adverse Cloud receipts (`SECURITY_ADVERSE_RECEIPT`), and unresolved Cloud receipts (`SECURITY_UNRECONCILED_EXECUTION`) remain enforced while unavailable Cloud evidence is reported explicitly in `SecurityReadinessReport`.
 
 ## Linux setup proof artifacts
 
