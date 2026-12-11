@@ -1,3 +1,11 @@
+## First-Class Headless Execution Mode & Typed Escalation Dispositions (#2271)
+
+Provides a deterministic, non-interactive execution contract so unattended hosts, CI workers, and external human-decision UIs (such as Amnion or Pincher) can separate detecting missing independent human authority from blocking an interactive TTY — while remaining daemonless, provider-independent, and strictly compliant with P0 `#1949/#2294` hygiene:
+
+- **Unified headless execution mode (`src/decapod/core/headless.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/propodus.rs`, `src/decapod/core/todo.rs`)**: Exposes a global `--headless` CLI flag equivalent to truthy `DECAPOD_HEADLESS`, suppressing interactive TTY prompts and browser opens and forcing structured JSON diagnostics across reflection and onboarding surfaces.
+- **Typed escalation envelopes & distinct exit code (`decapod.headless-escalation.v1`, exit code `42`)**: When bounded reflection (`govern plan reflect`, `infer orientation --reflection`, or `rpc --op mentor.obligations`) reaches a `human_decision` or `blocked` disposition under headless mode, Decapod emits a deterministic machine-readable JSON escalation envelope carrying immutable `decision_id`, `blocker_id`, `resume_handle`, `subject`, `required_authority` (`self_authorization_permitted: false`), `human_action_required`, `completion_proven: false`, and `contains_cli_admin_noise: false`, and exits with code `42` (distinct from generic error `1` and success `0`) while preserving non-headless exit codes and payloads unchanged.
+- **P0 `#1949/#2294` hygiene & durable cold resume**: Enforces `contains_cli_admin_noise` filtering so headless escalation payloads never emit human-facing Decapod CLI commands, raw env vars, operator impersonation instructions, or manual receipt-ID relay text; supports cold-process readback (`govern plan reflect --status`) and durable resumption to `proceed` once independent policy or plan authority arrives.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1709,16 +1717,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 698 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (303), `tests/` (321)
-- Core modules: 165 | Workflows: 10 | Integration targets: 203
+- Tracked significant codebase files: 699 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (304), `tests/` (321)
+- Core modules: 166 | Workflows: 10 | Integration targets: 203
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `65501e4a71d635e5b6c92253dcb4764a3327e0d93a6cceba975451ffec226300`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

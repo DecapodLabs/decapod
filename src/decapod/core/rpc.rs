@@ -863,6 +863,8 @@ pub struct MentorObligationsResult {
     pub obligations: crate::core::mentor::Obligations,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reflection: Option<crate::core::mentor::reflection::Outcome>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub headless_escalation: Option<crate::core::headless::HeadlessEscalationEnvelope>,
 }
 
 // Assurance Subsystem

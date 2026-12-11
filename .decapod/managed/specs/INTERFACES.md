@@ -1,3 +1,15 @@
+## Headless Execution Mode & Typed Escalation Interfaces (#2271)
+
+- **Global CLI flag (`src/decapod/cli.rs::Cli`, `src/decapod/core/headless.rs`)**:
+  - `decapod --headless <command>` (global clap flag, equivalent to truthy `DECAPOD_HEADLESS`): disables interactive TTY prompts and browser launches, forces structured JSON diagnostics, and enables typed headless escalation exit code `42` (`HEADLESS_ESCALATION_EXIT_CODE`) on `human_decision` and `blocked` reflection dispositions.
+- **Reflection & Cold-Resume CLI (`src/decapod/cli.rs::PlanCommand::Reflect`, `src/decapod/lib.rs`)**:
+  - `decapod govern plan reflect (--request <JSON> | --stdin | --status [--task-id <ID>]) [--format json|text]`: executes bounded reflection (`mentor::reflection::submit`) or read-only cold status inspection (`core::headless::inspect_persisted_escalation`).
+- **Typed JSON Envelopes (`src/decapod/core/headless.rs`, `src/decapod/core/rpc.rs`)**:
+  - `HeadlessEscalationEnvelope` (`schema = "decapod.headless-escalation.v1"`): `{ schema, disposition, state, reason, reason_code, decision_id, blocker_id, resume_handle, subject, required_authority, human_action_required, execution_blocked, terminal, completion_proven: false, contains_cli_admin_noise: false }`. Emitted at top-level JSON on stdout with exit code `42` for headless `govern plan reflect` and `infer orientation --reflection`, and as optional `result.headless_escalation` (omitted when non-headless) with exit code `42` for headless `rpc --op mentor.obligations`.
+  - `HeadlessResumeStatus` (`schema = "decapod.headless-resume-status.v1"`): `{ schema, has_reflection, task_id, state, disposition, authority_arrived, resume_ready, execution_blocked, terminal, completion_proven: false, resume_handle, escalation, contains_cli_admin_noise: false }` returned with exit code `0` by `govern plan reflect --status`.
+- **Backwards compatibility & qualification (`tests/headless_forge_interop_2216.rs`, `tests/infer_precision.rs`)**:
+  - Non-headless invocations preserve existing exit code `0` and legacy `OrientationPacket` / `MentorObligationsResult` shapes unchanged. Real-binary tests verify `--headless` and `DECAPOD_HEADLESS=1` with `Stdio::null()`, exit code `42`, P0 `#1949/#2294` CLI-noise sanitization, durable cold resume after independent policy approval and plan-question resolution, and legacy non-headless parity.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3109,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `65501e4a71d635e5b6c92253dcb4764a3327e0d93a6cceba975451ffec226300`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

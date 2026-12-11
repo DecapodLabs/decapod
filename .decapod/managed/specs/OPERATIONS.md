@@ -1,5 +1,11 @@
 # Operations
 
+## Running Unattended Headless Governance & Cold Escalation Resume (#2271)
+
+- **Headless invocation**: Pass global `--headless` (or `DECAPOD_HEADLESS=1`) with non-TTY stdio (`Stdio::null()` or piped `--stdin`) when running unattended workers, cron passes, or external orchestrators. Interactive TTY prompts and browser opens are disabled, and reflection/escalation outputs are forced to structured JSON.
+- **Handling exit code `42` (`decapod.headless-escalation.v1`)**: Treat exit code `42` from headless `decapod govern plan reflect`, `decapod infer orientation --reflection`, or `decapod rpc --op mentor.obligations` as a typed `human_decision` or `blocked` escalation (distinct from generic error `1` and success `0`). Surface only `subject`, `required_authority`, `human_action_required`, and immutable `decision_id` to the external human decision interface (guaranteed `contains_cli_admin_noise: false`, zero Decapod CLI commands or env var handoffs) and retain `resume_handle`.
+- **Cold-process status & resumption**: In a fresh worker process, run `decapod --headless govern plan reflect --status --task-id <id>` to verify `state` (`pending`, `resolved`, `blocked`, `stale`, `unavailable`) and `authority_arrived` / `resume_ready` without mutating repository state. Once independent authority arrives (`resume_ready: true`), submit the continuation request carrying `resume_handle.expected_token` and `resume_handle.plan_ref` evidence to transition cleanly to `proceed` (exit `0`).
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,8 +605,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `65501e4a71d635e5b6c92253dcb4764a3327e0d93a6cceba975451ffec226300`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
