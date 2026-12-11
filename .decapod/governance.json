@@ -1122,6 +1122,11 @@
       "id": "chk-2118-final-governance",
       "summary": "chore(govern): record #2118 trajectory, supported claim, spec reviews, and final checkpoint",
       "input_digest": "sha256:9d5c1f9fd0182fcdb393b62a0d931f04e604105850ec466ed5e63745f0a9377e"
+    },
+    {
+      "id": "chk-2118-merge-v01850",
+      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2361 branch and reconcile governance journal",
+      "input_digest": "sha256:91d3e1116424247db24b88e297bf25bf3a91d928ed5e18e03950c202dbcd9a44"
     }
   ],
   "intents": {
