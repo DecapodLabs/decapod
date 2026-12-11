@@ -1,3 +1,15 @@
+## Indexed and Streamed Canonical Proof-History Storage & Evaluation (#2195)
+
+- **Canonical `proof_events(claim_id)` index & transactional migration (`src/decapod/core/schemas.rs`, `src/decapod/core/migration.rs`, `docs/datastore-v2/logical_contract_v1.json`)**:
+  - Declares `HEALTH_DB_SCHEMA_INDEX_PROOF_CLAIM` (`CREATE INDEX IF NOT EXISTS idx_proof_events_claim_id ON proof_events(claim_id)`) in `schemas.rs` and applies it in `initialize_health_db`, `record_observed_proof_for_actor`, and `initialize_single_datastore_schema`.
+  - Adds migration `health.proof_events.claim_index.v001` (`sequence = 1400`, `min_version = "0.183.0"`) executing `CREATE INDEX IF NOT EXISTS` inside an explicit transaction and validating via `pragma_index_list` + `pragma_index_xinfo` that `idx_proof_events_claim_id` is non-unique, non-partial, and keyed solely on `claim_id` (`BINARY`, ascending), failing closed with `HEALTH_PROOF_INDEX_INVALID` on mismatched indexes while preserving all retained rows.
+  - Reconciles `proof_events.indexes` and `supported_read_operations` (`health.inspect`, `health.list`, `health.autonomy`) in `docs/datastore-v2/logical_contract_v1.json` with recomputed canonical `inventory_digest`.
+- **Single-pass streaming & non-N+1 proof evaluation (`src/decapod/core/dactyl_db.rs`, `src/decapod/plugins/health.rs`)**:
+  - Adds `Statement::try_for_each_row` backed by `dactyl_db::LocalDriver::visit_rows` (returning `Err(Error::InvalidQuery)` if `!outcome.complete` and propagating decoding/transport errors immediately without allocating a `Vec<Row>`).
+  - Replaces `Vec<ProofEvent>` materialization with a single-pass `ProofHistory` reducer preserving exact numeric epoch ordering (`proof_timestamp`), cross-claim and malformed-timestamp rejection, tied-failure dominance, unknown-result rejection, SLA overflow/negative checks, inclusive expiry across all tied passes, and bounded lexicographically smallest `INSPECTION_MAX_REFERENCES` (8) `proof_event_ids` without SQL `ORDER BY event_id` temp B-trees.
+  - Eliminates N+1 queries in `get_all_health` by streaming `proof_events` once into per-claim `ProofHistory` accumulators (2 queries total instead of N+1) and streams `proof_events` via `SnapshotReader::visit` in `inspect_claim`, `list_health_bounded`, and `get_autonomy_at`.
+  - Measured on a repeatable 600-claim / 89,875-event skewed fixture (one 15,000-event hot claim + 599×125 ordinary claims): query plan changes from `SCAN proof_events` to `SEARCH proof_events USING INDEX idx_proof_events_claim_id (claim_id=?)` with no temp B-tree; cold ordinary lookup drops from 4.92 ms to 0.53 ms (9.3×), warm ordinary median drops from 3.113 ms to 0.078 ms (39.9×), full 600-claim evaluation drops from 1,940.4 ms (unindexed N+1) to 49.6 ms (single-pass streaming, 39.1×), at +1.62 MiB DB storage (6.26 MiB → 7.88 MiB).
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2520,7 +2532,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `4d5b3e44a2895dcb320c6254af1a2aa539c4267b3e3c980882a8f8e87e4e1c8a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

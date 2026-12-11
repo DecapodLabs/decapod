@@ -274,3 +274,385 @@ fn public_health_get_and_list_use_current_proofs_and_cache_resolved_ids() {
         .unwrap();
     assert_eq!(cached_id, "proof");
 }
+
+#[test]
+fn connection_health_never_uses_a_partially_read_history() {
+    let (_dir, conn) = health_connection();
+    insert_health_claim(&conn, "proof", "label");
+    insert_health_proof(&conn, "latest", "proof", "1000Z", "pass", 500);
+
+    conn.execute(
+        "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<15000)
+         INSERT INTO proof_events SELECT 'prior-' || i, 'proof', '900Z', 'test', 'fail', 0 FROM n",
+        [],
+    )
+    .unwrap();
+
+    let health = derive_health_from_connection(&conn, "proof", 1001)
+        .unwrap()
+        .unwrap();
+    assert_eq!(health.1, HealthState::VERIFIED);
+
+    conn.execute(
+        "INSERT INTO proof_events VALUES ('corrupt', 'proof', '901Z', 'test', 'pass', 'invalid')",
+        [],
+    )
+    .unwrap();
+    assert!(matches!(
+        derive_health_from_connection(&conn, "proof", 1001),
+        Err(error::DecapodError::StorageError(
+            db::Error::InvalidColumnType(5, _, _)
+        ))
+    ));
+}
+
+#[test]
+fn claim_index_migration_replays_and_preserves_existing_proof_evidence() {
+    let dir = tempdir().unwrap();
+    let data = dir.path().join("data");
+    std::fs::create_dir(&data).unwrap();
+    let conn = db::Connection::open(health_db_path(&data)).unwrap();
+    conn.execute(schemas::HEALTH_DB_SCHEMA_CLAIMS, []).unwrap();
+    conn.execute(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS, [])
+        .unwrap();
+    insert_health_claim(&conn, "proof", "label");
+    insert_health_proof(&conn, "retained", "proof", "1000Z", "pass", 500);
+    let prior = derive_health_from_connection(&conn, "proof", 1001).unwrap();
+
+    let migrate = crate::core::migration::all_migrations()
+        .into_iter()
+        .find(|migration| migration.id == "health.proof_events.claim_index.v001")
+        .unwrap()
+        .up;
+    conn.execute(
+        "CREATE INDEX idx_proof_events_claim_id ON proof_events(ts)",
+        [],
+    )
+    .unwrap();
+    assert!(
+        migrate(dir.path())
+            .unwrap_err()
+            .to_string()
+            .contains("HEALTH_PROOF_INDEX_INVALID")
+    );
+    assert_eq!(
+        derive_health_from_connection(&conn, "proof", 1001).unwrap(),
+        prior
+    );
+
+    conn.execute("DROP INDEX idx_proof_events_claim_id", [])
+        .unwrap();
+    migrate(dir.path()).unwrap();
+    migrate(dir.path()).unwrap();
+    let index_column: String = conn
+        .query_row(
+            "SELECT name FROM pragma_index_info('idx_proof_events_claim_id')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(index_column, "claim_id");
+    assert_eq!(
+        derive_health_from_connection(&conn, "proof", 1001).unwrap(),
+        prior
+    );
+
+    let store = tempdir().unwrap();
+    initialize_health_db(store.path()).unwrap();
+    let fresh = db::Connection::open(health_db_path(store.path())).unwrap();
+    let index_column: String = fresh
+        .query_row(
+            "SELECT name FROM pragma_index_info('idx_proof_events_claim_id')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(index_column, "claim_id");
+}
+
+#[test]
+fn query_plan_uses_claim_index_without_temp_btree_on_skewed_history() {
+    let dir = tempdir().unwrap();
+    initialize_health_db(dir.path()).unwrap();
+    let conn = db::Connection::open(health_db_path(dir.path())).unwrap();
+    insert_health_claim(&conn, "hot-claim", "hot");
+    for i in 0..50 {
+        let id = format!("cold-{i:03}");
+        insert_health_claim(&conn, &id, &id);
+        insert_health_proof(&conn, &format!("ev-cold-{i}"), &id, "1000Z", "pass", 600);
+    }
+    conn.execute(
+        "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<2000)
+         INSERT INTO proof_events SELECT 'hot-' || i, 'hot-claim', '900Z', 'ci', 'pass', 600 FROM n",
+        [],
+    )
+    .unwrap();
+
+    let mut details = Vec::new();
+    conn.prepare(
+        "EXPLAIN QUERY PLAN SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events WHERE claim_id = ?1",
+    )
+    .unwrap()
+    .try_for_each_row(params!["cold-025"], |row| {
+        details.push(row.get::<_, String>(3)?);
+        Ok(())
+    })
+    .unwrap();
+    let joined = details.join(" | ");
+    assert!(
+        joined.contains("SEARCH proof_events USING INDEX idx_proof_events_claim_id (claim_id=?)"),
+        "expected indexed claim_id search plan, got: {joined}"
+    );
+    assert!(
+        !joined.contains("SCAN proof_events"),
+        "unexpected full table scan: {joined}"
+    );
+    assert!(
+        !joined.contains("USE TEMP B-TREE"),
+        "unexpected temp B-tree sort: {joined}"
+    );
+}
+
+fn reference_evaluate_health(
+    claim_id: &str,
+    events: &[ProofEvent],
+    now_secs: i64,
+) -> (HealthEvaluation, usize, Vec<String>) {
+    if events.is_empty() {
+        return (
+            HealthEvaluation::asserted("NO_PROOF_EVENTS", "No proof events recorded"),
+            0,
+            Vec::new(),
+        );
+    }
+    if events.iter().any(|event| event.claim_id != claim_id) {
+        return (
+            HealthEvaluation::asserted(
+                "PROOF_CLAIM_MISMATCH",
+                "Proof event belongs to a different claim",
+            ),
+            0,
+            Vec::new(),
+        );
+    }
+    let mut timed = Vec::with_capacity(events.len());
+    for event in events {
+        let Some(ts) = proof_timestamp(&event.ts) else {
+            return (
+                HealthEvaluation::asserted("INVALID_PROOF_TIMESTAMP", "Invalid proof timestamp"),
+                0,
+                Vec::new(),
+            );
+        };
+        timed.push((ts, event));
+    }
+    let latest_ts = timed.iter().map(|(ts, _)| *ts).max().unwrap();
+    if latest_ts > now_secs {
+        return (
+            HealthEvaluation::asserted(
+                "PROOF_IN_FUTURE",
+                "Latest proof timestamp is in the future",
+            ),
+            0,
+            Vec::new(),
+        );
+    }
+    let mut latest: Vec<&ProofEvent> = timed
+        .iter()
+        .filter(|(ts, _)| *ts == latest_ts)
+        .map(|(_, ev)| *ev)
+        .collect();
+    latest.sort_by(|a, b| a.event_id.cmp(&b.event_id));
+    let count = latest.len();
+    let ids: Vec<String> = latest
+        .iter()
+        .take(INSPECTION_MAX_REFERENCES)
+        .map(|ev| ev.event_id.clone())
+        .collect();
+    if latest.iter().any(|ev| ev.result == "fail") {
+        return (
+            HealthEvaluation {
+                state: HealthState::CONTRADICTED,
+                reason_code: "LATEST_PROOF_FAILED".into(),
+                reason: format!("Latest proof failed at {latest_ts}Z"),
+                applicable_proof_at: Some(latest_ts),
+                freshness_until: None,
+            },
+            count,
+            ids,
+        );
+    }
+    if latest.iter().any(|ev| ev.result != "pass") {
+        return (
+            HealthEvaluation::asserted(
+                "UNKNOWN_PROOF_RESULT",
+                "Latest proof has an unknown result",
+            ),
+            0,
+            Vec::new(),
+        );
+    }
+    let mut earliest_expiry = i64::MAX;
+    for pass in &latest {
+        let Some(expiry) = latest_ts
+            .checked_add(pass.sla_seconds)
+            .filter(|_| pass.sla_seconds >= 0)
+        else {
+            return (
+                HealthEvaluation::asserted("INVALID_PROOF_SLA", "Latest proof has an invalid SLA"),
+                0,
+                Vec::new(),
+            );
+        };
+        earliest_expiry = earliest_expiry.min(expiry);
+    }
+    let (state, code, reason) = if now_secs > earliest_expiry {
+        (
+            HealthState::STALE,
+            "PROOF_EXPIRED",
+            format!("Last passing proof ({latest_ts}Z) expired SLA"),
+        )
+    } else {
+        (
+            HealthState::VERIFIED,
+            "PROOF_VERIFIED",
+            format!("Valid proof recorded at {latest_ts}Z"),
+        )
+    };
+    (
+        HealthEvaluation {
+            state,
+            reason_code: code.into(),
+            reason,
+            applicable_proof_at: Some(latest_ts),
+            freshness_until: Some(earliest_expiry),
+        },
+        count,
+        ids,
+    )
+}
+
+#[test]
+fn single_pass_reducer_matches_reference_evaluator_across_randomized_and_adversarial_histories() {
+    let mut seed: u64 = 0x9e37_79b9_7f4a_7c15;
+    let mut next_u64 = || -> u64 {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+
+    let timestamps = [
+        "9Z",
+        "10Z",
+        "010Z",
+        "100Z",
+        "1000Z",
+        "1000",
+        "1001Z",
+        "",
+        "bad",
+        "-5Z",
+        "9223372036854775808Z",
+    ];
+    let results = ["pass", "pass", "pass", "fail", "unknown", "PASS", ""];
+    let slas = [0, 1, 5, 60, 3600, -1, i64::MAX, i64::MIN];
+
+    for case in 0..5_000 {
+        let len = (next_u64() % 18) as usize;
+        let now_secs = 1000i64 + ((next_u64() % 10) as i64 - 2);
+        let mut events = Vec::with_capacity(len);
+        for idx in 0..len {
+            let claim_id = if next_u64() % 40 == 0 {
+                "other-claim"
+            } else {
+                "target-claim"
+            };
+            let ts = timestamps[(next_u64() as usize) % timestamps.len()];
+            let result = results[(next_u64() as usize) % results.len()];
+            let sla_seconds = slas[(next_u64() as usize) % slas.len()];
+            events.push(ProofEvent {
+                event_id: format!("ev-{:04}-{}", next_u64() % 9999, idx),
+                claim_id: claim_id.to_string(),
+                ts: ts.to_string(),
+                surface: "fuzz".to_string(),
+                result: result.to_string(),
+                sla_seconds,
+            });
+        }
+
+        let (ref_eval, ref_count, ref_ids) =
+            reference_evaluate_health("target-claim", &events, now_secs);
+        let mut history = ProofHistory::default();
+        for ev in &events {
+            history.observe_fields(
+                "target-claim",
+                Some(&ev.event_id),
+                &ev.claim_id,
+                &ev.ts,
+                &ev.result,
+                ev.sla_seconds,
+            );
+        }
+        let (opt_eval, opt_count, opt_ids, scanned) = history.finish_with_evidence(now_secs);
+        assert_eq!(opt_eval, ref_eval, "case {case} evaluation mismatch");
+        assert_eq!(opt_count, ref_count, "case {case} count mismatch");
+        assert_eq!(opt_ids, ref_ids, "case {case} event_ids mismatch");
+        assert_eq!(scanned, events.len(), "case {case} scanned count mismatch");
+    }
+}
+
+#[test]
+fn get_all_health_matches_per_claim_derivation_across_skewed_claims_and_orphans() {
+    let dir = tempdir().unwrap();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: dir.path().to_path_buf(),
+    };
+    initialize_health_db(&store.root).unwrap();
+    policy::initialize_policy_db(&store.root).unwrap();
+    let conn = db::Connection::open(health_db_path(&store.root)).unwrap();
+    let now = crate::now_epoch_secs() as i64;
+    let ts_old = format!("{}Z", now - 200);
+    let ts_latest = format!("{}Z", now - 10);
+
+    for id in ["c-empty", "c-fail-tie", "c-skew-pass", "c-stale"] {
+        insert_health_claim(&conn, id, id);
+    }
+    // Skewed history on c-skew-pass: 500 old fails superseded by 1 fresh pass.
+    for i in 0..500 {
+        insert_health_proof(
+            &conn,
+            &format!("skew-old-{i}"),
+            "c-skew-pass",
+            &ts_old,
+            "fail",
+            60,
+        );
+    }
+    insert_health_proof(&conn, "skew-fresh", "c-skew-pass", &ts_latest, "pass", 3600);
+    // Tied pass + fail on c-fail-tie -> fail dominates.
+    insert_health_proof(&conn, "tie-z-pass", "c-fail-tie", &ts_latest, "pass", 3600);
+    insert_health_proof(&conn, "tie-a-fail", "c-fail-tie", &ts_latest, "fail", 3600);
+    // Expired SLA on c-stale.
+    insert_health_proof(&conn, "stale-pass", "c-stale", &ts_old, "pass", 50);
+    // Orphan row with foreign keys disabled must not corrupt existing claims.
+    conn.execute("PRAGMA foreign_keys = OFF", []).unwrap();
+    insert_health_proof(&conn, "orphan-ev", "c-ghost", &ts_latest, "pass", 3600);
+
+    let bulk = get_all_health(&store).unwrap();
+    let expected: Vec<(String, HealthState, String)> =
+        ["c-empty", "c-fail-tie", "c-skew-pass", "c-stale"]
+            .into_iter()
+            .map(|id| {
+                derive_health_from_connection(&conn, id, now)
+                    .unwrap()
+                    .unwrap()
+            })
+            .collect();
+    assert_eq!(bulk, expected);
+    assert_eq!(bulk[0].1, HealthState::ASSERTED);
+    assert_eq!(bulk[1].1, HealthState::CONTRADICTED);
+    assert_eq!(bulk[2].1, HealthState::VERIFIED);
+    assert_eq!(bulk[3].1, HealthState::STALE);
+}

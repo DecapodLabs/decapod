@@ -1,3 +1,12 @@
+## Bounded Proof-History Inspection & Coverage Contract (#2195)
+
+- **Additive `decapod.health.inspection.v1` JSON schema (`src/decapod/plugins/health.rs`)**:
+  - `ClaimInspection` preserves `claim_id`, `state`, `reason_code`, `reason`, `applicable_proof_at`, `freshness_until`, `applicable_proof_count`, and bounded `proof_event_ids` (top 8 lexicographically smallest IDs at `applicable_proof_at`), and adds `subject`, `claim_kind`, and `coverage: ProofHistoryCoverage` (`status`: `"exact_complete"` | `"partial_bounded_limit"` | `"unsupported"`, `authority_source`: `"canonical_proof_events"`, `cache_authoritative: false`, `history_complete`, `scanned_proof_events`, `event_scan_limit`, `historical_events_superseded`, `proof_event_ids_truncated`).
+  - `decapod govern health list` (`BoundedHealthPage`) adds page-level `coverage: BoundedHealthPageCoverage` (`status`, `complete`, `page_complete`, `is_global_total`, `page_claim_count`, `claim_limit`, `event_scan_limit_per_claim`, `partial_claim_count`, `authority_source`, `cache_authoritative: false`) so bounded pages and capped claim histories are never conflated with exact verdicts or global totals.
+  - Exceeding `event_scan_limit` (`INSPECTION_MAX_PROOFS = 4096`, or caller-configured `max_events_per_claim`) stops scanning early and returns `state = "ASSERTED"`, `reason_code = "PROOF_HISTORY_LIMIT"`, `coverage.status = "partial_bounded_limit"`, `history_complete = false`, `applicable_proof_count = 0`, and `proof_event_ids = []` — never conferring `VERIFIED` from partial history or derived `health_cache`.
+- **Public Rust APIs (`src/decapod/plugins/health.rs`)**: Exports `list_health_bounded(store, options, now_secs)`, `BoundedHealthListOptions`, `BoundedHealthPage`, `BoundedHealthPageCoverage`, `ClaimInspection`, `HealthEvaluation`, `ProofHistoryCoverage`, and `ProofCoverageStatus`; rejects out-of-range limits with `HEALTH_INSPECTION_INVALID_LIMIT` / `HEALTH_INSPECTION_INVALID_EVENT_LIMIT` and Cloud backends with `HEALTH_INSPECTION_CLOUD_UNSUPPORTED`.
+- **Verification (`tests/unit/plugins/health_tests.rs`, `tests/plugins/health.rs`, `tests/health_inspection_2194.rs`, `tests/datastore_contract.rs`)**: Covers `EXPLAIN QUERY PLAN` indexed lookup without temp B-tree, transactional/idempotent migration and wrong-key index refusal, 5,000-case randomized/adversarial reference-evaluator equivalence, non-N+1 `get_all_health` parity with orphan rows, bounded inspection coverage/subject bindings, >4096 fail-closed limit handling, poisoned `health_cache` non-authority, read-only byte-identity, and concurrent WAL writer snapshot consistency.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,7 +3106,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `4d5b3e44a2895dcb320c6254af1a2aa539c4267b3e3c980882a8f8e87e4e1c8a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
