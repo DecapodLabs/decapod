@@ -3035,6 +3035,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
   - Readiness blockers mirrored into `report.failures` (`"publication_readiness: ..."`) retain `stage = "readiness"` / `"post_validation_readiness"` and readiness scope when no non-readiness project gate failed.
 - **Actionable execution-binding recovery (`src/decapod/core/trajectory/execution.rs`, `src/decapod/core/todo.rs`, `docs/agent/error-recovery.md`)**:
   - `verify_execution_binding` classifies `EXECUTION_STATE_CHANGED` into the changed dimension (`EXECUTION_POLICY_CHANGED`, `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`, `EXECUTION_PLAN_OR_INTENT_CHANGED`, `EXECUTION_GOVERNANCE_OR_TRAJECTORY_CHANGED`) and surfaces `decapod govern workunit checkpoint --task-id <id> --operation-id <id>` / `decapod govern trajectory checkpoint` so lease renewals or independent policy approvals can refresh active workunit custody without altering Git `HEAD` or historical `done` task completion timestamps.
+- **Structured readiness-gate fallback on opaque `READINESS_BLOCKED` (#2128)**:
+  - `core::validation_runtime::Blocker` includes an optional `failure_gate` field populated via `Blocker::at_gate(ReadinessGate)` when an opaque readiness error collapses to `READINESS_BLOCKED` in `core::validation_runtime::validate` / `run` or `run_current_workbranch_readiness_with` (`src/decapod/lib.rs`).
+  - `src/decapod/plugins/verify.rs` defines compile-time `SAFE_READINESS_GATE_LABELS` (the 16 `READINESS_GATE_*` boundary codes) and extracts `failure_gate` strictly from structured `READINESS_BLOCKED` JSON blocker objects, never from free-form child `detail` text or `stderr`.
+  - `build_safe_validation_diagnostic` treats `SAFE_READINESS_GATE_LABELS` strictly as fallback context: when any existing precise leaf blocker (including `READINESS_GATE_OVERRIDE_UNSUPPORTED`) is observed, the fallback gate label is suppressed while child-output redaction and full publication/historical-proof contracts remain unchanged.
 
 ## Configuration and badge surfaces (#1838, #1023)
 
@@ -3087,7 +3091,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4f439b75e9eecb8ea0ce6fa3b314158157310e4c15afb609f1d875bb7d82396b`
+- Repository signal fingerprint: `44f216ebf70430c5b63f3eb59ea04ee99cd99dd2a4c38b96694e9ab6c6142c7e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
