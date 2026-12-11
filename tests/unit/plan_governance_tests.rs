@@ -1617,7 +1617,7 @@ fn issue_2146_plan_defect_dispositions_block_done_and_preserve_advisory_negative
 
 #[test]
 fn issue_2036_predeclared_criteria_versioned_revision_invalidates_prior_proof_and_terse_requests_work()
-{
+ {
     // 1. Terse request without predeclared acceptance_criteria completes cleanly with zero ceremony.
     let terse_dir = tempfile::tempdir().unwrap();
     init_plan(
@@ -1687,7 +1687,9 @@ fn issue_2036_predeclared_criteria_versioned_revision_invalidates_prior_proof_an
             linked_duty_ids: vec!["duty:tenant-isolation".into()],
             declared_at_revision: Some("rev-1".into()),
             accepted_user_outcome: Some("Strict per-tenant data isolation".into()),
-            candidate_interpretation: Some("Filter all SQL reads by authenticated tenant_id".into()),
+            candidate_interpretation: Some(
+                "Filter all SQL reads by authenticated tenant_id".into(),
+            ),
         },
     )
     .unwrap();
@@ -1768,7 +1770,8 @@ fn issue_2036_predeclared_criteria_versioned_revision_invalidates_prior_proof_an
             updated_statement: "Tenant A queries and exports never return Tenant B records".into(),
             updated_falsifier: "Cross-tenant read or CSV export returns foreign row".into(),
             authority: CriterionAuthority::HumanAccepted,
-            impact: "Extends isolation boundary to bulk export endpoint discovered in review".into(),
+            impact: "Extends isolation boundary to bulk export endpoint discovered in review"
+                .into(),
             rationale: Some("Export path shares read helper".into()),
             authorized_by: Some("human:reviewer-1".into()),
             evidence_producer: Some(EvidenceProducerClass::ExternalBehavioralCheck),
