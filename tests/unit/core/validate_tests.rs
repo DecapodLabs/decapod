@@ -724,6 +724,7 @@ fn seed_publication_bundle(dir: &Path) {
         derived_duties: Vec::new(),
         delivery_endpoint: None,
         delivery_phase: None,
+        defect_dispositions: Vec::new(),
     };
     plan_governance::save_plan(dir, &plan).expect("plan");
     trajectory::init_trajectory(
@@ -1170,6 +1171,8 @@ fn receipt_is_reusable_after_governance_only_commit() {
         artifact_hash: "sha256:traj".to_string(),
         custody: crate::core::custody::CustodyState::default(),
         execution_checkpoints: Vec::new(),
+        defect_dispositions: Vec::new(),
+        dependent_proofs: Vec::new(),
     };
     let receipt = super::ValidationReceipt {
         schema_version: "1.0.0".to_string(),

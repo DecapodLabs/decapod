@@ -6720,7 +6720,7 @@ fn is_privileged_session_identity(
 
 fn privileged_auto_acquire_denied(agent_id: &str, detail: &str) -> error::DecapodError {
     error::DecapodError::ValidationError(format!(
-        "PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED: privileged or reserved identity '{agent_id}' cannot auto-acquire a session ({detail}). Basic-trust agents must operate under their own agent identity and consume independently authenticated human decision receipts via `decapod govern policy consume`."
+        "PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED: privileged or reserved identity '{agent_id}' cannot auto-acquire a session ({detail}). Basic-trust agents must operate under their own scoped agent identity."
     ))
 }
 
@@ -10501,8 +10501,9 @@ fn run_current_workbranch_readiness_with(
         agent_guidance: if error
             .to_string()
             .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+            || error.to_string().contains("ACCEPTED_BASE_VERIFIER_FAILED")
         {
-            runtime::ValidationGuidance::for_human_authorization_required()
+            runtime::ValidationGuidance::for_repository_contract_repair()
         } else {
             runtime::ValidationGuidance::for_outcome(false)
         },

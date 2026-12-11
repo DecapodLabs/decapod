@@ -1143,6 +1143,11 @@
       "id": "chk-2194-final-governance",
       "summary": "chore(govern): record #2194 spec reviews, supported claims, trajectory, and final checkpoint",
       "input_digest": "sha256:872fe768966f83da9a72da139d6f7cf0a42e4c148ba3d5d60749bbb6465fbae1"
+    },
+    {
+      "id": "chk-2194-merge-v01850",
+      "summary": "merge: reconcile origin/master (v0.185.0) into #2194",
+      "input_digest": "sha256:a72bfa3668b909adb037e12335b8aa796dd2a3218c80974fb5312666e94c4b71"
     }
   ],
   "intents": {
