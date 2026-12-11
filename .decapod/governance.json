@@ -1161,6 +1161,14 @@
       "proof_refs": [
         "file:.decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2050-33-postmerge-reviews",
+      "summary": "chore(govern): record post-merge canonical spec reviews after 8fd6a0de1 reconciliation (#2050)",
+      "input_digest": "sha256:a04b3ca734518321b0b24ffede6aa9f5185b306b0d996487da98c17f194205f4",
+      "proof_refs": [
+        "file:.decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1209,32 +1217,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented core::evidence_query allowlisted AST, #2277/#2239 semantic entity/relation descriptors, deterministic read-only snapshot/cursor replay engine, and RPC integration (#2050).",
-          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
-          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
+          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
           "spec_material_hash": "bfea11948214be2b56f611a6a4f9dbd352d1616669b12f8bb117873d83abe136"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented decapod.evidence-query-plan.v1 / decapod.evidence-query-result.v1 schemas, context.evidence.query RPC op, optional context.resolve evidence_plan/evidence_query fields, and verification suites (#2050).",
-          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
-          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
+          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
           "spec_material_hash": "210ea1bb5d129b703c1651a828771be72fdb7adbaee29bc0684881a2b1fe775c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Issue #2050 introduces strictly read-only in-process retrieval over existing projections with zero new daemons, databases, deployment services, or operational runbook procedures.",
-          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
-          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
+          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
           "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented fail-closed AST admission, rejection of unknown operators/SQL escapes/unbounded limits/mutating intents, per-node non-reachability authorization checks, revoked-grant redaction, and stale-replay invalidation (#2050).",
-          "reviewed_code_fingerprint": "c013b39bdc917d4412fe3b149a77ebe21ddf68b8730db5a7b7eb227b0a05148e",
-          "reviewed_diff_fingerprint": "824ccb7f34d67b99c414c4f1988085c2e28de90a1ae3b9cfdaf15ac8afe809e5",
+          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
+          "reviewed_diff_fingerprint": "b5ebd097dc3fbda002754fa22c7bd230ba150f0698d1ac6d7759df7d2552c161",
           "spec_material_hash": "29c2475a2036ff7c7fadf7b5396474c065ef91cd4a31ecc8365ba298d4d3d7f5"
         }
       ],
@@ -1246,7 +1254,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796972068Z"
+      "updated_at": "1796972839Z"
     },
     "trajectory": {
       "active_boundaries": [
