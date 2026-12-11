@@ -273,9 +273,9 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 - **Reason:** The repository has been corrupted or not initialized.
 - **Protocol:** Run `decapod init` to restore the mandatory agent entrypoints.
 
-### `RiskGate("Action requires approval")`
-- **Reason:** You are attempting a high-risk operation (e.g., handoff or policy transition).
-- **Protocol:** Initiate a native local WebAuthn (`ES256`, `UV=1`, `UP=1`) approval ceremony via `decapod govern policy request` (works standalone/solo on desktop or headless via SSH port forwarding with zero human CLI execution, manual keygen, or Cloud dependency), or consume an independently authenticated decision receipt via `decapod govern policy consume` (signed Ed25519/WebAuthn receipt, live maintainer GitHub PR approval, or Decapod Cloud decision) and resume execution. Humans decide; agents execute; Decapod adjudicates. Never ask a human to run terminal CLI commands or impersonate a privileged operator identity.
+### `RiskGate("Action requires approval")` / `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` / `ACCEPTED_BASE_VERIFIER_FAILED`
+- **Reason:** Either a repository contract transition weakened an accepted obligation / has stale reviewed digests (`ACCEPTED_REPOSITORY_CONTRACT_CHANGED`), a modified verifier failed Pass 1 against the accepted-base verifier overlay (`ACCEPTED_BASE_VERIFIER_FAILED`), or an externally enforced access/policy boundary blocked an action.
+- **Protocol:** Decapod imposes ZERO mandatory human authorization ceremonies (no WebAuthn, Touch ID, passkeys, maintainer PR-review ceremonies, or privileged human CLI sessions) in the autonomous engineering lifecycle (#2294, #1949). For repository contract or dual-root verifier failures, autonomously reconcile `reviewed_sources_digest` / `reviewed_commands_digest`, restore any weakened accepted checks, executions, coverage, targets, or immutable boundaries, or repair candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`. Stop only for an externally enforced access/permission denial, protected-path boundary, or irreducible requirement conflict.
 
 ### `WorkspaceError("Dirty tree")`
 - **Reason:** Uncommitted changes exist in a directory where a worktree is being created.
