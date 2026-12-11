@@ -94,11 +94,97 @@ pub enum VerifyCommand {
         #[clap(long)]
         import: Option<PathBuf>,
     },
+    /// Independent deterministic verification lane (#2380: capabilities, run, inspect, replay).
+    Lane(VerifyLaneCli),
+}
+
+#[derive(Parser, Debug)]
+#[clap(
+    name = "lane",
+    about = "Independent deterministic verification lane (formal proof & bounded model exploration)"
+)]
+pub struct VerifyLaneCli {
+    #[clap(subcommand)]
+    pub command: VerifyLaneCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum VerifyLaneCommand {
+    /// Offline capability discovery for optional pinned verification providers (Anneal/Tear).
+    Capabilities {
+        /// Optional JSON file containing opt-in VerificationLaneConfig.
+        #[clap(long)]
+        config: Option<PathBuf>,
+        /// Override host platform identifier (e.g. linux-x86_64, macos-aarch64).
+        #[clap(long)]
+        platform: Option<String>,
+    },
+    /// Adjudicate and persist a bounded deterministic verification obligation.
+    Run {
+        /// Path to JSON VerificationObligation file.
+        #[clap(long)]
+        obligation: PathBuf,
+        /// Optional path to JSON VerificationLaneConfig file.
+        #[clap(long)]
+        config: Option<PathBuf>,
+        /// Optional path to JSON VerificationRunnerObservation file.
+        #[clap(long)]
+        observation: Option<PathBuf>,
+        /// Evaluate without persisting to canonical decapod.db verification events.
+        #[clap(long)]
+        no_persist: bool,
+    },
+    /// Inspect canonical deterministic verification-lane evidence stored in decapod.db.
+    Inspect {
+        /// Filter by exact evidence ID.
+        #[clap(long)]
+        evidence_id: Option<String>,
+        /// Filter by obligation ID.
+        #[clap(long)]
+        obligation_id: Option<String>,
+        /// Filter by provider (`anneal` or `tear`).
+        #[clap(long)]
+        provider: Option<String>,
+        /// Filter by exact commit SHA.
+        #[clap(long)]
+        commit_sha: Option<String>,
+        /// Maximum records to return.
+        #[clap(long)]
+        limit: Option<usize>,
+        /// Optional JSON CurrentVerificationContext file for live applicability check.
+        #[clap(long)]
+        context: Option<PathBuf>,
+    },
+    /// Verify deterministic replayability of a persisted verification-lane evidence record.
+    Replay {
+        /// Evidence ID to replay/verify.
+        #[clap(long)]
+        evidence_id: String,
+        /// Optional JSON VerificationRunnerObservation captured from replay run.
+        #[clap(long)]
+        observation: Option<PathBuf>,
+        /// Optional JSON CurrentVerificationContext file for live applicability check.
+        #[clap(long)]
+        context: Option<PathBuf>,
+    },
 }
 
 /// The application routes this before migrations, presence, and session writes.
 pub fn is_commit_lookup(cli: &VerifyCli) -> bool {
     matches!(cli.command, Some(VerifyCommand::Commit { .. }))
+}
+
+/// Read-only verification-lane queries that must work offline on unconfigured repos
+/// without initializing a datastore, acquiring a session, or modifying the worktree.
+pub fn is_read_only_lane_lookup(cli: &VerifyCli) -> bool {
+    matches!(
+        cli.command,
+        Some(VerifyCommand::Lane(VerifyLaneCli {
+            command: VerifyLaneCommand::Capabilities { .. }
+                | VerifyLaneCommand::Inspect { .. }
+                | VerifyLaneCommand::Replay { .. }
+        }))
+    )
 }
 
 #[derive(Debug, Clone)]
@@ -3619,6 +3705,14 @@ pub fn run_verify_cli(
                 );
                 return Ok(());
             }
+            VerifyCommand::Lane(lane_cli) => {
+                if cli.stale {
+                    return Err(error::DecapodError::ValidationError(
+                        "--stale does not apply to `qa verify lane` commands".into(),
+                    ));
+                }
+                return run_verify_lane_cli(store, lane_cli, cli.json);
+            }
             VerifyCommand::Regen { id, artifact } => {
                 capture_baseline_for_todo_impl(store, repo_root, id, artifact.clone(), cli.json)?;
                 if !cli.json {
@@ -3921,6 +4015,210 @@ pub fn run_verify_cli(
     }
 
     Ok(())
+}
+
+/// Execute `decapod qa verify lane <capabilities|run|inspect|replay>` (#2380).
+pub fn run_verify_lane_cli(
+    store: &Store,
+    lane_cli: &VerifyLaneCli,
+    json: bool,
+) -> Result<(), error::DecapodError> {
+    use crate::core::deterministic_verification as dv;
+
+    fn read_json_file<T: serde::de::DeserializeOwned>(
+        path: &Path,
+        label: &str,
+    ) -> Result<T, error::DecapodError> {
+        let raw = fs::read_to_string(path).map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "VERIFICATION_LANE_INPUT_IO: failed to read {label} '{}': {e}",
+                path.display()
+            ))
+        })?;
+        serde_json::from_str(&raw).map_err(|e| {
+            error::DecapodError::ValidationError(format!(
+                "VERIFICATION_LANE_INPUT_PARSE: invalid {label} JSON '{}': {e}",
+                path.display()
+            ))
+        })
+    }
+
+    match &lane_cli.command {
+        VerifyLaneCommand::Capabilities { config, platform } => {
+            let cfg: Option<dv::VerificationLaneConfig> = match config {
+                Some(path) => Some(read_json_file(path, "config")?),
+                None => None,
+            };
+            let report = dv::discover_verification_providers(cfg.as_ref(), platform.as_deref());
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Deterministic verification lane capabilities (host={}, enabled={}, ordinary_validate_impact={})",
+                    report.host_platform, report.lane_enabled, report.ordinary_validate_impact
+                );
+                for p in &report.providers {
+                    println!(
+                        "- {} [pin={}] class={} available={} configured={} binary_verified={}",
+                        p.provider_id.as_str(),
+                        p.pinned_revision,
+                        p.primary_positive_assurance_class.as_str(),
+                        p.available_for_execution,
+                        p.configured,
+                        p.executable_sha256_verified
+                    );
+                    for blocker in &p.blockers {
+                        println!("    blocker: {blocker}");
+                    }
+                }
+            }
+            Ok(())
+        }
+        VerifyLaneCommand::Run {
+            obligation,
+            config,
+            observation,
+            no_persist,
+        } => {
+            let ob: dv::VerificationObligation = read_json_file(obligation, "obligation")?;
+            let cfg: Option<dv::VerificationLaneConfig> = match config {
+                Some(path) => Some(read_json_file(path, "config")?),
+                None => None,
+            };
+            let obs: Option<dv::VerificationRunnerObservation> = match observation {
+                Some(path) => Some(read_json_file(path, "observation")?),
+                None => None,
+            };
+            let record = dv::run_verification_obligation(
+                &store.root,
+                cfg.as_ref(),
+                &ob,
+                obs.as_ref(),
+                !*no_persist,
+            )?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&record)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Verification lane result {} [class={}, provider={}, grants_validation_or_release_readiness={}]",
+                    record.evidence_id,
+                    record.assurance_class.as_str(),
+                    record.provider_id.as_str(),
+                    record.grants_validation_or_release_readiness
+                );
+                for code in &record.rejection_codes {
+                    println!("  rejection: {code}");
+                }
+                for finding in &record.findings {
+                    println!("  finding: {finding}");
+                }
+            }
+            Ok(())
+        }
+        VerifyLaneCommand::Inspect {
+            evidence_id,
+            obligation_id,
+            provider,
+            commit_sha,
+            limit,
+            context,
+        } => {
+            let parsed_provider = match provider {
+                Some(raw) => Some(dv::VerificationProviderId::parse(raw)?),
+                None => None,
+            };
+            let ctx: Option<dv::CurrentVerificationContext> = match context {
+                Some(path) => Some(read_json_file(path, "context")?),
+                None => None,
+            };
+            let filter = dv::VerificationInspectFilter {
+                evidence_id: evidence_id.clone(),
+                obligation_id: obligation_id.clone(),
+                provider: parsed_provider,
+                commit_sha: commit_sha.clone(),
+                limit: *limit,
+            };
+            let report = dv::inspect_verification_evidence(&store.root, &filter, ctx.as_ref())?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Verification lane evidence ({} matched, stream={})",
+                    report.total_matched, report.storage_stream
+                );
+                for entry in &report.records {
+                    let effective = entry
+                        .applicability
+                        .as_ref()
+                        .map(|a| a.effective_class.as_str())
+                        .unwrap_or(entry.record.assurance_class.as_str());
+                    println!(
+                        "- {} obligation={} provider={} recorded={} effective={} digest_valid={}",
+                        entry.record.evidence_id,
+                        entry.record.obligation_id,
+                        entry.record.provider_id.as_str(),
+                        entry.record.assurance_class.as_str(),
+                        effective,
+                        entry.record_digest_valid
+                    );
+                }
+            }
+            Ok(())
+        }
+        VerifyLaneCommand::Replay {
+            evidence_id,
+            observation,
+            context,
+        } => {
+            let obs: Option<dv::VerificationRunnerObservation> = match observation {
+                Some(path) => Some(read_json_file(path, "observation")?),
+                None => None,
+            };
+            let ctx: Option<dv::CurrentVerificationContext> = match context {
+                Some(path) => Some(read_json_file(path, "context")?),
+                None => None,
+            };
+            let report = dv::replay_verification_evidence(
+                &store.root,
+                evidence_id,
+                obs.as_ref(),
+                ctx.as_ref(),
+            )?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Verification lane replay {} [executed={}, reproducible={}, original={}, effective={}, reproducibility_distinct_from_correctness={}]",
+                    report.evidence_id,
+                    report.replay_executed,
+                    report.reproducible,
+                    report.original_assurance_class.as_str(),
+                    report.effective_assurance_class.as_str(),
+                    report.reproducibility_distinct_from_correctness
+                );
+                for note in &report.notes {
+                    println!("  note: {note}");
+                }
+            }
+            Ok(())
+        }
+    }
 }
 
 /// Emit a read-only recovery report for validation, proof, task, and workspace state.
