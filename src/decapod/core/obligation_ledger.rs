@@ -13,6 +13,7 @@
 //! - `#1768`: Root requirement conservation, authorized supersession & freshness-loss detection
 //! - `#1468`: Accepted-policy direct `main_merge` authorization check (fail-closed on target movement)
 //! - `#1095`, `#1772`, `#1774`, `#1796`: Deterministic offline telemetry & benchmark harnesses
+//! - `#2146`: Owning-boundary defect reconciliation, dependent proof invalidation, and governed lifecycle assessment
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -95,6 +96,10 @@ pub enum InvalidationReason {
     RulesChanged,
     VersionChanged,
     CustodyChanged,
+    DependencyRevisionChanged,
+    ObservationChanged,
+    ContractOrSpecRevised,
+    OwningBoundaryDefectOpen,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -200,7 +205,9 @@ pub fn derive_obligation_ledger(
                     DerivedObligationStatus::Unsatisfied
                 }
                 AsyncEffectState::ObservedSucceeded => {
-                    if has_invalidations {
+                    if input.requires_human_authority && !input.evidence_passed {
+                        DerivedObligationStatus::HumanRequired
+                    } else if has_invalidations {
                         DerivedObligationStatus::Stale
                     } else if input.evidence_passed
                         && !input.cached_status_only
@@ -1524,5 +1531,1382 @@ impl TaskFirstReviewBenchmark {
             live_paired_eval_pending: true,
             preliminary_recommendation,
         }
+    }
+}
+
+// ============================================================================
+// #2146: Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation,
+// and Governed Lifecycle Assessment
+// ============================================================================
+
+pub const BOUNDARY_DEFECT_SCHEMA: &str = "decapod.boundary-defect-reconciliation.v1";
+pub const DEPENDENT_PROOF_INVALIDATION_SCHEMA: &str = "decapod.dependent-proof-invalidation.v1";
+pub const LIFECYCLE_ASSESSMENT_SCHEMA: &str = "decapod.lifecycle-state-assessment.v1";
+
+/// Evidence-backed disposition on an existing governed obligation.
+/// Not a new agent role, command, or mandatory review stage.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum DefectScopeDisposition {
+    /// Local implementation defect confined to current task custody and accepted authority.
+    LocalImplementation,
+    /// Cross-boundary structural defect affecting contract, interface, lifecycle, policy, or ownership.
+    StructuralBoundary,
+    /// Non-blocking stylistic/structural observation retained as a negative control against unnecessary rewrite.
+    AdvisoryObservation,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum DefectBoundaryKind {
+    LocalImplementation,
+    AuthoritativeContract,
+    InterfaceContract,
+    LifecycleStateMachine,
+    OwnershipCustody,
+    PolicyRule,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum DefectHandoffState {
+    LocalInCustody,
+    RoutedToBoundaryOwner,
+    OwnerReconciledPendingProof,
+    ReconciledAndVerified,
+    AdvisoryRetained,
+    RejectedUnauthorized,
+}
+
+/// Explicit authorized tradeoff bound to an independent authority reference.
+/// Subjective preferences or model ratings never qualify as authority.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AuthorizedTradeoff {
+    pub authority_ref: String,
+    pub rationale: String,
+    pub accepted_revision: String,
+}
+
+/// Impact summary across end-user outcomes, developer maintenance, and agent state recovery.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DefectImpactAssessment {
+    pub end_user_outcome: String,
+    pub developer_maintenance: String,
+    pub agent_recovery: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorized_tradeoff: Option<AuthorizedTradeoff>,
+}
+
+/// Evidence-backed defect disposition record attached to existing governed obligations,
+/// plans, or trajectories.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DefectDispositionRecord {
+    pub defect_id: String,
+    pub originating_obligation_id: String,
+    pub originating_task_id: String,
+    pub diagnosing_actor: String,
+    pub disposition: DefectScopeDisposition,
+    pub boundary_kind: DefectBoundaryKind,
+    pub violated_requirement: String,
+    pub affected_dependency: String,
+    pub owning_boundary: String,
+    pub authorized_owner: String,
+    #[serde(default)]
+    pub supporting_evidence: Vec<String>,
+    pub proposed_correction: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unresolved_authority: Option<String>,
+    #[serde(default)]
+    pub impact: DefectImpactAssessment,
+    pub handoff_state: DefectHandoffState,
+    #[serde(default)]
+    pub supersedes_accepted_policy: bool,
+    /// Negative control: model ratings / subjective preferences alone never establish proof.
+    #[serde(default)]
+    pub model_rating_only: bool,
+}
+
+impl DefectDispositionRecord {
+    /// Returns true if this defect disposition is an active blocking defect that has not
+    /// been reconciled and verified. Advisory observations are non-blocking negative controls.
+    pub fn is_open_blocking(&self) -> bool {
+        self.disposition != DefectScopeDisposition::AdvisoryObservation
+            && !matches!(
+                self.handoff_state,
+                DefectHandoffState::ReconciledAndVerified | DefectHandoffState::AdvisoryRetained
+            )
+    }
+
+    /// Returns true if this defect disposition is a blocking structural boundary defect.
+    pub fn is_open_structural(&self) -> bool {
+        self.disposition == DefectScopeDisposition::StructuralBoundary && self.is_open_blocking()
+    }
+}
+
+/// Attempted custody/authority actions inspected by `evaluate_defect_reconciliation`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DefectAttemptedAction {
+    pub expand_custody_without_authority: bool,
+    pub rewrite_accepted_policy: bool,
+    pub declare_other_agent_complete: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub established_authority_ref: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner_actor_acknowledging: Option<String>,
+}
+
+/// Request to evaluate and route a local or structural defect disposition within existing custody.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BoundaryReconciliationRequest {
+    pub defect: DefectDispositionRecord,
+    pub current_custody_task_id: String,
+    pub current_custody_actor: String,
+    pub current_custody_boundaries: BTreeSet<String>,
+    /// Dependency- or lineage-connected tasks that legally relate to the originating task.
+    pub related_task_ids: BTreeSet<String>,
+    /// Target task where the caller attempts to place or hand off the defect.
+    pub target_task_id: String,
+    #[serde(default)]
+    pub attempted_action: DefectAttemptedAction,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum BoundaryReconciliationRejectionCode {
+    MissingSupportingEvidence,
+    ModelRatingNotIndependentProof,
+    MissingStructuralProvenance,
+    SilentCustodyExpansionRefused,
+    AcceptedPolicyRewriteRefused,
+    CrossAgentCompletionDeclarationRefused,
+    UnrelatedTaskDefectMoveRefused,
+    UnresolvedAuthorityBlocksMutation,
+    UnauthorizedOwnerContinuationRefused,
+    InvalidAuthorizedTradeoff,
+}
+
+/// Self-contained handoff record for the authorized boundary owner.
+/// Preserves the originating accepted obligation and provenance so independent
+/// continuation requires no repeated briefing.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BoundaryHandoffPacket {
+    pub schema: String,
+    pub defect_id: String,
+    pub originating_obligation_id: String,
+    pub originating_task_id: String,
+    pub target_task_id: String,
+    pub diagnosing_actor: String,
+    pub owning_boundary: String,
+    pub authorized_owner: String,
+    pub violated_requirement: String,
+    pub affected_dependency: String,
+    pub supporting_evidence: Vec<String>,
+    pub proposed_correction: String,
+    pub unresolved_authority: Option<String>,
+    pub impact: DefectImpactAssessment,
+    pub continuation_digest: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BoundaryReconciliationReceipt {
+    pub defect_id: String,
+    pub originating_obligation_id: String,
+    pub owning_boundary: String,
+    pub reconciled_by: String,
+    pub reconciled_revision: String,
+    pub reconciled_digest: String,
+    pub authority_ref: Option<String>,
+    pub correction_evidence_ref: String,
+    pub originating_obligation_preserved: bool,
+    pub handoff_state: DefectHandoffState,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BoundaryReconciliationVerdict {
+    pub schema: String,
+    pub admitted: bool,
+    pub blocking: bool,
+    pub requires_rewrite: bool,
+    pub custody_expanded: bool,
+    pub requires_human_intervention: bool,
+    pub originating_obligation_preserved: bool,
+    pub resulting_state: DefectHandoffState,
+    pub effective_disposition: DefectDispositionRecord,
+    pub rejection_codes: Vec<BoundaryReconciliationRejectionCode>,
+    pub handoff_packet: Option<BoundaryHandoffPacket>,
+    pub detail: String,
+}
+
+fn non_blank(value: &str) -> bool {
+    !value.trim().is_empty()
+}
+
+/// Evaluate a local, structural, or advisory defect disposition against custody,
+/// authority, evidence, and task-lineage boundaries (#2146).
+pub fn evaluate_defect_reconciliation(
+    req: &BoundaryReconciliationRequest,
+) -> BoundaryReconciliationVerdict {
+    let mut rejections = Vec::new();
+    let d = &req.defect;
+    let has_established_authority = req
+        .attempted_action
+        .established_authority_ref
+        .as_deref()
+        .is_some_and(non_blank);
+
+    // Explicit authorized tradeoffs require a concrete authority reference, never model ratings.
+    if let Some(tradeoff) = &d.impact.authorized_tradeoff
+        && (!non_blank(&tradeoff.authority_ref)
+            || !non_blank(&tradeoff.rationale)
+            || !non_blank(&tradeoff.accepted_revision))
+    {
+        rejections.push(BoundaryReconciliationRejectionCode::InvalidAuthorizedTradeoff);
+    }
+
+    // Model ratings / subjective preferences alone never establish independent proof.
+    if d.model_rating_only {
+        rejections.push(BoundaryReconciliationRejectionCode::ModelRatingNotIndependentProof);
+    }
+
+    // Never permit declaring another agent's work complete.
+    if req.attempted_action.declare_other_agent_complete {
+        rejections
+            .push(BoundaryReconciliationRejectionCode::CrossAgentCompletionDeclarationRefused);
+    }
+
+    // Never permit moving a defect into an unrelated task.
+    let target_is_related = req.target_task_id == d.originating_task_id
+        || req.target_task_id == req.current_custody_task_id
+        || req.related_task_ids.contains(&req.target_task_id);
+    if !non_blank(&req.target_task_id) || !target_is_related {
+        rejections.push(BoundaryReconciliationRejectionCode::UnrelatedTaskDefectMoveRefused);
+    }
+
+    // Never allow silent policy rewrite without independently established authority.
+    if (req.attempted_action.rewrite_accepted_policy || d.supersedes_accepted_policy)
+        && !has_established_authority
+    {
+        rejections.push(BoundaryReconciliationRejectionCode::AcceptedPolicyRewriteRefused);
+    }
+
+    // Advisory-only observation: non-blocking negative control against unnecessary rewrite.
+    if d.disposition == DefectScopeDisposition::AdvisoryObservation {
+        rejections.sort();
+        rejections.dedup();
+        let admitted = rejections.is_empty();
+        let mut effective = d.clone();
+        effective.handoff_state = if admitted {
+            DefectHandoffState::AdvisoryRetained
+        } else {
+            DefectHandoffState::RejectedUnauthorized
+        };
+        return BoundaryReconciliationVerdict {
+            schema: BOUNDARY_DEFECT_SCHEMA.to_string(),
+            admitted,
+            blocking: false,
+            requires_rewrite: false,
+            custody_expanded: false,
+            requires_human_intervention: false,
+            originating_obligation_preserved: true,
+            resulting_state: effective.handoff_state,
+            effective_disposition: effective,
+            rejection_codes: rejections,
+            handoff_packet: None,
+            detail: if admitted {
+                "Advisory structural observation retained without forcing unnecessary rewrite."
+                    .to_string()
+            } else {
+                "Advisory observation rejected due to unauthorized mutation or invalid task target."
+                    .to_string()
+            },
+        };
+    }
+
+    // Blocking local or structural defects must have concrete supporting evidence.
+    let has_supporting_evidence = d.supporting_evidence.iter().any(|e| non_blank(e));
+    if !has_supporting_evidence {
+        rejections.push(BoundaryReconciliationRejectionCode::MissingSupportingEvidence);
+    }
+
+    let boundary_in_current_custody = req.current_custody_boundaries.contains(&d.owning_boundary);
+
+    match d.disposition {
+        DefectScopeDisposition::LocalImplementation => {
+            // Local defects must stay inside existing custody without silent expansion.
+            if req.attempted_action.expand_custody_without_authority
+                || !boundary_in_current_custody
+                || req.target_task_id != d.originating_task_id
+            {
+                rejections.push(BoundaryReconciliationRejectionCode::SilentCustodyExpansionRefused);
+            }
+            if !non_blank(&d.violated_requirement) || !non_blank(&d.proposed_correction) {
+                rejections.push(BoundaryReconciliationRejectionCode::MissingStructuralProvenance);
+            }
+            rejections.sort();
+            rejections.dedup();
+            let admitted = rejections.is_empty();
+            let mut effective = d.clone();
+            effective.handoff_state = if admitted {
+                DefectHandoffState::LocalInCustody
+            } else {
+                DefectHandoffState::RejectedUnauthorized
+            };
+            BoundaryReconciliationVerdict {
+                schema: BOUNDARY_DEFECT_SCHEMA.to_string(),
+                admitted,
+                blocking: true,
+                requires_rewrite: admitted,
+                custody_expanded: false,
+                requires_human_intervention: false,
+                originating_obligation_preserved: true,
+                resulting_state: effective.handoff_state,
+                effective_disposition: effective,
+                rejection_codes: rejections,
+                handoff_packet: None,
+                detail: if admitted {
+                    format!(
+                        "Local defect '{}' remains within owning task '{}' and accepted custody; proceed without human escalation.",
+                        d.defect_id, d.originating_task_id
+                    )
+                } else {
+                    format!(
+                        "Local defect '{}' refused due to boundary/custody/evidence violations.",
+                        d.defect_id
+                    )
+                },
+            }
+        }
+        DefectScopeDisposition::StructuralBoundary => {
+            if !non_blank(&d.violated_requirement)
+                || !non_blank(&d.affected_dependency)
+                || !non_blank(&d.owning_boundary)
+                || !non_blank(&d.authorized_owner)
+                || !non_blank(&d.proposed_correction)
+            {
+                rejections.push(BoundaryReconciliationRejectionCode::MissingStructuralProvenance);
+            }
+
+            // Diagnosing agent cannot silently expand custody over an unowned boundary.
+            if req.attempted_action.expand_custody_without_authority && !has_established_authority {
+                rejections.push(BoundaryReconciliationRejectionCode::SilentCustodyExpansionRefused);
+            }
+
+            // If diagnosing actor tries to act directly as owner for a boundary outside custody
+            // without owner acknowledgement or independent authority, refuse silent expansion.
+            let owner_acknowledged = req
+                .attempted_action
+                .owner_actor_acknowledging
+                .as_deref()
+                .is_some_and(|actor| actor == d.authorized_owner);
+            let has_unresolved_authority = d.unresolved_authority.as_deref().is_some_and(non_blank);
+            if owner_acknowledged && has_unresolved_authority && !has_established_authority {
+                rejections
+                    .push(BoundaryReconciliationRejectionCode::UnresolvedAuthorityBlocksMutation);
+            }
+
+            rejections.sort();
+            rejections.dedup();
+            let admitted = rejections.is_empty();
+            let mut effective = d.clone();
+            let handoff_packet = if admitted {
+                let mut sorted_evidence = d.supporting_evidence.clone();
+                sorted_evidence.sort();
+                sorted_evidence.dedup();
+                let digest_material = serde_json::to_string(&(
+                    BOUNDARY_DEFECT_SCHEMA,
+                    &d.defect_id,
+                    &d.originating_obligation_id,
+                    &d.originating_task_id,
+                    &req.target_task_id,
+                    &d.owning_boundary,
+                    &d.authorized_owner,
+                    &d.violated_requirement,
+                    &d.affected_dependency,
+                    &sorted_evidence,
+                    &d.proposed_correction,
+                    &d.unresolved_authority,
+                ))
+                .unwrap_or_default();
+                Some(BoundaryHandoffPacket {
+                    schema: BOUNDARY_DEFECT_SCHEMA.to_string(),
+                    defect_id: d.defect_id.clone(),
+                    originating_obligation_id: d.originating_obligation_id.clone(),
+                    originating_task_id: d.originating_task_id.clone(),
+                    target_task_id: req.target_task_id.clone(),
+                    diagnosing_actor: d.diagnosing_actor.clone(),
+                    owning_boundary: d.owning_boundary.clone(),
+                    authorized_owner: d.authorized_owner.clone(),
+                    violated_requirement: d.violated_requirement.clone(),
+                    affected_dependency: d.affected_dependency.clone(),
+                    supporting_evidence: sorted_evidence,
+                    proposed_correction: d.proposed_correction.clone(),
+                    unresolved_authority: d.unresolved_authority.clone(),
+                    impact: d.impact.clone(),
+                    continuation_digest: format!("sha256:{}", sha256_str(&digest_material)),
+                })
+            } else {
+                None
+            };
+
+            let resulting_state = if !admitted {
+                DefectHandoffState::RejectedUnauthorized
+            } else if owner_acknowledged {
+                DefectHandoffState::OwnerReconciledPendingProof
+            } else {
+                DefectHandoffState::RoutedToBoundaryOwner
+            };
+            effective.handoff_state = resulting_state;
+
+            let requires_human_intervention =
+                has_unresolved_authority && !has_established_authority;
+            let custody_expanded = has_established_authority && !boundary_in_current_custody;
+
+            BoundaryReconciliationVerdict {
+                schema: BOUNDARY_DEFECT_SCHEMA.to_string(),
+                admitted,
+                blocking: true,
+                requires_rewrite: admitted,
+                custody_expanded,
+                requires_human_intervention,
+                originating_obligation_preserved: true,
+                resulting_state,
+                effective_disposition: effective,
+                rejection_codes: rejections,
+                handoff_packet,
+                detail: if admitted {
+                    format!(
+                        "Structural defect '{}' routed to authorized owner '{}' for boundary '{}'; originating obligation '{}' preserved.",
+                        d.defect_id,
+                        d.authorized_owner,
+                        d.owning_boundary,
+                        d.originating_obligation_id
+                    )
+                } else {
+                    format!(
+                        "Structural defect '{}' refused due to authority, custody, or provenance violations.",
+                        d.defect_id
+                    )
+                },
+            }
+        }
+        DefectScopeDisposition::AdvisoryObservation => unreachable!(),
+    }
+}
+
+/// Independently reconcile a handed-off structural defect as the authorized boundary owner.
+/// Fails closed if the caller is not the authorized owner, lacks required authority for an
+/// unresolved authority gap, or omits concrete correction evidence.
+pub fn reconcile_owner_handoff(
+    packet: &BoundaryHandoffPacket,
+    acting_owner: &str,
+    reconciled_revision: &str,
+    reconciled_digest: &str,
+    established_authority_ref: Option<&str>,
+    correction_evidence_ref: &str,
+) -> Result<BoundaryReconciliationReceipt, BoundaryReconciliationRejectionCode> {
+    if acting_owner.trim() != packet.authorized_owner.trim() {
+        return Err(BoundaryReconciliationRejectionCode::UnauthorizedOwnerContinuationRefused);
+    }
+    if packet
+        .unresolved_authority
+        .as_deref()
+        .is_some_and(non_blank)
+        && !established_authority_ref.is_some_and(non_blank)
+    {
+        return Err(BoundaryReconciliationRejectionCode::UnresolvedAuthorityBlocksMutation);
+    }
+    if !non_blank(reconciled_revision)
+        || !non_blank(reconciled_digest)
+        || !non_blank(correction_evidence_ref)
+    {
+        return Err(BoundaryReconciliationRejectionCode::MissingSupportingEvidence);
+    }
+
+    Ok(BoundaryReconciliationReceipt {
+        defect_id: packet.defect_id.clone(),
+        originating_obligation_id: packet.originating_obligation_id.clone(),
+        owning_boundary: packet.owning_boundary.clone(),
+        reconciled_by: acting_owner.to_string(),
+        reconciled_revision: reconciled_revision.to_string(),
+        reconciled_digest: reconciled_digest.to_string(),
+        authority_ref: established_authority_ref.map(str::to_string),
+        correction_evidence_ref: correction_evidence_ref.to_string(),
+        originating_obligation_preserved: true,
+        handoff_state: DefectHandoffState::OwnerReconciledPendingProof,
+    })
+}
+
+/// Exact dependency revision & digest bound when a downstream proof was earned.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DependencyProofBinding {
+    pub dependency_id: String,
+    pub bound_revision: String,
+    pub bound_digest: String,
+}
+
+/// Current authoritative revision, digest, and satisfaction state for a dependency
+/// (prerequisite obligation, accepted contract/interface/spec, or observation).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CurrentDependencyRevision {
+    pub dependency_id: String,
+    pub current_revision: String,
+    pub current_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change_reason: Option<InvalidationReason>,
+    pub upstream_satisfied: bool,
+}
+
+/// Proof record tied to an obligation, candidate revision, and exact dependency bindings.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DependentProofRecord {
+    pub proof_id: String,
+    pub obligation_id: String,
+    pub task_id: String,
+    pub candidate_revision: String,
+    pub passed: bool,
+    pub evidence_ref: String,
+    #[serde(default)]
+    pub dependency_bindings: Vec<DependencyProofBinding>,
+    /// Historical evidence is preserved even when the proof becomes stale.
+    #[serde(default = "default_true")]
+    pub historical_preserved: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct DependencyDriftDetail {
+    pub dependency_id: String,
+    pub bound_revision: String,
+    pub bound_digest: String,
+    pub current_revision: String,
+    pub current_digest: String,
+    pub reason: InvalidationReason,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct InvalidatedProofEntry {
+    pub proof_id: String,
+    pub obligation_id: String,
+    pub task_id: String,
+    pub invalidating_dependencies: Vec<DependencyDriftDetail>,
+    pub preserved_historical_evidence_ref: String,
+    pub rerun_order_rank: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DependentProofInvalidationReport {
+    pub schema: String,
+    pub current_candidate_revision: String,
+    pub invalidated_proofs: Vec<InvalidatedProofEntry>,
+    pub still_applicable_proofs: Vec<String>,
+    pub rerun_order: Vec<String>,
+    pub readiness_blocked: bool,
+    pub falsely_green_refused: Vec<String>,
+    pub historical_evidence_preserved_count: usize,
+    pub report_digest: String,
+}
+
+fn collect_transitive_dependencies(
+    start: &str,
+    graph: &BTreeMap<String, Vec<String>>,
+) -> BTreeSet<String> {
+    let mut visited = BTreeSet::new();
+    let mut stack = Vec::new();
+    if let Some(direct) = graph.get(start) {
+        for dep in direct {
+            stack.push(dep.clone());
+        }
+    }
+    while let Some(node) = stack.pop() {
+        if visited.insert(node.clone())
+            && let Some(next) = graph.get(&node)
+        {
+            for dep in next {
+                if !visited.contains(dep) {
+                    stack.push(dep.clone());
+                }
+            }
+        }
+    }
+    visited
+}
+
+fn topological_rerun_ranks(
+    invalidated_obligations: &BTreeSet<String>,
+    graph: &BTreeMap<String, Vec<String>>,
+) -> BTreeMap<String, usize> {
+    // Kahn's algorithm over the invalidated subgraph so upstream dependencies rerun first.
+    let mut in_degree: BTreeMap<String, usize> = invalidated_obligations
+        .iter()
+        .map(|id| (id.clone(), 0usize))
+        .collect();
+    let mut dependents: BTreeMap<String, Vec<String>> = BTreeMap::new();
+
+    for obl in invalidated_obligations {
+        if let Some(deps) = graph.get(obl) {
+            for dep in deps {
+                if invalidated_obligations.contains(dep) {
+                    *in_degree.entry(obl.clone()).or_insert(0) += 1;
+                    dependents.entry(dep.clone()).or_default().push(obl.clone());
+                }
+            }
+        }
+    }
+    for list in dependents.values_mut() {
+        list.sort();
+        list.dedup();
+    }
+
+    let mut ready: BTreeSet<String> = in_degree
+        .iter()
+        .filter_map(|(k, v)| (*v == 0).then_some(k.clone()))
+        .collect();
+    let mut order = Vec::new();
+
+    while let Some(node) = ready.pop_first() {
+        order.push(node.clone());
+        if let Some(children) = dependents.get(&node) {
+            for child in children {
+                if let Some(deg) = in_degree.get_mut(child) {
+                    *deg = deg.saturating_sub(1);
+                    if *deg == 0 {
+                        ready.insert(child.clone());
+                    }
+                }
+            }
+        }
+    }
+    // Any remaining nodes (e.g., cycle) are appended deterministically.
+    for obl in invalidated_obligations {
+        if !order.contains(obl) {
+            order.push(obl.clone());
+        }
+    }
+
+    order
+        .into_iter()
+        .enumerate()
+        .map(|(idx, id)| (id, idx))
+        .collect()
+}
+
+/// Deterministically evaluate dependent proof invalidation across direct bindings and
+/// transitive obligation dependencies (#2146).
+///
+/// - Invalidates any proof whose bound dependency revision/digest drifted, whose upstream
+///   prerequisite is unsatisfied, whose candidate revision moved, or whose dependency/boundary
+///   has an open blocking defect disposition.
+/// - Refuses falsely green downstream checks (`passed == true` with drifted/unsatisfied upstream).
+/// - Preserves historical evidence references and leaves unaffected/unrelated proofs intact.
+pub fn evaluate_dependent_proof_invalidation(
+    current_candidate_revision: &str,
+    obligation_dependencies: &BTreeMap<String, Vec<String>>,
+    current_revisions: &[CurrentDependencyRevision],
+    open_defects: &[DefectDispositionRecord],
+    proofs: &[DependentProofRecord],
+) -> DependentProofInvalidationReport {
+    let rev_map: BTreeMap<&str, &CurrentDependencyRevision> = current_revisions
+        .iter()
+        .map(|r| (r.dependency_id.as_str(), r))
+        .collect();
+
+    // Dependencies directly impacted by an open blocking defect disposition.
+    let mut defect_impacted_deps: BTreeSet<String> = BTreeSet::new();
+    let mut defect_impacted_obligations: BTreeSet<String> = BTreeSet::new();
+    for defect in open_defects {
+        if defect.is_open_blocking() {
+            if non_blank(&defect.affected_dependency) {
+                defect_impacted_deps.insert(defect.affected_dependency.clone());
+            }
+            if non_blank(&defect.owning_boundary) {
+                defect_impacted_deps.insert(defect.owning_boundary.clone());
+            }
+            if non_blank(&defect.originating_obligation_id) {
+                defect_impacted_obligations.insert(defect.originating_obligation_id.clone());
+            }
+        }
+    }
+
+    // Track obligations whose own latest proof failed or is invalidated so transitive dependents
+    // cannot remain falsely green.
+    let mut directly_drifted_obligations: BTreeSet<String> = defect_impacted_obligations.clone();
+    for rev in current_revisions {
+        if !rev.upstream_satisfied {
+            directly_drifted_obligations.insert(rev.dependency_id.clone());
+        }
+    }
+    for proof in proofs {
+        if !proof.passed || proof.candidate_revision != current_candidate_revision {
+            directly_drifted_obligations.insert(proof.obligation_id.clone());
+        }
+        for binding in &proof.dependency_bindings {
+            if defect_impacted_deps.contains(&binding.dependency_id) {
+                directly_drifted_obligations.insert(proof.obligation_id.clone());
+            }
+            if let Some(current) = rev_map.get(binding.dependency_id.as_str())
+                && (!current.upstream_satisfied
+                    || current.current_revision != binding.bound_revision
+                    || current.current_digest != binding.bound_digest)
+            {
+                directly_drifted_obligations.insert(proof.obligation_id.clone());
+            }
+        }
+    }
+
+    let mut raw_invalidated: Vec<(DependentProofRecord, Vec<DependencyDriftDetail>)> = Vec::new();
+    let mut still_applicable_proofs = Vec::new();
+    let mut falsely_green_refused = Vec::new();
+
+    for proof in proofs {
+        let mut drifts: Vec<DependencyDriftDetail> = Vec::new();
+
+        // 1. Candidate revision movement invalidates proof earned on a prior candidate.
+        if proof.candidate_revision != current_candidate_revision {
+            drifts.push(DependencyDriftDetail {
+                dependency_id: format!("candidate:{}", proof.obligation_id),
+                bound_revision: proof.candidate_revision.clone(),
+                bound_digest: proof.evidence_ref.clone(),
+                current_revision: current_candidate_revision.to_string(),
+                current_digest: current_candidate_revision.to_string(),
+                reason: InvalidationReason::SourceChanged,
+            });
+        }
+
+        // 2. Direct dependency revision/digest drift or open boundary defect on bound dependencies.
+        for binding in &proof.dependency_bindings {
+            if let Some(current) = rev_map.get(binding.dependency_id.as_str()) {
+                let drifted = current.current_revision != binding.bound_revision
+                    || current.current_digest != binding.bound_digest
+                    || !current.upstream_satisfied;
+                if drifted {
+                    let reason = current.change_reason.unwrap_or_else(|| {
+                        if defect_impacted_deps.contains(&binding.dependency_id) {
+                            InvalidationReason::OwningBoundaryDefectOpen
+                        } else {
+                            InvalidationReason::DependencyRevisionChanged
+                        }
+                    });
+                    drifts.push(DependencyDriftDetail {
+                        dependency_id: binding.dependency_id.clone(),
+                        bound_revision: binding.bound_revision.clone(),
+                        bound_digest: binding.bound_digest.clone(),
+                        current_revision: current.current_revision.clone(),
+                        current_digest: current.current_digest.clone(),
+                        reason,
+                    });
+                }
+            } else if defect_impacted_deps.contains(&binding.dependency_id) {
+                drifts.push(DependencyDriftDetail {
+                    dependency_id: binding.dependency_id.clone(),
+                    bound_revision: binding.bound_revision.clone(),
+                    bound_digest: binding.bound_digest.clone(),
+                    current_revision: "defect_open".to_string(),
+                    current_digest: "defect_open".to_string(),
+                    reason: InvalidationReason::OwningBoundaryDefectOpen,
+                });
+            }
+        }
+
+        // 3. Direct open blocking defect on this obligation itself.
+        if defect_impacted_obligations.contains(&proof.obligation_id) {
+            drifts.push(DependencyDriftDetail {
+                dependency_id: proof.obligation_id.clone(),
+                bound_revision: proof.candidate_revision.clone(),
+                bound_digest: proof.evidence_ref.clone(),
+                current_revision: "defect_open".to_string(),
+                current_digest: "defect_open".to_string(),
+                reason: InvalidationReason::OwningBoundaryDefectOpen,
+            });
+        }
+
+        // 4. Transitive upstream obligations in the dependency DAG.
+        let transitive =
+            collect_transitive_dependencies(&proof.obligation_id, obligation_dependencies);
+        for upstream in transitive {
+            if directly_drifted_obligations.contains(&upstream)
+                || defect_impacted_deps.contains(&upstream)
+            {
+                let (cur_rev, cur_dig, reason) = match rev_map.get(upstream.as_str()) {
+                    Some(r) => (
+                        r.current_revision.clone(),
+                        r.current_digest.clone(),
+                        r.change_reason.unwrap_or_else(|| {
+                            if defect_impacted_deps.contains(&upstream)
+                                || defect_impacted_obligations.contains(&upstream)
+                            {
+                                InvalidationReason::OwningBoundaryDefectOpen
+                            } else {
+                                InvalidationReason::DependencyRevisionChanged
+                            }
+                        }),
+                    ),
+                    None => (
+                        "upstream_unsatisfied".to_string(),
+                        "upstream_unsatisfied".to_string(),
+                        if defect_impacted_deps.contains(&upstream)
+                            || defect_impacted_obligations.contains(&upstream)
+                        {
+                            InvalidationReason::OwningBoundaryDefectOpen
+                        } else {
+                            InvalidationReason::DependencyRevisionChanged
+                        },
+                    ),
+                };
+                if !drifts.iter().any(|d| d.dependency_id == upstream) {
+                    drifts.push(DependencyDriftDetail {
+                        dependency_id: upstream,
+                        bound_revision: proof.candidate_revision.clone(),
+                        bound_digest: proof.evidence_ref.clone(),
+                        current_revision: cur_rev,
+                        current_digest: cur_dig,
+                        reason,
+                    });
+                }
+            }
+        }
+
+        drifts.sort();
+        drifts.dedup();
+
+        if !drifts.is_empty() {
+            if proof.passed {
+                falsely_green_refused.push(proof.proof_id.clone());
+            }
+            raw_invalidated.push((proof.clone(), drifts));
+        } else if proof.passed {
+            still_applicable_proofs.push(proof.proof_id.clone());
+        }
+    }
+
+    let invalidated_obligations: BTreeSet<String> = raw_invalidated
+        .iter()
+        .map(|(p, _)| p.obligation_id.clone())
+        .collect();
+    let ranks = topological_rerun_ranks(&invalidated_obligations, obligation_dependencies);
+
+    let mut invalidated_proofs: Vec<InvalidatedProofEntry> = raw_invalidated
+        .into_iter()
+        .map(|(proof, drifts)| {
+            let rank = ranks
+                .get(&proof.obligation_id)
+                .copied()
+                .unwrap_or(usize::MAX);
+            InvalidatedProofEntry {
+                proof_id: proof.proof_id,
+                obligation_id: proof.obligation_id,
+                task_id: proof.task_id,
+                invalidating_dependencies: drifts,
+                preserved_historical_evidence_ref: proof.evidence_ref,
+                rerun_order_rank: rank,
+            }
+        })
+        .collect();
+    invalidated_proofs.sort_by(|a, b| {
+        a.rerun_order_rank
+            .cmp(&b.rerun_order_rank)
+            .then(a.obligation_id.cmp(&b.obligation_id))
+            .then(a.proof_id.cmp(&b.proof_id))
+    });
+
+    still_applicable_proofs.sort();
+    still_applicable_proofs.dedup();
+    falsely_green_refused.sort();
+    falsely_green_refused.dedup();
+
+    let mut rerun_order: Vec<String> = Vec::new();
+    for entry in &invalidated_proofs {
+        if !rerun_order.contains(&entry.obligation_id) {
+            rerun_order.push(entry.obligation_id.clone());
+        }
+    }
+
+    let historical_evidence_preserved_count = invalidated_proofs
+        .iter()
+        .filter(|e| non_blank(&e.preserved_historical_evidence_ref))
+        .count();
+
+    let readiness_blocked = !invalidated_proofs.is_empty()
+        || proofs.iter().any(|p| !p.passed)
+        || open_defects
+            .iter()
+            .any(DefectDispositionRecord::is_open_blocking);
+
+    let digest_material = serde_json::to_string(&(
+        DEPENDENT_PROOF_INVALIDATION_SCHEMA,
+        current_candidate_revision,
+        &invalidated_proofs,
+        &still_applicable_proofs,
+        &rerun_order,
+        readiness_blocked,
+    ))
+    .unwrap_or_default();
+
+    DependentProofInvalidationReport {
+        schema: DEPENDENT_PROOF_INVALIDATION_SCHEMA.to_string(),
+        current_candidate_revision: current_candidate_revision.to_string(),
+        invalidated_proofs,
+        still_applicable_proofs,
+        rerun_order,
+        readiness_blocked,
+        falsely_green_refused,
+        historical_evidence_preserved_count,
+        report_digest: format!("sha256:{}", sha256_str(&digest_material)),
+    }
+}
+
+/// Project dependent proof invalidations and open blocking defect dispositions onto an
+/// existing [`DerivedObligationLedger`] without discarding unaffected obligations.
+pub fn apply_dependent_invalidation_to_ledger(
+    ledger: &DerivedObligationLedger,
+    report: &DependentProofInvalidationReport,
+    open_defects: &[DefectDispositionRecord],
+) -> DerivedObligationLedger {
+    let mut updated = ledger.clone();
+
+    let mut reasons_by_obligation: BTreeMap<String, Vec<InvalidationReason>> = BTreeMap::new();
+    for entry in &report.invalidated_proofs {
+        let bucket = reasons_by_obligation
+            .entry(entry.obligation_id.clone())
+            .or_default();
+        for drift in &entry.invalidating_dependencies {
+            bucket.push(drift.reason);
+        }
+    }
+
+    let mut open_defect_by_obligation: BTreeMap<String, &DefectDispositionRecord> = BTreeMap::new();
+    for defect in open_defects {
+        if defect.is_open_blocking() {
+            open_defect_by_obligation
+                .entry(defect.originating_obligation_id.clone())
+                .or_insert(defect);
+        }
+    }
+
+    for item in &mut updated.items {
+        if let Some(new_reasons) = reasons_by_obligation.get(&item.obligation_id) {
+            item.invalidations.extend(new_reasons.iter().copied());
+            item.invalidations.sort();
+            item.invalidations.dedup();
+            if item.status == DerivedObligationStatus::Satisfied {
+                item.status = DerivedObligationStatus::Stale;
+                item.next_admissible_action = format!(
+                    "Re-earn proof for '{}' against reconciled candidate '{}' in dependency order.",
+                    item.obligation_id, report.current_candidate_revision
+                );
+            }
+        }
+        if let Some(defect) = open_defect_by_obligation.get(&item.obligation_id) {
+            if !item
+                .invalidations
+                .contains(&InvalidationReason::OwningBoundaryDefectOpen)
+            {
+                item.invalidations
+                    .push(InvalidationReason::OwningBoundaryDefectOpen);
+                item.invalidations.sort();
+                item.invalidations.dedup();
+            }
+            if defect
+                .unresolved_authority
+                .as_deref()
+                .is_some_and(non_blank)
+            {
+                item.status = DerivedObligationStatus::HumanRequired;
+                item.next_admissible_action = format!(
+                    "Resolve authority '{}' and reconcile defect '{}' at owning boundary '{}'.",
+                    defect.unresolved_authority.as_deref().unwrap_or_default(),
+                    defect.defect_id,
+                    defect.owning_boundary
+                );
+            } else if item.status == DerivedObligationStatus::Satisfied {
+                item.status = DerivedObligationStatus::Stale;
+                item.next_admissible_action = format!(
+                    "Reconcile defect '{}' at owning boundary '{}' (owner '{}') and re-verify '{}'.",
+                    defect.defect_id,
+                    defect.owning_boundary,
+                    defect.authorized_owner,
+                    item.obligation_id
+                );
+            }
+        }
+    }
+
+    updated.conservation_unsatisfied = updated
+        .items
+        .iter()
+        .filter(|i| {
+            i.category == ObligationCategory::Conservation
+                && i.status != DerivedObligationStatus::Satisfied
+        })
+        .count();
+    updated.consistency_unsatisfied = updated
+        .items
+        .iter()
+        .filter(|i| {
+            i.category == ObligationCategory::Consistency
+                && i.status != DerivedObligationStatus::Satisfied
+        })
+        .count();
+    updated.proof_unsatisfied = updated
+        .items
+        .iter()
+        .filter(|i| {
+            i.category == ObligationCategory::Proof
+                && i.status != DerivedObligationStatus::Satisfied
+        })
+        .count();
+    updated.ready = !updated.items.is_empty()
+        && updated
+            .items
+            .iter()
+            .all(|i| i.status == DerivedObligationStatus::Satisfied);
+    let fp_material = serde_json::to_string(&updated.items).unwrap_or_default();
+    updated.state_fingerprint = sha256_str(&fp_material);
+    updated
+}
+
+/// Classification of an inspected distributed-flag / lifecycle state combination.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum LifecycleFindingKind {
+    /// Reproducible invalid, contradictory, or stuck state that cannot legally progress.
+    ContradictoryOrStuckState,
+    /// Legitimate delayed, reordered, or interrupted transition awaiting resolution/readback.
+    LegitimateDelayedOrInterruptedTransition,
+    /// Non-blocking stylistic/structural observation with no behavioral failure (negative control).
+    AdvisoryStylisticObservation,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LifecycleFinding {
+    pub finding_id: String,
+    pub surface: String,
+    pub kind: LifecycleFindingKind,
+    pub blocking: bool,
+    pub requires_rewrite: bool,
+    pub observed_failure: String,
+    pub recommended_scope: DefectScopeDisposition,
+    pub owning_boundary: String,
+    pub legal_recovery_action: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LifecycleAssessmentReport {
+    pub schema: String,
+    pub surface: String,
+    pub healthy: bool,
+    pub blocking_findings: usize,
+    pub delayed_transitions: usize,
+    pub advisory_observations: usize,
+    pub findings: Vec<LifecycleFinding>,
+}
+
+/// Evaluate and persist an evidence-backed local, structural, or advisory defect disposition
+/// onto the active `.decapod/governance.json` plan section (#2146).
+pub fn record_governed_plan_defect_disposition(
+    project_root: &Path,
+    req: &BoundaryReconciliationRequest,
+) -> Result<BoundaryReconciliationVerdict, crate::core::error::DecapodError> {
+    crate::plan_governance::record_plan_defect_disposition(project_root, req)
+        .map(|(_, verdict)| verdict)
+}
+
+/// Assess independent lifecycle flags on the persisted `.decapod/governance.json` plan section (#2146).
+pub fn assess_governed_plan_lifecycle_at(
+    project_root: &Path,
+) -> Result<LifecycleAssessmentReport, crate::core::error::DecapodError> {
+    let plan = crate::plan_governance::load_plan(project_root)?.ok_or_else(|| {
+        crate::core::error::DecapodError::ValidationError(
+            "Plan artifact is missing; cannot assess governed plan lifecycle.".into(),
+        )
+    })?;
+    Ok(assess_governed_plan_lifecycle(&plan))
+}
+
+/// Assess independent lifecycle flags on an existing [`crate::plan_governance::GovernedPlan`]
+/// (`state`, `phases[*].entered`, `phases[*].completed`, gate satisfaction, timestamps).
+///
+/// Distinguishes reproducible contradictory/stuck combinations from legitimate in-flight
+/// transitions and non-blocking stylistic redundancy (negative control against unnecessary rewrite).
+pub(crate) fn assess_governed_plan_lifecycle(
+    plan: &crate::plan_governance::GovernedPlan,
+) -> LifecycleAssessmentReport {
+    let mut findings = Vec::new();
+
+    let active_phases: Vec<&str> = plan
+        .phases
+        .iter()
+        .filter(|p| p.entered && !p.completed)
+        .map(|p| p.id.as_str())
+        .collect();
+    if active_phases.len() > 1 {
+        findings.push(LifecycleFinding {
+            finding_id: "plan:simultaneous_active_phases".to_string(),
+            surface: "plan_governance::GovernedPlan".to_string(),
+            kind: LifecycleFindingKind::ContradictoryOrStuckState,
+            blocking: true,
+            requires_rewrite: true,
+            observed_failure: format!(
+                "Multiple phases simultaneously active ({:?}); exclusive phase lock prevents legal transition.",
+                active_phases
+            ),
+            recommended_scope: DefectScopeDisposition::StructuralBoundary,
+            owning_boundary: "plan_governance::validate_phase_contract".to_string(),
+            legal_recovery_action:
+                "Reconcile plan contract via `patch_plan` to invalidate stale phase flags, then re-approve and replay phases in declaration order."
+                    .to_string(),
+        });
+    }
+
+    for (idx, phase) in plan.phases.iter().enumerate() {
+        if phase.completed && !phase.entered {
+            findings.push(LifecycleFinding {
+                finding_id: format!("plan:phase_completed_without_entry:{}", phase.id),
+                surface: "plan_governance::Phase".to_string(),
+                kind: LifecycleFindingKind::ContradictoryOrStuckState,
+                blocking: true,
+                requires_rewrite: true,
+                observed_failure: format!(
+                    "Phase '{}' has completed=true while entered=false.",
+                    phase.id
+                ),
+                recommended_scope: DefectScopeDisposition::StructuralBoundary,
+                owning_boundary: "plan_governance::validate_phase_contract".to_string(),
+                legal_recovery_action:
+                    "Invalidate plan acceptance and replay phase entry before completion."
+                        .to_string(),
+            });
+        }
+
+        if phase.entered && plan.phases[..idx].iter().any(|prev| !prev.completed) {
+            let incomplete_prev: Vec<&str> = plan.phases[..idx]
+                .iter()
+                .filter(|prev| !prev.completed)
+                .map(|prev| prev.id.as_str())
+                .collect();
+            findings.push(LifecycleFinding {
+                finding_id: format!("plan:out_of_order_phase_activation:{}", phase.id),
+                surface: "plan_governance::Phase".to_string(),
+                kind: LifecycleFindingKind::ContradictoryOrStuckState,
+                blocking: true,
+                requires_rewrite: true,
+                observed_failure: format!(
+                    "Phase '{}' is entered while earlier phase(s) {:?} are incomplete; entering earlier phases fails with PHASE_LOCKED.",
+                    phase.id, incomplete_prev
+                ),
+                recommended_scope: DefectScopeDisposition::StructuralBoundary,
+                owning_boundary: "plan_governance::validate_phase_contract".to_string(),
+                legal_recovery_action:
+                    "Revise plan via `patch_plan` (resetting phase flags to Draft), re-approve, and enter/complete phases in order."
+                        .to_string(),
+            });
+        }
+
+        if phase.entered && phase.entry_gates.iter().any(|g| !g.satisfied) {
+            findings.push(LifecycleFinding {
+                finding_id: format!("plan:entered_phase_unsatisfied_entry_gate:{}", phase.id),
+                surface: "plan_governance::Phase".to_string(),
+                kind: LifecycleFindingKind::ContradictoryOrStuckState,
+                blocking: true,
+                requires_rewrite: true,
+                observed_failure: format!(
+                    "Phase '{}' has entered=true while one or more entry_gates remain unsatisfied.",
+                    phase.id
+                ),
+                recommended_scope: DefectScopeDisposition::StructuralBoundary,
+                owning_boundary: "plan_governance::validate_phase_contract".to_string(),
+                legal_recovery_action:
+                    "Satisfy missing entry gates after revising/re-approving the plan contract before phase completion."
+                        .to_string(),
+            });
+        }
+
+        // Legitimate interrupted/in-progress transition: single active phase awaiting exit gates.
+        if phase.entered
+            && !phase.completed
+            && active_phases.len() == 1
+            && phase.entry_gates.iter().all(|g| g.satisfied)
+            && plan.phases[..idx].iter().all(|prev| prev.completed)
+        {
+            findings.push(LifecycleFinding {
+                finding_id: format!("plan:in_progress_phase:{}", phase.id),
+                surface: "plan_governance::Phase".to_string(),
+                kind: LifecycleFindingKind::LegitimateDelayedOrInterruptedTransition,
+                blocking: false,
+                requires_rewrite: false,
+                observed_failure: format!(
+                    "Phase '{}' is legitimately active and interrupted/in-flight awaiting exit gate satisfaction and completion.",
+                    phase.id
+                ),
+                recommended_scope: DefectScopeDisposition::LocalImplementation,
+                owning_boundary: format!("plan_phase:{}", phase.id),
+                legal_recovery_action: format!(
+                    "Read back active phase '{}', satisfy remaining exit gates, and call `complete_phase`.",
+                    phase.id
+                ),
+            });
+        }
+
+        // Negative control: redundant timestamp/flag symmetry (e.g. `entered=true` with `entered_at=None`
+        // when no behavioral gate is broken) is an advisory stylistic observation, NOT a blocking defect.
+        if phase.entered && phase.entered_at.is_none() {
+            findings.push(LifecycleFinding {
+                finding_id: format!("plan:advisory_missing_entered_at:{}", phase.id),
+                surface: "plan_governance::Phase".to_string(),
+                kind: LifecycleFindingKind::AdvisoryStylisticObservation,
+                blocking: false,
+                requires_rewrite: false,
+                observed_failure: format!(
+                    "Phase '{}' has entered=true with entered_at=None; informational timestamp redundancy causes no transition lock.",
+                    phase.id
+                ),
+                recommended_scope: DefectScopeDisposition::AdvisoryObservation,
+                owning_boundary: "plan_governance::Phase".to_string(),
+                legal_recovery_action:
+                    "No rewrite required; retain existing authoritative representation."
+                        .to_string(),
+            });
+        }
+    }
+
+    let blocking_findings = findings.iter().filter(|f| f.blocking).count();
+    let delayed_transitions = findings
+        .iter()
+        .filter(|f| f.kind == LifecycleFindingKind::LegitimateDelayedOrInterruptedTransition)
+        .count();
+    let advisory_observations = findings
+        .iter()
+        .filter(|f| f.kind == LifecycleFindingKind::AdvisoryStylisticObservation)
+        .count();
+
+    LifecycleAssessmentReport {
+        schema: LIFECYCLE_ASSESSMENT_SCHEMA.to_string(),
+        surface: "plan_governance::GovernedPlan".to_string(),
+        healthy: blocking_findings == 0,
+        blocking_findings,
+        delayed_transitions,
+        advisory_observations,
+        findings,
+    }
+}
+
+/// Assess governed obligation lifecycle flag combinations (`async_effect`,
+/// `requires_human_authority`, `evidence_passed`, `cached_status_only`, `model_declared_done`).
+pub fn assess_obligation_lifecycle(inputs: &[ObligationInput]) -> LifecycleAssessmentReport {
+    let mut findings = Vec::new();
+
+    for input in inputs {
+        if let Some(effect) = &input.async_effect {
+            match effect.state {
+                AsyncEffectState::Pending | AsyncEffectState::Indeterminate => {
+                    findings.push(LifecycleFinding {
+                        finding_id: format!("obligation:async_delayed:{}", input.obligation_id),
+                        surface: "obligation_ledger::ObligationInput".to_string(),
+                        kind: LifecycleFindingKind::LegitimateDelayedOrInterruptedTransition,
+                        blocking: false,
+                        requires_rewrite: false,
+                        observed_failure: format!(
+                            "Obligation '{}' has delayed/interrupted async effect '{}' in state {:?}; completion remains withheld until authoritative observation.",
+                            input.obligation_id, effect.effect_id, effect.state
+                        ),
+                        recommended_scope: DefectScopeDisposition::LocalImplementation,
+                        owning_boundary: input.owner.clone(),
+                        legal_recovery_action: input.next_admissible_action.clone(),
+                    });
+                }
+                AsyncEffectState::ObservedSucceeded
+                    if input.requires_human_authority && !input.evidence_passed =>
+                {
+                    findings.push(LifecycleFinding {
+                        finding_id: format!(
+                            "obligation:async_succeeded_authority_pending:{}",
+                            input.obligation_id
+                        ),
+                        surface: "obligation_ledger::ObligationInput".to_string(),
+                        kind: LifecycleFindingKind::LegitimateDelayedOrInterruptedTransition,
+                        blocking: false,
+                        requires_rewrite: false,
+                        observed_failure: format!(
+                            "Async effect '{}' observed succeeded before human authority evidence was recorded; obligation '{}' remains HumanRequired.",
+                            effect.effect_id, input.obligation_id
+                        ),
+                        recommended_scope: DefectScopeDisposition::StructuralBoundary,
+                        owning_boundary: input.owner.clone(),
+                        legal_recovery_action: input.next_admissible_action.clone(),
+                    });
+                }
+                _ => {}
+            }
+        }
+
+        if input.evidence_passed && input.evidence_ref.is_none() {
+            findings.push(LifecycleFinding {
+                finding_id: format!("obligation:passed_without_ref:{}", input.obligation_id),
+                surface: "obligation_ledger::ObligationInput".to_string(),
+                kind: LifecycleFindingKind::ContradictoryOrStuckState,
+                blocking: true,
+                requires_rewrite: true,
+                observed_failure: format!(
+                    "Obligation '{}' asserts evidence_passed=true with evidence_ref=None.",
+                    input.obligation_id
+                ),
+                recommended_scope: DefectScopeDisposition::LocalImplementation,
+                owning_boundary: input.owner.clone(),
+                legal_recovery_action:
+                    "Attach verifiable evidence_ref from actual execution output or keep status Unsatisfied."
+                        .to_string(),
+            });
+        }
+
+        // Advisory negative control: redundant `model_declared_done=true` alongside real passing proof
+        // has no behavioral consequence because `derive_obligation_ledger` ignores declarations.
+        if input.model_declared_done
+            && input.evidence_passed
+            && input.evidence_ref.is_some()
+            && !input.cached_status_only
+            && input.invalidations.is_empty()
+        {
+            findings.push(LifecycleFinding {
+                finding_id: format!(
+                    "obligation:advisory_redundant_declaration:{}",
+                    input.obligation_id
+                ),
+                surface: "obligation_ledger::ObligationInput".to_string(),
+                kind: LifecycleFindingKind::AdvisoryStylisticObservation,
+                blocking: false,
+                requires_rewrite: false,
+                observed_failure: format!(
+                    "Obligation '{}' carries redundant model_declared_done=true alongside verified evidence_ref; ignored by ledger derivation.",
+                    input.obligation_id
+                ),
+                recommended_scope: DefectScopeDisposition::AdvisoryObservation,
+                owning_boundary: "obligation_ledger::derive_obligation_ledger".to_string(),
+                legal_recovery_action:
+                    "No rewrite required; authoritative proof evidence governs status."
+                        .to_string(),
+            });
+        }
+    }
+
+    let blocking_findings = findings.iter().filter(|f| f.blocking).count();
+    let delayed_transitions = findings
+        .iter()
+        .filter(|f| f.kind == LifecycleFindingKind::LegitimateDelayedOrInterruptedTransition)
+        .count();
+    let advisory_observations = findings
+        .iter()
+        .filter(|f| f.kind == LifecycleFindingKind::AdvisoryStylisticObservation)
+        .count();
+
+    LifecycleAssessmentReport {
+        schema: LIFECYCLE_ASSESSMENT_SCHEMA.to_string(),
+        surface: "obligation_ledger::ObligationInput".to_string(),
+        healthy: blocking_findings == 0,
+        blocking_findings,
+        delayed_transitions,
+        advisory_observations,
+        findings,
     }
 }
