@@ -881,3 +881,203 @@ pub fn prepare_snapshot(
     budget.remaining()?;
     Ok(snapshot)
 }
+
+fn safe_overlay_target(root: &Path, relative: &str) -> io::Result<PathBuf> {
+    if !relative_input(relative) {
+        return Err(invalid(format!(
+            "dual-root overlay path is unsafe: {relative}"
+        )));
+    }
+    let mut cursor = root.to_path_buf();
+    let components: Vec<&str> = relative.split('/').collect();
+    for parent in &components[..components.len().saturating_sub(1)] {
+        cursor.push(parent);
+        match fs::symlink_metadata(&cursor) {
+            Ok(meta) => {
+                if meta.file_type().is_symlink() || !meta.is_dir() {
+                    return Err(invalid(format!(
+                        "dual-root overlay ancestor is not a regular directory: {relative}"
+                    )));
+                }
+            }
+            Err(err) if err.kind() == io::ErrorKind::NotFound => {
+                fs::create_dir(&cursor)?;
+            }
+            Err(err) => return Err(err),
+        }
+    }
+    cursor.push(components[components.len() - 1]);
+    match fs::symlink_metadata(&cursor) {
+        Ok(meta) if meta.file_type().is_symlink() || !meta.is_file() => {
+            return Err(invalid(format!(
+                "dual-root overlay target is not a regular file: {relative}"
+            )));
+        }
+        Ok(_) => {}
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => return Err(err),
+    }
+    Ok(cursor)
+}
+
+fn write_overlay_regular_file(path: &Path, bytes: &[u8], executable: bool) -> io::Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() || !meta.is_file() {
+                return Err(invalid("dual-root overlay refuses non-regular target"));
+            }
+            fs::remove_file(path)?;
+        }
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => return Err(err),
+    }
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(libc::O_NOFOLLOW);
+    }
+    let mut file = opts.open(path)?;
+    file.write_all(bytes)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(fs::Permissions::from_mode(if executable {
+            0o755
+        } else {
+            0o644
+        }))?;
+    }
+    Ok(())
+}
+
+/// Overlay exact `accepted_base_sha` blob bytes & modes for `base_verifier_paths`
+/// (and accepted-base `package.json` `scripts` when `overlay_package_json_scripts`
+/// is true) onto an owned frozen candidate snapshot for Pass 1 dual-root local
+/// verification (#2294, #1949).
+pub fn overlay_accepted_base_verifiers(
+    snapshot: &OwnedExecutionSnapshot,
+    inputs: &IdentityInputs,
+    accepted_base_sha: &str,
+    base_verifier_paths: &BTreeSet<String>,
+    overlay_package_json_scripts: bool,
+    limits: SnapshotLimits,
+    cancel: &Cancellation,
+) -> io::Result<()> {
+    let mut budget = Budget {
+        deadline: Instant::now()
+            .checked_add(limits.timeout)
+            .ok_or_else(|| invalid("dual-root overlay deadline overflow"))?,
+        cancel,
+        remaining_bytes: limits.max_io_bytes,
+        git_program: inputs.git_program.clone(),
+        git_output_limit: limits.git_output_limit,
+    };
+    budget.remaining()?;
+    let snapshot_base = text(budget.git(
+        snapshot.root(),
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{}^{{commit}}", inputs.accepted_base_ref),
+        ],
+    )?)?;
+    if snapshot_base != accepted_base_sha {
+        return Err(invalid(
+            "dual-root overlay accepted base revision differs from snapshot",
+        ));
+    }
+
+    for relative in base_verifier_paths {
+        budget.remaining()?;
+        let target = safe_overlay_target(snapshot.root(), relative)?;
+        let raw = budget.git(
+            snapshot.root(),
+            &["ls-tree", "-z", accepted_base_sha, "--", relative],
+        )?;
+        let entry = raw.split(|b| *b == 0).find(|record| !record.is_empty());
+        let Some(record) = entry else {
+            if target.exists() {
+                fs::remove_file(&target)?;
+            }
+            continue;
+        };
+        let record_str = std::str::from_utf8(record)
+            .map_err(|_| invalid("dual-root overlay non-UTF-8 Git tree record"))?;
+        let (header, entry_path) = record_str
+            .split_once('\t')
+            .ok_or_else(|| invalid("dual-root overlay malformed Git tree record"))?;
+        if entry_path != relative {
+            return Err(invalid("dual-root overlay path mismatch"));
+        }
+        let mut parts = header.split_whitespace();
+        let mode = parts
+            .next()
+            .ok_or_else(|| invalid("dual-root overlay missing mode"))?;
+        let obj_type = parts
+            .next()
+            .ok_or_else(|| invalid("dual-root overlay missing type"))?;
+        let oid = parts
+            .next()
+            .ok_or_else(|| invalid("dual-root overlay missing oid"))?;
+        if obj_type != "blob" || !matches!(mode, "100644" | "100755") {
+            return Err(invalid(format!(
+                "dual-root overlay unsupported object for {relative}: {mode} {obj_type}"
+            )));
+        }
+        let bytes = budget.git(snapshot.root(), &["cat-file", "blob", oid])?;
+        write_overlay_regular_file(&target, &bytes, mode == "100755")?;
+    }
+
+    if overlay_package_json_scripts {
+        budget.remaining()?;
+        let raw = budget.git(
+            snapshot.root(),
+            &["ls-tree", "-z", accepted_base_sha, "--", "package.json"],
+        )?;
+        let record = raw
+            .split(|b| *b == 0)
+            .find(|r| !r.is_empty())
+            .ok_or_else(|| invalid("dual-root overlay missing accepted base package.json"))?;
+        let record_str = std::str::from_utf8(record)
+            .map_err(|_| invalid("dual-root overlay non-UTF-8 package.json record"))?;
+        let (header, _) = record_str
+            .split_once('\t')
+            .ok_or_else(|| invalid("dual-root overlay malformed package.json record"))?;
+        let oid = header
+            .split_whitespace()
+            .nth(2)
+            .ok_or_else(|| invalid("dual-root overlay missing package.json oid"))?;
+        let base_bytes = budget.git(snapshot.root(), &["cat-file", "blob", oid])?;
+        let base_pkg: serde_json::Value = serde_json::from_slice(&base_bytes)
+            .map_err(|e| invalid(format!("dual-root overlay invalid base package.json: {e}")))?;
+
+        let target = safe_overlay_target(snapshot.root(), "package.json")?;
+        let mut merged_pkg: serde_json::Value = if target.exists() {
+            let cand_bytes = fs::read(&target)?;
+            serde_json::from_slice(&cand_bytes).map_err(|e| {
+                invalid(format!(
+                    "dual-root overlay invalid candidate package.json: {e}"
+                ))
+            })?
+        } else {
+            serde_json::json!({})
+        };
+        let merged_obj = merged_pkg
+            .as_object_mut()
+            .ok_or_else(|| invalid("dual-root overlay candidate package.json must be an object"))?;
+        match base_pkg.get("scripts") {
+            Some(base_scripts) => {
+                merged_obj.insert("scripts".to_string(), base_scripts.clone());
+            }
+            None => {
+                merged_obj.remove("scripts");
+            }
+        }
+        let serialized = serde_json::to_vec_pretty(&merged_pkg).map_err(io::Error::other)?;
+        write_overlay_regular_file(&target, &serialized, false)?;
+    }
+
+    Ok(())
+}
