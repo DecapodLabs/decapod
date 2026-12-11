@@ -489,6 +489,18 @@ impl PartialEq for ActiveClaim {
             && self.falsifier == other.falsifier
             && self.status == other.status
             && self.proof_refs == other.proof_refs
+            && self.accepted_user_outcome == other.accepted_user_outcome
+            && self.derived_duties == other.derived_duties
+            && self.candidate_interpretation == other.candidate_interpretation
+            && self.acceptance_criteria == other.acceptance_criteria
+            && self.criterion_authority == other.criterion_authority
+            && self.criterion_version == other.criterion_version
+            && self.admissible_falsifiers == other.admissible_falsifiers
+            && self.evidence_producer == other.evidence_producer
+            && self.candidate_revision == other.candidate_revision
+            && self.criteria_revisions == other.criteria_revisions
+            && self.challenges == other.challenges
+            && self.corrections == other.corrections
     }
 }
 
@@ -795,6 +807,25 @@ fn merge_plan_section(
                     |d| d.defect_id.as_str(),
                     "plan.defect_dispositions",
                 )?,
+                accepted_user_outcome: merge_option_3way(
+                    b_ref.and_then(|p| p.accepted_user_outcome.as_ref()),
+                    o.accepted_user_outcome.as_ref(),
+                    t.accepted_user_outcome.as_ref(),
+                    "plan.accepted_user_outcome",
+                )?,
+                candidate_interpretation: merge_option_3way(
+                    b_ref.and_then(|p| p.candidate_interpretation.as_ref()),
+                    o.candidate_interpretation.as_ref(),
+                    t.candidate_interpretation.as_ref(),
+                    "plan.candidate_interpretation",
+                )?,
+                acceptance_criteria: merge_keyed_vec_3way(
+                    b_ref.map(|p| p.acceptance_criteria.as_slice()),
+                    &o.acceptance_criteria,
+                    &t.acceptance_criteria,
+                    |c| c.criterion_id.as_str(),
+                    "plan.acceptance_criteria",
+                )?,
             };
             serde_json::to_value(merged)
                 .map(Some)
@@ -1003,6 +1034,13 @@ fn merge_trajectory_section(
                     &t.dependent_proofs,
                     |p| p.proof_id.as_str(),
                     "trajectory.dependent_proofs",
+                )?,
+                check_disclosures: merge_keyed_vec_3way(
+                    b_ref.map(|x| x.check_disclosures.as_slice()),
+                    &o.check_disclosures,
+                    &t.check_disclosures,
+                    |d| d.check_name.as_str(),
+                    "trajectory.check_disclosures",
                 )?,
             };
 
