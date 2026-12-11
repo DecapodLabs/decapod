@@ -257,7 +257,8 @@ pub enum VerificationScopeKind {
 }
 
 /// Bounded resource ceiling for isolated verifier execution.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct ResourceCeiling {
     pub timeout_secs: u64,
     pub max_memory_mib: u64,
@@ -299,7 +300,8 @@ impl ResourceCeiling {
 }
 
 /// Pinned optional provider binary configuration.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct PinnedProviderBinary {
     pub provider: VerificationProviderId,
     /// Must match the canonical immutable pinned upstream commit for `provider`.
@@ -325,7 +327,8 @@ pub struct PinnedProviderBinary {
 
 /// Optional verification-lane configuration (disabled by default; never required
 /// by `decapod init` or `decapod validate`).
-#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Default, Deserialize)]
 pub struct VerificationLaneConfig {
     #[serde(default)]
     pub enabled: bool,
@@ -343,7 +346,8 @@ pub struct VerificationLaneConfig {
 
 /// Live offline probe facts returned by a real provider adapter
 /// (`anneal_pilot::discover_anneal_capability` or `tear_pilot::discover_tear_capability`).
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct ProviderLiveProbeSummary {
     pub adapter: String,
     pub host_target: String,
@@ -361,7 +365,8 @@ pub struct ProviderLiveProbeSummary {
 
 /// Optional live provider-specific execution/ingestion input routed through
 /// `run_verification_obligation`, `decapod qa verify lane run`, and RPC `verify.lane.run`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq))]
+#[derive(Clone, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ProviderRunInput {
     /// Execute real Anomaly Tear custody exploration (`tear_pilot::run_custody_exploration`)
@@ -379,7 +384,8 @@ pub enum ProviderRunInput {
 }
 
 /// Capability discovery descriptor for a single pinned provider.
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct ProviderCapabilityDescriptor {
     pub provider_id: VerificationProviderId,
     pub pinned_revision: String,
@@ -405,7 +411,8 @@ pub struct ProviderCapabilityDescriptor {
 }
 
 /// Offline capability discovery report for the verification lane.
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct VerificationCapabilitiesReport {
     pub schema: String,
     pub host_platform: String,
@@ -419,7 +426,8 @@ pub struct VerificationCapabilitiesReport {
 }
 
 /// Canonical exact subject binding for every verification obligation and result.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct VerificationSubjectBinding {
     pub repository_id: String,
     pub commit_sha: String,
@@ -438,7 +446,8 @@ pub struct VerificationSubjectBinding {
 }
 
 /// Exact digests of verification inputs (model, fixture, config, schedules).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct VerificationInputDigests {
     pub model_digest: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -452,7 +461,8 @@ pub struct VerificationInputDigests {
 
 /// Explicit determinism boundary distinguishing controlled from uncontrolled
 /// effects and separating reproducibility from correctness.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct DeterminismBoundary {
     #[serde(default)]
     pub controlled_effects: Vec<String>,
@@ -481,7 +491,8 @@ impl Default for DeterminismBoundary {
 }
 
 /// Exploration budget and measured coverage for bounded exploration providers.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct ExplorationBudget {
     pub max_steps: u64,
     pub max_schedules: u64,
@@ -501,7 +512,8 @@ pub struct ExplorationBudget {
 
 /// Prior accepted evidence baseline used to reject silent downgrades (reduced
 /// exploration budget, weakened property digest, or broader/weaker assumptions).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct PriorEvidenceBaseline {
     pub evidence_id: String,
     pub property_digest: String,
@@ -516,7 +528,8 @@ pub struct PriorEvidenceBaseline {
 }
 
 /// Governed verification obligation submitted to the independent verification lane.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct VerificationObligation {
     pub schema: String,
     pub obligation_id: String,
@@ -549,7 +562,8 @@ pub struct VerificationObligation {
 }
 
 /// Execution environment identity captured by the isolated execution boundary.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct VerificationExecutionEnvironment {
     pub platform: String,
     pub isolation_boundary: String,
@@ -559,7 +573,8 @@ pub struct VerificationExecutionEnvironment {
 }
 
 /// Deterministic replay handle bound to exact subject, provider, and trace/seed.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct VerificationReplayHandle {
     pub replay_id: String,
     pub provider: VerificationProviderId,
@@ -582,7 +597,8 @@ pub struct VerificationReplayHandle {
 /// `produced_by_trusted_runner` must be true and `runner_attestation_sha256`
 /// must match the exact kernel-computed binding over obligation, executable,
 /// subject/input digests, exit code, and diagnostics.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct VerificationRunnerObservation {
     pub provider: VerificationProviderId,
     pub provider_revision: String,
@@ -629,7 +645,8 @@ pub struct VerificationRunnerObservation {
 }
 
 /// Canonical persisted and returned verification evidence record (#2380).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct VerificationEvidenceRecord {
     pub schema: String,
     pub evidence_id: String,
@@ -675,7 +692,8 @@ pub struct VerificationEvidenceRecord {
 
 /// Current repository/specification/toolchain/custody snapshot for dependency
 /// invalidation checks.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct CurrentVerificationContext {
     pub repository_id: String,
     pub commit_sha: String,
@@ -691,7 +709,8 @@ pub struct CurrentVerificationContext {
 
 /// Result of checking whether previously recorded verification evidence remains
 /// applicable to the exact current candidate/spec/model/toolchain/custody state.
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct VerificationApplicability {
     pub evidence_id: String,
     pub recorded_class: VerificationAssuranceClass,
@@ -703,7 +722,8 @@ pub struct VerificationApplicability {
 
 /// Explicitly accepted proof-obligation requirement that may opt into consuming
 /// applicable verifier evidence without altering ordinary `decapod validate`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Deserialize)]
 pub struct AcceptedProofObligationRequirement {
     pub obligation_id: String,
     pub explicitly_accepted: bool,
@@ -716,7 +736,8 @@ pub struct AcceptedProofObligationRequirement {
 
 /// Canonical proof-judgment consumption result enforcing strict orthogonality
 /// between deterministic verification and ordinary validation/publication.
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct ObligationEvidenceJudgment {
     pub schema: String,
     pub obligation_id: String,
@@ -732,7 +753,8 @@ pub struct ObligationEvidenceJudgment {
 }
 
 /// Query filter for inspecting persisted canonical verification-lane records.
-#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(Debug, Serialize, PartialEq, Eq))]
+#[derive(Clone, Default, Deserialize)]
 pub struct VerificationInspectFilter {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_id: Option<String>,
@@ -747,7 +769,8 @@ pub struct VerificationInspectFilter {
 }
 
 /// Single inspected record with integrity check and optional live applicability.
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct InspectedVerificationEvidence {
     pub record: VerificationEvidenceRecord,
     pub record_digest_valid: bool,
@@ -756,7 +779,8 @@ pub struct InspectedVerificationEvidence {
 }
 
 /// Canonical inspection report over `events::VERIFICATION` in `decapod.db`.
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct VerificationInspectReport {
     pub schema: String,
     pub storage_stream: String,
@@ -766,7 +790,8 @@ pub struct VerificationInspectReport {
 }
 
 /// Deterministic replay verification report.
-#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(test, derive(Debug))]
+#[derive(Clone, Serialize)]
 pub struct VerificationReplayReport {
     pub schema: String,
     pub evidence_id: String,
