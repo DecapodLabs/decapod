@@ -1,3 +1,14 @@
+## Bounded Typed Evidence-Query Plan & Deterministic Replay RPC Contract (#2050)
+
+- **Versioned AST & receipt schemas (`src/decapod/core/evidence_query.rs`)**:
+  - Exports `EVIDENCE_QUERY_PLAN_SCHEMA_VERSION` (`"decapod.evidence-query-plan.v1"`), `EVIDENCE_QUERY_RESULT_SCHEMA_VERSION` (`"decapod.evidence-query-result.v1"`), and `EVIDENCE_TAXONOMY_REVISION` (`"decapod.semantic-taxonomy.v1"`).
+  - Selection AST: `EvidenceQueryPlan` (`#[serde(deny_unknown_fields)]`) over `EvidenceTarget::{Source, Knowledge, Relationship}`, `EvidenceQueryMode::ReadOnly`, bounded `scope`, `topic`, `entity_kinds: Vec<SemanticEntityKind>`, `claim_kinds`, `symbol_codes`, `RelationshipTraversalSpec` (`relation_kind`, `from_entity_kind`, `to_entity_kind`, `edge_types`, `direction: TraversalDirection`, `seed_ids`, `seed_entity_kind`, `max_depth <= 2`, `max_nodes <= 64`, `max_edges <= 128`), `TimeIntervalFilter`, `as_of`, `statuses: Vec<EvidenceStatus>`, `authority_classes: Vec<AuthorityClass>`, `order_by: EvidenceOrder`, `limit` (`1..=32`), `max_bytes` (`1..=65536`), `PinnedSnapshotAnchor`, `EvidenceQueryCursor`, `stages: Vec<DependentStageSpec>` (`<= 2`), and `revoked_grants`.
+  - Replayable read receipt: `EvidenceQueryResult` (`read_only = true`, `authoritative = false`, `status: EvidenceQueryStatus`, `plan_digest`, `normalized_plan`, `snapshot_revision: SnapshotRevision`, `results: Vec<EvidenceRecord>`, `coverage: EvidenceCoverage`, `next_cursor: Option<EvidenceQueryCursor>`, `dispositions: EvidenceDispositions`, and `result_digest`), plus entrypoints `admit_evidence_query_plan`, `admit_evidence_query_plan_value`, `execute_admitted_plan`, `evaluate_evidence_query`, and `evaluate_evidence_query_value`.
+- **Governed RPC & interop surfaces (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/observability_projections/provenance.rs`, `src/decapod/lib.rs`)**:
+  - Registers read-only, session-free `context.evidence.query` (`rpc_handlers::handle_context_evidence_query`) in `RPC_OPS`, `static_capabilities()`, `is_read_only_rpc_op`, `provenance::purpose_for_op` (`"typed_evidence_query_consultation"`), and `lib.rs` read-only/worktree/session/awareness allowlists.
+  - Extends `ContextResolveParams` with optional `evidence_plan: Option<serde_json::Value>` and `ContextResolveResult` with optional `evidence_query: Option<EvidenceQueryResult>` (`skip_serializing_if = "Option::is_none"` for 100% backward compatibility when omitted).
+- **Verification suites (`src/decapod/core/evidence_query.rs`, `tests/context_capsule_rpc.rs`, `tests/interop_conformance.rs`)**: Covers unit and real-binary deterministic replay, cursor pinning, fail-closed rejection of unknown operators/SQL escapes/unbounded limits/mutating intents, cross-scope reachable node denial, time-interval and authority-class provenance preservation, stale-source detection, partial/truncated coverage disclosure, and interop read-only dispatch probing.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3108,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

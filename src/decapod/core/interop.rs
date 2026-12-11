@@ -275,6 +275,12 @@ rpc_catalog![
         description: "Query context capsule",
     },
     OpMeta {
+        op: "context.evidence.query",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate bounded, typed, read-only evidence-query selection plan with deterministic snapshot and cursor replay",
+    },
+    OpMeta {
         op: "context.bundle.export",
         read_only: true,
         session_required: true,
@@ -1065,6 +1071,7 @@ pub fn profiles() -> Vec<Profile> {
             ],
             optional_ops: vec![
                 "context.capsule.query".to_string(),
+                "context.evidence.query".to_string(),
                 "context.bindings".to_string(),
                 "constitution.get".to_string(),
                 "agent.registry.query".to_string(),

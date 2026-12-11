@@ -779,3 +779,602 @@ fn rpc_context_resolve_recovers_current_canonical_intent_with_explicit_task_bind
         assert_eq!(payload["result"]["governed_plan"]["state"], "DRAFT");
     }
 }
+
+fn setup_evidence_query_repo() -> (TempDir, std::path::PathBuf) {
+    let tmp = TempDir::new().expect("tempdir");
+    let dir = tmp.path().to_path_buf();
+    assert!(
+        run_git(&dir, &["init", "-b", "master"]).status.success(),
+        "git init failed"
+    );
+    let init_out = run_decapod(
+        &dir,
+        &[
+            "init",
+            "--force",
+            "--product-summary",
+            "Fixture for bounded typed evidence-query plans (#2050)",
+            "--no-container-workspaces",
+            "--isolation-mode",
+            "worktree",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "decapod init failed: {}",
+        String::from_utf8_lossy(&init_out.stderr)
+    );
+    let cfg_path = dir.join(".decapod/config.toml");
+    let mut cfg = fs::read_to_string(&cfg_path).unwrap();
+    cfg.push_str("\n[workspace]\nmin_free_bytes = 67108864\n");
+    fs::write(&cfg_path, cfg).unwrap();
+    assert!(
+        run_git(&dir, &["config", "user.name", "Decapod Test"])
+            .status
+            .success()
+    );
+    assert!(
+        run_git(&dir, &["config", "user.email", "test@decapod.local"])
+            .status
+            .success()
+    );
+    assert!(run_git(&dir, &["add", "-A"]).status.success());
+    assert!(
+        run_git(&dir, &["commit", "-m", "fixture bootstrap"])
+            .status
+            .success()
+    );
+    let validate = run_decapod_with_env(
+        &dir,
+        &["govern", "project-check"],
+        &[("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")],
+    );
+    assert!(
+        validate.status.success(),
+        "validate failed: {}",
+        String::from_utf8_lossy(&validate.stderr)
+    );
+    assert!(
+        run_git(&dir, &["add", ".decapod/governance.json"])
+            .status
+            .success()
+    );
+    assert!(
+        run_git(&dir, &["commit", "-m", "record validation receipt"])
+            .status
+            .success()
+    );
+    assert!(run_decapod(&dir, &["docs", "ingest"]).status.success());
+    assert!(run_decapod(&dir, &["session", "acquire"]).status.success());
+    assert!(
+        run_decapod(&dir, &["rpc", "--op", "agent.init"])
+            .status
+            .success()
+    );
+    assert!(
+        run_decapod(&dir, &["rpc", "--op", "context.resolve"])
+            .status
+            .success()
+    );
+    let todo_add = run_decapod(&dir, &["todo", "add", "evidence query fixture"]);
+    assert!(todo_add.status.success());
+    let task_id = serde_json::from_slice::<Value>(&todo_add.stdout).unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        run_decapod(&dir, &["todo", "claim", "--id", &task_id])
+            .status
+            .success()
+    );
+    let _ = run_git(&dir, &["add", "-A"]);
+    if run_git(&dir, &["diff", "--cached", "--quiet"])
+        .status
+        .code()
+        == Some(1)
+    {
+        assert!(
+            run_git(&dir, &["commit", "-m", "fixture init gov"])
+                .status
+                .success()
+        );
+    }
+    let ensure = run_decapod(&dir, &["workspace", "ensure"]);
+    assert!(
+        ensure.status.success(),
+        "workspace ensure failed: {}",
+        String::from_utf8_lossy(&ensure.stderr)
+    );
+    let wt = serde_json::from_slice::<Value>(&ensure.stdout).unwrap()["worktree_path"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    (tmp, std::path::PathBuf::from(wt))
+}
+
+#[test]
+fn rpc_evidence_query_executes_deterministically_replays_and_paginates_with_cursor_pinning_2050() {
+    let (_tmp, dir) = setup_evidence_query_repo();
+    fs::write(
+        dir.join("RETRIEVAL.md"),
+        "bounded deterministic retrieval spec\n",
+    )
+    .unwrap();
+
+    for (id, title, content) in [
+        (
+            "k_2050_a",
+            "Typed Plan Alpha",
+            "Deterministic retrieval alpha record",
+        ),
+        (
+            "k_2050_b",
+            "Typed Plan Beta",
+            "Deterministic retrieval beta record",
+        ),
+        (
+            "k_2050_c",
+            "Typed Plan Gamma",
+            "Deterministic retrieval gamma record",
+        ),
+    ] {
+        let added = run_decapod(
+            &dir,
+            &[
+                "data",
+                "knowledge",
+                "add",
+                "--id",
+                id,
+                "--title",
+                title,
+                "--text",
+                content,
+                "--provenance",
+                "file:RETRIEVAL.md",
+                "--scope",
+                "repo",
+            ],
+        );
+        assert!(
+            added.status.success(),
+            "knowledge add {id} failed: {}",
+            String::from_utf8_lossy(&added.stderr)
+        );
+    }
+
+    let plan = serde_json::json!({
+        "schema_version": "decapod.evidence-query-plan.v1",
+        "target": "knowledge",
+        "scope": "repo",
+        "topic": "deterministic retrieval",
+        "order_by": "canonical_id_asc",
+        "limit": 2,
+        "as_of": "2099-01-01T00:00:00Z"
+    });
+
+    // 1. Direct `context.evidence.query` deterministic execution + identical replay
+    let q1 = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.evidence.query",
+            "--params",
+            &plan.to_string(),
+        ],
+    );
+    assert!(
+        q1.status.success(),
+        "context.evidence.query failed: {}",
+        String::from_utf8_lossy(&q1.stderr)
+    );
+    let q2 = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.evidence.query",
+            "--params",
+            &plan.to_string(),
+        ],
+    );
+    assert!(q2.status.success());
+
+    let p1: Value = serde_json::from_slice(&q1.stdout).unwrap();
+    let p2: Value = serde_json::from_slice(&q2.stdout).unwrap();
+    assert_eq!(p1["success"], true);
+    assert_eq!(p1["result"]["read_only"], true);
+    assert_eq!(p1["result"]["authoritative"], false);
+    assert_eq!(p1["result"]["status"], "ok");
+    assert_eq!(p1["result"]["plan_digest"], p2["result"]["plan_digest"]);
+    assert_eq!(
+        p1["result"]["snapshot_revision"],
+        p2["result"]["snapshot_revision"]
+    );
+    assert_eq!(p1["result"]["result_digest"], p2["result"]["result_digest"]);
+    assert_eq!(p1["result"]["next_cursor"], p2["result"]["next_cursor"]);
+    assert_eq!(
+        serde_json::to_vec(&p1["result"]).unwrap(),
+        serde_json::to_vec(&p2["result"]).unwrap(),
+        "identical replay against fixed snapshot must produce byte-identical result payload"
+    );
+    let ids: Vec<&str> = p1["result"]["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, vec!["k_2050_a", "k_2050_b"]);
+    assert_eq!(p1["result"]["coverage"]["truncated"], true);
+
+    // 2. Integrated `context.resolve` with `evidence_plan` preserves mandatory rules
+    let resolve = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.resolve",
+            "--params",
+            &serde_json::json!({
+                "query": "deterministic retrieval",
+                "evidence_plan": plan
+            })
+            .to_string(),
+        ],
+    );
+    assert!(
+        resolve.status.success(),
+        "context.resolve with evidence_plan failed: {}",
+        String::from_utf8_lossy(&resolve.stderr)
+    );
+    let resolve_payload: Value = serde_json::from_slice(&resolve.stdout).unwrap();
+    assert_eq!(resolve_payload["success"], true);
+    assert!(
+        resolve_payload["mandates"]
+            .as_array()
+            .is_some_and(|m| !m.is_empty()),
+        "mandatory-rule omission must remain zero when evidence_plan is attached"
+    );
+    assert_eq!(
+        resolve_payload["result"]["evidence_query"]["plan_digest"],
+        p1["result"]["plan_digest"]
+    );
+    assert_eq!(
+        resolve_payload["result"]["evidence_query"]["result_digest"],
+        p1["result"]["result_digest"]
+    );
+
+    // 3. Page 2 using returned cursor
+    let mut page2_plan = plan.clone();
+    page2_plan["cursor"] = p1["result"]["next_cursor"].clone();
+    let q_page2 = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.evidence.query",
+            "--params",
+            &page2_plan.to_string(),
+        ],
+    );
+    assert!(q_page2.status.success());
+    let p_page2: Value = serde_json::from_slice(&q_page2.stdout).unwrap();
+    assert_eq!(p_page2["result"]["status"], "ok");
+    let p2_ids: Vec<&str> = p_page2["result"]["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(p2_ids, vec!["k_2050_c"]);
+    assert!(p_page2["result"]["next_cursor"].is_null());
+
+    // 4. Mutate store -> prior cursor / pinned snapshot fails closed with projection_stale
+    let added_d = run_decapod(
+        &dir,
+        &[
+            "data",
+            "knowledge",
+            "add",
+            "--id",
+            "k_2050_d",
+            "--title",
+            "Typed Plan Delta",
+            "--text",
+            "Deterministic retrieval delta mutation",
+            "--provenance",
+            "file:RETRIEVAL.md",
+            "--scope",
+            "repo",
+        ],
+    );
+    assert!(added_d.status.success());
+
+    let q_stale = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.evidence.query",
+            "--params",
+            &page2_plan.to_string(),
+        ],
+    );
+    assert!(q_stale.status.success());
+    let p_stale: Value = serde_json::from_slice(&q_stale.stdout).unwrap();
+    assert_eq!(p_stale["result"]["status"], "projection_stale");
+    assert!(p_stale["result"]["results"].as_array().unwrap().is_empty());
+    assert!(
+        p_stale["result"]["dispositions"]["unresolved"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|u| u["code"] == "cursor_mismatch")
+    );
+}
+
+#[test]
+fn rpc_evidence_query_rejects_unknown_operators_unbounded_limits_and_mutating_intents_fail_closed_2050()
+ {
+    let (_tmp, dir) = setup_evidence_query_repo();
+
+    let forbidden_plans = [
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "knowledge",
+            "unknown_operator": "bypass"
+        }),
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "knowledge",
+            "raw_sql": "SELECT * FROM knowledge"
+        }),
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "knowledge",
+            "limit": 999
+        }),
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "knowledge",
+            "mode": "write"
+        }),
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "knowledge",
+            "scope": "user"
+        }),
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "knowledge",
+            "scope": "path:../.env"
+        }),
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "relationship",
+            "relationship": {
+                "relation_kind": "unknown_relation_edge",
+                "seed_ids": ["n1"]
+            }
+        }),
+        serde_json::json!({
+            "schema_version": "decapod.evidence-query-plan.v1",
+            "target": "knowledge",
+            "time_interval": {
+                "start": "2026-12-12T00:00:00Z",
+                "end": "2026-12-01T00:00:00Z"
+            }
+        }),
+    ];
+
+    for bad in &forbidden_plans {
+        let out = run_decapod(
+            &dir,
+            &[
+                "rpc",
+                "--op",
+                "context.evidence.query",
+                "--params",
+                &bad.to_string(),
+            ],
+        );
+        assert!(
+            !out.status.success(),
+            "forbidden plan must fail closed: {bad}"
+        );
+        let combined = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(
+            combined.contains("EVIDENCE_QUERY_PLAN_REJECTED"),
+            "expected EVIDENCE_QUERY_PLAN_REJECTED for {bad}, got: {combined}"
+        );
+    }
+}
+
+#[test]
+fn rpc_evidence_query_denies_reachable_cross_scope_nodes_and_preserves_provenance_2050() {
+    let (_tmp, dir) = setup_evidence_query_repo();
+    fs::write(dir.join("ARCHITECTURE_NOTE.md"), "v1 provenance bytes\n").unwrap();
+
+    // Seed attested knowledge record citing tracked file
+    let gov_data = decapod::core::store::find_governance_root(&dir).join(".decapod/data");
+    let gov_store = decapod::core::store::Store {
+        kind: decapod::core::store::StoreKind::Repo,
+        root: gov_data.clone(),
+    };
+    decapod::plugins::knowledge::add_attested_knowledge(
+        &gov_store,
+        &dir,
+        decapod::plugins::knowledge::AddKnowledgeParams {
+            id: "k_prov_1",
+            title: "Provenance Rule",
+            content: "Time-interval and authority-class filtering preserves source provenance",
+            provenance: "file:ARCHITECTURE_NOTE.md",
+            claim_id: None,
+            merge_key: None,
+            conflict_policy: decapod::plugins::knowledge::KnowledgeConflictPolicy::Reject,
+            status: "active",
+            ttl_policy: "persistent",
+            expires_ts: None,
+        },
+        "repo",
+    )
+    .expect("add attested knowledge");
+
+    // Seed federation nodes + cross-scope reachable edge directly in canonical governance DB
+    decapod::plugins::federation::initialize_federation_db(&gov_data).unwrap();
+    let conn = decapod::core::db::Connection::open(gov_data.join("decapod.db")).unwrap();
+    conn.execute(
+        "INSERT INTO nodes(id, node_type, status, priority, confidence, title, body, scope, tags, created_at, updated_at, dir_path, actor)
+         VALUES('fed_pub', 'decision', 'active', 'notable', 'human_confirmed', 'Repo Decision', 'Authorized seed decision', 'repo', '', '2026-12-09T00:00:00Z', '2026-12-09T00:00:00Z', '', 'tester')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO nodes(id, node_type, status, priority, confidence, title, body, scope, tags, created_at, updated_at, dir_path, actor)
+         VALUES('fed_cross_scope', 'decision', 'active', 'critical', 'human_confirmed', 'Restricted Task Decision', 'Cross-scope content must never leak', 'task:unauthorized_other', '', '2026-12-09T00:00:00Z', '2026-12-09T00:00:00Z', '', 'tester')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO node_edges(id, source_id, target_id, edge_type, metadata, created_at, actor)
+         VALUES('edge_cross_1', 'fed_pub', 'fed_cross_scope', 'relates_to', '{}', '2026-12-09T00:00:00Z', 'tester')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO node_edges(id, source_id, target_id, edge_type, metadata, created_at, actor)
+         VALUES('edge_missing_1', 'fed_pub', 'fed_nonexistent', 'depends_on', '{}', '2026-12-09T00:00:00Z', 'tester')",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+
+    // 1. Relationship traversal rejects reachable cross-scope node & discloses partial coverage
+    let rel_plan = serde_json::json!({
+        "schema_version": "decapod.evidence-query-plan.v1",
+        "target": "relationship",
+        "scope": "repo",
+        "as_of": "2099-01-01T00:00:00Z",
+        "relationship": {
+            "relation_kind": "federation_node_edge_advisory",
+            "from_entity_kind": "federation_node",
+            "to_entity_kind": "federation_node",
+            "direction": "outbound",
+            "seed_ids": ["fed_pub"],
+            "seed_entity_kind": "federation_node",
+            "max_depth": 2,
+            "max_nodes": 16,
+            "max_edges": 32
+        }
+    });
+    let rel_out = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.evidence.query",
+            "--params",
+            &rel_plan.to_string(),
+        ],
+    );
+    assert!(
+        rel_out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&rel_out.stderr)
+    );
+    let rel_payload: Value = serde_json::from_slice(&rel_out.stdout).unwrap();
+    let rel_ids: Vec<&str> = rel_payload["result"]["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(rel_ids, vec!["federation:fed_pub"]);
+    assert!(
+        !rel_ids.contains(&"federation:fed_cross_scope"),
+        "reachable cross-scope node must NEVER be returned"
+    );
+    assert!(
+        rel_payload["result"]["dispositions"]["denied"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["code"] == "scope_denied")
+    );
+    assert!(
+        rel_payload["result"]["dispositions"]["unresolved"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|u| u["code"] == "missing_endpoint" && u["reference"] == "fed_nonexistent")
+    );
+    assert_eq!(rel_payload["result"]["coverage"]["complete"], false);
+
+    // 2. Time-interval + authority-class filter preserves provenance and detects stale source edits
+    let prov_plan = serde_json::json!({
+        "schema_version": "decapod.evidence-query-plan.v1",
+        "target": "knowledge",
+        "scope": "repo",
+        "topic": "provenance",
+        "authority_classes": ["advisory_knowledge"],
+        "time_interval": {
+            "start": "2020-01-01T00:00:00Z",
+            "end": "2099-01-01T00:00:00Z"
+        },
+        "as_of": "2099-01-01T00:00:00Z"
+    });
+    let prov_out = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.evidence.query",
+            "--params",
+            &prov_plan.to_string(),
+        ],
+    );
+    assert!(prov_out.status.success());
+    let prov_payload: Value = serde_json::from_slice(&prov_out.stdout).unwrap();
+    let recs = prov_payload["result"]["results"].as_array().unwrap();
+    assert_eq!(recs.len(), 1);
+    assert_eq!(recs[0]["id"], "k_prov_1");
+    assert_eq!(recs[0]["authority_class"], "advisory_knowledge");
+    assert_eq!(recs[0]["provenance"][0], "file:ARCHITECTURE_NOTE.md");
+    assert_eq!(recs[0]["freshness"], "source_attested_current");
+
+    // Mutate cited source file -> freshness flips to source_changed_since_write & status=stale_source
+    fs::write(
+        dir.join("ARCHITECTURE_NOTE.md"),
+        "v2 mutated provenance bytes\n",
+    )
+    .unwrap();
+    let stale_out = run_decapod(
+        &dir,
+        &[
+            "rpc",
+            "--op",
+            "context.evidence.query",
+            "--params",
+            &prov_plan.to_string(),
+        ],
+    );
+    assert!(stale_out.status.success());
+    let stale_payload: Value = serde_json::from_slice(&stale_out.stdout).unwrap();
+    assert_eq!(stale_payload["result"]["status"], "stale_source");
+    assert_eq!(
+        stale_payload["result"]["results"][0]["freshness"],
+        "source_changed_since_write"
+    );
+    assert!(
+        stale_payload["result"]["dispositions"]["unresolved"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|u| u["code"] == "stale_source")
+    );
+}

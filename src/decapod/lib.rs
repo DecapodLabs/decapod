@@ -5154,6 +5154,7 @@ fn is_cloud_file_only_command(
                     | "context.resolve"
                     | "context.scope"
                     | "context.capsule.query"
+                    | "context.evidence.query"
                     | "context.bindings"
                     | "constitution.get"
                     | "schema.get"
@@ -5449,6 +5450,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "context.resolve"
             | "context.scope"
             | "context.capsule.query"
+            | "context.evidence.query"
             | "context.bindings"
             | "constitution.get"
             | "schema.get"
@@ -5525,6 +5527,7 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
                 | "context.resolve"
                 | "context.scope"
                 | "context.capsule.query"
+                | "context.evidence.query"
                 | "context.bindings"
                 | "schema.get"
         ) && !is_canonical_decapod_worktree_path(worktree_path)
@@ -5560,6 +5563,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "context.resolve"
             | "context.scope"
             | "context.capsule.query"
+            | "context.evidence.query"
             | "context.bindings"
             | "constitution.get"
             | "schema.get"
@@ -11557,6 +11561,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "context.scope"
             | "context.bindings"
             | "context.capsule.query"
+            | "context.evidence.query"
             | "constitution.get"
             | "schema.get"
             | "intent.reconcile"
@@ -17053,6 +17058,15 @@ mod rpc_handlers {
 
         let local_specs = core::project_specs::local_project_specs_context(ctx.project_root);
 
+        let evidence_query = match params.evidence_plan.as_ref() {
+            Some(raw_plan) => Some(core::evidence_query::evaluate_evidence_query_value(
+                ctx.store,
+                ctx.project_root,
+                raw_plan,
+            )?),
+            None => None,
+        };
+
         let result = ContextResolveResult {
             governed_plan: governed_plan_context(ctx.project_root, params.task_id.as_deref())?,
             selection: context.selection,
@@ -17077,6 +17091,7 @@ mod rpc_handlers {
             },
             resolved_authority: resolved_authority.clone(),
             authority_chain: Some(authority.chain.clone()),
+            evidence_query,
         };
         let response = success_response(
             ctx.request.id.clone(),
@@ -17166,6 +17181,42 @@ mod rpc_handlers {
             return Ok(refused);
         }
         mark_constitution_context_resolved_for_agent(ctx.project_root, ctx.agent_id)?;
+        Ok(response)
+    }
+
+    pub(crate) fn handle_context_evidence_query(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let plan_value = match ctx.request.params.as_object() {
+            Some(obj) if obj.len() == 1 && obj.contains_key("plan") => &obj["plan"],
+            _ => &ctx.request.params,
+        };
+        let query_result = core::evidence_query::evaluate_evidence_query_value(
+            ctx.store,
+            ctx.project_root,
+            plan_value,
+        )?;
+        let response = success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(&query_result).map_err(|e| {
+                error::DecapodError::ValidationError(format!("evidence query encoding: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        );
+        if serde_json::to_vec_pretty(&response)
+            .map_err(|e| error::DecapodError::ValidationError(format!("context encoding: {e}")))?
+            .len()
+            > docs::MAX_CONTEXT_ENVELOPE_BYTES
+        {
+            return Err(error::DecapodError::ValidationError(
+                "EVIDENCE_QUERY_OVER_BUDGET: serialized envelope exceeds 262144 bytes; narrow limit or max_bytes".to_string(),
+            ));
+        }
         Ok(response)
     }
 
@@ -20545,6 +20596,7 @@ fn classify_decapod_error_for_rpc(
                         | "context.resolve"
                         | "context.scope"
                         | "context.capsule.query"
+                        | "context.evidence.query"
                         | "context.bindings"
                         | "schema.get"
                         | "store.query"
@@ -21502,6 +21554,7 @@ fn dispatch_rpc_request_internal(
         "todo.list" => rpc_handlers::handle_todo_list(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
         "context.capsule.query" => rpc_handlers::handle_context_capsule_query(&rpc_ctx),
+        "context.evidence.query" => rpc_handlers::handle_context_evidence_query(&rpc_ctx),
         "context.bundle.export" => rpc_handlers::handle_context_bundle_export(&rpc_ctx),
         "context.bundle.import" => rpc_handlers::handle_context_bundle_import(&rpc_ctx),
         "context.bindings" => rpc_handlers::handle_context_bindings(&rpc_ctx),

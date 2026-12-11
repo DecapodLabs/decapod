@@ -197,6 +197,7 @@ fn is_context_consultation_op(op: &str) -> bool {
         "context.resolve"
             | "context.scope"
             | "context.capsule.query"
+            | "context.evidence.query"
             | "context.bindings"
             | "constitution.get"
             | "constitution.links.query"
@@ -217,6 +218,7 @@ fn purpose_for_op(op: &str) -> &'static str {
             "orientation_context_resolution"
         }
         "context.capsule.query" => "scoped_capsule_consultation",
+        "context.evidence.query" => "typed_evidence_query_consultation",
         "constitution.get" | "constitution.links.query" | "constitution.links.navigate" => {
             "constitution_rule_consultation"
         }
