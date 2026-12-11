@@ -4973,6 +4973,7 @@ fn todo_argv_is_mutating(argv: &[String]) -> bool {
             | "categories"
             | "ownerships"
             | "claim-status"
+            | "work-claim"
             | "presence"
             | "list-owners"
             | "expertise"
@@ -5048,16 +5049,27 @@ fn is_workspace_file_operation(
     matches!(
         command,
         Command::Workspace(WorkspaceCli {
-            command: WorkspaceCommand::Status,
+            command: WorkspaceCommand::Status | WorkspaceCommand::Publish { .. },
         }) | Command::Govern(GovernCli {
             command: GovernCommand::Artifacts(ArtifactsCli {
                 command: ArtifactsCommand::Checkpoint { .. },
             }) | GovernCommand::Plan(PlanCli {
-                command: PlanCommand::ReviewSpec { .. },
+                command: PlanCommand::ReviewSpec { .. }
+                    | PlanCommand::Approve
+                    | PlanCommand::CheckExecute { .. }
+                    | PlanCommand::Status,
+            }) | GovernCommand::Policy(policy::PolicyCli {
+                command: policy::PolicyCommand::Grant { .. } | policy::PolicyCommand::Eval { .. },
             }),
         })
-    ) || matches!(command, Command::Rpc(_))
-        && rpc_request.is_some_and(|request| request.op == "workspace.status")
+    ) || matches!(command, Command::Todo(todo_cli) if todo::is_readonly_claim_command(todo_cli))
+        || (matches!(command, Command::Rpc(_))
+            && rpc_request.is_some_and(|request| {
+                matches!(
+                    request.op.as_str(),
+                    "workspace.status" | "policy.grant.explain"
+                )
+            }))
 }
 
 fn is_storage_independent_command(command: &Command) -> bool {
@@ -6705,7 +6717,7 @@ fn is_privileged_session_identity(
 
 fn privileged_auto_acquire_denied(agent_id: &str, detail: &str) -> error::DecapodError {
     error::DecapodError::ValidationError(format!(
-        "PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED: privileged or reserved identity '{agent_id}' cannot auto-acquire a session ({detail}). Basic-trust agents must operate under their own agent identity and consume independently authenticated human decision receipts via `decapod govern policy consume`."
+        "PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED: privileged or reserved identity '{agent_id}' cannot auto-acquire a session ({detail}). Basic-trust agents must operate under their own scoped agent identity."
     ))
 }
 
@@ -10486,8 +10498,9 @@ fn run_current_workbranch_readiness_with(
         agent_guidance: if error
             .to_string()
             .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+            || error.to_string().contains("ACCEPTED_BASE_VERIFIER_FAILED")
         {
-            runtime::ValidationGuidance::for_human_authorization_required()
+            runtime::ValidationGuidance::for_repository_contract_repair()
         } else {
             runtime::ValidationGuidance::for_outcome(false)
         },
