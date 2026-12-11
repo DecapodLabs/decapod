@@ -1148,6 +1148,11 @@
       "id": "chk-2194-merge-v01850",
       "summary": "merge: reconcile origin/master (v0.185.0) into #2194",
       "input_digest": "sha256:a72bfa3668b909adb037e12335b8aa796dd2a3218c80974fb5312666e94c4b71"
+    },
+    {
+      "id": "chk-2194-v01850-postmerge-govern",
+      "summary": "chore(govern): record post-merge #2194 canonical spec reviews and final checkpoint after v0.185.0 merge",
+      "input_digest": "sha256:ad272169af51abbfc5528ed21603307f56c21cacf90095f621ec80bfed310cb8"
     }
   ],
   "intents": {
@@ -1201,34 +1206,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2194 single-snapshot read-only health inspection primitives, bounded state-filter scan cursor pagination, and pre-startup RPC dispatch.",
-          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
-          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
-          "spec_material_hash": "0f6f23152d10048efe46f9f9d2bc1d9e061e04afd64d02a1b85457f0ffeec531"
+          "reason": "Documented #2194 single-snapshot read-only health inspection primitives, bounded state-filter scan cursor pagination, and pre-startup RPC dispatch after v0.185.0 merge.",
+          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
+          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
+          "spec_material_hash": "54557aebbb9d4d3e76c7807651e8d70992d66dbc60e107544924c5755ab7e8f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2194 health.inspect/health.list CLI/RPC/HTTP contracts, health_schema/schema.get/capabilities discovery, additive decapod.health.inspection.v1 fields, and typed error codes.",
-          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
-          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
-          "spec_material_hash": "20243ec0a9e6cfbc4b82c667ac846ea51c952e023c5116e3de10fb5af40b2f72"
+          "reason": "Documented #2194 health.inspect/health.list CLI/RPC/HTTP contracts, health_schema/schema.get/capabilities discovery, additive decapod.health.inspection.v1 fields, and typed error codes after v0.185.0 merge.",
+          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
+          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
+          "spec_material_hash": "9ac02997ffaef0e20127495b9e8c4b73dcf1d49080e2c677a9598ce1ba25fc8e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2194 operational usage of read-only claim health inspection, bounded continuation cursors, and epistemic distinction between inspection status and publication readiness.",
-          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
-          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
-          "spec_material_hash": "419edefe4b5eb5e1883d61dff1111bb12cb8100b0693d88470da7b181be47e10"
+          "reason": "Documented #2194 operational usage of read-only claim health inspection, bounded continuation cursors, and epistemic distinction between inspection status and publication readiness after v0.185.0 merge.",
+          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
+          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
+          "spec_material_hash": "9ffbc0fb6c44816f1f48a5aef0e4525b46286c4e936da8611724bd2cce9db03b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2194 repository scope enforcement (HEALTH_INSPECTION_SCOPE_DENIED), zero write custody/cache mutation, poisoned-cache resistance, and Cloud fail-closed isolation.",
-          "reviewed_code_fingerprint": "4292090b063eaf13609c64a711d4d455b37a2af965e03c03b5c5d1f2aecc1c05",
-          "reviewed_diff_fingerprint": "f010e362b6e48480d6f7e2d83d030475bf837a00722b98c1656973545adb5d11",
-          "spec_material_hash": "455ee78eae6de68e9e92482111183866e8bdb370b6c8f8c0dc7829506a72a81a"
+          "reason": "Documented #2194 repository scope enforcement (HEALTH_INSPECTION_SCOPE_DENIED), zero write custody/cache mutation, poisoned-cache resistance, and Cloud fail-closed isolation after v0.185.0 merge.",
+          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
+          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
+          "spec_material_hash": "ce28a6051bf7eb954a7f71db85aa396174df97eca48083b3977935f0d6503de3"
         }
       ],
       "state": "APPROVED",
@@ -1239,7 +1244,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796923409Z"
+      "updated_at": "1797006666Z"
     },
     "trajectory": {
       "active_boundaries": [
