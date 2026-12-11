@@ -6,6 +6,13 @@ Keeps canonical proof-derived health correct and affordable as claims and `proof
 - **Single-pass streaming & non-N+1 reduction (`src/decapod/core/dactyl_db.rs`, `src/decapod/plugins/health.rs`)**: Introduces `Statement::try_for_each_row` and single-pass `ProofHistory` reduction across `derive_claim_health_from_connection`, `get_all_health` (2 queries total instead of N+1), `get_autonomy_at`, and read-only `SnapshotReader::visit` inspection (`inspect_claim`, `list_health_bounded`), eliminating full-history `Vec<ProofEvent>` materialization and SQLite temp B-tree sorts while preserving numeric epoch ordering, tied-failure dominance, inclusive SLA expiry across every tied pass, and fail-closed rejection of cross-claim, malformed, future, unknown, and overflowing proofs.
 - **Explicit coverage, completeness, and subject bindings (`decapod.health.inspection.v1`, `#2195`/`#2277`/`#2239`)**: Exposes `subject`, `claim_kind`, and typed `coverage` (`exact_complete` vs `partial_bounded_limit` vs `unsupported`, `cache_authoritative: false`, `history_complete`, `scanned_proof_events`, `historical_events_superseded`, `proof_event_ids_truncated`, and page-level `is_global_total`) so independent readers never mistake a bounded scan or derived `health_cache` entry for an exact current verdict or global total; exceeding the per-claim bound fails closed as `ASSERTED` (`PROOF_HISTORY_LIMIT`).
 
+## Native Local WebAuthn Operator Authorization Workflow (#2294)
+
+Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
+
+- **Agent-initiated, human-authorized local ceremony (`src/decapod/core/local_approval.rs`, `src/decapod/plugins/policy.rs`)**: Any `basic`-trust agent runs `decapod govern policy request` to open a bounded, daemonless (`INV-DAEMONLESS`) loopback approval page (`http://localhost:<port>/approve/<request-id>` on desktop or printed with `ssh -L` instructions on headless hosts). The maintainer approves with a single hardware/OS Passkey touch (Touch ID / Windows Hello / FIDO2) requiring mandatory user presence (`UP=1`) and user verification (`UV=1`). First-run solo-local enrollment records the P-256 public key into `~/.config/decapod/maintainer-signers.json` (`webauthn_keys`, mode `0600`) only when `{base}:.decapod/repository-policy-signers.json` does not pin repository signers.
+- **Cryptographic consumption & validation re-verification (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/repository_profile.rs`)**: Emits and verifies `decapod.repository-policy-approval.v2` (`ECDSA_P256_SHA256_ASN1`) receipts bound to `(scope, transition_id, base_sha, head_sha, tree_oid, challenge_nonce, origin, issued_at, expires_at <= 24h)` with monotonic `signCount` and revoked-digest replay rejection, preserving strict 5-way principal separation.
+
 ## Actionable Local Datastore Contention for Execution Checks, Plan Approvals, Policy Grants & Claim Readback (#2340)
 
 Extends `#2110` and `#2204`'s bounded read-only Local contention handling so isolated, claimed Local worktrees sharing one `.decapod/data/decapod.db` never fail with raw `storage error: adapter error (Busy): step SQLite statement: database is locked (extended code 5)` or `BROKER_UNKNOWN` during `decapod govern plan approve`, `decapod govern plan check-execute`, `decapod govern policy grant`, `decapod todo work-claim`, `decapod todo claim-status`, or `decapod workspace publish` claim/head readback:
@@ -1718,7 +1725,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d354b18f47df78ff60d249f5381f55f2b82d8a897fd26ba5e12c00a46debeef5`
+- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1826,3 +1833,7 @@ unknown mutation outcomes requiring authoritative readback.
 ### Cloud account commands
 
 Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
+
+## Machine-adjudicated repository contract transitions and elimination of ceremonial human gates (#2294, #1949)
+
+Decapod enforces the foundational authority model across the autonomous engineering lifecycle: **session establishes operational authority, intent establishes purpose, custody establishes ownership of execution, trajectory establishes continuity, proof establishes admissibility, and the kernel enforces invariants.** No secondary mandatory human authorization layer (WebAuthn, Touch ID, passkeys, approval links, hand-signed receipts, manual CLI ceremonies, or Decapod-imposed maintainer PR-review ceremonies) sits inside the governed engineering loop. Repository proof contract transitions under `repo.pr-readiness.v1` are deterministically, non-circularly machine-adjudicated while preserving `#2043` independent accepted reference authority, exact-scope session custody, `#1776` kernel security invariants, and externally enforced access boundaries.

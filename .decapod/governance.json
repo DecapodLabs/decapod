@@ -1128,6 +1128,11 @@
       "id": "chk-2195-final-reviews",
       "summary": "chore(govern): record #2195 plan, trajectory, 4 canonical spec reviews, and final checkpoint",
       "input_digest": "sha256:a77c1e2ee4ebb1bb40efe2a790c36f88ddf9105bef8ecad43c260680aa1d76a6"
+    },
+    {
+      "id": "chk_merge_v0_185_0",
+      "summary": "Reconcile origin/master (v0.185.0, 8fd6a0de1) into #2195 proof-history-index branch",
+      "input_digest": "sha256:558344bf3d30af0d35d55a1645a34880cda4fd3a88da73ed8e21cc6d8d0edfbf"
     }
   ],
   "intents": {
