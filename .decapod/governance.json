@@ -1170,6 +1170,11 @@
       "id": "chk_merge_origin_master_01850",
       "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2342 preserving checkout-local governance retention changes",
       "input_digest": "sha256:908c90e30050c3240761236a5e5b528e8f5d1a3d0851662659ffcaf1d6ac395a"
+    },
+    {
+      "id": "workspace-governance-retention-01850-spec-reviews",
+      "summary": "Record canonical spec reviews against origin/master (v0.185.0)",
+      "input_digest": "sha256:60bbbc338a6ccd332f2b7d597bcd168378699a98869e3ffdaa2d8ad7a4c76880"
     }
   ],
   "intents": {
@@ -1280,34 +1285,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The checkout-state guard preserves the existing workspace and custody interfaces.",
-          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
-          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+          "reason": "The checkout-local governance retention guard preserves the existing workspace and custody architecture against origin/master (v0.185.0).",
+          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
+          "reviewed_diff_fingerprint": "3576bbf2ecfe03f32f6eaa640a83014f24069dfdbbcb7a477377f15a946be7c5",
+          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The checkout-state guard preserves the existing workspace and custody interfaces.",
-          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
-          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "The checkout-local governance retention guard preserves existing workspace, GC, and custody interfaces against origin/master (v0.185.0).",
+          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
+          "reviewed_diff_fingerprint": "3576bbf2ecfe03f32f6eaa640a83014f24069dfdbbcb7a477377f15a946be7c5",
+          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The candidate retains populated checkout-local governance, sidecars, and nested managed workspaces.",
-          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
-          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
-          "spec_material_hash": "2cc28a68ecb01bcf1ac0f9ed92fc2eac71803a4e28db303011afc5ec68ae21a4"
+          "reason": "OPERATIONS.md documents that checkout retirement retains populated or unreadable checkout-local governance stores, database sidecars, and nested managed workspaces while keeping empty or pristine SQLite shells eligible and preserving Cloud databases without opening them.",
+          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
+          "reviewed_diff_fingerprint": "3576bbf2ecfe03f32f6eaa640a83014f24069dfdbbcb7a477377f15a946be7c5",
+          "spec_material_hash": "658fc8d527e301ea9c79fac07626de3ee324be877df6d71cd78a0bd4b41acf71"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The checkout-state guard preserves the existing workspace and custody interfaces.",
-          "reviewed_code_fingerprint": "28b7c0cd978f43c2046d1dcc0ad597f20a5cda4873ad1f36449b0a978f1ea27a",
-          "reviewed_diff_fingerprint": "6c1c483726340367e9a6f28729f99d56f9631d61fb2fa58831a0ac89f9d6222e",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "The checkout-local governance retention guard preserves existing security boundaries and Cloud hosted storage isolation against origin/master (v0.185.0).",
+          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
+          "reviewed_diff_fingerprint": "3576bbf2ecfe03f32f6eaa640a83014f24069dfdbbcb7a477377f15a946be7c5",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1318,7 +1323,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796883571Z"
+      "updated_at": "1797032851Z"
     },
     "trajectory": {
       "active_boundaries": [
