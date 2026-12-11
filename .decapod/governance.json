@@ -1104,7 +1104,7 @@
     "claim:unified-verification-lane-2380-2381-2382": {
       "statement": "Unified deterministic verification lane (#2380) integrates Google Anneal (#2381) and Anomaly Tear (#2382) pilots with live common typed evidence bridges, offline capability probes, canonical SQLite persistence and live tpbt1_decapod_ replay, strict 6-class non-conflation, unified drift invalidation, and zero impact on ordinary decapod init/validate.",
       "falsifier": "Any assurance-class collapse between Anneal conditional theorem and Tear bounded exploration, any verifier evidence granting decapod validate or release readiness, failure of live Tear counterexample persist->inspect->replay, failure of commit/tree/spec/model/toolchain drift invalidation, or any behavioral change to unconfigured repo init/validate.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/anneal_pilot.rs",
         "src/decapod/core/deterministic_verification.rs",
@@ -1120,6 +1120,11 @@
       "id": "chk_unified_00_gov_init",
       "summary": "chore(governance): initialize unified #2380/#2381/#2382 plan, claim, and trajectory",
       "input_digest": "sha256:83f5637979cd1f518b88f8792c777e12a8671c23953e59b25340a68d2dffe148"
+    },
+    {
+      "id": "chk_unified_25_gov_final",
+      "summary": "chore(governance): record spec reviews, supported claim, and trajectory checks (#2380)",
+      "input_digest": "sha256:bfc0b86306d22053778f14d6f9bdf0beb5dae5d6ff867aa1697bb6a1a4e6340b"
     }
   ],
   "intents": {
@@ -1159,6 +1164,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented unified deterministic verification lane (#2380), Google Anneal pilot (#2381), Anomaly Tear pilot (#2382), lossless common typed evidence bridges, live capability probes, canonical SQLite custody, live tpbt1_decapod_ replay, and validation orthogonality.",
+          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
+          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "spec_material_hash": "8276afaccc8ba275bc06849083d8b9b326e0d964b574121c498fc0f6159b3dda"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented qa verify lane CLI (--provider-input), verify.lane.* RPCs and ProviderRunInput/ProviderLiveProbeSummary structs, bridge_anneal_evidence_envelope, bridge_tear_exploration_result, Anneal/Tear pilot APIs, and E2E test suites.",
+          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
+          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "spec_material_hash": "4ac658c9f1518ab7f128f7470667e71c041a6fb103da21416a67405ee6d009d8"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented zero-impact unconfigured repo default, live Tear custody exploration and Anneal Receipt v3 adjudication commands, live tpbt1_decapod_ replay, and host/pilot qualification boundaries.",
+          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
+          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "spec_material_hash": "f46a931a7ce734ad4a051ba4e05856366feefb43ce932208313f3554df79c97d"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented anti-self-authorization, Anneal anti-fabrication and unreviewed TCB/spec honesty, Tear determinism-boundary and anti-false-green guardrails, strict 6-class non-conflation, and unified drift invalidation.",
+          "reviewed_code_fingerprint": "9ffa85d250e773507120dee8b03ba7013f96e9545e9f3d723ba274a9d7c61db2",
+          "reviewed_diff_fingerprint": "b8057a20f3f8706a3dbc7ea0213c55cba0d879738b031e1ce776604cb9ca7ba5",
+          "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract",
@@ -1167,15 +1206,52 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796984202Z"
+      "updated_at": "1796986038Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:221bfe08f50e52c32e458146f0c751793cc1fd97e9e6a680db7dc20cc2a2504c",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:15977e85d83aa8a6a4e485362c70ca26695983032d41f7fe1b643184d1aef55c",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "test_anneal_pilot",
+          "status": "passed"
+        },
+        {
+          "name": "test_concurrency_state_machine_2174",
+          "status": "passed"
+        },
+        {
+          "name": "test_deterministic_verification",
+          "status": "passed"
+        },
+        {
+          "name": "test_interop_tests",
+          "status": "passed"
+        },
+        {
+          "name": "test_proof_tests",
+          "status": "passed"
+        },
+        {
+          "name": "test_tear_pilot",
+          "status": "passed"
+        },
+        {
+          "name": "test_verify_tests",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1189,19 +1265,82 @@
             "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9J9GNZ463KSZPR8KWEGXJCE",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9J9GNZ463KSZPR8KWEGXJCE": {
+            "evidence_only": true,
+            "id": "branch_01M9J9GNZ463KSZPR8KWEGXJCE",
+            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/anneal_pilot.rs",
+                  "src/decapod/core/tear_pilot.rs",
+                  "src/decapod/core/deterministic_verification.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/verify_tests.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  "All 7 verification test suites, cargo fmt --check, and cargo clippy --all-targets -- -D warnings passed with zero failures."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "test_deterministic_verification",
+                  "test_anneal_pilot",
+                  "test_tear_pilot",
+                  "test_proof_tests",
+                  "test_verify_tests",
+                  "test_interop_tests",
+                  "test_concurrency_state_machine_2174"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "All 7 verification test suites, cargo fmt --check, and cargo clippy --all-targets -- -D warnings passed with zero failures."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/core/anneal_pilot.rs",
+        "src/decapod/core/deterministic_verification.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/tear_pilot.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/concurrency_state_machine_2174.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/verify_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
