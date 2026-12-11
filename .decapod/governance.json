@@ -1104,7 +1104,7 @@
     "claim:deterministic-verification-lane-2380": {
       "statement": "Independent deterministic verification lane (#2380) exposes 6 non-collapsing assurance classes, canonical subject/provenance binding in existing decapod.db events, anti-self-authorization and dependency invalidation, strict validation orthogonality, and qa verify lane + verify.lane.* CLI/RPC surfaces without modifying ordinary decapod init/validate or adding required toolchains.",
       "falsifier": "Any collapse of distinct assurance classes into a generic verified flag, candidate self-attestation or budget/assumption downgrade acceptance, stale/changed dependency treated as applicable, verifier pass granting validation/release readiness, or unconfigured repo init/validate behavior change.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/deterministic_verification.rs",
         "tests/unit/core/proof_tests.rs",
@@ -1117,6 +1117,11 @@
       "id": "chk_2380_00_gov_init",
       "summary": "chore(governance): initialize #2380 plan, claim, and audit trajectory",
       "input_digest": "sha256:749d1d6c49078cb4ac099a3adcf53d796e2544067246844e4a7eaffa9a062a90"
+    },
+    {
+      "id": "chk_2380_19_gov_final",
+      "summary": "chore(governance): record spec reviews, supported claim, and trajectory checks (#2380)",
+      "input_digest": "sha256:c7aa8aceb9dc0a6dae7dcc4ed77375e3ec46efdbb9192597fb180f3c745bde82"
     }
   ],
   "intents": {
@@ -1156,6 +1161,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented independent deterministic verification lane (#2380), 6-class VerificationAssuranceClass taxonomy, canonical events::VERIFICATION storage, #1907 bridge, and validation orthogonality.",
+          "reviewed_code_fingerprint": "efd1a458657500073e8a705c4f4c1af0bacc6e2598dd04fce21edb1cf0433d62",
+          "reviewed_diff_fingerprint": "da4f0423568df3ff4fe2f13d05cd4a78326aa6d1ca3af3a4e4f2aa08e5cfcfb8",
+          "spec_material_hash": "d1c861c7a69d83e104db1234f47bab49fefd801a7021c6b61e05ae75a632e8e1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented qa verify lane CLI subcommands, verify.lane.* RPC ops in interop.rs/rpc.rs/lib.rs, and deterministic_verification.rs public Rust contracts.",
+          "reviewed_code_fingerprint": "efd1a458657500073e8a705c4f4c1af0bacc6e2598dd04fce21edb1cf0433d62",
+          "reviewed_diff_fingerprint": "da4f0423568df3ff4fe2f13d05cd4a78326aa6d1ca3af3a4e4f2aa08e5cfcfb8",
+          "spec_material_hash": "313897de0ac6d2232f6e7b31e3eed3ad790efb293880b2e87f93c1674cb3a5ea"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented zero-impact unconfigured repo behavior, offline capability discovery, bounded run/inspect/replay workflow, and companion pilot issues #2381/#2382.",
+          "reviewed_code_fingerprint": "efd1a458657500073e8a705c4f4c1af0bacc6e2598dd04fce21edb1cf0433d62",
+          "reviewed_diff_fingerprint": "da4f0423568df3ff4fe2f13d05cd4a78326aa6d1ca3af3a4e4f2aa08e5cfcfb8",
+          "spec_material_hash": "6858de8607036bbc402ade483c10fd24599756dd466d8aee1a3458aba7b84745"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented anti-self-authorization, trusted runner attestation, vacuous/budget/assumption downgrade refusal, zero-credential isolation, unfabricated TCB/spec review status, and dependency invalidation.",
+          "reviewed_code_fingerprint": "efd1a458657500073e8a705c4f4c1af0bacc6e2598dd04fce21edb1cf0433d62",
+          "reviewed_diff_fingerprint": "da4f0423568df3ff4fe2f13d05cd4a78326aa6d1ca3af3a4e4f2aa08e5cfcfb8",
+          "spec_material_hash": "c1f7eb8e73bc79b12bbe09db1c958e3f6cdfed4ee37d8e2d5a843bc7fa409a6d"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "[verification] Independent deterministic verification lane (#2380)",
@@ -1164,14 +1203,27 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796975805Z"
+      "updated_at": "1796978293Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:89fb13cfc3788b1d56a2dd37fedde65ce7cab2954acf430766702eaa1d2f9c1f",
-      "checks": [],
+      "artifact_hash": "sha256:75e763224ddaef87fcbdaae8a5d8ca9914e245d14c5aa6fdf7fdfddab0513e8b",
+      "checks": [
+        {
+          "name": "cargo_clippy_lib_bins",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "unit_tests_73_passed",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1193,10 +1245,17 @@
             "intent_id": "intent:change_01M9J1K4Y7192CH8FJF8TMRQG5",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9J1K5335D2YDW33H8W0XBKS",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9J1K4Y7192CH8FJF8TMRQG5",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9J1K5335D2YDW33H8W0XBKS": {
@@ -1224,6 +1283,30 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/deterministic_verification.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/verify_tests.rs"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_lib_bins",
+                  "unit_tests_73_passed"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1244,7 +1327,16 @@
         "tests/unit/plugins/verify_tests.rs"
       ],
       "intent_id": "intent:change_01M9J1K4Y7192CH8FJF8TMRQG5",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/core/deterministic_verification.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/verify_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
