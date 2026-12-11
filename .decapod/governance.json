@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
+    "accepted_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,79 +1096,78 @@
     }
   },
   "change": {
-    "id": "change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
-    "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
+    "id": "change-2294-1949",
+    "base_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-ambient-git-config-2356": {
-      "statement": "validation_history accepts well-formed ambient GIT_CONFIG_COUNT/KEY_*/VALUE_* vectors containing only exact benign harness safety defaults (safe.bareRepository=explicit, credential.interactive=never|false, core.fsmonitor=false, core.hooksPath=/dev/null, gc.auto=0, maintenance.auto=false, submodule.recurse=false) while continuing to reject fail-closed any repository/object/remote/signing/hook-path/malformed/orphan/mixed Git overrides, and workspace readiness Git helpers scrub ambient Git config/redirect variables before spawning child git commands.",
-      "falsifier": "Any safe Copilot CLI ambient GIT_CONFIG_* set fails decapod validate with VALIDATION_HISTORY or breaks bare delivery remote inspection, OR any non-allowlisted key, unsafe value, malformed GIT_CONFIG_COUNT, orphan KEY/VALUE, GIT_CONFIG_PARAMETERS, or GIT_DIR/GIT_WORK_TREE override is accepted.",
+    "claim:machine-adjudicated-contract-transitions-2294-1949": {
+      "statement": "Repository contract transitions under repo.pr-readiness.v1 are deterministically machine-adjudicated without mandatory human authorization ceremonies: Layer A enforces strict digest self-consistency, immutable authority boundaries, and command/execution/target/source-coverage monotonicity fail-closed, while Layer B runs non-circular dual-root local verification (Pass 1 accepted-base verifier overlay + Pass 2 pure candidate contract) whenever accepted verifier scripts or invoked package.json scripts change.",
+      "falsifier": "Any weakened command, args/program/toolchain/directory/environment mutation, shrunk timeout, !ci_only->ci_only downgrade, profile downgrade, canonical_local_target change, widened non_verification_paths, weakened target, or broken candidate code paired with a gutted verifier script passes readiness; or any non-weakening transition (such as BWR #432/#433 or Darkmatter #2294) demands WebAuthn/Touch ID/ceremonial human approval; or any #1776 negative control regresses.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/workspace_tests.rs",
-        "tests/workunit_verified_proof_1660.rs"
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "tests/consumer_readiness.rs",
+        "tests/plugins/policy.rs",
+        "tests/policy_self_authorization_1776.rs",
+        "tests/unit/core/repository_profile_tests.rs",
+        "tests/validate_termination.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2356-journal-init",
-      "summary": "chore(govern): initialize #2356 governance journal, plan, and claim",
-      "input_digest": "sha256:7f8eb939faae473f970463d0a6b6bb21ca9f27739591a92961286c529da8c16e"
+      "id": "chk-2294-1949-00-init-gov",
+      "summary": "chore(govern): initialize governance journal on origin/master for #2294 and #1949",
+      "input_digest": "sha256:5ea0641c0d77eb928435ec390509f5326e0f62e0954dd195a1192ae6451f0a43"
     },
     {
-      "id": "chk-2356-final-governance",
-      "summary": "chore(govern): record #2356 spec reviews, claim evidence, trajectory, and final checkpoint",
-      "input_digest": "sha256:95125a948f05ef6313134e9853697d5083516b5886df4e87e30a1d4eec4b4497"
+      "id": "chk-2294-1949-final-gov",
+      "summary": "chore(govern): record plan, canonical spec reviews, claim, trajectory, and final checkpoint (#2294, #1949)",
+      "input_digest": "sha256:e72aaed4c325331ad929dfbf90efbfcb75eb1d48a970fe95a96e0405bbe3e7e2"
     },
     {
-      "id": "chk-2356-merge-2348",
-      "summary": "merge: reconcile origin/master (#2348) into #2356 with refreshed specs and checkpoint",
-      "input_digest": "sha256:23411c2970265d64deb989a52bb1a5c8aec3a0e006d27aff6d05e4c1c0e7f60f"
+      "id": "chk_v01841_final2",
+      "summary": "Record final canonical spec reviews and checkpoint after Decapod v0.184.1 refresh (#2294, #1949)",
+      "input_digest": "sha256:ab3e0d42ee565af6e50474b9c83f87e4bd8be62965b392181a84e7d78b9f8f21"
     },
     {
-      "id": "chk-2356-post-merge-reviews",
-      "summary": "chore(govern): record post-merge canonical spec reviews for #2356",
-      "input_digest": "sha256:3cb3c9d49f31dde2d72463b019fcf53262cc6b6f13514f8f6514771ec7f412bd"
+      "id": "chk_cand_ep_final",
+      "summary": "Record final canonical spec reviews and checkpoint after candidate entrypoint regeneration (#2294, #1949)",
+      "input_digest": "sha256:2051ebba3ed4497da81fffb67d8899b58825b6ebb8598be56913ce04cb50d797"
     },
     {
-      "id": "chk-2356-merge-v01840",
-      "summary": "merge: reconcile origin/master (v0.184.0 #2355) into #2356 with refreshed specs and checkpoint",
-      "input_digest": "sha256:41741492899c5548c3556ed69d405d2206e2472ed0ed7c188244348779250ca4"
+      "id": "chk_cand_manifest_final",
+      "summary": "Record canonical spec reviews after candidate manifest refresh (#2294, #1949)",
+      "input_digest": "sha256:520e49506934414d5943b6f9c66376cefce91dd8dac838cf84981d07f9e9af39"
     },
     {
-      "id": "chk-2356-post-v01840-reviews",
-      "summary": "chore(govern): record post-v0.184.0 canonical spec reviews for #2356",
-      "input_digest": "sha256:55ad09ffc5338ef7a9766301e9e4fefe852615a02806554d7c53bf883bde6113"
-    },
-    {
-      "id": "chk-2356-v01840-reviews",
-      "summary": "chore(govern): refresh canonical spec reviews after v0.184.0 projections (#2356)",
-      "input_digest": "sha256:3bbf27bfa0bbb5a6837480b40aa60acc623ec1f98c01608115958c0847c80c4a"
+      "id": "chk_align_final",
+      "summary": "Record final canonical spec reviews after v0.184.1 alignment (#2294, #1949)",
+      "input_digest": "sha256:6ebe0ad41fb05ec19be9a95a7cd6c0330448ce20aca2fc231f9359ed5d2b3e06"
     }
   ],
   "intents": {
-    "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2": {
+    "intent:run_2294_1949_machine_adjudicated_transitions": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; root checkout untouched; #1776 and #2043 invariants preserved; 1 file per commit with Decapod-Checkpoint trailers"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core,src/decapod/plugins/policy.rs,src/decapod/lib.rs,docs/agent,.decapod/managed/specs,tests"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+      "id": "intent:run_2294_1949_machine_adjudicated_transitions",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix #2356: handle safe ambient GIT_CONFIG_* overrides in validation_history",
-      "refined_intent": "Fix #2356: handle safe ambient GIT_CONFIG_* overrides in validation_history",
+      "raw_intent": "Eliminate mandatory human authorization ceremonies and implement deterministic, non-circular, machine-adjudicated repository contract transition verification (#2294, #1949)",
+      "refined_intent": "Remove local_approval.rs, PolicyCommand::Request, and WebAuthn v2; implement Layer A monotonic non-weakening adjudication and Layer B dual-root local verification; update guidance/docs/specs/tests while preserving #2043 and #1776 invariants",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1176,168 +1175,188 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
+        "file_touch_budget": 45,
         "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #2356 so decapod validate succeeds when agent shells set safe ambient GIT_CONFIG_COUNT/KEY_*/VALUE_* hardening defaults (such as Copilot CLI safe.bareRepository=explicit, credential.interactive=never, core.fsmonitor=false) while preserving fail-closed VALIDATION_HISTORY rejection of dangerous/malformed Git overrides and scrubbing ambient Git overrides in workspace readiness Git helpers.",
+      "intent": "Eliminate mandatory WebAuthn/Touch ID/passkey/ceremonial human authorization gates from the autonomous engineering lifecycle and replace them with deterministic Layer A monotonic non-weakening adjudication and Layer B non-circular dual-root local verification while preserving #2043 accepted reference authority and #1776 kernel security invariants.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --lib core::validation_history",
-        "cargo test --lib core::workspace",
-        "cargo test --test workunit_verified_proof_1660"
+        "cargo fmt --check",
+        "cargo clippy --all-targets -- -D warnings",
+        "cargo test --lib repository_profile",
+        "cargo test --lib validation_rules",
+        "cargo test --lib rpc::tests",
+        "cargo test --lib assets",
+        "cargo test --test doc_alignment",
+        "cargo test --test plugins_policy_tests",
+        "cargo test --test policy_self_authorization_1776",
+        "cargo test --test consumer_readiness",
+        "cargo test --test validate_termination"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified against v0.184.0 projections while documenting structured ambient GIT_CONFIG_* validation in core::validation_history and hermetic Git override scrubbing in core::workspace (#2356).",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
-          "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
+          "reason": "Verified machine-adjudicated transition architecture and dual-root local verification specs (#2294, #1949).",
+          "reviewed_code_fingerprint": "110ac25f941b9e7078e167357d9e89fa06e4e3a6a4edc7f1d727065eae86958d",
+          "reviewed_diff_fingerprint": "a259df48395eb2b0f4d0811def331e2dfb54fbf7e619fcb0a7b6be54c1c24d09",
+          "spec_material_hash": "736a105f6f00779ea7a2c5be705fec790e65b404574a019ba826a82c208120e4"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI, RPC, config schema, or error-code contract changed by #2356; only generated spec fingerprint and v0.184.0 projections refreshed.",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
-          "spec_material_hash": "07c5b4dba84ff7412f7a427b48b4f1fdff8b7f60c4eab36d3a0abd7d1120907c"
+          "reason": "Verified removal of policy request WebAuthn CLI and autonomous validation repair guidance (#2294, #1949).",
+          "reviewed_code_fingerprint": "110ac25f941b9e7078e167357d9e89fa06e4e3a6a4edc7f1d727065eae86958d",
+          "reviewed_diff_fingerprint": "a259df48395eb2b0f4d0811def331e2dfb54fbf7e619fcb0a7b6be54c1c24d09",
+          "spec_material_hash": "bb433799a5216e9741c4715ee80f1d3982fde362fb0238a8a330b25ba12ce7a0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, storage, or operational runbook procedures changed by #2356; only generated spec fingerprint and v0.184.0 projections refreshed.",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
-          "spec_material_hash": "7d7a431cf739a8fca86e0dfb64bc61a48f09b3a185f2875b04c8995d32847446"
+          "reason": "Verified zero-human-ceremony operational workflow specs (#2294, #1949).",
+          "reviewed_code_fingerprint": "110ac25f941b9e7078e167357d9e89fa06e4e3a6a4edc7f1d727065eae86958d",
+          "reviewed_diff_fingerprint": "a259df48395eb2b0f4d0811def331e2dfb54fbf7e619fcb0a7b6be54c1c24d09",
+          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified against v0.184.0 projections while documenting ambient Git override allowlist, fail-closed rejections, and child Git scrubbing defense-in-depth under Historical validation trust boundary (#2356).",
-          "reviewed_code_fingerprint": "a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c",
-          "reviewed_diff_fingerprint": "1afbc4f0fb93fd21f61f7da6084f6028fe1a3661613e8181a89d565b4767677a",
-          "spec_material_hash": "b68eebd5fdd810befc4e9cfc07f406acdc212092483303776fc112513fdedbad"
+          "reason": "Verified foundational session authority, #2043/#1776 negative controls, and non-circular dual-root security specs (#2294, #1949).",
+          "reviewed_code_fingerprint": "110ac25f941b9e7078e167357d9e89fa06e4e3a6a4edc7f1d727065eae86958d",
+          "reviewed_diff_fingerprint": "a259df48395eb2b0f4d0811def331e2dfb54fbf7e619fcb0a7b6be54c1c24d09",
+          "spec_material_hash": "d87506498f0d3a025adb598faa45992d3fba986461ac097fcfef3641bbc8f250"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #2356: accept benign harness ambient GIT_CONFIG_* defaults and scrub readiness Git subprocesses",
+      "title": "Machine-adjudicated repository contract transitions and elimination of mandatory human ceremonies (#2294, #1949)",
       "todo_ids": [
-        "bugs_01m9gq5ehbqm36ef"
+        "feat_01m9hb3efgmt3ev8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796941252Z"
+      "updated_at": "1796959525Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; root checkout untouched; #1776 and #2043 invariants preserved; 1 file per commit with Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:aaded2cc18cd11366307f270fd6c9583792cb4db93156751aca24016b716fdff",
+      "artifact_hash": "sha256:e24f416d063d1079dfcb5e9553386e0fe068d9fece95dac819a7f3676d8fb9ed",
       "checks": [
         {
-          "name": "cargo-clippy-all-targets",
+          "name": "cargo_clippy_all_targets_deny_warnings",
           "status": "passed"
         },
         {
-          "name": "cargo-fmt-check",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "e2e-workunit-verified-proof-1660-2356",
+          "name": "consumer_readiness_47_of_47",
           "status": "passed"
         },
         {
-          "name": "unit-validation-history",
+          "name": "doc_alignment_5_of_5",
           "status": "passed"
         },
         {
-          "name": "unit-workspace",
+          "name": "lib_assets_7_of_7",
+          "status": "passed"
+        },
+        {
+          "name": "lib_repository_profile_37_of_37",
+          "status": "passed"
+        },
+        {
+          "name": "lib_rpc_tests_2_of_2",
+          "status": "passed"
+        },
+        {
+          "name": "lib_validation_rules_17_of_17",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_policy_tests_25_of_25",
+          "status": "passed"
+        },
+        {
+          "name": "policy_self_authorization_1776_9_of_9",
+          "status": "passed"
+        },
+        {
+          "name": "validate_termination_15_of_15",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "local_verification_complete",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "intent_id": "intent:run_2294_1949_machine_adjudicated_transitions",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "intent_id": "intent:run_2294_1949_machine_adjudicated_transitions",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
+            "detail": "trajectory:run_2294_1949_machine_adjudicated_transitions",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "intent_id": "intent:run_2294_1949_machine_adjudicated_transitions",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9GQNWH06B9HPEJMGT5ZQTRS": {
+          "run_2294_1949_machine_adjudicated_transitions": {
             "evidence_only": true,
-            "id": "branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
-            "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+            "id": "run_2294_1949_machine_adjudicated_transitions",
+            "intent_id": "intent:run_2294_1949_machine_adjudicated_transitions",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/workunit_verified_proof_1660.rs"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/unit/core/workspace_tests.rs",
-                  "tests/workunit_verified_proof_1660.rs",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  "cargo test --lib core::validation_history (37 passed, 0 failed), cargo test --lib core::workspace (passed), cargo test --test workunit_verified_proof_1660 ambient_safe_harness_git_config_passes_validate_while_unsafe_overrides_fail_2356 (passed), cargo fmt --check (clean), cargo clippy --all-targets -- -D warnings (clean)"
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/core/recovery_plan.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/projection.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/assets.rs",
+                  "All local unit, integration, doc-alignment, clippy (-D warnings), fmt, and #1776 adversarial security suites passed 100% cleanly; remote decapod validate and PR publication handed back to coordinator."
                 ],
                 "proof_refs": [
-                  "cargo-fmt-check",
-                  "cargo-clippy-all-targets",
-                  "unit-validation-history",
-                  "unit-workspace",
-                  "e2e-workunit-verified-proof-1660-2356"
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets_deny_warnings",
+                  "lib_repository_profile_37_of_37",
+                  "lib_validation_rules_17_of_17",
+                  "lib_rpc_tests_2_of_2",
+                  "lib_assets_7_of_7",
+                  "doc_alignment_5_of_5",
+                  "plugins_policy_tests_25_of_25",
+                  "policy_self_authorization_1776_9_of_9",
+                  "consumer_readiness_47_of_47",
+                  "validate_termination_15_of_15"
                 ],
                 "scope": [
-                  "root"
+                  "src/decapod/core,src/decapod/plugins/policy.rs,src/decapod/lib.rs,docs/agent,.decapod/managed/specs,tests"
                 ],
-                "sequence": 5,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -1345,34 +1364,32 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
+      "destination": "Ready for coordinator remote decapod validate, PR creation, merge, and v0.185.0 release",
       "evidence": [
-        "cargo test --lib core::validation_history (37 passed, 0 failed), cargo test --lib core::workspace (passed), cargo test --test workunit_verified_proof_1660 ambient_safe_harness_git_config_passes_validate_while_unsafe_overrides_fail_2356 (passed), cargo fmt --check (clean), cargo clippy --all-targets -- -D warnings (clean)"
+        "All local unit, integration, doc-alignment, clippy (-D warnings), fmt, and #1776 adversarial security suites passed 100% cleanly; remote decapod validate and PR publication handed back to coordinator."
       ],
-      "inspected_files": [
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/workunit_verified_proof_1660.rs"
-      ],
-      "intent_id": "intent:change_01M9GQNWCXDN4Q5J6FR5PYCKE2",
+      "inspected_files": [],
+      "intent_id": "intent:run_2294_1949_machine_adjudicated_transitions",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/workspace_tests.rs",
-        "tests/workunit_verified_proof_1660.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "src/decapod/core/projection.rs",
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/policy.rs"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/core,src/decapod/plugins/policy.rs,src/decapod/lib.rs,docs/agent,.decapod/managed/specs,tests"
       ],
-      "run_id": "branch_01M9GQNWH06B9HPEJMGT5ZQTRS",
+      "run_id": "run_2294_1949_machine_adjudicated_transitions",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9gq5ehbqm36ef",
+      "task_id": "feat_01m9hb3efgmt3ev8",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

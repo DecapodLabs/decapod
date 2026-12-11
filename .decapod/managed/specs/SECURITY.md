@@ -1774,8 +1774,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a38744a4f2f8b53b560ae145640ffe9e0614089bd7a1f3f4ecc79a8954ce807c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
+- Repository signal fingerprint: `110ac25f941b9e7078e167357d9e89fa06e4e3a6a4edc7f1d727065eae86958d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1906,3 +1906,9 @@ The native status response derives custody from the explicit caller with a verif
 ## Keep Cloud security evidence separate from retained Local storage
 
 Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+
+## Non-circular contract adjudication and preserved kernel security boundaries (#2294, #1949, #2043, #1776)
+
+- **No circular self-validation:** Removing mandatory human authorization ceremonies does not allow candidate branches to weaken proof obligations or rubber-stamp broken code. Layer A unconditionally rejects profile downgrades (`REQUIRED_PROFILE_DOWNGRADE`), `canonical_local_target` or `non_verification_paths` mutations, target/command/execution weakening, `!ci_only` -> `ci_only` downgrades, and stale digests with no human override. Layer B defeats verifier-tampering attacks structurally by executing Pass 1 with exact `accepted_base_sha` verifier blobs and invoked `package.json` `scripts` overlaid onto a frozen candidate snapshot before Pass 2 runs the candidate contract (`ACCEPTED_BASE_VERIFIER_FAILED` if Pass 1 fails).
+- **Symlink-safe snapshot overlays:** `native_proof::snapshot::overlay_accepted_base_verifiers` verifies `accepted_base_sha` against the snapshot's standalone Git store, rejects symlinks and non-regular objects, writes overlaid files with `O_NOFOLLOW`, and never mutates the source worktree or repository refs.
+- **Preserved `#2043` and `#1776` invariants:** A session authorizes in-scope operation, never self-acceptance, privilege escalation, protected-path erasure, container-isolation downgrade, backend switching, or bypass of externally imposed OS/infrastructure/resource-access boundaries. All `#1776` negative controls (`tests/policy_self_authorization_1776.rs`) remain strictly fail-closed.
