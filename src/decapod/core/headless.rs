@@ -621,6 +621,7 @@ mod tests {
             derived_duties: vec![],
             delivery_endpoint: None,
             delivery_phase: None,
+            defect_dispositions: vec![],
             updated_at: "2026-01-01T00:00:00Z".into(),
         }
     }
