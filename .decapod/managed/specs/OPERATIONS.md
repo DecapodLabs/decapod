@@ -1,5 +1,11 @@
 # Operations
 
+## Completing Cloud Authenticator Setup and Resuming Operations (#2042)
+
+- **Interactive setup (`decapod init` / `decapod cloud login`)**: When a first-time GitHub-signed-in Cloud user hits `mfa_step_up_required` after OAuth on an authorized repository, `bootstrap_cloud_session_interactive` displays and opens the clean first-party browser handoff URL (`https://decapodlabs.ai/signup/?step=mfa&repo=<org>%2F<repo>`) without printing setup keys or QR codes, then polls within the same setup flow until the refreshed AAL2 session enrolls a DPoP device key and confirms repository read access with zero local SQLite files.
+- **Agent-triggered config-first and admin-first flows**: When `decapod todo add` or `decapod cloud <admin>` receives `mfa_step_up_required`, agents share only the validated `authorization_url` with the human, wait for browser MFA completion, run `decapod cloud login --format json` to refresh the saved session to AAL2, and repeat the exact original operation (`--operation-id <id>` for `todo add`, or the original admin command).
+- **Interactive masked 6-digit verification**: Where a terminal accepts a 6-digit MFA code (`cloud_mfa::run_interactive_mfa_step_up`), typed digits echo only as `*`, rejected or expired codes keep the prompt open, expired or unapplied challenges require explicit `'r'` retry to allocate a fresh challenge, and uncertain verification outcomes reconcile live state before any replay.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
