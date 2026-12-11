@@ -1315,3 +1315,73 @@ fn issue_1095_execution_telemetry_projection_is_deterministic_readonly_and_denie
         "telemetry projection must never mutate repository state"
     );
 }
+
+#[test]
+fn issue_2051_timeline_preserves_temporal_facets_evolution_lineage_and_history_markers() {
+    use decapod::plugins::knowledge::TemporalPrecision;
+
+    let (_tmp, root, _base) = init_fixture_repo();
+    let timeline =
+        obs::project_activity_timeline(&root, &TimelineProjectionQuery::default()).unwrap();
+    let markers = timeline
+        .history_markers
+        .as_ref()
+        .expect("timeline must emit explicit history_markers");
+    assert!(markers.current_snapshot_only);
+    assert!(markers.independent_coordinates.contains(&"git".to_string()));
+    assert!(
+        markers
+            .independent_coordinates
+            .contains(&"live_workspace".to_string())
+    );
+    assert!(
+        markers
+            .independent_coordinates
+            .contains(&"event_stream:todo".to_string())
+    );
+
+    // Git commits preserve authored event_time separately from committer recorded_at
+    // and never fabricate observed_at.
+    let git_entry = timeline
+        .entries
+        .iter()
+        .find(|e| e.event_id.starts_with("git:"))
+        .expect("git commit entry present");
+    let git_temp = git_entry.temporal.as_ref().expect("git temporal facets");
+    assert_eq!(git_temp.event_time_precision, TemporalPrecision::Exact);
+    assert!(git_temp.event_time.is_some());
+    assert!(git_temp.recorded_at.is_some());
+    assert_eq!(git_temp.observed_at, None);
+    assert!(
+        git_temp
+            .source_revision
+            .as_deref()
+            .is_some_and(|rev| rev.starts_with("git:commit:"))
+    );
+    let git_lin = git_entry.lineage.as_ref().expect("git lineage");
+    assert_eq!(git_lin.stream, "git");
+    assert_eq!(
+        git_lin.repository.as_deref(),
+        Some(timeline.snapshot.repository.repo_id.as_str())
+    );
+
+    // SQLite DB events bind `(repository, stream, seq, event_id)` and leave absent
+    // event_time explicitly Unknown rather than backfilling with current time.
+    let db_entry = timeline
+        .entries
+        .iter()
+        .find(|e| e.event_id.starts_with("db:todo:"))
+        .expect("db todo event entry present");
+    let db_temp = db_entry.temporal.as_ref().expect("db temporal facets");
+    assert_eq!(db_temp.event_time, None);
+    assert_eq!(db_temp.event_time_precision, TemporalPrecision::Unknown);
+    assert!(db_temp.recorded_at.is_some());
+    let db_lin = db_entry.lineage.as_ref().expect("db lineage");
+    assert_eq!(db_lin.stream, "todo");
+    assert!(db_lin.sequence >= 1);
+    assert!(!db_lin.event_id.is_empty());
+    assert_eq!(
+        db_lin.repository.as_deref(),
+        Some(timeline.snapshot.repository.repo_id.as_str())
+    );
+}
