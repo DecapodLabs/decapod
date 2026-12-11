@@ -1104,7 +1104,7 @@
     "claim:local-effective-custody-horizon": {
       "statement": "Authenticated Local checkout diagnostics and task claim/heartbeat readbacks expose usable_horizon as min(session_expires_at, task_lease_expires_at) with explicit limiting_deadline, while refusing observation when session authentication fails.",
       "falsifier": "An authenticated checkout with a short session and longer 7500s task heartbeat fails to report limiting_deadline=session and the earlier session deadline, a renewed session fails to shift limiting_deadline to task_lease, or an unauthenticated/wrong-password caller observes session timing.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/todo.rs",
         "src/decapod/core/workspace_diagnostic.rs",
@@ -1114,7 +1114,7 @@
     "claim:session-gated-validation-archival": {
       "statement": "Local validation archival rechecks checkout session validity and triggers scoped expired-session cleanup before writing durable completion records, refusing archival and preserving recoverable work and peer custody on expiry/revocation while succeeding after controlled session renewal or post-expiry custody recovery.",
       "falsifier": "A passing validation run archives proof after its Local session expired or was revoked mid-run, releases an active peer checkout's task during linked-checkout expiry, fails to archive after a controlled session renewal, or causes qa verify to misclassify VALIDATION_SESSION_TTL_LOW as a failure.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/lib.rs",
         "src/decapod/plugins/verify.rs",
@@ -1128,6 +1128,11 @@
       "id": "cp-00",
       "summary": "chore(govern): initialize #2083 governance journal, plan, and claims",
       "input_digest": "sha256:5887ee1524c04d8bcf20836613e78475471411143997e120ba0111c8f23a753e"
+    },
+    {
+      "id": "cp-final",
+      "summary": "chore(govern): record #2083 trajectory, claims, canonical spec reviews, and final checkpoint",
+      "input_digest": "sha256:e9614a5efcab217fce7efa7d5ed832b5df10bb41ea993a9ea635cbb3aad709d1"
     }
   ],
   "intents": {
@@ -1180,6 +1185,40 @@
         "cargo fmt --check"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "All #2083 changes remain within existing workspace diagnostic, todo CLI, session lifecycle, validation archival, and verify modules without adding new architectural subsystems or stores; only the generated codebase attestation fingerprint was refreshed.",
+          "reviewed_code_fingerprint": "92dcb8a789cf420b79c2356b3a4e907572722b48ea8210d82366414a17cc8adc",
+          "reviewed_diff_fingerprint": "08267bb5c88e9793bc19d7e1cc2c7cb180e23ef67e4c7d647619461f0bb67e9b",
+          "spec_material_hash": "5b69b0a6d23538425c51ba4b209c63894e45e0f5cc23c6a093e8dbba92462e9c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented usable_horizon on workspace diagnose, todo claim, and todo renew (--heartbeat), VALIDATION_SESSION_TTL_LOW renewal guidance, and qa verify non-blocking advisory filtering.",
+          "reviewed_code_fingerprint": "92dcb8a789cf420b79c2356b3a4e907572722b48ea8210d82366414a17cc8adc",
+          "reviewed_diff_fingerprint": "08267bb5c88e9793bc19d7e1cc2c7cb180e23ef67e4c7d647619461f0bb67e9b",
+          "spec_material_hash": "3189ac6d28e9d94a02303929031423768e24f62aa95a07e7306ab5e16ee5b9f4"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented long-validation session renewal via decapod session renew, pre-archival session custody recheck, and post-expiry recovery workflow.",
+          "reviewed_code_fingerprint": "92dcb8a789cf420b79c2356b3a4e907572722b48ea8210d82366414a17cc8adc",
+          "reviewed_diff_fingerprint": "08267bb5c88e9793bc19d7e1cc2c7cb180e23ef67e4c7d647619461f0bb67e9b",
+          "spec_material_hash": "9e26293cc9de8275113d51a29e7d61e18f62970f6355cb94a06e9c588eebb795"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented fail-closed authenticated checkout-local horizon observation and pre-archival session authority enforcement with scoped expiry cleanup and repo-wide explicit release revocation.",
+          "reviewed_code_fingerprint": "92dcb8a789cf420b79c2356b3a4e907572722b48ea8210d82366414a17cc8adc",
+          "reviewed_diff_fingerprint": "08267bb5c88e9793bc19d7e1cc2c7cb180e23ef67e4c7d647619461f0bb67e9b",
+          "spec_material_hash": "0a330d1cdaebff4d418116a198c262973530a51a464ecd3062494db34b6be3c1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Account for session cleanup in live task leases and publication proof (#2083)",
@@ -1188,15 +1227,40 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796951640Z"
+      "updated_at": "1796951763Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:970f60b913e55275df74113fdb66fe8142b7b9777cc0949fbbd5aa45744fb87e",
-      "checks": [],
-      "current_phase": "planning",
+      "artifact_hash": "sha256:4d5ebea58740b6fd86c238f4480ae9195bb1c5908a936438a8af9a5de09ae7b2",
+      "checks": [
+        {
+          "name": "cargo-clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "integration-linked-session-horizon",
+          "status": "passed"
+        },
+        {
+          "name": "unit-session-archival-authority",
+          "status": "passed"
+        },
+        {
+          "name": "unit-validation-session-advisory",
+          "status": "passed"
+        },
+        {
+          "name": "unit-verify-advisory-filter",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1217,10 +1281,17 @@
             "intent_id": "intent:run_issue_2083_bugs_01m9h7caebmnvb7q",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run_issue_2083_bugs_01m9h7caebmnvb7q",
+            "event_id": "event:5",
+            "intent_id": "intent:run_issue_2083_bugs_01m9h7caebmnvb7q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "run_issue_2083_bugs_01m9h7caebmnvb7q": {
@@ -1255,6 +1326,47 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/workspace_diagnostic.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "docs/agent/error-recovery.md",
+                  "tests/entrypoint_correctness.rs",
+                  "tests/unit/core/validation_history_archive_tests.rs",
+                  "tests/unit/plugins/verify_tests.rs",
+                  "cargo fmt --check passed",
+                  "cargo clippy --all-targets -- -D warnings passed with 0 warnings",
+                  "cargo test --lib validation_session_budget_advisory_uses_the_remaining_session_lifetime passed",
+                  "cargo test --lib session_expiry_revocation_and_renewal_govern_validation_proof_archival passed",
+                  "cargo test --lib plugins::verify::tests passed (15/15)",
+                  "cargo test --test entrypoint_correctness test_expired_linked_session_preserves_other_worktree_custody passed"
+                ],
+                "proof_refs": [
+                  "cargo-fmt",
+                  "cargo-clippy",
+                  "unit-validation-session-advisory",
+                  "unit-session-archival-authority",
+                  "unit-verify-advisory-filter",
+                  "integration-linked-session-horizon"
+                ],
+                "scope": [
+                  "bugs",
+                  "docs/agent/error-recovery.md",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/workspace_diagnostic.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "tests/unit/core/validation_history_archive_tests.rs",
+                  "tests/unit/plugins/verify_tests.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1262,7 +1374,14 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "cargo clippy --all-targets -- -D warnings passed with 0 warnings",
+        "cargo fmt --check passed",
+        "cargo test --lib plugins::verify::tests passed (15/15)",
+        "cargo test --lib session_expiry_revocation_and_renewal_govern_validation_proof_archival passed",
+        "cargo test --lib validation_session_budget_advisory_uses_the_remaining_session_lifetime passed",
+        "cargo test --test entrypoint_correctness test_expired_linked_session_preserves_other_worktree_custody passed"
+      ],
       "inspected_files": [
         ".decapod/config.toml",
         "docs/agent/error-recovery.md",
@@ -1274,9 +1393,19 @@
         "tests/entrypoint_correctness.rs"
       ],
       "intent_id": "intent:run_issue_2083_bugs_01m9h7caebmnvb7q",
-      "modified_files": [],
+      "modified_files": [
+        "docs/agent/error-recovery.md",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/workspace_diagnostic.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/unit/core/validation_history_archive_tests.rs",
+        "tests/unit/plugins/verify_tests.rs"
+      ],
       "next_transitions": [
-        "Commit implementation, docs, tests, living specs, and verify checkpoints"
+        "Commit implementation, docs, tests, living specs, and verify checkpoints",
+        "Verify checkpoints, renew custody, and run decapod validate"
       ],
       "repo_scope": [
         "bugs",
