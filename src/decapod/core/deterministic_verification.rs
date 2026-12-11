@@ -343,15 +343,15 @@ pub struct VerificationLaneConfig {
 
 /// Live offline probe facts returned by a real provider adapter
 /// (`anneal_pilot::discover_anneal_capability` or `tear_pilot::discover_tear_capability`).
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct ProviderLiveProbeSummary {
     pub adapter: String,
     pub host_target: String,
     pub available: bool,
     pub binary_present: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub binary_digest_verified: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub observed_version: Option<String>,
     pub pinned_version: String,
     pub pinned_commit: String,
@@ -379,7 +379,7 @@ pub enum ProviderRunInput {
 }
 
 /// Capability discovery descriptor for a single pinned provider.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct ProviderCapabilityDescriptor {
     pub provider_id: VerificationProviderId,
     pub pinned_revision: String,
@@ -400,12 +400,12 @@ pub struct ProviderCapabilityDescriptor {
     pub blockers: Vec<String>,
     pub limitations: Vec<String>,
     /// Live offline adapter probe facts from `anneal_pilot` / `tear_pilot`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub provider_probe: Option<ProviderLiveProbeSummary>,
 }
 
 /// Offline capability discovery report for the verification lane.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct VerificationCapabilitiesReport {
     pub schema: String,
     pub host_platform: String,
@@ -691,7 +691,7 @@ pub struct CurrentVerificationContext {
 
 /// Result of checking whether previously recorded verification evidence remains
 /// applicable to the exact current candidate/spec/model/toolchain/custody state.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct VerificationApplicability {
     pub evidence_id: String,
     pub recorded_class: VerificationAssuranceClass,
@@ -716,7 +716,7 @@ pub struct AcceptedProofObligationRequirement {
 
 /// Canonical proof-judgment consumption result enforcing strict orthogonality
 /// between deterministic verification and ordinary validation/publication.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct ObligationEvidenceJudgment {
     pub schema: String,
     pub obligation_id: String,
@@ -727,7 +727,7 @@ pub struct ObligationEvidenceJudgment {
     pub validate_pass_implies_verification: bool,
     pub ordinary_validate_unchanged: bool,
     pub rejection_reasons: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub retained_finding: Option<String>,
 }
 
@@ -747,16 +747,16 @@ pub struct VerificationInspectFilter {
 }
 
 /// Single inspected record with integrity check and optional live applicability.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct InspectedVerificationEvidence {
     pub record: VerificationEvidenceRecord,
     pub record_digest_valid: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub applicability: Option<VerificationApplicability>,
 }
 
 /// Canonical inspection report over `events::VERIFICATION` in `decapod.db`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct VerificationInspectReport {
     pub schema: String,
     pub storage_stream: String,
@@ -766,7 +766,7 @@ pub struct VerificationInspectReport {
 }
 
 /// Deterministic replay verification report.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct VerificationReplayReport {
     pub schema: String,
     pub evidence_id: String,
@@ -779,7 +779,7 @@ pub struct VerificationReplayReport {
     pub reproducibility_distinct_from_correctness: bool,
     pub grants_validation_or_release_readiness: bool,
     pub notes: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub applicability: Option<VerificationApplicability>,
 }
 
