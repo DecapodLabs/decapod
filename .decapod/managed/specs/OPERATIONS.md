@@ -1,5 +1,10 @@
 # Operations
 
+## Recovering From Conditional Revision Conflicts (`REVISION_CONFLICT`, #2126)
+
+- **Observation-bound writes & safe reconciliation**: Pass `--expected-revision <N>` on `decapod todo {edit,comment,done,archive}` (or `expected_revision` on RPC `todo.done`) and `--expected-supersedes-id <ID>` on `decapod data knowledge add` (or `store.upsert`) whenever an operation depends on previously read state. On `REVISION_CONFLICT` (`resource_id`, `expected_revision`, `observed_revision`), zero state is mutated and no conflicting event is appended; re-read authoritative state (`decapod todo get --id <id>` / `todo.list` or `decapod data knowledge search|show` / `store.query`), verify the change still applies, and retry against the newly observed revision.
+- **Lost acknowledgements & Cloud boundary**: Pair conditional CLI writes with a stable `DECAPOD_GROUP_BROKER_REQUEST_ID` so lost-ack retries with the exact same payload return the original committed outcome idempotently without re-applying the mutation, while changed payloads fail closed (`BROKER_DEDUPE_PAYLOAD_MISMATCH`). Unvalidated Cloud `todo done --expected-revision` is explicitly refused (`CLOUD_CONDITIONAL_REVISION_UNSUPPORTED`); use `--validated` for remote custody-fenced revision binding.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,7 +604,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `af149234dcc465598819db0b5cf0b0f8696e5b2dd086700afe8b1ec693506d94`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

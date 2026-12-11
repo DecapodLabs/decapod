@@ -4026,6 +4026,9 @@ pub(crate) enum KnowledgeCommand {
         on_conflict: String,
         #[clap(long)]
         supersedes: Option<String>,
+        /// Require the currently active entry (or active merge_key entry) to match this observed ID (#2126).
+        #[clap(long)]
+        expected_supersedes_id: Option<String>,
         #[clap(long, default_value = "root")]
         scope: String,
     },

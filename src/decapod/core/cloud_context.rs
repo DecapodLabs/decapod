@@ -252,9 +252,17 @@ pub(crate) fn run_command(
 ) -> Result<(), DecapodError> {
     let context = connect(repo_root)?;
     let output = match command {
-        KnowledgeCommand::Add { id, kind, title, text, provenance, claim_id, merge_key, on_conflict, supersedes, scope } => {
+        KnowledgeCommand::Add { id, kind, title, text, provenance, claim_id, merge_key, on_conflict, supersedes, expected_supersedes_id, scope } => {
+            if let (Some(target), Some(expected)) = (supersedes.as_deref(), expected_supersedes_id.as_deref())
+                && target != expected
+            {
+                return Err(DecapodError::ValidationError(format!(
+                    "CONFLICTING_SUPERSEDES_TARGET: supersedes '{target}' does not match expected_supersedes_id '{expected}'"
+                )));
+            }
+            let effective_supersedes = supersedes.clone().or_else(|| expected_supersedes_id.clone());
             if claim_id.is_some() || merge_key.is_some()
-                || (on_conflict != "merge" && !(on_conflict == "supersede" && supersedes.is_some())) {
+                || (on_conflict != "merge" && !(on_conflict == "supersede" && effective_supersedes.is_some())) {
                 return Err(DecapodError::ValidationError(
                     "CLOUD_CONTEXT_PROFILE_UNSUPPORTED: hosted records use immutable IDs and explicit --supersedes".into(),
                 ));
@@ -266,7 +274,7 @@ pub(crate) fn run_command(
                 title: title.clone(),
                 content: text.clone(),
                 source: provenance.clone(),
-                supersedes_id: supersedes.clone(),
+                supersedes_id: effective_supersedes,
             })?;
             serde_json::to_value(record)
         }

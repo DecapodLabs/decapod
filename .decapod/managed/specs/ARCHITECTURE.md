@@ -1,3 +1,14 @@
+## Observation-Bound Conditional Mutation Architecture (#2126)
+
+- **Shared typed conflict codec (`src/decapod/core/error.rs`)**: Adds `DecapodError::revision_conflict(resource_id, expected_revision, observed_revision, recovery_hint)` and `DecapodError::parse_revision_conflict_details(&str)` so CLI stderr and `lib.rs::classify_decapod_error_for_rpc` emit one canonical `REVISION_CONFLICT` format (`code: "revision_conflict"`, structured `details.{resource_id, expected_revision, observed_revision}`) mapped by `core::rpc::classify_failure` into `FailureClass::StaleState` (`stale_state_reread_required`, `retry_safe: false`) with read-first recovery operations (`todo.list` for `todo.*`, `store.query` for `store.*`).
+- **Transactional SQLite CAS in `todo` (`src/decapod/core/todo.rs`)**:
+  - `edit_task_with_expected_revision` reads `SELECT revision FROM tasks WHERE id = ?1` inside `with_task_journal`, fails closed with `REVISION_CONFLICT` on mismatch before any field update or event append, enforces `WHERE id = ? AND revision = ?`, and returns the incremented `revision` in both the `task.edit` event payload and JSON output (`edit_task` preserves `None` compatibility).
+  - `comment_task_with_expected_revision` wraps `SELECT revision FROM tasks WHERE id = ?1` and `write_task_comment_event` in a single `broker.with_transaction` boundary (`comment_task` preserves `None` compatibility).
+  - `update_status_with_verification` and `complete_task_for_actor` accept `caller_expected_revision: Option<i64>` checked first inside `with_task_journal` (including verification-proof revision alignment and `WHERE id = ?3 AND status = ?4 AND revision = ?5`), failing closed with `REVISION_CONFLICT` while preserving legacy `update_status` conflict-envelope behavior when omitted.
+  - Cloud `run_cloud_todo_command_with_store` binds `validated = true` proof capture to the caller's explicit `expected_revision` and fails closed with `CLOUD_CONDITIONAL_REVISION_UNSUPPORTED` on unvalidated Cloud `todo done --expected-revision`.
+- **Transactional SQLite CAS in `knowledge` (`src/decapod/plugins/knowledge.rs`, `src/decapod/core/cloud_context.rs`)**:
+  - `add_scoped_knowledge_conditional` and `supersede_knowledge_conditional` validate `expected_supersedes_id` inside `broker.with_transaction` for both explicit `--supersedes` targets and `(merge_key, scope)` active lookups, enforce `WHERE id = ?1 AND status ...` SQL guards, and resolve the current active or superseding entry ID as `observed_revision` in `REVISION_CONFLICT` without mutating rows or appending `knowledge.before_correction`.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2520,7 +2531,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `af149234dcc465598819db0b5cf0b0f8696e5b2dd086700afe8b1ec693506d94`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

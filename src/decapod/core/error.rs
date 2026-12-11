@@ -714,6 +714,56 @@ impl From<env::VarError> for DecapodError {
     }
 }
 impl DecapodError {
+    /// Construct a typed, actionable `REVISION_CONFLICT` error carrying
+    /// `(resource_id, expected_revision, observed_revision)` when an
+    /// observation-bound conditional mutation detects a revision mismatch (#2126).
+    pub fn revision_conflict(
+        resource_id: impl fmt::Display,
+        expected_revision: impl fmt::Display,
+        observed_revision: impl fmt::Display,
+        recovery_hint: &str,
+    ) -> Self {
+        Self::ValidationError(format!(
+            "REVISION_CONFLICT: resource_id={resource_id} expected_revision={expected_revision} observed_revision={observed_revision}; {recovery_hint}"
+        ))
+    }
+
+    /// Parse structured `(resource_id, expected_revision, observed_revision)` details
+    /// from a `REVISION_CONFLICT:` message for RPC error envelopes (#2126).
+    pub fn parse_revision_conflict_details(message: &str) -> Option<serde_json::Value> {
+        let rest = message
+            .strip_prefix("Validation error: ")
+            .unwrap_or(message)
+            .strip_prefix("REVISION_CONFLICT:")?
+            .trim();
+        let header = rest.split(';').next().unwrap_or(rest).trim();
+        let mut resource_id: Option<&str> = None;
+        let mut expected_raw: Option<&str> = None;
+        let mut observed_raw: Option<&str> = None;
+        for token in header.split_whitespace() {
+            if let Some(v) = token.strip_prefix("resource_id=") {
+                resource_id = Some(v);
+            } else if let Some(v) = token.strip_prefix("expected_revision=") {
+                expected_raw = Some(v);
+            } else if let Some(v) = token.strip_prefix("observed_revision=") {
+                observed_raw = Some(v);
+            }
+        }
+        let resource_id = resource_id?;
+        let parse_rev = |raw: &str| -> serde_json::Value {
+            if let Ok(n) = raw.parse::<i64>() {
+                serde_json::json!(n)
+            } else {
+                serde_json::json!(raw)
+            }
+        };
+        Some(serde_json::json!({
+            "resource_id": resource_id,
+            "expected_revision": expected_raw.map(parse_rev).unwrap_or(serde_json::Value::Null),
+            "observed_revision": observed_raw.map(parse_rev).unwrap_or(serde_json::Value::Null),
+        }))
+    }
+
     /// Classify storage failures without requiring callers to know the active
     /// backend. This is the application-side seam that dactyl can implement
     /// against later.

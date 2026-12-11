@@ -1,3 +1,10 @@
+## Observation-Bound Conditional Mutations Across Todo and Knowledge Surfaces (#2126)
+
+Prevents stale resource observations from silently authorizing or overwriting changed governed state across Decapod's CLI, JSON-RPC, and Rust library surfaces without introducing a new ledger, runtime, or lock service:
+
+- **Atomic transaction-bound compare-and-swap (`src/decapod/core/todo.rs`, `src/decapod/plugins/knowledge.rs`, `src/decapod/core/error.rs`)**: Allows callers to bind `expected_revision` on revision-dependent `todo` mutations (`edit`, `comment`, `done`, `archive`, and `todo.done` RPC) and `expected_supersedes_id` on `knowledge` supersession and `merge_key` mutations (`data knowledge add` and `store.upsert` RPC). Expected observations are verified strictly inside the authoritative SQLite transaction boundary (never as a separate non-atomic pre-read), failing closed with a typed, actionable `REVISION_CONFLICT` carrying `(resource_id, expected_revision, observed_revision)` without mutating state or appending conflicting events.
+- **Backwards compatibility, CLI/RPC parity, and explicit unsupported boundaries (`src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `src/decapod/core/cloud_context.rs`)**: Omitting `expected_revision` or `expected_supersedes_id` preserves existing backwards-compatible behavior; RPC errors classify `revision_conflict` under `stale_state_reread_required` with structured `details` (`resource_id`, `expected_revision`, `observed_revision`, `retry_safe: false`) and keep `interop.drift.check` clean; and unvalidated Cloud `todo done --expected-revision` explicitly fails closed with `CLOUD_CONDITIONAL_REVISION_UNSUPPORTED` rather than representing a non-atomic external read/write as enforced CAS.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1717,7 +1724,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `af149234dcc465598819db0b5cf0b0f8696e5b2dd086700afe8b1ec693506d94`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
