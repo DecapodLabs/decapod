@@ -24,7 +24,8 @@ use decapod::core::governance_document::semantic_integrity::{
 use decapod::core::obligation_ledger::{
     ActiveCustodySnapshot, AgentOutcomeClaim, ApprovalLedger, AsyncEffectState, AuthorizedTradeoff,
     BOUNDARY_DEFECT_SCHEMA, BoundaryReconciliationRejectionCode, BoundaryReconciliationRequest,
-    CanonicalApprovalRecord, CanonicalInvocation, CompletionReportInput, CurrentDependencyRevision,
+    CanonicalApprovalRecord, CanonicalInvocation, CheckCoverageDisclosure,
+    ClaimConvergenceReportInput, CompletionReportInput, CurrentDependencyRevision,
     DEPENDENT_PROOF_INVALIDATION_SCHEMA, DefectAttemptedAction, DefectBoundaryKind,
     DefectDispositionRecord, DefectHandoffState, DefectImpactAssessment, DefectScopeDisposition,
     DelayedAsyncEffect, DependencyProofBinding, DependentProofRecord, DerivedObligationStatus,
@@ -35,7 +36,8 @@ use decapod::core::obligation_ledger::{
     RootSupersessionRecord, SourceAnchorStatus, StagnationDisposition, StagnationObservation,
     StagnationTracker, TaskFirstReviewBenchmark, apply_dependent_invalidation_to_ledger,
     assess_governed_plan_lifecycle_at, assess_obligation_lifecycle, build_completion_report_4d,
-    derive_obligation_ledger, evaluate_constitution_promotion, evaluate_defect_reconciliation,
+    build_completion_report_4d_with_convergence, derive_obligation_ledger,
+    evaluate_constitution_promotion, evaluate_defect_reconciliation,
     evaluate_dependent_proof_invalidation, evaluate_main_merge_authorization,
     evaluate_root_conservation, evaluate_trusted_grader, reconcile_owner_handoff,
     record_governed_plan_defect_disposition, verify_outcome_claim_anchor,
@@ -2232,5 +2234,158 @@ fn issue_2146_trajectory_dependent_proof_invalidation_on_observation_and_boundar
     assert_eq!(
         report.invalidated_proofs[0].invalidating_dependencies[0].reason,
         InvalidationReason::ObservationChanged
+    );
+}
+
+#[test]
+fn issue_2036_completion_report_green_but_wrong_non_coverage_and_unresolved_question() {
+    let base_green_input = CompletionReportInput {
+        candidate_head: "head-2036".into(),
+        built_binary_source_digest: "digest-current".into(),
+        current_source_digest: "digest-current".into(),
+        executed_assertion_count: 12,
+        path_filter_skipped_required_checks: false,
+        behavioral_tests_passed: true,
+        anchor_verifications: vec![],
+        unauthorized_path_transitions: vec![],
+        observer_missing_events: vec![],
+        pr_admission_gate_passed: true,
+    };
+
+    // 1. Green-but-wrong fixture: author-written tests pass, but an independent behavioral
+    //    negative control catches a shared incorrect assumption -> MUST fail closed!
+    let green_but_wrong = build_completion_report_4d_with_convergence(
+        &base_green_input,
+        &ClaimConvergenceReportInput {
+            check_coverage_disclosures: vec![CheckCoverageDisclosure {
+                check_id: "author_unit_tax_calc".into(),
+                supports_obligations: vec!["obl:subtotal-math".into()],
+                does_not_establish: vec!["obl:jurisdiction-tax-exempt-boundary".into()],
+                unverified_environmental_assumptions: vec!["static_mock_tax_table".into()],
+                out_of_scope_properties: vec!["pdf_invoice_layout".into()],
+                evidence_producer: Some("author_written_check".into()),
+                command_ref: Some("cargo test tax".into()),
+                artifact_ref: Some("target/test-tax.json".into()),
+            }],
+            mandatory_obligations: vec![
+                "obl:subtotal-math".into(),
+                "obl:jurisdiction-tax-exempt-boundary".into(),
+            ],
+            open_challenge_ids: vec!["chal-independent-tax-exempt".into()],
+            stale_criterion_ids: vec![],
+            independent_control_failed: true,
+            material_unresolved_questions: vec![],
+        },
+    );
+    assert!(!green_but_wrong.overall_admissible);
+    assert_eq!(green_but_wrong.outcome_proof.status, DimensionStatus::Failed);
+    assert_eq!(
+        green_but_wrong.mandatory_uncovered_obligations,
+        vec!["obl:jurisdiction-tax-exempt-boundary".to_string()]
+    );
+    assert!(
+        green_but_wrong
+            .open_challenge_blockers
+            .iter()
+            .any(|b| b.contains("INDEPENDENT_CONTROL_FAILED"))
+    );
+    assert!(
+        green_but_wrong
+            .open_challenge_blockers
+            .iter()
+            .any(|b| b.contains("OPEN_CLAIM_CHALLENGE:chal-independent-tax-exempt"))
+    );
+    assert!(
+        green_but_wrong
+            .unverified_environmental_assumptions
+            .contains(&"static_mock_tax_table".to_string())
+    );
+    assert_eq!(
+        green_but_wrong.out_of_scope_properties,
+        vec!["pdf_invoice_layout".to_string()]
+    );
+
+    // 2. Material unresolved question cannot be tested away even when checks pass!
+    let unresolved_q = build_completion_report_4d_with_convergence(
+        &base_green_input,
+        &ClaimConvergenceReportInput {
+            check_coverage_disclosures: vec![CheckCoverageDisclosure {
+                check_id: "independent_tax_suite".into(),
+                supports_obligations: vec![
+                    "obl:subtotal-math".into(),
+                    "obl:jurisdiction-tax-exempt-boundary".into(),
+                ],
+                does_not_establish: vec![],
+                unverified_environmental_assumptions: vec!["live_rate_provider_availability".into()],
+                out_of_scope_properties: vec!["pdf_invoice_layout".into()],
+                evidence_producer: Some("independent_ci_or_harness".into()),
+                command_ref: Some("cargo test --test tax_behavioral".into()),
+                artifact_ref: Some("ci://run-2036/tax.json".into()),
+            }],
+            mandatory_obligations: vec![
+                "obl:subtotal-math".into(),
+                "obl:jurisdiction-tax-exempt-boundary".into(),
+            ],
+            open_challenge_ids: vec![],
+            stale_criterion_ids: vec![],
+            independent_control_failed: false,
+            material_unresolved_questions: vec![
+                "Should EU VAT reverse-charge apply to legacy grandfathered accounts?".into(),
+            ],
+        },
+    );
+    assert!(!unresolved_q.overall_admissible);
+    assert_eq!(unresolved_q.outcome_proof.status, DimensionStatus::NotProven);
+    assert!(
+        unresolved_q
+            .open_challenge_blockers
+            .iter()
+            .any(|b| b.contains("UNRESOLVED_MATERIAL_QUESTION"))
+    );
+
+    // 3. Valid bounded passing control: mandatory obligations covered, no open challenges,
+    //    out-of-scope properties surfaced cleanly without blocking or claiming proof!
+    let bounded_pass = build_completion_report_4d_with_convergence(
+        &base_green_input,
+        &ClaimConvergenceReportInput {
+            check_coverage_disclosures: vec![CheckCoverageDisclosure {
+                check_id: "independent_tax_suite".into(),
+                supports_obligations: vec![
+                    "obl:subtotal-math".into(),
+                    "obl:jurisdiction-tax-exempt-boundary".into(),
+                ],
+                does_not_establish: vec!["unstated_human_semantic_intent".into()],
+                unverified_environmental_assumptions: vec!["live_rate_provider_availability".into()],
+                out_of_scope_properties: vec!["pdf_invoice_layout".into()],
+                evidence_producer: Some("independent_ci_or_harness".into()),
+                command_ref: Some("cargo test --test tax_behavioral".into()),
+                artifact_ref: Some("ci://run-2037/tax.json".into()),
+            }],
+            mandatory_obligations: vec![
+                "obl:subtotal-math".into(),
+                "obl:jurisdiction-tax-exempt-boundary".into(),
+            ],
+            open_challenge_ids: vec![],
+            stale_criterion_ids: vec![],
+            independent_control_failed: false,
+            material_unresolved_questions: vec![],
+        },
+    );
+    assert!(bounded_pass.overall_admissible);
+    assert!(bounded_pass.mandatory_uncovered_obligations.is_empty());
+    assert!(bounded_pass.open_challenge_blockers.is_empty());
+    assert_eq!(
+        bounded_pass.out_of_scope_properties,
+        vec!["pdf_invoice_layout".to_string()]
+    );
+    assert!(
+        bounded_pass
+            .unverified_environmental_assumptions
+            .contains(&"live_rate_provider_availability".to_string())
+    );
+    assert!(
+        bounded_pass
+            .unverified_environmental_assumptions
+            .contains(&"unstated_human_semantic_preferences".to_string())
     );
 }
