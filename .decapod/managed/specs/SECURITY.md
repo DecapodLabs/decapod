@@ -1,3 +1,9 @@
+## Cloud Authenticator Setup Key Custody & MFA Redaction Boundaries (#2042)
+
+- **Browser-only TOTP setup key custody (`src/decapod/core/cloud_mfa.rs`, `src/decapod/core/error.rs`, `src/decapod/core/cloud_admin.rs`, `src/decapod/lib.rs`)**: First-time TOTP enrollment stays strictly in the first-party browser UI via validated `https://` handoff URLs (`validate_mfa_handoff_url` rejects `otpauth://`, `data:`, fragments, userinfo, and secret/token/OTP/QR query parameters). `redact_mfa_text`, `omit_sensitive_mfa_json`, `cloud_admin::redact_json_value`, `CloudAuthDiagnostic::sanitized`, `DecapodError::Display`, and `print_cloud_auth_json_if_needed` strip or omit `otpauth://` URIs, base32 setup keys, QR payloads (`data:image/*`, `<svg>`), one-time codes, JWTs, `Bearer`/`DPoP` tokens, `dpc_at_`/`dpc_rt_` tokens, and refresh material before reaching terminal output, logs, agent messages, or JSON diagnostics.
+- **Masked zeroizing code entry and non-replaying reconciliation (`src/decapod/core/cloud_mfa.rs`)**: `MfaCode` zeroizes its buffer on drop and masks `Debug`/`Display` as `[REDACTED]`; `read_masked_totp_code_tty` disables OS echo via raw `termios` (restored on drop) and echoes only `*` (erasing with `\x08 \x08` on backspace). Expired challenges cannot be reused without an explicit retry creating a fresh server challenge, and ambiguous verification responses always reconcile via authoritative live readback before replay (failing closed with `OutcomeUnknown` and `readback_required = true` when readback is unavailable).
+- **Zero local SQLite fallback on MFA recovery (`src/decapod/core/cloud_client.rs`, `tests/cloud_dpop_e2e_1878.rs`, `tests/cloud_admin_boundary.rs`)**: AAL1->AAL2 session refresh preserves private custody under `Phase::Refreshing` -> `Phase::Ready` without creating `.decapod/data/decapod.db` or `.decapod/data/todo.db` during `mfa_step_up_required` handoff or resumption.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,8 +1785,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

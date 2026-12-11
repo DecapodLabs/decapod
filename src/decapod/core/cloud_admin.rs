@@ -392,19 +392,14 @@ pub fn redact_json_value(value: &Value) -> Value {
             let mut out = serde_json::Map::new();
             for (k, v) in map {
                 let lower = k.to_ascii_lowercase();
-                if lower.contains("secret")
-                    || lower.contains("token")
-                    || lower.contains("password")
-                    || lower.contains("credential")
-                    || lower.contains("authorization")
-                    || lower == "apikey"
-                    || lower == "api_key"
-                {
+                if crate::core::cloud_mfa::is_sensitive_mfa_key(k) {
                     out.insert(k.clone(), Value::String("[REDACTED]".to_owned()));
                 } else if (lower.ends_with("_url") || lower == "url")
                     && let Some(raw_url) = v.as_str()
                 {
-                    out.insert(k.clone(), Value::String(redact_url_fragment(raw_url)));
+                    let scrubbed =
+                        crate::core::cloud_mfa::redact_mfa_text(&redact_url_fragment(raw_url));
+                    out.insert(k.clone(), Value::String(scrubbed));
                 } else {
                     out.insert(k.clone(), redact_json_value(v));
                 }
@@ -412,6 +407,7 @@ pub fn redact_json_value(value: &Value) -> Value {
             Value::Object(out)
         }
         Value::Array(items) => Value::Array(items.iter().map(redact_json_value).collect()),
+        Value::String(text) => Value::String(crate::core::cloud_mfa::redact_mfa_text(text)),
         other => other.clone(),
     }
 }

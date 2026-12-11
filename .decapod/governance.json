@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,44 +1096,84 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9HHZVBHEDM89C2QS7PB9Y43",
+    "base_commit": "0d3b5f14aa07e544d25c52dd77544791aea86cb9",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim-2042-browser-handoff-resume": {
+      "statement": "First-time accounts without a verified factor reaching mfa_step_up_required after OAuth complete MFA via first-party browser handoff within the original Cloud setup flow, and agent-triggered config-first/admin-first connections emit only the clean browser handoff URL/instructions and resume cleanly with repository-scoped access and zero local SQLite.",
+      "falsifier": "Interactive or agent-triggered Cloud setup/todo/admin flow fails to emit validated browser handoff URL, fails to refresh AAL1->AAL2 session and resume original operation, or creates any local SQLite .db file.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/cloud_mfa.rs::tests::first_time_enrollment_emits_only_clean_browser_handoff_without_secrets",
+        "tests/cloud_admin_boundary.rs::cloud_admin_mfa_handoff_omits_secrets_and_resumes_after_aal2_step_up",
+        "tests/cloud_dpop_e2e_1878.rs::cloud_mfa_agent_config_first_todo_handoff_and_resume_with_zero_sqlite",
+        "tests/cloud_dpop_e2e_1878.rs::cloud_mfa_first_time_browser_handoff_refreshes_aal2_and_resumes_with_zero_sqlite"
+      ]
+    },
+    "claim-2042-masked-retry-reconcile": {
+      "statement": "Interactive terminal 6-digit MFA code entry renders visible masked feedback (*), keeps the prompt open after rejected or expired codes, creates a fresh challenge on explicit retry, and reconciles ambiguous verification before replaying without blind duplicate replay.",
+      "falsifier": "Any digit echoes to terminal output, prompt exits prematurely on rejected/expired code, expired challenge ID is reused on explicit retry, or ambiguous verify replays before authoritative readback reconciliation.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_mfa.rs::tests::ambiguous_verification_reconciles_before_replay_when_already_verified",
+        "src/decapod/core/cloud_mfa.rs::tests::ambiguous_verification_reconciles_still_required_and_unknown_without_blind_replay",
+        "src/decapod/core/cloud_mfa.rs::tests::existing_factor_verification_masks_digits_and_handles_backspace",
+        "src/decapod/core/cloud_mfa.rs::tests::rejected_and_expired_codes_keep_prompt_open_and_explicit_retry_creates_fresh_challenge"
+      ]
+    },
+    "claim-2042-zero-leak": {
+      "statement": "TOTP setup keys (otpauth://, base32 secrets), QR payloads, one-time codes, session tokens, and refresh material are never emitted in terminal transcripts, agent messages, logs, error strings, or JSON diagnostics.",
+      "falsifier": "Any unit or integration test finds otpauth://, synthetic base32 secret, QR SVG, 6-digit OTP code, bearer/DPoP token, JWT, or refresh token in stdout, stderr, formatted error, or JSON diagnostic.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_mfa.rs::tests::redacts_and_omits_all_totp_qr_otp_token_and_refresh_material",
+        "src/decapod/core/cloud_mfa.rs::tests::sanitize_diagnostic_strips_secret_urls_and_messages",
+        "tests/cloud_admin_boundary.rs::cloud_admin_mfa_handoff_omits_secrets_and_resumes_after_aal2_step_up",
+        "tests/cloud_dpop_e2e_1878.rs::cloud_mfa_first_time_browser_handoff_refreshes_aal2_and_resumes_with_zero_sqlite"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "cp-2042-00",
+      "summary": "chore(gov): record approved plan, trajectory, and claims (#2042)",
+      "input_digest": "sha256:29b6f63af5f2d10d6fafc674326611d342d8d02dd79c253a4b67eae5c0346c5e"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "cp-2042-23",
+      "summary": "chore(gov): record final spec reviews against refreshed projections (#2042)",
+      "input_digest": "sha256:5736cc5f19d59dd973ddf24fd3beb80f866b6291f71dc083902f59cbcf5a2608"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "cp-2042-merge",
+      "summary": "Merge origin/master into cloud-mfa-2042 (#2042)",
+      "input_digest": "sha256:f161eecb7aaa6f301e7b32f5959c6d78571d2ad60786d38416000d63d87175b3"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "cp-2042-final-spec-reviews",
+      "summary": "chore(govern): record final post-merge canonical spec reviews (#2042)",
+      "input_digest": "sha256:b0003a5a40893bdf5fe0a7cd5a1b72c30f68d57b01d85f8f2670da28bfb20ae2"
+    },
+    {
+      "id": "cp-2042-merge-01850",
+      "summary": "Merge origin/master (8fd6a0de1, v0.185.0) into cloud-mfa-2042 (#2042)",
+      "input_digest": "sha256:823fa4ed408f984f60797b5e86b9978686105faec8bd8d3e05b2d187ff112ac8"
+    },
+    {
+      "id": "cp-2042-pm01850-spec-reviews",
+      "summary": "chore(govern): record post-merge v0.185.0 canonical spec reviews (#2042)",
+      "input_digest": "sha256:14a337a725c6bd0c2fa11115d5ce783f5bb940d3393561627ff6bdf787ba3aa1"
+    },
+    {
+      "id": "cp-2042-pm01850-spec-reviews-v2",
+      "summary": "chore(govern): re-record canonical spec reviews after v0.185.0 Dockerfile pin (#2042)",
+      "input_digest": "sha256:7aa08b6b0d88d107f07cc758d6e7d8a0082aaf2c2d05503cfebdd46f83cf1b38"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1183,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Issue #2042: Complete Cloud authenticator setup without exposing setup keys in terminal output",
+      "refined_intent": "Issue #2042: Complete Cloud authenticator setup without exposing setup keys in terminal output",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,91 +1203,109 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Complete Cloud MFA step-up and first-time authenticator enrollment via first-party browser handoff with zero leakage of TOTP setup keys, QR payloads, one-time codes, session tokens, or refresh material; add masked interactive 6-digit code entry with open retry, fresh challenge on explicit retry, and ambiguous verification reconciliation; resume original decapod init or agent operations with repository-scoped access and zero local SQLite.",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
-        "decapod validate"
+        "decapod validate",
+        "cargo test --features supabase-cloud --lib core::cloud_mfa",
+        "cargo test --features supabase-cloud --test cloud_dpop_e2e_1878",
+        "cargo test --features supabase-cloud --test cloud_admin_boundary"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Updated ARCHITECTURE.md with Issue #2042 Cloud MFA browser-handoff architecture, AAL1-to-AAL2 session refresh flow in cloud_client.rs, masked interactive step-up transport in cloud_mfa.rs, and zero-SQLite resume boundaries, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
+          "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
+          "spec_material_hash": "ba8fb9c4f37524256249391a387d8d0db857ebaa2f1916ef7aeb456751b2751f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Updated INTERFACES.md with Issue #2042 sanitized CloudAuthDiagnostic surface, browser handoff URL validation, agent config-first/admin-first MFA recovery contracts, and masked interactive TOTP prompt/reconciliation contract, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
+          "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
+          "spec_material_hash": "c7605dbd000f1955da8e9f14e1ca28922fa8a1b9e48cb0c90f7c3abf55577884"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Updated OPERATIONS.md with Issue #2042 interactive browser MFA completion and inline polling in decapod init/cloud login, agent operation-id resumption, expired/rejected code retry, and ambiguous verification reconciliation, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
+          "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
+          "spec_material_hash": "c90b8a912bebef37cd360c8172b3131311e10cc8ebf805e638cea59fd95f0249"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Updated SECURITY.md with Issue #2042 terminal secret-non-exposure invariant, otpauth/base32/QR/OTP/token redaction and JSON omission rules, zeroizing MfaCode handling, and negative assertions, reconciled onto origin/master 8fd6a0de1 (v0.185.0) including v0.185.0 Dockerfile pin.",
+          "reviewed_code_fingerprint": "0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812",
+          "reviewed_diff_fingerprint": "aaa1fdbb5a0694a07141407fe88420c7b84d6d5282ffd181001705fa0bea85e4",
+          "spec_material_hash": "4330f37dc288f881c6fb699c196a392a7960cb3e6b3d7256bdbf00349ae3cf77"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Issue #2042: Complete Cloud authenticator setup without exposing setup keys in terminal output",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "bugs_01m9hhpvtwjjrgwc"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1796995957Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:0020bfb75750ea44aba40a86f45b24b2ebe7a7d9576b06d176c41faad8db6576",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_clippy_default",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo_clippy_supabase_cloud",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "integration_cloud_admin_boundary",
+          "status": "passed"
+        },
+        {
+          "name": "integration_cloud_dpop_e2e_1878",
+          "status": "passed"
+        },
+        {
+          "name": "unit_cloud_mfa",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9HHZVFR2F03DERCW55WH69X",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1256,22 +1314,46 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9HHZVFR2F03DERCW55WH69X": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9HHZVFR2F03DERCW55WH69X",
+            "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "cargo fmt --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_session.rs",
+                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/lib.rs",
+                  "tests/cloud_dpop_e2e_1878.rs",
+                  "tests/cloud_admin_boundary.rs",
+                  "src/decapod/core/cloud_mfa.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/lib.rs",
+                  "tests/cloud_dpop_e2e_1878.rs",
+                  "tests/cloud_admin_boundary.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo test --features supabase-cloud --lib core::cloud_mfa (9/9 passed); core::cloud_client (6/6 passed); core::cloud_admin (7/7 passed); tests/cloud_dpop_e2e_1878.rs (5/5 passed); tests/cloud_admin_boundary.rs (10/10 passed); cargo clippy --all-targets --features supabase-cloud -- -D warnings & default passed with zero warnings"
                 ],
                 "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
+                  "cargo_fmt_check",
+                  "cargo_clippy_supabase_cloud",
+                  "cargo_clippy_default",
+                  "unit_cloud_mfa",
+                  "integration_cloud_dpop_e2e_1878",
+                  "integration_cloud_admin_boundary"
                 ],
                 "scope": [
                   "root"
@@ -1283,16 +1365,43 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+      "declared_commands": [
+        "cargo clippy --all-targets -- -D warnings",
+        "cargo clippy --all-targets --features supabase-cloud -- -D warnings",
+        "cargo fmt --check",
+        "cargo test --features supabase-cloud --lib core::cloud_mfa",
+        "cargo test --features supabase-cloud --test cloud_admin_boundary",
+        "cargo test --features supabase-cloud --test cloud_dpop_e2e_1878"
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "destination": "pull request",
+      "evidence": [
+        "cargo test --features supabase-cloud --lib core::cloud_mfa (9/9 passed); core::cloud_client (6/6 passed); core::cloud_admin (7/7 passed); tests/cloud_dpop_e2e_1878.rs (5/5 passed); tests/cloud_admin_boundary.rs (10/10 passed); cargo clippy --all-targets --features supabase-cloud -- -D warnings & default passed with zero warnings"
+      ],
+      "inspected_files": [
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_session.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "tests/cloud_admin_boundary.rs",
+        "tests/cloud_dpop_e2e_1878.rs"
+      ],
+      "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_mfa.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "tests/cloud_admin_boundary.rs",
+        "tests/cloud_dpop_e2e_1878.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1300,10 +1409,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9HHZVFR2F03DERCW55WH69X",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "bugs_01m9hhpvtwjjrgwc",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

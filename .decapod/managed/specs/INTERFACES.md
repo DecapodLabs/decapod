@@ -1,3 +1,12 @@
+## Cloud MFA Browser Handoff, Masked Terminal Entry, and Sanitized Diagnostics (#2042)
+
+- **Core MFA API (`src/decapod/core/cloud_mfa.rs`)**: Exports `CLOUD_MFA_SETUP_URL`, `mfa_handoff_url(repo_slug)`, `validate_mfa_handoff_url(raw)`, `is_sensitive_mfa_key(key)`, `redact_mfa_text(raw)`, `omit_sensitive_mfa_json(value)`, `contains_sensitive_mfa_or_token_material(text)`, `sanitize_diagnostic(diagnostic)`, `MfaCode`, `MaskedCodeInput`, `read_masked_totp_code`, `read_masked_totp_code_tty`, `MfaAccountState`, `MfaChallenge`, `MfaVerifyError`, `MfaReconcileState`, `MfaStepUpOutcome`, `MfaStepUpTransport`, and `run_interactive_mfa_step_up`.
+- **Diagnostic & CLI contracts (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_admin.rs`, `src/decapod/core/todo.rs`, `src/decapod/lib.rs`)**:
+  - `CloudAuthDiagnostic::sanitized` and `DecapodError::Display` enforce zero emission of `otpauth://`, base32 setup keys, QR payloads, one-time codes, JWTs, bearer/DPoP tokens, and refresh tokens in terminal output, error messages, and JSON diagnostics (`print_cloud_auth_json_if_needed`).
+  - `diagnostic_for_status_code("mfa_step_up_required", repo_slug)` and `admin_transport_error_with_metadata` emit `status = "mfa_required"`, `error_code = "mfa_step_up_required"`, and validated first-party `authorization_url` (`https://decapodlabs.ai/signup/?step=mfa[&repo=...]`).
+  - `cloud_todo_diagnostic_with_auth` preserves validated `authorization_url` for `CloudAuthStatus::MfaRequired` alongside `operation_id` so agent-triggered `decapod todo add` resumes cleanly via `decapod cloud login --format json` and `--operation-id`.
+- **Regression coverage (`src/decapod/core/cloud_mfa.rs`, `tests/cloud_dpop_e2e_1878.rs`, `tests/cloud_admin_boundary.rs`)**: Exercises first-time browser handoff without secret leakage, masked 6-digit code entry with backspace, kept-open prompt on rejected/expired codes with fresh challenge on explicit `'r'` retry, ambiguous verification reconciliation before replay (verified, still-required, and fail-closed `OutcomeUnknown`), and end-to-end `decapod cloud login`, `decapod todo add --operation-id`, and `decapod cloud members assign` resumption with repository-scoped access and zero local SQLite creation.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3106,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `0d697d9816c73e681551546d200cdf3197196d017889e4adac82f9ce48cd3812`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

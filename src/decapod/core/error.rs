@@ -542,6 +542,12 @@ impl CloudAuthDiagnostic {
         }
         self
     }
+
+    /// Return a sanitized copy with any accidental TOTP setup keys, QR payloads,
+    /// one-time codes, session tokens, or refresh material removed or redacted.
+    pub fn sanitized(self) -> Self {
+        crate::core::cloud_mfa::sanitize_diagnostic(self)
+    }
 }
 
 /// Backend-neutral classification for failures that may cross the storage
@@ -652,6 +658,7 @@ impl fmt::Display for DecapodError {
             Self::SessionError(s) => write!(f, "Session error: {s}"),
             Self::CloudTodo(diagnostic) => write!(f, "{diagnostic}"),
             Self::CloudAuth(diagnostic) => {
+                let diagnostic = diagnostic.clone().sanitized();
                 write!(
                     f,
                     "Cloud authentication {:?}: {}",
