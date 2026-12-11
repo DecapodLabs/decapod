@@ -1131,6 +1131,11 @@
       "id": "chk-2239-final-governance",
       "summary": "chore(govern): record #2239 trajectory, spec reviews, supported claims, and final checkpoint",
       "input_digest": "sha256:36da0cd9b62f22086a172b27e2cabd7718933c9b169bd129d690c2d374c4d5e2"
+    },
+    {
+      "id": "merge-origin-master-v01850",
+      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) cleanly into #2239 observation qualification branch",
+      "input_digest": "sha256:b6452da14f02f769189b31230df33db050c5b61f989929c602159e40e69ea053"
     }
   ],
   "intents": {

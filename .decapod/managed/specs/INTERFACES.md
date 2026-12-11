@@ -11,6 +11,22 @@
   - Publishes the supported operation/capability matrix, minimal versioned read-side consumer example, explicitly separated unsupported paths, and pinned released `v0.183.0` (`a4f44db8...6d0e01`) black-box measurements.
   - Appends `issue_2239_candidate_a_historical_proof_preserved_after_head_moves_to_b_and_retirement`, `issue_2239_adversarial_binding_mismatch_matrix_same_sha_and_auth_without_execution`, `issue_2239_version_negotiation_scoped_identities_relationship_paths_and_capability_matrix`, and `issue_2239_local_and_cloud_profiles_no_implicit_fallback_nonmutating_and_budget` to the cataloged `tests/observability_projections.rs` integration suite.
 
+## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
+
+- **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
+  - Exports `BOUNDARY_DEFECT_SCHEMA` (`"decapod.boundary-defect-reconciliation.v1"`), `DEPENDENT_PROOF_INVALIDATION_SCHEMA` (`"decapod.dependent-proof-invalidation.v1"`), and `LIFECYCLE_ASSESSMENT_SCHEMA` (`"decapod.lifecycle-state-assessment.v1"`).
+  - Defect disposition types & evaluators: `DefectScopeDisposition`, `DefectBoundaryKind`, `DefectHandoffState`, `AuthorizedTradeoff`, `DefectImpactAssessment`, `DefectDispositionRecord`, `DefectAttemptedAction`, `BoundaryReconciliationRequest`, `BoundaryReconciliationRejectionCode`, `BoundaryHandoffPacket`, `BoundaryReconciliationReceipt`, `BoundaryReconciliationVerdict`, `evaluate_defect_reconciliation`, `reconcile_owner_handoff`, and `record_governed_plan_defect_disposition`.
+  - Dependent proof invalidation types & evaluators: extends `InvalidationReason` with `DependencyRevisionChanged`, `ObservationChanged`, `ContractOrSpecRevised`, and `OwningBoundaryDefectOpen`; adds `DependencyProofBinding`, `CurrentDependencyRevision`, `DependentProofRecord`, `DependencyDriftDetail`, `InvalidatedProofEntry`, `DependentProofInvalidationReport`, `evaluate_dependent_proof_invalidation`, and `apply_dependent_invalidation_to_ledger`.
+  - Governed lifecycle assessment types & evaluators: `LifecycleFindingKind`, `LifecycleFinding`, `LifecycleAssessmentReport`, `assess_governed_plan_lifecycle_at`, and `assess_obligation_lifecycle`.
+- **Additive optional fields on existing governance artifacts (`src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`)**: Adds `#[serde(default, skip_serializing_if = "Vec::is_empty")]` fields `GovernedPlan.defect_dispositions`, `TrajectoryArtifact.defect_dispositions`, and `TrajectoryArtifact.dependent_proofs`, plus `TrajectoryArtifact::evaluate_dependent_proofs`, preserving byte-identical serialization for artifacts without defect/dependency records.
+- **Verification (`tests/obligation_ledger_tests.rs`, `tests/unit/plan_governance_tests.rs`)**: Regression coverage across local custody repair, cross-boundary handoff and authority guardrails, direct and transitive dependent proof invalidation with unrelated-proof preservation, trajectory observation invalidation, and contradictory/delayed/advisory lifecycle recovery.
+
+## Native Local WebAuthn Approval CLI & `v2` Receipt Contract (#2294)
+
+- **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Request`)**: Adds `decapod govern policy request [--transition-id <64-hex>] [--scope <scope>] [--rationale <text>] [--consequences <text>] [--expires-in-seconds <secs>] [--timeout-seconds <secs>] [--bind-port <port>] [--no-browser] [--format text|json]`, executable by any `basic`-trust agent. Emits the approval URL (`http://localhost:<port>/approve/<request-id>` plus `ssh -L` hint when headless) to stderr, blocks up to `timeout_seconds`, verifies the WebAuthn `UV=1` assertion fail-closed, consumes it into `approvals`/`events`, and emits `ConsumedTransitionReceipt` (`authority_basis = "webauthn_user_verified_receipt"`, `human_decision_maker = "webauthn:<key_id>"`).
+- **Receipt & trust-store schemas (`src/decapod/core/local_approval.rs`, `src/decapod/core/repository_policy_approval.rs`)**: Extends `decapod.repository-policy-signers.v1` with optional `webauthn_keys` (`WebAuthnSignerKey { credential_id, public_key_hex, rp_id, sign_count, enrolled_at }`) and supports `decapod.repository-policy-approval.v2` (`WebAuthnSignedApproval`) in both `decapod govern policy request` and `decapod govern policy consume --receipt <path-or-json>`.
+- **Diagnostics & docs (`src/decapod/core/repository_profile.rs`, `docs/agent/{repository-readiness,error-recovery}.md`, `tests/plugins/policy.rs`)**: `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` guides agents to `decapod govern policy request` alongside `decapod govern policy consume`, verified by `local_webauthn_approval_ceremony_enrolls_verifies_consumes_and_rejects_forgeries_2294`.
+
 ## Local Store Read Contention Diagnostics & Grant Rejection Contract (#2340)
 
 - **Core DB helper (`src/decapod/core/db.rs`)**: Exposes `pub const LOCAL_READ_CONTENTION_CODE: &str = "LOCAL_STORE_READ_CONTENTION"`, `pub const DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT: Duration`, `pub fn is_local_store_read_contention(&DecapodError) -> bool`, and `pub fn with_local_readonly_bounded<T, F>(db_path, timeout, operation, retry_guidance, f) -> Result<T, DecapodError>`.
@@ -3094,8 +3110,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e009628702335ef18263a6d2f6aa98cf5d30225f98d58cb898b4b30a43b5aac7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
+- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3304,3 +3320,10 @@ A successful `validate.run` returns the verified Local scope as
 scopes prove the accepted repository contract and return
 `publication_ready: false`. The same Local scope appears in the direct
 CLI validation report.
+
+## Autonomous repository contract transition interfaces (#2294, #1949)
+
+- **Removed CLI surface:** `decapod govern policy request` (`PolicyCommand::Request` and `request_local_transition_approval_in_workspace` in `src/decapod/plugins/policy.rs`) and `src/decapod/core/local_approval.rs` are removed.
+- **Transition adjudication surface (`src/decapod/core/repository_profile.rs`):** Exposes `pub enum TransitionExecutionMode { BaseVerifierIntact, DualRootRequired { base_verifier_paths, overlay_package_json_scripts } }` and `verify_accepted_transition_mode(...)` (wrapped by `verify_accepted_transition(...)`).
+- **Dual-root execution and guidance surface (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/native_proof/snapshot.rs`):** `CurrentProject::dual_root_verification` (`Option<DualRootBaseVerification>`) drives `execute_dual_root_base_verifiers` and `overlay_accepted_base_verifiers`, emitting blocker code `ACCEPTED_BASE_VERIFIER_FAILED` and `ValidationGuidance::for_repository_contract_repair()` (`next_action: "repair_repository_contract_and_revalidate"`) instead of human-ceremony prompts.
+- **RPC, recovery, and projection surfaces (`src/decapod/core/rpc.rs`, `src/decapod/core/recovery_plan.rs`, `src/decapod/core/projection.rs`):** `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` and `ACCEPTED_BASE_VERIFIER_FAILED` classify as autonomously repairable contract/validation failures rather than `AuthorityRequired` / `MissingHumanAuthority` blocks.

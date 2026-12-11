@@ -264,6 +264,8 @@ base_branch = "master"
         },
         custody,
         execution_checkpoints: vec![],
+        defect_dispositions: vec![],
+        dependent_proofs: vec![],
         artifact_hash: String::new(),
     };
     traj.artifact_hash = traj.computed_hash_hex().unwrap();
