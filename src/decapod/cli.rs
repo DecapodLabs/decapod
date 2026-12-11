@@ -253,6 +253,27 @@ pub(crate) enum WorkspaceCommand {
         #[clap(long)]
         json: bool,
     },
+    /// Preview or deterministically recover managed spec projection and governance conflicts against the accepted base (#2108)
+    Reconcile {
+        /// Preview reconciliation conflicts without mutating Git objects, index, or working tree (default unless --apply is set)
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Apply deterministic projection-only reconciliation against the accepted base
+        #[clap(long)]
+        apply: bool,
+        /// Record a governed merge checkpoint and create the merge commit after --apply succeeds
+        #[clap(long, requires = "apply")]
+        commit: bool,
+        /// Explicit base branch or ref to reconcile against (defaults to configured repo base branch)
+        #[clap(long = "base-branch")]
+        base_branch: Option<String>,
+        /// Optional explicit checkpoint ID to use with --commit
+        #[clap(long = "checkpoint-id", requires = "commit")]
+        checkpoint_id: Option<String>,
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+    },
 }
 
 #[derive(clap::Args, Debug)]

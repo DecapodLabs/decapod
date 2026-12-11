@@ -1,5 +1,11 @@
 # Operations
 
+## Recovering Managed Spec Projection Conflicts After an Accepted Merge (#2108)
+
+- **Preview before mutating**: Inside a claimed isolated worktree, run `decapod workspace reconcile --dry-run --json` (or RPC `workspace.reconcile` with `{"dry_run": true}`) after fetching the updated accepted base. Preview leaves Git objects, the index, and the working tree untouched and classifies every conflicting path by family (`managed_spec_projection`, `authored_spec_review`, `managed_spec_manifest`, `governance_lineage`, `reviewed_configuration`, `source_conflict`).
+- **Deterministic projection-only recovery**: When preview reports `status = "recoverable_projection_only"`, run `decapod workspace reconcile --apply --commit --json` (or omit `--commit` to inspect staged changes with `MERGE_HEAD` active before recording a checkpoint and committing). Recovery replays `governance_document::reconcile_merge` and `project_specs::refresh_specs_from_codebase`, retains both branches' authored prose and signed parent commits, reports each step in `completed_steps` (and failed-step context if interrupted by contention), and surfaces any post-merge `STALE_SPEC_REVIEW` / `SPEC_REVIEW_REQUIRED` obligation.
+- **Post-reconciliation completion**: Re-review affected canonical specs against the current merged bytes via `decapod govern plan review-spec`, record a checkpoint and commit `.decapod/governance.json`, and run `decapod validate` against the exact new candidate head and accepted base before publication. When preview reports `manual_resolution_required` or `RECONCILE_BASE_ADVANCED`, resolve overlapping authored text, reviewed configuration drift, or source conflicts explicitly and re-preview.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -599,8 +605,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `df54b296155b898ce65ca394899cd290cc943c19a44dee70f1755163efbf07a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

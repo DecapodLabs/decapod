@@ -1,3 +1,8 @@
+## Fail-Closed Boundaries for Managed Spec Projection Reconciliation (#2108)
+
+- **Zero side effects on preview and refusal (`src/decapod/core/workspace_reconcile.rs`)**: `preview_branch_reconciliation` confines synthesized `git merge-tree` objects to a disposable scratch `GIT_OBJECT_DIRECTORY` with a C-quoted `info/alternates` pointer so neither Git loose objects nor the index or checkout change. `apply_workspace_reconciliation` refuses protected branches, non-worktree checkouts, active merges (`RECONCILE_MERGE_ALREADY_IN_PROGRESS`), dirty worktrees (`RECONCILE_DIRTY_WORKTREE`), and any non-projection blocking conflict (`RECONCILE_MANUAL_RESOLUTION_REQUIRED`) before mutating Git state, and runs `git merge --abort` on any unexpected unmerged path (`RECONCILE_UNEXPECTED_CONFLICT`) or concurrent accepted-base advance (`RECONCILE_BASE_ADVANCED`).
+- **Explicit resolution required for authority, policy, and authored overlap**: Overlapping authored living-spec prose (`authored_spec_review`), non-regular file modes or deletions (`ls-tree` requires `100644 blob `), reviewed configuration or proof-inventory/protection-policy conflicts (`.decapod/config.toml`, `.decapod/OVERRIDE.md` classified as `reviewed_configuration`), source conflicts (`source_conflict`), and incompatible governance lineage/policy (`preview_reconcile_merge` failure) are never auto-resolved. Recovery never rewrites or erases prior signed commits or checkpoints, never promotes stale or failed validation receipts, and always surfaces `STALE_SPEC_REVIEW` / `SPEC_REVIEW_REQUIRED` so publication still requires fresh exact-head, exact-base validation and independent GitHub approval.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1779,8 +1784,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `df54b296155b898ce65ca394899cd290cc943c19a44dee70f1755163efbf07a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

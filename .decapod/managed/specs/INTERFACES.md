@@ -1,3 +1,10 @@
+## Managed Spec Projection Reconciliation CLI & RPC Contracts (#2108)
+
+- **CLI (`src/decapod/cli.rs::WorkspaceCommand::Reconcile`, `src/decapod/lib.rs`)**: Adds `decapod workspace reconcile [--dry-run] [--apply [--commit [--checkpoint-id <ID>]]] [--base-branch <BASE>] [--json]`. Defaults to read-only `--dry-run` preview unless `--apply` is specified (`--dry-run` overrides `--apply`). Emits structured `WorkspaceReconciliationReport::Preview` (`status`: `up_to_date | clean | recoverable_projection_only | manual_resolution_required`, immutable `head_commit`, `base_commit`, `merge_base`, per-path `MergeConflictFamily`, `recoverable_paths`, `blocking_paths`, `mutated: false`) or `WorkspaceReconciliationReport::Applied` (`completed_steps`, `recovered_spec_paths`, `refreshed_manifest`, `governance_reconciled`, `merge_committed`, `checkpoint_id`, `spec_review`, and `next_required_steps`).
+- **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Registers `workspace.reconcile` (`session_required = true`, `read_only = false`, worktree-gated via `enforce_worktree_requirement_for_rpc_in_dir`, dispatched to `rpc_handlers::handle_workspace_reconcile`) in `RPC_OPS`, `static_capabilities()`, and `is_workspace_file_operation`.
+- **Merge preflight diagnostics (`src/decapod/core/workspace.rs::check_merge_conflicts_for_branch`, `src/decapod/core/workspace_reconcile.rs::format_preflight_conflict_error`)**: Emits exact immutable `head` and `base` commit SHAs alongside typed conflict lines (`managed_spec_projection`, `authored_spec_review`, `managed_spec_manifest`, `governance_lineage`, `reviewed_configuration`, `source_conflict`, `manual_review`) and surfaces `decapod workspace reconcile --apply` when all conflicts are projection-only.
+- **Verification (`tests/unit/core/workspace_tests.rs`, `tests/merged_governance_journal_1780.rs`)**: Covers all six conflict families, zero object/index/worktree mutation (including linked worktrees with spaces), disjoint vs overlapping 3-way managed spec merge, two-workstream accepted-merge recovery with `verify-checkpoints` proof and `STALE_SPEC_REVIEW` surfacing, refusal without mutation on authored spec overlap and `.decapod/config.toml` conflicts, and concurrent accepted-base advance detection.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3097,8 +3104,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `df54b296155b898ce65ca394899cd290cc943c19a44dee70f1755163efbf07a9`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (304 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

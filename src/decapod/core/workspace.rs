@@ -2211,45 +2211,25 @@ pub fn check_merge_conflicts(repo_root: &Path, base_branch: &str) -> Result<(), 
 }
 
 /// Check a named local branch against the configured base without checking it out.
+///
+/// Uses a disposable scratch `GIT_OBJECT_DIRECTORY` via
+/// [`crate::core::workspace_reconcile::preview_branch_reconciliation`] so the
+/// repository's object store, index, and worktree stay intact, and classifies
+/// each conflicting path by its reconciliation family.
 pub fn check_merge_conflicts_for_branch(
     repo_root: &Path,
     base_branch: &str,
     head_branch: &str,
 ) -> Result<(), DecapodError> {
-    let base_ref = base_ref_for_branch(repo_root, base_branch).ok_or_else(|| {
-        DecapodError::ValidationError(format!(
-            "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_BASE_REF_MISSING severity=transient auto_remediable=true audience=agent agent_action=\"fetch the configured base branch, then rerun publication\" user_note=\"The configured PR base is not available in local Git metadata.\"\nCannot preflight merge conflicts: base branch '{base_branch}' is missing locally. Fetch origin/{base_branch} and retry."
-        ))
-    })?;
-    let output = Command::new("git")
-        .args([
-            "-C",
-            repo_root.to_str().unwrap_or("."),
-            "merge-tree",
-            "--write-tree",
-            &base_ref,
-            head_branch,
-        ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .map_err(DecapodError::IoError)?;
-    if output.status.success() {
+    let preview = crate::core::workspace_reconcile::preview_branch_reconciliation(
+        repo_root,
+        base_branch,
+        head_branch,
+    )?;
+    if preview.conflicts.is_empty() {
         return Ok(());
     }
-
-    let details = format!(
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let details = details
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .take(20)
-        .collect::<Vec<_>>()
-        .join("\\n");
-    Err(DecapodError::ValidationError(format!(
-        "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_MERGE_CONFLICT severity=blocking auto_remediable=true audience=agent agent_action=\"rebase or merge {base_branch} into the feature branch, resolve conflicts, rerun validation, and retry publication\" user_note=\"The feature branch cannot be safely proposed against the configured base branch.\"\nMerge conflict preflight failed for '{head_branch}' against '{base_ref}'.\n{details}"
-    )))
+    Err(crate::core::workspace_reconcile::format_preflight_conflict_error(&preview))
 }
 
 fn current_branch(repo_root: &Path) -> Result<String, DecapodError> {

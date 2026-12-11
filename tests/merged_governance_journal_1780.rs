@@ -594,3 +594,536 @@ fn cli_reconcile_merge_never_promotes_failed_or_missing_proof_and_refuses_confli
     );
     git(&wt, &["merge", "--abort"]);
 }
+
+impl TestRepo {
+    fn new_with_specs() -> Self {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path().to_path_buf();
+        git(&root, &["init", "-b", "master"]);
+        git(&root, &["config", "user.name", "Test User"]);
+        git(&root, &["config", "user.email", "test@example.invalid"]);
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::write(root.join("README.md"), "# test\n").unwrap();
+        fs::write(root.join("src/lib.rs"), "pub fn base() -> u32 { 1 }\n").unwrap();
+        git(&root, &["add", "README.md", "src/lib.rs"]);
+        git(&root, &["commit", "-m", "initial"]);
+
+        let init_out = cli(
+            &root,
+            ACTOR,
+            None,
+            &[
+                "init",
+                "--force",
+                "--no-ci",
+                "--no-container-workspaces",
+                "--product-name",
+                "reconcile-fixture",
+                "--product-summary",
+                "Fixture repository for managed spec projection reconciliation tests.",
+            ],
+        );
+        assert!(
+            init_out.status.success(),
+            "decapod init failed: {}",
+            String::from_utf8_lossy(&init_out.stderr)
+        );
+        let existing_gi = fs::read_to_string(root.join(".gitignore")).unwrap_or_default();
+        if !existing_gi.contains(".decapod/data/") {
+            fs::write(
+                root.join(".gitignore"),
+                format!(
+                    "{existing_gi}\n.decapod/data/\n.decapod/managed/governance-document.lock\n"
+                ),
+            )
+            .unwrap();
+        }
+        let existing_cfg =
+            fs::read_to_string(root.join(".decapod/config.toml")).unwrap_or_default();
+        if !existing_cfg.contains("[workspace]") {
+            fs::write(
+                root.join(".decapod/config.toml"),
+                format!("{existing_cfg}\n[workspace]\nmin_free_bytes = 1\n"),
+            )
+            .unwrap();
+        }
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-m", "chore: decapod init with specs"]);
+
+        let session_out = cli(&root, ACTOR, None, &["session", "acquire"]);
+        assert!(
+            session_out.status.success(),
+            "session acquire failed: {} {}",
+            String::from_utf8_lossy(&session_out.stdout),
+            String::from_utf8_lossy(&session_out.stderr)
+        );
+        let session_text = String::from_utf8_lossy(&session_out.stdout);
+        let password = session_text
+            .lines()
+            .find_map(|line| {
+                line.trim()
+                    .strip_prefix("Password:")
+                    .map(|p| p.trim().to_string())
+            })
+            .unwrap_or_else(|| {
+                let parsed: Value = serde_json::from_str(&session_text).unwrap();
+                parsed["password"].as_str().unwrap().to_string()
+            });
+
+        let base_commit = git(&root, &["rev-parse", "HEAD"]);
+        Self {
+            _root: dir,
+            root_path: root,
+            password,
+            base_commit,
+        }
+    }
+}
+
+fn record_canonical_spec_reviews(wt: &Path, password: &str, updated_spec: &str) {
+    for path in [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+    ] {
+        let disposition = if path == updated_spec {
+            "updated"
+        } else {
+            "unchanged-with-reason"
+        };
+        let reason =
+            format!("Reviewed {path} against current candidate code bytes for #2108 fixture.");
+        let out = cli(
+            wt,
+            ACTOR,
+            Some(password),
+            &[
+                "govern",
+                "plan",
+                "review-spec",
+                "--path",
+                path,
+                "--disposition",
+                disposition,
+                "--reason",
+                &reason,
+            ],
+        );
+        assert!(
+            out.status.success(),
+            "review-spec {path} failed: {} {}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+
+#[test]
+fn cli_workspace_reconcile_recovers_two_workstream_projection_conflicts_and_surfaces_stale_spec_review()
+ {
+    let repo = TestRepo::new_with_specs();
+
+    // Workstream A (will be accepted onto master first)
+    let task_a = repo.add_and_claim_todo("Workstream A architecture change (#2108)");
+    let branch_a = format!("agent/{ACTOR}/{task_a}-workstream-a");
+    let wt_a = repo.ensure_worktree(&branch_a);
+    git(&wt_a, &["config", "user.name", "Test User"]);
+    git(&wt_a, &["config", "user.email", "test@example.invalid"]);
+    fs::write(wt_a.join("src/alpha.rs"), "pub fn alpha() -> u32 { 10 }\n").unwrap();
+    let arch_path = wt_a.join(".decapod/managed/specs/ARCHITECTURE.md");
+    let arch_body = fs::read_to_string(&arch_path).unwrap();
+    fs::write(
+        &arch_path,
+        arch_body.replacen(
+            "<!-- decapod:codebase-attestation:start -->",
+            "## Workstream A Component\nWorkstream A authored architecture contract.\n\n<!-- decapod:codebase-attestation:start -->",
+            1,
+        ),
+    )
+    .unwrap();
+    let refresh_a = cli(
+        &wt_a,
+        ACTOR,
+        Some(&repo.password),
+        &["rpc", "--op", "specs.refresh", "--params", "{}"],
+    );
+    assert!(
+        refresh_a.status.success(),
+        "specs.refresh A failed: {}",
+        String::from_utf8_lossy(&refresh_a.stderr)
+    );
+    record_canonical_spec_reviews(
+        &wt_a,
+        &repo.password,
+        ".decapod/managed/specs/ARCHITECTURE.md",
+    );
+    let sha_a = commit_checkpoint(
+        &wt_a,
+        &repo.password,
+        "ckpt-ws-a-2108",
+        "Workstream A implementation and architecture spec",
+    );
+
+    // Workstream B (independent concurrent branch from original master)
+    let task_b = repo.add_and_claim_todo("Workstream B operations change (#2108)");
+    let branch_b = format!("agent/{ACTOR}/{task_b}-workstream-b");
+    let wt_b = repo.ensure_worktree(&branch_b);
+    git(&wt_b, &["config", "user.name", "Test User"]);
+    git(&wt_b, &["config", "user.email", "test@example.invalid"]);
+    fs::write(wt_b.join("src/beta.rs"), "pub fn beta() -> u32 { 20 }\n").unwrap();
+    let ops_path = wt_b.join(".decapod/managed/specs/OPERATIONS.md");
+    let ops_body = fs::read_to_string(&ops_path).unwrap();
+    fs::write(
+        &ops_path,
+        ops_body.replacen(
+            "<!-- decapod:codebase-attestation:start -->",
+            "## Workstream B Runbook\nWorkstream B authored operations contract.\n\n<!-- decapod:codebase-attestation:start -->",
+            1,
+        ),
+    )
+    .unwrap();
+    let refresh_b = cli(
+        &wt_b,
+        ACTOR,
+        Some(&repo.password),
+        &["rpc", "--op", "specs.refresh", "--params", "{}"],
+    );
+    assert!(
+        refresh_b.status.success(),
+        "specs.refresh B failed: {}",
+        String::from_utf8_lossy(&refresh_b.stderr)
+    );
+    record_canonical_spec_reviews(
+        &wt_b,
+        &repo.password,
+        ".decapod/managed/specs/OPERATIONS.md",
+    );
+    let sha_b = commit_checkpoint(
+        &wt_b,
+        &repo.password,
+        "ckpt-ws-b-2108",
+        "Workstream B implementation and operations spec",
+    );
+
+    // Accept Workstream A onto master
+    git(&repo.root_path, &["merge", "--ff-only", &sha_a]);
+    let accepted_master = git(&repo.root_path, &["rev-parse", "HEAD"]);
+    assert_eq!(accepted_master, sha_a);
+
+    // 1. Read-only preview in Workstream B must report only projection/governance
+    //    conflicts and leave Git objects, index, and worktree untouched.
+    let before_objects = git(&wt_b, &["count-objects", "-v"]);
+    let before_index = git(&wt_b, &["ls-files", "--stage"]);
+    let preview = success_json(cli(
+        &wt_b,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "workspace",
+            "reconcile",
+            "--dry-run",
+            "--base-branch",
+            "master",
+            "--json",
+        ],
+    ));
+    assert_eq!(preview["outcome"], "preview", "{preview:?}");
+    assert_eq!(
+        preview["status"], "recoverable_projection_only",
+        "{preview:?}"
+    );
+    assert_eq!(preview["auto_recoverable"], true, "{preview:?}");
+    assert_eq!(preview["mutated"], false, "{preview:?}");
+    assert_eq!(preview["head_commit"], sha_b);
+    assert_eq!(preview["base_commit"], accepted_master);
+    assert_eq!(preview["blocking_paths"], json!([]), "{preview:?}");
+    let families: Vec<&str> = preview["conflicts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["family"].as_str().unwrap())
+        .collect();
+    assert!(
+        families.contains(&"managed_spec_projection"),
+        "expected managed_spec_projection in {families:?}"
+    );
+    assert!(
+        families.contains(&"managed_spec_manifest"),
+        "expected managed_spec_manifest in {families:?}"
+    );
+    assert!(
+        families.contains(&"governance_lineage"),
+        "expected governance_lineage in {families:?}"
+    );
+    assert_eq!(git(&wt_b, &["count-objects", "-v"]), before_objects);
+    assert_eq!(git(&wt_b, &["ls-files", "--stage"]), before_index);
+    assert!(git(&wt_b, &["status", "--porcelain"]).is_empty());
+
+    // 1b. RPC surface returns matching read-only preview structurally.
+    let rpc_preview = success_json(cli(
+        &wt_b,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "rpc",
+            "--op",
+            "workspace.reconcile",
+            "--params",
+            r#"{"dry_run":true,"base_branch":"master"}"#,
+        ],
+    ));
+    assert_eq!(rpc_preview["success"], true, "{rpc_preview:?}");
+    assert_eq!(
+        rpc_preview["result"]["status"],
+        "recoverable_projection_only"
+    );
+
+    // 2. Apply deterministic projection-only reconciliation with --commit.
+    let applied = success_json(cli(
+        &wt_b,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "workspace",
+            "reconcile",
+            "--apply",
+            "--commit",
+            "--base-branch",
+            "master",
+            "--json",
+        ],
+    ));
+    assert_eq!(applied["outcome"], "applied", "{applied:?}");
+    assert_eq!(applied["merge_committed"], true, "{applied:?}");
+    assert_eq!(applied["governance_reconciled"], true, "{applied:?}");
+    assert_eq!(applied["refreshed_manifest"], true, "{applied:?}");
+    assert_eq!(
+        applied["spec_review"]["fresh"], false,
+        "inherited code changes must surface STALE_SPEC_REVIEW: {applied:?}"
+    );
+    assert!(
+        applied["spec_review"]["stale_or_missing_reason"]
+            .as_str()
+            .unwrap_or("")
+            .contains("STALE_SPEC_REVIEW"),
+        "expected STALE_SPEC_REVIEW diagnostic: {applied:?}"
+    );
+    let step_names: Vec<&str> = applied["completed_steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["step"].as_str().unwrap())
+        .collect();
+    for required_step in [
+        "preflight_preview",
+        "git_merge_start",
+        "recover_managed_specs",
+        "reconcile_governance_journal",
+        "refresh_managed_specs",
+        "verify_base_unchanged",
+        "checkpoint_and_commit",
+        "inspect_spec_reviews",
+    ] {
+        assert!(
+            step_names.contains(&required_step),
+            "missing completed step {required_step} in {step_names:?}"
+        );
+    }
+
+    // Both branches' authored source files and authored living specs are retained.
+    assert!(wt_b.join("src/alpha.rs").is_file());
+    assert!(wt_b.join("src/beta.rs").is_file());
+    let merged_arch =
+        fs::read_to_string(wt_b.join(".decapod/managed/specs/ARCHITECTURE.md")).unwrap();
+    let merged_ops = fs::read_to_string(wt_b.join(".decapod/managed/specs/OPERATIONS.md")).unwrap();
+    assert!(merged_arch.contains("Workstream A authored architecture contract."));
+    assert!(merged_ops.contains("Workstream B authored operations contract."));
+
+    // Checkpoint history remains proven against the new accepted master.
+    let reconciled_head = applied["resulting_head_commit"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let verify_report = success_json(cli(
+        &wt_b,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "govern",
+            "artifacts",
+            "verify-checkpoints",
+            "--base-branch",
+            &accepted_master,
+            "--head-ref",
+            &reconciled_head,
+            "--target-base",
+            "master",
+            "--format",
+            "json",
+        ],
+    ));
+    assert_eq!(verify_report["disposition"], "proven", "{verify_report:?}");
+    assert_eq!(verify_report["history_proven"], true, "{verify_report:?}");
+
+    // 3. Concurrent base advance: master advances again; preview reports the new base SHA.
+    fs::write(
+        repo.root_path.join("src/gamma.rs"),
+        "pub fn gamma() -> u32 { 30 }\n",
+    )
+    .unwrap();
+    git(&repo.root_path, &["add", "src/gamma.rs"]);
+    git(
+        &repo.root_path,
+        &["commit", "-m", "chore: concurrent master advance"],
+    );
+    let advanced_master = git(&repo.root_path, &["rev-parse", "HEAD"]);
+    let after_advance = success_json(cli(
+        &wt_b,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "workspace",
+            "reconcile",
+            "--dry-run",
+            "--base-branch",
+            "master",
+            "--json",
+        ],
+    ));
+    assert_eq!(after_advance["base_commit"], advanced_master);
+    assert_eq!(after_advance["head_commit"], reconciled_head);
+    assert_eq!(after_advance["status"], "clean");
+}
+
+#[test]
+fn cli_workspace_reconcile_refuses_authored_spec_overlap_and_reviewed_config_without_mutation() {
+    let repo = TestRepo::new_with_specs();
+
+    let task = repo.add_and_claim_todo("Conflicting authored spec and config (#2108)");
+    let branch = format!("agent/{ACTOR}/{task}-conflict-branch");
+    let wt = repo.ensure_worktree(&branch);
+    git(&wt, &["config", "user.name", "Test User"]);
+    git(&wt, &["config", "user.email", "test@example.invalid"]);
+
+    // Candidate edits line 1 of INTERFACES.md and protection policy in config.toml
+    let iface_path = wt.join(".decapod/managed/specs/INTERFACES.md");
+    let orig_iface = fs::read_to_string(&iface_path).unwrap();
+    fs::write(
+        &iface_path,
+        format!("# Candidate Interface Contract\n{orig_iface}"),
+    )
+    .unwrap();
+    let cfg_path = wt.join(".decapod/config.toml");
+    let orig_cfg = fs::read_to_string(&cfg_path).unwrap();
+    fs::write(
+        &cfg_path,
+        format!("{orig_cfg}\n# candidate policy review marker\n"),
+    )
+    .unwrap();
+    commit_checkpoint(
+        &wt,
+        &repo.password,
+        "ckpt-conflict-candidate",
+        "Candidate interface and config edits",
+    );
+
+    // Master makes an overlapping edit to INTERFACES.md line 1 and config.toml
+    let root_iface = repo.root_path.join(".decapod/managed/specs/INTERFACES.md");
+    fs::write(
+        &root_iface,
+        format!("# Accepted Master Interface Contract\n{orig_iface}"),
+    )
+    .unwrap();
+    let root_cfg = repo.root_path.join(".decapod/config.toml");
+    fs::write(
+        &root_cfg,
+        format!("{orig_cfg}\n# accepted master policy review marker\n"),
+    )
+    .unwrap();
+    git(
+        &repo.root_path,
+        &[
+            "add",
+            ".decapod/managed/specs/INTERFACES.md",
+            ".decapod/config.toml",
+        ],
+    );
+    git(
+        &repo.root_path,
+        &[
+            "commit",
+            "-m",
+            "chore: overlapping interface and config on master",
+        ],
+    );
+
+    let before_objects = git(&wt, &["count-objects", "-v"]);
+    let before_index = git(&wt, &["ls-files", "--stage"]);
+    let before_head = git(&wt, &["rev-parse", "HEAD"]);
+
+    let preview = success_json(cli(
+        &wt,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "workspace",
+            "reconcile",
+            "--dry-run",
+            "--base-branch",
+            "master",
+            "--json",
+        ],
+    ));
+    assert_eq!(
+        preview["status"], "manual_resolution_required",
+        "{preview:?}"
+    );
+    assert_eq!(preview["auto_recoverable"], false, "{preview:?}");
+    assert!(
+        preview["blocking_paths"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p == ".decapod/managed/specs/INTERFACES.md"),
+        "{preview:?}"
+    );
+    assert!(
+        preview["blocking_paths"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p == ".decapod/config.toml"),
+        "{preview:?}"
+    );
+
+    let err = failure_text(cli(
+        &wt,
+        ACTOR,
+        Some(&repo.password),
+        &[
+            "workspace",
+            "reconcile",
+            "--apply",
+            "--base-branch",
+            "master",
+        ],
+    ));
+    assert!(
+        err.contains("RECONCILE_MANUAL_RESOLUTION_REQUIRED"),
+        "{err}"
+    );
+    assert!(err.contains("authored_spec_review"), "{err}");
+    assert!(err.contains("reviewed_configuration"), "{err}");
+
+    // Zero Git mutations occurred on refusal.
+    assert_eq!(git(&wt, &["rev-parse", "HEAD"]), before_head);
+    assert_eq!(git(&wt, &["count-objects", "-v"]), before_objects);
+    assert_eq!(git(&wt, &["ls-files", "--stage"]), before_index);
+    assert!(git(&wt, &["status", "--porcelain"]).is_empty());
+    assert!(
+        !git_raw(&wt, &["rev-parse", "--verify", "MERGE_HEAD"])
+            .status
+            .success()
+    );
+}

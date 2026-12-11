@@ -1748,6 +1748,14 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "workspace.reconcile".to_string(),
+                description:
+                    "Preview or recover managed spec projection and governance conflicts against the accepted base"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
                 name: "eval.gate".to_string(),
                 description: "Run variance-aware statistical promotion gate over eval aggregates"
                     .to_string(),
