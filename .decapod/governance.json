@@ -1400,6 +1400,11 @@
       "id": "chk-2108-18-final-governance",
       "summary": "Record supported claims, trajectory checks, and four canonical spec reviews for #2108",
       "input_digest": "sha256:5f0801c6166215fa481e23084ecd14cd54075d684469ca38cb4e2136e8038be7"
+    },
+    {
+      "id": "chk-reconcile-0d3b5f14aa07",
+      "summary": "merge: reconcile origin/master (0d3b5f14aa07) managed spec projections and governance journal",
+      "input_digest": "sha256:7fbfd52c0edbfd826db2e2d8956d04f776626f58960ef71b767f717012097d34"
     }
   ],
   "intents": {
