@@ -1788,7 +1788,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5`
+- Repository signal fingerprint: `0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1926,3 +1926,7 @@ Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Coo
 - **No circular self-validation:** Removing mandatory human authorization ceremonies does not allow candidate branches to weaken proof obligations or rubber-stamp broken code. Layer A unconditionally rejects profile downgrades (`REQUIRED_PROFILE_DOWNGRADE`), `canonical_local_target` or `non_verification_paths` mutations, target/command/execution weakening, `!ci_only` -> `ci_only` downgrades, and stale digests with no human override. Layer B defeats verifier-tampering attacks structurally by executing Pass 1 with exact `accepted_base_sha` verifier blobs and invoked `package.json` `scripts` overlaid onto a frozen candidate snapshot before Pass 2 runs the candidate contract (`ACCEPTED_BASE_VERIFIER_FAILED` if Pass 1 fails).
 - **Symlink-safe snapshot overlays:** `native_proof::snapshot::overlay_accepted_base_verifiers` verifies `accepted_base_sha` against the snapshot's standalone Git store, rejects symlinks and non-regular objects, writes overlaid files with `O_NOFOLLOW`, and never mutates the source worktree or repository refs.
 - **Preserved `#2043` and `#1776` invariants:** A session authorizes in-scope operation, never self-acceptance, privilege escalation, protected-path erasure, container-isolation downgrade, backend switching, or bypass of externally imposed OS/infrastructure/resource-access boundaries. All `#1776` negative controls (`tests/policy_self_authorization_1776.rs`) remain strictly fail-closed.
+
+## Native snapshot references under concurrent work (#2325)
+
+The snapshot checks the candidate and accepted target, the working tree, the staged index and all captured tags independently. Unrelated Git refs contribute no content or authority to the snapshot. Tag movement invalidates preparation even when the captured working content is unchanged.

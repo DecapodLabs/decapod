@@ -3046,7 +3046,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5`
+- Repository signal fingerprint: `0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3250,3 +3250,7 @@ The disposable clone fixture stages 1,016 deletions and leaves the same
 paths on disk. Reclamation removes the exact clone and retains its
 original index. The same overlap with one different file preserves the
 second clone and its unique bytes.
+
+## Native snapshot references under concurrent work (#2325)
+
+The native execution integration fixture advances an unrelated remote-tracking ref during real bundle preparation, then separately advances a tag and the accepted target. All existing bounded snapshot, material-identity and fail-closed checks continue to run.
