@@ -612,7 +612,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6`
+- Repository signal fingerprint: `e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -668,6 +668,16 @@ five percent of the workspace filesystem, with a 512 MiB minimum and a
 gives the bounded collector one opportunity under pressure. The reserve
 automatically scales with the volume. An explicit committed disk floor,
 including zero, continues to control the allocation.
+
+### Integration evidence for historical standalone workspaces
+
+The existing collector verifies an authenticated merged pull request against
+its local accepted base. When the source and integration commits are in
+separate Git object stores, the clone's fork must be an ancestor of both
+the checkout and the authenticated integration. For a squash or rebase,
+each changed path must match the integration tree by type, mode, and
+object ID. Reclamation also requires ownership, current custody,
+quiescence, and a clean checkout.
 
 ## Operating autonomous repository contract transitions and dual-root verification (#2294, #1949)
 

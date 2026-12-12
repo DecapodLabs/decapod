@@ -3046,7 +3046,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6`
+- Repository signal fingerprint: `e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3237,3 +3237,10 @@ The fixture compares a clean integrated standalone clone with clones
 holding a private reference, an annotated tag absent from the canonical
 ref inventory, and a commit visible only in another branch's reflog.
 Only the clean clone is retired.
+
+### Historical standalone integration regression
+
+The fixture rebases a two-commit change from a no-local clone while retaining
+separate object stores. It checks removal of the whole eligible clone and
+persistence of its reclamation receipt. A second case changes whitespace
+in an otherwise similar squash and verifies that the unique checkout remains.

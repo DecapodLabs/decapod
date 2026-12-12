@@ -1096,97 +1096,115 @@
     }
   },
   "change": {
-    "id": "change_01M9CTEG7CAGJN665N6SADXF8X",
+    "id": "change_01M9CRPN7S979S31A9E03WZSZX",
     "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2034-rust-worker-scratch-custody": {
-      "statement": "The actual Rust target uses owned scratch, and finishes through normal workspace reconciliation with a durable receipt.",
-      "falsifier": "An active target is removed, a finished target bypasses authoritative retirement, an adjacent shared cache disappears, or the real Rust worker cannot run.",
+    "issue-2034-historical-integration": {
+      "statement": "Authenticate the exact PR integration and verify changed tree entries across separate object stores before retiring a historical standalone clone.",
+      "falsifier": "A clean rebased clone with matching tree entries remains, a divergent clone is retired, or the cleanup receipt is missing.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_runtime/rust_worker.rs"
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "workspace-build-scratch-plan",
-      "summary": "Record owned compiler scratch retirement scope",
-      "input_digest": "sha256:7621ca401f87f061eac5f3c9aa2a7b46299943c59ef3ebcb39c6b7929bcaed14"
+      "id": "workspace-historical-plan",
+      "summary": "Record the historical workspace integration scope",
+      "input_digest": "sha256:1b515d9aab2da415e67ba58c339d3acc4324e6ec5ccd21af7ff544eac6b634cc"
     },
     {
-      "id": "issue-2034-build-scratch-v01825",
-      "summary": "Integrate signed release metadata for Rust worker scratch validation",
-      "input_digest": "sha256:307b24e2e49cea0bba6ab1c063843203ec3f573008072d5a00d7273a025469f2"
+      "id": "issue-2034-verified-historical-integration",
+      "summary": "Record verified standalone workspace integration",
+      "input_digest": "sha256:15312b9d7233275d3870e8a6bf33f83a4001e50c077b8b3829dc8f7bb15ae2d9"
     },
     {
-      "id": "issue-2034-build-scratch-policy",
-      "summary": "Bind worker scratch custody to the signed release base",
-      "input_digest": "sha256:4672099376863e111c58f860fd33bcee113263a577b555fe99a72a0e98684f37"
+      "id": "workspace-historical-v01825-merge",
+      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
+      "input_digest": "sha256:71297ab923fb3370f95f1ccef64188c2e30d89adb2c5a4fdeb74c939a02f5fe4"
     },
     {
-      "id": "issue-2034-verified-rust-worker-scratch",
-      "summary": "Record verified Rust worker scratch retirement",
-      "input_digest": "sha256:d4fea1ece8228dc69f0936046ca1bd0f1486fb9602a777575bea6ede4b619c15"
+      "id": "workspace-historical-v01825-policy",
+      "summary": "Bind existing workspace evidence to the signed release base",
+      "input_digest": "sha256:22f30f2b58b2af858e8ff17505d83d67449b95b47128f3a7d8aca850666c256d"
     },
     {
-      "id": "workspace-build-scratch-v01825-native-review",
+      "id": "workspace-historical-v01825-fresh-review",
+      "summary": "Review workspace specifications against v0.182.5",
+      "input_digest": "sha256:f41269a122d0df0f8a5c67c22751d3e2cebc56589bc395bc1806d88547a7bfb5"
+    },
+    {
+      "id": "workspace-historical-v01825-native-review",
       "summary": "Record the v0.182.5 workspace specification review",
-      "input_digest": "sha256:55c279b03e0bef1cfe86f351dd915ac7f51c92464fd844bf4242df56bf99d0fe"
+      "input_digest": "sha256:a69b0593ae3ec643427ea3a6fc0bd3bfdc74902fe379d5c7975dac702e28628f"
     },
     {
-      "id": "workspace-build-scratch-merge-2327",
+      "id": "workspace-historical-merge-2327",
       "summary": "Integrate accepted lifecycle ledger and capacity changes",
-      "input_digest": "sha256:5a8144810f11038ff26fc74f9a130b765a0fc29e1a14428cbf91ca0bf900e50f"
+      "input_digest": "sha256:d62c3425d3a0a151ff64a27ace366873f2b41dca1cb54f9fae4b09b046cc3a15"
     },
     {
-      "id": "workspace-build-scratch-qualified-2327",
+      "id": "workspace-historical-qualified-2327",
       "summary": "Bind workspace proof to the accepted ledger checks",
-      "input_digest": "sha256:a01ccdc9566e88f607db4a1f9ffc12046fe515c652a99c344f1da3d2d6948180"
+      "input_digest": "sha256:b3a64c0246446bcba48230ab079001643ae65593ab26637ea53c186e56a2bdb5"
     },
     {
-      "id": "merge-origin-master-01850",
-      "summary": "Merge origin/master (v0.185.0) and reconcile governance journal",
-      "input_digest": "sha256:e0d0b23e060194f45581a8ebbf94e2ee5b7af9e48f8ef428349c1f0d4b2c3940"
+      "id": "workspace-historical-merge-2329",
+      "summary": "Integrate accepted workspace safeguards into historical Git retirement",
+      "input_digest": "sha256:eeac619bae7ccdd08d5c9fc30c03a135bcf85ece2d984fb41f7a41be650eda89"
     },
     {
-      "id": "review-specs-01850",
-      "summary": "chore(govern): record canonical spec reviews after v0.185.0 merge",
-      "input_digest": "sha256:789f6a8072919e0f6521b289d658f8d53b08865eced633f18715626331a55b8e"
+      "id": "workspace-historical-merge-v01850",
+      "summary": "Reconcile origin/master (v0.185.0) into historical workspace integration branch",
+      "input_digest": "sha256:39162596667df7e580a6aaa00e250ed0ba45b77ac7769341eb20da15ade5b149"
     },
     {
-      "id": "cp-2326-7aa82f86cf44-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2326 against accepted master 7aa82f86cf44",
-      "input_digest": "sha256:7b6347ce9335f50a67c8a6f639dcf5d412160a80a94477df840f4643c33fe973"
+      "id": "workspace-historical-spec-reviews-v01850",
+      "summary": "Record canonical spec review dispositions after reconciling origin/master v0.185.0",
+      "input_digest": "sha256:583af26792ef4180c63c2d1c30b84f6d2f99f393846e0a13642878afbdc489ae"
     },
     {
-      "id": "cp-2326-7aa82f86cf44-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2326 against accepted master 7aa82f86cf44",
-      "input_digest": "sha256:897c39e8dc2962da1e7a83aa443e9b0d8fe2d71f6dffb4bedec7ebc73f8f565c"
+      "id": "workspace-historical-spec-reviews-in-scope-v01850",
+      "summary": "Re-record canonical spec reviews for exact in-scope candidate diff against origin/master v0.185.0",
+      "input_digest": "sha256:c9a84c7888732ef531a540b85a918d2c35edc43217a14f9ccc82d722ae999058"
+    },
+    {
+      "id": "cp-2328-cbf34ff3894d-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2328 against accepted master cbf34ff3894d",
+      "input_digest": "sha256:1c73b95fd97e2430a63712b3376e583588610031f792687482329d552f77be2a"
+    },
+    {
+      "id": "cp-2328-cbf34ff3894d-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2328 against accepted master cbf34ff3894d",
+      "input_digest": "sha256:4f3dda52103c129c6cdcf6244a706651208e5daf2bee3b706b5e9f8b213ca5a4"
     }
   ],
   "intents": {
-    "intent:change_01M9CTEG7CAGJN665N6SADXF8X": {
+    "intent:change_01M9CRPN7S979S31A9E03WZSZX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/validation_runtime/rust_worker.rs",
-        ".decapod/managed/specs/OPERATIONS.md]"
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CTEG7CAGJN665N6SADXF8X",
+      "id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Retire owned Rust worker scratch through workspace reconciliation\n\nBind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
-      "refined_intent": "Retire owned Rust worker scratch through workspace reconciliation\n\nBind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
+      "raw_intent": "Verify historical workspace integration with exact Git trees\n\nVerify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+      "refined_intent": "Verify historical workspace integration with exact Git trees\n\nVerify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1220,19 +1238,19 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
+          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "duty_id": "duty:product:customer_flow_constraints",
           "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Retire owned Rust worker scratch through workspace reconciliation | Bind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
-          "owner": "codex-workspace-build-scratch",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1240,19 +1258,19 @@
           "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
+          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
+          "duty_id": "duty:ux:accessible_onboarding_flow",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Retire owned Rust worker scratch through workspace reconciliation | Bind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
-          "owner": "codex-workspace-build-scratch",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1260,19 +1278,19 @@
           "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
+          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
+          "duty_id": "duty:commercial:pricing_entitlement_consistency",
           "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
+          "function": "commercial_org",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Retire owned Rust worker scratch through workspace reconciliation | Bind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
-          "owner": "codex-workspace-build-scratch",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1280,19 +1298,19 @@
           "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
+          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
+          "evidence_kind": "failing_baseline_control",
           "function": "security_privacy_data_ops",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Retire owned Rust worker scratch through workspace reconciliation | Bind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
-          "owner": "codex-workspace-build-scratch",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1300,19 +1318,39 @@
           "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
+          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
+          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
+        },
+        {
+          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
+          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:signup_supportability_guidance",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Retire owned Rust worker scratch through workspace reconciliation | Bind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
-          "owner": "codex-workspace-build-scratch",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1331,8 +1369,8 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Retire owned Rust worker scratch through workspace reconciliation | Bind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
-          "owner": "codex-workspace-build-scratch",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+          "owner": "codex-workspace-historical",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1341,75 +1379,75 @@
         }
       ],
       "human_questions": [],
-      "intent": "Bind the actual Rust worker CARGO_TARGET_DIR to a fresh owned lifecycle resource. Preserve registered bytes until the existing workspace collector verifies its generation and writes the cleanup receipt. Stop bypassing fences with guard-level deletion. Keep temporary validation without an initialized store working.",
+      "intent": "Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
       "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "Prove the Rust target allocated to the actual compiler remains while in use, its generation advances after the worker finishes, and normal reconciliation removes only that exact owned target with a durable receipt. Confirm validation with no initialized store remains ephemeral."
+        "Reproduce a multi-commit rebase in a no-local legacy clone against accepted source; verify authenticated exact head and changed tree entries across both stores while preserving different content, modes, symlinks and ambiguous historical base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
-          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
+          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
+          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
           "spec_material_hash": "813e78e910c92386f5b5eb9460a4b2004104ee3a38150c27148a2a8481705e86"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
-          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
+          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
+          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
           "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
-          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
-          "spec_material_hash": "fafd1a3d7a93c5821e568e208909a90cbbfffe0d47b7f5c0bc187fb97191043c"
+          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
+          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
+          "spec_material_hash": "ba4e2057f5d0f37af5d5a231bb4862dbfcb778585e494f8f01a5726fbb42eb87"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
-          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
+          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
+          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Retire owned Rust worker scratch through workspace reconciliation",
+      "title": "Verify historical workspace integration with exact Git trees",
       "todo_ids": [
-        "cicd_01m9ct8cmxkcs6ys"
+        "cicd_01m9crexj9dx1w0c"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797053296Z"
+      "updated_at": "1797055346Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b898bd27680c7fc2acc67bb5036c5761f790a62e2042635f916f9e5bd5bcca51",
+      "artifact_hash": "sha256:22eb3c979edce008ca4dd2a9896039e30531cdfb5bfc449ac25d3347e613309b",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CTEG7CAGJN665N6SADXF8X",
+            "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CTEG7CAGJN665N6SADXF8X",
+            "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
             "kind": "refined",
             "sequence": 3
           }
@@ -1423,19 +1461,21 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CTEG7CAGJN665N6SADXF8X",
+      "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/OPERATIONS.md]",
-        "allow:[src/decapod/core/validation_runtime/rust_worker.rs"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "run_id": "branch_01M9CTEGBNMB43224EZA736GNZ",
+      "run_id": "branch_01M9CRPNC7AQRM805NTD1TNA1W",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9ct8cmxkcs6ys",
+      "task_id": "cicd_01m9crexj9dx1w0c",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
