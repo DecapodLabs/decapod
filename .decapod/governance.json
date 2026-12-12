@@ -1145,6 +1145,11 @@
       "id": "cp-2346-afb4bba14029-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2346 against accepted master afb4bba14029",
       "input_digest": "sha256:1d9baeda3a5de4bd6855e192864d28b821d0bd61caf87a8b0b543d07b8f6e883"
+    },
+    {
+      "id": "cp-2346-afb4bba14029-reviews",
+      "summary": "Bind spec reviews for the zero-write observation RPC integration",
+      "input_digest": "sha256:30e37b7d53041d67de968d808706c601c5a524d384ae7cac641c2b3bcc944082"
     }
   ],
   "intents": {
@@ -1188,34 +1193,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving early allowlisted observe.* RPC dispatch, trace suppression, StorageLock::acquire_existing_shared_readonly, and db_connect_readonly_snapshot_bounded (#2247)",
-          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
-          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
-          "spec_material_hash": "58e267607e6ad9c64999254121ca84c68269b6627f1742d17523f4b7f2152e48"
+          "reason": "Compared the authored specification additions and removals for #2346 before and after integration with afb4bba14029. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1f50a6fe1651a2869cc4f111d0aa6516b75b5662abd44b1bb72f100b5aa6969d",
+          "reviewed_diff_fingerprint": "0275a4424318be56b2b1d386f2c855ac3189424c45f5d05eed0508168582bf3e",
+          "spec_material_hash": "813e78e910c92386f5b5eb9460a4b2004104ee3a38150c27148a2a8481705e86"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving zero-write observe.* RPC parity, StorageLock/db snapshot APIs, and #2247 integration test coverage",
-          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
-          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
-          "spec_material_hash": "303da27d1eda0d4c81db882700fa988c1574491c1e71091c269e0ff07bd2ac4d"
+          "reason": "Compared the authored specification additions and removals for #2346 before and after integration with afb4bba14029. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1f50a6fe1651a2869cc4f111d0aa6516b75b5662abd44b1bb72f100b5aa6969d",
+          "reviewed_diff_fingerprint": "0275a4424318be56b2b1d386f2c855ac3189424c45f5d05eed0508168582bf3e",
+          "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving zero-write observation behavior over cold, warm, and active-WAL Local repositories (#2247)",
-          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
-          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
-          "spec_material_hash": "9982ae4ef305b11ceb179c5cdeacdf6088ebe03acd39995052d789efb823adbd"
+          "reason": "Compared the authored specification additions and removals for #2346 before and after integration with afb4bba14029. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1f50a6fe1651a2869cc4f111d0aa6516b75b5662abd44b1bb72f100b5aa6969d",
+          "reviewed_diff_fingerprint": "0275a4424318be56b2b1d386f2c855ac3189424c45f5d05eed0508168582bf3e",
+          "spec_material_hash": "a11968c0d1cad626cdef04ec9c4098d0fe54ac6c03843483d9de2bf02326701d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after origin/master 8fd6a0de1 (v0.185.0) merge: #2247 strengthens read-only isolation without weakening config validation, cross-scope denial, Dactyl AccessMode::ReadOnly, or mutator session/custody gates",
-          "reviewed_code_fingerprint": "493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8",
-          "reviewed_diff_fingerprint": "4f4888e13e69897aad584ef6316954a59eae9bf40ce582d59956e213acb9b228",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "The reviewed security text for #2346 has the same authored changes after integration. Both read-only observation isolation and accepted master verification contracts are preserved.",
+          "reviewed_code_fingerprint": "1f50a6fe1651a2869cc4f111d0aa6516b75b5662abd44b1bb72f100b5aa6969d",
+          "reviewed_diff_fingerprint": "0275a4424318be56b2b1d386f2c855ac3189424c45f5d05eed0508168582bf3e",
+          "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
@@ -1226,7 +1231,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797026251Z"
+      "updated_at": "1797051102Z"
     },
     "trajectory": {
       "active_boundaries": [
