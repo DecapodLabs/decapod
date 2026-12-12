@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
+    "accepted_commit": "3fb037889b10848344e08528c071dc8186c10600",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,84 +1096,125 @@
     }
   },
   "change": {
-    "id": "change_01M9CWXK6J64VH8Y0E4665P59D",
-    "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
+    "id": "change_01M9DE9BREGKFZMZ95K4DTGA60",
+    "base_commit": "3fb037889b10848344e08528c071dc8186c10600",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2035-linked-workstream-budget": {
-      "statement": "Local linked checkout admission counts the physical bytes of existing checkouts for the resolved task before allocating additional checkouts.",
-      "falsifier": "Admission allocates a second linked checkout for an over-budget task, or the same pressure spills into a separate task with remaining capacity.",
+    "issue-2034-governance-retention": {
+      "statement": "The retirement collector protects populated or unreadable checkout-local governance stores and nested managed workspaces. Independently proved blank shells stay reclaimable.",
+      "falsifier": "An eligible checkout with retained governance state disappears or a genuinely blank shell blocks safe retirement and a durable cleanup receipt.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_ledger.rs"
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "workspace-task-budget-plan",
-      "summary": "Record the authenticated workstream capacity scope",
-      "input_digest": "sha256:d4f60d48dfc3bbf1f234f49d5038c6914fa20113e3bcd787dd2720b2157c00cf"
+      "id": "workspace-governance-retention-plan",
+      "summary": "Record legacy checkout governance preservation scope",
+      "input_digest": "sha256:c63f7b73914688a1b7a699e4aa24c2fa7d30475b88a92ac69998b994f9b42dc8"
     },
     {
-      "id": "issue-2035-verified-task-workstream",
-      "summary": "Record verified task workstream admission",
-      "input_digest": "sha256:52e1a216a25473bae554d524f713a31a2808131ae59d7777bb9961a18c8efc14"
+      "id": "issue-2034-governance-retention-reviewed",
+      "summary": "Record checkout-local governance retention verification",
+      "input_digest": "sha256:bab1bece6217e88319233dd29e12481e0fbf9d5f72929cc72a08c12203ffdccd"
     },
     {
-      "id": "workspace-task-budget-merge-2327",
-      "summary": "Integrate accepted lifecycle ledger and capacity changes",
-      "input_digest": "sha256:0522ef6af9f75ccc3e47bb6cd1947b0c21d2803b66299197486b94a10c167fc2"
+      "id": "workspace-governance-retention-merge-2337",
+      "summary": "Integrate accepted bounded workspace reclamation",
+      "input_digest": "sha256:a35d4d117d128eb8292c29ebe99bc5e5212cf11eb5f9d5a3bf683483bc90534b"
     },
     {
-      "id": "workspace-task-budget-qualified-2327",
-      "summary": "Bind workspace proof to the accepted ledger checks",
-      "input_digest": "sha256:94c2ad9a135188b5bbcc02bd496ee8487fce8fb80a463dbf9adfebd5ccb21532"
+      "id": "workspace-governance-retention-plan-2337",
+      "summary": "Bind retention work to accepted bounded reclamation",
+      "input_digest": "sha256:23193e867355dcdf17989d691def811eeb3a7e651976779617149527a2df4397"
     },
     {
-      "id": "workspace-task-budget-merge-v01850",
-      "summary": "Merge origin/master (v0.185.0) and reconcile governance",
-      "input_digest": "sha256:2ca68c26a57b64118439269f587149ef8f88bd9a51f7624ce61bdfbf591d147a"
+      "id": "issue-2034-governance-retention-reviewed-2337",
+      "summary": "Record checkout-local governance retention verification",
+      "input_digest": "sha256:c985439a4d322af99da23f2611311d2a371987dd3e80c540346e545d8910d7d7"
     },
     {
-      "id": "workspace-task-budget-v01850-spec-reviews",
-      "summary": "Record v0.185.0 canonical spec reviews against origin/master",
-      "input_digest": "sha256:df005c2c21e9017fc0d3ef17511af9b04c70fc2d84a42016dfb07d237901ec1c"
+      "id": "issue-2034-retention-fixture-rereview",
+      "summary": "Review workspace specs for the corrected regression fixture",
+      "input_digest": "sha256:8d2c111ab1a3a09e502036ddc37affc806d06f8b5a95ef500986b7089b92a560"
     },
     {
-      "id": "cp-2333-1a8be266e78a-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2333 against accepted master 1a8be266e78a",
-      "input_digest": "sha256:241c3b5ff8691f9697a006c9498a589aa67ce36b36bd979c235906451ec53d89"
+      "id": "workspace-governance-retention-merge-2332",
+      "summary": "Integrate accepted standalone Git history protection",
+      "input_digest": "sha256:8948e71d126a4565c754d11b7597a9c1f1eaf298841d3bc92393d0f928b87416"
     },
     {
-      "id": "cp-2333-1a8be266e78a-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2333 against accepted master 1a8be266e78a",
-      "input_digest": "sha256:6e5f8a56241e300660f3186e1efc340f18e50e30a072320947983479bce460fd"
+      "id": "workspace-governance-retention-merge-01828",
+      "summary": "Integrate released Decapod v0.182.8",
+      "input_digest": "sha256:7c6e356ef734f56855fd25ec0e1ecb0245521ca61cd8bf29fd2cb9c23bb905b1"
+    },
+    {
+      "id": "workspace-governance-retention-reviewed-01828",
+      "summary": "Record verification against the accepted workspace safeguards",
+      "input_digest": "sha256:90dd8ec6f632fb1c0e0ac8c0bb82e6cfec59dcbde972ec7be0a02c52178dd839"
+    },
+    {
+      "id": "workspace-retention-integrate-2329",
+      "summary": "Integrate the accepted workspace reserve into checkout-data retention",
+      "input_digest": "sha256:bf26be91f3f7637a492da1def5f343a876d1eeef6906a845cc9bd7f5d452f363"
+    },
+    {
+      "id": "workspace-governance-retention-reviewed-2329",
+      "summary": "Review checkout-local data retention with the accepted reserve",
+      "input_digest": "sha256:122c39ff5534de21ea4702d89a9a38eb7ce38c363a7732625f457b29e7851caf"
+    },
+    {
+      "id": "chk_merge_origin_master_01850",
+      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2342 preserving checkout-local governance retention changes",
+      "input_digest": "sha256:908c90e30050c3240761236a5e5b528e8f5d1a3d0851662659ffcaf1d6ac395a"
+    },
+    {
+      "id": "workspace-governance-retention-01850-spec-reviews",
+      "summary": "Record canonical spec reviews against origin/master (v0.185.0)",
+      "input_digest": "sha256:60bbbc338a6ccd332f2b7d597bcd168378699a98869e3ffdaa2d8ad7a4c76880"
+    },
+    {
+      "id": "workspace-governance-retention-01850-spec-reviews-inscope",
+      "summary": "Record canonical spec reviews for exact in-scope diff against origin/master (v0.185.0)",
+      "input_digest": "sha256:2b5e11564c3324557f583d518b74b4daebc0284812e20fff1ebb2cbd9de8838c"
+    },
+    {
+      "id": "cp-2342-8e5229c08ff6-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2342 against accepted master 8e5229c08ff6",
+      "input_digest": "sha256:87b958ad5dc20e7b131b46ea10faabc66afb1918cf5f2e0d479a544f73731efa"
+    },
+    {
+      "id": "cp-2342-8e5229c08ff6-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2342 against accepted master 8e5229c08ff6",
+      "input_digest": "sha256:eb4edf2fc360d4012af41fed7892a9be3b199d5db4a26a23b94140e89c9b1e0a"
     }
   ],
   "intents": {
-    "intent:change_01M9CWXK6J64VH8Y0E4665P59D": {
+    "intent:change_01M9DE9BREGKFZMZ95K4DTGA60": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_ledger.rs",
-        ".decapod/managed/specs/OPERATIONS.md]"
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
+      "id": "intent:change_01M9DE9BREGKFZMZ95K4DTGA60",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Apply committed workstream budgets to authenticated task workspace allocations\n\nUse a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
-      "refined_intent": "Apply committed workstream budgets to authenticated task workspace allocations\n\nUse a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+      "raw_intent": "Preserve legacy governance files during managed checkout retirement\n\nPreserve populated or unreadable checkout-local governance stores and nested managed workspaces through the existing GC. Establish actual emptiness through bounded read-only inspection so genuinely empty database shells on owned retired checkouts remain reclaimable. Exercise real Git removal and persistent receipts without discarding recoverable work.",
+      "refined_intent": "Preserve legacy governance files during managed checkout retirement\n\nPreserve populated or unreadable checkout-local governance stores and nested managed workspaces through the existing GC. Establish actual emptiness through bounded read-only inspection so genuinely empty database shells on owned retired checkouts remain reclaimable. Exercise real Git removal and persistent receipts without discarding recoverable work.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1207,104 +1248,24 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "acceptance_condition": "Findings cite exact observed files, symbols, and command outputs.",
+          "applicability_rationale": "Explicit analysis/draft scope requires source-grounded findings without unrequested mutation.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:product:grounded_findings",
+          "evidence_kind": "source_backed_business_artifact",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
-          "owner": "codex-workspace-task-budget",
+          "origin": "explicit_human_request",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve legacy governance files during managed checkout retirement | Preserve populated or unreadable checkout-local governance stores and nested managed workspaces through the existing GC. Establish actual emptiness through bounded read-only inspection so genuinely empty database shells on owned retired checkouts remain reclaimable. Exercise real Git removal and persistent receipts without discarding recoverable work.",
+          "owner": "codex-workspace-governance-retention",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
-          "owner": "codex-workspace-task-budget",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
-          "owner": "codex-workspace-task-budget",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
-          "owner": "codex-workspace-task-budget",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
-          "owner": "codex-workspace-task-budget",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+          "source_revision": "3fb037889b10848344e08528c071dc8186c10600"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1318,85 +1279,85 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
-          "owner": "codex-workspace-task-budget",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Preserve legacy governance files during managed checkout retirement | Preserve populated or unreadable checkout-local governance stores and nested managed workspaces through the existing GC. Establish actual emptiness through bounded read-only inspection so genuinely empty database shells on owned retired checkouts remain reclaimable. Exercise real Git removal and persistent receipts without discarding recoverable work.",
+          "owner": "codex-workspace-governance-retention",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+          "source_revision": "3fb037889b10848344e08528c071dc8186c10600"
         }
       ],
       "human_questions": [],
-      "intent": "Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+      "intent": "Preserve populated or unreadable checkout-local governance stores and nested managed workspaces through the existing GC. Establish actual emptiness through bounded read-only inspection so genuinely empty database shells on owned retired checkouts remain reclaimable. Exercise real Git removal and persistent receipts without discarding recoverable work.",
       "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "Exercise real linked workspace allocations against a committed workstream budget, including distinct authenticated tasks and ambiguous task scope."
+        "First reproduce removal of a disposable integrated checkout with local governance content. Verify populated, corrupt, symlinked and sidecar state is retained, while zero-byte or pristine database shells remain reclaimable with physical-byte receipts."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
-          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
           "spec_material_hash": "494fea0cbeb65635708b5f293ff2746dad1869a4e901b9b8c1f70c032b4fa18e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
-          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
           "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
-          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
-          "spec_material_hash": "f2eb8a266f14faff2fb652101fef25ba33fb7e3ed41b67803bf013ef1b92b260"
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
+          "spec_material_hash": "3ccca8016fcd646ded427b9d01a42a005ae73a41e9d1e901a20ffc49f946b393"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
-          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
           "spec_material_hash": "59c6d4e1f20942e892a9d418b892c46c5110c0a0608778af809c3afe7cf5d3e9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Apply committed workstream budgets to authenticated task workspace allocations",
+      "title": "Preserve legacy governance files during managed checkout retirement",
       "todo_ids": [
-        "cicd_01m9cwrydd4pt5hk"
+        "cicd_01m9de4ab4rrzwhp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797098123Z"
+      "updated_at": "1797100370Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2fd10347d0993b64a6d61ae42fe2c48df31fd2ba6846a42958a6682dc6d3aaea",
+      "artifact_hash": "sha256:2a36723512ac71b2bddf35855b5f9ba94b7b7b54c35b3b18063dc07e62a51da5",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
+            "intent_id": "intent:change_01M9DE9BREGKFZMZ95K4DTGA60",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
+            "intent_id": "intent:change_01M9DE9BREGKFZMZ95K4DTGA60",
             "kind": "refined",
             "sequence": 3
           }
@@ -1410,20 +1371,22 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
+      "intent_id": "intent:change_01M9DE9BREGKFZMZ95K4DTGA60",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/OPERATIONS.md]",
-        "allow:[src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_ledger.rs"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "run_id": "branch_01M9CWXK9XQ152JRDEM20CW3NT",
+      "run_id": "branch_01M9DE9BW0FKZK2NWKX3P7HB5C",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9cwrydd4pt5hk",
+      "task_id": "cicd_01m9de4ab4rrzwhp",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

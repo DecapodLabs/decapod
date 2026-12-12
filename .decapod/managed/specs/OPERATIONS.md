@@ -259,6 +259,13 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
+Checkout retirement preserves populated or unreadable checkout-local governance
+stores, any database sidecars, and nested managed workspaces. The collector
+checks again immediately before removal. An empty state directory, a zero-byte
+placeholder, and a verified pristine SQLite shell remain eligible when the
+checkout passes the existing ownership, integration and quiescence checks.
+Cloud retirement preserves any checkout-local database file without opening it.
+
 ## Validation and publication
 
 When source and required governance material are ready, the agent enters the
@@ -621,7 +628,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31`
+- Repository signal fingerprint: `63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
