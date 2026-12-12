@@ -1450,6 +1450,11 @@
       "id": "cp-2374-9f294cb0bdd9-Sync generated command contracts",
       "summary": "Sync generated command contracts for #2374 against accepted master 9f294cb0bdd9",
       "input_digest": "sha256:797dca85f143d211a119e149dc6ebc2a8ffff1b3b4a939f602fbc413614b2650"
+    },
+    {
+      "id": "cp-2374-9f294cb0bdd9-Review generated documentation refresh",
+      "summary": "Review generated documentation refresh for #2374 against accepted master 9f294cb0bdd9",
+      "input_digest": "sha256:a3f99e8c8a2d5107fd0e27ba4a62551b77df95b30f2f22c58a5931f35ae479aa"
     }
   ],
   "intents": {
@@ -1495,33 +1500,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2374 before and after integration with 9f294cb0bdd9. They match after excluding generated attestations.",
+          "reason": "Reviewed the integrated preview and recovery contract. The generated command index adds the four accepted verification operations, preserving all authored sections.",
           "reviewed_code_fingerprint": "d580f7c67920538d01d3db62d584c9d452783df0f5883e5cb80d91e1c6244fc7",
-          "reviewed_diff_fingerprint": "e9c07be519e13b2aa5215ab72e82a533ed8c5a2811c750ede78f471664665195",
+          "reviewed_diff_fingerprint": "8b04f3106dfa380a69eaa04328a0e101fe53592a3a3243d04ed902ea2bab33f9",
           "spec_material_hash": "981523620bd9c97e054c862fa7ccd01ee97a11b41b695f05293d90c27812dbea"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2374 before and after integration with 9f294cb0bdd9. They match after excluding generated attestations.",
+          "reason": "Reviewed the integrated preview and recovery contract. The generated command index adds the four accepted verification operations, preserving all authored sections.",
           "reviewed_code_fingerprint": "d580f7c67920538d01d3db62d584c9d452783df0f5883e5cb80d91e1c6244fc7",
-          "reviewed_diff_fingerprint": "e9c07be519e13b2aa5215ab72e82a533ed8c5a2811c750ede78f471664665195",
+          "reviewed_diff_fingerprint": "8b04f3106dfa380a69eaa04328a0e101fe53592a3a3243d04ed902ea2bab33f9",
           "spec_material_hash": "703338b10d0a1a4dced1b7615127be0d10e01b8de13710ad6e1437a7f793bb02"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2374 before and after integration with 9f294cb0bdd9. They match after excluding generated attestations.",
+          "reason": "Reviewed the integrated preview and recovery contract. The generated command index adds the four accepted verification operations, preserving all authored sections.",
           "reviewed_code_fingerprint": "d580f7c67920538d01d3db62d584c9d452783df0f5883e5cb80d91e1c6244fc7",
-          "reviewed_diff_fingerprint": "e9c07be519e13b2aa5215ab72e82a533ed8c5a2811c750ede78f471664665195",
+          "reviewed_diff_fingerprint": "8b04f3106dfa380a69eaa04328a0e101fe53592a3a3243d04ed902ea2bab33f9",
           "spec_material_hash": "7b06284a857036cbf4a678b313755a9167688fea3b1811beccd9bf2e8c1fd899"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2374 before and after integration with 9f294cb0bdd9. They match after excluding generated attestations.",
+          "reason": "Reviewed the integrated preview and recovery contract. The generated command index adds the four accepted verification operations, preserving all authored sections.",
           "reviewed_code_fingerprint": "d580f7c67920538d01d3db62d584c9d452783df0f5883e5cb80d91e1c6244fc7",
-          "reviewed_diff_fingerprint": "e9c07be519e13b2aa5215ab72e82a533ed8c5a2811c750ede78f471664665195",
+          "reviewed_diff_fingerprint": "8b04f3106dfa380a69eaa04328a0e101fe53592a3a3243d04ed902ea2bab33f9",
           "spec_material_hash": "0eed6c2fddedb4f5a222c83b45fe060f8c5ca18ccee0a5cacf18806b8649e48b"
         }
       ],
@@ -1533,7 +1538,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797102400Z"
+      "updated_at": "1797103277Z"
     },
     "trajectory": {
       "active_boundaries": [
