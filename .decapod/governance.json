@@ -1356,6 +1356,11 @@
       "id": "cp-2331-7aa82f86cf44-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2331 against accepted master 7aa82f86cf44",
       "input_digest": "sha256:1fae9019eecfad08ee74eba97459a4ff71bd08a85c39b2f3dde6f102cd300abe"
+    },
+    {
+      "id": "cp-2331-7aa82f86cf44-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2331 against accepted master 7aa82f86cf44",
+      "input_digest": "sha256:28f8cd523b4baf1c5f2f309a3284064b3da84d54937a71fe9b0c256c380d9c39"
     }
   ],
   "intents": {
@@ -1402,34 +1407,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with authored section documenting native snapshot reference isolation under concurrent Git work (#2325) while preserving all origin/master v0.185.0 architecture sections.",
-          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
-          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
-          "spec_material_hash": "d34ce9399a2b5face656a0396eb99f22c1df14a878cb6c503fcbed2eeeef272d"
+          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "436582d79bac2b223279becbb830e727303187752954c2c500185bedb8a1bad9",
+          "reviewed_diff_fingerprint": "d964734c56931df8bf1e07f75b0a08823c1f822cd5405bbcaa517beec8575fde",
+          "spec_material_hash": "494fea0cbeb65635708b5f293ff2746dad1869a4e901b9b8c1f70c032b4fa18e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "PR #2331 narrows internal native_proof::snapshot ref freshness comparison to captured refs only without altering CLI commands, RPC schemas, or public interfaces; only codebase attestation was refreshed.",
-          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
-          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "436582d79bac2b223279becbb830e727303187752954c2c500185bedb8a1bad9",
+          "reviewed_diff_fingerprint": "d964734c56931df8bf1e07f75b0a08823c1f822cd5405bbcaa517beec8575fde",
+          "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "PR #2331 modifies internal native snapshot ref comparison and integration tests without changing operator runbooks, workspace GC, or deployment procedures; only codebase attestation was refreshed.",
-          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
-          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "436582d79bac2b223279becbb830e727303187752954c2c500185bedb8a1bad9",
+          "reviewed_diff_fingerprint": "d964734c56931df8bf1e07f75b0a08823c1f822cd5405bbcaa517beec8575fde",
+          "spec_material_hash": "a11968c0d1cad626cdef04ec9c4098d0fe54ac6c03843483d9de2bf02326701d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with authored section proving unrelated Git refs contribute no authority and tag/target movement remains fail-closed (#2325), while preserving all origin/master v0.185.0 security sections.",
-          "reviewed_code_fingerprint": "d4eb7e04c4893a25f739f6d286eeed93d08793eb845f0d7da486bd7e56a89ab2",
-          "reviewed_diff_fingerprint": "b9b5e36135b6875255ce1cc7270a8af3b138ae461de1962c8b4e5c15bac38dde",
-          "spec_material_hash": "910a5ae6f08e731e5ae0077847c778cd7b33bc8ed59c4c8115f8967d79940e11"
+          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "436582d79bac2b223279becbb830e727303187752954c2c500185bedb8a1bad9",
+          "reviewed_diff_fingerprint": "d964734c56931df8bf1e07f75b0a08823c1f822cd5405bbcaa517beec8575fde",
+          "spec_material_hash": "59c6d4e1f20942e892a9d418b892c46c5110c0a0608778af809c3afe7cf5d3e9"
         }
       ],
       "state": "APPROVED",
@@ -1440,7 +1445,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797033252Z"
+      "updated_at": "1797053372Z"
     },
     "trajectory": {
       "active_boundaries": [
