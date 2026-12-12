@@ -1096,14 +1096,14 @@
     }
   },
   "change": {
-    "id": "change_01M9CRPN7S979S31A9E03WZSZX",
+    "id": "change_01M9CSZC97EZNV770KAJ8NS3B4",
     "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2034-historical-integration": {
-      "statement": "Authenticate the exact PR integration and verify changed tree entries across separate object stores before retiring a historical standalone clone.",
-      "falsifier": "A clean rebased clone with matching tree entries remains, a divergent clone is retired, or the cleanup receipt is missing.",
+    "issue-2034-reconstructable-index": {
+      "statement": "An owned, integrated and quiescent standalone clone with a reconstructable index can be retired after the original index is retained and its exact digest is bound to the reclaim receipt.",
+      "falsifier": "A clone with unique contents is removed, the archived index differs from the original, or an exact eligible overlap remains.",
       "status": "supported",
       "proof_refs": [
         "src/decapod/core/workspace_gc.rs",
@@ -1113,78 +1113,78 @@
   },
   "checkpoints": [
     {
-      "id": "workspace-historical-plan",
-      "summary": "Record the historical workspace integration scope",
-      "input_digest": "sha256:1b515d9aab2da415e67ba58c339d3acc4324e6ec5ccd21af7ff544eac6b634cc"
+      "id": "workspace-index-recovery-plan",
+      "summary": "Record custody and exact-index recovery scope",
+      "input_digest": "sha256:8584ebcb2ce781562c5a8031db93d64bc4767f8e208e99e6a6c2eb030875d5bc"
     },
     {
-      "id": "issue-2034-verified-historical-integration",
-      "summary": "Record verified standalone workspace integration",
-      "input_digest": "sha256:15312b9d7233275d3870e8a6bf33f83a4001e50c077b8b3829dc8f7bb15ae2d9"
+      "id": "issue-2034-verified-index-recovery",
+      "summary": "Record verified standalone index recovery",
+      "input_digest": "sha256:e88ea28df7721b3374add819aa4f1bf8486045a975c0e8c0988f1b7bdd57b3ae"
     },
     {
-      "id": "workspace-historical-v01825-merge",
+      "id": "workspace-index-recovery-v01825-merge",
       "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
-      "input_digest": "sha256:71297ab923fb3370f95f1ccef64188c2e30d89adb2c5a4fdeb74c939a02f5fe4"
+      "input_digest": "sha256:5df45ae8bbb108d8c2b1a7eeed54f3f9f32f96bd4f2bac6095d05eac7533b9e6"
     },
     {
-      "id": "workspace-historical-v01825-policy",
+      "id": "workspace-index-recovery-v01825-policy",
       "summary": "Bind existing workspace evidence to the signed release base",
-      "input_digest": "sha256:22f30f2b58b2af858e8ff17505d83d67449b95b47128f3a7d8aca850666c256d"
+      "input_digest": "sha256:38e3f76fc03192280fdc6dc7d18b834479e391c46593f76bf15314ae715e937b"
     },
     {
-      "id": "workspace-historical-v01825-fresh-review",
+      "id": "workspace-index-recovery-v01825-fresh-review",
       "summary": "Review workspace specifications against v0.182.5",
-      "input_digest": "sha256:f41269a122d0df0f8a5c67c22751d3e2cebc56589bc395bc1806d88547a7bfb5"
+      "input_digest": "sha256:6c78532cd8eb743fc20ee143040d2d9f22093962fab05e48328d48dcb419dea7"
     },
     {
-      "id": "workspace-historical-v01825-native-review",
+      "id": "workspace-index-recovery-v01825-native-review",
       "summary": "Record the v0.182.5 workspace specification review",
-      "input_digest": "sha256:a69b0593ae3ec643427ea3a6fc0bd3bfdc74902fe379d5c7975dac702e28628f"
+      "input_digest": "sha256:4ce569072e0b7065fe8dd1bae016ee510723f4b90571f5612d7c4a959326da4f"
     },
     {
-      "id": "workspace-historical-merge-2327",
+      "id": "workspace-index-recovery-merge-2327",
       "summary": "Integrate accepted lifecycle ledger and capacity changes",
-      "input_digest": "sha256:d62c3425d3a0a151ff64a27ace366873f2b41dca1cb54f9fae4b09b046cc3a15"
+      "input_digest": "sha256:6541ad5216a711ae257c21e48526ffe1a65e277d8bdc6c48412a2afd44661c3e"
     },
     {
-      "id": "workspace-historical-qualified-2327",
+      "id": "workspace-index-recovery-qualified-2327",
       "summary": "Bind workspace proof to the accepted ledger checks",
-      "input_digest": "sha256:b3a64c0246446bcba48230ab079001643ae65593ab26637ea53c186e56a2bdb5"
+      "input_digest": "sha256:ccfd5da040561161489c6e4beaaf0219c887b5daac4e2cf163facd3f3f7b0ff5"
     },
     {
-      "id": "workspace-historical-merge-2329",
-      "summary": "Integrate accepted workspace safeguards into historical Git retirement",
-      "input_digest": "sha256:eeac619bae7ccdd08d5c9fc30c03a135bcf85ece2d984fb41f7a41be650eda89"
+      "id": "workspace-index-recovery-merge-01828",
+      "summary": "Integrate accepted v0.182.8 into standalone index retirement",
+      "input_digest": "sha256:d2516ebcf8e2a775101efe3ae9c47afaa462841191010c1eb1b8bec123de17b8"
     },
     {
-      "id": "workspace-historical-merge-v01850",
-      "summary": "Reconcile origin/master (v0.185.0) into historical workspace integration branch",
-      "input_digest": "sha256:39162596667df7e580a6aaa00e250ed0ba45b77ac7769341eb20da15ade5b149"
+      "id": "workspace-index-recovery-reviewed-01828",
+      "summary": "Bind index recovery and Git context safeguards to the accepted release",
+      "input_digest": "sha256:150aa3298a7982f72fca805b6acd2395ce58b86e71627b5d0fbf056335c66e52"
     },
     {
-      "id": "workspace-historical-spec-reviews-v01850",
-      "summary": "Record canonical spec review dispositions after reconciling origin/master v0.185.0",
-      "input_digest": "sha256:583af26792ef4180c63c2d1c30b84f6d2f99f393846e0a13642878afbdc489ae"
+      "id": "workspace-index-recovery-merge-01850",
+      "summary": "Integrate accepted v0.185.0 into standalone index retirement",
+      "input_digest": "sha256:4bbfa84be1ba05329c3fdeee05f4b7eea350b8d501ac04d045c805825aa405b2"
     },
     {
-      "id": "workspace-historical-spec-reviews-in-scope-v01850",
-      "summary": "Re-record canonical spec reviews for exact in-scope candidate diff against origin/master v0.185.0",
-      "input_digest": "sha256:c9a84c7888732ef531a540b85a918d2c35edc43217a14f9ccc82d722ae999058"
+      "id": "workspace-index-recovery-review-01850",
+      "summary": "Record v0.185.0 spec reviews and bind standalone index recovery to accepted base",
+      "input_digest": "sha256:b87b579978ce99249f6611fdd70897f3df763e7e81f7d7b0a7ec074717b794e9"
     },
     {
-      "id": "cp-2328-cbf34ff3894d-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2328 against accepted master cbf34ff3894d",
-      "input_digest": "sha256:1c73b95fd97e2430a63712b3376e583588610031f792687482329d552f77be2a"
+      "id": "cp-2330-7300156413c6-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2330 against accepted master 7300156413c6",
+      "input_digest": "sha256:c95e2626bc2c504a2394aec4fc643a6c81fbf318b294295a61a8c42d24415ff9"
     },
     {
-      "id": "cp-2328-cbf34ff3894d-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2328 against accepted master cbf34ff3894d",
-      "input_digest": "sha256:4f3dda52103c129c6cdcf6244a706651208e5daf2bee3b706b5e9f8b213ca5a4"
+      "id": "cp-2330-7300156413c6-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2330 against accepted master 7300156413c6",
+      "input_digest": "sha256:dae67ab1bcf14db2678e6839816c16acc961ded9ab3df8afca83f6f8f491e19e"
     }
   ],
   "intents": {
-    "intent:change_01M9CRPN7S979S31A9E03WZSZX": {
+    "intent:change_01M9CSZC97EZNV770KAJ8NS3B4": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1197,14 +1197,14 @@
         ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
+      "id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verify historical workspace integration with exact Git trees\n\nVerify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-      "refined_intent": "Verify historical workspace integration with exact Git trees\n\nVerify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+      "raw_intent": "Safely recover reconstructable index damage in retired standalone clones\n\nRecover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+      "refined_intent": "Safely recover reconstructable index damage in retired standalone clones\n\nRecover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1238,19 +1238,19 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
-          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:customer_flow_constraints",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-          "owner": "codex-workspace-historical",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+          "owner": "codex-workspace-index-recovery",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1258,19 +1258,19 @@
           "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
-          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:accessible_onboarding_flow",
+          "duty_id": "duty:ux:spatial_discoverability_context",
           "evidence_kind": "interactive_observation",
           "function": "design_ux",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-          "owner": "codex-workspace-historical",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+          "owner": "codex-workspace-index-recovery",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1278,59 +1278,19 @@
           "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
-          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:commercial:pricing_entitlement_consistency",
-          "evidence_kind": "failing_baseline_control",
-          "function": "commercial_org",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-          "owner": "codex-workspace-historical",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
-          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
-          "evidence_kind": "failing_baseline_control",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-          "owner": "codex-workspace-historical",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
-          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-          "owner": "codex-workspace-historical",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+          "owner": "codex-workspace-index-recovery",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1338,19 +1298,59 @@
           "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
         },
         {
-          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
-          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:signup_supportability_guidance",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+          "owner": "codex-workspace-index-recovery",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-          "owner": "codex-workspace-historical",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+          "owner": "codex-workspace-index-recovery",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+          "owner": "codex-workspace-index-recovery",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1369,8 +1369,8 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Verify historical workspace integration with exact Git trees | Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
-          "owner": "codex-workspace-historical",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+          "owner": "codex-workspace-index-recovery",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
@@ -1379,75 +1379,75 @@
         }
       ],
       "human_questions": [],
-      "intent": "Verify historical rebased and squashed PRs across separate Git object databases. Require authenticated exact PR associations and canonical accepted ancestry before comparing changed Git paths, modes and objects. Preserve unique refs, custody, active work, and dirty or ambiguous checkouts.",
+      "intent": "Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
       "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "Reproduce a multi-commit rebase in a no-local legacy clone against accepted source; verify authenticated exact head and changed tree entries across both stores while preserving different content, modes, symlinks and ambiguous historical base."
+        "Exercise 1016 exact staged deletion and untracked overlaps under existing standalone clone retirement. Require durable original index proof and preserve partially changed, missing, symlinked, unverified, corrupt, or active resources."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
-          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
+          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
+          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
+          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
           "spec_material_hash": "813e78e910c92386f5b5eb9460a4b2004104ee3a38150c27148a2a8481705e86"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
-          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
+          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
+          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
+          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
           "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
-          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
-          "spec_material_hash": "ba4e2057f5d0f37af5d5a231bb4862dbfcb778585e494f8f01a5726fbb42eb87"
+          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
+          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
+          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
+          "spec_material_hash": "b166b4df6ee6d2f1cbf291fc0a4580ff50f68a1f18118188e8e9352c7ba1126c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2328 before and after integration with cbf34ff3894d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941",
-          "reviewed_diff_fingerprint": "7842bb7ac11085fca54d200e3875d970bead73618f537c0827cac8ec498e84f7",
+          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
+          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
+          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Verify historical workspace integration with exact Git trees",
+      "title": "Safely recover reconstructable index damage in retired standalone clones",
       "todo_ids": [
-        "cicd_01m9crexj9dx1w0c"
+        "cicd_01m9css8zes2f47k"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797055346Z"
+      "updated_at": "1797058000Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:22eb3c979edce008ca4dd2a9896039e30531cdfb5bfc449ac25d3347e613309b",
+      "artifact_hash": "sha256:25368f8a5e03b0345d6ff9175be46e5fc3d430ff225841dace1210e90c805dcf",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
+            "intent_id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
+            "intent_id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
             "kind": "refined",
             "sequence": 3
           }
@@ -1461,7 +1461,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CRPN7S979S31A9E03WZSZX",
+      "intent_id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1472,10 +1472,10 @@
         "allow:[src/decapod/core/workspace_gc.rs",
         "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "run_id": "branch_01M9CRPNC7AQRM805NTD1TNA1W",
+      "run_id": "branch_01M9CSZCDD6XMTWP691D26J2RN",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9crexj9dx1w0c",
+      "task_id": "cicd_01m9css8zes2f47k",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

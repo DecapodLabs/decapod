@@ -612,7 +612,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e989509faca5c7eafdfe438d8684c5b9fd7135ce64b26742aed359adbb828941`
+- Repository signal fingerprint: `20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -693,3 +693,17 @@ worker marks that generation eligible. The ordinary workspace collector
 verifies identity, removes the owned compiler output, and records the
 cleanup receipt. A worker with no initialized store uses fresh temporary
 storage scoped to the invocation.
+### Standalone index recovery during retirement
+
+The collector may retire an owned standalone clone with a staged-delete
+and untracked overlap when it can verify the exact integrated checkout.
+All deleted paths must have the same on-disk files, modes and Git objects
+as the verified commit, and all other tracked files must also match.
+It checks that there is no active local process or unfinished Git
+operation, retains the original index in private proof storage, and
+binds its digest into the reclaim receipt. An ambiguous or unverified
+checkout remains available for recovery.
+
+Reclamation depends on Git reading the selected checkout's own repository
+and index. Inherited Git overrides preserve all resources until collection
+can inspect the checkout directly.
