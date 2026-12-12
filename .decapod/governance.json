@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
+    "accepted_commit": "fddec378994ac2d7f27b5a4df394a812b29206ca",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1370,261 +1370,81 @@
     }
   },
   "change": {
-    "id": "change_01M9CZ0PH2MJA5YTBG86XBW547",
-    "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
+    "id": "change_2179_cloud_security",
+    "base_commit": "fddec378994ac2d7f27b5a4df394a812b29206ca",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:sender-bound-cloud-consent-2322": {
-      "statement": "An eligible agent can initiate a DPoP-signed Cloud consent request over propodus_governance_agent_v1 returning a bounded confirmation link and stable operation identifier with no grant, reconcile lost responses idempotently, and consume only independently validated live decisions through the authenticated requesting scope while preserving Local approvals and historical receipts.",
-      "falsifier": "A requesting session self-authorizes or consumes pending/denied/expired/superseded/uncertain/cross-account/revoked/candidate-mismatched decisions, drops the operation ID on lost response, emits human CLI commands, writes local SQLite on Cloud consume, or breaks Local/historical receipt consumption.",
+    "claim-2179-cloud-evidence-read": {
+      "statement": "Cloud security readiness reads admissions, execution claims, witnesses, receipts, and durable flow taint from Dactyl's authoritative hash-chain-verified Cloud action receipt stream without ever opening retained repository SQLite.",
+      "falsifier": "Any Cloud security readiness call opens or mutates retained .decapod/data/decapod.db, fails due to corrupt retained SQLite bytes, or fails to qualify valid current Cloud receipts and witnesses.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/cloud_consent_request_2322.rs"
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/dactyl.rs",
+        "tests/cloud_security_evidence_2179.rs"
+      ]
+    },
+    "claim-2179-fail-closed-and-local-controls": {
+      "statement": "Missing, stale, tampered, adverse, unresolved, or unloadable Cloud security evidence is explicitly refused when required without manufacturing positive proof, while Local security evidence, accepted security profile, and anti-downgrade checks remain preserved.",
+      "falsifier": "Unloadable/stale/adverse/unresolved Cloud evidence passes a mandatory security profile, candidate security downgrade is accepted, or Local SQLite security evidence and negative controls regress.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/cloud_security_evidence_2179.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-00-governance-2322",
-      "summary": "Record governance plan, claim, and trajectory for #2322",
-      "input_digest": "sha256:7eed0283364bf0f6cbbf71bdb86bea510ccf68d69521f46a86a6552523703b84"
+      "id": "cp-2179-00-govern-init",
+      "summary": "chore(govern): initialize plan, claims, and trajectory for #2179",
+      "input_digest": "sha256:81d712dfbbec3fbd5b78e60ffe84b082a7b909b323fc8da80d86203829670a92"
     },
     {
-      "id": "ckpt-16-merge-master",
-      "summary": "Integrate accepted origin/master (#2327) into #2322 branch",
-      "input_digest": "sha256:ebe42200b38475e4ac816fe5b54fd79a1cf1d9489a5375c8eec06d7fc2b78811"
+      "id": "cp-2179-99-govern-final",
+      "summary": "chore(govern): record #2179 claims, trajectory, spec reviews, and final checkpoint",
+      "input_digest": "sha256:f4db39e5deaed3f6ec21c5f6d03c83c6c691a760ba482bf879ca0e5a4e74d0a0"
     },
     {
-      "id": "ckpt-28-merge-v01826",
-      "summary": "Integrate accepted origin/master (v0.182.6 release metadata) into #2322 branch",
-      "input_digest": "sha256:bb907eaa3089a3e051855eeab471ee2541bc21caeab86f0d9cc864914177ece2"
+      "id": "cp-2179-merge-cb09046fc",
+      "summary": "chore(merge): reconcile origin/master cb09046fc into #2179",
+      "input_digest": "sha256:fa1632e877fdeb282e2075cdd39ef48539fb64453375aceba2a9e70df3a0cde4"
     },
     {
-      "id": "ckpt-42-spec-reviews-2322",
-      "summary": "Record canonical spec reviews (INTERFACES, ARCHITECTURE, SECURITY, OPERATIONS) for #2322 sender-bound Cloud consent",
-      "input_digest": "sha256:6502e50f14d8622c0dce1487d8c293bf9ddd1647384bc4a3c1e4cea4a8d78aa5"
+      "id": "cp-2179-postmerge-govern",
+      "summary": "chore(govern): refresh canonical spec reviews after origin/master cb09046fc merge (#2179)",
+      "input_digest": "sha256:99c331575251218ec905022003a35100e0416ad60db74a0d87efbd4a86e4dca5"
     },
     {
-      "id": "ckpt-43-merge-origin-master",
-      "summary": "Integrate accepted origin/master (PR #2334) into #2322 sender-bound Cloud consent branch",
-      "input_digest": "sha256:86d3dd338ba0d68b2afd319e65627072e498f1bb2679d466276597d476bdf75e"
+      "id": "cp-2179-01840-govern",
+      "summary": "chore(govern): refresh canonical spec reviews for Decapod v0.184.0 (#2179)",
+      "input_digest": "sha256:de5399c23c558f24d921e988c0126100450d3555b9db725e51fc9d1dd857cfdb"
     },
     {
-      "id": "ckpt-53-gov-sync2334",
-      "summary": "Record canonical spec reviews after origin/master #2334 sync (#2322)",
-      "input_digest": "sha256:b51fcd63f22e745ea75afb0aa459570040116f070353f3fc049186e1e36239d4"
+      "id": "cp-2179-merge-8fd6a0de1",
+      "summary": "chore(merge): reconcile origin/master 8fd6a0de1 into #2179",
+      "input_digest": "sha256:e54fcfc807d180f29a853f92243261b158d0f87d0dbac7d6e33ab83121aec800"
     },
     {
-      "id": "ckpt-54-merge-origin-master-01830",
-      "summary": "Integrate accepted origin/master (v0.183.0 / PR #2349) into #2322 sender-bound Cloud consent branch",
-      "input_digest": "sha256:2f072550d5899b61438fea07dd566ff8cf37e44775dca696f2544cf960c9fcd6"
+      "id": "cp-2179-01850-govern",
+      "summary": "chore(govern): refresh canonical spec reviews after origin/master 8fd6a0de1 merge for Decapod v0.185.0 (#2179)",
+      "input_digest": "sha256:588cf339248afcb55e733c6e9a717ffe9ec65bed41af7b01d583486ed94f893d"
     },
     {
-      "id": "ckpt-55-merge-origin-master-2345",
-      "summary": "Integrate accepted origin/master (PR #2345 / #2340 + v0.183.0 Dockerfile pin) into #2322 branch",
-      "input_digest": "sha256:1206c73f89e7bce8164454aefdede38f21fe8e6d3ac6b1e1423733729de7fabf"
+      "id": "cp-2369-5fec147c06fd-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2369 against accepted master 5fec147c06fd",
+      "input_digest": "sha256:496b2fff30b9cd587ab9da9a1f10ef89c0aab08dbe33bbe04fc524efc7e93af8"
     },
     {
-      "id": "ckpt-56-manifest-v01830",
-      "summary": "Refresh .manifest.json with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:6d9a86b347897b0e73b93d327a1fdc24144302b30b621c4c119967c42946c47c"
-    },
-    {
-      "id": "ckpt-57-arch-v01830",
-      "summary": "Refresh ARCHITECTURE.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:4978a6bf3c2da6b8e9f68df61085b639a862c1693d3b95eba1f5973406dedf1d"
-    },
-    {
-      "id": "ckpt-58-intent-v01830",
-      "summary": "Refresh INTENT.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:da249bf76f1661e360e22707708859279abb590fabe4b0ba4b295fc74993c3b0"
-    },
-    {
-      "id": "ckpt-59-interfaces-v01830",
-      "summary": "Refresh INTERFACES.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:1777eddc0c7444e6c84ec442e758fc97d1f6862197452d62e1051c2439a019fd"
-    },
-    {
-      "id": "ckpt-60-ops-v01830",
-      "summary": "Refresh OPERATIONS.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:e1210c76442ccd0653f88d8208d1e01017ad50bd2c33e8646b723f50b541878d"
-    },
-    {
-      "id": "ckpt-61-readme-v01830",
-      "summary": "Refresh README.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:ba14eb673abd3b6da98dfc383a194be0aa5c69b497cf791d4de2dd9de041829e"
-    },
-    {
-      "id": "ckpt-62-security-v01830",
-      "summary": "Refresh SECURITY.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:da85b4d9b5ca7f738f5772830ae30085b031a13f053dbef9db77b555516a38d4"
-    },
-    {
-      "id": "ckpt-63-semantics-v01830",
-      "summary": "Refresh SEMANTICS.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:26ddbc26cd45aef51de9532cba3905a09d488edeb2106aba540326cbcd703c34"
-    },
-    {
-      "id": "ckpt-64-validation-v01830",
-      "summary": "Refresh VALIDATION.md with v0.183.0 after origin/master sync (#2322)",
-      "input_digest": "sha256:94945442c5f74e9e3306104150cafe03d4e3a43ead6cdbb5613f13fb2e892ac1"
-    },
-    {
-      "id": "ckpt-65-gov-sync01830",
-      "summary": "Record canonical spec reviews and v0.183.0 verification after origin/master sync (#2322)",
-      "input_digest": "sha256:4e3cdaf904832a233cf5f8f3909dc1c5c37db939b70cf1f60dd0c2d6a77ea71f"
-    },
-    {
-      "id": "ckpt-66-merge-origin-master-2348",
-      "summary": "Integrate accepted origin/master (PR #2348 / #2294 native local WebAuthn) and unify PolicyCommand::Request across Cloud and Local backends (#2322)",
-      "input_digest": "sha256:a8c000059bdb031d88eada9141bf06f0fe903c3f1f37dbbef32b17b25ca5b7da"
-    },
-    {
-      "id": "ckpt-67-manifest-sync2348",
-      "summary": "Refresh .manifest.json after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:e8498058d122456f3fa497747849c3ac1284f3f4cf8c214b3b5ee238d38d7749"
-    },
-    {
-      "id": "ckpt-68-arch-sync2348",
-      "summary": "Refresh ARCHITECTURE.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:755a594ed986aba78511dbc872e49a8f1fc5b827df02ba8ab3ad1748f24bee47"
-    },
-    {
-      "id": "ckpt-69-intent-sync2348",
-      "summary": "Refresh INTENT.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:f0f0a01c0cd50ffb53c48627523dc04d4209efdb0be8be9106e5ca185b128cbc"
-    },
-    {
-      "id": "ckpt-70-interfaces-sync2348",
-      "summary": "Refresh INTERFACES.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:7cdbc894da70110048e504fe4dc471f6f9b808a634bd7737e9835bc6d78b1cc3"
-    },
-    {
-      "id": "ckpt-71-ops-sync2348",
-      "summary": "Refresh OPERATIONS.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:09680bf7e47f3c6e157e71a59a822181ed86c1d9d1f2196e905fbb9c3e2fe1cc"
-    },
-    {
-      "id": "ckpt-72-readme-sync2348",
-      "summary": "Refresh README.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:f752117986ebd99326461e3d09e2c07b0036e8eae78f76b5100aa79e8337b23e"
-    },
-    {
-      "id": "ckpt-73-security-sync2348",
-      "summary": "Refresh SECURITY.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:150868fb568f4a92a664f6679e995e29f391b1013335f394df4d1e37711decb6"
-    },
-    {
-      "id": "ckpt-74-semantics-sync2348",
-      "summary": "Refresh SEMANTICS.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:40c492a9e00acbd3dbb5a953bfb1b8b53253278fdc066082962cfcfa942a4112"
-    },
-    {
-      "id": "ckpt-75-validation-sync2348",
-      "summary": "Refresh VALIDATION.md after origin/master #2348 sync (#2322)",
-      "input_digest": "sha256:f54214fab087a890fae30c98e3ed644a76879495d50eff4bcabe714e3f759e02"
-    },
-    {
-      "id": "ckpt-76-gov-sync2348",
-      "summary": "Record canonical spec reviews after origin/master #2348 merge and unified PolicyCommand::Request verification (#2322)",
-      "input_digest": "sha256:67ac24a0d9890753b420298cd7b8bf7758d2aad65bf20dd2361e435936dda96a"
-    },
-    {
-      "id": "ckpt-77-merge-v01840",
-      "summary": "Integrate accepted origin/master (PR #2355 / chore: release v0.184.0) into #2322 branch",
-      "input_digest": "sha256:98df7b7313f595905ebd1ad2e1f07eb09e2c09e322f1d9997c09c27f18770bd1"
-    },
-    {
-      "id": "ckpt-78-manifest-v01840",
-      "summary": "Refresh .manifest.json after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:fa7b3459669361313b0ab9f198ccaea8015ab8ed79f716af6e1aeee9f4450311"
-    },
-    {
-      "id": "ckpt-79-arch-v01840",
-      "summary": "Refresh ARCHITECTURE.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:7301f3cea92719d0eb9c980900a41f306afd70915d478e9626044f49c76e3ac6"
-    },
-    {
-      "id": "ckpt-80-intent-v01840",
-      "summary": "Refresh INTENT.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:4873e8388dbd90eef5d0dec0b2d49361fd36e1f8b70f59502e531b27cb096ec6"
-    },
-    {
-      "id": "ckpt-81-interfaces-v01840",
-      "summary": "Refresh INTERFACES.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:f27aa39f7672af0d10ad8eabfda893203c7eb9052945c15af83e33e1276ba763"
-    },
-    {
-      "id": "ckpt-82-ops-v01840",
-      "summary": "Refresh OPERATIONS.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:e72ed98586d15f69c3da39ec0d0dd3f85786938b2de5191bf855c4ef7983b9aa"
-    },
-    {
-      "id": "ckpt-83-readme-v01840",
-      "summary": "Refresh README.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:e49e9f4f2dde92b734a1e583828d0034b99c558fe2c8d1f846361dafb7c54be9"
-    },
-    {
-      "id": "ckpt-84-security-v01840",
-      "summary": "Refresh SECURITY.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:b6f141c9d22fb92fe26e3b42903a17bc695af0ce0db39c1a0ae4d83091b940af"
-    },
-    {
-      "id": "ckpt-85-semantics-v01840",
-      "summary": "Refresh SEMANTICS.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:d99d5269eb95f6ed1a031526dab819c4eada1cf063c2decd18e7c1454ef04419"
-    },
-    {
-      "id": "ckpt-86-validation-v01840",
-      "summary": "Refresh VALIDATION.md after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:5bc64356cf6799ac7db054a402b9d2e2970b3028ac883b4c34ef0fdf0670591a"
-    },
-    {
-      "id": "ckpt-87-gov-sync01840",
-      "summary": "Record canonical spec reviews after origin/master v0.184.0 sync (#2322)",
-      "input_digest": "sha256:ab2ed5612f8df5a1cfefe39b672a5cabedaa6eec364dea705a28dad6e8a7e4f1"
-    },
-    {
-      "id": "ckpt-88-dockerfile-v01840",
-      "summary": "Refresh Dockerfile.decapod pin to official Decapod v0.184.0 (#2322)",
-      "input_digest": "sha256:c04a1864b98fad1312f334c34987920bf0b951b213e73aa390a148bc07f564b8"
-    },
-    {
-      "id": "ckpt-89-manifest-v01840",
-      "summary": "Refresh .manifest.json for official Decapod v0.184.0 (#2322)",
-      "input_digest": "sha256:21d043b883d7524e8f10b9655e8e24d8b8dc7a551abf95526ccabb4c3dd6299c"
-    },
-    {
-      "id": "ckpt-90-gov-reviews-v01840",
-      "summary": "Record current-HEAD canonical spec reviews after v0.184.0 Dockerfile and manifest refresh (#2322)",
-      "input_digest": "sha256:ce02496acef268ea9aa4ef2332cca8cfb8c3e4bc6b0048b3f2bba88364a65f6d"
-    },
-    {
-      "id": "ckpt-91-merge-v01850",
-      "summary": "Integrate accepted origin/master (PR #2376 / v0.185.0, PR #2375/#2377/#2379/#2365) into #2322 branch",
-      "input_digest": "sha256:6da089c45041f4f888d6b91b7dba7d78ee7c1271b43124e66bc78348e3791035"
-    },
-    {
-      "id": "ckpt-103-gov-reviews-v01850",
-      "summary": "Record current-HEAD canonical spec reviews after origin/master v0.185.0 sync and projection refresh (#2322)",
-      "input_digest": "sha256:3dca27aef33e624e4c871173f8ca6356eae5cdcddbe572f2e63b718c5f9eae1b"
-    },
-    {
-      "id": "cp-2339-f868f6dc5541-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2339 against accepted master f868f6dc5541",
-      "input_digest": "sha256:d948a7eadc24fde27a1296d484cf01f2def7b3393e5838841ea9139ef524f704"
-    },
-    {
-      "id": "cp-2339-f868f6dc5541-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2339 against accepted master f868f6dc5541",
-      "input_digest": "sha256:97c0aac8c1c8caaf2a8e5baa6f8a67e17fd9015be58207e0cc42095e72d233ed"
+      "id": "cp-2369-5fec147c06fd-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2369 against accepted master 5fec147c06fd",
+      "input_digest": "sha256:f56f03728dd7f9c291ed4c99a7c18326b6ec4d33c0c0b2c1ec91bef760cac6a1"
     }
   ],
   "intents": {
-    "intent:change_01M9CZ0PH2MJA5YTBG86XBW547": {
+    "intent:run_2179_cloud_security": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1634,14 +1454,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
+      "id": "intent:run_2179_cloud_security",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Complete sender-bound Cloud consent requests and readback (#2322)",
-      "refined_intent": "Complete sender-bound Cloud consent requests and readback (#2322)",
+      "raw_intent": "Read Cloud security evidence without opening retained repository SQLite (#2179)",
+      "refined_intent": "Add authoritative backend-aware Cloud security evidence read path over Dactyl's hash-chain-verified action receipt stream without opening retained repository SQLite (#2179)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1654,95 +1474,107 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement agent-initiated Cloud consent requests (propodus_governance_agent_v1 request_exception), sender-bound readback/resolution (poll_request + resolve_live_decision + verify_decision), independent provider authority/expiry/candidate validation, lost-response uncertain reconciliation, and adversarial integration proofs without human CLI commands (#2322, #1949, #2294).",
+      "intent": "Add an authoritative, backend-aware security evidence read path for Cloud in verify_security_readiness_for_candidate over Dactyl's verified action receipt stream (dactyl_receipt_stream_v1) without opening retained repository SQLite, preserving accepted security profile, anti-downgrade, adverse/unresolved receipt handling, explicit refusal when required Cloud evidence cannot be loaded, and Local evidence semantics (#2179).",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test cloud_consent_request_2322",
-        "decapod validate"
+        "decapod validate",
+        "cargo test --features supabase-cloud --test cloud_security_evidence_2179",
+        "cargo test --test action_admission_2031"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
-          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
-          "spec_material_hash": "e733f35e62e5a4585748e3187a0923a0fa10b7fe9d65df097ea6d51afb0b1293"
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
+          "spec_material_hash": "b9159bfe356822aa72523ba5043c7a11b3ec45fb0f2b3489c1ed81c889b97d2e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
-          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
-          "spec_material_hash": "f93ef90975c3fddc8d833da5a8ef93ece2a9de1627c5dc0c335dff1794b60e73"
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
+          "spec_material_hash": "890a8d770931313fdf64f5b1179f4ea451cb804693d2fa3753ea7aecf50c518b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
-          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
           "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
-          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
-          "spec_material_hash": "949f83551d969200cfd918fbe58cac19e12c8fd41672127967df682188b2296b"
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Complete sender-bound Cloud consent requests and readback (#2322)",
+      "title": "Read Cloud security evidence without opening retained repository SQLite (#2179)",
       "todo_ids": [
-        "data_01m9cyqybs7pr09y"
+        "bugs_01m9gq54m3df12vk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797108347Z"
+      "updated_at": "1797110716Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6482f713649aa429b507ff15d7d28b520da3e6e7057c45d44e6a1e36830d4fca",
+      "artifact_hash": "sha256:bfc40f0b9655ae1aabbf3d020a1e38cb50f47659b4392fe4f46c4906c6eb7cff",
       "checks": [
         {
-          "name": "cloud_consent_request_2322_integration",
+          "name": "action_admission_2031",
           "status": "passed"
         },
         {
-          "name": "rustfmt_check",
+          "name": "action_admission_unit_tests",
           "status": "passed"
         },
         {
-          "name": "transition_approval_unit_tests",
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_security_evidence_2179_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_security_evidence_2179_supabase_cloud",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
+            "intent_id": "intent:run_2179_cloud_security",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
+            "intent_id": "intent:run_2179_cloud_security",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ",
+            "detail": "trajectory:run_2179_cloud_security",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
+            "intent_id": "intent:run_2179_cloud_security",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1751,38 +1583,35 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ": {
+          "run_2179_cloud_security": {
             "evidence_only": true,
-            "id": "branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ",
-            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
+            "id": "run_2179_cloud_security",
+            "intent_id": "intent:run_2179_cloud_security",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --lib transition_approval -- --nocapture",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/repository_policy_approval.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/dactyl.rs",
                   "src/decapod/core/cloud_client.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/repository_policy_approval.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "tests/cloud_consent_request_2322.rs",
-                  ".decapod/managed/specs/INTENT.md",
+                  "src/decapod/core/validate.rs",
+                  "tests/cloud_security_evidence_2179.rs",
+                  "src/decapod/core/dactyl.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "tests/cloud_security_evidence_2179.rs",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "cargo test --lib transition_approval: 7 passed, 0 failed",
-                  "cargo test --test cloud_consent_request_2322: 3 passed, 0 failed (DPoP request_exception, lost-response uncertain + idempotent reconciliation, distinct maintainer session, sender-bound cross-account isolation, pending/denied/expired/superseded/uncertain/revoked/tampered checks, Local Ed25519 + historical receipt continuity)"
+                  ".decapod/managed/specs/SECURITY.md"
                 ],
                 "proof_refs": [
-                  "transition_approval_unit_tests",
-                  "cloud_consent_request_2322_integration",
-                  "rustfmt_check"
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cloud_security_evidence_2179_supabase_cloud",
+                  "cloud_security_evidence_2179_no_default_features",
+                  "action_admission_2031",
+                  "action_admission_unit_tests"
                 ],
                 "scope": [
                   "root"
@@ -1794,47 +1623,32 @@
           }
         }
       },
-      "declared_commands": [
-        "cargo fmt --check",
-        "cargo test --lib transition_approval -- --nocapture",
-        "cargo test --test cloud_consent_request_2322 -- --nocapture"
-      ],
-      "destination": "pull request",
-      "evidence": [
-        "cargo test --lib transition_approval: 7 passed, 0 failed",
-        "cargo test --test cloud_consent_request_2322: 3 passed, 0 failed (DPoP request_exception, lost-response uncertain + idempotent reconciliation, distinct maintainer session, sender-bound cross-account isolation, pending/denied/expired/superseded/uncertain/revoked/tampered checks, Local Ed25519 + historical receipt continuity)"
-      ],
+      "declared_commands": [],
+      "evidence": [],
       "inspected_files": [
+        "src/decapod/core/action_admission.rs",
         "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/plugins/policy.rs"
+        "src/decapod/core/dactyl.rs",
+        "src/decapod/core/validate.rs",
+        "tests/cloud_security_evidence_2179.rs"
       ],
-      "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
+      "intent_id": "intent:run_2179_cloud_security",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/repository_policy_approval.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/cloud_consent_request_2322.rs"
-      ],
-      "next_transitions": [
-        "Commit one-file checkpoints and run decapod validate",
-        "Refine plan and declare falsifiable checks"
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/dactyl.rs",
+        "tests/cloud_security_evidence_2179.rs"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ",
+      "run_id": "run_2179_cloud_security",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01m9cyqybs7pr09y",
+      "task_id": "bugs_01m9gq54m3df12vk",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

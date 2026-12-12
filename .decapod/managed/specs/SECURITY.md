@@ -1805,7 +1805,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596`
+- Repository signal fingerprint: `1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1934,9 +1934,11 @@ parameters before host diagnostics receive the request.
 
 The native status response derives custody from the explicit caller with a verified session. Requests without a session can inspect checkout status without receiving authoring permission.
 
-## Keep Cloud security evidence separate from retained Local storage
+## Authoritative Cloud security evidence isolation and verification (#2179)
 
-Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+- **Strict isolation from retained Local SQLite**: On any Cloud checkout — including a Local-to-Cloud cutover worktree linked to a Local `master` checkout with a retained or corrupt `.decapod/data/decapod.db` shadow — `verify_security_readiness_for_candidate` (`src/decapod/core/action_admission.rs`) never opens, queries, or modifies retained repository SQLite bytes.
+- **Hash-chain-verified Cloud receipt streaming**: Cloud security readiness loads admissions, execution claims, causal execution witnesses, reconciled receipts, and durable worktree/task flow taint through `load_cloud_security_evidence` over `DactylBridge::stream_action_receipts` (`dactyl_receipt_stream_v1` / `/cloud-receipt-stream`), using non-interactive `cloud_client::connect_existing_read_only` (`src/decapod/core/cloud_client.rs`). Every page enforces Dactyl stream identity, sequence contiguity, `prev_chain_hash`/`envelope_digest` linkage, and bounded pagination (`MAX_CLOUD_RECEIPT_STREAM_PAGES = 64`).
+- **Anti-spoofing, anti-downgrade, and fail-closed controls**: Accepted `[security]` policy and `check_security_policy_candidate_downgrade` remain enforced against the accepted base on Cloud candidates. Positive Cloud witnesses require `ActionReceiptStatus::Completed`, matching `policy_decision_ref`, verified `compute_kernel_execution_witness_digest`, `exit_code == 0`, minimum `BoundaryQualification`, authoritative non-simulated `GovernedVerified` receipts, and exact SHA-256 parity with current candidate bytes. Stale or under-qualified witnesses emit `SECURITY_UNWITNESSED_MUTATION`; adverse or status-contradictory receipts emit `SECURITY_ADVERSE_RECEIPT`; unresolved claims or non-terminal envelopes (`Started`, `TimedOut`, `Interrupted`, `OutcomeUnknown`) emit `SECURITY_UNRECONCILED_EXECUTION`; and unloadable or tampered Cloud streams set `cloud_evidence_unavailable = true` and emit `SECURITY_CLOUD_EVIDENCE_UNAVAILABLE` under mandatory profiles without discarding Local evidence (`load_local_security_evidence`) or manufacturing positive proof. Qualified by `tests/cloud_security_evidence_2179.rs`.
 
 ## Non-circular contract adjudication and preserved kernel security boundaries (#2294, #1949, #2043, #1776)
 
