@@ -1,5 +1,14 @@
 # Operations
 
+## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
+
+- **Zero-impact local-first default**: Repositories without explicit verification-lane configuration experience zero change to `decapod init`, `decapod validate`, CI discovery, or release readiness. `decapod qa verify lane capabilities --json` (and RPC `verify.lane.capabilities`) executes completely offline with live adapter probes (`anneal_pilot::discover_anneal_capability`, `tear_pilot::discover_tear_capability`), performs no tool installation, creates no database on unconfigured repos, and reports `ordinary_validate_impact = "none"` and `grants_validation_or_release_readiness = false`.
+- **Running live provider obligations, inspecting evidence, and replaying counterexamples**:
+  - Run `decapod qa verify lane run --obligation <obligation.json> --provider-input <provider_input.json> --json` (or RPC `verify.lane.run` with `provider_input`) to execute live Anomaly Tear custody exploration (`tear_custody`, running in disposable `TempDir` SQLite stores with zero mutation to `.decapod/data` or repo checkouts) or ingest/adjudicate a Google Anneal Receipt Schema v3 (`anneal_receipt_v3`), persisting canonical `VerificationEvidenceRecord` entries into `.decapod/data/decapod.db` (`events::VERIFICATION`).
+  - Inspect persisted records and live drift applicability with `decapod qa verify lane inspect [--evidence-id <id>] [--provider anneal|tear] [--context <current_context.json>] --json` (or RPC `verify.lane.inspect`).
+  - Deterministically reproduce persisted Tear `tpbt1_decapod_` counterexamples in a fresh isolated disposable store with `decapod qa verify lane replay --evidence-id <id> --json` (or RPC `verify.lane.replay`).
+- **Host/pilot qualification boundaries & verification commands**: Google Anneal remains `advisory_experimental_only` on non-`x86_64-unknown-linux-gnu` hosts (`aarch64-apple-darwin` fails closed honestly without fabricating live Lean runs; synthetic qualification exercises `#1907`'s `CapacityAccountingState::conservation_holds`). Anomaly Tear CLI external binary discovery probes only an explicit pinned path or `PATH` for `tear 0.3.1` with zero auto-download, while in-process Ring 3 custody exploration runs cleanly via `cargo test --lib deterministic_verification`, `cargo test --lib anneal_pilot`, `cargo test --lib tear_pilot`, `cargo test --lib proof::tests`, `cargo test --lib verify::tests`, `cargo test --lib interop::tests`, and `cargo test --test concurrency_state_machine_2174`.
+
 ## Zero-Write Read-Only Observation Over Live WAL Repositories (#2247)
 
 - **Safe inspection on cold, warm, and active-WAL Local checkouts**: Running `decapod observe <subcommand>`, `decapod rpc --op observe.*`, `decapod rpc --stdin` (or loopback HTTP observation RPCs), or `execute_library_rpc("observe.*")` never creates `.decapod/data/`, runs repository migrations, mutates `decapod.db-shm` reader-mark bytes, creates `decapod.db.lock`, prunes worktree config, updates agent presence, or appends `.decapod/data/traces.jsonl`. Live uncheckpointed WAL commits are read from an ephemeral private temp snapshot copy (`TempDir`) that is removed automatically when the query completes.
@@ -17,7 +26,7 @@
 
 - **Inspect physical storage & amplification**: Run `decapod workspace storage --json` (or RPC `workspace.storage`) to inspect allocated physical bytes (`blocks * 512`), apparent vs shared/COW bytes, hardlink deduplication, and all nine #2035 categories without modifying repository state.
 - **Inspect and apply post-merge reclamation**: Run `decapod workspace gc --dry-run --json --legacy-plan` to preview eligible merged workspaces, finished `BuildScratch` directories, preserved safety-gated workspaces, and pre-receipt `LegacyUnverified` directories with operator review steps (no receipts are forged). Run `decapod workspace gc --apply --include-scratch [--before YYYY-MM-DD]` to execute verified reclamation with digest-bound Dactyl `0.24.0` `CleanupEffectReceipt` records and Propodus `#299` Cloud custody reconciliation.
-- **Bounded daemonless maintenance**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode.
+- **Bounded daemonless maintenance & capacity refusal triage (`#2319`)**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode. When `admit_new_workspace` refuses admission after bounded GC, inspect `gc_outcome` and `retry_disposition` in the refusal error or `diagnostics=` JSON: `retry_after_gc_budget_exhausted`, `retry_after_gc_error`, `retry_after_gc_debounced`, and `retry_after_partial_reclamation` indicate recoverable admission via retry or `decapod workspace prune`, whereas `manual_action_required` with `gc_outcome=no_eligible_work` and `gc_skipped_reasons` indicates genuinely live/protected workspaces that require merging, completion, or policy adjustment.
 
 ## Building and Auditing Documentation (`#1977`, `#1978`, `#1995`)
 
@@ -603,8 +612,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `493b8fe5ec48446272418bf219dab2d41c15a70a0d626a4f7551f7cee04f51e8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `1f50a6fe1651a2869cc4f111d0aa6516b75b5662abd44b1bb72f100b5aa6969d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

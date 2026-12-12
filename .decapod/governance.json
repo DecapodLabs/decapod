@@ -1140,6 +1140,11 @@
       "id": "cp-reviews-2247-8fd6a0de1",
       "summary": "chore(govern): refresh canonical spec reviews after origin/master 8fd6a0de1 merge (#2247)",
       "input_digest": "sha256:30d852ad06808458a766ea865779e12ae3a9ecbfee78e0bc85d9bc553b233605"
+    },
+    {
+      "id": "cp-2346-afb4bba14029-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2346 against accepted master afb4bba14029",
+      "input_digest": "sha256:1d9baeda3a5de4bd6855e192864d28b821d0bd61caf87a8b0b543d07b8f6e883"
     }
   ],
   "intents": {
