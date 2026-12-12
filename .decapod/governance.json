@@ -1371,6 +1371,11 @@
       "id": "cp-2331-2b65e44ee925-Bind reviewed specifications",
       "summary": "Bind reviewed specifications for #2331 against accepted master 2b65e44ee925",
       "input_digest": "sha256:e80cef15dd734cac8737213450a6344bb32b3a250ee90aa0ae36e50b6ded7fe5"
+    },
+    {
+      "id": "cp-2331-2b65e44ee925-Refresh v0.186.0 projections",
+      "summary": "Refresh v0.186.0 projections for #2331 against accepted master 2b65e44ee925",
+      "input_digest": "sha256:7d71d8388851cb116a8b2d88fb390abfca8501e54d45ace843cd7994243d08f5"
     }
   ],
   "intents": {
