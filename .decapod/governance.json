@@ -1436,6 +1436,11 @@
       "id": "cp-2369-5fec147c06fd-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2369 against accepted master 5fec147c06fd",
       "input_digest": "sha256:496b2fff30b9cd587ab9da9a1f10ef89c0aab08dbe33bbe04fc524efc7e93af8"
+    },
+    {
+      "id": "cp-2369-5fec147c06fd-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2369 against accepted master 5fec147c06fd",
+      "input_digest": "sha256:f56f03728dd7f9c291ed4c99a7c18326b6ec4d33c0c0b2c1ec91bef760cac6a1"
     }
   ],
   "intents": {
@@ -1481,34 +1486,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated Security lifecycle integration section with backend-aware Cloud security evidence routing, DactylBridge action receipt streaming, and non-interactive connect_existing_read_only architecture (#2179).",
-          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
-          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
-          "spec_material_hash": "e4b1fb91f72e959ca32af9af1e57d32ab040b5be417d0f541e2e2a21b9cdc94c"
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
+          "spec_material_hash": "b9159bfe356822aa72523ba5043c7a11b3ec45fb0f2b3489c1ed81c889b97d2e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated Cloud security evidence interface section with CloudSecurityEvidencePayload schema, action_receipt_stream_id, DactylBridge receipt stream APIs, evidence_source field, and fail-closed refusal contract (#2179).",
-          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
-          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
-          "spec_material_hash": "b38bc41b543884f0c76db362cfe4f498abd103b24bc96062a1bd0486b71971dd"
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
+          "spec_material_hash": "890a8d770931313fdf64f5b1179f4ea451cb804693d2fa3753ea7aecf50c518b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational runbook, deployment, or CLI workflow procedures changed in #2179; only generated spec fingerprint refreshed.",
-          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
-          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
+          "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated Cloud security evidence isolation and verification section documenting hash-chain-verified streaming, anti-spoofing, anti-downgrade, adverse/unresolved receipt handling, and Local negative controls (#2179).",
-          "reviewed_code_fingerprint": "49b9e7fdde509ae62429b4952b757a65be320b7d2bfbd9e3a0b099f12e7a9e8f",
-          "reviewed_diff_fingerprint": "f02277183777df99fa0740ce47c754a57527532e90d25236ef5f3609e3a381ba",
-          "spec_material_hash": "46a0a10723a910de307c28804ce8ec9bba5ed5fba3c3547ba6c3fe9650e59654"
+          "reason": "Compared the authored specification additions and removals for #2369 before and after integration with 5fec147c06fd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "1628b7b4f7ee289656767d718a39aeb32f18f97dc52e24555dbd17c23394c858",
+          "reviewed_diff_fingerprint": "2e49e15dd5a5e91124c5903a2febd44224fefd656ac0dbabba61b348229d2715",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
@@ -1519,7 +1524,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796998295Z"
+      "updated_at": "1797110716Z"
     },
     "trajectory": {
       "active_boundaries": [
