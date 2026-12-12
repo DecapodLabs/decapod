@@ -1166,6 +1166,11 @@
       "id": "workspace-historical-spec-reviews-v01850",
       "summary": "Record canonical spec review dispositions after reconciling origin/master v0.185.0",
       "input_digest": "sha256:583af26792ef4180c63c2d1c30b84f6d2f99f393846e0a13642878afbdc489ae"
+    },
+    {
+      "id": "workspace-historical-spec-reviews-in-scope-v01850",
+      "summary": "Re-record canonical spec reviews for exact in-scope candidate diff against origin/master v0.185.0",
+      "input_digest": "sha256:c9a84c7888732ef531a540b85a918d2c35edc43217a14f9ccc82d722ae999058"
     }
   ],
   "intents": {
@@ -1377,7 +1382,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Historical standalone clone integration verification stays within workspace_gc internals; system architecture boundaries and component topology are unchanged relative to origin/master.",
           "reviewed_code_fingerprint": "46a191b5cfb74bb227e34d85c265e85d1e1e9f940a67a1117f75cbc24bd14794",
-          "reviewed_diff_fingerprint": "73b8124342326c31b2c091a10146e335de3104539c25bfd1f43a861ea8a1df90",
+          "reviewed_diff_fingerprint": "41cbef3d0a1efcf3adb0cf67cda015429c8dfc76d576fc0a3d8cd1523f6fded5",
           "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
@@ -1385,7 +1390,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Historical standalone clone tree verification adds no new CLI commands, flags, RPC operations, or public contract surfaces relative to origin/master.",
           "reviewed_code_fingerprint": "46a191b5cfb74bb227e34d85c265e85d1e1e9f940a67a1117f75cbc24bd14794",
-          "reviewed_diff_fingerprint": "73b8124342326c31b2c091a10146e335de3104539c25bfd1f43a861ea8a1df90",
+          "reviewed_diff_fingerprint": "41cbef3d0a1efcf3adb0cf67cda015429c8dfc76d576fc0a3d8cd1523f6fded5",
           "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
         },
         {
@@ -1393,7 +1398,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Updated OPERATIONS.md with the authored section documenting exact Git tree and ancestry integration evidence required before retiring historical standalone workspaces.",
           "reviewed_code_fingerprint": "46a191b5cfb74bb227e34d85c265e85d1e1e9f940a67a1117f75cbc24bd14794",
-          "reviewed_diff_fingerprint": "73b8124342326c31b2c091a10146e335de3104539c25bfd1f43a861ea8a1df90",
+          "reviewed_diff_fingerprint": "41cbef3d0a1efcf3adb0cf67cda015429c8dfc76d576fc0a3d8cd1523f6fded5",
           "spec_material_hash": "f6cdd18f53818ffd415df8713415d4c39696dd6366587346a2d526358cfb1a15"
         },
         {
@@ -1401,7 +1406,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Exact tree-entry verification preserves fail-closed custody, ownership, and reclamation boundaries without altering security posture or trust assumptions relative to origin/master.",
           "reviewed_code_fingerprint": "46a191b5cfb74bb227e34d85c265e85d1e1e9f940a67a1117f75cbc24bd14794",
-          "reviewed_diff_fingerprint": "73b8124342326c31b2c091a10146e335de3104539c25bfd1f43a861ea8a1df90",
+          "reviewed_diff_fingerprint": "41cbef3d0a1efcf3adb0cf67cda015429c8dfc76d576fc0a3d8cd1523f6fded5",
           "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
@@ -1413,7 +1418,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797033602Z"
+      "updated_at": "1797039718Z"
     },
     "trajectory": {
       "active_boundaries": [
