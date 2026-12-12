@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,44 +1096,64 @@
     }
   },
   "change": {
-    "id": "change_01M9HR1SHY464SKTVXNR4KTSEZ",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+    "base_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:ci-base-ref-test-isolation": {
-      "statement": "CI-mode unit test for machine-adjudicated repository contract transitions isolates fixture base branch selection from ambient GITHUB_BASE_REF.",
-      "falsifier": "Running accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony with GITHUB_BASE_REF=master fails to resolve origin/main.",
+    "claim:unified-verification-lane-2380-2381-2382": {
+      "statement": "Unified deterministic verification lane (#2380) integrates Google Anneal (#2381) and Anomaly Tear (#2382) pilots with live common typed evidence bridges, offline capability probes, canonical SQLite persistence and live tpbt1_decapod_ replay, strict 6-class non-conflation, unified drift invalidation, and zero impact on ordinary decapod init/validate.",
+      "falsifier": "Any assurance-class collapse between Anneal conditional theorem and Tear bounded exploration, any verifier evidence granting decapod validate or release readiness, failure of live Tear counterexample persist->inspect->replay, failure of commit/tree/spec/model/toolchain drift invalidation, or any behavioral change to unconfigured repo init/validate.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/anneal_pilot.rs",
+        "src/decapod/core/deterministic_verification.rs",
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/verify_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_init_ci_basefix",
-      "summary": "Initialize approved governance plan and falsifiable claim for CI base-ref test isolation",
-      "input_digest": "sha256:68ad27284f74dc67690fe4ce2a64294cbdb3633f0224a5e61e5f0fbdd1159249"
+      "id": "chk_unified_00_gov_init",
+      "summary": "chore(governance): initialize unified #2380/#2381/#2382 plan, claim, and trajectory",
+      "input_digest": "sha256:83f5637979cd1f518b88f8792c777e12a8671c23953e59b25340a68d2dffe148"
     },
     {
-      "id": "chk_final_ci_basefix",
-      "summary": "Record canonical spec reviews, supported claim, trajectory, and final checkpoint for CI base-ref test fix",
-      "input_digest": "sha256:35dc36ec90336d5184a9a02540b5c9ade8e91ba0fa1870baae753097489c190b"
+      "id": "chk_unified_25_gov_final",
+      "summary": "chore(governance): record spec reviews, supported claim, and trajectory checks (#2380)",
+      "input_digest": "sha256:bfc0b86306d22053778f14d6f9bdf0beb5dae5d6ff867aa1697bb6a1a4e6340b"
     },
     {
-      "id": "chk_merge_2377",
-      "summary": "Reconcile origin/master (#2377) into CI base-ref test isolation branch",
-      "input_digest": "sha256:e2f157f4f2f0419087635689490c3effcd4e6e9c040a858c3024baa8f2053f5a"
+      "id": "chk_unified_36_gov_final2",
+      "summary": "chore(governance): refresh spec reviews after verify_tests hermetic CI fix (#2380)",
+      "input_digest": "sha256:64618b2cdee5456ce3d830a6d333418ae7832e35e6f6dce21a378b328d130029"
     },
     {
-      "id": "chk_post_merge_2377",
-      "summary": "Record post-merge canonical spec reviews matching exact origin/master (#2377) diff fingerprint",
-      "input_digest": "sha256:c80e8b4aba2233de7a1cee0757a7de57f7533d10c87cb5e05aee19e714cb5e04"
+      "id": "chk_unified_49_gov_final3",
+      "summary": "chore(governance): refresh spec reviews after binary-size trim (#2380)",
+      "input_digest": "sha256:612c2418c244b8c2a9ce0575f97094eb917a516f0c46cf85c559abd690361a84"
+    },
+    {
+      "id": "chk_unified_62_gov_final4",
+      "summary": "chore(governance): refresh spec reviews after second binary-size trim (#2380)",
+      "input_digest": "sha256:daf9b1360c7d8cc5b2158a0f892f36fb4131c089c9d87d722db1fb1ffa072b3e"
+    },
+    {
+      "id": "chk_unified_75_gov_final5",
+      "summary": "chore(governance): refresh spec reviews after cfg_attr(test) binary trim (#2380)",
+      "input_digest": "sha256:428b9cd22f9e494f8922ddbc9d3cdfc8a0234f37bf3b0f1c001596e58ab3522d"
+    },
+    {
+      "id": "chk_unified_87_gov_final6",
+      "summary": "chore(governance): refresh spec reviews after serde_json codegen dedup (#2380)",
+      "input_digest": "sha256:e3431bbd604b5336bf39f4bb020a0b4434eb144b086cc41da4130a5faf424392"
     }
   ],
   "intents": {
-    "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ": {
+    "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1143,14 +1163,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
-      "refined_intent": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "raw_intent": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract\n\nUnify PRs #2387, #2388, #2389 onto origin/master (8fd6a0de1) and wire live Anneal and Tear provider adapters end-to-end through the common verification-lane CLI, RPC, storage, and applicability contract.",
+      "refined_intent": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract\n\nUnify PRs #2387, #2388, #2389 onto origin/master (8fd6a0de1) and wire live Anneal and Tear provider adapters end-to-end through the common verification-lane CLI, RPC, storage, and applicability contract.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1163,91 +1183,118 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind explicit ApprovalInput { ci_target: Some(\"main\") } in accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony so pull_request CI runners targeting master do not leak GITHUB_BASE_REF into the main-branched test fixture.",
+      "intent": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract\n\nUnify PRs #2387, #2388, #2389 onto origin/master (8fd6a0de1) and wire live Anneal and Tear provider adapters end-to-end through the common verification-lane CLI, RPC, storage, and applicability contract.",
       "phases": [],
       "proof_hooks": [
-        "GITHUB_BASE_REF=master cargo test --lib accepted_repository_contract_machine_adjudicates",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Refreshed fingerprint after deduplicating live serde_json monomorphizations in verify.rs and tear_pilot.rs to keep bazel-bin/decapod well under 128 MiB.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
+          "spec_material_hash": "8276afaccc8ba275bc06849083d8b9b326e0d964b574121c498fc0f6159b3dda"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Unit-test-only CI environment isolation fix in src/decapod/core/validation_rules.rs after origin/master (#2377) merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Refreshed fingerprint after serde_json monomorphization dedup; all CLI/RPC JSON schemas and outputs remain identical.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
+          "spec_material_hash": "4ac658c9f1518ab7f128f7470667e71c041a6fb103da21416a67405ee6d009d8"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Unit-test-only CI environment isolation fix; no operational topology change after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Refreshed fingerprint after serde_json dedup; operational workflow unchanged.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
+          "spec_material_hash": "f46a931a7ce734ad4a051ba4e05856366feefb43ce932208313f3554df79c97d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Unit-test-only CI environment isolation fix; production ApprovalInput::from_environment unchanged after #2377 merge.",
-          "reviewed_code_fingerprint": "453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb",
-          "reviewed_diff_fingerprint": "929f598ca536c2038aeaea871c57b797505e50fedd0fafb4397bdc87177594f3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Refreshed fingerprint after serde_json dedup; all security and anti-self-authorization boundaries unchanged.",
+          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
+          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
+          "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate validation_rules CI transition test from ambient GITHUB_BASE_REF (#2294, #1949)",
+      "title": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract",
       "todo_ids": [
-        "cicd_01m9hqpgfvyfwvy0"
+        "test_01m9j97s3nxhjdm1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796967651Z"
+      "updated_at": "1797004088Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:340ee16eccbe7d9bb204f8b1e86aebfb2f521dd3cfbd3aaaafb57973ddd9c3d9",
+      "artifact_hash": "sha256:15977e85d83aa8a6a4e485362c70ca26695983032d41f7fe1b643184d1aef55c",
       "checks": [
         {
-          "name": "cargo_fmt_clippy",
+          "name": "cargo_clippy_all_targets",
           "status": "passed"
         },
         {
-          "name": "github_base_ref_master_unit_test",
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "test_anneal_pilot",
+          "status": "passed"
+        },
+        {
+          "name": "test_concurrency_state_machine_2174",
+          "status": "passed"
+        },
+        {
+          "name": "test_deterministic_verification",
+          "status": "passed"
+        },
+        {
+          "name": "test_interop_tests",
+          "status": "passed"
+        },
+        {
+          "name": "test_proof_tests",
+          "status": "passed"
+        },
+        {
+          "name": "test_tear_pilot",
+          "status": "passed"
+        },
+        {
+          "name": "test_verify_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+            "detail": "trajectory:branch_01M9J9GNZ463KSZPR8KWEGXJCE",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1256,22 +1303,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HR1SPPC2WSGNPNRDV1S4NG": {
+          "branch_01M9J9GNZ463KSZPR8KWEGXJCE": {
             "evidence_only": true,
-            "id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
-            "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+            "id": "branch_01M9J9GNZ463KSZPR8KWEGXJCE",
+            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/anneal_pilot.rs",
+                  "src/decapod/core/tear_pilot.rs",
+                  "src/decapod/core/deterministic_verification.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/proof_tests.rs",
+                  "tests/unit/plugins/verify_tests.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  "All 7 verification test suites, cargo fmt --check, and cargo clippy --all-targets -- -D warnings passed with zero failures."
                 ],
                 "proof_refs": [
-                  "github_base_ref_master_unit_test",
-                  "cargo_fmt_clippy"
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "test_deterministic_verification",
+                  "test_anneal_pilot",
+                  "test_tear_pilot",
+                  "test_proof_tests",
+                  "test_verify_tests",
+                  "test_interop_tests",
+                  "test_concurrency_state_machine_2174"
                 ],
                 "scope": [
                   "root"
@@ -1285,14 +1348,23 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/validation_rules.rs"
+      "evidence": [
+        "All 7 verification test suites, cargo fmt --check, and cargo clippy --all-targets -- -D warnings passed with zero failures."
       ],
-      "intent_id": "intent:change_01M9HR1SHY464SKTVXNR4KTSEZ",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
       "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_rules.rs"
+        "src/decapod/core/anneal_pilot.rs",
+        "src/decapod/core/deterministic_verification.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/tear_pilot.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/concurrency_state_machine_2174.rs",
+        "tests/unit/core/proof_tests.rs",
+        "tests/unit/plugins/verify_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1300,10 +1372,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HR1SPPC2WSGNPNRDV1S4NG",
+      "run_id": "branch_01M9J9GNZ463KSZPR8KWEGXJCE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9hqpgfvyfwvy0",
+      "task_id": "test_01m9j97s3nxhjdm1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
