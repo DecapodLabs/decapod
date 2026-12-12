@@ -210,6 +210,78 @@ impl StorageLock {
         }
     }
 
+    /// Acquire a shared coordination lock ONLY if the sidecar lock file already
+    /// exists, opening it strictly read-only (`O_RDONLY`) so physically
+    /// read-only observation paths never create or modify `*.lock` (#2247).
+    ///
+    /// Returns `Ok(None)` when no sidecar lock file exists yet. Still honors
+    /// bounded `STORAGE_LOCK_TIMEOUT` when an exclusive maintenance lock is held.
+    pub fn acquire_existing_shared_readonly(
+        db_path: &Path,
+        timeout: Duration,
+    ) -> Result<Option<Self>, DecapodError> {
+        let parent = db_path.parent().unwrap_or(Path::new(".")).canonicalize()?;
+        let path = lock_path(&parent.join(db_path.file_name().ok_or_else(|| {
+            DecapodError::ValidationError("STORAGE_LOCK_DATABASE_NAME_MISSING".into())
+        })?));
+        crate::core::fs_permissions::check_storage(db_path)
+            .map_err(|error| lock_io_error(&path, error))?;
+        let mut registry = process_locks().lock().map_err(|_| {
+            DecapodError::ValidationError("local storage lock registry poisoned".to_string())
+        })?;
+        if let Some(existing) = registry.get(&path).and_then(Weak::upgrade)
+            && (existing.mode == StorageLockMode::Shared
+                || existing.thread == std::thread::current().id())
+        {
+            return Ok(Some(Self { state: existing }));
+        }
+
+        let file = match File::open(&path) {
+            Ok(file) => file,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(lock_io_error(&path, error)),
+        };
+
+        let started = Instant::now();
+        loop {
+            match FileExt::try_lock_shared(&file) {
+                Ok(()) => {
+                    let state = Arc::new(HeldStorageLock {
+                        file,
+                        path: path.clone(),
+                        mode: StorageLockMode::Shared,
+                        thread: std::thread::current().id(),
+                    });
+                    registry.insert(path, Arc::downgrade(&state));
+                    return Ok(Some(Self { state }));
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                    if started.elapsed() >= timeout {
+                        return Err(DecapodError::ValidationError(format!(
+                            "STORAGE_LOCK_TIMEOUT: could not acquire the shared local datastore coordination lock for '{}' within {}ms. Another Decapod process may be using this workspace datastore; retry after it exits. Decapod does not delete lock files as stale-lock repair because the operating system releases the held lock when its owner exits.",
+                            path.display(),
+                            timeout.as_millis()
+                        )));
+                    }
+
+                    let remaining = timeout.saturating_sub(started.elapsed());
+                    drop(registry);
+                    thread::sleep(Duration::from_millis(25).min(remaining));
+                    registry = process_locks().lock().map_err(|_| {
+                        DecapodError::ValidationError("local storage lock registry poisoned".into())
+                    })?;
+                    if let Some(existing) = registry.get(&path).and_then(Weak::upgrade)
+                        && (existing.mode == StorageLockMode::Shared
+                            || existing.thread == std::thread::current().id())
+                    {
+                        return Ok(Some(Self { state: existing }));
+                    }
+                }
+                Err(error) => return Err(lock_io_error(&path, error)),
+            }
+        }
+    }
+
     /// Return the sidecar path for diagnostics and tests.
     pub fn path(&self) -> &Path {
         &self.state.path
