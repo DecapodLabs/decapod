@@ -1424,6 +1424,11 @@
       "id": "cp-2354-a2578510e3fb-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2354 against accepted master a2578510e3fb",
       "input_digest": "sha256:c4b7fa911c4faba31203b87cdcc559b5e04f7a15dafd9c6fe27489b5b5292ba3"
+    },
+    {
+      "id": "cp-2354-a2578510e3fb-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2354 against accepted master a2578510e3fb",
+      "input_digest": "sha256:ae86e67f087d295cf9d764a5bb793c7faafff7b959ff3ce9e24541c9b6e9c157"
     }
   ],
   "intents": {
@@ -1470,34 +1475,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2336 authored prose for custody-first hosted renewal dispatch after reconciling origin/master v0.185.0 and serializing parallel cloud_cli_boundary env mutation.",
-          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
-          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
-          "spec_material_hash": "7f2f6903933deb3a1318031126648e2029d4af674f31d35f815436a6a539c705"
+          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
+          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
+          "spec_material_hash": "9fb9e13dab87121a5ce27e44ed23a17b2c7efae5104db70b148f5c42c80f17f0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2336 authored prose for hosted todo renew/heartbeat fail-closed CLOUD_CUSTODY_UNBOUND preflight contract and parallel-safe cloud_cli_boundary coverage on v0.185.0.",
-          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
-          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
-          "spec_material_hash": "4e25cae000935a80a561cd1f1874650e0584bd56a197278fc3edb2bd1f5359b7"
+          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
+          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
+          "spec_material_hash": "79faa7f1be256ef41863c522158f0b118f4ab51be8808463288664b3f1f6a06f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved #2336 authored prose for hosted lease renewal custody binding operational guidance on v0.185.0.",
-          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
-          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
-          "spec_material_hash": "bd11ae3c00dee55e71b2f8708950b1ca5367eefa8878955e51207b6600311e52"
+          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
+          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
+          "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2336 authored prose for fail-closed local custody preflight trust boundary and preserved live Cloud auth/fencing checks on v0.185.0.",
-          "reviewed_code_fingerprint": "b4c750c7b275e99daa1f93029f1dedb4ecf1d72a7d4cab19fbe79ff61d338d7e",
-          "reviewed_diff_fingerprint": "a76e4e07adcf3c0b7dc9ec7e8dd717ab743e7082a606c0413d9b8e1c616ad243",
-          "spec_material_hash": "51d477a418ed80ce46ca7928e6f617f3f59b8f71ae31906322a218da978ef06e"
+          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
+          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
+          "spec_material_hash": "84db32be133c9f1a5dcfb2b74f16a1577b16a14a42a0fcc32e598f2ad0f19860"
         }
       ],
       "state": "APPROVED",
@@ -1508,7 +1513,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797020275Z"
+      "updated_at": "1797106663Z"
     },
     "trajectory": {
       "active_boundaries": [
