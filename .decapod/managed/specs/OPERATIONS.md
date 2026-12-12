@@ -22,7 +22,7 @@
 
 - **Inspect physical storage & amplification**: Run `decapod workspace storage --json` (or RPC `workspace.storage`) to inspect allocated physical bytes (`blocks * 512`), apparent vs shared/COW bytes, hardlink deduplication, and all nine #2035 categories without modifying repository state.
 - **Inspect and apply post-merge reclamation**: Run `decapod workspace gc --dry-run --json --legacy-plan` to preview eligible merged workspaces, finished `BuildScratch` directories, preserved safety-gated workspaces, and pre-receipt `LegacyUnverified` directories with operator review steps (no receipts are forged). Run `decapod workspace gc --apply --include-scratch [--before YYYY-MM-DD]` to execute verified reclamation with digest-bound Dactyl `0.24.0` `CleanupEffectReceipt` records and Propodus `#299` Cloud custody reconciliation.
-- **Bounded daemonless maintenance**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode.
+- **Bounded daemonless maintenance & capacity refusal triage (`#2319`)**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode. When `admit_new_workspace` refuses admission after bounded GC, inspect `gc_outcome` and `retry_disposition` in the refusal error or `diagnostics=` JSON: `retry_after_gc_budget_exhausted`, `retry_after_gc_error`, `retry_after_gc_debounced`, and `retry_after_partial_reclamation` indicate recoverable admission via retry or `decapod workspace prune`, whereas `manual_action_required` with `gc_outcome=no_eligible_work` and `gc_skipped_reasons` indicates genuinely live/protected workspaces that require merging, completion, or policy adjustment.
 
 ## Building and Auditing Documentation (`#1977`, `#1978`, `#1995`)
 
@@ -608,7 +608,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d`
+- Repository signal fingerprint: `1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

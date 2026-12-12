@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
+    "accepted_commit": "83d8b91144e56b1388f1b90693a3045db31e5e63",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,64 +1096,128 @@
     }
   },
   "change": {
-    "id": "change_01M9J9GNTF2TDPNC1VN4RYZMJN",
-    "base_commit": "8fd6a0de18a8313d4df6d4c3aa486204e1cff19f",
+    "id": "change_01M9F4WE79HXNH4929JJ99FBZJ",
+    "base_commit": "83d8b91144e56b1388f1b90693a3045db31e5e63",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:unified-verification-lane-2380-2381-2382": {
-      "statement": "Unified deterministic verification lane (#2380) integrates Google Anneal (#2381) and Anomaly Tear (#2382) pilots with live common typed evidence bridges, offline capability probes, canonical SQLite persistence and live tpbt1_decapod_ replay, strict 6-class non-conflation, unified drift invalidation, and zero impact on ordinary decapod init/validate.",
-      "falsifier": "Any assurance-class collapse between Anneal conditional theorem and Tear bounded exploration, any verifier evidence granting decapod validate or release readiness, failure of live Tear counterexample persist->inspect->replay, failure of commit/tree/spec/model/toolchain drift invalidation, or any behavioral change to unconfigured repo init/validate.",
+    "claim-capacity-gc-2319": {
+      "statement": "admit_new_workspace and admit_new_workspace_with_gc preserve committed capacity limits and bounded GC deadlines while reporting exact AdmissionGcOutcome, candidate/skip/elapsed/error telemetry, and actionable AdmissionRetryDisposition on refusal.",
+      "falsifier": "Any bounded GC budget exhaustion, GC error, no-eligible-work refusal, or Cloud cutover refusal omits gc_outcome/retry_disposition, swallows a GC error, weakens committed capacity limits, or fails deterministic refusal and recovery tests.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/anneal_pilot.rs",
-        "src/decapod/core/deterministic_verification.rs",
-        "src/decapod/core/tear_pilot.rs",
-        "tests/concurrency_state_machine_2174.rs",
-        "tests/unit/core/proof_tests.rs",
-        "tests/unit/plugins/verify_tests.rs"
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/cloud_cutover_2176.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_unified_00_gov_init",
-      "summary": "chore(governance): initialize unified #2380/#2381/#2382 plan, claim, and trajectory",
-      "input_digest": "sha256:83f5637979cd1f518b88f8792c777e12a8671c23953e59b25340a68d2dffe148"
+      "id": "chk-capacity-gc-2319",
+      "summary": "Report exact bounded GC outcome, error/skip/budget telemetry, and actionable retry disposition on workspace capacity refusals (#2319)",
+      "input_digest": "sha256:6f237055d57a430bb359bc5b39459cde89ef0b668298cb72c4d8a7a19addf9de",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     },
     {
-      "id": "chk_unified_25_gov_final",
-      "summary": "chore(governance): record spec reviews, supported claim, and trajectory checks (#2380)",
-      "input_digest": "sha256:bfc0b86306d22053778f14d6f9bdf0beb5dae5d6ff867aa1697bb6a1a4e6340b"
+      "id": "chk-capacity-gc-2319-v01827",
+      "summary": "Report exact bounded GC outcome, error/skip/budget telemetry, and actionable retry disposition on workspace capacity refusals (#2319)",
+      "input_digest": "sha256:fc9c41b1e138827cd4da8395edbc79e35989f995eaee82a27fabe64bd42395ce",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     },
     {
-      "id": "chk_unified_36_gov_final2",
-      "summary": "chore(governance): refresh spec reviews after verify_tests hermetic CI fix (#2380)",
-      "input_digest": "sha256:64618b2cdee5456ce3d830a6d333418ae7832e35e6f6dce21a378b328d130029"
+      "id": "chk-capacity-gc-2319-v01827-clean",
+      "summary": "Report exact bounded GC outcome, error/skip/budget telemetry, and actionable retry disposition on workspace capacity refusals (#2319)",
+      "input_digest": "sha256:c62e7bbec42f0b1cf75c1499d2a608aba78f0a8c640930f6f1a301f4f7490cc2",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     },
     {
-      "id": "chk_unified_49_gov_final3",
-      "summary": "chore(governance): refresh spec reviews after binary-size trim (#2380)",
-      "input_digest": "sha256:612c2418c244b8c2a9ce0575f97094eb917a516f0c46cf85c559abd690361a84"
+      "id": "chk-capacity-gc-2319-rebased-4f96cbd2c",
+      "summary": "Report exact bounded GC outcome, error/skip/budget telemetry, and actionable retry disposition on workspace capacity refusals (#2319)",
+      "input_digest": "sha256:ff824167c5fd5158e55e49bc159eee2ab6d38bd8bfc797af4966731fe42fc51d",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     },
     {
-      "id": "chk_unified_62_gov_final4",
-      "summary": "chore(governance): refresh spec reviews after second binary-size trim (#2380)",
-      "input_digest": "sha256:daf9b1360c7d8cc5b2158a0f892f36fb4131c089c9d87d722db1fb1ffa072b3e"
+      "id": "chk-capacity-gc-2319-v01828",
+      "summary": "Report exact bounded GC outcome, error/skip/budget telemetry, and actionable retry disposition on workspace capacity refusals (#2319)",
+      "input_digest": "sha256:1b4a00ddc2243b1cea622e430f2bb0b75fa84114fbbcdd153994bcab7bf4149c",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     },
     {
-      "id": "chk_unified_75_gov_final5",
-      "summary": "chore(governance): refresh spec reviews after cfg_attr(test) binary trim (#2380)",
-      "input_digest": "sha256:428b9cd22f9e494f8922ddbc9d3cdfc8a0234f37bf3b0f1c001596e58ab3522d"
+      "id": "chk-capacity-gc-2319-v01828-full",
+      "summary": "Report exact bounded GC outcome, error/skip/budget telemetry, and actionable retry disposition on workspace capacity refusals (#2319)",
+      "input_digest": "sha256:d0bb2bf9d73ae6e8c28e3915553208b02de871a5099921f3bc83f571d1721c53",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     },
     {
-      "id": "chk_unified_87_gov_final6",
-      "summary": "chore(governance): refresh spec reviews after serde_json codegen dedup (#2380)",
-      "input_digest": "sha256:e3431bbd604b5336bf39f4bb020a0b4434eb144b086cc41da4130a5faf424392"
+      "id": "chk-capacity-gc-2319-merge-ffbd70317",
+      "summary": "Reconcile #2319 capacity GC outcome diagnostics with accepted master ffbd70317 (PR #2329 default host reserve)",
+      "input_digest": "sha256:0ab1ee8225b8b483e787d8ad4e8eec564051ec98ec5ee731091dfb30a1e3b90c",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    },
+    {
+      "id": "chk-capacity-gc-2319-merge-ffbd70317-v2",
+      "summary": "Bind post-merge spec reviews and reconciled #2319 capacity GC diagnostics tree against master ffbd70317",
+      "input_digest": "sha256:3476fbca461a56f6058a35d7cc11e76e5c283d566f7808ecb319ccb0719aac16",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    },
+    {
+      "id": "cp-merge-2319-5df85b0bb",
+      "summary": "chore(merge): reconcile with origin/master 5df85b0bb (#2319)",
+      "input_digest": "sha256:a225f666f38798ace0dac17df6750e02109bdee798c6222561fc6d0397ea2b54"
+    },
+    {
+      "id": "cp-reviews-2319-5df85b0bb",
+      "summary": "chore(govern): refresh spec reviews after origin/master 5df85b0bb merge (#2319)",
+      "input_digest": "sha256:1007de6738beb91c24067739bcc5b5e8fb3a10ec4e37ea0070e2d60370635021"
+    },
+    {
+      "id": "cp-merge-2319-8fd6a0de1",
+      "summary": "chore(merge): reconcile with origin/master 8fd6a0de1 (#2319)",
+      "input_digest": "sha256:afd750271e77508cd0dce392aa34fe7f0f6f43cfaf17b4fb2bd1269f4c02bb6f"
+    },
+    {
+      "id": "cp-reviews-2319-8fd6a0de1",
+      "summary": "chore(govern): refresh spec reviews after origin/master 8fd6a0de1 merge (#2319)",
+      "input_digest": "sha256:e373c017846fe0d2b5f96a3fb23c685238fff95816fa7c7df30b448e8419fcef"
+    },
+    {
+      "id": "cp-2344-master-4ebe3ab",
+      "summary": "Integrate accepted verification changes with capacity refusal diagnostics and refresh current spec reviews",
+      "input_digest": "sha256:1ffb0e770f94bc7bc19fce3cd71587ce1ec661642b8b3a2015d4d9f754ffdf07"
+    },
+    {
+      "id": "cp-2344-post-merge-reviews",
+      "summary": "Bind specification reviews to the committed master integration",
+      "input_digest": "sha256:acb68420ebbce4f906af0fc1fdd2670f44f4c51ffc7d04ad79e97797850588cc"
     }
   ],
   "intents": {
-    "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN": {
+    "intent:change_01M9F4WE79HXNH4929JJ99FBZJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1163,14 +1227,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+      "id": "intent:change_01M9F4WE79HXNH4929JJ99FBZJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract\n\nUnify PRs #2387, #2388, #2389 onto origin/master (8fd6a0de1) and wire live Anneal and Tear provider adapters end-to-end through the common verification-lane CLI, RPC, storage, and applicability contract.",
-      "refined_intent": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract\n\nUnify PRs #2387, #2388, #2389 onto origin/master (8fd6a0de1) and wire live Anneal and Tear provider adapters end-to-end through the common verification-lane CLI, RPC, storage, and applicability contract.",
+      "raw_intent": "Explain intermittent workspace capacity refusals after bounded GC (#2319)",
+      "refined_intent": "Explain intermittent workspace capacity refusals after bounded GC (#2319)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1183,7 +1247,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract\n\nUnify PRs #2387, #2388, #2389 onto origin/master (8fd6a0de1) and wire live Anneal and Tear provider adapters end-to-end through the common verification-lane CLI, RPC, storage, and applicability contract.",
+      "intent": "Explain intermittent workspace capacity refusals after bounded GC (#2319)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1193,108 +1257,76 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed fingerprint after deduplicating live serde_json monomorphizations in verify.rs and tear_pilot.rs to keep bazel-bin/decapod well under 128 MiB.",
-          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
-          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
-          "spec_material_hash": "8276afaccc8ba275bc06849083d8b9b326e0d964b574121c498fc0f6159b3dda"
+          "reason": "Reviewed the committed #2344 integration against master. Capacity refusal reports bounded GC outcomes while preserving the existing reserve and verification behavior.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "74d9e7f32be21b6bfb7d48b2fe01a4558e6520af305d501be23a0c110dd10f5d",
+          "spec_material_hash": "9c6302aa456e6c2e6058d9512ba53c95c9ed7bb1e65b03183946af7116a6142e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed fingerprint after serde_json monomorphization dedup; all CLI/RPC JSON schemas and outputs remain identical.",
-          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
-          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
-          "spec_material_hash": "4ac658c9f1518ab7f128f7470667e71c041a6fb103da21416a67405ee6d009d8"
+          "reason": "Reviewed the committed #2344 integration against master. Capacity refusal reports bounded GC outcomes while preserving the existing reserve and verification behavior.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "74d9e7f32be21b6bfb7d48b2fe01a4558e6520af305d501be23a0c110dd10f5d",
+          "spec_material_hash": "09ebe69f0c520976c8597acdeda224ad48c6022e202b7634b088cf17712a36ef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed fingerprint after serde_json dedup; operational workflow unchanged.",
-          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
-          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
-          "spec_material_hash": "f46a931a7ce734ad4a051ba4e05856366feefb43ce932208313f3554df79c97d"
+          "reason": "Reviewed the committed #2344 integration against master. Capacity refusal reports bounded GC outcomes while preserving the existing reserve and verification behavior.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "74d9e7f32be21b6bfb7d48b2fe01a4558e6520af305d501be23a0c110dd10f5d",
+          "spec_material_hash": "95c4241c23a57cf1413fb0947ae39b6b4cc2dc6b4b2150069bd0828896521e7c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed fingerprint after serde_json dedup; all security and anti-self-authorization boundaries unchanged.",
-          "reviewed_code_fingerprint": "d88bbf1c9affcbb2b127ae0c3b8ff483f4f30d1ac45c6b43d6cdc6b482153f0d",
-          "reviewed_diff_fingerprint": "6b7b479dd8485ea5c46d5711d9829bd5bc241c90fca11331f6c842bd448eebce",
+          "reason": "Reviewed the committed #2344 integration against master. Capacity refusal reports bounded GC outcomes while preserving the existing reserve and verification behavior.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "74d9e7f32be21b6bfb7d48b2fe01a4558e6520af305d501be23a0c110dd10f5d",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Capstone unified integration for #2380, #2381, #2382 verification lane and common typed evidence contract",
+      "title": "Explain intermittent workspace capacity refusals after bounded GC (#2319)",
       "todo_ids": [
-        "test_01m9j97s3nxhjdm1"
+        "cicd_01m9f4kxn71dvw24"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797004088Z"
+      "updated_at": "1797049638Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:15977e85d83aa8a6a4e485362c70ca26695983032d41f7fe1b643184d1aef55c",
+      "artifact_hash": "sha256:bb0f3aa3bff148bcee4308f54bd2d3c6c293da16528c3ff59c19c9ebe87e31af",
       "checks": [
         {
-          "name": "cargo_clippy_all_targets",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "test_anneal_pilot",
-          "status": "passed"
-        },
-        {
-          "name": "test_concurrency_state_machine_2174",
-          "status": "passed"
-        },
-        {
-          "name": "test_deterministic_verification",
-          "status": "passed"
-        },
-        {
-          "name": "test_interop_tests",
-          "status": "passed"
-        },
-        {
-          "name": "test_proof_tests",
-          "status": "passed"
-        },
-        {
-          "name": "test_tear_pilot",
-          "status": "passed"
-        },
-        {
-          "name": "test_verify_tests",
+          "name": "cargo_test_capacity_admission_2319",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+            "intent_id": "intent:change_01M9F4WE79HXNH4929JJ99FBZJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+            "intent_id": "intent:change_01M9F4WE79HXNH4929JJ99FBZJ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9J9GNZ463KSZPR8KWEGXJCE",
+            "detail": "trajectory:branch_01M9F4WEBSP98KGGWMEG9YXXKB",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+            "intent_id": "intent:change_01M9F4WE79HXNH4929JJ99FBZJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1303,38 +1335,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9J9GNZ463KSZPR8KWEGXJCE": {
+          "branch_01M9F4WEBSP98KGGWMEG9YXXKB": {
             "evidence_only": true,
-            "id": "branch_01M9J9GNZ463KSZPR8KWEGXJCE",
-            "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+            "id": "branch_01M9F4WEBSP98KGGWMEG9YXXKB",
+            "intent_id": "intent:change_01M9F4WE79HXNH4929JJ99FBZJ",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/anneal_pilot.rs",
-                  "src/decapod/core/tear_pilot.rs",
-                  "src/decapod/core/deterministic_verification.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/plugins/verify.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/proof_tests.rs",
-                  "tests/unit/plugins/verify_tests.rs",
-                  "tests/concurrency_state_machine_2174.rs",
-                  "All 7 verification test suites, cargo fmt --check, and cargo clippy --all-targets -- -D warnings passed with zero failures."
+                  "src/decapod/core/workspace_capacity.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  "tests/cloud_cutover_2176.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  "tests/cloud_cutover_2176.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md"
                 ],
                 "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy_all_targets",
-                  "test_deterministic_verification",
-                  "test_anneal_pilot",
-                  "test_tear_pilot",
-                  "test_proof_tests",
-                  "test_verify_tests",
-                  "test_interop_tests",
-                  "test_concurrency_state_machine_2174"
+                  "cargo_test_capacity_admission_2319"
                 ],
                 "scope": [
                   "root"
@@ -1348,23 +1371,22 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "All 7 verification test suites, cargo fmt --check, and cargo clippy --all-targets -- -D warnings passed with zero failures."
+      "evidence": [],
+      "inspected_files": [
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "tests/cloud_cutover_2176.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9J9GNTF2TDPNC1VN4RYZMJN",
+      "intent_id": "intent:change_01M9F4WE79HXNH4929JJ99FBZJ",
       "modified_files": [
-        "src/decapod/core/anneal_pilot.rs",
-        "src/decapod/core/deterministic_verification.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/tear_pilot.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/verify.rs",
-        "tests/concurrency_state_machine_2174.rs",
-        "tests/unit/core/proof_tests.rs",
-        "tests/unit/plugins/verify_tests.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/workspace_capacity.rs",
+        "tests/cloud_cutover_2176.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1372,10 +1394,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9J9GNZ463KSZPR8KWEGXJCE",
+      "run_id": "branch_01M9F4WEBSP98KGGWMEG9YXXKB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m9j97s3nxhjdm1",
+      "task_id": "cicd_01m9f4kxn71dvw24",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
