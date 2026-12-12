@@ -1160,6 +1160,11 @@
       "id": "cp-2326-7aa82f86cf44-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2326 against accepted master 7aa82f86cf44",
       "input_digest": "sha256:7b6347ce9335f50a67c8a6f639dcf5d412160a80a94477df840f4643c33fe973"
+    },
+    {
+      "id": "cp-2326-7aa82f86cf44-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2326 against accepted master 7aa82f86cf44",
+      "input_digest": "sha256:897c39e8dc2962da1e7a83aa443e9b0d8fe2d71f6dffb4bedec7ebc73f8f565c"
     }
   ],
   "intents": {
@@ -1347,34 +1352,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rust validation worker scratch retirement composes cleanly with v0.185.0 workspace reconciliation without changing overall system architecture.",
-          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
-          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
+          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
+          "spec_material_hash": "813e78e910c92386f5b5eb9460a4b2004104ee3a38150c27148a2a8481705e86"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or external contract surfaces change; worker scratch retirement uses the existing workspace lifecycle ledger interfaces.",
-          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
-          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
+          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
+          "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Authored Rust validation worker scratch custody section documents owned target directory registration, eligibility marking, and ordinary workspace collector retirement against v0.185.0.",
-          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
-          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
-          "spec_material_hash": "c18fcd33d7436f25b945efd69d891de646d851fbdf4e61cb30f000fd59d68d2c"
+          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
+          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
+          "spec_material_hash": "fafd1a3d7a93c5821e568e208909a90cbbfffe0d47b7f5c0bc187fb97191043c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing workspace identity verification, private directory permissions, and fail-closed custody boundaries remain unchanged.",
-          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
-          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2326 before and after integration with 7aa82f86cf44. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cde336a7c324b8e527692867171cef9f8222923c6eb1d15acad0fed22c5e08c6",
+          "reviewed_diff_fingerprint": "3f26002fd70588c6e842f33ff9e4b3cb2a8634cde9a5292cdcd2b5510e9d7da8",
+          "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
@@ -1385,7 +1390,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797033965Z"
+      "updated_at": "1797053296Z"
     },
     "trajectory": {
       "active_boundaries": [
