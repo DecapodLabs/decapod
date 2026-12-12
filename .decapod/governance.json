@@ -1155,6 +1155,11 @@
       "id": "review-specs-01850",
       "summary": "chore(govern): record canonical spec reviews after v0.185.0 merge",
       "input_digest": "sha256:789f6a8072919e0f6521b289d658f8d53b08865eced633f18715626331a55b8e"
+    },
+    {
+      "id": "cp-2326-7aa82f86cf44-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2326 against accepted master 7aa82f86cf44",
+      "input_digest": "sha256:7b6347ce9335f50a67c8a6f639dcf5d412160a80a94477df840f4643c33fe973"
     }
   ],
   "intents": {
