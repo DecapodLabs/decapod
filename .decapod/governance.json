@@ -1435,6 +1435,11 @@
       "id": "chk-2108-v01850-post-docssync-reviews",
       "summary": "Record canonical spec reviews after v0.185.0 config-schema.md docs build sync (#2108)",
       "input_digest": "sha256:926613a13db94ec73e97629325f2fadc9c3939ffe2859e6755a64c088d28d662"
+    },
+    {
+      "id": "cp-2374-9f294cb0bdd9-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2374 against accepted master 9f294cb0bdd9",
+      "input_digest": "sha256:735a33d48da040563c29620ce35452c752d9c614263fc2a3f6fb596949979c2d"
     }
   ],
   "intents": {
