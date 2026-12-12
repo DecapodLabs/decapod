@@ -17,6 +17,13 @@
 - **Zero unauthorized network probes or local SQLite fallback on unbound renewal (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/todo.rs`)**: `CloudCustodyStore::has_custody_candidate` verifies that a non-symlink machine-scoped local custody record matches `(task_id, actor, is_compatible_cloud_project_id, optional repository)` before `cloud_heartbeat_or_renew_lease` initiates `DactylProofControlTransport::from_context` or `run_cloud_todo_command_with_factory` invokes `CloudTodoStoreFactory::build`. Missing or mismatched custody records fail closed with `CLOUD_CUSTODY_UNBOUND` without issuing external Cloud transport calls or initializing `.decapod/data/decapod.db`.
 - **No relaxation of server-routed authorization or fencing**: A positive `has_custody_candidate` preflight result grants zero authority by itself; renewal still requires `DactylProofControlTransport::from_context`, exact `&routed.canonical_name` project matching in `CloudCustodyStore::find_custody_for_task`, `expected_generation` fencing validation, and server-side `custody_renew_or_reconcile`.
 
+## Sender-Bound Cloud Consent Isolation & Independent Authority Verification (#2322)
+
+- **Zero self-authorization and strict session separation (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/cloud_workspace.rs`, `tests/cloud_consent_request_2322.rs`)**:
+  - Agent consent requests (`request_exception`) and readbacks (`poll_request`, `resolve_live_decision`, `verify_decision`) run exclusively on `propodus_governance_agent_v1` over DPoP device sessions (`CLOUD_CONSENT_DPOP_REQUIRED` on non-DPoP callers); the requesting session can never invoke `authorize_exception` or `deny_exception`, and `request_cloud_consent` / `poll_cloud_consent` always return `grant_carried = false`.
+  - Confirmation links are validated fail-closed by `validate_consent_url` (`CLOUD_CONSENT_LINK_INVALID`), enforcing `https://`, `<= 2048` bytes, no whitespace/control chars, no embedded userinfo (`@`), no `#` fragment, no credential/grant query parameters, and exact `governance_request=<request_id>` binding.
+  - Before consuming a decision from `--cloud-request-id`, Decapod verifies exact `(project_id, request_id, capability, obligation_id, base_commit, candidate_commit, affected_commit, tree_oid)`, checks non-expiry independently against the local clock, checks `current_generation_matches == true` and `live_valid == true`, and performs an independent `resolve_live_decision` check verifying `authority_expires_at > now` and matching `decision_id`. Revoked provider authority, generation rotation, candidate tampering, cross-account lookups, and lost-response `uncertain` states all fail closed without local SQLite fallback on Cloud repositories.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1798,8 +1805,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (321 files)
+- Repository signal fingerprint: `343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
+    "accepted_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1370,69 +1370,261 @@
     }
   },
   "change": {
-    "id": "change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
-    "base_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
+    "id": "change_01M9CZ0PH2MJA5YTBG86XBW547",
+    "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2336-bound-preserves-auth": {
-      "statement": "When a compatible local custody binding candidate exists for the task, actor, and repository identity, hosted renewal still requires the exact authenticated Cloud project route and fencing-generation validation.",
-      "falsifier": "A compatible local custody candidate bypasses DactylProofControlTransport::from_context, skips exact routed project_id lookup, or ignores fencing-generation checks.",
+    "claim:sender-bound-cloud-consent-2322": {
+      "statement": "An eligible agent can initiate a DPoP-signed Cloud consent request over propodus_governance_agent_v1 returning a bounded confirmation link and stable operation identifier with no grant, reconcile lost responses idempotently, and consume only independently validated live decisions through the authenticated requesting scope while preserving Local approvals and historical receipts.",
+      "falsifier": "A requesting session self-authorizes or consumes pending/denied/expired/superseded/uncertain/cross-account/revoked/candidate-mismatched decisions, drops the operation ID on lost response, emits human CLI commands, writes local SQLite on Cloud consume, or breaks Local/historical receipt consumption.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_cli_boundary.rs::hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate",
-        "tests/cloud_lease_fencing_1809.rs::hosted_custody_heartbeat_handoff_expiry_release_and_identical_agent_label_isolation"
-      ]
-    },
-    "claim-2336-unbound-before-cloud": {
-      "statement": "Hosted todo renew and heartbeat reject missing local workspace custody bindings with CLOUD_CUSTODY_UNBOUND before constructing a hosted task store or contacting Cloud, without creating local SQLite.",
-      "falsifier": "Running hosted todo renew or renew --heartbeat without a local custody binding increments CloudTodoStoreFactory::build, returns an online auth/offline error instead of CLOUD_CUSTODY_UNBOUND, or creates .decapod/data/decapod.db.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_cli_boundary.rs::hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate",
-        "tests/cloud_cli_boundary.rs::production_cli_dispatch_uses_remote_store_and_never_local_sqlite"
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/cloud_consent_request_2322.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2336-journal-init",
-      "summary": "chore(govern): initialize #2336 governance plan, claims, and trajectory",
-      "input_digest": "sha256:31f32402ffc49c85a341c8203760291231f994b224078608e28a300eb4327dd4"
+      "id": "ckpt-00-governance-2322",
+      "summary": "Record governance plan, claim, and trajectory for #2322",
+      "input_digest": "sha256:7eed0283364bf0f6cbbf71bdb86bea510ccf68d69521f46a86a6552523703b84"
     },
     {
-      "id": "chk-2336-final-governance",
-      "summary": "chore(govern): record #2336 trajectory, claims, spec reviews, and final checkpoint",
-      "input_digest": "sha256:032f488ab855808e5ba1b9cf59086f388d7a7940004efb2cad12c37a716b7def"
+      "id": "ckpt-16-merge-master",
+      "summary": "Integrate accepted origin/master (#2327) into #2322 branch",
+      "input_digest": "sha256:ebe42200b38475e4ac816fe5b54fd79a1cf1d9489a5375c8eec06d7fc2b78811"
     },
     {
-      "id": "chk-2336-merge-01850",
-      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2336",
-      "input_digest": "sha256:4d7d0999f4021be312f93a0ce1cfe07ad59821c480cbe6f230f82e7863adf895"
+      "id": "ckpt-28-merge-v01826",
+      "summary": "Integrate accepted origin/master (v0.182.6 release metadata) into #2322 branch",
+      "input_digest": "sha256:bb907eaa3089a3e051855eeab471ee2541bc21caeab86f0d9cc864914177ece2"
     },
     {
-      "id": "chk-2336-reconcile-12-govern",
-      "summary": "chore(govern): record post-merge canonical spec reviews and final checkpoint for #2336 on v0.185.0",
-      "input_digest": "sha256:682e25c8220532eff24bede33600f9698bfa4cfc2021672430148b6e3afa5e71"
+      "id": "ckpt-42-spec-reviews-2322",
+      "summary": "Record canonical spec reviews (INTERFACES, ARCHITECTURE, SECURITY, OPERATIONS) for #2322 sender-bound Cloud consent",
+      "input_digest": "sha256:6502e50f14d8622c0dce1487d8c293bf9ddd1647384bc4a3c1e4cea4a8d78aa5"
     },
     {
-      "id": "chk-2336-reconcile-final-govern",
-      "summary": "chore(govern): record canonical spec reviews and final checkpoint after cloud_cli_boundary env lock",
-      "input_digest": "sha256:3ecb15d68fa8eae50e39929b6edb8241e54139a18986e9a3c8a94f1a440d231f"
+      "id": "ckpt-43-merge-origin-master",
+      "summary": "Integrate accepted origin/master (PR #2334) into #2322 sender-bound Cloud consent branch",
+      "input_digest": "sha256:86d3dd338ba0d68b2afd319e65627072e498f1bb2679d466276597d476bdf75e"
     },
     {
-      "id": "cp-2354-a2578510e3fb-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2354 against accepted master a2578510e3fb",
-      "input_digest": "sha256:c4b7fa911c4faba31203b87cdcc559b5e04f7a15dafd9c6fe27489b5b5292ba3"
+      "id": "ckpt-53-gov-sync2334",
+      "summary": "Record canonical spec reviews after origin/master #2334 sync (#2322)",
+      "input_digest": "sha256:b51fcd63f22e745ea75afb0aa459570040116f070353f3fc049186e1e36239d4"
     },
     {
-      "id": "cp-2354-a2578510e3fb-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2354 against accepted master a2578510e3fb",
-      "input_digest": "sha256:ae86e67f087d295cf9d764a5bb793c7faafff7b959ff3ce9e24541c9b6e9c157"
+      "id": "ckpt-54-merge-origin-master-01830",
+      "summary": "Integrate accepted origin/master (v0.183.0 / PR #2349) into #2322 sender-bound Cloud consent branch",
+      "input_digest": "sha256:2f072550d5899b61438fea07dd566ff8cf37e44775dca696f2544cf960c9fcd6"
+    },
+    {
+      "id": "ckpt-55-merge-origin-master-2345",
+      "summary": "Integrate accepted origin/master (PR #2345 / #2340 + v0.183.0 Dockerfile pin) into #2322 branch",
+      "input_digest": "sha256:1206c73f89e7bce8164454aefdede38f21fe8e6d3ac6b1e1423733729de7fabf"
+    },
+    {
+      "id": "ckpt-56-manifest-v01830",
+      "summary": "Refresh .manifest.json with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:6d9a86b347897b0e73b93d327a1fdc24144302b30b621c4c119967c42946c47c"
+    },
+    {
+      "id": "ckpt-57-arch-v01830",
+      "summary": "Refresh ARCHITECTURE.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:4978a6bf3c2da6b8e9f68df61085b639a862c1693d3b95eba1f5973406dedf1d"
+    },
+    {
+      "id": "ckpt-58-intent-v01830",
+      "summary": "Refresh INTENT.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:da249bf76f1661e360e22707708859279abb590fabe4b0ba4b295fc74993c3b0"
+    },
+    {
+      "id": "ckpt-59-interfaces-v01830",
+      "summary": "Refresh INTERFACES.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:1777eddc0c7444e6c84ec442e758fc97d1f6862197452d62e1051c2439a019fd"
+    },
+    {
+      "id": "ckpt-60-ops-v01830",
+      "summary": "Refresh OPERATIONS.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:e1210c76442ccd0653f88d8208d1e01017ad50bd2c33e8646b723f50b541878d"
+    },
+    {
+      "id": "ckpt-61-readme-v01830",
+      "summary": "Refresh README.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:ba14eb673abd3b6da98dfc383a194be0aa5c69b497cf791d4de2dd9de041829e"
+    },
+    {
+      "id": "ckpt-62-security-v01830",
+      "summary": "Refresh SECURITY.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:da85b4d9b5ca7f738f5772830ae30085b031a13f053dbef9db77b555516a38d4"
+    },
+    {
+      "id": "ckpt-63-semantics-v01830",
+      "summary": "Refresh SEMANTICS.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:26ddbc26cd45aef51de9532cba3905a09d488edeb2106aba540326cbcd703c34"
+    },
+    {
+      "id": "ckpt-64-validation-v01830",
+      "summary": "Refresh VALIDATION.md with v0.183.0 after origin/master sync (#2322)",
+      "input_digest": "sha256:94945442c5f74e9e3306104150cafe03d4e3a43ead6cdbb5613f13fb2e892ac1"
+    },
+    {
+      "id": "ckpt-65-gov-sync01830",
+      "summary": "Record canonical spec reviews and v0.183.0 verification after origin/master sync (#2322)",
+      "input_digest": "sha256:4e3cdaf904832a233cf5f8f3909dc1c5c37db939b70cf1f60dd0c2d6a77ea71f"
+    },
+    {
+      "id": "ckpt-66-merge-origin-master-2348",
+      "summary": "Integrate accepted origin/master (PR #2348 / #2294 native local WebAuthn) and unify PolicyCommand::Request across Cloud and Local backends (#2322)",
+      "input_digest": "sha256:a8c000059bdb031d88eada9141bf06f0fe903c3f1f37dbbef32b17b25ca5b7da"
+    },
+    {
+      "id": "ckpt-67-manifest-sync2348",
+      "summary": "Refresh .manifest.json after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:e8498058d122456f3fa497747849c3ac1284f3f4cf8c214b3b5ee238d38d7749"
+    },
+    {
+      "id": "ckpt-68-arch-sync2348",
+      "summary": "Refresh ARCHITECTURE.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:755a594ed986aba78511dbc872e49a8f1fc5b827df02ba8ab3ad1748f24bee47"
+    },
+    {
+      "id": "ckpt-69-intent-sync2348",
+      "summary": "Refresh INTENT.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:f0f0a01c0cd50ffb53c48627523dc04d4209efdb0be8be9106e5ca185b128cbc"
+    },
+    {
+      "id": "ckpt-70-interfaces-sync2348",
+      "summary": "Refresh INTERFACES.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:7cdbc894da70110048e504fe4dc471f6f9b808a634bd7737e9835bc6d78b1cc3"
+    },
+    {
+      "id": "ckpt-71-ops-sync2348",
+      "summary": "Refresh OPERATIONS.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:09680bf7e47f3c6e157e71a59a822181ed86c1d9d1f2196e905fbb9c3e2fe1cc"
+    },
+    {
+      "id": "ckpt-72-readme-sync2348",
+      "summary": "Refresh README.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:f752117986ebd99326461e3d09e2c07b0036e8eae78f76b5100aa79e8337b23e"
+    },
+    {
+      "id": "ckpt-73-security-sync2348",
+      "summary": "Refresh SECURITY.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:150868fb568f4a92a664f6679e995e29f391b1013335f394df4d1e37711decb6"
+    },
+    {
+      "id": "ckpt-74-semantics-sync2348",
+      "summary": "Refresh SEMANTICS.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:40c492a9e00acbd3dbb5a953bfb1b8b53253278fdc066082962cfcfa942a4112"
+    },
+    {
+      "id": "ckpt-75-validation-sync2348",
+      "summary": "Refresh VALIDATION.md after origin/master #2348 sync (#2322)",
+      "input_digest": "sha256:f54214fab087a890fae30c98e3ed644a76879495d50eff4bcabe714e3f759e02"
+    },
+    {
+      "id": "ckpt-76-gov-sync2348",
+      "summary": "Record canonical spec reviews after origin/master #2348 merge and unified PolicyCommand::Request verification (#2322)",
+      "input_digest": "sha256:67ac24a0d9890753b420298cd7b8bf7758d2aad65bf20dd2361e435936dda96a"
+    },
+    {
+      "id": "ckpt-77-merge-v01840",
+      "summary": "Integrate accepted origin/master (PR #2355 / chore: release v0.184.0) into #2322 branch",
+      "input_digest": "sha256:98df7b7313f595905ebd1ad2e1f07eb09e2c09e322f1d9997c09c27f18770bd1"
+    },
+    {
+      "id": "ckpt-78-manifest-v01840",
+      "summary": "Refresh .manifest.json after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:fa7b3459669361313b0ab9f198ccaea8015ab8ed79f716af6e1aeee9f4450311"
+    },
+    {
+      "id": "ckpt-79-arch-v01840",
+      "summary": "Refresh ARCHITECTURE.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:7301f3cea92719d0eb9c980900a41f306afd70915d478e9626044f49c76e3ac6"
+    },
+    {
+      "id": "ckpt-80-intent-v01840",
+      "summary": "Refresh INTENT.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:4873e8388dbd90eef5d0dec0b2d49361fd36e1f8b70f59502e531b27cb096ec6"
+    },
+    {
+      "id": "ckpt-81-interfaces-v01840",
+      "summary": "Refresh INTERFACES.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:f27aa39f7672af0d10ad8eabfda893203c7eb9052945c15af83e33e1276ba763"
+    },
+    {
+      "id": "ckpt-82-ops-v01840",
+      "summary": "Refresh OPERATIONS.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:e72ed98586d15f69c3da39ec0d0dd3f85786938b2de5191bf855c4ef7983b9aa"
+    },
+    {
+      "id": "ckpt-83-readme-v01840",
+      "summary": "Refresh README.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:e49e9f4f2dde92b734a1e583828d0034b99c558fe2c8d1f846361dafb7c54be9"
+    },
+    {
+      "id": "ckpt-84-security-v01840",
+      "summary": "Refresh SECURITY.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:b6f141c9d22fb92fe26e3b42903a17bc695af0ce0db39c1a0ae4d83091b940af"
+    },
+    {
+      "id": "ckpt-85-semantics-v01840",
+      "summary": "Refresh SEMANTICS.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:d99d5269eb95f6ed1a031526dab819c4eada1cf063c2decd18e7c1454ef04419"
+    },
+    {
+      "id": "ckpt-86-validation-v01840",
+      "summary": "Refresh VALIDATION.md after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:5bc64356cf6799ac7db054a402b9d2e2970b3028ac883b4c34ef0fdf0670591a"
+    },
+    {
+      "id": "ckpt-87-gov-sync01840",
+      "summary": "Record canonical spec reviews after origin/master v0.184.0 sync (#2322)",
+      "input_digest": "sha256:ab2ed5612f8df5a1cfefe39b672a5cabedaa6eec364dea705a28dad6e8a7e4f1"
+    },
+    {
+      "id": "ckpt-88-dockerfile-v01840",
+      "summary": "Refresh Dockerfile.decapod pin to official Decapod v0.184.0 (#2322)",
+      "input_digest": "sha256:c04a1864b98fad1312f334c34987920bf0b951b213e73aa390a148bc07f564b8"
+    },
+    {
+      "id": "ckpt-89-manifest-v01840",
+      "summary": "Refresh .manifest.json for official Decapod v0.184.0 (#2322)",
+      "input_digest": "sha256:21d043b883d7524e8f10b9655e8e24d8b8dc7a551abf95526ccabb4c3dd6299c"
+    },
+    {
+      "id": "ckpt-90-gov-reviews-v01840",
+      "summary": "Record current-HEAD canonical spec reviews after v0.184.0 Dockerfile and manifest refresh (#2322)",
+      "input_digest": "sha256:ce02496acef268ea9aa4ef2332cca8cfb8c3e4bc6b0048b3f2bba88364a65f6d"
+    },
+    {
+      "id": "ckpt-91-merge-v01850",
+      "summary": "Integrate accepted origin/master (PR #2376 / v0.185.0, PR #2375/#2377/#2379/#2365) into #2322 branch",
+      "input_digest": "sha256:6da089c45041f4f888d6b91b7dba7d78ee7c1271b43124e66bc78348e3791035"
+    },
+    {
+      "id": "ckpt-103-gov-reviews-v01850",
+      "summary": "Record current-HEAD canonical spec reviews after origin/master v0.185.0 sync and projection refresh (#2322)",
+      "input_digest": "sha256:3dca27aef33e624e4c871173f8ca6356eae5cdcddbe572f2e63b718c5f9eae1b"
+    },
+    {
+      "id": "cp-2339-f868f6dc5541-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2339 against accepted master f868f6dc5541",
+      "input_digest": "sha256:d948a7eadc24fde27a1296d484cf01f2def7b3393e5838841ea9139ef524f704"
+    },
+    {
+      "id": "cp-2339-f868f6dc5541-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2339 against accepted master f868f6dc5541",
+      "input_digest": "sha256:97c0aac8c1c8caaf2a8e5baa6f8a67e17fd9015be58207e0cc42095e72d233ed"
     }
   ],
   "intents": {
-    "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A": {
+    "intent:change_01M9CZ0PH2MJA5YTBG86XBW547": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1442,14 +1634,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+      "id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Reject unbound hosted lease renewal before contacting Cloud (#2336)\n\nReject unbound hosted lease renewal and heartbeat before contacting Cloud or constructing a hosted task store, with deterministic tests and no SQLite fallback (#2336)",
-      "refined_intent": "Reject unbound hosted lease renewal before contacting Cloud (#2336)\n\nReject unbound hosted lease renewal and heartbeat before contacting Cloud or constructing a hosted task store, with deterministic tests and no SQLite fallback (#2336)",
+      "raw_intent": "Complete sender-bound Cloud consent requests and readback (#2322)",
+      "refined_intent": "Complete sender-bound Cloud consent requests and readback (#2322)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1462,12 +1654,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Check local machine-scoped custody bindings before constructing a hosted task store or contacting Cloud during hosted lease renewal and heartbeat, failing closed with CLOUD_CUSTODY_UNBOUND and zero SQLite fallback while preserving exact authenticated project-route and fencing-generation checks when a local binding exists (#2336).",
+      "intent": "Implement agent-initiated Cloud consent requests (propodus_governance_agent_v1 request_exception), sender-bound readback/resolution (poll_request + resolve_live_decision + verify_decision), independent provider authority/expiry/candidate validation, lost-response uncertain reconciliation, and adversarial integration proofs without human CLI commands (#2322, #1949, #2294).",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --test cloud_cli_boundary -- --test-threads=1",
-        "cargo fmt --check",
-        "cargo clippy --all-targets -- -D warnings",
+        "cargo test --test cloud_consent_request_2322",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1475,213 +1665,178 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
-          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
-          "spec_material_hash": "9fb9e13dab87121a5ce27e44ed23a17b2c7efae5104db70b148f5c42c80f17f0"
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "spec_material_hash": "e733f35e62e5a4585748e3187a0923a0fa10b7fe9d65df097ea6d51afb0b1293"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
-          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
-          "spec_material_hash": "79faa7f1be256ef41863c522158f0b118f4ab51be8808463288664b3f1f6a06f"
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "spec_material_hash": "f93ef90975c3fddc8d833da5a8ef93ece2a9de1627c5dc0c335dff1794b60e73"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
-          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
           "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2354 before and after integration with a2578510e3fb. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848",
-          "reviewed_diff_fingerprint": "b40c3d72bc8d2658455b587fe78115121170161e70f519aba369568b2c13e3c7",
-          "spec_material_hash": "84db32be133c9f1a5dcfb2b74f16a1577b16a14a42a0fcc32e598f2ad0f19860"
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "spec_material_hash": "949f83551d969200cfd918fbe58cac19e12c8fd41672127967df682188b2296b"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reject unbound hosted lease renewal before contacting Cloud (#2336)",
+      "title": "Complete sender-bound Cloud consent requests and readback (#2322)",
       "todo_ids": [
-        "bugs_01m9g2av2203b7v8"
+        "data_01m9cyqybs7pr09y"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797106663Z"
+      "updated_at": "1797108347Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:41fbb31389c455b0b5289c4e0b80985cfaffaad74638957b164b1dbc043d00da",
+      "artifact_hash": "sha256:6482f713649aa429b507ff15d7d28b520da3e6e7057c45d44e6a1e36830d4fca",
       "checks": [
         {
-          "name": "cargo_check_no_default_features",
+          "name": "cloud_consent_request_2322_integration",
           "status": "passed"
         },
         {
-          "name": "cargo_clippy_all_targets",
+          "name": "rustfmt_check",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_cli_boundary_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_command_path_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_lease_fencing_1809_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_workspace_unit_tests",
+          "name": "transition_approval_unit_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9G2SQG3B31B21WQKMXRK0TV",
+            "detail": "trajectory:branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M9G2SQG3B31B21WQKMXRK0TV",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9G2SQG3B31B21WQKMXRK0TV": {
+          "branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ": {
             "evidence_only": true,
-            "id": "branch_01M9G2SQG3B31B21WQKMXRK0TV",
-            "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+            "id": "branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ",
+            "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "cargo test --lib transition_approval -- --nocapture",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
                   "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/dactyl_todo.rs",
-                  "tests/cloud_cli_boundary.rs"
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "tests/cloud_consent_request_2322.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cargo test --lib transition_approval: 7 passed, 0 failed",
+                  "cargo test --test cloud_consent_request_2322: 3 passed, 0 failed (DPoP request_exception, lost-response uncertain + idempotent reconciliation, distinct maintainer session, sender-bound cross-account isolation, pending/denied/expired/superseded/uncertain/revoked/tampered checks, Local Ed25519 + historical receipt continuity)"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "transition_approval_unit_tests",
+                  "cloud_consent_request_2322_integration",
+                  "rustfmt_check"
+                ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Unbound hosted lease renewal fails in production_cli_boundary because run_cloud_todo_command_with_factory builds a task store and cloud_heartbeat_or_renew_lease contacts Cloud authentication before inspecting local CloudCustodyStore."
-                ]
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/todo.rs",
-                  "tests/cloud_cli_boundary.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "cargo test --locked --test cloud_cli_boundary -- --test-threads=1 (6/6 passed)",
-                  "cargo test --locked --test cloud_lease_fencing_1809 -- --test-threads=1 (4/4 passed)",
-                  "cargo test --locked --test cloud_command_path (2/2 passed)",
-                  "cargo test --locked --lib cloud_workspace (10/10 passed)",
-                  "cargo clippy --locked --all-targets -- -D warnings and cargo fmt --check passed"
-                ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy_all_targets",
-                  "cargo_check_no_default_features",
-                  "cloud_cli_boundary_tests",
-                  "cloud_lease_fencing_1809_tests",
-                  "cloud_command_path_tests",
-                  "cloud_workspace_unit_tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo fmt --check",
+        "cargo test --lib transition_approval -- --nocapture",
+        "cargo test --test cloud_consent_request_2322 -- --nocapture"
+      ],
       "destination": "pull request",
       "evidence": [
-        "cargo clippy --locked --all-targets -- -D warnings and cargo fmt --check passed",
-        "cargo test --locked --lib cloud_workspace (10/10 passed)",
-        "cargo test --locked --test cloud_cli_boundary -- --test-threads=1 (6/6 passed)",
-        "cargo test --locked --test cloud_command_path (2/2 passed)",
-        "cargo test --locked --test cloud_lease_fencing_1809 -- --test-threads=1 (4/4 passed)"
+        "cargo test --lib transition_approval: 7 passed, 0 failed",
+        "cargo test --test cloud_consent_request_2322: 3 passed, 0 failed (DPoP request_exception, lost-response uncertain + idempotent reconciliation, distinct maintainer session, sender-bound cross-account isolation, pending/denied/expired/superseded/uncertain/revoked/tampered checks, Local Ed25519 + historical receipt continuity)"
       ],
       "inspected_files": [
+        "src/decapod/core/cloud_client.rs",
         "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/dactyl_todo.rs",
-        "src/decapod/core/todo.rs",
-        "tests/cloud_cli_boundary.rs"
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/plugins/policy.rs"
       ],
-      "intent_id": "intent:change_01M9G2SQBXFTZ2P94MQBTFTZ8A",
+      "intent_id": "intent:change_01M9CZ0PH2MJA5YTBG86XBW547",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
         "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/todo.rs",
-        "tests/cloud_cli_boundary.rs"
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/cloud_consent_request_2322.rs"
       ],
       "next_transitions": [
+        "Commit one-file checkpoints and run decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9G2SQG3B31B21WQKMXRK0TV",
+      "run_id": "branch_01M9CZ0PP6D6D5V0KNXCHB8WGZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9g2av2203b7v8",
+      "task_id": "data_01m9cyqybs7pr09y",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Unbound hosted lease renewal fails in production_cli_boundary because run_cloud_todo_command_with_factory builds a task store and cloud_heartbeat_or_renew_lease contacts Cloud authentication before inspecting local CloudCustodyStore."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
