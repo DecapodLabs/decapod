@@ -1445,6 +1445,11 @@
       "id": "cp-2374-9f294cb0bdd9-Bind reviewed specifications",
       "summary": "Bind reviewed specifications for #2374 against accepted master 9f294cb0bdd9",
       "input_digest": "sha256:965bf83f037392d767b36e610b4276bc0b5cd25165055e218f15c26c71997592"
+    },
+    {
+      "id": "cp-2374-9f294cb0bdd9-Sync generated command contracts",
+      "summary": "Sync generated command contracts for #2374 against accepted master 9f294cb0bdd9",
+      "input_digest": "sha256:797dca85f143d211a119e149dc6ebc2a8ffff1b3b4a939f602fbc413614b2650"
     }
   ],
   "intents": {
