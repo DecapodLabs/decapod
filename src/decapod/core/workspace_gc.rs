@@ -1550,9 +1550,11 @@ fn collect_workspaces(
                 .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
         if !has_trusted_ownership {
             if options.legacy_plan {
-                report
-                    .legacy_plan
-                    .push(build_legacy_backfill_entry(&dir_path, &persisted_path));
+                report.legacy_plan.push(build_legacy_backfill_entry(
+                    &dir_path,
+                    &persisted_path,
+                    is_cloud,
+                ));
             }
             report.skipped.push(SkippedWorkspace {
                 path: persisted_path,
@@ -1589,6 +1591,15 @@ fn collect_workspaces(
                 path: persisted_path,
                 reason: "unregistered_workspace".to_string(),
                 detail: "workspace directory is not registered with git; inspect it and preserve any needed files".to_string(),
+            });
+            continue;
+        }
+
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path, is_cloud) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
             });
             continue;
         }
@@ -1705,6 +1716,15 @@ fn collect_workspaces(
                 path: persisted_path,
                 reason: "identity_mismatch".to_string(),
                 detail: error.to_string(),
+            });
+            continue;
+        }
+
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path, is_cloud) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
             });
             continue;
         }
@@ -2938,6 +2958,25 @@ fn git_merge_base(repo: &Path, a: &str, b: &str) -> Option<String> {
 
 /// Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones.
 /// Returns `Some((reason, detail))` when the workspace MUST be preserved.
+fn checkout_state_blocker(path: &Path, is_cloud: bool) -> Option<(String, String)> {
+    use workspace_storage::CheckoutStateProtection;
+    match workspace_storage::checkout_state_protection(path, is_cloud) {
+        Ok(None) => None,
+        Ok(Some(CheckoutStateProtection::GovernanceState)) => Some((
+            "workspace_governance_state".into(),
+            "checkout contains local governance state or database sidecars; preserve their evidence before retirement".into(),
+        )),
+        Ok(Some(CheckoutStateProtection::NestedWorkspaces)) => Some((
+            "nested_managed_workspaces".into(),
+            "checkout contains nested managed workspaces; their custody must be resolved independently".into(),
+        )),
+        Err(error) => Some((
+            "workspace_governance_unavailable".into(),
+            format!("checkout-local state could not be verified as empty: {error}"),
+        )),
+    }
+}
+
 fn check_uniqueness_preservation(
     main_repo: &Path,
     dir_path: &Path,
@@ -3266,7 +3305,11 @@ fn check_reflog_unique_commits(
     None
 }
 
-fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyBackfillEntry {
+fn build_legacy_backfill_entry(
+    dir_path: &Path,
+    persisted_path: &str,
+    is_cloud: bool,
+) -> LegacyBackfillEntry {
     let detected_kind = if dir_path.join(".git").is_file() {
         "linked_worktree"
     } else if dir_path.join(".git").is_dir() {
@@ -3285,7 +3328,9 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
         state: ManagedResourceState::LegacyUnverified,
         physical_bytes: usage.physical_bytes,
         branch,
-        has_uncommitted_or_unique_work: dirty || ignored_assets,
+        has_uncommitted_or_unique_work: dirty
+            || ignored_assets
+            || checkout_state_blocker(dir_path, is_cloud).is_some(),
         operator_steps: vec![
             format!(
                 "Inspect contents and git status under `{persisted_path}` (no receipt was forged)."

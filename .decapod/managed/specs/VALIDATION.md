@@ -2005,6 +2005,11 @@ executed Rust tests. Actual loader fallback, native worker compilation, Metal
 probe/model inference, independent backbone parity and readiness holdout proof
 remain outstanding and must run through the accepted released controller.
 
+The checkout retirement fixture uses real linked and standalone Git checkouts.
+It preserves populated and corrupt databases, sidecars, nested checkouts and
+symlinked state. A zero-byte placeholder and a pristine SQLite shell allow
+retirement, with measured allocated bytes and durable cleanup receipts.
+
 ## Supplemental Rust worker verification
 
 Generic configured Rust prerequisites must execute through the bounded physical
@@ -3046,7 +3051,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `453cab9a09b72ed5d907bdc5198eb1687f2b7173687759aebe49dcdfb1f1a1bb`
+- Repository signal fingerprint: `fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
