@@ -2356,3 +2356,281 @@ fn capacity_admission_distinguishes_no_eligible_work_and_parallel_recovery_2319(
         handle.join().expect("parallel capacity worker panicked");
     }
 }
+
+#[test]
+fn standalone_rebase_requires_exact_integrated_tree_entries() {
+    for equivalent in [true, false] {
+        let fixture = tempdir().unwrap();
+        let root = fixture.path().join("repo");
+        init_fixture_repo(&root);
+        git(
+            &root,
+            &["remote", "add", "origin", "https://github.com/example/repo"],
+        );
+        let fork = git(&root, &["rev-parse", "HEAD"]);
+        let branch = "agent/historical/rebased";
+        let clone = create_registered_clone(&root, "historical-rebased", branch);
+        let clone_git = clone.join(".git");
+        assert!(clone_git.is_dir() && !clone_git.join("objects/info/alternates").exists());
+
+        fs::write(clone.join("script.txt"), "one  two\n").unwrap();
+        git(&clone, &["add", "script.txt"]);
+        git(&clone, &["commit", "-qm", "first review commit"]);
+        fs::write(clone.join("second.txt"), [0, 1, 2, 3]).unwrap();
+        git(&clone, &["add", "second.txt"]);
+        git(&clone, &["commit", "-qm", "second review commit"]);
+        let head = git(&clone, &["rev-parse", "HEAD"]);
+
+        fs::write(root.join("unrelated.txt"), "accepted base work\n").unwrap();
+        git(&root, &["add", "unrelated.txt"]);
+        git(&root, &["commit", "-qm", "independent accepted change"]);
+        if equivalent {
+            fs::write(root.join("script.txt"), "one  two\n").unwrap();
+            git(&root, &["add", "script.txt"]);
+            git(&root, &["commit", "-qm", "rebased first review commit"]);
+            fs::write(root.join("second.txt"), [0, 1, 2, 3]).unwrap();
+            git(&root, &["add", "second.txt"]);
+            git(&root, &["commit", "-qm", "rebased second review commit"]);
+        } else {
+            // Stable patch-id ignores whitespace. Preserve a checkout whose
+            // byte-for-byte reviewed result was changed by a squash.
+            git(&clone, &["update-ref", "refs/decapod/base", &fork]);
+            fs::write(root.join("script.txt"), "one two\n").unwrap();
+            fs::write(root.join("second.txt"), [0, 1, 2, 3]).unwrap();
+            git(&root, &["add", "script.txt", "second.txt"]);
+            git(
+                &root,
+                &["commit", "-qm", "squash with different file bytes"],
+            );
+        }
+        let integrated = git(&root, &["rev-parse", "HEAD"]);
+        git(
+            &root,
+            &["update-ref", "refs/remotes/origin/master", &integrated],
+        );
+
+        let repo = workspace_ledger::canonical_repo_id(&root);
+        let provider = StubPrProvider {
+            by_branch: HashMap::from([(
+                branch.to_string(),
+                Ok(Some(PrMetadata {
+                    repo: repo.clone(),
+                    number: 42,
+                    state: "MERGED".into(),
+                    merged: true,
+                    is_draft: false,
+                    head_oid: head,
+                    head_repo: Some(repo),
+                    base_ref: "master".into(),
+                    merge_commit_oid: Some(integrated),
+                    merged_at: Some("2026-12-03T00:00:00Z".into()),
+                    observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                })),
+            )]),
+        };
+        let path = clone.canonicalize().unwrap();
+        let original_bytes = workspace_storage::measure_directory_bytes(&clone).physical_bytes;
+        let report = workspace_gc::run_gc_with_providers(
+            &root,
+            &GcOptions {
+                dry_run: false,
+                force: true,
+                ..Default::default()
+            },
+            Some(&provider),
+            None,
+        )
+        .unwrap();
+        if equivalent {
+            assert_eq!(report.reclaimed.len(), 1, "{report:?}");
+            assert_eq!(report.physical_bytes_reclaimed, original_bytes);
+            assert!(
+                !clone.exists(),
+                "the entire clone and its Git database remain"
+            );
+            assert!(
+                workspace_ledger::list_resources(&root)
+                    .unwrap()
+                    .iter()
+                    .any(|resource| {
+                        resource.canonical_path == path
+                            && resource.state == ManagedResourceState::Reclaimed
+                            && resource.reclaim_receipt.is_some()
+                    })
+            );
+        } else {
+            assert!(report.reclaimed.is_empty(), "{report:?}");
+            assert_eq!(fs::read(clone.join("script.txt")).unwrap(), b"one  two\n");
+            assert!(clone_git.is_dir());
+        }
+    }
+}
+
+#[test]
+fn workspace_gc_preserves_staged_changes_with_an_inherited_index_override() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    let clone = create_registered_clone(&root, "alternate-index", "agent/fixture/alternate-index");
+    let readme = clone.join("README.md");
+    let committed = fs::read(&readme).unwrap();
+    fs::write(&readme, b"unpublished staged contents\n").unwrap();
+    git(&clone, &["add", "README.md"]);
+    fs::write(&readme, committed).unwrap();
+
+    let index_path = clone.join(".git/index");
+    let original_index = fs::read(&index_path).unwrap();
+    let alternate_index = temp.path().join("alternate-index");
+    fs::copy(root.join(".git/index"), &alternate_index).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .current_dir(&root)
+        .env("XDG_CONFIG_HOME", temp.path().join("machine"))
+        .env("DECAPOD_AGENT_ID", "fixture-ambient-git")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .env_remove("DECAPOD_SESSION_PASSWORD")
+        .env("GIT_INDEX_FILE", alternate_index)
+        .args(["workspace", "gc", "--apply", "--json"])
+        .output()
+        .expect("run the workspace collector with an inherited alternate index");
+    assert!(!result.status.success());
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    assert!(stderr.contains("WORKSPACE_GIT_CONTEXT_UNSAFE"), "{stderr}");
+    assert_eq!(fs::read(index_path).unwrap(), original_index);
+    assert_eq!(
+        git(&clone, &["show", ":README.md"]),
+        "unpublished staged contents"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn standalone_retirement_preserves_proof_for_exact_index_overlap() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+
+    fs::create_dir(root.join("index-fixture")).unwrap();
+    for number in 0..1016 {
+        fs::write(
+            root.join(format!("index-fixture/{number:04}.txt")),
+            format!("accepted payload {number}\n"),
+        )
+        .unwrap();
+    }
+    git(&root, &["add", "index-fixture"]);
+    git(
+        &root,
+        &["commit", "-qm", "accept fixture checkout contents"],
+    );
+    let accepted = git(&root, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/master", &accepted],
+    );
+
+    let first_branch = "agent/fixture/reconstructable";
+    let second_branch = "agent/fixture/different-bytes";
+    let good = create_registered_clone(&root, "reconstructable", first_branch);
+    let different = create_registered_clone(&root, "different-bytes", second_branch);
+    for clone in [&good, &different] {
+        git(clone, &["rm", "-qr", "--cached", "--", "index-fixture"]);
+        let status = git(clone, &["status", "--short", "--untracked-files=all"]);
+        assert_eq!(
+            status
+                .lines()
+                .filter(|line| line.starts_with("D  "))
+                .count(),
+            1016
+        );
+        assert_eq!(
+            status
+                .lines()
+                .filter(|line| line.starts_with("?? "))
+                .count(),
+            1016
+        );
+    }
+    let index_before = fs::read(good.join(".git/index")).unwrap();
+    let different_payload = different.join("index-fixture/1015.txt");
+    fs::write(&different_payload, b"unique file bytes\n").unwrap();
+
+    let exact_path = good.canonicalize().unwrap();
+    let repo = workspace_ledger::canonical_repo_id(&root);
+    let provider = StubPrProvider {
+        by_branch: [first_branch, second_branch]
+            .into_iter()
+            .map(|branch| {
+                (
+                    branch.to_string(),
+                    Ok(Some(PrMetadata {
+                        repo: repo.clone(),
+                        number: 42,
+                        state: "MERGED".into(),
+                        merged: true,
+                        is_draft: false,
+                        head_oid: accepted.clone(),
+                        head_repo: Some(repo.clone()),
+                        base_ref: "master".into(),
+                        merge_commit_oid: Some(accepted.clone()),
+                        merged_at: Some("2026-12-03T00:00:00Z".into()),
+                        observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                    })),
+                )
+            })
+            .collect(),
+    };
+    let proof_dir = root.join(".decapod/data/workspace-index-proof");
+    let preview = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: true,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(preview.would_reclaim.len(), 1, "{preview:?}");
+    assert_eq!(fs::read(good.join(".git/index")).unwrap(), index_before);
+    assert!(!proof_dir.exists());
+
+    let applied = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
+    assert!(!good.exists());
+    assert_eq!(
+        fs::read(&different_payload).unwrap(),
+        b"unique file bytes\n"
+    );
+    assert!(
+        workspace_ledger::list_resources(&root)
+            .unwrap()
+            .iter()
+            .any(|record| {
+                record.canonical_path == exact_path
+                    && record.state == ManagedResourceState::Reclaimed
+                    && record
+                        .reclaim_receipt
+                        .as_ref()
+                        .is_some_and(|receipt| receipt.reason.contains("index_proof="))
+            })
+    );
+    let records: Vec<_> = fs::read_dir(proof_dir)
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(records.len(), 1);
+    assert_eq!(fs::read(records[0].path()).unwrap(), index_before);
+}

@@ -612,7 +612,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `436582d79bac2b223279becbb830e727303187752954c2c500185bedb8a1bad9`
+- Repository signal fingerprint: `0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -669,8 +669,41 @@ gives the bounded collector one opportunity under pressure. The reserve
 automatically scales with the volume. An explicit committed disk floor,
 including zero, continues to control the allocation.
 
+### Integration evidence for historical standalone workspaces
+
+The existing collector verifies an authenticated merged pull request against
+its local accepted base. When the source and integration commits are in
+separate Git object stores, the clone's fork must be an ancestor of both
+the checkout and the authenticated integration. For a squash or rebase,
+each changed path must match the integration tree by type, mode, and
+object ID. Reclamation also requires ownership, current custody,
+quiescence, and a clean checkout.
+
 ## Operating autonomous repository contract transitions and dual-root verification (#2294, #1949)
 
 - **Zero ceremonial prompts in validation:** `decapod validate` adjudicates `repo.pr-readiness.v1` transitions deterministically without launching loopback WebAuthn listeners or pausing for Touch ID, passkey, or manual maintainer approval ceremonies.
 - **Dual-root diagnostics:** When Layer B triggers `DualRootRequired`, Pass 1 writes private diagnostics to `<evidence_dir>/dual-root-base-{N}.{stdout,stderr,diagnostic.json}` recording `accepted_base_sha`, `overlaid_paths`, `overlay_package_json_scripts`, exit code, and termination before Pass 2 executes `native-{N}` checks.
 - **Autonomous remediation loop:** On `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`, `PROOF_PROFILE_RECONCILIATION_REQUIRED`, `STALE_COMMAND_CONTRACT`, or `ACCEPTED_BASE_VERIFIER_FAILED`, agents reconcile digests, restore weakened obligations, or fix candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`.
+
+### Rust validation worker scratch custody
+
+A Rust worker binds its actual target directory to a fresh ownership
+record when the authoritative lifecycle store is available. The finished
+worker marks that generation eligible. The ordinary workspace collector
+verifies identity, removes the owned compiler output, and records the
+cleanup receipt. A worker with no initialized store uses fresh temporary
+storage scoped to the invocation.
+### Standalone index recovery during retirement
+
+The collector may retire an owned standalone clone with a staged-delete
+and untracked overlap when it can verify the exact integrated checkout.
+All deleted paths must have the same on-disk files, modes and Git objects
+as the verified commit, and all other tracked files must also match.
+It checks that there is no active local process or unfinished Git
+operation, retains the original index in private proof storage, and
+binds its digest into the reclaim receipt. An ambiguous or unverified
+checkout remains available for recovery.
+
+Reclamation depends on Git reading the selected checkout's own repository
+and index. Inherited Git overrides preserve all resources until collection
+can inspect the checkout directly.
