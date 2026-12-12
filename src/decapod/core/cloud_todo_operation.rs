@@ -124,13 +124,13 @@ impl Diagnostic {
         };
         let recovery = match kind {
             FailureKind::Authentication | FailureKind::OnboardingPending => {
-                "Complete Cloud authentication, then "
+                "Complete Darkmatter authentication, then "
             }
             FailureKind::Authorization => {
                 "Resolve repository authorization with the service, then "
             }
             FailureKind::Offline | FailureKind::Transport | FailureKind::Unavailable => {
-                "Wait for Cloud service recovery (existing session and repository binding were preserved; do not fall back to local SQLite), then "
+                "Wait for Darkmatter service recovery (existing session and repository binding were preserved; do not fall back to local SQLite), then "
             }
             FailureKind::Conflict => {
                 "Review the operation conflict; do not change this operation's inputs. To reconcile, "

@@ -654,7 +654,7 @@ impl fmt::Display for DecapodError {
             Self::CloudAuth(diagnostic) => {
                 write!(
                     f,
-                    "Cloud authentication {:?}: {}",
+                    "Darkmatter authentication {:?}: {}",
                     diagnostic.status, diagnostic.message
                 )?;
                 if let Some(url) = &diagnostic.authorization_url {

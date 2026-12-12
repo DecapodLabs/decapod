@@ -1685,7 +1685,7 @@ pub(crate) enum CloudMembersCommand {
         #[clap(long)]
         expected_revision: Option<u64>,
     },
-    /// Update managed project display settings in Cloud Admin (AAL2 MFA gated).
+    /// Update managed project display settings in Darkmatter Admin (AAL2 MFA gated).
     ProjectSettings {
         /// Target cloud organization identifier.
         #[clap(long, alias = "org")]

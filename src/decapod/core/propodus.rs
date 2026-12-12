@@ -613,7 +613,7 @@ fn map_auth_request_error(error: PropodusClientError) -> PropodusClientError {
         PropodusClientError::Transport(_) => PropodusClientError::Authentication(
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::Offline,
-                "The Cloud service could not be reached. Your repository binding and saved session were preserved.",
+                "The Darkmatter service could not be reached. Your repository binding and saved session were preserved.",
                 "Restore network connectivity and retry the original command. Do not re-enroll or fall back to local storage.",
             )
             .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
@@ -639,7 +639,7 @@ fn map_auth_request_error(error: PropodusClientError) -> PropodusClientError {
             PropodusClientError::Authentication(
                 CloudAuthDiagnostic::new(
                     status,
-                    "The Cloud service rejected this repository session.",
+                    "The Darkmatter service rejected this repository session.",
                     "Verify repository authorization, then rerun the original command.",
                 )
                 .with_failure_class(failure_class),
@@ -649,8 +649,8 @@ fn map_auth_request_error(error: PropodusClientError) -> PropodusClientError {
             PropodusClientError::Authentication(
                 CloudAuthDiagnostic::new(
                     CloudAuthStatus::ProviderUnavailable,
-                    "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
-                    "Retry once the Cloud service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
+                    "The Darkmatter service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                    "Retry once the Darkmatter service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
                 )
                 .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
                 .with_failure_class(CloudFailureClass::ServiceUnavailable),
@@ -953,7 +953,7 @@ fn complete_cloud_onboarding_with_mode<T: PropodusTransport>(
         (flow_id, handoff.bootstrap_url, handoff.expires_at)
     };
 
-    eprintln!("Cloud onboarding URL: {url}");
+    eprintln!("Darkmatter onboarding URL: {url}");
     eprintln!(
         "This one-time URL expires at {expires_at}; no credential is stored in the repository."
     );
@@ -1650,7 +1650,7 @@ fn map_http_error_with_headers_and_read(
             PropodusClientError::Authentication(attach_headers(
                 CloudAuthDiagnostic::new(
                     status,
-                    "The Cloud service rejected the current machine session.",
+                    "The Darkmatter service rejected the current machine session.",
                     "Reauthenticate with `decapod cloud login --restart` when required, then rerun the original command.",
                 )
                 .with_failure_class(CloudFailureClass::AuthenticationRequired),
@@ -1680,8 +1680,8 @@ fn map_http_error_with_headers_and_read(
                 return PropodusClientError::Authentication(attach_headers(
                     CloudAuthDiagnostic::new(
                         status,
-                        "The Cloud service declined this request because a repository or organization resource limit was reached.",
-                        "Do not blindly retry. Review capacity or account management settings in Cloud Admin before trying again.",
+                        "The Darkmatter service declined this request because a repository or organization resource limit was reached.",
+                        "Do not blindly retry. Review capacity or account management settings in Darkmatter Admin before trying again.",
                     )
                     .with_error_code(CloudAuthErrorCode::ResourceLimit)
                     .with_failure_class(CloudFailureClass::ResourceLimit),
@@ -1699,7 +1699,7 @@ fn map_http_error_with_headers_and_read(
             PropodusClientError::Authentication(attach_headers(
                 CloudAuthDiagnostic::new(
                     CloudAuthStatus::ProviderUnavailable,
-                    "The Cloud service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
                     format!(
                         "Retry after the bounded rate-limit window.{retry_hint} Do not re-enroll or fall back to local storage."
                     ),
@@ -1721,7 +1721,7 @@ fn map_http_error_with_headers_and_read(
                 (
                     CloudAuthErrorCode::Maintenance,
                     CloudFailureClass::Maintenance,
-                    "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
                     format!(
                         "Wait for maintenance to finish, then rerun the original command.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                     ),
@@ -1730,7 +1730,7 @@ fn map_http_error_with_headers_and_read(
                 (
                     CloudAuthErrorCode::RetryableRead,
                     CloudFailureClass::RetryableRead,
-                    "The Cloud service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
                     format!(
                         "Safe read retry is allowed once the service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                     ),
@@ -1739,9 +1739,9 @@ fn map_http_error_with_headers_and_read(
                 (
                     CloudAuthErrorCode::ServiceUnavailable,
                     CloudFailureClass::ServiceUnavailable,
-                    "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service is temporarily unavailable. Your repository binding and saved session were preserved.",
                     format!(
-                        "Retry once the Cloud service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                        "Retry once the Darkmatter service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                     ),
                 )
             };

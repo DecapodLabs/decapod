@@ -103,7 +103,7 @@ fn test_cloud_init_records_opt_in_without_auth_or_repo_credentials() {
     );
     let stdout = String::from_utf8_lossy(&init_out.stdout);
     assert!(stdout.contains("sign-in and server readiness were not evaluated"));
-    assert!(!stdout.contains("Cloud setup ready"));
+    assert!(!stdout.contains("Darkmatter setup ready"));
 }
 
 #[test]
@@ -148,7 +148,7 @@ fn proof_only_cloud_init_does_not_mint_mock_credentials_or_claim_readiness() {
         output.contains("sign-in and server readiness were not evaluated"),
         "unexpected proof-only init output: {output}"
     );
-    assert!(!output.contains("Cloud setup ready"));
+    assert!(!output.contains("Darkmatter setup ready"));
     assert!(!data_home.path().join("decapod/cloud-sessions").exists());
     assert!(!output.contains("decapod-test-mock-access"));
     assert!(!output.contains("decapod-test-mock-refresh"));
@@ -382,7 +382,7 @@ fn mock_onboarding_flags_do_not_bypass_managed_cloud_preflight() {
         String::from_utf8_lossy(&session_out.stdout),
         String::from_utf8_lossy(&session_out.stderr)
     );
-    assert!(!output.contains("Cloud setup ready"));
+    assert!(!output.contains("Darkmatter setup ready"));
     assert!(!data_home.path().join("decapod/cloud-sessions").exists());
     assert!(!output.contains("decapod-test-mock-access"));
     assert!(!output.contains("decapod-test-mock-refresh"));

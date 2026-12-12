@@ -422,30 +422,31 @@ pub fn validate_https_portal_url(raw: &str) -> Result<String, DecapodError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.chars().any(|c| c.is_control() || c.is_whitespace()) {
         return Err(DecapodError::ValidationError(
-            "Cloud billing portal URL is empty or contains whitespace/control characters.".into(),
+            "Darkmatter billing portal URL is empty or contains whitespace/control characters."
+                .into(),
         ));
     }
     if !trimmed.starts_with("https://") {
         return Err(DecapodError::ValidationError(
-            "Cloud billing portal URL must use an explicit `https://` scheme.".into(),
+            "Darkmatter billing portal URL must use an explicit `https://` scheme.".into(),
         ));
     }
     if trimmed.contains('#') {
         return Err(DecapodError::ValidationError(
-            "Cloud billing portal URL must not include a URI fragment.".into(),
+            "Darkmatter billing portal URL must not include a URI fragment.".into(),
         ));
     }
     let after_scheme = &trimmed["https://".len()..];
     let authority = after_scheme.split(['/', '?']).next().unwrap_or("");
     if authority.is_empty() || authority.contains('@') || authority.contains('\\') {
         return Err(DecapodError::ValidationError(
-            "Cloud billing portal URL must have a valid host and must not embed credentials or userinfo."
+            "Darkmatter billing portal URL must have a valid host and must not embed credentials or userinfo."
                 .into(),
         ));
     }
     if !valid_https_authority(authority) {
         return Err(DecapodError::ValidationError(
-            "Cloud billing portal URL authority/host is malformed.".into(),
+            "Darkmatter billing portal URL authority/host is malformed.".into(),
         ));
     }
     if let Some((_prefix, query)) = trimmed.split_once('?') {
@@ -461,7 +462,7 @@ pub fn validate_https_portal_url(raw: &str) -> Result<String, DecapodError> {
                 .to_ascii_lowercase();
             if is_credential_query_key(&key) {
                 return Err(DecapodError::ValidationError(format!(
-                    "Cloud billing portal URL must not embed credential query parameter `{key}`."
+                    "Darkmatter billing portal URL must not embed credential query parameter `{key}`."
                 )));
             }
         }
@@ -1575,8 +1576,8 @@ pub fn billing(
                             .ok_or_else(|| {
                                 DecapodError::CloudAuth(CloudAuthDiagnostic::new(
                                     CloudAuthStatus::ProviderUnavailable,
-                                    "Cloud billing portal response omitted `portal_url`.",
-                                    "Retry later or open Cloud Admin directly to access billing settings.",
+                                    "Darkmatter billing portal response omitted `portal_url`.",
+                                    "Retry later or open Darkmatter Admin directly to access billing settings.",
                                 ))
                             })?;
                         let portal_url = validate_https_portal_url(raw_portal_url)?;
@@ -2797,8 +2798,8 @@ pub(crate) fn parse_resource_limits_response(
     } else {
         return Err(DecapodError::CloudAuth(CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "Cloud billing limits response did not contain a `resource_limits` or `paid_overages` object.",
-            "Check project/organization selection and billing status in Cloud Admin.",
+            "Darkmatter billing limits response did not contain a `resource_limits` or `paid_overages` object.",
+            "Check project/organization selection and billing status in Darkmatter Admin.",
         )));
     };
     let spend_cap_status = resources

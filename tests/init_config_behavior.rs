@@ -482,7 +482,7 @@ fn init_with_backend_darkmatter_saves_to_config() {
     );
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("sign-in and server readiness were not evaluated"));
-    assert!(!stdout.contains("Cloud setup ready"));
+    assert!(!stdout.contains("Darkmatter setup ready"));
 }
 
 #[test]
@@ -803,7 +803,7 @@ fn init_cloud_opt_in_does_not_store_secret_environment_values() {
     assert!(!output.contains("private.supabase.local"));
     assert!(!output.contains("super-secret-service-role"));
     assert!(!output.contains("repo-config-must-not-store-this"));
-    assert!(!output.contains("Cloud setup ready"));
+    assert!(!output.contains("Darkmatter setup ready"));
 }
 
 #[test]

@@ -177,7 +177,7 @@ fn cli_contract_file_check_and_local_offline_repo_usability() {
     init_local_repo(tmp.path());
 
     // An unrelated local repository with no Cloud binding stays usable offline
-    // without touching any Cloud service.
+    // without touching any Darkmatter service.
     let inspect_local = run_cli(
         tmp.path(),
         &["capabilities", "contracts", "--format", "json"],

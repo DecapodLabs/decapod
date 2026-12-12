@@ -1058,7 +1058,7 @@ fn default_list_operation() -> String {
     "list".to_string()
 }
 
-// Cloud Admin Subsystem
+// Darkmatter Admin Subsystem
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CloudOrgsParams {
@@ -2779,7 +2779,7 @@ pub fn derive_failure_recovery(
             let readback = if op.starts_with("cloud.") {
                 AllowedOp {
                     op: "cloud.orgs".to_string(),
-                    reason: "Read back authoritative Cloud organization/repository state before any retry; do not blindly replay an uncertain write".to_string(),
+                    reason: "Read back authoritative Darkmatter organization/repository state before any retry; do not blindly replay an uncertain write".to_string(),
                     required_params: vec![],
                 }
             } else if op.starts_with("store.") {

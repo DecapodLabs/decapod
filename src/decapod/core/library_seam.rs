@@ -40,7 +40,7 @@ pub enum LibraryProjectState {
     Untrusted,
     /// Target directory or `.decapod` governance directory is read-only; no writes may be attempted.
     ReadOnly,
-    /// Project is configured for Darkmatter and requires explicit Cloud authentication.
+    /// Project is configured for Darkmatter and requires explicit Darkmatter authentication.
     CloudAuthRequired,
 }
 
@@ -325,7 +325,7 @@ pub(crate) fn library_op_qualification(op: &str) -> Result<(), &'static str> {
     }
     if op.starts_with("cloud.") {
         return Err(
-            "hosted Cloud administration operations require explicit CLI/Cloud auth transport and are not qualified for Local in-process library RPC",
+            "hosted Cloud administration operations require explicit CLI/Darkmatter auth transport and are not qualified for Local in-process library RPC",
         );
     }
     Ok(())

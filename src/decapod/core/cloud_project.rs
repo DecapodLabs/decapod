@@ -418,7 +418,7 @@ fn enrich_diagnostic(
                 .filter(|id| is_safe_public_org_id(id))
             {
                 diagnostic.message = format!(
-                    "This organization is already enrolled under immutable Cloud organization ID {org_id}."
+                    "This organization is already enrolled under immutable Darkmatter organization ID {org_id}."
                 );
             }
         }
@@ -433,6 +433,7 @@ fn enrich_diagnostic(
         let had_enrollment_url = diagnostic.enrollment_url.take().is_some();
         if had_enrollment_url
             || diagnostic.next_action.contains("pricing")
+            || diagnostic.next_action.contains("Darkmatter Admin ->")
             || diagnostic.next_action.contains("Cloud Admin ->")
             || diagnostic.next_action.contains("Purchase")
             || diagnostic
@@ -1046,7 +1047,7 @@ fn reconcile_originating_repository(
                     CloudAuthStatus::ActionRequired,
                     "This repository is not yet enrolled or enabled in your Darkmatter organization.",
                     format!(
-                        "Bind an existing repository reservation in Cloud Admin -> Repositories, enroll it via `decapod cloud project enroll`, or subscribe at {enroll_url}, then retry."
+                        "Bind an existing repository reservation in Darkmatter Admin -> Repositories, enroll it via `decapod cloud project enroll`, or subscribe at {enroll_url}, then retry."
                     ),
                 )
                 .with_enrollment_url(enroll_url)

@@ -395,7 +395,7 @@ impl CloudAuthGate for InteractiveAuthGate {
             println!(
                 "{} {}",
                 "◢".bright_cyan().bold(),
-                "Cloud authentication required".bright_white().bold()
+                "Darkmatter authentication required".bright_white().bold()
             );
             perform_cloud_auth(root)?;
         }
