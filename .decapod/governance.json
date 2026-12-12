@@ -1185,6 +1185,11 @@
       "id": "cp-2342-8e5229c08ff6-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2342 against accepted master 8e5229c08ff6",
       "input_digest": "sha256:87b958ad5dc20e7b131b46ea10faabc66afb1918cf5f2e0d479a544f73731efa"
+    },
+    {
+      "id": "cp-2342-8e5229c08ff6-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2342 against accepted master 8e5229c08ff6",
+      "input_digest": "sha256:eb4edf2fc360d4012af41fed7892a9be3b199d5db4a26a23b94140e89c9b1e0a"
     }
   ],
   "intents": {
@@ -1295,34 +1300,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The checkout-local governance retention guard preserves the existing workspace and custody architecture against origin/master (v0.185.0).",
-          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
-          "reviewed_diff_fingerprint": "b024726c0448ffabd4cc1a8fe309bb08038b95fa20183201fe626b0dd8e055a4",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
+          "spec_material_hash": "494fea0cbeb65635708b5f293ff2746dad1869a4e901b9b8c1f70c032b4fa18e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The checkout-local governance retention guard preserves existing workspace, GC, and custody interfaces against origin/master (v0.185.0).",
-          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
-          "reviewed_diff_fingerprint": "b024726c0448ffabd4cc1a8fe309bb08038b95fa20183201fe626b0dd8e055a4",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
+          "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "OPERATIONS.md documents that checkout retirement retains populated or unreadable checkout-local governance stores, database sidecars, and nested managed workspaces while keeping empty or pristine SQLite shells eligible and preserving Cloud databases without opening them.",
-          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
-          "reviewed_diff_fingerprint": "b024726c0448ffabd4cc1a8fe309bb08038b95fa20183201fe626b0dd8e055a4",
-          "spec_material_hash": "658fc8d527e301ea9c79fac07626de3ee324be877df6d71cd78a0bd4b41acf71"
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
+          "spec_material_hash": "3ccca8016fcd646ded427b9d01a42a005ae73a41e9d1e901a20ffc49f946b393"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The checkout-local governance retention guard preserves existing security boundaries and Cloud hosted storage isolation against origin/master (v0.185.0).",
-          "reviewed_code_fingerprint": "fc528b6f8356ffaa828d9eaf9195cf5321d60ba92b4680074d9519ed6231927a",
-          "reviewed_diff_fingerprint": "b024726c0448ffabd4cc1a8fe309bb08038b95fa20183201fe626b0dd8e055a4",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2342 before and after integration with 8e5229c08ff6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "63105527ac6e716538929f0ddf98ed2f12e344c1f5746179c70388d8bd9d2044",
+          "reviewed_diff_fingerprint": "179750d6c5b3e1bd990bc12f38dbf90061298dcf091c902010b21adf06a62da3",
+          "spec_material_hash": "59c6d4e1f20942e892a9d418b892c46c5110c0a0608778af809c3afe7cf5d3e9"
         }
       ],
       "state": "APPROVED",
@@ -1333,7 +1338,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797034925Z"
+      "updated_at": "1797100370Z"
     },
     "trajectory": {
       "active_boundaries": [
