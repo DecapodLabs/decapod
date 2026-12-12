@@ -1146,6 +1146,11 @@
       "id": "cp-2333-1a8be266e78a-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2333 against accepted master 1a8be266e78a",
       "input_digest": "sha256:241c3b5ff8691f9697a006c9498a589aa67ce36b36bd979c235906451ec53d89"
+    },
+    {
+      "id": "cp-2333-1a8be266e78a-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2333 against accepted master 1a8be266e78a",
+      "input_digest": "sha256:6e5f8a56241e300660f3186e1efc340f18e50e30a072320947983479bce460fd"
     }
   ],
   "intents": {
@@ -1334,34 +1339,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled onto v0.185.0; linked workspace admission uses existing committed policy and authenticated task scope without altering architecture boundaries.",
-          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
-          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "spec_material_hash": "494fea0cbeb65635708b5f293ff2746dad1869a4e901b9b8c1f70c032b4fa18e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled onto v0.185.0; register_worktree_resource retains its public signature and CLI/RPC contracts are unchanged.",
-          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
-          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
-          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documents linked workspace task workstream attribution and capacity accounting in OPERATIONS.md after reconciling onto v0.185.0.",
-          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
-          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
-          "spec_material_hash": "625d0b2495109b1d53109b591fd746aa4f668286b6e0eb4f1696fe8fda6b0386"
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "spec_material_hash": "f2eb8a266f14faff2fb652101fef25ba33fb7e3ed41b67803bf013ef1b92b260"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled onto v0.185.0; custody boundaries and authenticated task attribution preserve existing security invariants.",
-          "reviewed_code_fingerprint": "9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5",
-          "reviewed_diff_fingerprint": "ebe56b3812d7b7ddbeed24acf1e545ebf7000e07d86b3df96a94d8961730bbf0",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "spec_material_hash": "59c6d4e1f20942e892a9d418b892c46c5110c0a0608778af809c3afe7cf5d3e9"
         }
       ],
       "state": "APPROVED",
@@ -1372,7 +1377,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797033309Z"
+      "updated_at": "1797098123Z"
     },
     "trajectory": {
       "active_boundaries": [
