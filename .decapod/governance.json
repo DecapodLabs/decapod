@@ -1171,6 +1171,11 @@
       "id": "workspace-historical-spec-reviews-in-scope-v01850",
       "summary": "Re-record canonical spec reviews for exact in-scope candidate diff against origin/master v0.185.0",
       "input_digest": "sha256:c9a84c7888732ef531a540b85a918d2c35edc43217a14f9ccc82d722ae999058"
+    },
+    {
+      "id": "cp-2328-cbf34ff3894d-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2328 against accepted master cbf34ff3894d",
+      "input_digest": "sha256:1c73b95fd97e2430a63712b3376e583588610031f792687482329d552f77be2a"
     }
   ],
   "intents": {

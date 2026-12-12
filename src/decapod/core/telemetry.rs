@@ -806,8 +806,8 @@ pub fn collect_workspace_diagnostic_telemetry(
     };
 
     if db_path.exists()
-        && let Ok(conn) = db::db_connect_readonly_bounded(
-            &db_path.to_string_lossy(),
+        && let Ok(conn) = db::db_connect_readonly_snapshot_bounded(
+            &db_path,
             std::time::Duration::from_millis(150),
         )
     {
