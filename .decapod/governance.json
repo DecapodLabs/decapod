@@ -1616,6 +1616,11 @@
       "id": "cp-2339-f868f6dc5541-Reconcile accepted master",
       "summary": "Reconcile accepted master for #2339 against accepted master f868f6dc5541",
       "input_digest": "sha256:d948a7eadc24fde27a1296d484cf01f2def7b3393e5838841ea9139ef524f704"
+    },
+    {
+      "id": "cp-2339-f868f6dc5541-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2339 against accepted master f868f6dc5541",
+      "input_digest": "sha256:97c0aac8c1c8caaf2a8e5baa6f8a67e17fd9015be58207e0cc42095e72d233ed"
     }
   ],
   "intents": {
@@ -1660,34 +1665,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for sender-bound Cloud DPoP consent requests (#2322), SQLite-free Cloud consume receipts, and HostCloudRelayHandler isolation after reconciling origin/master v0.185.0 (#2375/#2377/#2379/#2365).",
-          "reviewed_code_fingerprint": "8cc59c5e16c9afab286bbd04358b60c22001fdf4a58995eb97409dcbb02b512a",
-          "reviewed_diff_fingerprint": "c89c25808040ff7d2d706d4349e2dd47d28b9daf28a78df82194a6f0fcfccfe9",
-          "spec_material_hash": "dd8547f9cf49c70e8012c65672264c9f5a33cb0477902352fd6a5ca4ac29ed8a"
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "spec_material_hash": "e733f35e62e5a4585748e3187a0923a0fa10b7fe9d65df097ea6d51afb0b1293"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for Cloud-only PolicyCommand::Request flags (#2322, failing closed on Local repos after #2294/#1949 removed WebAuthn), poll/consume contracts, and propodus_governance_agent_v1 DPoP routing after origin/master v0.185.0 sync.",
-          "reviewed_code_fingerprint": "8cc59c5e16c9afab286bbd04358b60c22001fdf4a58995eb97409dcbb02b512a",
-          "reviewed_diff_fingerprint": "c89c25808040ff7d2d706d4349e2dd47d28b9daf28a78df82194a6f0fcfccfe9",
-          "spec_material_hash": "7a3cc731f63a60ce958793472d7b37f1eecf0145fcd066b45a7725c9f15f3322"
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "spec_material_hash": "f93ef90975c3fddc8d833da5a8ef93ece2a9de1627c5dc0c335dff1794b60e73"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md after origin/master v0.185.0 sync and projection refresh: preserved all origin/master operational documentation; #2322 adds no runtime operator/CLI deployment procedure changes beyond existing Cloud DPoP onboarding and zero human CLI governance paths.",
-          "reviewed_code_fingerprint": "8cc59c5e16c9afab286bbd04358b60c22001fdf4a58995eb97409dcbb02b512a",
-          "reviewed_diff_fingerprint": "c89c25808040ff7d2d706d4349e2dd47d28b9daf28a78df82194a6f0fcfccfe9",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md preserving #2322 sender-bound Cloud consent isolation (DPoP Ed25519 binding, grant_carried=false, independent authority/expiry verification) alongside origin/master v0.185.0 (#2146/#2294/#1949) trust boundaries.",
-          "reviewed_code_fingerprint": "8cc59c5e16c9afab286bbd04358b60c22001fdf4a58995eb97409dcbb02b512a",
-          "reviewed_diff_fingerprint": "c89c25808040ff7d2d706d4349e2dd47d28b9daf28a78df82194a6f0fcfccfe9",
-          "spec_material_hash": "1f79dce1afe14dc9e2a17d385423c03d7891a1d96c13d5d1a595aa336658577e"
+          "reason": "Compared the authored specification additions and removals for #2339 before and after integration with f868f6dc5541. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "343579c6ae088f596457672d585dcd2e0c6054661cdaa39c7a3a1a47a8051596",
+          "reviewed_diff_fingerprint": "eddadcf5391c868008745b4c64c1fcf6c6e13a494e1e6aa1f174d8e58d433133",
+          "spec_material_hash": "949f83551d969200cfd918fbe58cac19e12c8fd41672127967df682188b2296b"
         }
       ],
       "state": "APPROVED",
@@ -1698,7 +1703,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797026941Z"
+      "updated_at": "1797108347Z"
     },
     "trajectory": {
       "active_boundaries": [
