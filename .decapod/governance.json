@@ -1180,6 +1180,11 @@
       "id": "workspace-governance-retention-01850-spec-reviews-inscope",
       "summary": "Record canonical spec reviews for exact in-scope diff against origin/master (v0.185.0)",
       "input_digest": "sha256:2b5e11564c3324557f583d518b74b4daebc0284812e20fff1ebb2cbd9de8838c"
+    },
+    {
+      "id": "cp-2342-8e5229c08ff6-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2342 against accepted master 8e5229c08ff6",
+      "input_digest": "sha256:87b958ad5dc20e7b131b46ea10faabc66afb1918cf5f2e0d479a544f73731efa"
     }
   ],
   "intents": {
