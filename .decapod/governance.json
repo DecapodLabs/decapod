@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "accepted_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,315 +1096,84 @@
     }
   },
   "change": {
-    "id": "change_01M9CRZSPMQ087AS4Z2JHSZ0C3",
-    "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "id": "change_01M9CWXK6J64VH8Y0E4665P59D",
+    "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
     "target_base": "origin/master"
   },
   "claims": {
-    "snapshot-exact-ref-fence": {
-      "statement": "An unrelated ref update can coexist with preparation when every captured reference and reviewed material item remains identical.",
-      "falsifier": "The prepared snapshot admits accepted-target or tag changes or rejects a qualifying unrelated peer ref update.",
+    "issue-2035-linked-workstream-budget": {
+      "statement": "Local linked checkout admission counts the physical bytes of existing checkouts for the resolved task before allocating additional checkouts.",
+      "falsifier": "Admission allocates a second linked checkout for an over-budget task, or the same pressure spills into a separate task with remaining capacity.",
       "status": "supported",
       "proof_refs": [
-        "test:14 native preparer integration cases passed",
-        "test:preparer_allows_peer_ref_updates_and_rejects_captured_ref_updates"
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_ledger.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "snapshot-captured-ref-regression",
-      "summary": "Exercise peer branch, accepted target and tag updates during real native capture",
-      "input_digest": "sha256:c9d7557bf3f59fdd4575c222c6a98991917b67fc5d99e81496fd9c2c1dddf821"
+      "id": "workspace-task-budget-plan",
+      "summary": "Record the authenticated workstream capacity scope",
+      "input_digest": "sha256:d4f60d48dfc3bbf1f234f49d5038c6914fa20113e3bcd787dd2720b2157c00cf"
     },
     {
-      "id": "snapshot-captured-ref-fence",
-      "summary": "Compare the reviewed HEAD and target, complete index, tracked material and captured tags",
-      "input_digest": "sha256:8bf51ff390a08d931c1f71a54439147f73e28e2ee4610ad10cbc9802935dda2d"
+      "id": "issue-2035-verified-task-workstream",
+      "summary": "Record verified task workstream admission",
+      "input_digest": "sha256:52e1a216a25473bae554d524f713a31a2808131ae59d7777bb9961a18c8efc14"
     },
     {
-      "id": "snapshot-ref-spec-ARCHITECTURE",
-      "summary": "Document captured native snapshot references in ARCHITECTURE",
-      "input_digest": "sha256:9376fab0cb8ccefe7b3557d7092aa1d994915b7d55185408a254d21833ba4918"
+      "id": "workspace-task-budget-merge-2327",
+      "summary": "Integrate accepted lifecycle ledger and capacity changes",
+      "input_digest": "sha256:0522ef6af9f75ccc3e47bb6cd1947b0c21d2803b66299197486b94a10c167fc2"
     },
     {
-      "id": "snapshot-ref-spec-SECURITY",
-      "summary": "Document captured native snapshot references in SECURITY",
-      "input_digest": "sha256:25b7bd70f70b6729d6dcc54ecadefe18085c20f86f63aac0187327a13f9f2c2b"
+      "id": "workspace-task-budget-qualified-2327",
+      "summary": "Bind workspace proof to the accepted ledger checks",
+      "input_digest": "sha256:94c2ad9a135188b5bbcc02bd496ee8487fce8fb80a463dbf9adfebd5ccb21532"
     },
     {
-      "id": "snapshot-ref-spec-VALIDATION",
-      "summary": "Document captured native snapshot references in VALIDATION",
-      "input_digest": "sha256:bdf232bc54cc214899d2dfe343e3f2ca1e64e3b5a3159299f8af52633174716f"
+      "id": "workspace-task-budget-merge-v01850",
+      "summary": "Merge origin/master (v0.185.0) and reconcile governance",
+      "input_digest": "sha256:2ca68c26a57b64118439269f587149ef8f88bd9a51f7624ce61bdfbf591d147a"
     },
     {
-      "id": "snapshot-ref-projection-.manifest.json",
-      "summary": "Refresh native snapshot evidence in .manifest.json",
-      "input_digest": "sha256:28f3e0c21f48dcbd9f6d055bef3f1e47755bb936f7eec118a5e8e4213e0cce76"
+      "id": "workspace-task-budget-v01850-spec-reviews",
+      "summary": "Record v0.185.0 canonical spec reviews against origin/master",
+      "input_digest": "sha256:df005c2c21e9017fc0d3ef17511af9b04c70fc2d84a42016dfb07d237901ec1c"
     },
     {
-      "id": "snapshot-ref-projection-ARCHITECTURE.md",
-      "summary": "Refresh native snapshot evidence in ARCHITECTURE.md",
-      "input_digest": "sha256:86a774532568312ca8eefd2daa502ebd550650e104d80749a5ffef24adbe215b"
+      "id": "cp-2333-1a8be266e78a-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2333 against accepted master 1a8be266e78a",
+      "input_digest": "sha256:241c3b5ff8691f9697a006c9498a589aa67ce36b36bd979c235906451ec53d89"
     },
     {
-      "id": "snapshot-ref-projection-INTENT.md",
-      "summary": "Refresh native snapshot evidence in INTENT.md",
-      "input_digest": "sha256:6d6be3376c83f7ffabe087259f4dc58230a90314547e451666027028fa303a60"
-    },
-    {
-      "id": "snapshot-ref-projection-INTERFACES.md",
-      "summary": "Refresh native snapshot evidence in INTERFACES.md",
-      "input_digest": "sha256:7c8089093e1a3868fbd72bb924bceceae623e7d95c0e1b9fc6c85665852e2d82"
-    },
-    {
-      "id": "snapshot-ref-projection-OPERATIONS.md",
-      "summary": "Refresh native snapshot evidence in OPERATIONS.md",
-      "input_digest": "sha256:05fd90a87facb3dff2860a75fbc6395f52450689ac5dd8da30e58f112bdf9726"
-    },
-    {
-      "id": "snapshot-ref-projection-README.md",
-      "summary": "Refresh native snapshot evidence in README.md",
-      "input_digest": "sha256:e962a091be4fe2c28bf24514b8ddf64c4273ae8af75aaef3beaf78592eefa11e"
-    },
-    {
-      "id": "snapshot-ref-projection-SECURITY.md",
-      "summary": "Refresh native snapshot evidence in SECURITY.md",
-      "input_digest": "sha256:ed723405000bc69f4c10672b028968ca7344f8d90feab190bf445eafd2ef9d24"
-    },
-    {
-      "id": "snapshot-ref-projection-SEMANTICS.md",
-      "summary": "Refresh native snapshot evidence in SEMANTICS.md",
-      "input_digest": "sha256:fcb4ffd51f816974fb1523639ca21f5041e03626f64a0ca5e8ec6075f6dc0843"
-    },
-    {
-      "id": "snapshot-ref-projection-VALIDATION.md",
-      "summary": "Refresh native snapshot evidence in VALIDATION.md",
-      "input_digest": "sha256:c3309f550dcd86bcc9f5006ddfac888c0e088043f12dbc14166fdd509a2d6511"
-    },
-    {
-      "id": "snapshot-ref-reviewed",
-      "summary": "Record the reviewed native capture contract",
-      "input_digest": "sha256:383f4c18e6a2f10bf0fcc23fe7c6a8ae176b30edbf2f3fee2849e253e2e75a9b"
-    },
-    {
-      "id": "snapshot-history-post-capture",
-      "summary": "Preserve fail-closed alternate-history verification at the end of capture",
-      "input_digest": "sha256:137f128a337b42dc7cbb3c8a1794b3d9f52ff0089cea6951f95c137984c49a92"
-    },
-    {
-      "id": "snapshot-concurrent-ref-evidence",
-      "summary": "Bind fourteen native snapshot preparation tests to the exact source claim",
-      "input_digest": "sha256:974bc53e5b6d4ac69a605b2b9374628de678c2c7061e393e1a086499a907f147"
-    },
-    {
-      "id": "cloud-consent-reconcile-a7b0b636a",
-      "summary": "Reconcile the branch with the accepted Decapod release",
-      "input_digest": "sha256:fbbd35c020c682ea1a10d111d5ae55be72c7b49100a0a4a8165ca08b3465a237"
-    },
-    {
-      "id": "cloud-consent-reconcile-prose-a7b0b636a-ARCHITECTURE",
-      "summary": "Preserve the authored contract in ARCHITECTURE",
-      "input_digest": "sha256:b41ac27e4ba23117faa80b1f667e6f8fde4246793d557b17204314ede4b481e8"
-    },
-    {
-      "id": "cloud-consent-reconcile-prose-a7b0b636a-SECURITY",
-      "summary": "Preserve the authored contract in SECURITY",
-      "input_digest": "sha256:b0e8050e4c348980f6e087b8d5ae34165cddf3c3608d296fbdbfcbf03de2e25c"
-    },
-    {
-      "id": "cloud-consent-reconcile-prose-a7b0b636a-VALIDATION",
-      "summary": "Preserve the authored contract in VALIDATION",
-      "input_digest": "sha256:f3386f6f9223893284e85ac18263c49fe34b3e7b8c845778356329c2dfb15f89"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-.manifest.json",
-      "summary": "Refresh reviewed release evidence in .manifest.json",
-      "input_digest": "sha256:fabf299a76416520937149b7f1cb7a3e4ba085b0b21694e48fb7b25061cae03e"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-Dockerfile.decapod",
-      "summary": "Refresh reviewed release evidence in Dockerfile.decapod",
-      "input_digest": "sha256:bbcec7472928603f76d33df3d8c70eb2d31a8f9e9efd01a1e88b97f8ad1934ee"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-ARCHITECTURE.md",
-      "summary": "Refresh reviewed release evidence in ARCHITECTURE.md",
-      "input_digest": "sha256:266efac393013eb02cce57fbc6cfb3a35f1deb2631ff1d8c42800e6777e4f5f2"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-INTENT.md",
-      "summary": "Refresh reviewed release evidence in INTENT.md",
-      "input_digest": "sha256:df2d770670990469098f0f25f7dccab52db0cd1d44ae291d649d2d602f3bbdb7"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-INTERFACES.md",
-      "summary": "Refresh reviewed release evidence in INTERFACES.md",
-      "input_digest": "sha256:5b4034da636627fe12154a4b9f70021f19328818cafaffe0a710bb0964016691"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-OPERATIONS.md",
-      "summary": "Refresh reviewed release evidence in OPERATIONS.md",
-      "input_digest": "sha256:6e4dc9a35eefebedaa0251906aa2b8acb4c290f418062ebf061d024d1ab6eace"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-README.md",
-      "summary": "Refresh reviewed release evidence in README.md",
-      "input_digest": "sha256:3516392357321951a5b803079468cfbc57ea9829679348f0965bfee48aa6d866"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-SECURITY.md",
-      "summary": "Refresh reviewed release evidence in SECURITY.md",
-      "input_digest": "sha256:a9ab48f23841a0ce940eeeba528da295b37c7b288999377be6ef3c49592b6bdf"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-SEMANTICS.md",
-      "summary": "Refresh reviewed release evidence in SEMANTICS.md",
-      "input_digest": "sha256:63e7e2bf9ab1b8e2f11c640dbddad1ab22f8d4c1f1b4821442a77b6d13127f6f"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-a7b0b636a-VALIDATION.md",
-      "summary": "Refresh reviewed release evidence in VALIDATION.md",
-      "input_digest": "sha256:5e2f5ad92906c0f1cc0d0bdab64b4fa044e5366690050ef354b61cd8d98b97fa"
-    },
-    {
-      "id": "cloud-consent-reconcile-reviewed-a7b0b636a",
-      "summary": "Bind reviewed project specs to the accepted release",
-      "input_digest": "sha256:56cfddefc744544faf3a101c2cd16513e0b5f988ce1914707efef4f9c68ce720"
-    },
-    {
-      "id": "cloud-consent-reconcile-546940520",
-      "summary": "Reconcile the branch with the accepted Decapod release",
-      "input_digest": "sha256:fd905ef2688209f52425de203d7fae91d3ffd20877a10312cafbbfc3f49526ef"
-    },
-    {
-      "id": "cloud-consent-reconcile-prose-546940520-ARCHITECTURE",
-      "summary": "Preserve the authored contract in ARCHITECTURE",
-      "input_digest": "sha256:5feb69998c5e6877a4ad34bcdc9862093775193756bad2fe1df42eaaa006c480"
-    },
-    {
-      "id": "cloud-consent-reconcile-prose-546940520-SECURITY",
-      "summary": "Preserve the authored contract in SECURITY",
-      "input_digest": "sha256:95b6ad33d3b0b27a1721eeb9412202adea45d5a6ecd25a21335cbe33430f64a1"
-    },
-    {
-      "id": "cloud-consent-reconcile-prose-546940520-VALIDATION",
-      "summary": "Preserve the authored contract in VALIDATION",
-      "input_digest": "sha256:a8832bda35fd1e02d056d7249c80ff3f10218600a9bb3fb37f4a5200fe18e304"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-.manifest.json",
-      "summary": "Refresh reviewed release evidence in .manifest.json",
-      "input_digest": "sha256:d4bed93f0ed25957c93b4b6102fdba76d4c49f47523798fa0111d37a940c5099"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-ARCHITECTURE.md",
-      "summary": "Refresh reviewed release evidence in ARCHITECTURE.md",
-      "input_digest": "sha256:981d87898a5c6e8b268fcfada2e027bded30730536321a7bbb16dcad668a67f1"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-INTENT.md",
-      "summary": "Refresh reviewed release evidence in INTENT.md",
-      "input_digest": "sha256:9980458b6b8705bf59ad73139b39a0f493738d5303577929dceec5dff989fdb5"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-INTERFACES.md",
-      "summary": "Refresh reviewed release evidence in INTERFACES.md",
-      "input_digest": "sha256:12117a4bde19044d9719fa1f4f0cdb22fc22ada37f619940246952a37b18526d"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-OPERATIONS.md",
-      "summary": "Refresh reviewed release evidence in OPERATIONS.md",
-      "input_digest": "sha256:266bb65bdb06c0d4055a977ce60196724449155737a7ec1cce505aa23a57f587"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-README.md",
-      "summary": "Refresh reviewed release evidence in README.md",
-      "input_digest": "sha256:28703d7aff50dbb377cee0262b4f9b1671f410cb986e386dc39acc0030f33ec9"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-SECURITY.md",
-      "summary": "Refresh reviewed release evidence in SECURITY.md",
-      "input_digest": "sha256:fd5c707e9f4db0613f9c05c9e6600a16f2d7de970a4b44ae0323a52bdaf6f351"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-SEMANTICS.md",
-      "summary": "Refresh reviewed release evidence in SEMANTICS.md",
-      "input_digest": "sha256:51420229c79cf1d3573ad8769ccb664624bfa374d14502a595cce615b8511a8d"
-    },
-    {
-      "id": "cloud-consent-reconcile-projection-546940520-VALIDATION.md",
-      "summary": "Refresh reviewed release evidence in VALIDATION.md",
-      "input_digest": "sha256:86cc1e636690be2e04ad9344ef8fcb19c20b7c210fd77dc04c10d242e874be58"
-    },
-    {
-      "id": "cloud-consent-reconcile-reviewed-546940520",
-      "summary": "Bind reviewed project specs to the accepted release",
-      "input_digest": "sha256:e55c01aaeb144b4ba97be768c357f6af44965f27e63512e64bf4544bd17780ef"
-    },
-    {
-      "id": "reconcile-merge-8fd6a0de1",
-      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2331 branch",
-      "input_digest": "sha256:2853d701bd7716ff1bca686b2daa7b829c0f881dd1356ecf3583ca14d4f454a8"
-    },
-    {
-      "id": "reconcile-01850-spec-reviews",
-      "summary": "Record canonical spec review dispositions against origin/master v0.185.0",
-      "input_digest": "sha256:3446459448b7fda4faace88ea2314de181d22c902329f4798a3454ac645c4377"
-    },
-    {
-      "id": "cp-2331-7aa82f86cf44-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2331 against accepted master 7aa82f86cf44",
-      "input_digest": "sha256:1fae9019eecfad08ee74eba97459a4ff71bd08a85c39b2f3dde6f102cd300abe"
-    },
-    {
-      "id": "cp-2331-7aa82f86cf44-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2331 against accepted master 7aa82f86cf44",
-      "input_digest": "sha256:28f8cd523b4baf1c5f2f309a3284064b3da84d54937a71fe9b0c256c380d9c39"
-    },
-    {
-      "id": "cp-2331-2b65e44ee925-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2331 against accepted master 2b65e44ee925",
-      "input_digest": "sha256:2cb68f4699985d3676cd131d817533f10dcf14d4b325efd316895370b8cb9e52"
-    },
-    {
-      "id": "cp-2331-2b65e44ee925-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2331 against accepted master 2b65e44ee925",
-      "input_digest": "sha256:e80cef15dd734cac8737213450a6344bb32b3a250ee90aa0ae36e50b6ded7fe5"
-    },
-    {
-      "id": "cp-2331-2b65e44ee925-Refresh v0.186.0 projections",
-      "summary": "Refresh v0.186.0 projections for #2331 against accepted master 2b65e44ee925",
-      "input_digest": "sha256:7d71d8388851cb116a8b2d88fb390abfca8501e54d45ace843cd7994243d08f5"
-    },
-    {
-      "id": "cp-2331-2b65e44ee925-Bind reviewed v0.186.0 projections",
-      "summary": "Bind reviewed v0.186.0 projections for #2331 against accepted master 2b65e44ee925",
-      "input_digest": "sha256:b675a573625f509be4b2d443a7d3024c1ebc84611b7287dc06b1ce4fc85a39a5"
+      "id": "cp-2333-1a8be266e78a-Bind reviewed specifications",
+      "summary": "Bind reviewed specifications for #2333 against accepted master 1a8be266e78a",
+      "input_digest": "sha256:6e5f8a56241e300660f3186e1efc340f18e50e30a072320947983479bce460fd"
     }
   ],
   "intents": {
-    "intent:change_01M9CRZSPMQ087AS4Z2JHSZ0C3": {
+    "intent:change_01M9CWXK6J64VH8Y0E4665P59D": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs",
-        "src/decapod/core/native_proof/snapshot.rs",
-        "tests/native_proof_execution.rs"
+        "allow:[src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        ".decapod/managed/specs/OPERATIONS.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CRZSPMQ087AS4Z2JHSZ0C3",
+      "id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Bind native snapshot freshness to the captured Git refs\n\nKeep reviewed candidate, accepted base, staged/working content and tags immutable across capture without rejecting unrelated worktree refs.",
-      "refined_intent": "Bind native snapshot freshness to the captured Git refs\n\nKeep reviewed candidate, accepted base, staged/working content and tags immutable across capture without rejecting unrelated worktree refs.",
+      "raw_intent": "Apply committed workstream budgets to authenticated task workspace allocations\n\nUse a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+      "refined_intent": "Apply committed workstream budgets to authenticated task workspace allocations\n\nUse a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1416,75 +1185,218 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Apply committed workstream budgets to authenticated task workspace allocations | Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+          "owner": "codex-workspace-task-budget",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3"
+        }
+      ],
       "human_questions": [],
-      "intent": "Verify the branch, accepted target, reviewed content, index and tags before and after native capture. Permit independent ref changes outside the owned bundle without widening the included Git graph, bypassing source provenance checks or altering required validation.",
+      "intent": "Use a single task resolved from the existing authoring scope for linked workspace admission and persist that same association in workspace lifecycle evidence. Exercise two real worktrees for the same claimed task against a committed workstream budget and verify that an adjacent task retains independent capacity.",
+      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
       "phases": [],
       "proof_hooks": [
-        "Verify a disjoint Git ref update during a real native snapshot, failures for tag and accepted-target changes, existing input/security checks, and full exact native publication readiness."
+        "Exercise real linked workspace allocations against a committed workstream budget, including distinct authenticated tasks and ambiguous task scope."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
-          "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
           "spec_material_hash": "494fea0cbeb65635708b5f293ff2746dad1869a4e901b9b8c1f70c032b4fa18e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
-          "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
           "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
-          "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
-          "spec_material_hash": "b166b4df6ee6d2f1cbf291fc0a4580ff50f68a1f18118188e8e9352c7ba1126c"
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
+          "spec_material_hash": "f2eb8a266f14faff2fb652101fef25ba33fb7e3ed41b67803bf013ef1b92b260"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
-          "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
+          "reason": "Compared the authored specification additions and removals for #2333 before and after integration with 1a8be266e78a. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31",
+          "reviewed_diff_fingerprint": "ea87c29af3707d907787ba713119979821a90464649d3cd9d4f1b1c0d9a600cd",
           "spec_material_hash": "59c6d4e1f20942e892a9d418b892c46c5110c0a0608778af809c3afe7cf5d3e9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve exact native bundle identity during unrelated Git work",
+      "title": "Apply committed workstream budgets to authenticated task workspace allocations",
       "todo_ids": [
-        "code_01m9crrtmz5cytdq"
+        "cicd_01m9cwrydd4pt5hk"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797062327Z"
+      "updated_at": "1797098123Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:077eacdd9f5cb7e0cae0245ba0e267e72e0a736f3fb4c4fde7b58a44a3aafcf8",
+      "artifact_hash": "sha256:2fd10347d0993b64a6d61ae42fe2c48df31fd2ba6846a42958a6682dc6d3aaea",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CRZSPMQ087AS4Z2JHSZ0C3",
+            "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CRZSPMQ087AS4Z2JHSZ0C3",
+            "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
             "kind": "refined",
             "sequence": 3
           }
@@ -1498,21 +1410,20 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9CRZSPMQ087AS4Z2JHSZ0C3",
+      "intent_id": "intent:change_01M9CWXK6J64VH8Y0E4665P59D",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/specs",
-        "src/decapod/core/native_proof/snapshot.rs",
-        "tests/native_proof_execution.rs"
+        ".decapod/managed/specs/OPERATIONS.md]",
+        "allow:[src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_ledger.rs"
       ],
-      "run_id": "branch_01M9CRZSVJ551ED4B5CWCW6QT9",
+      "run_id": "branch_01M9CWXK9XQ152JRDEM20CW3NT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9crrtmz5cytdq",
+      "task_id": "cicd_01m9cwrydd4pt5hk",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

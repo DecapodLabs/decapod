@@ -28,6 +28,15 @@
 - **Inspect and apply post-merge reclamation**: Run `decapod workspace gc --dry-run --json --legacy-plan` to preview eligible merged workspaces, finished `BuildScratch` directories, preserved safety-gated workspaces, and pre-receipt `LegacyUnverified` directories with operator review steps (no receipts are forged). Run `decapod workspace gc --apply --include-scratch [--before YYYY-MM-DD]` to execute verified reclamation with digest-bound Dactyl `0.24.0` `CleanupEffectReceipt` records and Propodus `#299` Cloud custody reconciliation.
 - **Bounded daemonless maintenance & capacity refusal triage (`#2319`)**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode. When `admit_new_workspace` refuses admission after bounded GC, inspect `gc_outcome` and `retry_disposition` in the refusal error or `diagnostics=` JSON: `retry_after_gc_budget_exhausted`, `retry_after_gc_error`, `retry_after_gc_debounced`, and `retry_after_partial_reclamation` indicate recoverable admission via retry or `decapod workspace prune`, whereas `manual_action_required` with `gc_outcome=no_eligible_work` and `gc_skipped_reasons` indicates genuinely live/protected workspaces that require merging, completion, or policy adjustment.
 
+## Linked workspace capacity
+
+Local linked checkout admission uses the task resolved from the assigned
+authoring scope as its workstream key. Newly registered checkouts carry that
+same key, so subsequent allocations for the task account for existing physical
+checkout bytes. Existing resources with no authenticated workstream association
+have no task attribution. Cloud and standalone container allocation use their
+existing custody entry points.
+
 ## Building and Auditing Documentation (`#1977`, `#1978`, `#1995`)
 
 - **Local preview build & static discovery verification**: Run `mdbook build docs/book -d /tmp/decapod-book-preview && python3 assets/tools/docs_seo.py /tmp/decapod-book-preview` (using native arm64 `mdbook 0.4.40` on Apple Silicon) to verify 31 public rendered HTML pages, versioned `src/custom.css?v=20261128-docs-ia`, self-hosted `fonts/Geist*.woff2`, `sitemap.xml`, `llms.txt`, and canonical/JSON-LD tags without polluting the Git working tree.
@@ -612,7 +621,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7`
+- Repository signal fingerprint: `cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
