@@ -1204,6 +1204,11 @@
       "id": "cp-reviews-2319-8fd6a0de1",
       "summary": "chore(govern): refresh spec reviews after origin/master 8fd6a0de1 merge (#2319)",
       "input_digest": "sha256:e373c017846fe0d2b5f96a3fb23c685238fff95816fa7c7df30b448e8419fcef"
+    },
+    {
+      "id": "cp-2344-master-4ebe3ab",
+      "summary": "Integrate accepted verification changes with capacity refusal diagnostics and refresh current spec reviews",
+      "input_digest": "sha256:1ffb0e770f94bc7bc19fce3cd71587ce1ec661642b8b3a2015d4d9f754ffdf07"
     }
   ],
   "intents": {
@@ -1247,34 +1252,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving PR #2329 default host reserve and #2319 bounded GC outcome attribution and retry disposition diagnostics",
-          "reviewed_code_fingerprint": "f702f4350e6293134baad38ea92df4e7288dac70cec28fff94df3209b4a321e6",
-          "reviewed_diff_fingerprint": "f94d56a4c6eac1a210426ee23bc4d9e836834801ba19c784ba476f3addbce4eb",
-          "spec_material_hash": "b3eb83554d43366759ddb71751fa1fdccddd0073d0e4fc8bb16be2ab34481a78"
+          "reason": "Reviewed the current master integration for #2344. Capacity diagnostics preserve the committed reserve and distinguish bounded reclamation outcomes. The merge preserves the verification changes from #2391.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "c457f74c1f183f20cd62d20547aa7784bde6bbea2c22a2240eb68c1916b6a154",
+          "spec_material_hash": "9c6302aa456e6c2e6058d9512ba53c95c9ed7bb1e65b03183946af7116a6142e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving AdmissionGcOutcome, AdmissionRetryDisposition, capacity refusal diagnostic fields, and admit_new_workspace_with_gc",
-          "reviewed_code_fingerprint": "f702f4350e6293134baad38ea92df4e7288dac70cec28fff94df3209b4a321e6",
-          "reviewed_diff_fingerprint": "f94d56a4c6eac1a210426ee23bc4d9e836834801ba19c784ba476f3addbce4eb",
-          "spec_material_hash": "0ecefc20073c1d6d2d445285678d4e78ac5fdce447ae315556cc1ed94d417f86"
+          "reason": "Reviewed the current master integration for #2344. Capacity diagnostics preserve the committed reserve and distinguish bounded reclamation outcomes. The merge preserves the verification changes from #2391.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "c457f74c1f183f20cd62d20547aa7784bde6bbea2c22a2240eb68c1916b6a154",
+          "spec_material_hash": "09ebe69f0c520976c8597acdeda224ad48c6022e202b7634b088cf17712a36ef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving PR #2329 host reserve operations and #2319 capacity refusal triage guidance",
-          "reviewed_code_fingerprint": "f702f4350e6293134baad38ea92df4e7288dac70cec28fff94df3209b4a321e6",
-          "reviewed_diff_fingerprint": "f94d56a4c6eac1a210426ee23bc4d9e836834801ba19c784ba476f3addbce4eb",
-          "spec_material_hash": "c0cfb672176353b58c091a421189e2e38d80bf7a4b6c60ca9883f7c8f1a5d296"
+          "reason": "Reviewed the current master integration for #2344. Capacity diagnostics preserve the committed reserve and distinguish bounded reclamation outcomes. The merge preserves the verification changes from #2391.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "c457f74c1f183f20cd62d20547aa7784bde6bbea2c22a2240eb68c1916b6a154",
+          "spec_material_hash": "95c4241c23a57cf1413fb0947ae39b6b4cc2dc6b4b2150069bd0828896521e7c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Committed-base capacity policy authority and fail-closed limits remain unchanged after reconciling with origin/master 8fd6a0de1 (v0.185.0)",
-          "reviewed_code_fingerprint": "f702f4350e6293134baad38ea92df4e7288dac70cec28fff94df3209b4a321e6",
-          "reviewed_diff_fingerprint": "f94d56a4c6eac1a210426ee23bc4d9e836834801ba19c784ba476f3addbce4eb",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Reviewed the current master integration for #2344. Capacity diagnostics preserve the committed reserve and distinguish bounded reclamation outcomes. The merge preserves the verification changes from #2391.",
+          "reviewed_code_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+          "reviewed_diff_fingerprint": "c457f74c1f183f20cd62d20547aa7784bde6bbea2c22a2240eb68c1916b6a154",
+          "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
@@ -1285,7 +1290,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797026136Z"
+      "updated_at": "1797049610Z"
     },
     "trajectory": {
       "active_boundaries": [
