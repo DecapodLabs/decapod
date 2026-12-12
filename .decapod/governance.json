@@ -130,6 +130,15 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-actor-autonomy-2193": {
+        "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
+        "proof_refs": [
+          "tests/health_autonomy_2193.rs",
+          "tests/unit/plugins/health_tests.rs"
+        ],
+        "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
+        "status": "open"
+      },
       "claim:claim-local-contention-2340": {
         "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
         "proof_refs": [
@@ -1602,6 +1611,11 @@
       "id": "ckpt-103-gov-reviews-v01850",
       "summary": "Record current-HEAD canonical spec reviews after origin/master v0.185.0 sync and projection refresh (#2322)",
       "input_digest": "sha256:3dca27aef33e624e4c871173f8ca6356eae5cdcddbe572f2e63b718c5f9eae1b"
+    },
+    {
+      "id": "cp-2339-f868f6dc5541-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2339 against accepted master f868f6dc5541",
+      "input_digest": "sha256:d948a7eadc24fde27a1296d484cf01f2def7b3393e5838841ea9139ef524f704"
     }
   ],
   "intents": {
