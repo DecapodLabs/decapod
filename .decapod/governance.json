@@ -1150,6 +1150,11 @@
       "id": "merge-origin-master-01850",
       "summary": "Merge origin/master (v0.185.0) and reconcile governance journal",
       "input_digest": "sha256:e0d0b23e060194f45581a8ebbf94e2ee5b7af9e48f8ef428349c1f0d4b2c3940"
+    },
+    {
+      "id": "review-specs-01850",
+      "summary": "chore(govern): record canonical spec reviews after v0.185.0 merge",
+      "input_digest": "sha256:789f6a8072919e0f6521b289d658f8d53b08865eced633f18715626331a55b8e"
     }
   ],
   "intents": {
@@ -1337,34 +1342,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
-          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+          "reason": "Rust validation worker scratch retirement composes cleanly with v0.185.0 workspace reconciliation without changing overall system architecture.",
+          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
+          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
+          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
-          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "No CLI, RPC, or external contract surfaces change; worker scratch retirement uses the existing workspace lifecycle ledger interfaces.",
+          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
+          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
+          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The authored workspace operation section describes this candidate after integrating the accepted ledger and capacity checks.",
-          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
-          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
-          "spec_material_hash": "a53a2c21ba9a1de9f8ffe1ecf96e09c0cd6175e4542d2d0ac071fdf11022aa79"
+          "reason": "Authored Rust validation worker scratch custody section documents owned target directory registration, eligibility marking, and ordinary workspace collector retirement against v0.185.0.",
+          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
+          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
+          "spec_material_hash": "c18fcd33d7436f25b945efd69d891de646d851fbdf4e61cb30f000fd59d68d2c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted lifecycle ledger changes compose with this existing workspace scope. Public interfaces and custody boundaries are preserved.",
-          "reviewed_code_fingerprint": "9ce8e8f77bf339f9bfe195a27654e2cf47efb1d4beabd44ade3717d57cc4d0bc",
-          "reviewed_diff_fingerprint": "aedace45084f7be4ef1d2d3304ba202a271b047babfafe6b954c6cd094274732",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Existing workspace identity verification, private directory permissions, and fail-closed custody boundaries remain unchanged.",
+          "reviewed_code_fingerprint": "53d1dd8081e7221d32ffbe02f6a0c3adacc388292b37afdcfcb6be0c69c54f35",
+          "reviewed_diff_fingerprint": "1b8c6d52d63a9fedad1818131a389fe8909d4bf036bccbc9ef826805e3abad65",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1375,7 +1380,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796812845Z"
+      "updated_at": "1797033965Z"
     },
     "trajectory": {
       "active_boundaries": [
