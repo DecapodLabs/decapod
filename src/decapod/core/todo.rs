@@ -8644,7 +8644,7 @@ fn cloud_todo_diagnostic_with_auth(
             operation.operation_id
         ),
         crate::core::error::CloudAuthStatus::OrganizationAlreadyEnrolled => format!(
-            "Agent: this organization is already enrolled in Decapod Cloud; ask an existing organization administrator for an invite or seat assignment instead of re-purchasing, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
+            "Agent: this organization is already enrolled in Darkmatter; ask an existing organization administrator for an invite or seat assignment instead of re-purchasing, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
         _ if auth.enrollment_url.is_some() => format!(

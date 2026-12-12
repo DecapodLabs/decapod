@@ -1,10 +1,10 @@
 # Supabase consumer validation
 
-Ordinary project users select only `repo.backend = "local" | "cloud"` (**Decapod Local** or **Decapod Cloud**).
+Ordinary project users select only `repo.backend = "local" | "darkmatter"` (**Decapod Local** or **Darkmatter**).
 The managed cloud flow goes through Dactyl public discovery, sign-in, account
 completion, and native data transport. Setup does not require a deployment
 URL, physical driver selector, copied credential, or project-level provider
-configuration. See [Decapod Cloud sign-in and task access](propodus.md) for the human
+configuration. See [Darkmatter sign-in and task access](propodus.md) for the human
 flow, headless continuation, private custody, and explicit recovery.
 
 ## Package and implementation prerequisites
@@ -179,7 +179,7 @@ successful client response.
 
 ## PostgreSQL and Supavisor Connection Modes (`#1378`, `#1369`)
 
-Decapod Cloud clients talk exclusively to Propodus HTTP Edge/PostgREST endpoints
+Darkmatter clients talk exclusively to Propodus HTTP Edge/PostgREST endpoints
 (`CloudConnector` / `dactyl-db`) over HTTPS or literal loopback and never embed
 direct PostgreSQL credentials or open `psql`/TCP database sockets from the CLI.
 Backend schema migrations, RLS policy enforcement, and PostgREST pool execution on

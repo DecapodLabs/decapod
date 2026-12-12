@@ -1388,7 +1388,7 @@ pub(crate) fn compute_is_latest(
 pub struct BackendCapability {
     /// Canonical config selector (`local` or `cloud`)
     pub id: String,
-    /// Product name (`Decapod Local` or `Decapod Cloud`)
+    /// Product name (`Decapod Local` or `Darkmatter`)
     pub name: String,
     /// Summary of the backend's operating model
     pub description: String,
@@ -1555,7 +1555,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             BackendCapability {
                 id: "cloud".to_string(),
-                name: "Decapod Cloud".to_string(),
+                name: "Darkmatter".to_string(),
                 description: "Hosted repository-bound task and coordination service via Dactyl".to_string(),
                 default: false,
                 account_required: true,
@@ -1570,7 +1570,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "backend.cloud".to_string(),
-                description: "Decapod Cloud (cloud): optional hosted repository-bound backend via Dactyl (account required)".to_string(),
+                description: "Darkmatter (darkmatter): optional hosted repository-bound backend via Dactyl (account required)".to_string(),
                 stability: "beta".to_string(),
                 cost: "medium".to_string(),
             },
@@ -2108,7 +2108,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "cloud.enroll".to_string(),
-                description: "Enroll a repository project into Decapod Cloud via AccountOperation::RepositoryEnroll".to_string(),
+                description: "Enroll a repository project into Darkmatter via AccountOperation::RepositoryEnroll".to_string(),
                 stability: "beta".to_string(),
                 cost: "medium".to_string(),
             },

@@ -67,6 +67,6 @@ Do **not** replace SQLite speculatively while workloads remain below these measu
 2. **Stage 2 — Subject-Partitioned Archival Rotation** (stay local, bounded DB footprint):
    - **Trigger**: `main_db_bytes > 128 MiB` or `events` table > `100,000` rows per stream (`events::MAX_SUBJECT_RECORDS` / `MAX_SUBJECT_BYTES = 32 MiB`) or `replay_us > 5,000 ms`.
    - **Action**: Rotate closed historical workunit streams to immutable content-addressed archive segments with verified digest anchors while keeping active tasks in `decapod.db`.
-3. **Stage 3 — Hosted Multi-Tenant Coordination (`backend = "cloud"`, Propodus `#230` / Dactyl `#144`)**:
+3. **Stage 3 — Hosted Multi-Tenant Coordination (`backend = "darkmatter"`, Propodus `#230` / Dactyl `#144`)**:
    - **Trigger**: > `16` concurrent multi-host agents or cross-machine lease contention exceeding local `StorageLock` fairness (`lock_wait p99 > 2,000 ms`) or repository-wide RBAC/audit isolation requirements.
-   - **Action**: Use `backend = "cloud"` over Dactyl + PostgreSQL 17/Propodus without SQLite fallback, tracking service SLOs in Propodus (`#230`) and transport budgets in Dactyl (`#144`).
+   - **Action**: Use `backend = "darkmatter"` over Dactyl + PostgreSQL 17/Propodus without SQLite fallback, tracking service SLOs in Propodus (`#230`) and transport budgets in Dactyl (`#144`).

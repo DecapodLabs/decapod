@@ -445,3 +445,21 @@ fn cloud_revoke_device_id_accepts_hyphen_prefixed_jwk_thumbprint() {
         ));
     }
 }
+
+#[test]
+fn darkmatter_backend_aliases_resolve_to_one_hosted_target() {
+    use clap::ValueEnum;
+    for name in ["darkmatter", "cloud"] {
+        let cfg = super::DecapodProjectConfig::parse(&format!("[repo]\nbackend = \"{name}\"\n"))
+            .expect("hosted selector");
+        assert_eq!(cfg.repo.effective_backend(), BackendType::Cloud);
+        assert_eq!(BackendType::from_str(name, false), Ok(BackendType::Cloud));
+        let serialized = toml::to_string(&cfg.repo).unwrap();
+        assert!(serialized.contains("backend = \"darkmatter\""));
+    }
+    assert_eq!(
+        RepoContext::default().effective_backend(),
+        BackendType::Local
+    );
+    assert!(super::DecapodProjectConfig::parse("[repo]\nbackend = \"unknown\"").is_err());
+}

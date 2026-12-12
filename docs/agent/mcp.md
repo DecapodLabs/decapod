@@ -24,7 +24,7 @@ Read-only tools (available in default read-only transport mode):
 5. `decapod_envelope_verify` — Evaluate an external governance envelope v1 under local trust policy without importing authority.
 
 Guarded mutating tool:
-6. `decapod_governed_mutate` — Denied by default under read-only transport (`read_only_session_denied`). Opt-in `--allow-mutations` enforces the same repository custody gates as CLI/RPC: an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` refusal for unsupported non-todo store operations under `[repo].backend = "cloud"`.
+6. `decapod_governed_mutate` — Denied by default under read-only transport (`read_only_session_denied`). Opt-in `--allow-mutations` enforces the same repository custody gates as CLI/RPC: an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` refusal for unsupported non-todo store operations under `[repo].backend = "darkmatter"`.
 
 Redacted read-only resources (`resources/read` blocks path traversal, non-`decapod://` URIs, hidden rubrics, secrets, `.env`, `.db`/SQLite files, and tokens with `resource_denied`):
 1. `decapod://manifest` (`application/json`)

@@ -1,5 +1,5 @@
 //! Versioned logical operation & evidence parity matrix for Decapod Local vs
-//! Decapod Cloud (#1895).
+//! Darkmatter (#1895).
 //!
 //! Guardrails enforced by construction:
 //! - Descriptive only: this matrix never grants authorization, never selects or

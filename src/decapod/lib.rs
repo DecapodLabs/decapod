@@ -402,7 +402,7 @@ fn bootstrap_cloud_session_interactive(
             return false;
         }
         onboarding::card(
-            "Decapod Cloud access",
+            "Darkmatter access",
             &[
                 ("Repository", identity.canonical_name.clone()),
                 ("Status", diagnostic.message.clone()),
@@ -415,7 +415,7 @@ fn bootstrap_cloud_session_interactive(
     let diag = match initial {
         Ok(_) => {
             onboarding::card(
-                "Decapod Cloud",
+                "Darkmatter",
                 &[
                     ("Repository", identity.canonical_name.clone()),
                     ("Status", "Connected and authorized".to_string()),
@@ -448,7 +448,7 @@ fn bootstrap_cloud_session_interactive(
                 ),
             ));
         }
-        onboarding::card("Decapod Cloud setup", &rows);
+        onboarding::card("Darkmatter setup", &rows);
         onboarding::note(
             "Complete sign-in or repository enrollment in your browser, then run `decapod cloud login` to verify access.",
         );
@@ -463,7 +463,7 @@ fn bootstrap_cloud_session_interactive(
 
     let opened = try_open_browser_url(&auth_url);
     onboarding::card(
-        "Sign in to Decapod Cloud",
+        "Sign in to Darkmatter",
         &[
             ("Repository", identity.canonical_name.clone()),
             ("Sign in URL", auth_url.clone()),
@@ -500,7 +500,7 @@ fn bootstrap_cloud_session_interactive(
         match connect(false) {
             Ok(_) => {
                 onboarding::card(
-                    "Decapod Cloud",
+                    "Darkmatter",
                     &[
                         ("Repository", identity.canonical_name.clone()),
                         ("Status", "Connected and authorized".to_string()),
@@ -533,7 +533,7 @@ fn bootstrap_cloud_session_interactive(
                         )
                     });
                 rows.push(("Enroll URL", signup_url));
-                onboarding::card("Decapod Cloud setup", &rows);
+                onboarding::card("Darkmatter setup", &rows);
                 onboarding::note(
                     "Browser sign-in succeeded. Complete repository enrollment at the URL above, then run `decapod cloud login`.",
                 );
@@ -1881,11 +1881,7 @@ fn apply_repo_context_env_overrides(ctx: &mut RepoContext) {
         ctx.detected_surfaces = read_seed_list_env("DECAPOD_INIT_SURFACES");
     }
     if let Ok(v) = std::env::var("DECAPOD_INIT_BACKEND") {
-        if v.eq_ignore_ascii_case("cloud") {
-            ctx.set_backend(crate::cli::BackendType::Cloud);
-        } else {
-            ctx.set_backend(crate::cli::BackendType::Local);
-        }
+        ctx.set_backend(<BackendType as clap::ValueEnum>::from_str(&v, true).unwrap_or_default());
     }
     dedupe_sorted(&mut ctx.primary_languages);
     dedupe_sorted(&mut ctx.detected_surfaces);
@@ -3220,7 +3216,7 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
         (
             "Storage",
             if init.backend.is_cloud() {
-                "Decapod Cloud (cloud) · account required".into()
+                "Darkmatter (darkmatter) · account required".into()
             } else {
                 "Decapod Local (local) · free · no account needed".into()
             },
@@ -3347,18 +3343,18 @@ fn customize_setup(
             "Connections" => {
                 let storage = prompt_setup_choice(
                     "Where should work state live?",
-                    &["Decapod Local", "Decapod Cloud"],
+                    &["Decapod Local", "Darkmatter"],
                     &[
                         "On this machine. Free, offline, no account needed.",
                         "Repository tasks in the cloud. Account and authorized access required.",
                     ],
                     if init.backend.is_cloud() {
-                        "Decapod Cloud"
+                        "Darkmatter"
                     } else {
                         "Decapod Local"
                     },
                 )?;
-                init.backend = if storage == "Decapod Cloud" {
+                init.backend = if storage == "Darkmatter" {
                     onboarding::note(
                         "After you apply, sign in and enroll at decapodlabs.ai/signup/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
                     );
@@ -3470,19 +3466,19 @@ fn enrich_repo_context_interactive(
     );
     let choice = prompt_setup_choice(
         "How would you like to set up?",
-        &["Recommended", "Decapod Cloud", "Customize"],
+        &["Recommended", "Darkmatter", "Customize"],
         &[
             "Keep the settings shown in your review. Local by default, no account needed.",
-            "Keep detected project settings and store governed task state in Decapod Cloud.",
+            "Keep detected project settings and store governed task state in Darkmatter.",
             "Adjust project details, workspace isolation, connections, or advanced settings.",
         ],
         if init.backend.is_cloud() {
-            "Decapod Cloud"
+            "Darkmatter"
         } else {
             "Recommended"
         },
     )?;
-    if choice == "Decapod Cloud" {
+    if choice == "Darkmatter" {
         init.backend = BackendType::Cloud;
         repo.set_backend(BackendType::Cloud);
     } else if choice == "Customize" {
@@ -20977,7 +20973,7 @@ fn initialize_project_library_inner(
         }
         LibraryProjectState::CloudAuthRequired if !req.allow_cloud_backend => {
             return Err(error::DecapodError::ValidationError(
-                "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Decapod Cloud; explicit Cloud opt-in and authentication are required".to_string(),
+                "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Darkmatter; explicit Cloud opt-in and authentication are required".to_string(),
             ));
         }
         _ => {}
@@ -20994,7 +20990,7 @@ fn initialize_project_library_inner(
         && !req.allow_cloud_backend
     {
         return Err(error::DecapodError::ValidationError(
-            "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Decapod Cloud; explicit Cloud opt-in is required".to_string(),
+            "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Darkmatter; explicit Cloud opt-in is required".to_string(),
         ));
     }
 
@@ -21301,7 +21297,7 @@ fn acquire_session_library_inner(
         }
         LibraryProjectState::CloudAuthRequired => {
             return Err(error::DecapodError::ValidationError(
-                "CLOUD_AUTH_REQUIRED: repository uses Decapod Cloud; authenticate via `decapod cloud login`".to_string(),
+                "CLOUD_AUTH_REQUIRED: repository uses Darkmatter; authenticate via `decapod cloud login`".to_string(),
             ));
         }
         LibraryProjectState::Uninitialized => {
@@ -21320,7 +21316,7 @@ fn acquire_session_library_inner(
     let project_config = cli::DecapodProjectConfig::load(&project_root)?;
     if project_config.repo.effective_backend().is_cloud() {
         return Err(error::DecapodError::ValidationError(
-            "CLOUD_AUTH_REQUIRED: repository uses Decapod Cloud; local library session cannot substitute for Cloud auth".to_string(),
+            "CLOUD_AUTH_REQUIRED: repository uses Darkmatter; local library session cannot substitute for Cloud auth".to_string(),
         ));
     }
 
@@ -22016,7 +22012,7 @@ fn run_capabilities_command(cli: CapabilitiesCli) -> Result<(), error::DecapodEr
             println!("{}", serde_json::to_string_pretty(&inspection).unwrap());
         } else {
             println!(
-                "Decapod Cloud Parity Matrix ({})",
+                "Darkmatter Parity Matrix ({})",
                 inspection.matrix.schema_version
             );
             println!("Matrix version: {}", inspection.matrix.matrix_version);

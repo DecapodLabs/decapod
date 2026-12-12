@@ -40,7 +40,7 @@ pub enum LibraryProjectState {
     Untrusted,
     /// Target directory or `.decapod` governance directory is read-only; no writes may be attempted.
     ReadOnly,
-    /// Project is configured for Decapod Cloud and requires explicit Cloud authentication.
+    /// Project is configured for Darkmatter and requires explicit Cloud authentication.
     CloudAuthRequired,
 }
 
@@ -814,7 +814,7 @@ fn discover_project_library_inner(cwd: &Path) -> Result<LibraryProjectDiscovery,
             writable,
             trust_reasons,
             actionable_recovery: vec![
-                "Project uses Decapod Cloud backend; authenticate explicitly via `decapod cloud login` before running Cloud-backed operations.".to_string(),
+                "Project uses Darkmatter backend; authenticate explicitly via `decapod cloud login` before running Cloud-backed operations.".to_string(),
             ],
         });
     }

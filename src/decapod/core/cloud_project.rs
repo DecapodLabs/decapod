@@ -1044,7 +1044,7 @@ fn reconcile_originating_repository(
             return Err(DecapodError::CloudAuth(
                 CloudAuthDiagnostic::new(
                     CloudAuthStatus::ActionRequired,
-                    "This repository is not yet enrolled or enabled in your Decapod Cloud organization.",
+                    "This repository is not yet enrolled or enabled in your Darkmatter organization.",
                     format!(
                         "Bind an existing repository reservation in Cloud Admin -> Repositories, enroll it via `decapod cloud project enroll`, or subscribe at {enroll_url}, then retry."
                     ),

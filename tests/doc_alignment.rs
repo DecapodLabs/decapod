@@ -243,14 +243,14 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     let index = fs::read_to_string("docs/book/src/index.md").expect("read docs/book/src/index.md");
     assert!(!index.contains("https://decapodlabs.ai/pricing"));
     assert!(index.contains("reference/cloud-projects.html"));
-    assert!(index.contains("Cloud project docs"));
+    assert!(index.contains("Darkmatter project docs"));
     assert!(index.contains("https://decapodlabs.ai/signup"));
     assert!(index.contains("https://decapodlabs.ai/admin"));
     assert!(!index.contains("https://decapodlabs.github.io/"));
     assert!(!index.contains("offerings.html"));
     assert!(index.contains("Decapod Local"));
     assert!(index.contains("Free · Offline · No signup"));
-    assert!(index.contains("Decapod Cloud"));
+    assert!(index.contains("Darkmatter"));
     assert!(!index.contains("$50/contributor/repo/mo"));
     assert!(!index.contains("$0 surprise overages"));
     assert!(!index.contains("Coming soon"));

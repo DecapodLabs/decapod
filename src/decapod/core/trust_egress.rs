@@ -52,7 +52,7 @@ pub struct EgressChannel {
 pub const DECLARED_EGRESS_CHANNELS: &[EgressChannel] = &[
     EgressChannel {
         id: "cloud_gateway",
-        initiating_action: "backend = \"cloud\" or explicit `decapod cloud` / `cloud.*` RPC",
+        initiating_action: "backend = \"darkmatter\" or explicit `decapod cloud` / `cloud.*` RPC",
         allowed_hosts: &["api.decapodlabs.ai", "decapodlabs.ai", "*.supabase.co"],
         require_https_for_non_loopback: true,
         default_enabled: false,

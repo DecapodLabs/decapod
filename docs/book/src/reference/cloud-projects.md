@@ -1,6 +1,6 @@
 # Managed Cloud repository and project routing
 
-A repository administrator sets `[repo]` and `backend = "cloud"` in
+A repository administrator sets `[repo]` and `backend = "darkmatter"` in
 `.decapod/config.toml` and authorizes contributor GitHub handles for that
 repository in [Cloud Admin](https://decapodlabs.ai/admin). A contributor clones
 the repository and gives their coding agent the engineering request. Decapod
@@ -13,7 +13,7 @@ Explicit project commands support separately authorized setup and project
 management. Decapod stores an explicit routing override privately alongside its
 repository-scoped session, outside Git. Local mode works independently.
 
-When overriding or disambiguating across multiple projects after signing in with `decapod init --backend cloud`, an agent or a human can inspect available projects:
+When overriding or disambiguating across multiple projects after signing in with `decapod init --backend darkmatter`, an agent or a human can inspect available projects:
 
 ```sh
 decapod cloud projects

@@ -83,10 +83,10 @@ pub enum PolicyCommand {
         /// GitHub PR number carrying a live maintainer APPROVED review bound to exact base/head/transition_id.
         #[clap(long)]
         github_pr: Option<u64>,
-        /// Query Decapod Cloud governance service (`propodus_governance_v1`) to resolve a live exact-subject decision.
+        /// Query Darkmatter governance service (`propodus_governance_v1`) to resolve a live exact-subject decision.
         #[clap(long, default_value_t = false)]
         cloud_lookup: bool,
-        /// Explicit Decapod Cloud governance decision UUID to verify and consume.
+        /// Explicit Darkmatter governance decision UUID to verify and consume.
         #[clap(long)]
         cloud_decision_id: Option<String>,
         /// Output format (text or json).
@@ -244,7 +244,7 @@ pub fn run_policy_cli_as(
             println!("Fingerprint: {fingerprint}");
             println!("Decision Subject: fingerprint={fingerprint} scope=global");
             println!(
-                "Required Authority: independently authenticated maintainer decision receipt (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision); consume via `decapod govern policy consume`"
+                "Required Authority: independently authenticated maintainer decision receipt (signed Ed25519 receipt, live maintainer GitHub PR approval, or Darkmatter decision); consume via `decapod govern policy consume`"
             );
             println!("Requirements: {requirements:?}");
             println!("Human-in-the-loop Required: {hitl_required}");
@@ -1686,7 +1686,7 @@ fn approval_matches(
 /// persisting, then record the 5-way separated approval receipt in `.decapod/data/decapod.db`.
 ///
 /// Executable by any `basic`-trust agent because authority comes exclusively from
-/// cryptographic / GitHub PR / Decapod Cloud verification of the human decision,
+/// cryptographic / GitHub PR / Darkmatter verification of the human decision,
 /// never from the requesting or executing agent identity (#2294).
 #[allow(clippy::too_many_arguments)]
 pub fn consume_transition_receipt_in_workspace(

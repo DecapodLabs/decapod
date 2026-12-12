@@ -1,5 +1,9 @@
 ## Deterministic Verification Lane CLI, RPC, Pilot Adapter, and Common Typed Evidence Contracts (#2380, #2381, #2382)
 
+## Darkmatter repository backend
+
+New hosted configurations serialize [repo].backend as "darkmatter". Both --backend darkmatter and --backend cloud are valid. DECAPOD_INIT_BACKEND follows the same spelling rules. Upgrade older readers before migrating a shared config. The CLI also accepts darkmatter as an alias of the cloud command.
+
 - **CLI surface (`src/decapod/plugins/verify.rs::VerifyCommand::Lane`, `VerifyLaneCli`, `VerifyLaneCommand`, `run_verify_lane_cli`)**:
   - `decapod qa verify lane capabilities [--config <json>] [--platform <os-arch>] [--json]`: Read-only offline discovery (`is_read_only_lane_lookup`) reporting pinned Anneal and Tear descriptors with live `ProviderLiveProbeSummary` facts from `anneal_pilot::discover_anneal_capability` and `tear_pilot::discover_tear_capability`, zero network/install, and zero DB creation on unconfigured repos.
   - `decapod qa verify lane run --obligation <json> [--config <json>] [--observation <json>] [--provider-input <json>] [--no-persist] [--json]`: Adjudicates and persists canonical `VerificationEvidenceRecord` into `.decapod/data/decapod.db` (`events::VERIFICATION`). Accepts `ProviderRunInput::TearCustody` (executing `tear_pilot::run_custody_exploration`) or `ProviderRunInput::AnnealReceiptV3` (parsing/evaluating via `anneal_pilot::parse_anneal_receipt_v3` + `evaluate_anneal_receipt_evidence`) in addition to trusted runner observations.
@@ -3120,7 +3124,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5`
+- Repository signal fingerprint: `4a97d1bbd476210e2064fe3314e682ecfd989f5bf5a2eec1c40b0c328f7999be`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -48,7 +48,7 @@ pub struct McpServerConfig {
     pub read_only_session: bool,
     pub session_authenticated: bool,
     pub in_managed_worktree: bool,
-    /// When true, the repository uses `backend = "cloud"` and non-todo store ops fail closed.
+    /// When true, the repository uses `backend = "darkmatter"` and non-todo store ops fail closed.
     pub cloud_backend: bool,
 }
 
@@ -627,7 +627,7 @@ impl McpServer {
                     return Ok(mcp_denied_result(
                         op,
                         "cloud_backend_unavailable",
-                        "CLOUD_BACKEND_UNAVAILABLE: non-todo local store operations are unsupported under backend = \"cloud\" without SQLite fallback.",
+                        "CLOUD_BACKEND_UNAVAILABLE: non-todo local store operations are unsupported under backend = \"darkmatter\" without SQLite fallback.",
                     ));
                 }
                 if !self.config.in_managed_worktree {

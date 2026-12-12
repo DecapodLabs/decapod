@@ -1273,7 +1273,7 @@ fn count_duplicate_prompt_rows_readonly(conn: &Connection) -> Result<usize, Deca
 /// Run measured, lossless compaction across canonical `.decapod/data/decapod.db`
 /// through `DbBroker` (#1630).
 ///
-/// - Fails closed on `backend = "cloud"` (hosted PostgreSQL compaction is
+/// - Fails closed on `backend = "darkmatter"` (hosted PostgreSQL compaction is
 ///   server-managed and never substituted with local SQLite).
 /// - In `dry_run = true`, performs zero mutations and returns exact candidate
 ///   counts and current byte/page measurements.

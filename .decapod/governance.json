@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "accepted_commit": "2b65e44ee925e4b8fa34a39c13c68ad24e966c8a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1096,115 +1096,46 @@
     }
   },
   "change": {
-    "id": "change_01M9CSZC97EZNV770KAJ8NS3B4",
-    "base_commit": "3034fe6df484b01dbd6b60992c6e42d226339f06",
+    "id": "change_01M9N87W1KWD83T92DFD8DAZ7A",
+    "base_commit": "2b65e44ee925e4b8fa34a39c13c68ad24e966c8a",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2034-reconstructable-index": {
-      "statement": "An owned, integrated and quiescent standalone clone with a reconstructable index can be retired after the original index is retained and its exact digest is bound to the reclaim receipt.",
-      "falsifier": "A clone with unique contents is removed, the archived index differs from the original, or an exact eligible overlap remains.",
+    "backend-alias": {
+      "statement": "Repository TOML and CLI value parsing select the hosted backend for darkmatter and cloud, preserving local defaults.",
+      "falsifier": "Either alias fails to parse, the hosted selection serializes as cloud, or the default is no longer local.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/workspace_gc.rs",
-        "tests/workspace_gc_storage_2034_2035.rs"
+        "tests/unit/cli_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "workspace-index-recovery-plan",
-      "summary": "Record custody and exact-index recovery scope",
-      "input_digest": "sha256:8584ebcb2ce781562c5a8031db93d64bc4767f8e208e99e6a6c2eb030875d5bc"
-    },
-    {
-      "id": "issue-2034-verified-index-recovery",
-      "summary": "Record verified standalone index recovery",
-      "input_digest": "sha256:e88ea28df7721b3374add819aa4f1bf8486045a975c0e8c0988f1b7bdd57b3ae"
-    },
-    {
-      "id": "workspace-index-recovery-v01825-merge",
-      "summary": "Integrate signed v0.182.5 release metadata for workspace validation",
-      "input_digest": "sha256:5df45ae8bbb108d8c2b1a7eeed54f3f9f32f96bd4f2bac6095d05eac7533b9e6"
-    },
-    {
-      "id": "workspace-index-recovery-v01825-policy",
-      "summary": "Bind existing workspace evidence to the signed release base",
-      "input_digest": "sha256:38e3f76fc03192280fdc6dc7d18b834479e391c46593f76bf15314ae715e937b"
-    },
-    {
-      "id": "workspace-index-recovery-v01825-fresh-review",
-      "summary": "Review workspace specifications against v0.182.5",
-      "input_digest": "sha256:6c78532cd8eb743fc20ee143040d2d9f22093962fab05e48328d48dcb419dea7"
-    },
-    {
-      "id": "workspace-index-recovery-v01825-native-review",
-      "summary": "Record the v0.182.5 workspace specification review",
-      "input_digest": "sha256:4ce569072e0b7065fe8dd1bae016ee510723f4b90571f5612d7c4a959326da4f"
-    },
-    {
-      "id": "workspace-index-recovery-merge-2327",
-      "summary": "Integrate accepted lifecycle ledger and capacity changes",
-      "input_digest": "sha256:6541ad5216a711ae257c21e48526ffe1a65e277d8bdc6c48412a2afd44661c3e"
-    },
-    {
-      "id": "workspace-index-recovery-qualified-2327",
-      "summary": "Bind workspace proof to the accepted ledger checks",
-      "input_digest": "sha256:ccfd5da040561161489c6e4beaaf0219c887b5daac4e2cf163facd3f3f7b0ff5"
-    },
-    {
-      "id": "workspace-index-recovery-merge-01828",
-      "summary": "Integrate accepted v0.182.8 into standalone index retirement",
-      "input_digest": "sha256:d2516ebcf8e2a775101efe3ae9c47afaa462841191010c1eb1b8bec123de17b8"
-    },
-    {
-      "id": "workspace-index-recovery-reviewed-01828",
-      "summary": "Bind index recovery and Git context safeguards to the accepted release",
-      "input_digest": "sha256:150aa3298a7982f72fca805b6acd2395ce58b86e71627b5d0fbf056335c66e52"
-    },
-    {
-      "id": "workspace-index-recovery-merge-01850",
-      "summary": "Integrate accepted v0.185.0 into standalone index retirement",
-      "input_digest": "sha256:4bbfa84be1ba05329c3fdeee05f4b7eea350b8d501ac04d045c805825aa405b2"
-    },
-    {
-      "id": "workspace-index-recovery-review-01850",
-      "summary": "Record v0.185.0 spec reviews and bind standalone index recovery to accepted base",
-      "input_digest": "sha256:b87b579978ce99249f6611fdd70897f3df763e7e81f7d7b0a7ec074717b794e9"
-    },
-    {
-      "id": "cp-2330-7300156413c6-Reconcile accepted master",
-      "summary": "Reconcile accepted master for #2330 against accepted master 7300156413c6",
-      "input_digest": "sha256:c95e2626bc2c504a2394aec4fc643a6c81fbf318b294295a61a8c42d24415ff9"
-    },
-    {
-      "id": "cp-2330-7300156413c6-Bind reviewed specifications",
-      "summary": "Bind reviewed specifications for #2330 against accepted master 7300156413c6",
-      "input_digest": "sha256:dae67ab1bcf14db2678e6839816c16acc961ded9ab3df8afca83f6f8f491e19e"
+      "id": "backend-alias",
+      "summary": "Accept darkmatter as the canonical hosted backend and retain cloud compatibility",
+      "input_digest": "sha256:1f5ac83632fa4117827030e070cc3359c66473061abbd9954d356103f142dd79"
     }
   ],
   "intents": {
-    "intent:change_01M9CSZC97EZNV770KAJ8NS3B4": {
+    "intent:change_01M9N87W1KWD83T92DFD8DAZ7A": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/workspace_gc.rs",
-        "tests/workspace_gc_storage_2034_2035.rs",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
+      "id": "intent:change_01M9N87W1KWD83T92DFD8DAZ7A",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Safely recover reconstructable index damage in retired standalone clones\n\nRecover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-      "refined_intent": "Safely recover reconstructable index damage in retired standalone clones\n\nRecover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
+      "raw_intent": "Support darkmatter as the canonical hosted backend name and keep legacy cloud configurations working without changing local defaults.",
+      "refined_intent": "Support darkmatter as the canonical hosted backend name and keep legacy cloud configurations working without changing local defaults.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1216,266 +1147,146 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-          "owner": "codex-workspace-index-recovery",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-          "owner": "codex-workspace-index-recovery",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-          "owner": "codex-workspace-index-recovery",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-          "owner": "codex-workspace-index-recovery",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-          "owner": "codex-workspace-index-recovery",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-          "owner": "codex-workspace-index-recovery",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Implement permanent workspace storage convergence, preserving current custody and active worktrees | Safely recover reconstructable index damage in retired standalone clones | Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-          "owner": "codex-workspace-index-recovery",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3034fe6df484b01dbd6b60992c6e42d226339f06"
-        }
-      ],
       "human_questions": [],
-      "intent": "Recover the exact standalone index pattern where every staged deletion is backed by the same unchanged tracked file on disk. Require current ownership, authenticated integration, released custody, quiescence, exact Git bytes and modes, and retained original index proof. Preserve active work, ambiguous damage, and unique content.",
-      "original_request": "Implement permanent workspace storage convergence, preserving current custody and active worktrees",
+      "intent": "Support darkmatter as the canonical hosted backend name and keep legacy cloud configurations working without changing local defaults.",
       "phases": [],
       "proof_hooks": [
-        "Exercise 1016 exact staged deletion and untracked overlaps under existing standalone clone retirement. Require durable original index proof and preserve partially changed, missing, symlinked, unverified, corrupt, or active resources."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
-          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
-          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
-          "spec_material_hash": "813e78e910c92386f5b5eb9460a4b2004104ee3a38150c27148a2a8481705e86"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
-          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
-          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
-          "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
+          "reason": "Documented single shared selector and compatibility.",
+          "reviewed_code_fingerprint": "4a97d1bbd476210e2064fe3314e682ecfd989f5bf5a2eec1c40b0c328f7999be",
+          "reviewed_diff_fingerprint": "b23484286d006c1bbe0178dc5a92f48b9bcf6424357565278700be27dea2dc69",
+          "spec_material_hash": "1e8638d744bfaa56a8907229d01ee31241b522bc8044a8d8c83c7c6f19223f99"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Defined canonical serialization, command-line options and legacy behavior.",
+          "reviewed_code_fingerprint": "4a97d1bbd476210e2064fe3314e682ecfd989f5bf5a2eec1c40b0c328f7999be",
+          "reviewed_diff_fingerprint": "b23484286d006c1bbe0178dc5a92f48b9bcf6424357565278700be27dea2dc69",
+          "spec_material_hash": "c14192ed34452197c8bed8db482a78991c046d147e5fc3432a7c4b27c0277c75"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
-          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
-          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
+          "reason": "No existing checkout or storage is migrated. Older readers require client upgrade before configuration changes.",
+          "reviewed_code_fingerprint": "4a97d1bbd476210e2064fe3314e682ecfd989f5bf5a2eec1c40b0c328f7999be",
+          "reviewed_diff_fingerprint": "b23484286d006c1bbe0178dc5a92f48b9bcf6424357565278700be27dea2dc69",
           "spec_material_hash": "b166b4df6ee6d2f1cbf291fc0a4580ff50f68a1f18118188e8e9352c7ba1126c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified that the integrated checkout preserves the authored index recovery documentation and the existing workspace retirement and scratch custody sections.",
-          "reviewed_code_fingerprint": "20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5",
-          "reviewed_diff_fingerprint": "33a922eddf781e97e419a37a7769e6b144378fee4de7140b0c8b1f236ed50664",
+          "reason": "Existing hosted authentication and session contracts are unchanged.",
+          "reviewed_code_fingerprint": "4a97d1bbd476210e2064fe3314e682ecfd989f5bf5a2eec1c40b0c328f7999be",
+          "reviewed_diff_fingerprint": "b23484286d006c1bbe0178dc5a92f48b9bcf6424357565278700be27dea2dc69",
           "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Safely recover reconstructable index damage in retired standalone clones",
+      "title": "Support darkmatter as the canonical hosted backend name and keep legacy cloud configurations working without changing local defaults.",
       "todo_ids": [
-        "cicd_01m9css8zes2f47k"
+        "bend_01m9n7v2zvzjgxgs"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797058000Z"
+      "updated_at": "1797085117Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:25368f8a5e03b0345d6ff9175be46e5fc3d430ff225841dace1210e90c805dcf",
-      "checks": [],
+      "artifact_hash": "sha256:d28d33c342667a596f14a231524e649981f2ad6274a623e2dbcb4ad2bae6f7eb",
+      "checks": [
+        {
+          "name": "cargo test --lib darkmatter_backend_aliases_resolve_to_one_hosted_target",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
+            "intent_id": "intent:change_01M9N87W1KWD83T92DFD8DAZ7A",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
+            "intent_id": "intent:change_01M9N87W1KWD83T92DFD8DAZ7A",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9N87W65SQBDYE8120546K19",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9N87W1KWD83T92DFD8DAZ7A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9N87W65SQBDYE8120546K19": {
+            "evidence_only": true,
+            "id": "branch_01M9N87W65SQBDYE8120546K19",
+            "intent_id": "intent:change_01M9N87W1KWD83T92DFD8DAZ7A",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "command": "cargo test --lib darkmatter_backend_aliases_resolve_to_one_hosted_target",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "tests/unit/cli_tests.rs",
+                  "tests/unit/cli_tests.rs",
+                  "The selector round-trip, legacy alias and invalid selector tests passed. Rust formatting checks passed for all changed files."
+                ],
+                "proof_refs": [
+                  "cargo test --lib darkmatter_backend_aliases_resolve_to_one_hosted_target"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo test --lib darkmatter_backend_aliases_resolve_to_one_hosted_target"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9CSZC97EZNV770KAJ8NS3B4",
-      "modified_files": [],
+      "evidence": [
+        "The selector round-trip, legacy alias and invalid selector tests passed. Rust formatting checks passed for all changed files."
+      ],
+      "inspected_files": [
+        "tests/unit/cli_tests.rs"
+      ],
+      "intent_id": "intent:change_01M9N87W1KWD83T92DFD8DAZ7A",
+      "modified_files": [
+        "tests/unit/cli_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/workspace_gc.rs",
-        "tests/workspace_gc_storage_2034_2035.rs"
+        "root"
       ],
-      "run_id": "branch_01M9CSZCDD6XMTWP691D26J2RN",
+      "run_id": "branch_01M9N87W65SQBDYE8120546K19",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m9css8zes2f47k",
+      "task_id": "bend_01m9n7v2zvzjgxgs",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

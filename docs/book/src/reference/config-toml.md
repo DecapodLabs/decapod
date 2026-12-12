@@ -27,10 +27,10 @@ Defines the operational policy and metadata for the repository.
 | `detected_surfaces` | list | `[]` | Entrypoints and interfaces detected in the repo (e.g., "cargo", "npm"). |
 | `external_tracker` | bool | `false` | Whether Decapod should expect and validate external issue references. |
 | `container_workspaces` | bool | `true` | If true, Decapod will strongly encourage/enforce Docker isolation for worktrees. |
-| `backend` | enum | `"local"` | Storage backend for the project todo path (`"local"` for Decapod Local, or `"cloud"` for Decapod Cloud). Decapod Cloud uses the binary-owned service endpoint and GitHub origin identity. |
+| `backend` | enum | `"local"` | Storage backend for the project todo path (`"local"` for Decapod Local, or `"darkmatter"` for Darkmatter, with `"cloud"` accepted for compatibility). Darkmatter uses the binary-owned service endpoint and GitHub origin identity. |
 
 Cloud service details are intentionally not project configuration. Decapod
-owns the Decapod Cloud deployment defaults in the binary, derives `repo_id` from
+owns the Darkmatter deployment defaults in the binary, derives `repo_id` from
 the GitHub `origin`, and keeps credentials machine-local. Explicit overrides
 use `DECAPOD_CLOUD_API_URL` (`DECAPOD_PROPODUS_API_URL` is a deprecated
 compatibility alias).
@@ -74,10 +74,10 @@ cryptographic authentication; the local developer trusts their own workspace, an
 or assert another actor label remains inside the local trust boundary. Protect
 the config with human review and file-system access controls. For repository
 policy transitions, humans decide out-of-band (signed Ed25519 receipt, live
-maintainer GitHub PR approval, or Decapod Cloud decision) and requesting agents
+maintainer GitHub PR approval, or Darkmatter decision) and requesting agents
 consume the verified receipt via `decapod govern policy consume`.
 
-In Decapod Cloud mode, these local role labels never authorize remote operations. The cloud
+In Darkmatter mode, these local role labels never authorize remote operations. The cloud
 backend authenticates the session bearer and resolves repository roles using
 server-owned grants. Contributor, maintainer, owner, and expiring contractor
 delegation are backend policy, not self-selected agent names. Decapod Local

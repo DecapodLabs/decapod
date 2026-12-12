@@ -1,6 +1,6 @@
-//! Typed, optional client boundary for the Decapod Cloud todo service.
+//! Typed, optional client boundary for the Darkmatter todo service.
 //!
-//! Decapod Cloud is a remote HTTP contract, not a Decapod compile-time dependency.
+//! Darkmatter is a remote HTTP contract, not a Decapod compile-time dependency.
 //! The transport is injectable so default tests remain local and the storage
 //! boundary can be exercised without hosted credentials.
 
@@ -42,7 +42,7 @@ pub const PROPODUS_HEALTH_ROUTE: &str = "/api/health";
 pub const PROPODUS_TODOS_ROUTE: &str = "/api/todos";
 pub const PROPODUS_STATUS_IN_PROGRESS: &str = "in_progress";
 pub const PROPODUS_STATUS_COMPLETED: &str = "completed";
-pub const CLOUD_INIT_COMMAND: &str = "decapod init --backend cloud";
+pub const CLOUD_INIT_COMMAND: &str = "decapod init --backend darkmatter";
 
 fn cloud_init_action(detail: &str) -> String {
     format!("run `{CLOUD_INIT_COMMAND}` {detail}")
@@ -575,28 +575,25 @@ impl fmt::Display for PropodusClientError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Configuration(message) => {
-                write!(f, "Decapod Cloud configuration error: {message}")
+                write!(f, "Darkmatter configuration error: {message}")
             }
             Self::Authentication(diagnostic) => write!(
                 f,
-                "Decapod Cloud authentication error ({:?}): {}",
+                "Darkmatter authentication error ({:?}): {}",
                 diagnostic.status, diagnostic.message
             ),
-            Self::Transport(message) => write!(f, "Decapod Cloud transport error: {message}"),
-            Self::Decode(message) => write!(f, "Decapod Cloud response decode error: {message}"),
-            Self::Validation(message) => write!(f, "Decapod Cloud validation error: {message}"),
+            Self::Transport(message) => write!(f, "Darkmatter transport error: {message}"),
+            Self::Decode(message) => write!(f, "Darkmatter response decode error: {message}"),
+            Self::Validation(message) => write!(f, "Darkmatter validation error: {message}"),
             Self::Service {
                 status,
                 code,
                 message,
             } => {
-                write!(
-                    f,
-                    "Decapod Cloud service error ({status}, {code}): {message}"
-                )
+                write!(f, "Darkmatter service error ({status}, {code}): {message}")
             }
-            Self::NotFound(message) => write!(f, "Decapod Cloud not found: {message}"),
-            Self::Conflict(message) => write!(f, "Decapod Cloud conflict: {message}"),
+            Self::NotFound(message) => write!(f, "Darkmatter not found: {message}"),
+            Self::Conflict(message) => write!(f, "Darkmatter conflict: {message}"),
         }
     }
 }
@@ -1189,7 +1186,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
         }
         if config.repo_id.trim().is_empty() {
             return Err(PropodusClientError::Configuration(
-                "repository identity is required for Decapod Cloud todo operations".to_string(),
+                "repository identity is required for Darkmatter todo operations".to_string(),
             ));
         }
         if credential.trim().is_empty() {
@@ -1213,7 +1210,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
         &self.repo_id
     }
 
-    /// Verify that the configured Decapod Cloud endpoint is reachable and returns
+    /// Verify that the configured Darkmatter endpoint is reachable and returns
     /// a successful health response. The endpoint owns the response schema;
     /// the Decapod boundary only requires a successful HTTP status.
     pub fn health_check(&self) -> Result<(), PropodusClientError> {
@@ -1221,7 +1218,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
         let (response, _) = self.send_with_diagnostics("GET", &url, None)?;
         if response.body.is_empty() {
             return Err(PropodusClientError::Decode(
-                "Decapod Cloud health response was empty".to_string(),
+                "Darkmatter health response was empty".to_string(),
             ));
         }
         Ok(())
@@ -1300,13 +1297,13 @@ impl<T: PropodusTransport> PropodusClient<T> {
             }
             if !seen_cursors.insert(next.clone()) {
                 return Err(PropodusClientError::Decode(
-                    "Decapod Cloud pagination cursor repeated".to_string(),
+                    "Darkmatter pagination cursor repeated".to_string(),
                 ));
             }
             cursor = Some(next);
         }
         Err(PropodusClientError::Validation(
-            "Decapod Cloud pagination exceeded bounded page limit".to_string(),
+            "Darkmatter pagination exceeded bounded page limit".to_string(),
         ))
     }
 
@@ -1475,7 +1472,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
             }
         }
         Err(last_error.unwrap_or_else(|| {
-            PropodusClientError::Transport("Decapod Cloud request exhausted retry budget".into())
+            PropodusClientError::Transport("Darkmatter request exhausted retry budget".into())
         }))
     }
 }
@@ -1573,7 +1570,7 @@ fn validate_contract_envelope(
         }
         Some(other) => {
             return Err(PropodusClientError::Decode(format!(
-                "unsupported Decapod Cloud contract envelope: {other}"
+                "unsupported Darkmatter contract envelope: {other}"
             )));
         }
     };
@@ -1581,7 +1578,7 @@ fn validate_contract_envelope(
         None | Some("v1") => CLOUD_STORE_CONTRACT_VERSION.to_string(),
         Some(other) => {
             return Err(PropodusClientError::Decode(format!(
-                "unsupported Decapod Cloud contract version: {other}"
+                "unsupported Darkmatter contract version: {other}"
             )));
         }
     };
@@ -1623,7 +1620,7 @@ fn map_http_error_with_headers_and_read(
         .unwrap_or_else(|| {
             (
                 "http_error".to_string(),
-                "Decapod Cloud request failed".to_string(),
+                "Darkmatter request failed".to_string(),
             )
         });
     if let Some(request_id) = headers.request_id.as_deref()

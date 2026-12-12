@@ -51,7 +51,7 @@ pub(crate) fn is_valid_repo_slug(slug: &str) -> bool {
     valid_repo_segment(owner) && valid_repo_segment(repo)
 }
 
-/// Build the repository-scoped Decapod Cloud enrollment URL when `repo_slug` is
+/// Build the repository-scoped Darkmatter enrollment URL when `repo_slug` is
 /// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_PRICING_URL`].
 pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
     let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) else {
@@ -105,7 +105,7 @@ fn restart_required() -> DecapodError {
     )
 }
 
-/// Staged first-party Decapod Cloud custom HTTPS origin (`dactyl-db 0.19.0` `#138`).
+/// Staged first-party Darkmatter custom HTTPS origin (`dactyl-db 0.19.0` `#138`).
 /// Default traffic remains on `DEFAULT_CLOUD_ORIGIN` until custom-domain cutover
 /// is explicitly opted into via `DECAPOD_CLOUD_FIRST_PARTY_ORIGIN=1`.
 #[cfg(feature = "supabase-cloud")]
@@ -295,7 +295,7 @@ pub(crate) fn diagnostic_for_status_code(
         ),
         "signup_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::PaymentRequired,
-            "Complete Decapod Cloud signup and subscription enrollment to unlock this repository.",
+            "Complete Darkmatter signup and subscription enrollment to unlock this repository.",
             format!(
                 "Open {enroll_url} to complete enrollment for this repository, then retry your command."
             ),
@@ -304,7 +304,7 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::SignupRequired),
         "payment_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::PaymentRequired,
-            "This repository requires an active Decapod Cloud subscription before governed access can resume.",
+            "This repository requires an active Darkmatter subscription before governed access can resume.",
             format!(
                 "Open {enroll_url} to subscribe and enroll this repository (no Admin setup wizard is required), then retry your original command once checkout completes."
             ),
@@ -313,7 +313,7 @@ pub(crate) fn diagnostic_for_status_code(
         "pending_fulfillment" | "payment_pending" | "order_pending" => {
             let mut diag = CloudAuthDiagnostic::new(
                 CloudAuthStatus::PendingFulfillment,
-                "Payment is complete and Decapod Cloud is finalizing repository fulfillment.",
+                "Payment is complete and Darkmatter is finalizing repository fulfillment.",
                 "Keep the saved session (do not restart sign-in), wait briefly for webhook fulfillment to settle, and retry `decapod cloud login --format json` or your original command.",
             );
             if code == "payment_pending" {
@@ -350,7 +350,7 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::ReservationAvailableForBinding),
         "repository_not_approved" => CloudAuthDiagnostic::new(
             CloudAuthStatus::RepositoryDenied,
-            "This repository is not enabled on the organization's Decapod Cloud installation.",
+            "This repository is not enabled on the organization's Darkmatter installation.",
             "Contact your organization administrator to request access to this repository.",
         )
         .with_error_code(CloudAuthErrorCode::RepositoryNotApproved),
@@ -517,14 +517,14 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::OverageNotEnabled),
         "paid_overages_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "Paid overage opt-in is currently disabled on this Decapod Cloud deployment.",
+            "Paid overage opt-in is currently disabled on this Darkmatter deployment.",
             "Included usage ceilings remain enforced with $0 surprise overages; contact support or retry after paid overages are enabled.",
         )
         .with_error_code(CloudAuthErrorCode::PaidOveragesDisabled),
         "live_sale_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "Live self-serve billing checkout is currently disabled for this account on this Decapod Cloud deployment.",
-            "Inspect current organization enrollment (`decapod cloud orgs`) or contact Decapod Cloud support.",
+            "Live self-serve billing checkout is currently disabled for this account on this Darkmatter deployment.",
+            "Inspect current organization enrollment (`decapod cloud orgs`) or contact Darkmatter support.",
         )
         .with_error_code(CloudAuthErrorCode::LiveSaleDisabled),
         "provider_disabled" => CloudAuthDiagnostic::new(

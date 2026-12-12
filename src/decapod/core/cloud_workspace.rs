@@ -1,7 +1,7 @@
 //! Hosted workspace custody, container host relay, and authoring admission for
-//! Decapod Cloud repositories (`#1886`).
+//! Darkmatter repositories (`#1886`).
 //!
-//! When an accepted repository selects `[repo].backend = "cloud"`, workspace
+//! When an accepted repository selects `[repo].backend = "darkmatter"`, workspace
 //! provisioning, authoring checks, container launches, and validation never
 //! initialize or fall back to `.decapod/data/decapod.db`. Non-secret custody
 //! operation state lives in private per-machine custody files, while tokens and
@@ -360,7 +360,7 @@ impl CloudLeaseMetadata {
 }
 
 /// Returns true when the repository configuration (accepted base OR project config)
-/// selects Decapod Cloud. Contradictory ambient `DATASTORE` never overrides this.
+/// selects Darkmatter. Contradictory ambient `DATASTORE` never overrides this.
 pub fn is_cloud_project(repo_root: &Path) -> bool {
     if crate::core::db_maintenance::resolve_accepted_project_config(repo_root)
         .ok()
@@ -376,7 +376,7 @@ pub fn is_cloud_project(repo_root: &Path) -> bool {
 /// Select the effective configuration root for hosted Cloud operations.
 ///
 /// During a governed Local-to-Cloud cutover PR, the candidate worktree's
-/// `.decapod/config.toml` declares `backend = "cloud"` while `main_root` still
+/// `.decapod/config.toml` declares `backend = "darkmatter"` while `main_root` still
 /// declares `backend = "local"`. Returning `checkout` lets backend routing and
 /// control-plane session resolution honor the cutover worktree while keeping
 /// non-cutover Local repositories fail-closed on `main_root`.
@@ -392,7 +392,7 @@ pub fn resolve_cloud_config_root<'a>(main_root: &'a Path, checkout: &'a Path) ->
 }
 
 /// Returns true when `.decapod/config.toml` committed at `git_ref` explicitly
-/// selects Decapod Cloud (`repo.backend = "cloud"`).
+/// selects Darkmatter (`repo.backend = "darkmatter"`).
 pub fn committed_ref_is_cloud_project(repo_root: &Path, git_ref: &str) -> bool {
     let trimmed = git_ref.trim();
     if trimmed.is_empty() {
@@ -1139,7 +1139,7 @@ pub fn enforce_cloud_shared_resources(
     ))
 }
 
-/// Returns true if execution is running inside a Decapod Cloud container using
+/// Returns true if execution is running inside a Darkmatter container using
 /// the invocation-owned host relay socket.
 pub fn is_container_relay_active() -> bool {
     std::env::var(CLOUD_CONTAINER_RELAY_ENV)

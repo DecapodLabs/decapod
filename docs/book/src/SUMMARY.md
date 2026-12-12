@@ -28,7 +28,7 @@
 - [Reference]()
   - [Config (config.toml)](reference/config-toml.md)
   - [CLI Reference](reference/cli.md)
-  - [Decapod Cloud Boundary](reference/propodus.md)
+  - [Darkmatter Boundary](reference/propodus.md)
   - [Managed cloud projects](reference/cloud-projects.md)
   - [Cloud Todo Recovery](reference/cloud-todo-recovery.md)
   - [Supabase Consumer Validation](reference/supabase-validation.md)

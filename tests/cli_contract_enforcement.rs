@@ -1612,14 +1612,14 @@ fn cli_help_capabilities_and_docs_unify_decapod_local_and_cloud_branding() {
     let root_help = run_decapod(dir, &["--help"]);
     assert!(root_help.status.success());
     let root_help_text = String::from_utf8_lossy(&root_help.stdout);
-    assert!(root_help_text.contains("Decapod Cloud"));
+    assert!(root_help_text.contains("Darkmatter"));
     assert!(!root_help_text.contains("Propodus"));
 
     let init_help = run_decapod(dir, &["init", "--help"]);
     assert!(init_help.status.success());
     let init_help_text = String::from_utf8_lossy(&init_help.stdout);
     assert!(init_help_text.contains("Decapod Local"));
-    assert!(init_help_text.contains("Decapod Cloud"));
+    assert!(init_help_text.contains("Darkmatter"));
     assert!(!init_help_text.contains("Propodus"));
 
     let caps_out = run_decapod(dir, &["capabilities", "--format", "json"]);
@@ -1634,7 +1634,7 @@ fn cli_help_capabilities_and_docs_unify_decapod_local_and_cloud_branding() {
     assert!(
         backends
             .iter()
-            .any(|b| b["id"] == "cloud" && b["name"] == "Decapod Cloud" && b["default"] == false)
+            .any(|b| b["id"] == "cloud" && b["name"] == "Darkmatter" && b["default"] == false)
     );
     let cap_names: Vec<&str> = caps["capabilities"]
         .as_array()
@@ -1649,7 +1649,7 @@ fn cli_help_capabilities_and_docs_unify_decapod_local_and_cloud_branding() {
     assert!(ingest_out.status.success());
     let ingest_text = String::from_utf8_lossy(&ingest_out.stdout);
     assert!(ingest_text.contains("Decapod Local"));
-    assert!(ingest_text.contains("Decapod Cloud"));
+    assert!(ingest_text.contains("Darkmatter"));
     assert!(ingest_text.contains("DECAPOD_CLOUD_API_URL"));
     assert!(!ingest_text.contains("project-oqn7i"));
 }

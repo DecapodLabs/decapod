@@ -1,5 +1,9 @@
 ## Independent Deterministic Verification Lane, Provider Pilots, and Common Typed Evidence Bridges (#2380, #2381, #2382)
 
+## Darkmatter repository backend
+
+The shared BackendType parser accepts darkmatter and the older cloud spelling for the same hosted route. Hosted workspaces continue through Dactyl without local fallback. Existing capability IDs, cloud RPC methods, device identities and project bindings stay stable.
+
 - **Core verification lane & 6-class non-collapsing assurance taxonomy (`src/decapod/core/deterministic_verification.rs`, wired in `src/decapod/core/mod.rs`)**: Establishes `VERIFICATION_LANE_SCHEMA` (`"decapod.verification-lane.v1"`) as an explicitly invoked, local-first capability strictly orthogonal to `decapod validate`, `decapod init`, release readiness, and required proof profiles. Preserves six non-collapsing assurance classes in `VerificationAssuranceClass`: `MachineCheckedTheorem` (conditional on accepted specification and TCB audit; `is_universal_proof_unconditional: false`), `BoundedDeterministicExploration` (measured coverage with no counterexample within declared bounds; explicitly not a universal proof), `ObservedCounterexample` (minimized and deterministically replayable trace), `IncompleteOrUnsupported`, `InfrastructureOrCheckerFailure`, and `StaleOrInapplicable`.
 - **Live provider adapters & lossless common typed evidence bridges (`src/decapod/core/deterministic_verification.rs`, `src/decapod/core/anneal_pilot.rs`, `src/decapod/core/tear_pilot.rs`)**:
   - **Google Anneal pilot (`src/decapod/core/anneal_pilot.rs`, `#2381`)**: Inventories pure scalar predicates via `inventory_pure_scalar_predicates` (selecting `#1907`'s `CapacityAccountingState::conservation_holds`), pins upstream `google/anneal` (`f0489d845663878455604fc70e83fcebf484de7a`, `0.2.0-alpha`, `leanprover/lean4:v4.35.0`, `x86_64-unknown-linux-gnu/profile-v1`, `tcb_audit_completed = false`, `review_surface_complete = false`), strictly parses Receipt Schema v3 via `parse_anneal_receipt_v3` and evaluates against pinned `AnnealVerificationContext` via `evaluate_anneal_receipt_evidence`, and bridges every `AnnealAssuranceDisposition` losslessly onto `VerificationEvidenceRecord` via `bridge_anneal_evidence_envelope` (`CheckedTheoremConditional -> MachineCheckedTheorem`, `ScopedOrIncomplete | UnprovedOrUnsupported | WeakenedOrVacuousSpec -> IncompleteOrUnsupported` with explicit limitations, `CheckerOrInfrastructureFailure -> InfrastructureOrCheckerFailure`, `StaleOrInapplicable -> StaleOrInapplicable`).
@@ -2539,7 +2543,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5`
+- Repository signal fingerprint: `4a97d1bbd476210e2064fe3314e682ecfd989f5bf5a2eec1c40b0c328f7999be`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

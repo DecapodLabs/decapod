@@ -692,7 +692,7 @@ rpc_catalog![
         op: "cloud.enroll",
         read_only: false,
         session_required: false,
-        description: "Enroll a repository project into Decapod Cloud via AccountOperation::RepositoryEnroll",
+        description: "Enroll a repository project into Darkmatter via AccountOperation::RepositoryEnroll",
     },
     OpMeta {
         op: "cloud.admins",

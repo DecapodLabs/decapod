@@ -439,24 +439,31 @@ fn init_persists_remote_default_base_branch() {
 }
 
 #[test]
-fn init_with_backend_cloud_saves_to_config() {
+fn init_with_backend_darkmatter_saves_to_config() {
     let tmp = tempdir().expect("tempdir");
     let out = Command::new(resolve_decapod_bin())
-        .args(["init", "with", "--backend", "cloud", "--force", "--proof"])
+        .args([
+            "init",
+            "with",
+            "--backend",
+            "darkmatter",
+            "--force",
+            "--proof",
+        ])
         .current_dir(tmp.path())
         .output()
         .expect("run decapod");
 
     assert!(
         out.status.success(),
-        "decapod init with --backend cloud failed: {}",
+        "decapod init with --backend darkmatter failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
 
     let config_path = tmp.path().join(".decapod/config.toml");
     let config = fs::read_to_string(config_path).expect("read config.toml");
     assert!(
-        config.contains("backend = \"cloud\""),
+        config.contains("backend = \"darkmatter\""),
         "explicit cloud backend must be recorded: {config}"
     );
     assert!(!config.contains("[cloud]"));
@@ -772,7 +779,7 @@ fn init_cloud_opt_in_does_not_store_secret_environment_values() {
 
     let config_path = tmp.path().join(".decapod/config.toml");
     let config = fs::read_to_string(config_path).expect("read config.toml");
-    assert!(config.contains("backend = \"cloud\""));
+    assert!(config.contains("backend = \"darkmatter\""));
     assert!(!config.contains("[cloud]"));
     assert!(!config.contains("api_url"));
     assert!(!config.contains("project_id"));

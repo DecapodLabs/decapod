@@ -31,7 +31,7 @@ Across all three surfaces, Decapod preserves three hard distinctions:
 ## Identity and custody across agent clients
 
 - **Local cooperative identity:** `DECAPOD_AGENT_ID` and `decapod session acquire` (`DECAPOD_SESSION_PASSWORD`) attribute local task claims, workspace leases, and trajectory entries. `decapod session handshake --scope <scope>` records tamper-evident `identity_assertions`, where environment-supplied agent/provider names remain `self-declared` and `unverified` unless backed by a trust root.
-- **Cloud-backed identity (`repo.backend = "cloud"`):** Task custody routes through Dactyl to a hosted service that independently verifies the authenticated account and repository permission on every request; copying another agent's `DECAPOD_AGENT_ID` label never grants cloud repository access (see [Cloud sign-in and task access](../reference/propodus.md)).
+- **Cloud-backed identity (`repo.backend = "darkmatter"`):** Task custody routes through Dactyl to a hosted service that independently verifies the authenticated account and repository permission on every request; copying another agent's `DECAPOD_AGENT_ID` label never grants cloud repository access (see [Cloud sign-in and task access](../reference/propodus.md)).
 - **Shared durable custody:** Because plans, claims, trajectories, living specs, and validation receipts live in `.decapod/governance.json`, `.decapod/managed/specs/*`, and the todo store, switching agent clients never strands context inside a closed chat window.
 
 ## Concrete journey: switching agents mid-task

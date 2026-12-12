@@ -431,11 +431,11 @@ pub fn get_workspace_status_for_actor(
         can_work = false;
         blockers.push(Blocker {
             kind: BlockerKind::CloudAuthRequired,
-            message: "Decapod Cloud authentication is required before governed Cloud operations can run in this repository.".to_string(),
-            resolve_hint: "Run `decapod cloud login` to sign in and confirm Decapod Cloud access for this repository.".to_string(),
+            message: "Darkmatter authentication is required before governed Cloud operations can run in this repository.".to_string(),
+            resolve_hint: "Run `decapod cloud login` to sign in and confirm Darkmatter access for this repository.".to_string(),
         });
         required_actions
-            .push("Run `decapod cloud login` to authenticate Decapod Cloud access".to_string());
+            .push("Run `decapod cloud login` to authenticate Darkmatter access".to_string());
     }
     let credentials = resolve_workspace_credentials_report(repo_root, agent_id);
 

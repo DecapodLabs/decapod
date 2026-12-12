@@ -824,13 +824,13 @@ fn db_maintenance_command_contract() -> &'static str {
     r#"### Governed Local Database Maintenance (`decapod data db ...`)
 
 - **Read-only inventory (ungated):** `decapod data database inspect` / RPC `data.database.inspect` remains non-initializing and read-only.
-- **Lossless compaction (`#1630`):** `decapod data compact [--dry-run] [--reclaim-pages] [--format json|text]` / RPC `data.compact` compacts historical events into `_ce_v1` envelopes, deduplicates `agent_prompts`, collects unreferenced `storage_components`, and verifies byte-for-byte logical event SHA-256 parity; SQLite `VACUUM` page reclamation runs only when `--reclaim-pages` is explicitly requested, and `backend = "cloud"` fails closed with `DATA_COMPACT_CLOUD_UNSUPPORTED`.
+- **Lossless compaction (`#1630`):** `decapod data compact [--dry-run] [--reclaim-pages] [--format json|text]` / RPC `data.compact` compacts historical events into `_ce_v1` envelopes, deduplicates `agent_prompts`, collects unreferenced `storage_components`, and verifies byte-for-byte logical event SHA-256 parity; SQLite `VACUUM` page reclamation runs only when `--reclaim-pages` is explicitly requested, and `backend = "darkmatter"` fails closed with `DATA_COMPACT_CLOUD_UNSUPPORTED`.
 - **Governed capabilities (default-deny):** `decapod data db capabilities`, `decapod data db lock {diagnose,retry,release-own}`, `decapod data db maintain {inspect|diagnose,verify|integrity-check,lock-inspect,wal-checkpoint,backup,recover}`, and `decapod data db audit` (plus `data.database.{capabilities,maintain.inspect,verify,backup,recover,lock.diagnose,lock.retry,lock.release_own,wal_checkpoint,audit}`) require an authenticated local `DECAPOD_AGENT_ID` + `DECAPOD_SESSION_PASSWORD` inside the agent's claimed `.decapod/workspaces/*` worktree and canonical main-repository `[governance.db_maintenance] enabled = true` (or top-level `[maintenance] enabled = true` or `[agent_maintenance] enabled = true`; configuring multiple sections fails closed with `AMBIGUOUS_MAINTENANCE_POLICY`). Cloud capability discovery and execution additionally accept `--delegated-grant-id` / `delegated_grant_id` and enforce server-verified `propodus_repository_access_v1` plus Propodus migration `037` (`propodus_delegated_grants_v1`) revocation/expiry/policy/session generations without touching local SQLite.
-- **Boundaries:** `db.wal.checkpoint` runs bounded SQLite `PRAGMA wal_checkpoint(PASSIVE)` only and requires explicit allowlisting; `db.backup` writes only to non-existing paths under `.decapod/backups/` (`<= 512 MiB`) and never implies `db.recover`; `db.recover` requires repository `owner` repair authority (`#1590`); unauthenticated `backend = "cloud"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`), and local-SQLite-only maintenance ops fail closed (`CLOUD_LOCAL_SQLITE_UNSUPPORTED` / `CLOUD_OWNER_REPAIR_RPC_REQUIRED`) on Cloud; raw SQL, `sqlite3`, vacuum, and restore are unmodeled (`CAPABILITY_UNSUPPORTED`)."#
+- **Boundaries:** `db.wal.checkpoint` runs bounded SQLite `PRAGMA wal_checkpoint(PASSIVE)` only and requires explicit allowlisting; `db.backup` writes only to non-existing paths under `.decapod/backups/` (`<= 512 MiB`) and never implies `db.recover`; `db.recover` requires repository `owner` repair authority (`#1590`); unauthenticated `backend = "darkmatter"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`), and local-SQLite-only maintenance ops fail closed (`CLOUD_LOCAL_SQLITE_UNSUPPORTED` / `CLOUD_OWNER_REPAIR_RPC_REQUIRED`) on Cloud; raw SQL, `sqlite3`, vacuum, and restore are unmodeled (`CAPABILITY_UNSUPPORTED`)."#
 }
 
 fn cloud_admin_command_contract() -> &'static str {
-    r#"### Decapod Cloud Onboarding & Administration (`decapod cloud ...` / `cloud.*` RPC)
+    r#"### Darkmatter Onboarding & Administration (`decapod cloud ...` / `cloud.*` RPC)
 
 - **Control-plane surface:** `decapod cloud {orgs,members,invites,identity,billing,admins,recovery,policies,upgrades}` plus `decapod cloud project enroll` and matching JSON RPC ops (`cloud.orgs`, `cloud.members`, `cloud.invites`, `cloud.identity`, `cloud.billing`, `cloud.enroll`, `cloud.admins`, `cloud.recovery`, `cloud.policies`, `cloud.upgrades`) route through Dactyl's `AccountOperation::{Register, Status, Manage, Portal, RepositoryEnroll, ResourceLimits, OrgAdmins, OrgRecovery, PolicyTemplates, OrgUpgrades}`. Operational data stays in the selected Cloud service.
 - **Repository contributor access:** A Cloud-configured checkout uses its Git remote for repository routing. Dactyl forwards the contributor authentication purpose. Propodus verifies the GitHub identity and activates the existing repository grant. The agent resumes the originating action after authorization.
@@ -865,10 +865,10 @@ fn system_command_contract() -> &'static str {
 }
 
 fn backend_selection_config_contract() -> &'static str {
-    r#"## Repository Backends: Decapod Local and Decapod Cloud
+    r#"## Repository Backends: Decapod Local and Darkmatter
 
 - **Decapod Local (`repo.backend = "local"`, default):** Local-first SQLite and Git governance runtime stored under `.decapod/`. Works offline with no account or external endpoint required.
-- **Decapod Cloud (`repo.backend = "cloud"`):** Optional hosted repository-bound backend via Dactyl (`decapod init --backend cloud`, `decapod cloud login|status|projects|project`). Cloud mode never falls back to local SQLite.
+- **Darkmatter (`repo.backend = "darkmatter"`):** Optional hosted repository-bound backend via Dactyl (`decapod init --backend darkmatter`, `decapod cloud login|status|projects|project`). Cloud mode never falls back to local SQLite.
 - **Explicit cloud adapter environment:** Explicit adapter/test callers configure `DECAPOD_CLOUD_API_URL`, `DECAPOD_CLOUD_DATASTORE`, and `DECAPOD_CLOUD_PROVIDER` (`DECAPOD_PROPODUS_API_URL` remains a deprecated backwards-compatible alias that emits a structured deprecation warning; no obsolete preview URL default is assumed when unconfigured)."#
 }
 
@@ -901,7 +901,8 @@ and `uncertain_bytes`.
 
 ## Invalid configuration and repair (#1771)
 
-A repository can commit a minimal `[repo]` section with `backend = "cloud"`.
+A repository can commit a minimal `[repo]` section with `backend = "darkmatter"`.
+The legacy value `"cloud"` selects the same hosted backend. Upgrade all clients before switching an existing checkout to `"darkmatter"`.
 Omitted `schema_version` and `[init]` use the current defaults. An explicit
 `schema_version` must be `"1.0.0"`. Invalid TOML, known field types/enums,
 unsupported versions and unknown fields in protected sections reject ordinary
@@ -937,8 +938,8 @@ worktree may invoke the allowlisted safe capability slice (`db.inspect`,
 `db.verify`, `db.lock.diagnose`, `db.lock.retry`, `db.lock.release_own`,
 `db.backup` under `.decapod/backups/`). Worktree or unmerged-branch config edits
 cannot self-elevate, `db.recover` remains reserved for repository `owner` repair
-authority (`#1590`), `backend = "cloud"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`)
-until Decapod Cloud verifies a repository-privileged human principal, raw SQL /
+authority (`#1590`), `backend = "darkmatter"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`)
+until Darkmatter verifies a repository-privileged human principal, raw SQL /
 `sqlite3` / vacuum / restore remain unmodeled, and every attempt writes a
 redacted NDJSON audit entry (`implies_validation_ready = false`).
 

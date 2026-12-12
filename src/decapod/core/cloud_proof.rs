@@ -1,6 +1,6 @@
 //! Cloud candidate proof acceptance lifecycle and hosted lease-fence client (#1809, #1038).
 //!
-//! Implements the public Decapod Cloud v1 commit-bound proof acceptance lifecycle:
+//! Implements the public Darkmatter v1 commit-bound proof acceptance lifecycle:
 //! `captured -> independently_verified -> currently_admissible -> published -> historically_accepted`.
 //!
 //! Never fabricates local SQLite receipts on cloud denial, preserves `outcome_unknown`

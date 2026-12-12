@@ -4,14 +4,14 @@ Select cloud storage with the same initialization flow used to switch an existin
 local repository:
 
 ```sh
-decapod init --backend cloud
+decapod init --backend darkmatter
 ```
 
 Project configuration requires only the logical backend:
 
 ```toml
 [repo]
-backend = "cloud"
+backend = "darkmatter"
 ```
 
 Decapod resolves repository identity from the checkout's Git origin. Project users

@@ -128,7 +128,7 @@ pub fn resolve_cloud_credential(
     }
 
     Err(DecapodError::SessionError(
-        "no cloud session is configured; complete setup with `decapod init --backend cloud`, then retry".to_string(),
+        "no cloud session is configured; complete setup with `decapod init --backend darkmatter`, then retry".to_string(),
     ))
 }
 
@@ -188,7 +188,7 @@ impl CloudSessionStore {
         }
         self.load_machine_session()?.ok_or_else(|| {
             DecapodError::SessionError(
-                "no cloud session is configured for this service; complete setup with `decapod init --backend cloud`, then retry".to_string(),
+                "no cloud session is configured for this service; complete setup with `decapod init --backend darkmatter`, then retry".to_string(),
             )
         })
     }
@@ -232,7 +232,7 @@ pub fn load_cloud_credential(explicit: Option<&str>) -> Result<CloudCredential, 
 
 pub fn perform_cloud_auth(_target_dir: &Path) -> Result<(), DecapodError> {
     Err(DecapodError::SessionError(
-        "cloud setup requires the configured project cloud endpoint; complete setup with `decapod init --backend cloud`, then retry".to_string(),
+        "cloud setup requires the configured project cloud endpoint; complete setup with `decapod init --backend darkmatter`, then retry".to_string(),
     ))
 }
 

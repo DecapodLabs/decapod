@@ -25,11 +25,11 @@ Perform methodology compliance checks.
 
 ### `init` (alias: `i`)
 Bootstrap or manage the Decapod lifecycle.
-- `--backend local|cloud`: Select the logical backend: `local` (**Decapod Local**, default, free and offline) or `cloud` (**Decapod Cloud**, account required). Cloud starts or resumes
+- `--backend local|cloud`: Select the logical backend: `local` (**Decapod Local**, default, free and offline) or `cloud` (**Darkmatter**, account required). Cloud starts or resumes
   managed sign-in through Dactyl and reports pending/account-action/denied
   outcomes as non-success. Setup readiness requires current server authorization.
 - `--restart-cloud-signin`: Explicitly start a new flow after an interrupted
-  one-time exchange or rejected credential; use with `--backend cloud`.
+  one-time exchange or rejected credential; use with `--backend darkmatter`.
 - `--proof`: Prepare configuration without cloud sign-in or a readiness claim.
 - `with`: Apply explicit options (non-interactive).
 - `clean`: Remove all Decapod state from the directory.
@@ -80,7 +80,7 @@ Bounded A2A Agent Card, fail-closed handoff validator, and opt-in authenticated 
 - `decapod a2a serve` / `decapod a2a send`: Opt-in authenticated loopback HTTP handoff exchange bounded by `--max-requests` (`INV-DAEMONLESS`).
 
 ### `cloud`
-Optional **Decapod Cloud** credential and project operations. These commands do
+Optional **Darkmatter** credential and project operations. These commands do
 not enable cloud storage or change the **Decapod Local** (`local`) SQLite default.
 
 - `cloud login`: the agent starts or resumes the repository's saved sign-in
@@ -90,7 +90,7 @@ not enable cloud storage or change the **Decapod Local** (`local`) SQLite defaul
   and its operation ID. An uncertain exchange is never replayed.
 - `cloud status`: inspect private phase, credential presence, and expiry without
   network I/O or printing a token. `server_readiness` remains `not_checked`.
-  See [Decapod Cloud sign-in and task access](propodus.md) for live confirmation.
+  See [Darkmatter sign-in and task access](propodus.md) for live confirmation.
 
 ### Local database maintenance
 

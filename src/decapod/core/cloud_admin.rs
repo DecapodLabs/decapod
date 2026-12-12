@@ -1,4 +1,4 @@
-//! First-class Decapod Cloud onboarding, organization, member, invitation,
+//! First-class Darkmatter onboarding, organization, member, invitation,
 //! identity, billing, repository enrollment, admin custody, recovery, policy
 //! template, and tenant upgrade administration over Dactyl `0.23.0`.
 //!
