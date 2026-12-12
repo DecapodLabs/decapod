@@ -233,6 +233,12 @@ rpc_catalog![
         description: "Measure physical byte accounting, storage amplification, and category breakdown",
     },
     OpMeta {
+        op: "workspace.reconcile",
+        read_only: false,
+        session_required: true,
+        description: "Preview or recover managed spec projection and governance conflicts against the accepted base",
+    },
+    OpMeta {
         op: "todo.add",
         read_only: false,
         session_required: true,
