@@ -1166,6 +1166,11 @@
       "id": "workspace-index-recovery-merge-01850",
       "summary": "Integrate accepted v0.185.0 into standalone index retirement",
       "input_digest": "sha256:4bbfa84be1ba05329c3fdeee05f4b7eea350b8d501ac04d045c805825aa405b2"
+    },
+    {
+      "id": "workspace-index-recovery-review-01850",
+      "summary": "Record v0.185.0 spec reviews and bind standalone index recovery to accepted base",
+      "input_digest": "sha256:b87b579978ce99249f6611fdd70897f3df763e7e81f7d7b0a7ec074717b794e9"
     }
   ],
   "intents": {
@@ -1375,34 +1380,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The safeguarded index recovery uses the existing ownership inventory, custody fence, and retirement command.",
-          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
-          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+          "reason": "The safeguarded standalone index recovery reuses the existing ownership inventory, custody fence, shared ambient Git override check, and retirement pipeline.",
+          "reviewed_code_fingerprint": "0700ba4a68ddafb00cc59eccf7249844caf69fa417e2f7aeccfb4248cd96b134",
+          "reviewed_diff_fingerprint": "0ec3b2e87e390291cc21faf61f7b111686ed1a0a9ff7fbdf3e98d0fa8d17b18e",
+          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The safeguarded index recovery uses the existing ownership inventory, custody fence, and retirement command.",
-          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
-          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "The safeguarded standalone index recovery reuses existing workspace GC commands, RPC surfaces, and reclaim receipts without changing public interfaces.",
+          "reviewed_code_fingerprint": "0700ba4a68ddafb00cc59eccf7249844caf69fa417e2f7aeccfb4248cd96b134",
+          "reviewed_diff_fingerprint": "0ec3b2e87e390291cc21faf61f7b111686ed1a0a9ff7fbdf3e98d0fa8d17b18e",
+          "spec_material_hash": "2f8cc8e679605d9711819ad63f09a03e8f95a2bd44da202245b022c98d320cbd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The candidate documents exact index recovery and preservation when the Git context is redirected.",
-          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
-          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
-          "spec_material_hash": "d6e02367ea861b69e9358d64f93092d2aa4b3d9e0a01be95d122b8234f260898"
+          "reason": "OPERATIONS.md documents exact standalone index recovery during retirement and workspace preservation when ambient Git overrides redirect inspection.",
+          "reviewed_code_fingerprint": "0700ba4a68ddafb00cc59eccf7249844caf69fa417e2f7aeccfb4248cd96b134",
+          "reviewed_diff_fingerprint": "0ec3b2e87e390291cc21faf61f7b111686ed1a0a9ff7fbdf3e98d0fa8d17b18e",
+          "spec_material_hash": "fdb807c8324ec594f95e3beb362f17778d2bdc308498b3c82b2668852e45fa16"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The safeguarded index recovery uses the existing ownership inventory, custody fence, and retirement command.",
-          "reviewed_code_fingerprint": "2d29d3138b24cbc53e6e407a8bc3c3ab53a8f7c4371a00fce0e16e51c69babda",
-          "reviewed_diff_fingerprint": "183c0f1268f2b956491eb647d927637e469a4b76b44999e7a7b33ed07a550828",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "The safeguarded standalone index recovery enforces existing custody, quiescence, exact object verification, and shared ambient Git override boundaries without altering security contracts.",
+          "reviewed_code_fingerprint": "0700ba4a68ddafb00cc59eccf7249844caf69fa417e2f7aeccfb4248cd96b134",
+          "reviewed_diff_fingerprint": "0ec3b2e87e390291cc21faf61f7b111686ed1a0a9ff7fbdf3e98d0fa8d17b18e",
+          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
         }
       ],
       "state": "APPROVED",
@@ -1413,7 +1418,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796882970Z"
+      "updated_at": "1797033854Z"
     },
     "trajectory": {
       "active_boundaries": [
