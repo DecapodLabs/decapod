@@ -1171,6 +1171,11 @@
       "id": "workspace-index-recovery-review-01850",
       "summary": "Record v0.185.0 spec reviews and bind standalone index recovery to accepted base",
       "input_digest": "sha256:b87b579978ce99249f6611fdd70897f3df763e7e81f7d7b0a7ec074717b794e9"
+    },
+    {
+      "id": "cp-2330-7300156413c6-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2330 against accepted master 7300156413c6",
+      "input_digest": "sha256:c95e2626bc2c504a2394aec4fc643a6c81fbf318b294295a61a8c42d24415ff9"
     }
   ],
   "intents": {

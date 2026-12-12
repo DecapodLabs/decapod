@@ -1,3 +1,10 @@
+## Physically Read-Only Observability RPCs and Zero-Write SQLite WAL Snapshots (#2247)
+
+Ensures every allowlisted `observe.*` RPC (`observe.specs`, `observe.timeline`, `observe.workspace`, `observe.validation_plan`, `observe.pr_manifest`, `observe.context_provenance`, `observe.telemetry`, `observe.supervisory`) over CLI `--op`, `--stdin`, HTTP, or in-process library dispatch matches `decapod observe` by leaving every non-Git repository file and SQLite sidecar (`decapod.db`, `decapod.db-wal`, `decapod.db-shm`, `decapod.db.lock`, `migrations/catalog.json`, `version_counter.json`, `traces.jsonl`) 100% byte-identical and creating zero files when `.decapod/data` is absent:
+
+- **Bypass Local startup & RPC trace appends (`src/decapod/lib.rs`)**: Routes allowlisted non-HTTP `Command::Rpc` `observe.*` requests directly to `run_rpc_command` after read-only `load_project_config_if_present` validation (bypassing `ensure_storage_dir`, startup migrations, worktree pruning, and agent presence clock-in) and guards both success and error `trace::append_trace` calls so neither normal nor refused observation RPCs create or append `.decapod/data/traces.jsonl`.
+- **Physically zero-write live-WAL SQLite snapshot reads (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`, `src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/projection_budget.rs`, `src/decapod/core/telemetry.rs`)**: Eliminates SQLite WAL reader-mark mutations at `decapod.db-shm` offset 104 and `.lock` sidecar creation by acquiring an optional `O_RDONLY` shared lock only when `decapod.db.lock` already exists, copying `decapod.db` plus any active `-wal`/`-journal` sidecars into a private temporary directory, replaying/checkpointing only the temporary copy, and opening the snapshot through Dactyl's `AccessMode::ReadOnly` + `PRAGMA query_only = ON`. Live uncheckpointed WAL events remain visible while every repository file stays byte-identical.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -37,9 +44,9 @@ Enforces Decapod's core separation of responsibilities across repository proof t
 
 Automatic issuance requires a reliable policy classification when a policy store is present. A consumed forge review remains an exact and time-bounded reference to independent approval.
 
-## Automatic daemonless post-merge workspace reclamation, Dactyl 0.25.0 cleanup drivers, Propodus #299 retirement, and N-agent capacity budgets (#2034, #2035, #2072, #2161)
+## Automatic daemonless post-merge workspace reclamation, Dactyl 0.25.0 cleanup drivers, Propodus #299 retirement, and N-agent capacity budgets (#2034, #2035, #2072, #2161, #2319)
 
-Decapod bounds disk amplification across concurrent multi-agent workspaces without introducing a background daemon, wildcard `/tmp` sweeps, or hard SQLite datastore caps. Every managed execution resource (`LinkedWorktree`, `StandaloneClone`, `BuildScratch(ToolKind)`, `Container`, `ContainerImage`, `ContainerVolume`, `VmDisk`) is tracked in a durable generation-fenced ownership ledger (`src/decapod/core/workspace_ledger.rs`) backed by `events::WORKSPACE_LIFECYCLE` in Local mode and private machine-local JSON files under `<machine_config_dir>/cloud-workspaces/<repo_hash>/ledger/` in Cloud mode (zero shadow `.decapod/data/decapod.db`). A unified GC controller (`src/decapod/core/workspace_gc.rs`, integrating PR #2072's normalized worktree path index) integrates `dactyl-db = "=0.25.0"` (`forge_observation`, `cleanup_receipt`, and `runner_cleanup` drivers: `LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, `AppleContainerDriver`) plus Propodus `#299` Cloud custody retirement reconciliation (`propodus_workspace_retirement_v1` / `propodus_workspace_retirement_get_v1`). Physical byte accounting (`src/decapod/core/workspace_storage.rs`) deduplicates hardlinks by `(st_dev, st_ino)` via `blocks * 512`, cross-references `git ls-files -z` so tracked files (`dist/`, etc.) are never misclassified as reproducible cache, protects signing keys/models/evidence/`.decapod/data/`, and feeds committed-base disk floors (`workspace.min_free_bytes`, preserving PR #2161 across both worktrees and container clones) and N-agent admission budgets (`src/decapod/core/workspace_capacity.rs`).
+Decapod bounds disk amplification across concurrent multi-agent workspaces without introducing a background daemon, wildcard `/tmp` sweeps, or hard SQLite datastore caps. Every managed execution resource (`LinkedWorktree`, `StandaloneClone`, `BuildScratch(ToolKind)`, `Container`, `ContainerImage`, `ContainerVolume`, `VmDisk`) is tracked in a durable generation-fenced ownership ledger (`src/decapod/core/workspace_ledger.rs`) backed by `events::WORKSPACE_LIFECYCLE` in Local mode and private machine-local JSON files under `<machine_config_dir>/cloud-workspaces/<repo_hash>/ledger/` in Cloud mode (zero shadow `.decapod/data/decapod.db`). A unified GC controller (`src/decapod/core/workspace_gc.rs`, integrating PR #2072's normalized worktree path index) integrates `dactyl-db = "=0.25.0"` (`forge_observation`, `cleanup_receipt`, and `runner_cleanup` drivers: `LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, `AppleContainerDriver`) plus Propodus `#299` Cloud custody retirement reconciliation (`propodus_workspace_retirement_v1` / `propodus_workspace_retirement_get_v1`). Physical byte accounting (`src/decapod/core/workspace_storage.rs`) deduplicates hardlinks by `(st_dev, st_ino)` via `blocks * 512`, cross-references `git ls-files -z` so tracked files (`dist/`, etc.) are never misclassified as reproducible cache, protects signing keys/models/evidence/`.decapod/data/`, and feeds committed-base disk floors (`workspace.min_free_bytes`, preserving PR #2161 across both worktrees and container clones) and N-agent admission budgets (`src/decapod/core/workspace_capacity.rs`). When capacity admission invokes bounded GC and still denies admission (`WORKSPACE_CAPACITY_EXCEEDED` or `WORKSPACE_DISK_SPACE_LOW`), Decapod preserves the committed capacity limit and GC deadline while surfacing the exact GC outcome (`budget_exhausted`, `no_eligible_work`, `reclaimed`, `debounced`, `error`, or `not_invoked`), elapsed/candidate/skip telemetry, and an actionable retry disposition (`retry_after_gc_budget_exhausted`, `retry_after_gc_error`, `retry_after_gc_debounced`, `retry_after_partial_reclamation`, `manual_action_required`, or `reconcile_accepted_checkout`) so transient parallel budget exhaustion or GC errors are distinguishable from genuine live-workspace saturation (#2319).
 
 ## Governed Local-to-Cloud Cutover Custody and Historical SQLite Preservation (#2176)
 
@@ -1709,16 +1716,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 698 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (303), `tests/` (321)
-- Core modules: 165 | Workflows: 10 | Integration targets: 203
+- Tracked significant codebase files: 701 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (306), `tests/` (321)
+- Core modules: 168 | Workflows: 10 | Integration targets: 203
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0700ba4a68ddafb00cc59eccf7249844caf69fa417e2f7aeccfb4248cd96b134`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `20fd13307e518efd27417c300ccaf7c6c28f7f3961f0b07199808407811169f5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

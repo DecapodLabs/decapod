@@ -2330,3 +2330,415 @@ fn prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_c
         "canonical repository and .decapod/data/decapod.db must remain intact"
     );
 }
+
+// ============================================================================
+// 5. Anomaly Tear Pilot (#2382): Real-Implementation Exploration & Exact Replay
+// ============================================================================
+
+#[test]
+fn tear_2382_positive_control_real_sqlite_custody_bounded_exploration() {
+    use decapod::core::tear_pilot::{
+        ALL_CUSTODY_INVARIANTS, TEAR_LICENSE, TEAR_PINNED_CLI_VERSION, TEAR_PINNED_COMMIT,
+        TearAssuranceDisposition, TearExplorationConfig, TearRunBounds,
+        compute_custody_model_digest, run_custody_exploration,
+    };
+
+    let mut cfg = TearExplorationConfig::canonical_custody_pilot("8fd6a0de1", 2382_0001);
+    cfg.bounds = TearRunBounds {
+        max_schedules: 60,
+        max_steps_per_schedule: 14,
+        max_shrink_trials: 64,
+        time_budget_ms: 180_000,
+    };
+
+    let result = run_custody_exploration(&cfg);
+
+    assert_eq!(
+        result.disposition,
+        TearAssuranceDisposition::BoundedExplorationNoCounterexample,
+        "positive control against real Decapod Local SQLite custody must observe 0 counterexamples: {result:?}"
+    );
+    assert!(
+        !result.is_exhaustive_proof,
+        "bounded deterministic exploration MUST never claim exhaustive/universal proof"
+    );
+    assert!(
+        !result.grants_validation_readiness,
+        "Tear verification lane MUST never grant decapod validate or PR readiness"
+    );
+    assert!(result.counterexample.is_none());
+    assert_eq!(result.provider_pinned_commit, TEAR_PINNED_COMMIT);
+    assert_eq!(result.provider_version, TEAR_PINNED_CLI_VERSION);
+    assert_eq!(result.boundary.license, TEAR_LICENSE);
+    assert_eq!(result.model_digest, compute_custody_model_digest());
+    assert_eq!(result.coverage.schedules_explored, 60);
+    assert!(
+        result.coverage.transitions_executed >= 400,
+        "expected >= 400 real SQLite custody transitions across 60 schedules, got {}",
+        result.coverage.transitions_executed
+    );
+    assert!(
+        result.coverage.reached_states >= 15,
+        "expected non-trivial reached persisted SQLite state diversity, got {}",
+        result.coverage.reached_states
+    );
+    assert!(
+        result.coverage.distinct_operation_kinds.len() >= 9,
+        "expected >= 9 distinct custody/receipt operations exercised, got {:?}",
+        result.coverage.distinct_operation_kinds
+    );
+    for inv in ALL_CUSTODY_INVARIANTS {
+        assert!(
+            result
+                .coverage
+                .distinct_invariants_checked
+                .iter()
+                .any(|x| x == inv),
+            "missing invariant {inv} from checked list"
+        );
+    }
+    assert!(result.coverage.evidence_bytes > 0);
+    assert!(
+        !result.boundary.real_exercised_operations.is_empty()
+            && !result.boundary.reference_model_expectations.is_empty()
+            && !result.boundary.external_stand_ins.is_empty(),
+        "boundary must explicitly separate real exercised SQLite ops, reference expectations, and controlled stand-ins"
+    );
+
+    eprintln!(
+        "[tear-2382 positive-control] schedules={} transitions={} reached_states={} op_kinds={} duration_ms={} evidence_bytes={}",
+        result.coverage.schedules_explored,
+        result.coverage.transitions_executed,
+        result.coverage.reached_states,
+        result.coverage.distinct_operation_kinds.len(),
+        result.coverage.duration_ms,
+        result.coverage.evidence_bytes
+    );
+}
+
+#[test]
+fn tear_2382_negative_control_stale_generation_bypass_minimized_and_replayed() {
+    use decapod::core::tear_pilot::{
+        INV_NO_STALE_GEN_MUTATION, TEAR_PILOT_TOKEN_PREFIX, TearAssuranceDisposition,
+        TearExplorationConfig, TearFaultInjection, TearReplayToken, TearRunBounds,
+        replay_from_token, run_custody_exploration,
+    };
+
+    let mut cfg = TearExplorationConfig::canonical_custody_pilot("8fd6a0de1", 2382_0002);
+    cfg.fault_injection = TearFaultInjection::BypassStaleGenerationFence;
+    cfg.bounds = TearRunBounds {
+        max_schedules: 20,
+        max_steps_per_schedule: 12,
+        max_shrink_trials: 64,
+        time_budget_ms: 120_000,
+    };
+
+    let result = run_custody_exploration(&cfg);
+    assert_eq!(
+        result.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+    assert!(!result.is_exhaustive_proof);
+    assert!(!result.grants_validation_readiness);
+
+    let ce = result
+        .counterexample
+        .as_ref()
+        .expect("counterexample must be populated");
+    assert_eq!(ce.violated_invariant_id, INV_NO_STALE_GEN_MUTATION);
+    assert!(
+        ce.minimized_step_count <= ce.original_step_count,
+        "minimized trace ({}) must be <= original failing trace ({})",
+        ce.minimized_step_count,
+        ce.original_step_count
+    );
+    assert!(
+        ce.minimized_step_count <= 4,
+        "expected delta-debugging minimizer to shrink stale-gen bypass to <= 4 ops, got {}: {:?}",
+        ce.minimized_step_count,
+        ce.minimized_operations
+    );
+    assert!(ce.reproduced_on_fresh_replay);
+    assert!(ce.replay_token.token.starts_with(TEAR_PILOT_TOKEN_PREFIX));
+
+    // Independently decode and replay the token in a brand-new isolated disposable SQLite store.
+    let decoded = TearReplayToken::decode(&ce.replay_token.token).expect("decode replay token");
+    assert_eq!(decoded.digest_sha256, ce.replay_token.digest_sha256);
+    assert_eq!(decoded.minimized_operations, ce.minimized_operations);
+
+    let replayed = replay_from_token(&ce.replay_token.token, &cfg.boundary)
+        .expect("exact replay in fresh disposable store succeeds");
+    assert_eq!(
+        replayed.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+    let replayed_ce = replayed
+        .counterexample
+        .as_ref()
+        .expect("replayed counterexample present");
+    assert_eq!(replayed_ce.violated_invariant_id, ce.violated_invariant_id);
+    assert_eq!(replayed_ce.before_state, ce.before_state);
+    assert_eq!(replayed_ce.after_state, ce.after_state);
+}
+
+#[test]
+fn tear_2382_negative_control_duplicate_owner_and_dropped_unknown_receipt_replay() {
+    use decapod::core::tear_pilot::{
+        INV_SINGLE_CUSTODY_OWNER, INV_TRUTHFUL_UNKNOWN_OUTCOME, TearAssuranceDisposition,
+        TearExplorationConfig, TearFaultInjection, TearRunBounds, replay_from_token,
+        run_custody_exploration,
+    };
+
+    // 1. Duplicate primary custody owner fault -> caught, minimized, replayed.
+    let mut dup_cfg = TearExplorationConfig::canonical_custody_pilot("8fd6a0de1", 2382_0003);
+    dup_cfg.fault_injection = TearFaultInjection::AllowDuplicateCustodyOwner;
+    dup_cfg.bounds = TearRunBounds {
+        max_schedules: 10,
+        max_steps_per_schedule: 10,
+        max_shrink_trials: 64,
+        time_budget_ms: 120_000,
+    };
+    let dup_res = run_custody_exploration(&dup_cfg);
+    assert_eq!(
+        dup_res.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+    let dup_ce = dup_res.counterexample.as_ref().expect("dup counterexample");
+    assert_eq!(dup_ce.violated_invariant_id, INV_SINGLE_CUSTODY_OWNER);
+    assert!(dup_ce.minimized_step_count <= 2);
+    assert!(dup_ce.reproduced_on_fresh_replay);
+    let dup_replay =
+        replay_from_token(&dup_ce.replay_token.token, &dup_cfg.boundary).expect("replay dup");
+    assert_eq!(
+        dup_replay.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+
+    // 2. Dropped UNKNOWN receipt on crash -> caught, minimized, replayed.
+    let mut crash_cfg = TearExplorationConfig::canonical_custody_pilot("8fd6a0de1", 2382_0004);
+    crash_cfg.fault_injection = TearFaultInjection::DropUnknownReceiptOnCrash;
+    crash_cfg.bounds = TearRunBounds {
+        max_schedules: 10,
+        max_steps_per_schedule: 10,
+        max_shrink_trials: 64,
+        time_budget_ms: 120_000,
+    };
+    let crash_res = run_custody_exploration(&crash_cfg);
+    assert_eq!(
+        crash_res.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+    let crash_ce = crash_res
+        .counterexample
+        .as_ref()
+        .expect("crash counterexample");
+    assert_eq!(crash_ce.violated_invariant_id, INV_TRUTHFUL_UNKNOWN_OUTCOME);
+    assert!(crash_ce.minimized_step_count <= 3);
+    assert!(crash_ce.reproduced_on_fresh_replay);
+    let crash_replay =
+        replay_from_token(&crash_ce.replay_token.token, &crash_cfg.boundary).expect("replay crash");
+    assert_eq!(
+        crash_replay.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+}
+
+#[test]
+fn tear_2382_adverse_fail_closed_controls_and_staleness() {
+    use decapod::core::tear_pilot::{
+        TearAssuranceDisposition, TearDeterminismBoundary, TearExplorationConfig, TearReplayToken,
+        TearRunBounds, discover_tear_capability, evaluate_result_freshness, parse_tear_cli_output,
+        replay_from_token, run_custody_exploration,
+    };
+
+    let clean_boundary = TearDeterminismBoundary::decapod_local_custody_pilot();
+
+    // 1. Empty stdout NEVER infers success -> InconclusiveOrUnsupported.
+    let (disp, reasons) = parse_tear_cli_output(Some(0), false, "", "", &clean_boundary);
+    assert_eq!(disp, TearAssuranceDisposition::InconclusiveOrUnsupported);
+    assert!(reasons.iter().any(|r| r.contains("TEAR_EMPTY_OUTPUT")));
+
+    // 2. Timed-out exploration -> InconclusiveOrUnsupported.
+    let (disp, reasons) = parse_tear_cli_output(
+        Some(0),
+        true,
+        r#"{"verdict":"pass","runs":50}"#,
+        "",
+        &clean_boundary,
+    );
+    assert_eq!(disp, TearAssuranceDisposition::InconclusiveOrUnsupported);
+    assert!(
+        reasons
+            .iter()
+            .any(|r| r.contains("TEAR_EXPLORATION_TIMED_OUT"))
+    );
+
+    // 3. Exit 0 with zero trials / unverified model -> InconclusiveOrUnsupported.
+    let (disp, reasons) = parse_tear_cli_output(
+        Some(0),
+        false,
+        r#"{"verdict":"pass","runs":0}"#,
+        "",
+        &clean_boundary,
+    );
+    assert_eq!(disp, TearAssuranceDisposition::InconclusiveOrUnsupported);
+    assert!(
+        reasons
+            .iter()
+            .any(|r| r.contains("TEAR_UNVERIFIED_OR_ZERO_TRIALS"))
+    );
+
+    // 4. Upstream exit 2 (unknown/BOUNDED) -> InconclusiveOrUnsupported; exit 3 -> InfrastructureOrUsageFailure.
+    let (disp2, _) = parse_tear_cli_output(
+        Some(2),
+        false,
+        r#"{"verdict":"unknown"}"#,
+        "",
+        &clean_boundary,
+    );
+    assert_eq!(disp2, TearAssuranceDisposition::InconclusiveOrUnsupported);
+    let (disp3, _) = parse_tear_cli_output(Some(3), false, "", "bad flag", &clean_boundary);
+    assert_eq!(
+        disp3,
+        TearAssuranceDisposition::InfrastructureOrUsageFailure
+    );
+
+    // 5. Upstream exit 0 with runs > 0 -> BoundedExplorationNoCounterexample; exit 1 with counterexample -> CounterexampleObserved.
+    let (disp0, _) = parse_tear_cli_output(
+        Some(0),
+        false,
+        r#"{"verdict":"pass","runs":50}"#,
+        "",
+        &clean_boundary,
+    );
+    assert_eq!(
+        disp0,
+        TearAssuranceDisposition::BoundedExplorationNoCounterexample
+    );
+    let (disp1, _) = parse_tear_cli_output(
+        Some(1),
+        false,
+        r#"{"verdict":"fail","replay_token":"tpbt1_demo"}"#,
+        "",
+        &clean_boundary,
+    );
+    assert_eq!(disp1, TearAssuranceDisposition::CounterexampleObserved);
+
+    // 6. Uncontrolled external effect -> MUST refuse exact-replay claims everywhere.
+    let mut leaky_boundary = clean_boundary.clone();
+    leaky_boundary
+        .uncontrolled_external_effects
+        .push("live_hosted_cloud_http_egress".to_string());
+    let (disp_leaky, reasons_leaky) = parse_tear_cli_output(
+        Some(0),
+        false,
+        r#"{"verdict":"pass","runs":50}"#,
+        "",
+        &leaky_boundary,
+    );
+    assert_eq!(
+        disp_leaky,
+        TearAssuranceDisposition::InconclusiveOrUnsupported
+    );
+    assert!(
+        reasons_leaky
+            .iter()
+            .any(|r| r.contains("UNCONTROLLED_EXTERNAL_EFFECTS_PRESENT"))
+    );
+
+    let mut leaky_cfg = TearExplorationConfig::canonical_custody_pilot("8fd6a0de1", 2382_0005);
+    leaky_cfg.boundary = leaky_boundary.clone();
+    let leaky_run = run_custody_exploration(&leaky_cfg);
+    assert_eq!(
+        leaky_run.disposition,
+        TearAssuranceDisposition::InconclusiveOrUnsupported
+    );
+    assert!(
+        leaky_run
+            .rejection_reasons
+            .iter()
+            .any(|r| r.contains("UNCONTROLLED_EXTERNAL_EFFECTS_PRESENT"))
+    );
+
+    // 7. Stale / changed candidate SHA, model digest, seed, or scheduler -> StaleOrInapplicable.
+    let mut fresh_cfg = TearExplorationConfig::canonical_custody_pilot("8fd6a0de1", 2382_0006);
+    fresh_cfg.bounds = TearRunBounds {
+        max_schedules: 2,
+        max_steps_per_schedule: 8,
+        max_shrink_trials: 16,
+        time_budget_ms: 120_000,
+    };
+    let fresh_res = run_custody_exploration(&fresh_cfg);
+    assert_eq!(
+        fresh_res.disposition,
+        TearAssuranceDisposition::BoundedExplorationNoCounterexample
+    );
+
+    let (same_disp, _) = evaluate_result_freshness(
+        &fresh_res,
+        &fresh_cfg.candidate_sha,
+        &fresh_cfg.model_digest,
+        fresh_cfg.seed,
+        &fresh_cfg.scheduler,
+    );
+    assert_eq!(
+        same_disp,
+        TearAssuranceDisposition::BoundedExplorationNoCounterexample
+    );
+
+    for (cand, model, seed, sched, expected_code) in [
+        (
+            "deadbeef0",
+            fresh_cfg.model_digest.as_str(),
+            fresh_cfg.seed,
+            fresh_cfg.scheduler.as_str(),
+            "CANDIDATE_SHA_DRIFT",
+        ),
+        (
+            fresh_cfg.candidate_sha.as_str(),
+            "drifted-model-digest",
+            fresh_cfg.seed,
+            fresh_cfg.scheduler.as_str(),
+            "MODEL_DIGEST_DRIFT",
+        ),
+        (
+            fresh_cfg.candidate_sha.as_str(),
+            fresh_cfg.model_digest.as_str(),
+            fresh_cfg.seed + 1,
+            fresh_cfg.scheduler.as_str(),
+            "SEED_DRIFT",
+        ),
+        (
+            fresh_cfg.candidate_sha.as_str(),
+            fresh_cfg.model_digest.as_str(),
+            fresh_cfg.seed,
+            "different-scheduler-v2",
+            "SCHEDULER_DRIFT",
+        ),
+    ] {
+        let (stale_disp, drift) = evaluate_result_freshness(&fresh_res, cand, model, seed, sched);
+        assert_eq!(stale_disp, TearAssuranceDisposition::StaleOrInapplicable);
+        assert!(
+            drift.iter().any(|d| d.contains(expected_code)),
+            "expected {expected_code}, got {drift:?}"
+        );
+    }
+
+    // 8. Missing pinned `tear` CLI binary fails closed as InfrastructureOrUsageFailure.
+    let missing_bin = discover_tear_capability(Some(Path::new("/nonexistent/pinned/tear")));
+    assert!(!missing_bin.available);
+    assert_eq!(
+        missing_bin.disposition,
+        TearAssuranceDisposition::InfrastructureOrUsageFailure
+    );
+
+    // 9. Corrupted replay token fails closed; replay under leaky boundary refuses exact-replay claim.
+    assert!(TearReplayToken::decode("tpbt1_decapod_00.deadbeefdeadbeef").is_err());
+    let valid_token = TearReplayToken::build(&fresh_cfg, vec![0], vec![]).expect("build token");
+    let leaky_replay = replay_from_token(&valid_token.token, &leaky_boundary)
+        .expect("leaky replay returns result");
+    assert_eq!(
+        leaky_replay.disposition,
+        TearAssuranceDisposition::InconclusiveOrUnsupported
+    );
+}

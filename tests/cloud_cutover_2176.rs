@@ -852,6 +852,14 @@ fn new_worktree_from_cloud_branch_inherits_cloud_custody_and_non_cutover_local_f
         !capacity.gc_invoked,
         "Cloud cutover must preserve Local custody"
     );
+    assert_eq!(
+        capacity.gc_outcome,
+        decapod::core::workspace_capacity::AdmissionGcOutcome::NotInvoked
+    );
+    assert_eq!(
+        capacity.retry_disposition,
+        decapod::core::workspace_capacity::AdmissionRetryDisposition::ReconcileAcceptedCheckout
+    );
     assert!(status.git.in_worktree);
     let inherited_wt = status
         .git
