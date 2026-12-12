@@ -1141,6 +1141,11 @@
       "id": "workspace-task-budget-v01850-spec-reviews",
       "summary": "Record v0.185.0 canonical spec reviews against origin/master",
       "input_digest": "sha256:df005c2c21e9017fc0d3ef17511af9b04c70fc2d84a42016dfb07d237901ec1c"
+    },
+    {
+      "id": "cp-2333-1a8be266e78a-Reconcile accepted master",
+      "summary": "Reconcile accepted master for #2333 against accepted master 1a8be266e78a",
+      "input_digest": "sha256:241c3b5ff8691f9697a006c9498a589aa67ce36b36bd979c235906451ec53d89"
     }
   ],
   "intents": {

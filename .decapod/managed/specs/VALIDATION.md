@@ -3046,8 +3046,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9bc9393001ad244dbc36dda876a6a70f56e51bd0c944fc76f565925a82164dc5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `cbf28c6f951641b28904bae5ad06056848e9291659885aec47fb195a9f1ebd31`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3237,3 +3237,20 @@ The fixture compares a clean integrated standalone clone with clones
 holding a private reference, an annotated tag absent from the canonical
 ref inventory, and a commit visible only in another branch's reflog.
 Only the clean clone is retired.
+
+### Historical standalone integration regression
+
+The fixture rebases a two-commit change from a no-local clone while retaining
+separate object stores. It checks removal of the whole eligible clone and
+persistence of its reclamation receipt. A second case changes whitespace
+in an otherwise similar squash and verifies that the unique checkout remains.
+### Recoverable standalone Git index regression
+
+The disposable clone fixture stages 1,016 deletions and leaves the same
+paths on disk. Reclamation removes the exact clone and retains its
+original index. The same overlap with one different file preserves the
+second clone and its unique bytes.
+
+## Native snapshot references under concurrent work (#2325)
+
+The native execution integration fixture advances an unrelated remote-tracking ref during real bundle preparation, then separately advances a tag and the accepted target. All existing bounded snapshot, material-identity and fail-closed checks continue to run.
