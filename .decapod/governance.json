@@ -1376,6 +1376,11 @@
       "id": "cp-2331-2b65e44ee925-Refresh v0.186.0 projections",
       "summary": "Refresh v0.186.0 projections for #2331 against accepted master 2b65e44ee925",
       "input_digest": "sha256:7d71d8388851cb116a8b2d88fb390abfca8501e54d45ace843cd7994243d08f5"
+    },
+    {
+      "id": "cp-2331-2b65e44ee925-Bind reviewed v0.186.0 projections",
+      "summary": "Bind reviewed v0.186.0 projections for #2331 against accepted master 2b65e44ee925",
+      "input_digest": "sha256:b675a573625f509be4b2d443a7d3024c1ebc84611b7287dc06b1ce4fc85a39a5"
     }
   ],
   "intents": {
@@ -1422,33 +1427,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 2b65e44ee925. They match after excluding generated attestations.",
+          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
           "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "1d5624bfa6a7fa725734d3c2eb77efeb18db01d841bfc0f337acf6add4ae2f12",
+          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
           "spec_material_hash": "494fea0cbeb65635708b5f293ff2746dad1869a4e901b9b8c1f70c032b4fa18e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 2b65e44ee925. They match after excluding generated attestations.",
+          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
           "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "1d5624bfa6a7fa725734d3c2eb77efeb18db01d841bfc0f337acf6add4ae2f12",
+          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
           "spec_material_hash": "cc31c8457e09cc21a26e91235d9b611e183be3d5e5e7af536c736d2ea6f459f8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 2b65e44ee925. They match after excluding generated attestations.",
+          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
           "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "1d5624bfa6a7fa725734d3c2eb77efeb18db01d841bfc0f337acf6add4ae2f12",
+          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
           "spec_material_hash": "b166b4df6ee6d2f1cbf291fc0a4580ff50f68a1f18118188e8e9352c7ba1126c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2331 before and after integration with 2b65e44ee925. They match after excluding generated attestations.",
+          "reason": "Reviewed the v0.186.0 pin and manifest refresh. The integrated snapshot specifications and implementation are unchanged by this update.",
           "reviewed_code_fingerprint": "0f134d3e22f17c6e603d2cf6cf9921c9d1ca7792db9ffab639d3c0a9549d05e7",
-          "reviewed_diff_fingerprint": "1d5624bfa6a7fa725734d3c2eb77efeb18db01d841bfc0f337acf6add4ae2f12",
+          "reviewed_diff_fingerprint": "7ce62fe9330bddeede28dd8aeaa136d96cc246021cdc9581654f44ad4b200584",
           "spec_material_hash": "59c6d4e1f20942e892a9d418b892c46c5110c0a0608778af809c3afe7cf5d3e9"
         }
       ],
@@ -1460,7 +1465,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797061650Z"
+      "updated_at": "1797062327Z"
     },
     "trajectory": {
       "active_boundaries": [
