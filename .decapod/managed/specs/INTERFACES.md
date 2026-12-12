@@ -28,6 +28,12 @@
 - **Merge preflight diagnostics (`src/decapod/core/workspace.rs::check_merge_conflicts_for_branch`, `src/decapod/core/workspace_reconcile.rs::format_preflight_conflict_error`)**: Emits exact immutable `head` and `base` commit SHAs alongside typed conflict lines (`managed_spec_projection`, `authored_spec_review`, `managed_spec_manifest`, `governance_lineage`, `reviewed_configuration`, `source_conflict`, `manual_review`) and surfaces `decapod workspace reconcile --apply` when all conflicts are projection-only.
 - **Verification (`tests/unit/core/workspace_tests.rs`, `tests/merged_governance_journal_1780.rs`)**: Covers all six conflict families, zero object/index/worktree mutation (including linked worktrees with spaces), disjoint vs overlapping 3-way managed spec merge, two-workstream accepted-merge recovery with `verify-checkpoints` proof and `STALE_SPEC_REVIEW` surfacing, refusal without mutation on authored spec overlap and `.decapod/config.toml` conflicts, and concurrent accepted-base advance detection.
 
+## Hosted Lease Renewal & Heartbeat Preflight Contract (#2336)
+
+- **CLI & Rust dispatch contract (`src/decapod/core/todo.rs`, `src/decapod/core/cloud_workspace.rs`)**: `decapod todo renew --id <id> [--agent <actor>] [--lease-seconds <60..=86400>] [--heartbeat]` under `[repo].backend = "cloud"` dispatches through `dispatch_cloud_renew` before `CloudTodoStoreFactory::build`, validating actor identity and TTL (`validate_cloud_renew_inputs`) and checking `CloudCustodyStore::has_custody_candidate` before `DactylProofControlTransport::from_context`.
+- **Fail-closed error contract**: Unbound or mismatched checkouts return `DecapodError::ValidationError("CLOUD_CUSTODY_UNBOUND: ...")` deterministically without external transport, online authentication, hosted task-store construction, or `.decapod/data/decapod.db` creation; compatible local custody bindings continue to require live Cloud authentication, exact routed `project_id` lookup, and fencing-generation verification.
+- **Verification (`tests/cloud_cli_boundary.rs`)**: `production_cli_dispatch_uses_remote_store_and_never_local_sqlite` and `hosted_renewal_preflight_rejects_mismatched_binding_and_preserves_auth_for_bound_candidate` cover unbound `renew` and `renew --heartbeat`, mismatched actor/repository bindings, zero `CloudTodoStoreFactory::build` calls, zero SQLite initialization, and live Cloud auth progression for compatible local custody records.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3127,7 +3133,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d580f7c67920538d01d3db62d584c9d452783df0f5883e5cb80d91e1c6244fc7`
+- Repository signal fingerprint: `aabaf1e80beb505cc9f0d1f2d714e5d8ff2df482603e3a3e189b9ee7cd4ac848`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
