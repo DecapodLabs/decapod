@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1797048105Z",
-  "repo_signal_fingerprint": "1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39",
+  "generated_at": "1797051051Z",
+  "repo_signal_fingerprint": "1f50a6fe1651a2869cc4f111d0aa6516b75b5662abd44b1bb72f100b5aa6969d",
   "declared_capabilities": [
     "agent-helper",
     "authentication",
@@ -17,7 +17,7 @@
   ],
   "capability_definition_version": "1.0.0",
   "config_input_hash": "08c5ddaa29e52aae8a02351fe9f4c2ba6e9f312316b4d4457ae57887756cb5a5",
-  "spec_input_hash": "39a827a1ec20522a7c6c4aa8cbfdc4f432245bf8c8ba7995512ef956a1f60a91",
+  "spec_input_hash": "9c249cd6ee07d4203536cfa9e1f8a5dc1979c36cf0b346984c87fae5837eca2d",
   "decapod_release": "0.185.0",
   "entrypoints": [
     {
@@ -49,49 +49,49 @@
     {
       "path": ".decapod/managed/specs/README.md",
       "template_hash": "7b7ee040acf40cbb240994357bb46b4c608dad1dec8fc9c51f3f33ac4372a680",
-      "content_hash": "916e137489e7cd4f52463f1fed9d9c4f4aaad21b97bb6616f297cb85a537abba",
+      "content_hash": "2e5f9ad996a2db2568f132b790a5f02b46e1ba0cac471f4a17f59ad2507198a0",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/INTENT.md",
       "template_hash": "8ffe828e95333b30b8996d0f4e92026b4da248cfddd11ae9b469c191c9cdce77",
-      "content_hash": "e667865613f27373bf8628950b8e88d0340436057129824a82c9796fffa599e6",
+      "content_hash": "5e755dd757a57485f142be92ca1eca1798b25365edb45f05870371f233ecc889",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/ARCHITECTURE.md",
       "template_hash": "9c28fd9b2a670188295745c44eebe55b08fd385f330e24ee00f6802984e531a4",
-      "content_hash": "9c06c64be1bf4e81bdabda03eb4ab799ec36775cb167314d89ff94b53bebe84f",
+      "content_hash": "e7164fd9f53cd96128b0ba8425002e55ebef181bfa8a243d12db78f1d8c4df43",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/INTERFACES.md",
       "template_hash": "9c0a3212e52b599fe76b8747da869666f25710115c491adcb8a323782f13c099",
-      "content_hash": "4b0717f491c783ffe55334e898a47d99bd499e238118547038920e6c663d9ab4",
+      "content_hash": "e7c5bfdcbeaade97b80fda8b435a53bed3ceede6705728494812113d3d2a1b2d",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/VALIDATION.md",
       "template_hash": "517a57be410d28c2a061bcb46e1d223fb7fe8d18ec4909d6cba6a65c366bb8fd",
-      "content_hash": "d0ee0202850148c2ea65cc308c5f22823b4ce30eca3e916c0a9d2b0923c55af3",
+      "content_hash": "32c3ceadb7ed9cfea93374122265cf288a0e0d0fb2e5fe6b28d84dd655ddbf0a",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/SEMANTICS.md",
       "template_hash": "814c548219fb30bcdf75451acc28124663013ac380d729fc52beade116dc21b7",
-      "content_hash": "69948bbe4bbdec44f1b1aae904ce5c396bce57dc214592132220c599c9a92212",
+      "content_hash": "84dfabd0d3f2d184139fec1e4829c99c1bda91a2c52afeaca709726a319fa923",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/OPERATIONS.md",
       "template_hash": "c7029ce7a770fc58bf5487e47be0a5dbc053a612fca1cac7dc986c49c1fc5cc7",
-      "content_hash": "4c1fe7ab91658ecf650662ad1cf5416eb19a1ec5cf42160edae8bad3c3837cbf",
+      "content_hash": "32dd643cc1b0f86924f394945edef3b23df43244eaa67cbae51ea1780465ba6c",
       "fingerprint": ""
     },
     {
       "path": ".decapod/managed/specs/SECURITY.md",
       "template_hash": "b685076534aab1ce5393cbc9e5ee065dc75c88f73d63153e0c765a7ad4f49e84",
-      "content_hash": "02aaf92491a1c8e25931d177e33114a640911cc297d50f7dae165b3fdc31c8c5",
+      "content_hash": "ae230be17d8091cbcdf0b0a9d2bf86e892005ddeb270e2d53c517538a0f851f8",
       "fingerprint": ""
     }
   ]

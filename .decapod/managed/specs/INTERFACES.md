@@ -12,6 +12,15 @@
   - Tear pilot (`#2382`): `TEAR_PILOT_SCHEMA`, `TEAR_PILOT_TOKEN_PREFIX` (`"tpbt1_decapod_"`), `TearDeterminismBoundary`, `TearExplorationConfig`, `TearReplayToken::{build, decode}`, `compute_custody_model_digest`, `discover_tear_capability`, `parse_tear_cli_output`, `evaluate_result_freshness`, `run_custody_exploration`, and `replay_from_token`.
 - **Verification suites (`tests/unit/core/proof_tests.rs`, `tests/unit/plugins/verify_tests.rs`, `tests/concurrency_state_machine_2174.rs`)**: Proves all 6 Anneal/Tear bridge mappings, side-by-side SQLite non-conflation, live Tear counterexample persist -> inspect -> `tpbt1_decapod_` replay, unified commit/tree/spec/model/toolchain drift invalidation, 7-case Anneal qualification, `#2382` Tear positive/negative/adverse controls, and unconfigured repo orthogonality in existing cataloged test targets.
 
+## Zero-Write Read-Only Observability RPC & Snapshot Storage Contracts (#2247)
+
+- **Process, stdin, HTTP, and library RPC surfaces (`src/decapod/lib.rs`)**:
+  - Preserves the exact `RpcResponse` JSON envelope, CLI parity with `decapod observe <subcommand>`, and fail-closed refusals (cross-scope `CROSS_SCOPE_DENIED`, untrusted branch policy, and invalid/unsupported `[repo].backend` config) across all 8 operations in `ALLOWLISTED_OBSERVE_RPC_OPS` while guaranteeing zero filesystem creation or modification on cold, warm, and active-WAL Local repositories.
+- **Internal storage primitives (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`)**:
+  - Exports `StorageLock::acquire_existing_shared_readonly(db_path, timeout) -> Result<Option<StorageLock>, DecapodError>` and `db::{ReadonlySnapshotConnection, db_connect_readonly_snapshot_bounded}` for physically zero-write read-only queries over live WAL SQLite datastores through the Dactyl `AccessMode::ReadOnly` seam.
+- **Integration verification (`tests/observability_projections.rs`)**:
+  - `issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_writes` asserts byte-identity across all non-Git files (including `decapod.db`, `decapod.db-wal`, `decapod.db-shm` offset 104, `migrations/catalog.json`, `version_counter.json`, and absence of `decapod.db.lock` / `traces.jsonl`) across cold checkouts (`--op` and `--stdin`), warm checkouts (`--op`, `--stdin`, `execute_library_rpc`, and CLI parity), active uncheckpointed WAL writers (confirming live WAL event visibility), and fail-closed cross-scope and unsupported-backend refusals.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3111,7 +3120,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1175114306b5f4a80743a60be4baafe523898026880a70df3d08d3491f184a39`
+- Repository signal fingerprint: `1f50a6fe1651a2869cc4f111d0aa6516b75b5662abd44b1bb72f100b5aa6969d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
