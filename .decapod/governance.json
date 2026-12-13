@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
+    "accepted_commit": "cb09046fcdef12e54dbab43030ac5853f85c1316",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1370,136 +1370,110 @@
     }
   },
   "change": {
-    "id": "change_01M9D41BJ3JZENNFNKE38GZNBQ",
-    "base_commit": "a7b0b636ac48cfd304b7e6243c9c72f5134f33e3",
+    "id": "change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
+    "base_commit": "cb09046fcdef12e54dbab43030ac5853f85c1316",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:dactyl-v026-consumer-qualification-166-168": {
-      "statement": "Decapod pins dactyl-db =0.26.0 from crates.io, maps all 12 portable #166/#168 error codes into typed refusals with retry_safe=false and zero raw SQL/HTTP advice, preserves read-only atomic() snapshot coherence without torn reads, and qualifies bounded graph, stream-sequence, pagination, and missing-ref behavior through real CLI/RPC dispatch while keeping live hosted Cloud round-trips honestly separated as pending.",
-      "falsifier": "Cargo.toml/Cargo.lock fails crates.io SHA-256 pinning, any of the 12 portable #166/#168 error codes degrades to generic ServiceUnavailable or leaks raw DB/HTTP advice, read-only atomic() observes a torn read across paired writes, or Local qualification falsely claims live hosted Cloud verification.",
+    "claim-2128-cli-regression": {
+      "statement": "Real-binary CLI regression proves ordinary decapod validate stops at aggregate PROOF_HOOK_FAILED while qa verify recover surfaces the recovery child's distinct prerequisite failure without leaking paths or tool names.",
+      "falsifier": "Ordinary validate does not stop at PROOF_HOOK_FAILED or scoped recovery fails to report the distinct prerequisite blocker safely.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_resilience_2163.rs",
-        "tests/dactyl_consumer_qualification_166_168.rs",
-        "tests/release_dependency_policy.rs"
+        "tests/recovery_workflows_1956_1957.rs::scoped_recovery_reports_the_exact_readiness_gate"
+      ]
+    },
+    "claim-2128-recover-fallback": {
+      "statement": "qa verify recover surfaces SAFE_READINESS_GATE_LABELS only from structured READINESS_BLOCKED blockers as fallback when no precise leaf blocker exists, and never from free-form child detail or stderr.",
+      "falsifier": "A free-form READINESS_GATE_* string in blocker detail/stderr is surfaced, or a precise leaf blocker (including READINESS_GATE_OVERRIDE_UNSUPPORTED) is suppressed or displaced.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/plugins/verify_tests.rs::scoped_recovery_gate_comes_from_structured_blockers"
+      ]
+    },
+    "claim-2128-structured-gate": {
+      "statement": "Opaque READINESS_BLOCKED blockers carry a typed ReadinessGate failure_gate code without exposing private diagnostic text.",
+      "falsifier": "An opaque readiness failure emits READINESS_BLOCKED without failure_gate or leaks raw error detail into safe diagnostics.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/tests.rs::late_verdict_write_failure_revokes_readiness_and_pr_instructions"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "d26-00-init-gov",
-      "summary": "chore(governance): initialize checkpointed PR governance journal for dactyl-db 0.26.0 qualification (#2277)",
-      "input_digest": "sha256:45004a59936f41d38fd576f7fe32189e2ac536b68daf1d1adb614aa599489c09",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-00-govern-init",
+      "summary": "chore(govern): initialize approved plan, claims, and trajectory for #2128",
+      "input_digest": "sha256:0323e8868ae090354010fd1c4c5efe801254d98cf0d688ea421ed129eab85ff1"
     },
     {
-      "id": "d26-22-spec-reviews",
-      "summary": "chore(governance): bind Living Spec reviews for signed v0.182.5 (#166/#168/#2277)",
-      "input_digest": "sha256:8c289ea189553851444398b6bd3837d982f06362914ebe09036d6989d401242d",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-22-final-govern",
+      "summary": "chore(govern): record claims, verification trajectory, canonical spec reviews, and final checkpoint for #2128",
+      "input_digest": "sha256:b1f234422d0a47c7d755e0f6b6237a0609d83c9d1501646f81bd2a936d0fff86"
     },
     {
-      "id": "d26-23-merge-pr2327",
-      "summary": "Merge origin/master (PR #2327) and refresh Living Spec attestations",
-      "input_digest": "sha256:65e08f299599f350e8bbd874c5998fabc3dae8c58f3e4b9eb4b3e79838d79524",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-merge-aa0f2f0f1",
+      "summary": "merge: reconcile origin/master (aa0f2f0f1 #2365) into #2128 with checkpoint",
+      "input_digest": "sha256:3853cb0711b66121f27250cad523318c7477b1d2c5803d9d2b55cf0b3958dac9"
     },
     {
-      "id": "d26-24-spec-reviews-post-2327",
-      "summary": "chore(governance): bind Living Spec reviews after integrating PR #2327",
-      "input_digest": "sha256:0abd913f2d9068ad72098de33db348720b8a615306066bbf1fd4529006b02410",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-post-merge-reviews",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2128",
+      "input_digest": "sha256:3a08940a32d9ce178834ff15d86c19b98f7b9f2ff35420251b8d0d8c3b6ffbe5"
     },
     {
-      "id": "d26-25-merge-v01826",
-      "summary": "Merge origin/master (release v0.182.6)",
-      "input_digest": "sha256:87614f103a842bd1c97916e504eaacff585cf415e65d9be814d1773b7d294d9c",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-merge-0d3b5f14a",
+      "summary": "merge: reconcile origin/master (v0.184.1 0d3b5f14a #2370) into #2128 with checkpoint",
+      "input_digest": "sha256:4a77678c76cf179ee99ba8322a256b5d31651db0a112f4356ff8a904e800f7be"
     },
     {
-      "id": "d26-39-spec-reviews-v01826",
-      "summary": "chore(governance): bind Living Spec reviews for signed v0.182.6 (#166/#168/#2277)",
-      "input_digest": "sha256:5e0641c506bab4dea4343711fa989a10afc8d230d607a71cd9da996dd2eba2a1",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-post-v01841-reviews",
+      "summary": "chore(govern): record post-v0.184.1 canonical spec reviews for #2128",
+      "input_digest": "sha256:1f8b65cf4957b36beb00491fe34a4dbe4dfd741f9e03392f82b77fb92306b01b"
     },
     {
-      "id": "d26-40-merge-pr2334",
-      "summary": "Merge origin/master (PR #2334) and refresh Living Spec attestations",
-      "input_digest": "sha256:73c9dbbaf8681e972f6ec66863e68363ccb21d1ace9a9aefbdbef4bd634f05ee",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-v01841-reviews",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.184.1 projections (#2128)",
+      "input_digest": "sha256:f56f023b195ded5091dec57831fd93b6fe22883fdccf215c84020bfa4b1c772c"
     },
     {
-      "id": "d26-41-spec-reviews-post-2334",
-      "summary": "chore(governance): bind Living Spec reviews after integrating PR #2334",
-      "input_digest": "sha256:a659b1162df31838b891512cfb6e5de8a2ed591888cf4e90ccc8e85ba7d0c0ef",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-merge-8fd6a0de1",
+      "summary": "merge: reconcile origin/master (v0.185.0 8fd6a0de1 #2376) into #2128 with checkpoint",
+      "input_digest": "sha256:d34885b6d684462bcd361ecc20390d3058661317ee66da0d698c915694e257ad"
     },
     {
-      "id": "d26-42-merge-v01850",
-      "summary": "merge: reconcile origin/master (v0.185.0) and refresh Living Spec attestations",
-      "input_digest": "sha256:29d1e09773731b52c3ab8cb8b601c53e2d9639230603c1e123849d99f542f3b7",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-v01850-reviews",
+      "summary": "chore(govern): record canonical spec reviews after v0.185.0 reconciliation (#2128)",
+      "input_digest": "sha256:d07296b252b547160daa7b662bdd0bd82221b099e467fc21ae7d0e7daf312f73"
     },
     {
-      "id": "d26-46-spec-reviews-v01850",
-      "summary": "chore(governance): bind canonical Living Spec reviews after integrating v0.185.0",
-      "input_digest": "sha256:96e46eb2fa801618d11d7dc077f58c622da2cdbd92047bdc873916810afac935",
-      "proof_refs": [
-        "tests/dactyl_consumer_qualification_166_168.rs"
-      ]
+      "id": "cp-2128-v01850-post-df-reviews",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.185.0 Dockerfile pin (#2128)",
+      "input_digest": "sha256:f6e44d06fb8f4cbfc160fb72443339c6c5e68d78856e62c0ed24425af8c526cd"
     },
     {
-      "id": "cp-2338-adb929b55562-reconcile",
-      "summary": "Reconcile accepted master for #2338 against accepted master adb929b55562",
-      "input_digest": "sha256:ce444b7766f4858c272f3a96952a6f1dbb7b1bd33d4c3ffd477a962681132dbf"
+      "id": "cp-2373-adb929b55562-reconcile",
+      "summary": "Reconcile accepted master for #2373 against accepted master adb929b55562",
+      "input_digest": "sha256:090c1069d6c94cb904c218f613d559dac978a3c6b4f346d38c55b63163da8f6c"
     },
     {
-      "id": "cp-2338-adb929b55562-bind-specs",
-      "summary": "Bind reviewed specifications for #2338 against accepted master adb929b55562",
-      "input_digest": "sha256:3676dd07853d149bb1ae09f1d4dfc17334bbc3dd476aa2a05ee9cec4735fcdff"
+      "id": "cp-2373-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2373 against accepted master adb929b55562",
+      "input_digest": "sha256:dbaf8402747207e0175a9add9c453c41e045ffe52beb230b0ecd2455676db2f7"
     },
     {
-      "id": "cp-2338-dockerfile-0187",
-      "summary": "Refresh Dockerfile.decapod to 0.187.0 for #2338",
-      "input_digest": "sha256:8e6f9a5402e2e09460664077a1304d7641c2c2c9101bc706b00837622832c3aa"
+      "id": "cp-2373-919d70871f88-reconcile",
+      "summary": "Reconcile accepted master for #2373 against accepted master 919d70871f88",
+      "input_digest": "sha256:738dce7211d18eeec52b21511dc1b3a414e77b17788781fca34e4422fa0bf370"
     },
     {
-      "id": "cp-2338-rebind-0187",
-      "summary": "Re-bind reviewed specifications for #2338 after 0.187.0 Dockerfile refresh",
-      "input_digest": "sha256:5202cdf79aff074658fceb4cffb549f9dbfdd3d52b109945ff8802ffda1e57b0"
-    },
-    {
-      "id": "cp-2338-a677fb3d4d8a-reconcile",
-      "summary": "Reconcile accepted master for #2338 against accepted master a677fb3d4d8a",
-      "input_digest": "sha256:93ff60843432abc888c30b185f093fa6a7d7bc87b19b5e04115224c1eaff743c"
-    },
-    {
-      "id": "cp-2338-a677fb3d4d8a-bind-specs",
-      "summary": "Bind reviewed specifications for #2338 against accepted master a677fb3d4d8a",
-      "input_digest": "sha256:4a155addc6f5605312914e342e3eb43c5ff4a4e632e4651cd622275a5b34eafd"
+      "id": "cp-2373-919d70871f88-bind-specs",
+      "summary": "Bind reviewed specifications for #2373 against accepted master 919d70871f88",
+      "input_digest": "sha256:1c0ff583c18443231d8f464173c9ed09908e629e1926623a475a7f0f25ae51f3"
     }
   ],
   "intents": {
-    "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ": {
+    "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1509,14 +1483,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ",
+      "id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Consume dactyl-db 0.26.0 and qualify #166/#168 through Decapod CLI/RPC (#2277 Phase 3)",
-      "refined_intent": "Consume dactyl-db 0.26.0 and qualify #166/#168 through Decapod CLI/RPC (#2277 Phase 3)",
+      "raw_intent": "Identify the blocking readiness gate when proof recovery reports only READINESS_BLOCKED",
+      "refined_intent": "Identify the blocking readiness gate when proof recovery reports only READINESS_BLOCKED",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1529,114 +1503,114 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Upgrade dactyl-db from =0.25.0 to =0.26.0, map all 12 portable #166/#168 Cloud error codes cleanly across transport and RPC layers without raw DB/HTTP advice, and add end-to-end CLI/RPC consumer qualification tests with honest separation of verified Local execution vs pending live hosted Cloud round-trips.",
+      "intent": "Emit coarse structured ReadinessGate failure_gate metadata on opaque READINESS_BLOCKED blockers in validation_runtime and lib.rs, and surface the structured gate as fallback context in qa verify recover safe validation diagnostics while preserving child output redaction and existing precise blocker precedence.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo fmt --check",
+        "cargo clippy --all-targets -- -D warnings",
+        "cargo test --lib validation_runtime",
+        "cargo test --lib verify_tests",
+        "cargo test --test recovery_workflows_1956_1957"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with a677fb3d4d8a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e3ca2febfd97962eab585383f42a2e99dc2e4d4e25b55153102b43ed83d6994e",
-          "reviewed_diff_fingerprint": "1c1a954f9a87f62034eaa0bb3778e537c23cd9dd4b77a69dc3a822a98e621115",
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with 919d70871f88. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7d52c808207bfa45488b3d4e4c5797a7bafd20f12d826a0a0e91f7409a00db15",
+          "reviewed_diff_fingerprint": "d7523c0b1d484d4f378cd4b842ded2f6f234f0ff2ac7ef10a9ca5fb6c0509bd6",
           "spec_material_hash": "053f62b48fc60ec70e87c32e4ade25c1cb1fe08b891549e9542a7240910d22ee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with a677fb3d4d8a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e3ca2febfd97962eab585383f42a2e99dc2e4d4e25b55153102b43ed83d6994e",
-          "reviewed_diff_fingerprint": "1c1a954f9a87f62034eaa0bb3778e537c23cd9dd4b77a69dc3a822a98e621115",
-          "spec_material_hash": "63c14fc789368d222800931ed915c79bd3b0baaab0ecbb442708b5fa96529789"
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with 919d70871f88. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7d52c808207bfa45488b3d4e4c5797a7bafd20f12d826a0a0e91f7409a00db15",
+          "reviewed_diff_fingerprint": "d7523c0b1d484d4f378cd4b842ded2f6f234f0ff2ac7ef10a9ca5fb6c0509bd6",
+          "spec_material_hash": "e894c4dd792c126d30b2bdebfa3c7a7f27540b253d6658a0d0a665dd6c85f40d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with a677fb3d4d8a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e3ca2febfd97962eab585383f42a2e99dc2e4d4e25b55153102b43ed83d6994e",
-          "reviewed_diff_fingerprint": "1c1a954f9a87f62034eaa0bb3778e537c23cd9dd4b77a69dc3a822a98e621115",
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with 919d70871f88. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7d52c808207bfa45488b3d4e4c5797a7bafd20f12d826a0a0e91f7409a00db15",
+          "reviewed_diff_fingerprint": "d7523c0b1d484d4f378cd4b842ded2f6f234f0ff2ac7ef10a9ca5fb6c0509bd6",
           "spec_material_hash": "3efbf87443e52b76cbc5413e727b37eba0f50fee04c16cea2a37b93003fc7e58"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with a677fb3d4d8a. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "e3ca2febfd97962eab585383f42a2e99dc2e4d4e25b55153102b43ed83d6994e",
-          "reviewed_diff_fingerprint": "1c1a954f9a87f62034eaa0bb3778e537c23cd9dd4b77a69dc3a822a98e621115",
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with 919d70871f88. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7d52c808207bfa45488b3d4e4c5797a7bafd20f12d826a0a0e91f7409a00db15",
+          "reviewed_diff_fingerprint": "d7523c0b1d484d4f378cd4b842ded2f6f234f0ff2ac7ef10a9ca5fb6c0509bd6",
           "spec_material_hash": "c26324c00c5588e7d3024d3c0ed0486c9b04217eed3983e5991f90129b3abefc"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Consume dactyl-db 0.26.0 and qualify #166/#168 through Decapod CLI/RPC (#2277 Phase 3)",
+      "title": "Identify blocking readiness gate when proof recovery reports READINESS_BLOCKED (#2128)",
       "todo_ids": [
-        "data_01m9d3vd3e9rbfbv"
+        "bugs_01m9h7d3cv6n3x40"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797131044Z"
+      "updated_at": "1797134588Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Work strictly in isolated worktree; never bypass repository contract or fabricate live hosted Cloud round-trips."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3b2ce57df2ace111cfa4e623648722251fc28e53532a076cca1dc4ae51d14620",
+      "artifact_hash": "sha256:544bffc57206972d5fe2dfc1d1ed1f1efdbad93d9d97ab71fee226fd44446c87",
       "checks": [
         {
-          "name": "cargo_fmt_and_clippy",
+          "name": "cargo_clippy_all_targets",
           "status": "passed"
         },
         {
-          "name": "cloud_resilience_2163",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "dactyl_consumer_qualification_166_168",
+          "name": "integration_recovery_workflows_1956_1957",
           "status": "passed"
         },
         {
-          "name": "decapod validate",
+          "name": "unit_validation_runtime_tests",
           "status": "passed"
         },
         {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "supervisory_reentry_2053_2054",
+          "name": "unit_verify_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ",
+            "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ",
+            "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9D41BQDPDRX9Y7HCGMZDNYQ",
+            "detail": "trajectory:branch_01M9H7W4ZPZ31CVJ05W6PYE7HE",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ",
+            "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M9D41BQDPDRX9Y7HCGMZDNYQ",
+            "detail": "trajectory:branch_01M9H7W4ZPZ31CVJ05W6PYE7HE",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ",
+            "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -1645,80 +1619,58 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9D41BQDPDRX9Y7HCGMZDNYQ": {
+          "branch_01M9H7W4ZPZ31CVJ05W6PYE7HE": {
             "evidence_only": true,
-            "id": "branch_01M9D41BQDPDRX9Y7HCGMZDNYQ",
-            "intent_id": "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ",
+            "id": "branch_01M9H7W4ZPZ31CVJ05W6PYE7HE",
+            "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "design",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "src/decapod/core/error.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "src/decapod/core/validation_runtime/snapshot/derived_import.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/core/validation_runtime/tests.rs",
                   "src/decapod/lib.rs",
-                  "tests/release_dependency_policy.rs",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "src/decapod/core/error.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/lib.rs",
-                  "tests/release_dependency_policy.rs",
-                  "tests/dactyl_consumer_qualification_166_168.rs",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "cargo test --features supabase-cloud (27/27 passed across 4 suites); clippy 0 warnings; full GitHub Actions CI build/core/cli/plugins/rpc/integration shards green"
+                  "src/decapod/plugins/verify.rs",
+                  "tests/recovery_workflows_1956_1957.rs",
+                  "tests/unit/plugins/verify_tests.rs"
                 ],
-                "proof_refs": [
-                  "dactyl_consumer_qualification_166_168",
-                  "release_dependency_policy",
-                  "cloud_resilience_2163",
-                  "supervisory_reentry_2053_2054",
-                  "cargo_fmt_and_clippy"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Live hosted Decapod Cloud / Propodus remote /batch, cursor, snapshot, and reference round-trips remain pending live hosted deployment and are not claimed proven by Local CLI/RPC verification."
-                ]
+                "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "decapod validate",
+                "action": "verification",
                 "custody_event_id": "event:5",
                 "observations": [
-                  ".decapod/governance.json",
-                  ".decapod/governance.json",
-                  "validation epoch ve_900b55786ff4af90 completed with zero failures"
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/validation_runtime/snapshot.rs",
+                  "src/decapod/core/validation_runtime/snapshot/derived_import.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/core/validation_runtime/tests.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/unit/plugins/verify_tests.rs",
+                  "tests/recovery_workflows_1956_1957.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; late_verdict_write_failure_revokes_readiness_and_pr_instructions, native_completion_write_failures_never_publish_success_artifacts, scoped_recovery_gate_comes_from_structured_blockers, scoped_validation_diagnostics (4 tests), and scoped_recovery_reports_the_exact_readiness_gate all passed."
                 ],
                 "proof_refs": [
-                  "decapod validate"
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "unit_validation_runtime_tests",
+                  "unit_verify_tests",
+                  "integration_recovery_workflows_1956_1957"
                 ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/",
-                  "Cargo.lock",
-                  "Cargo.toml",
-                  "MODULE.bazel.lock",
-                  "root",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/error.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/lib.rs",
-                  "tests/dactyl_consumer_qualification_166_168.rs",
-                  "tests/release_dependency_policy.rs"
+                  "root"
                 ],
                 "sequence": 5,
                 "validation_findings": []
@@ -1727,69 +1679,50 @@
           }
         }
       },
-      "declared_commands": [
-        "decapod validate"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "cargo test --features supabase-cloud (27/27 passed across 4 suites); clippy 0 warnings; full GitHub Actions CI build/core/cli/plugins/rpc/integration shards green",
-        "validation epoch ve_900b55786ff4af90 completed with zero failures"
+        "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; late_verdict_write_failure_revokes_readiness_and_pr_instructions, native_completion_write_failures_never_publish_success_artifacts, scoped_recovery_gate_comes_from_structured_blockers, scoped_validation_diagnostics (4 tests), and scoped_recovery_reports_the_exact_readiness_gate all passed."
       ],
       "inspected_files": [
-        "Cargo.toml",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/error.rs",
-        "src/decapod/core/rpc.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/validation_runtime/snapshot/derived_import.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "src/decapod/core/validation_runtime/tests.rs",
         "src/decapod/lib.rs",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/plugins/verify.rs",
+        "tests/recovery_workflows_1956_1957.rs",
+        "tests/unit/plugins/verify_tests.rs"
       ],
-      "intent_id": "intent:change_01M9D41BJ3JZENNFNKE38GZNBQ",
+      "intent_id": "intent:change_01M9H7W4VMJE5A2NNPAPEFEJBJ",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/governance.json",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/error.rs",
-        "src/decapod/core/rpc.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/validation_runtime/snapshot/derived_import.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "src/decapod/core/validation_runtime/tests.rs",
         "src/decapod/lib.rs",
-        "tests/dactyl_consumer_qualification_166_168.rs",
-        "tests/release_dependency_policy.rs"
+        "src/decapod/plugins/verify.rs",
+        "tests/recovery_workflows_1956_1957.rs",
+        "tests/unit/plugins/verify_tests.rs"
       ],
       "next_transitions": [
+        "Implement ReadinessGate failure_gate metadata, verify.rs structured gate extraction, and regression tests",
         "Refine plan and declare falsifiable checks",
-        "publish"
+        "Verify checkpoints and run full decapod validate"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "root",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/error.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/dactyl_consumer_qualification_166_168.rs",
-        "tests/release_dependency_policy.rs"
+        "root"
       ],
-      "run_id": "branch_01M9D41BQDPDRX9Y7HCGMZDNYQ",
+      "run_id": "branch_01M9H7W4ZPZ31CVJ05W6PYE7HE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01m9d3vd3e9rbfbv",
+      "task_id": "bugs_01m9h7d3cv6n3x40",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Live hosted Decapod Cloud / Propodus remote /batch, cursor, snapshot, and reference round-trips remain pending live hosted deployment and are not claimed proven by Local CLI/RPC verification."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
