@@ -39,6 +39,84 @@
   - Exposes `PolicyCommand::Request` (exclusively for sender-bound DPoP Cloud consent requests; fails closed with `CLOUD_CONSENT_BACKEND_REQUIRED` on Local repositories after `#2294`/`#1949` removed Local WebAuthn ceremonies) alongside `PolicyCommand::Poll` and `PolicyCommand::Consume { cloud_request_id }` in `run_policy_cli_in_workspace` (usable by basic-trust agents without `policy.control` escalation). On Cloud-backend repositories (`DbBroker::new(&store.root).is_cloud()`), `consume_transition_receipt_in_workspace` returns `build_cloud_consumed_receipt` directly for `cloud_governance_decision` receipts without opening or mutating `.decapod/data/decapod.db`, while Local repositories and Ed25519 receipts continue persisting through `persist_verified_transition_receipt`.
   - `HostCloudRelayHandler` in `src/decapod/core/cloud_workspace.rs` allowlists `propodus_governance_agent_v1` read actions (`poll_request`, `verify_decision`, `resolve_live_decision`, `status`) on `ProofControlRead` and strictly `request_exception` on `ProofControlWrite`.
 
+## Cloud Authenticator Browser Handoff, Masked Verification, and AAL2 Session Resumption (#2042)
+
+- **Dedicated Cloud MFA module (`src/decapod/core/cloud_mfa.rs`, `src/decapod/core/mod.rs`)**: Isolates first-party MFA browser handoff URL generation and strict validation (`mfa_handoff_url`, `validate_mfa_handoff_url`), multi-surface secret/MFA redaction and JSON omission (`redact_mfa_text`, `omit_sensitive_mfa_json`, `sanitize_diagnostic`, `contains_sensitive_mfa_or_token_material`), zeroizing 6-digit TOTP entry (`MfaCode`, `read_masked_totp_code`, `read_masked_totp_code_tty`), and the interactive challenge/verify/reconcile state machine (`MfaStepUpTransport`, `run_interactive_mfa_step_up`).
+- **Session refresh and operation resumption (`src/decapod/core/cloud_client.rs`, `src/decapod/core/todo.rs`, `src/decapod/lib.rs`)**: `acquire_for_journey` tracks whether a session was freshly exchanged in the current invocation so `resolve_operational_session_with_mfa_refresh` (shared by `connect_for_journey` and `connect_control`) refreshes a previously saved AAL1 human session via `refresh_human_session_for_mfa_step_up` (adopting an upgraded AAL2 origin session or rotating the refresh token under `Phase::Refreshing` -> `Phase::Ready`) without discarding custody or falling back to local SQLite. `bootstrap_cloud_session_interactive` handles `CloudAuthStatus::MfaRequired` inline during initial and post-OAuth polling so first-time users complete browser MFA within the original `decapod init` or `decapod cloud login` setup flow, while `cloud_todo_diagnostic_with_auth` preserves sanitized `authorization_url` alongside `operation_id` for agent-triggered config-first operations.
+
+## Dactyl v0.26.0 Integration and Portable `#166`/`#168` Refusal Wiring (`#2277` Phase 3)
+
+- **Registry pin & lockfile verification (`Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`)**: Pins `dactyl-db = { version = "=0.26.0", features = ["sqlite", "neon"] }` from `crates.io` (`bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`) with zero unrelated lockfile churn while preserving all patched security floors (`quinn-proto`, `quinn-udp`, `rustix`, `serde_json`).
+- **Transport, control-plane, and RPC error classification (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Adds all 12 portable `#166`/`#168` `CloudAuthErrorCode` variants (`CapabilityUnsupported`, `StaleCursor`, `CursorExpired`, `CursorVersionMismatch`, `CursorScopeMismatch`, `SnapshotChanged`, `SnapshotStale`, `GenerationMismatch`, `ReferenceNotFound`, `ReferenceRedacted`, `ReferenceExpired`, `ReferenceDigestMismatch`) with explicit `effective_failure_class()` mappings.
+  - Adds tailored `diagnostic_for_status_code` arms in `src/decapod/core/cloud_client.rs` that preserve exact error codes and emit Decapod-surface recovery guidance without raw DB/HTTP workarounds or local SQLite fallback.
+  - Expands `lib.rs::classify_decapod_error_for_rpc` so `DecapodError::DactylError` carrying any structured portable status code (including `AdapterErrorKind::{Capability, Protocol, NotFound, Corrupt}`) routes through `cloud_client::transport_error_ref_for_operation` rather than degrading to generic `"rpc_error"` or `"storage_corrupt"`.
+  - Updates `rpc::classify_failure` so `cursor_scope_mismatch` and `reference_redacted` map to `AuthorityRequired`, stale cursor/snapshot/generation/reference-expiry codes and `receipt_cursor_mismatch` map to `StaleState`, `reference_digest_mismatch` maps to `FailedProof`, `reference_not_found` maps to `InvalidInput`, and `capability_unsupported` maps to `Unsupported`, all with `retry_safe = false`.
+  - Updates `cloud_proof::map_dactyl_control_error` to map all 12 portable codes into typed `CloudControlError` responses (`Conflict` 409, `EntitlementForbidden` 403, `InvalidRequest` 404/501).
+
+## Cooperative Single-Candidate Wall-Clock Budget & Batched Ref Uniqueness in Workspace GC (#2281)
+
+- **Shared planning deadline & lazy context initialization (`src/decapod/core/workspace_gc.rs`)**: `run_gc_inner` and `run_gc_with_providers` compute one `started: Instant` and `deadline = deadline_from_options(started, options)` shared across `GitHubCliMergeProvider`, `collect_workspaces`, `evaluate_checkout_candidate`, `reclaim_build_scratch_candidate`, `evaluate_staleness_and_merge`, `verify_merge_checked`, `check_uniqueness_preservation`, `build_legacy_backfill_entry_until`, and `load_worktree_index_bounded`. `GitHubCliMergeProvider` resolves repository/base metadata lazily via `OnceLock`, and `collect_workspaces` initializes `CheckoutEvaluationContext` (worktrees, Local tasks, base branch, canonical refs) lazily on the first checkout candidate so pure scratch passes and short budgets do not spend wall-clock time on unused Git subprocesses.
+- **Explicit `BudgetExpired` deferral without partial state (`BoundedResult`, `MergeCheck`, `StalenessEvaluation`, `UniquenessCheck`, `CandidateOutcome`)**: Every planning Git subprocess uses `remaining_timeout(deadline, CONTROL_TIMEOUT)`, and every phase checks `deadline_expired(deadline)` before admitting `would_reclaim`, `legacy_plan`, `skipped`, or cleanup effects. When planning expires on any candidate (including a single final candidate), `collect_workspaces` leaves the candidate intact on disk and in the ledger, withholds partial byte totals and cursor advancement, sets `report.budget_exhausted = true`, and records `report.remaining_candidates = total_entries.saturating_sub(idx)`.
+- **Batched canonical ref inventory (`load_canonical_refs`, `check_extra_local_refs`)**: Reads `git --no-replace-objects -C <main_repo> for-each-ref --format=%(refname) %(objectname)` once per pass into `canonical_refs_cache`, reuses it for verified base OID lookup, linked-worktree branch/stash short-circuits, and O(1) exact `(refname, objectname)` comparison in `check_extra_local_refs` before running `git_is_ancestor_bounded` only on unmirrored commit refs.
+- **Cooperative directory byte and ignored-asset scans (`src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Adds `measure_directory_bytes_until`, `measure_directory_bytes_with_seen_until`, `git_tracked_files_until`, `find_ignored_nonreproducible_assets_until` (checking `git ls-files --others --ignored --exclude-standard -z` before tracked-file enumeration and returning `None` on deadline expiry), and `workspace::worktree_is_dirty_with_timeout` so interrupted scans fail closed into candidate deferral rather than returning partial bytes or false-clean results.
+
+## Cached Task-ID Regexes, Ephemeral Progress Writes, and Structured `project-check` Timeout Supervision (#2116)
+
+- **Static regex caching (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**:
+  - Caches the branch task-ID extractor pattern in `task_id_branch_regex()` (`OnceLock<Regex>`) inside `extract_task_ids_from_branch`, eliminating repeated `fancy_regex::Regex::new` compilation across `initialize_workbranch_governance`, `validate_publication_bundle_currency` -> `get_workspace_status` -> `check_authoring`, and `workspace ensure` without changing extracted ID semantics.
+  - Caches the static health-purity regex in `validate_health_purity` (`OnceLock<Regex>`) and the branch hash regex in `branch_contains_todo_ticket_id` (`OnceLock<fancy_regex::Regex>`).
+- **Zero-fsync atomic ephemeral worker progress & refresh tracking (`src/decapod/core/validate.rs`)**:
+  - Replaces double-`fsync` `write_private` writes on `DECAPOD_VALIDATE_PROGRESS_PATH` with private `0600` temp-file + `fs::rename` (`write_ephemeral_progress_file`), removing ~240 temp-directory fsyncs per validation run while maintaining atomic visibility for the parent timeout supervisor.
+  - Tracks completed in-worker spec-refresh actions (`record_validation_refresh_action`) in `ValidationProgressState` alongside `gate`, `state`, and `elapsed_ms` (reset at `run_validation_for_actor` start, updated during `validate_user_store_blank_slate`, `validate_repo_store_dogfood`, `validate_project_specs_docs`, and `validate_project_specs_layout`).
+- **Supervisor timeout snapshot capture (`src/decapod/lib.rs`)**:
+  - Parses `ValidationTimeoutSnapshot` (`read_validation_progress_snapshot`) in `run_validation_in_child_process_for_actor_and_snapshot` before removing `progress_path` on timeout or worker error, threads it through `run_validation_bounded_with_receipt_for_actor_and_snapshot`, and invokes `emit_validation_timeout_json_if_applicable` in `run_validate_command_local` so `--format json` preserves pre-worker `self_heal` actions, worker `completed_actions`, and active gate telemetry while still exiting nonzero on `VALIDATE_TIMEOUT_OR_LOCK`.
+
+## Durable Proof Evidence Persistence, Reconciliation, and Ancillary Cache Isolation (#2196)
+
+- **Canonical two-surface authority in `decapod.db` with zero new databases (`src/decapod/core/proof.rs`, `src/decapod/core/events.rs`, `src/decapod/plugins/health.rs`)**:
+  - Executed proof checks generate one stable `operation_id` (ULID) bound to `candidate_sha`, `proof_definition_digest` (domain-separated SHA-256 over authority + `ProofDef`), `authority`, `actor`, and `ts`, and record `event_type = "proof.executed"` in `events` (`stream = "verification"`, indexed via `subject_kind = "claim"`, `subject_id = claim_id` in `events::subject_for_stream`).
+  - Authoritative health persistence (`health::record_observed_proof_with_operation_id`) executes inside one `DbBroker::with_transaction` (`proof_events` insert keyed by `operation_id` + `events::ASSURANCE` `health.proof.observed` append) followed by independent readback verification on a fresh pooled read connection. Same-`operation_id` identical replays return `ProofObservationWriteOutcome::AlreadyRecordedIdempotent`; payload mismatches fail closed with `PROOF_OBSERVATION_CONFLICT`.
+  - Claim synchronization (`health::ensure_claim`) runs transactionally inside `DbBroker::with_transaction`, returning `ClaimSyncOutcome::Created` or `AlreadyExistsIdempotent` on exact `(subject, kind, provenance)` match and failing closed with `PROOF_CLAIM_CONFLICT`, `PROOF_CLAIM_INVALID`, `PolicyDenied`, or storage/IO errors otherwise.
+- **Unreconciled-observation guard across all readiness consumers (`src/decapod/plugins/health.rs`, `src/decapod/core/obligation.rs`, `src/decapod/core/observability_projections/supervisory.rs`)**:
+  - `health::find_unreconciled_proof_execution` joins `events` (`stream = 'verification'`, `event_type = 'proof.executed'`, `subject_kind = 'claim'`) against `proof_events` (`pe.event_id IS NULL`). `derive_claim_health_from_connection` (used by `health::get_health`, `obligation::derive_obligation_status`, `obligation::validate_obligation_graph`, `obligation::derive_completion_attempts`, and `validate::validate_obligations`), read-only `inspect_claim`, `get_autonomy_at`, and `supervisory.rs` all refuse to treat stale prior `proof_events` passes as `VERIFIED` / `Proven` while an unreconciled execution exists.
+  - `proof::reconcile_proof_observations` replays unreconciled journal entries into `proof_events` + `assurance` in ascending `(seq, event_id)` order using the exact original `operation_id`, `ts`, `actor`, `candidate_sha`, and `proof_definition_digest` without rerunning commands or manufacturing new event IDs.
+- **Ancillary `health_cache` degradation boundary (`src/decapod/plugins/health.rs`)**:
+  - `health::get_health_with_projection_status` isolates `health_cache` writes from authoritative health derivation: if updating `health_cache` fails after authoritative evidence succeeds, it returns the authoritative `HealthState` with `projection_degradation = Some(HealthProjectionDegradation { projection: "health_cache", authoritative_complete: true, degraded: true, error: "HEALTH_CACHE_PROJECTION_DEGRADED: ..." })` without blocking `obligation::derive_obligation_status`.
+
+## Bounded Read-Only Evidence Reference Resolution Architecture (#2127)
+
+- **Strictly read-only multi-store resolver (`src/decapod/core/observability_projections/evidence_ref.rs`)**:
+  - Reuses `capture_observation_with`, `open_sqlite_readonly` (`db_connect_readonly_bounded` with `AccessMode::ReadOnly` + `PRAGMA query_only = ON`), `load_raw_governance_json_readonly`, `read_source_anchor`, `validate_repo_bounded_path`, `is_secret_sensitive_path`, `run_git_readonly` (`GIT_OPTIONAL_LOCKS=0`, `--no-optional-locks`), and `redact_provenance_text` — preserving exact byte-identity on `.decapod/data/decapod.db`, `-wal`, `-shm`, and Git working-tree state.
+  - Enforces a deterministic 7-step fail-closed admission pipeline in `resolve_single_ref`: (1) authority revocation and required-actor checks (`AUTHORITY_REVOKED`, `AUTHORITY_MISSING`), (2) supported local transport and remote-URI rejection (`UNSUPPORTED_TRANSPORT`, `UNSUPPORTED_REMOTE_URI`), (3) subject validation rejecting empty/NUL/control/traversal/SQLite-path inputs (`INVALID_REFERENCE`, `STORAGE_KEY_OR_PATH_DENIED`), (4) canonical `repo_id` and `tenant_id` isolation (`CROSS_SCOPE_DENIED`, `CROSS_TENANT_DENIED`), (5) read-only purpose allowlist (`PURPOSE_DENIED`), (6) logical `EvidenceRefKind` parsing and `allowed_kinds` gating (`UNSUPPORTED_KIND`, `KIND_NOT_AUTHORIZED`), and (7) kind-isolated dispatch with `ByteAccounting` (`full_source_bytes` vs compact `returned_bytes`), redacted excerpts, bounded authorized `related_refs`, and RFC3339/epoch TTL comparison (`parse_timestamp_epoch_secs`).
+  - `resolve_historical_revision` inspects immutable `<commit>:.decapod/governance.json` and predecessor `<parent>:.decapod/governance.json` blobs via `git show` / `git rev-list --parents` / `git merge-base --is-ancestor` / `git rev-parse --is-shallow-repository` to report `governance_unchanged_from_predecessor`, `superseded_by_accepted_tip`, `REF_ADVANCED_SUPERSEDED`, and `REWRITTEN_REF_DETECTED` without requiring an active task or worktree.
+- **Control-plane & logical contract reconciliation (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `docs/datastore-v2/logical_contract_v1.json`)**:
+  - Registers `observe.evidence_ref` across `ALLOWLISTED_OBSERVE_RPC_OPS`, `interop::RPC_OPS`, `static_capabilities()`, `lib.rs` read-only/sessionless/mandate allowlists, CLI `ObserveCommand::EvidenceRef`, and authenticated loopback HTTP (`GET /observe/v1/evidence-ref` + `POST /rpc/v1`), reconciling all 7 canonical SQLite tables read (`claims`, `proof_events`, `decisions`, `knowledge`, `nodes`, `node_edges`, `tasks`) and recomputing `logical_contract_v1.json` `inventory_digest` with zero new tables.
+
+## Read-Only Evidence Projection Qualification for Exact Historical and Current Applicability (#2239)
+
+- **In-place qualification of existing `decapod.observe.v1` projections (`src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/observability_projections.rs`)**:
+  - Extends the 8 existing allowlisted `observe.*` projections (`ALLOWLISTED_OBSERVE_RPC_OPS`) without adding a second projection engine, new RPC operation, or new SQLite table, preserving 1-to-1 parity with `docs/datastore-v2/logical_contract_v1.json#read_side_observation_operations`.
+  - Adds canonical `EndpointSemantics` (`qualification_schema_version = "decapod.observe-qualification.v1"`, `operation_id`, `entity_kind`, `scoped_entity_id`, `canonical_owner`, `authority_class`, `backend_profile`, `implicit_fallback_occurred`, `source_revision`, `observation_revision`) and `BoundedCoverage` (`scope`, `cursor_or_snapshot_id`, `returned`, `total`, `totals_semantics` = `exact` | `capped` | `unknown`, `has_more`, `partial_response`, typed `missing_fields`, `denial_reasons`, and `staleness_reasons`) across `specs.rs`, `timeline.rs`, `workspace.rs`, `validation_plan.rs`, `pr_manifest.rs`, `provenance.rs`, `telemetry.rs`, and `supervisory.rs`.
+  - Separates 6 epistemic dispositions in `EvidenceDispositions` (`pass_result`, `proof`, `verified_completion`, `approval`, `publication`, `readiness`, plus `view_is_not_current_applicability: true`) and binds exact immutable receipt facts in `ExactReceiptBinding` (`ScopedEntityRef`, `repo_id`, `task_id`, `intent_id`, `obligation_ids`, `candidate_head_sha`, `candidate_tree_sha`, `base_commit_sha`, `policy_revision`, `policy_profile`, `custody_holder`, `lease_generation`, `grant_ref`, `execution_class`, `assurance_class`, `observed_at`, `recorded_at`, `historical_validity`, `current_applicability`, `publication_disposition`, `missing_binding_fields`, `retained_negative_findings`). Empty or absent `git_revision` stays `None` (never defaulted to current `HEAD`), and `"ok"` / `"pass"` / `"success"` strings without cryptographic integrity, non-zero pass count, zero failures, and exact commit binding emit `UNVERIFIED_SUCCESS_STRING_REJECTED`.
+  - Preserves immutable historical evidence in `historical_receipts` from committed Git trees (`git show <subject_sha>:.decapod/governance.json`), current governance receipts whose commit differs from `HEAD`, and Local `events` (`stream = 'verification'`, `subject_kind = 'commit'`) so candidate A's historical verification remains inspectable after `HEAD` moves to B or after task retirement while current applicability for B evaluates as `historical_valid_not_currently_applicable`.
+  - Emits collision-free `ScopedEntityRef` (`{repo_id}:{entity_kind}:{entity_id}`) and typed `TypedRelationshipEdge` paths across `intent -> obligation -> task -> custody -> effect -> proof` plus `advisory_context` with `join_is_not_authority: true`.
+- **Zero implicit Cloud-to-Local SQLite fallback & fail-closed negotiation (`src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/observability_projections/server.rs`)**:
+  - `capture_mark`, `finalize_snapshot`, `read_tasks_readonly_for_backend`, and `load_qualification_db_state_readonly` check `[repo].backend` before touching SQLite: under `backend = "cloud"`, local `.decapod/data/decapod.db` is never opened (even if present on disk), `implicit_fallback_occurred` remains `false`, `CLOUD_DATASTORE_READBACK_UNAVAILABLE` is reported explicitly, and committed Git + `.decapod/governance.json` historical/current evidence remains readable.
+  - `validate_requested_schema_version` rejects unsupported schema versions with `UNSUPPORTED_SCHEMA_VERSION`, and `resolve_and_validate_backend_profile` rejects mismatched `local`/`cloud` backend requests with `BACKEND_PROFILE_MISMATCH`.
+
+## Indexed and Streamed Canonical Proof-History Storage & Evaluation (#2195)
+
+- **Canonical `proof_events(claim_id)` index & transactional migration (`src/decapod/core/schemas.rs`, `src/decapod/core/migration.rs`, `docs/datastore-v2/logical_contract_v1.json`)**:
+  - Declares `HEALTH_DB_SCHEMA_INDEX_PROOF_CLAIM` (`CREATE INDEX IF NOT EXISTS idx_proof_events_claim_id ON proof_events(claim_id)`) in `schemas.rs` and applies it in `initialize_health_db`, `record_observed_proof_for_actor`, and `initialize_single_datastore_schema`.
+  - Adds migration `health.proof_events.claim_index.v001` (`sequence = 1400`, `min_version = "0.183.0"`) executing `CREATE INDEX IF NOT EXISTS` inside an explicit transaction and validating via `pragma_index_list` + `pragma_index_xinfo` that `idx_proof_events_claim_id` is non-unique, non-partial, and keyed solely on `claim_id` (`BINARY`, ascending), failing closed with `HEALTH_PROOF_INDEX_INVALID` on mismatched indexes while preserving all retained rows.
+  - Reconciles `proof_events.indexes` and `supported_read_operations` (`health.inspect`, `health.list`, `health.autonomy`) in `docs/datastore-v2/logical_contract_v1.json` with recomputed canonical `inventory_digest`.
+- **Single-pass streaming & non-N+1 proof evaluation (`src/decapod/core/dactyl_db.rs`, `src/decapod/plugins/health.rs`)**:
+  - Adds `Statement::try_for_each_row` backed by `dactyl_db::LocalDriver::visit_rows` (returning `Err(Error::InvalidQuery)` if `!outcome.complete` and propagating decoding/transport errors immediately without allocating a `Vec<Row>`).
+  - Replaces `Vec<ProofEvent>` materialization with a single-pass `ProofHistory` reducer preserving exact numeric epoch ordering (`proof_timestamp`), cross-claim and malformed-timestamp rejection, tied-failure dominance, unknown-result rejection, SLA overflow/negative checks, inclusive expiry across all tied passes, and bounded lexicographically smallest `INSPECTION_MAX_REFERENCES` (8) `proof_event_ids` without SQL `ORDER BY event_id` temp B-trees.
+  - Eliminates N+1 queries in `get_all_health` by streaming `proof_events` once into per-claim `ProofHistory` accumulators (2 queries total instead of N+1) and streams `proof_events` via `SnapshotReader::visit` in `inspect_claim`, `list_health_bounded`, and `get_autonomy_at`.
+  - Measured on a repeatable 600-claim / 89,875-event skewed fixture (one 15,000-event hot claim + 599×125 ordinary claims): query plan changes from `SCAN proof_events` to `SEARCH proof_events USING INDEX idx_proof_events_claim_id (claim_id=?)` with no temp B-tree; cold ordinary lookup drops from 4.92 ms to 0.53 ms (9.3×), warm ordinary median drops from 3.113 ms to 0.078 ms (39.9×), full 600-claim evaluation drops from 1,940.4 ms (unindexed N+1) to 49.6 ms (single-pass streaming, 39.1×), at +1.62 MiB DB storage (6.26 MiB → 7.88 MiB).
+
 ## Bounded Machine-Native Read-Only Claim Health Inspection Architecture (#2194)
 
 - **Shared single-snapshot read-only primitives (`src/decapod/plugins/health.rs`)**:
@@ -1203,11 +1281,23 @@ request values; absent caller metadata cannot fall back to the leader's values.
 The ordinary session and operation-policy checks still run in that child.
 Context conveys the caller's execution inputs, not a grant of trust or approval.
 
-The local `todo archive` command identifies a typed refusal from its policy
-gate before entering the task transaction. The broker's own child conveys that
-outcome through a reserved exit status. The parent records the denial using
-the existing durable dedupe envelope. Other failing child exits continue to
-leave the requested mutation's outcome uncertain.
+The local `todo archive` and `todo done` commands identify typed refusals from
+their pre-write policy and delegated-grant gates before entering the task
+transaction. Specifically, `todo.done` (`TodoCommand::Done` and
+`complete_task_for_actor` in `src/decapod/core/todo.rs`) maps pre-write
+`enforce_task_operation_if_delegated` denials (`GRANT_CUSTODY_NOT_HELD`,
+`GRANT_LEASE_UNSPECIFIED`, `GRANT_LEASE_EXPIRED`, and other grant denials) and
+pre-transaction `PolicyDenied` refusals to `MutationRejectedBeforeWrite` with
+supported completion-path recovery guidance, and
+`exclusive_lease_completion_gate_on_conn` consults
+`effective_grant::task_requires_delegated_grant_on_conn` so scoped or delegated
+tasks do not advise yielding the lease for plain completion. The broker's own
+child conveys `MutationRejectedBeforeWrite` through the reserved
+`PRE_MUTATION_POLICY_DENIAL_EXIT` status (`src/main.rs`). The parent records the
+denial using the existing durable `NOT_COMMITTED` dedupe envelope
+(`BROKER_POLICY_DENIED`, no commit marker, no retry delay) rather than
+`BROKER_UNKNOWN`. Other failing child exits continue to leave the requested
+mutation's outcome uncertain.
 
 The active session password is transported only on the existing restricted local
 socket, without a debug representation, response echo or durable request storage.
@@ -2563,7 +2653,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (169): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+153 more)
+- Core modules (170): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+154 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2572,8 +2662,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ad58f4fab8ca20c9954e6a0437520fdf6673e6a6f29a95b8651d39226482dd14`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
+- Repository signal fingerprint: `f0c9d6eae164290e1d2eb7403a86d520257ad50c7108a3c12f2396e264b05f8a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (310 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2680,7 +2770,7 @@ until their effective start.
 
 ## Cloud resilience and bounded transport outcome wiring (#2163)
 
-Decapod pins `dactyl-db = "=0.25.0"` in `Cargo.toml` and wires its bounded
+Decapod pins `dactyl-db = "=0.26.0"` (upgraded from `=0.25.0`) in `Cargo.toml` and wires its bounded
 transport outcome primitives (`ServiceOutcomeClass`, `ReadRetryPolicy`,
 `MAX_RETRY_AFTER_SECONDS`, `AccountOperation::is_safe_read_retry`, and
 `CloudResponseMetadata`) across `src/decapod/core/error.rs`,

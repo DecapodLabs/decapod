@@ -2136,6 +2136,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "observe.evidence_ref".to_string(),
+                description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution with fail-closed scope/authority checks (#2127)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "cloud.orgs".to_string(),
                 description: "List verified cloud organizations, org-admin roles vs paid repository seat access (#215), and paid repo counts".to_string(),
                 stability: "beta".to_string(),
@@ -2519,6 +2525,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "outcome_unknown",
+            "cloud_outcome_unknown",
             "unknown_mutation_outcome",
             "restart_required",
             "unknown_outcome",
@@ -2526,9 +2533,18 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "cancelled_unknown_outcome",
             "idempotency_in_progress",
             "idempotency_conflict",
+            "proof_observation_unrecorded",
+            "proof_evidence_unreconciled",
         ],
-    ) || contains_any(&msg_lc, &["outcome is unknown", "uncertain write"])
-    {
+    ) || contains_any(
+        &msg_lc,
+        &[
+            "outcome is unknown",
+            "uncertain write",
+            "proof_observation_unrecorded",
+            "cloud_outcome_unknown",
+        ],
+    ) {
         return FailureClass::UnknownOutcome;
     }
 
@@ -2591,6 +2607,8 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "entitlement_denied",
             "read_only_session_denied",
             "health_inspection_scope_denied",
+            "cursor_scope_mismatch",
+            "reference_redacted",
         ],
     ) || contains_any(
         &msg_lc,
@@ -2644,6 +2662,14 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "policy_snapshot_stale",
             "validation_history_task_stale",
             "constitutional_awareness_stale",
+            "stale_cursor",
+            "cursor_expired",
+            "cursor_version_mismatch",
+            "snapshot_changed",
+            "snapshot_stale",
+            "generation_mismatch",
+            "receipt_cursor_mismatch",
+            "reference_expired",
         ],
     ) || contains_any(
         &msg_lc,
@@ -2691,6 +2717,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "proof_hook_failed",
             "missing_proof",
             "mandate_violation",
+            "reference_digest_mismatch",
         ],
     ) {
         return FailureClass::FailedProof;

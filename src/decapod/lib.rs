@@ -411,6 +411,34 @@ fn bootstrap_cloud_session_interactive(
         );
         true
     };
+    let show_mfa_handoff = |diagnostic: &CloudAuthDiagnostic| -> String {
+        let mfa_url = diagnostic
+            .authorization_url
+            .as_deref()
+            .and_then(|u| core::cloud_mfa::validate_mfa_handoff_url(u).ok())
+            .unwrap_or_else(|| core::cloud_mfa::mfa_handoff_url(Some(&identity.canonical_name)));
+        let opened = try_open_browser_url(&mfa_url);
+        onboarding::card(
+            "Verify authenticator for Decapod Cloud",
+            &[
+                ("Repository", identity.canonical_name.clone()),
+                ("MFA Setup URL", mfa_url.clone()),
+                (
+                    "Browser",
+                    if opened {
+                        "Opened in your default browser".to_string()
+                    } else {
+                        "Open the URL above in your browser to finish authenticator setup"
+                            .to_string()
+                    },
+                ),
+            ],
+        );
+        onboarding::note(
+            "Authenticator setup keys and QR codes stay in the first-party browser UI and are never printed in this terminal.",
+        );
+        mfa_url
+    };
     let initial = connect(restart);
     let diag = match initial {
         Ok(_) => {
@@ -423,7 +451,7 @@ fn bootstrap_cloud_session_interactive(
             );
             return Ok(true);
         }
-        Err(error::DecapodError::CloudAuth(diag)) => diag,
+        Err(error::DecapodError::CloudAuth(diag)) => diag.sanitized(),
         Err(error) => return Err(error),
     };
 
@@ -431,7 +459,11 @@ fn bootstrap_cloud_session_interactive(
         return Ok(false);
     }
 
-    if diag.status != CloudAuthStatus::OnboardingPending {
+    let mut waiting_for_mfa = false;
+    if diag.status == CloudAuthStatus::MfaRequired {
+        let _ = show_mfa_handoff(&diag);
+        waiting_for_mfa = true;
+    } else if diag.status != CloudAuthStatus::OnboardingPending {
         let mut rows = vec![
             ("Repository", identity.canonical_name.clone()),
             ("Status", diag.message.clone()),
@@ -453,47 +485,67 @@ fn bootstrap_cloud_session_interactive(
             "Complete sign-in or repository enrollment in your browser, then run `decapod cloud login` to verify access.",
         );
         return Ok(false);
+    } else {
+        let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
+            onboarding::note(&diag.message);
+            onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
+            return Ok(false);
+        };
+
+        let opened = try_open_browser_url(&auth_url);
+        onboarding::card(
+            "Sign in to Decapod Cloud",
+            &[
+                ("Repository", identity.canonical_name.clone()),
+                ("Sign in URL", auth_url.clone()),
+                (
+                    "Browser",
+                    if opened {
+                        "Opened in your default browser".to_string()
+                    } else {
+                        "Open the URL above in your browser to sign in".to_string()
+                    },
+                ),
+            ],
+        );
     }
-
-    let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
-        onboarding::note(&diag.message);
-        onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
-        return Ok(false);
-    };
-
-    let opened = try_open_browser_url(&auth_url);
-    onboarding::card(
-        "Sign in to Decapod Cloud",
-        &[
-            ("Repository", identity.canonical_name.clone()),
-            ("Sign in URL", auth_url.clone()),
-            (
-                "Browser",
-                if opened {
-                    "Opened in your default browser".to_string()
-                } else {
-                    "Open the URL above in your browser to sign in".to_string()
-                },
-            ),
-        ],
-    );
 
     let timeout = cloud_interactive_poll_timeout();
     if timeout.is_zero() {
-        onboarding::note(
-            "Your sign-in link is active. After completing browser sign-in, run `decapod cloud login` to finish connecting.",
-        );
+        if waiting_for_mfa {
+            onboarding::note(
+                "Your authenticator setup link is active and your sign-in is saved. After completing verification in your browser, run `decapod cloud login` to finish connecting.",
+            );
+        } else {
+            onboarding::note(
+                "Your sign-in link is active. After completing browser sign-in, run `decapod cloud login` to finish connecting.",
+            );
+        }
         return Ok(false);
     }
 
-    onboarding::note("Waiting for browser sign-in to complete (press Ctrl-C to leave pending)...");
+    if waiting_for_mfa {
+        onboarding::note(
+            "Waiting for browser authenticator verification to complete (press Ctrl-C to leave pending)...",
+        );
+    } else {
+        onboarding::note(
+            "Waiting for browser sign-in to complete (press Ctrl-C to leave pending)...",
+        );
+    }
     let started = std::time::Instant::now();
     let poll_interval = std::time::Duration::from_secs(2);
     loop {
         if started.elapsed() >= timeout {
-            onboarding::note(
-                "Sign-in is still pending in your browser. Your pending connection is saved; run `decapod cloud login` once you finish signing in.",
-            );
+            if waiting_for_mfa {
+                onboarding::note(
+                    "Authenticator verification is still pending in your browser. Your sign-in is saved; run `decapod cloud login` once you finish verification.",
+                );
+            } else {
+                onboarding::note(
+                    "Sign-in is still pending in your browser. Your pending connection is saved; run `decapod cloud login` once you finish signing in.",
+                );
+            }
             return Ok(false);
         }
         std::thread::sleep(poll_interval.min(timeout.saturating_sub(started.elapsed())));
@@ -513,7 +565,21 @@ fn bootstrap_cloud_session_interactive(
             {
                 continue;
             }
+            Err(error::DecapodError::CloudAuth(next_diag))
+                if next_diag.status == CloudAuthStatus::MfaRequired =>
+            {
+                let safe_diag = next_diag.sanitized();
+                if !waiting_for_mfa {
+                    let _ = show_mfa_handoff(&safe_diag);
+                    onboarding::note(
+                        "Waiting for browser authenticator verification to complete (press Ctrl-C to leave pending)...",
+                    );
+                    waiting_for_mfa = true;
+                }
+                continue;
+            }
             Err(error::DecapodError::CloudAuth(next_diag)) => {
+                let next_diag = next_diag.sanitized();
                 if show_admin_approval(&next_diag) {
                     return Ok(false);
                 }
@@ -553,7 +619,7 @@ fn print_cloud_auth_json_if_needed(
         || std::env::var_os("DECAPOD_HEADLESS").is_some()
         || std::env::var_os("GITHUB_ACTIONS").is_some()
     {
-        let resolved = diagnostic.clone().with_resolved_failure_class();
+        let resolved = diagnostic.clone().with_resolved_failure_class().sanitized();
         println!("{}", serde_json::to_string_pretty(&resolved).unwrap());
     }
 }
@@ -5225,6 +5291,7 @@ fn is_cloud_file_only_command(
                     | "observe.context_provenance"
                     | "observe.telemetry"
                     | "observe.supervisory"
+                    | "observe.evidence_ref"
                     | "cloud.orgs"
                     | "cloud.members"
                     | "cloud.invites"
@@ -5385,13 +5452,15 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
 }
 
 fn branch_contains_todo_ticket_id(branch: &str) -> bool {
+    static TODO_HASH_REGEX: std::sync::OnceLock<fancy_regex::Regex> = std::sync::OnceLock::new();
     let branch = branch.to_ascii_lowercase();
     if branch.contains("r_") {
         return true;
     }
-    if let Ok(hash_re) = fancy_regex::Regex::new(r"todo-[a-z0-9]{6}(\b|-|$)")
-        && hash_re.is_match(&branch).unwrap_or(false)
-    {
+    let hash_re = TODO_HASH_REGEX.get_or_init(|| {
+        fancy_regex::Regex::new(r"todo-[a-z0-9]{6}(\b|-|$)").expect("static regex")
+    });
+    if hash_re.is_match(&branch).unwrap_or(false) {
         return true;
     }
     let chars: Vec<char> = branch.chars().collect();
@@ -5528,6 +5597,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "observe.context_provenance"
             | "observe.telemetry"
             | "observe.supervisory"
+            | "observe.evidence_ref"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -5650,6 +5720,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "observe.context_provenance"
             | "observe.telemetry"
             | "observe.supervisory"
+            | "observe.evidence_ref"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6465,6 +6536,8 @@ fn cleanup_expired_sessions(
     }
 
     if !expired_agents.is_empty() {
+        expired_agents.sort();
+        expired_agents.dedup();
         let backend = configured_session_backend(project_root);
         expired_agents.retain(|agent_id| {
             !read_agent_session(project_root, agent_id).is_ok_and(|session| {
@@ -8959,11 +9032,95 @@ fn changelog_mentions_schema_or_interface(changelog_raw: &str) -> bool {
     unreleased.contains("schema") || unreleased.contains("interface")
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct ValidationHealAction {
     action: String,
     outcome: String,
     detail: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+struct ValidationTimeoutSnapshot {
+    #[serde(default)]
+    gate: Option<String>,
+    #[serde(default)]
+    state: Option<String>,
+    #[serde(default)]
+    elapsed_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    completed_actions: Vec<ValidationHealAction>,
+}
+
+fn read_validation_progress_snapshot(progress_path: &Path) -> Option<ValidationTimeoutSnapshot> {
+    let raw = fs::read_to_string(progress_path).ok()?;
+    serde_json::from_str::<ValidationTimeoutSnapshot>(&raw).ok()
+}
+
+fn format_validation_progress_hint(snapshot: Option<&ValidationTimeoutSnapshot>) -> String {
+    let Some(snapshot) = snapshot else {
+        return String::new();
+    };
+    let (Some(gate), Some(state)) = (snapshot.gate.as_deref(), snapshot.state.as_deref()) else {
+        return String::new();
+    };
+    let elapsed = snapshot
+        .elapsed_ms
+        .map(|ms| format!(", elapsed {ms}ms"))
+        .unwrap_or_default();
+    format!(" Active gate: {gate} ({state}{elapsed}).")
+}
+
+fn emit_validation_timeout_json_if_applicable(
+    format: &str,
+    scope: ValidationScope,
+    workspace_root: &Path,
+    heal_actions: &mut Vec<ValidationHealAction>,
+    snapshot: &ValidationTimeoutSnapshot,
+    err: &error::DecapodError,
+) {
+    if format != "json" {
+        return;
+    }
+    let error::DecapodError::ValidationError(message) = err else {
+        return;
+    };
+    if !message.contains("VALIDATE_TIMEOUT_OR_LOCK") {
+        return;
+    }
+    for action in &snapshot.completed_actions {
+        if !heal_actions.contains(action) {
+            heal_actions.push(action.clone());
+        }
+    }
+    let resolved_repo = core::workspace::resolve_readiness_repository(workspace_root).ok();
+    let delivery_tier = resolved_repo
+        .as_ref()
+        .map(|repo| repo.delivery_tier)
+        .unwrap_or(core::workspace::DeliveryTier::LocalVerified);
+    let forge = resolved_repo
+        .as_ref()
+        .and_then(|repo| repo.forge.as_deref());
+    let payload = serde_json::json!({
+        "status": "fail",
+        "scope": scope.label(),
+        "delivery_tier": delivery_tier,
+        "forge": forge,
+        "publication_ready": false,
+        "git_published": false,
+        "forge_admitted": false,
+        "error_code": "VALIDATE_TIMEOUT_OR_LOCK",
+        "reason_code": classify_validate_failure_reason(message),
+        "error": message,
+        "timeout_secs": validate_timeout_secs(),
+        "active_gate": snapshot.gate,
+        "active_gate_state": snapshot.state,
+        "active_gate_elapsed_ms": snapshot.elapsed_ms,
+        "self_heal": heal_actions,
+        "report": serde_json::Value::Null,
+    });
+    if let Ok(encoded) = serde_json::to_string_pretty(&payload) {
+        println!("{encoded}");
+    }
 }
 
 fn should_scaffold_validation_surfaces(project_root: &Path) -> bool {
@@ -9794,7 +9951,8 @@ fn run_validate_command_local(
         heal_actions.push(action);
     }
 
-    let mut report = run_validation_bounded_with_receipt(
+    let mut timeout_snapshot = ValidationTimeoutSnapshot::default();
+    let mut report = match run_validation_bounded_with_receipt_and_snapshot(
         &store,
         governance_root,
         workspace_root,
@@ -9802,7 +9960,21 @@ fn run_validate_command_local(
         true,
         validate_cli.projections,
         scope.records_receipt(),
-    )?;
+        Some(&mut timeout_snapshot),
+    ) {
+        Ok(report) => report,
+        Err(err) => {
+            emit_validation_timeout_json_if_applicable(
+                &validate_cli.format,
+                scope,
+                workspace_root,
+                &mut heal_actions,
+                &timeout_snapshot,
+                &err,
+            );
+            return Err(err);
+        }
+    };
     for _ in 0..2 {
         if report.fail_count == 0 {
             break;
@@ -9812,7 +9984,8 @@ fn run_validate_command_local(
             break;
         }
         heal_actions.append(&mut round_actions);
-        report = run_validation_bounded_with_receipt(
+        timeout_snapshot = ValidationTimeoutSnapshot::default();
+        report = match run_validation_bounded_with_receipt_and_snapshot(
             &store,
             governance_root,
             workspace_root,
@@ -9820,7 +9993,21 @@ fn run_validate_command_local(
             true,
             validate_cli.projections,
             scope.records_receipt(),
-        )?;
+            Some(&mut timeout_snapshot),
+        ) {
+            Ok(report) => report,
+            Err(err) => {
+                emit_validation_timeout_json_if_applicable(
+                    &validate_cli.format,
+                    scope,
+                    workspace_root,
+                    &mut heal_actions,
+                    &timeout_snapshot,
+                    &err,
+                );
+                return Err(err);
+            }
+        };
     }
 
     restrict_ci_local_report(scope, &mut report);
@@ -10015,6 +10202,7 @@ fn readiness_installed_tool(
 
 fn readiness_environment(
     workspace_root: &Path,
+    evidence_parent: std::path::PathBuf,
 ) -> Result<
     (
         core::validation_runtime::Options,
@@ -10041,7 +10229,7 @@ fn readiness_environment(
         repository: repository.canonical_name.clone(),
         base_branch,
         accepted_base_ref,
-        evidence_parent: std::env::temp_dir().canonicalize()?,
+        evidence_parent,
         timeout: std::time::Duration::from_secs(7200),
         max_input_bytes: 8 * 1024 * 1024 * 1024,
         max_files: 200_000,
@@ -10170,7 +10358,7 @@ fn validation_session_budget_advisory(
     let remaining_secs = expires_at_epoch_secs.saturating_sub(now_epoch_secs);
     (remaining_secs < budget_secs).then(|| {
         format!(
-            "VALIDATION_SESSION_TTL_LOW: the Local session for this checkout has {remaining_secs}s remaining against a {budget_secs}s validation budget. Session cleanup can release task custody before proof archival."
+            "VALIDATION_SESSION_TTL_LOW: the Local session for this checkout has {remaining_secs}s remaining against a {budget_secs}s validation budget. Session cleanup can release task custody before proof archival; run `decapod session renew` to extend the checkout session before validation."
         )
     })
 }
@@ -10181,6 +10369,7 @@ fn validation_session_budget_advisory_uses_the_remaining_session_lifetime() {
     let short = validation_session_budget_advisory(101, 100, 7200).unwrap();
     assert!(short.starts_with("VALIDATION_SESSION_TTL_LOW:"));
     assert!(short.contains("has 1s remaining against a 7200s validation budget"));
+    assert!(short.contains("decapod session renew"));
     let expired = validation_session_budget_advisory(99, 100, 7200).unwrap();
     assert!(expired.contains("has 0s remaining"));
     assert!(validation_session_budget_advisory(7300, 100, 7200).is_none());
@@ -10195,9 +10384,11 @@ fn run_current_workbranch_readiness_with(
 ) -> core::validation_runtime::ValidationReport {
     use core::validation_runtime as runtime;
     let mut report_scope = runtime::READINESS_SCOPE;
+    let mut failure_gate = runtime::ReadinessGate::Invocation;
     let result = (|| -> Result<runtime::ValidationReport, error::DecapodError> {
         invocation.validate()?;
         runtime::require_full_readiness_environment()?;
+        failure_gate = runtime::ReadinessGate::ProjectConfiguration;
         let config = crate::cli::DecapodProjectConfig::load(workspace_root)?;
         if config
             .proof
@@ -10254,6 +10445,7 @@ fn run_current_workbranch_readiness_with(
             ));
         }
         let actor = invocation.resolved_agent_id();
+        failure_gate = runtime::ReadinessGate::PublicationPrerequisites;
         if config.proof.uses_remote_preflight() {
             core::workspace::verify_readiness_transport_prerequisites_for_agent(
                 workspace_root,
@@ -10265,8 +10457,12 @@ fn run_current_workbranch_readiness_with(
                 &actor,
             )?;
         }
-        let (mut options, repository) = readiness_environment(workspace_root)?;
+        failure_gate = runtime::ReadinessGate::EvidenceStorage;
+        let evidence_parent = std::env::temp_dir().canonicalize()?;
+        failure_gate = runtime::ReadinessGate::RepositoryIdentity;
+        let (mut options, repository) = readiness_environment(workspace_root, evidence_parent)?;
         options.target = invocation.target.clone();
+        failure_gate = runtime::ReadinessGate::Invocation;
         let mut signal_guard = core::bounded_process::SignalCancellationGuard::new()?;
         let cancellation = signal_guard.cancellation().clone();
         let store_root = find_governance_root(workspace_root).join(".decapod/data");
@@ -10276,23 +10472,28 @@ fn run_current_workbranch_readiness_with(
         };
         // Guard against mid-validation lease expiry, then capture task custody
         // before the potentially long proof run.
+        failure_gate = runtime::ReadinessGate::TaskHistory;
         let history_binding = core::validation_history::capture_task_binding_with_budget_for_actor(
             &history_store,
             workspace_root,
             &actor,
             options.timeout,
         )?;
-        if history_binding.is_some()
-            && let Ok(Some((session, _))) =
+        let captured_session_root = if history_binding.is_some()
+            && let Ok(Some((session, session_root))) =
                 read_agent_session_with_governance_fallback(workspace_root, &actor)
-            && let Some(advisory) = validation_session_budget_advisory(
+        {
+            if let Some(advisory) = validation_session_budget_advisory(
                 session.expires_at_epoch_secs,
                 now_epoch_secs(),
                 options.timeout.as_secs(),
-            )
-        {
-            eprintln!("{advisory}");
-        }
+            ) {
+                eprintln!("{advisory}");
+            }
+            Some(session_root)
+        } else {
+            None
+        };
         let authorize = |action: runtime::NativeAction<'_>| -> std::io::Result<()> {
             use core::external_action::{self, ExternalCapability};
             let result = match action {
@@ -10333,6 +10534,7 @@ fn run_current_workbranch_readiness_with(
                 core::readiness_profile::ProjectPrerequisites::Passed
             })
         };
+        failure_gate = runtime::ReadinessGate::AdapterSelection;
         if config.proof.uses_remote_preflight() {
             use runtime::snapshot::{SnapshotHost, SnapshotMode};
             let repository = core::snapshot_provider::Repository::new(
@@ -10364,6 +10566,7 @@ fn run_current_workbranch_readiness_with(
                     observed_s,
                     &cancellation,
                 )?;
+                failure_gate = runtime::ReadinessGate::Finalization;
                 signal_guard.restore()?;
                 return Ok(runtime::ValidationReport {
                     observed_path: core::trajectory::path::Judgment::unavailable(
@@ -10430,12 +10633,14 @@ fn run_current_workbranch_readiness_with(
                 host = host.with_artifact_directory(path.clone())?;
             }
             let mut report = runtime::validate(&options, &mut host, &cancellation);
+            failure_gate = runtime::ReadinessGate::Finalization;
             signal_guard.restore()?;
-            finalize_workbranch_readiness(
+            finalize_workbranch_readiness_with_session(
                 &history_store,
                 workspace_root,
                 &actor,
                 history_binding.as_ref(),
+                captured_session_root.as_deref(),
                 &mut report,
             );
             return Ok(report);
@@ -10469,12 +10674,14 @@ fn run_current_workbranch_readiness_with(
                 )?
             };
             let mut report = runtime::validate(&options, &mut host, &cancellation);
+            failure_gate = runtime::ReadinessGate::Finalization;
             signal_guard.restore()?;
-            finalize_workbranch_readiness(
+            finalize_workbranch_readiness_with_session(
                 &history_store,
                 workspace_root,
                 &actor,
                 history_binding.as_ref(),
+                captured_session_root.as_deref(),
                 &mut report,
             );
             return Ok(report);
@@ -10508,12 +10715,14 @@ fn run_current_workbranch_readiness_with(
             .filter(|remaining| !remaining.is_zero())
             .ok_or_else(|| error::DecapodError::ValidationError("READINESS_DEADLINE_EXCEEDED: native tool discovery exhausted the original budget".into()))?;
         let mut report = runtime::validate(&remaining_options, &mut host, &cancellation);
+        failure_gate = runtime::ReadinessGate::Finalization;
         signal_guard.restore()?;
-        finalize_workbranch_readiness(
+        finalize_workbranch_readiness_with_session(
             &history_store,
             workspace_root,
             &actor,
             history_binding.as_ref(),
+            captured_session_root.as_deref(),
             &mut report,
         );
         Ok(report)
@@ -10541,19 +10750,73 @@ fn run_current_workbranch_readiness_with(
             runtime::ValidationGuidance::for_outcome(false)
         },
         stage_dispositions: Vec::new(),
-        blockers: vec![runtime::Blocker::new(
-            "READINESS_BLOCKED",
-            error.to_string(),
-        )],
+        blockers: vec![
+            runtime::Blocker::new("READINESS_BLOCKED", error.to_string()).at_gate(failure_gate),
+        ],
         evidence_path: None,
     })
 }
 
+fn verify_local_session_before_archive(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    captured_session_root: Option<&Path>,
+) -> Result<(), error::DecapodError> {
+    if core::cloud_workspace::is_cloud_project(workspace_root) {
+        return Ok(());
+    }
+    cleanup_expired_sessions(workspace_root, Some(&store.root))?;
+    if let Some(session_root) = captured_session_root {
+        if session_root != workspace_root {
+            cleanup_expired_sessions(session_root, Some(&store.root))?;
+        }
+        let now = now_epoch_secs();
+        let live_in_checkout =
+            read_agent_session(workspace_root, actor_id)?.is_some_and(|session| {
+                session.agent_id == actor_id && session.expires_at_epoch_secs > now
+            });
+        let live_session = if session_root == workspace_root {
+            live_in_checkout
+        } else {
+            live_in_checkout
+                || read_agent_session(session_root, actor_id)?.is_some_and(|session| {
+                    session.agent_id == actor_id && session.expires_at_epoch_secs > now
+                })
+        };
+        if !live_session {
+            return Err(error::DecapodError::ValidationError(
+                "VALIDATION_HISTORY_TASK_STALE: TASK_LEASE_EXPIRED_OR_RELEASED: local session expired or was revoked before proof archival; run `decapod session renew` before expiry or re-acquire the session (`decapod session acquire`), reclaim task custody if released, and revalidate the exact source and accepted base".into(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
 fn finalize_workbranch_readiness(
     store: &Store,
     workspace_root: &Path,
     actor_id: &str,
     binding: Option<&core::validation_history::ValidationBinding>,
+    report: &mut core::validation_runtime::ValidationReport,
+) {
+    finalize_workbranch_readiness_with_session(
+        store,
+        workspace_root,
+        actor_id,
+        binding,
+        None,
+        report,
+    );
+}
+
+pub(crate) fn finalize_workbranch_readiness_with_session(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    binding: Option<&core::validation_history::ValidationBinding>,
+    captured_session_root: Option<&Path>,
     report: &mut core::validation_runtime::ValidationReport,
 ) {
     if report.publication_ready() {
@@ -10576,13 +10839,40 @@ fn finalize_workbranch_readiness(
             ));
         }
     }
-    archive_workbranch_readiness(store, workspace_root, binding, report);
+    archive_workbranch_readiness_with_session(
+        store,
+        workspace_root,
+        actor_id,
+        binding,
+        captured_session_root,
+        report,
+    );
 }
 
+#[cfg(test)]
 fn archive_workbranch_readiness(
     store: &Store,
     workspace_root: &Path,
     binding: Option<&core::validation_history::ValidationBinding>,
+    report: &mut core::validation_runtime::ValidationReport,
+) {
+    let actor_id = current_agent_id();
+    archive_workbranch_readiness_with_session(
+        store,
+        workspace_root,
+        &actor_id,
+        binding,
+        None,
+        report,
+    );
+}
+
+pub(crate) fn archive_workbranch_readiness_with_session(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    binding: Option<&core::validation_history::ValidationBinding>,
+    captured_session_root: Option<&Path>,
     report: &mut core::validation_runtime::ValidationReport,
 ) {
     // Cloud-backed task history has its own authority boundary. Preserve its
@@ -10590,6 +10880,24 @@ fn archive_workbranch_readiness(
     let Some(binding) = binding else {
         return;
     };
+    if report.publication_ready()
+        && let Err(error) = verify_local_session_before_archive(
+            store,
+            workspace_root,
+            actor_id,
+            captured_session_root,
+        )
+    {
+        // Preserve the execution evidence and its original failure details, but
+        // never return publication authority if session custody lapsed.
+        report.ready = false;
+        report.agent_guidance = core::validation_runtime::ValidationGuidance::for_outcome(false);
+        report.blockers.push(core::validation_runtime::Blocker::new(
+            "VALIDATION_HISTORY_PERSIST_FAILED",
+            error.to_string(),
+        ));
+        return;
+    }
     if let Err(error) =
         core::validation_history::finish_archive(store, workspace_root, binding, report)
     {
@@ -10680,7 +10988,8 @@ pub(crate) fn cleanup_published_readiness_snapshot(
     root: &Path,
     handoff: &Path,
 ) -> Result<(), error::DecapodError> {
-    let (mut options, repository) = readiness_environment(root)?;
+    let (mut options, repository) =
+        readiness_environment(root, std::env::temp_dir().canonicalize()?)?;
     options.timeout = std::time::Duration::from_secs(60);
     let repository =
         core::snapshot_provider::Repository::new(&repository.owner, &repository.repository)?;
@@ -10884,8 +11193,31 @@ fn run_validation_bounded_with_receipt(
     projections: bool,
     record_receipt: bool,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
+    run_validation_bounded_with_receipt_and_snapshot(
+        store,
+        governance_root,
+        workspace_root,
+        verbose,
+        refresh_specs,
+        projections,
+        record_receipt,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_validation_bounded_with_receipt_and_snapshot(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    record_receipt: bool,
+    timeout_snapshot_out: Option<&mut ValidationTimeoutSnapshot>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
     let actor = current_agent_id();
-    run_validation_bounded_with_receipt_for_actor(
+    run_validation_bounded_with_receipt_for_actor_and_snapshot(
         store,
         governance_root,
         workspace_root,
@@ -10896,6 +11228,7 @@ fn run_validation_bounded_with_receipt(
         record_receipt,
         true,
         None,
+        timeout_snapshot_out,
     )
 }
 
@@ -10912,11 +11245,40 @@ fn run_validation_bounded_with_receipt_for_actor(
     allow_cli_worker_exec: bool,
     cancelled: Option<&std::sync::atomic::AtomicBool>,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
+    run_validation_bounded_with_receipt_for_actor_and_snapshot(
+        store,
+        governance_root,
+        workspace_root,
+        agent_id,
+        verbose,
+        refresh_specs,
+        projections,
+        record_receipt,
+        allow_cli_worker_exec,
+        cancelled,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_validation_bounded_with_receipt_for_actor_and_snapshot(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    agent_id: &str,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    record_receipt: bool,
+    allow_cli_worker_exec: bool,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+    timeout_snapshot_out: Option<&mut ValidationTimeoutSnapshot>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
     core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
     let timeout_secs = validate_timeout_secs();
     let started = std::time::Instant::now();
-    let result = run_validation_in_child_process_for_actor(
+    let result = run_validation_in_child_process_for_actor_and_snapshot(
         store,
         governance_root,
         workspace_root,
@@ -10927,6 +11289,7 @@ fn run_validation_bounded_with_receipt_for_actor(
         std::time::Duration::from_secs(timeout_secs),
         allow_cli_worker_exec,
         cancelled,
+        timeout_snapshot_out,
     )
     .map_err(normalize_validate_error);
     let result = result.map_err(|err| {
@@ -11094,7 +11457,7 @@ fn build_validation_worker_command(
 /// Fix for #2236: isolate worker identity from ambient host env, require explicit
 /// request actor pinning, refuse unsupported embedded-host self-exec, and enforce
 /// cooperative cancellation during child supervision.
-#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_arguments, dead_code)]
 fn run_validation_in_child_process_for_actor(
     store: &Store,
     governance_root: &Path,
@@ -11106,6 +11469,35 @@ fn run_validation_in_child_process_for_actor(
     timeout: std::time::Duration,
     allow_cli_worker_exec: bool,
     cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
+    run_validation_in_child_process_for_actor_and_snapshot(
+        store,
+        governance_root,
+        workspace_root,
+        agent_id,
+        verbose,
+        refresh_specs,
+        projections,
+        timeout,
+        allow_cli_worker_exec,
+        cancelled,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_validation_in_child_process_for_actor_and_snapshot(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    agent_id: &str,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    timeout: std::time::Duration,
+    allow_cli_worker_exec: bool,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+    timeout_snapshot_out: Option<&mut ValidationTimeoutSnapshot>,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
     if !allow_cli_worker_exec {
@@ -11134,6 +11526,12 @@ fn run_validation_in_child_process_for_actor(
     match supervise_piped_child_with_cancellation(child, timeout, cancelled)? {
         PipedChildOutput::Exited { stdout, stderr } => {
             let result = decode_validation_worker_output(&stdout, &stderr);
+            if result.is_err()
+                && let Some(out) = timeout_snapshot_out
+                && let Some(snapshot) = read_validation_progress_snapshot(&progress_path)
+            {
+                *out = snapshot;
+            }
             let _ = fs::remove_file(&progress_path);
             result
         }
@@ -11144,20 +11542,11 @@ fn run_validation_in_child_process_for_actor(
             ))
         }
         PipedChildOutput::TimedOut => {
-            let progress_hint = fs::read_to_string(&progress_path)
-                .ok()
-                .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
-                .and_then(|value| {
-                    let gate = value.get("gate")?.as_str()?;
-                    let state = value.get("state")?.as_str()?;
-                    let elapsed = value
-                        .get("elapsed_ms")
-                        .and_then(serde_json::Value::as_u64)
-                        .map(|ms| format!(", elapsed {ms}ms"))
-                        .unwrap_or_default();
-                    Some(format!(" Active gate: {gate} ({state}{elapsed})."))
-                })
-                .unwrap_or_default();
+            let snapshot = read_validation_progress_snapshot(&progress_path);
+            let progress_hint = format_validation_progress_hint(snapshot.as_ref());
+            if let (Some(out), Some(snapshot)) = (timeout_snapshot_out, snapshot) {
+                *out = snapshot;
+            }
             let _ = fs::remove_file(&progress_path);
             Err(error::DecapodError::ValidationError(format!(
                 "VALIDATE_TIMEOUT_OR_LOCK: validate exceeded timeout ({}s). Terminated to preserve proof-gate liveness.{}",
@@ -11645,6 +12034,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "observe.context_provenance"
             | "observe.telemetry"
             | "observe.supervisory"
+            | "observe.evidence_ref"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -15279,6 +15669,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     anchor_path,
                     start_line,
                     end_line,
+                    ..obs::SpecsProjectionQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15305,6 +15696,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     after_seq,
                     limit,
                     stream,
+                    ..obs::TimelineProjectionQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15351,6 +15743,15 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
         ObserveCommand::ValidationPlan {
             dir,
             accepted_requirements,
+            subject_sha,
+            expected_repo_id,
+            expected_task_id,
+            expected_policy_revision,
+            expected_custody_holder,
+            expected_lease_generation,
+            expected_grant_ref,
+            backend_profile,
+            schema_version,
             format,
         } => {
             let root = resolve_observe_root(dir)?;
@@ -15358,6 +15759,15 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                 &root,
                 &obs::ValidationPlanQuery {
                     accepted_requirements,
+                    subject_sha,
+                    expected_repo_id,
+                    expected_task_id,
+                    expected_policy_revision,
+                    expected_custody_holder,
+                    expected_lease_generation,
+                    expected_grant_ref,
+                    backend_profile,
+                    expected_schema_version: schema_version,
                     ..obs::ValidationPlanQuery::default()
                 },
             )?;
@@ -15410,6 +15820,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     limit,
                     task_id,
                     expected_repo_id: repo_id,
+                    ..obs::ContextProvenanceQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15442,6 +15853,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     task_id,
                     expected_repo_id: repo_id,
                     expected_head_sha,
+                    ..obs::TelemetryProjectionQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15478,10 +15890,68 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     scope_filter,
                     offset,
                     limit,
+                    ..obs::SupervisoryReentryQuery::default()
                 },
             )?;
             if format == "text" {
                 print!("{}", obs::render_supervisory_human(&proj));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&proj).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::EvidenceRef {
+            dir,
+            kind,
+            subject_id,
+            repo_id,
+            scope,
+            revision,
+            digest,
+            expected_ref,
+            purpose,
+            max_bytes,
+            include_excerpt,
+            include_relations,
+            list_available,
+            limit,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let reference = match (kind.clone(), subject_id) {
+                (Some(k), Some(sid)) => Some(obs::EvidenceRefRequest {
+                    kind: k,
+                    subject_id: sid,
+                    repo_id: repo_id.clone(),
+                    scope,
+                    revision,
+                    content_digest: digest,
+                    expected_ref,
+                    purpose,
+                    transport: Some("cli".to_string()),
+                    max_bytes,
+                    include_excerpt,
+                    include_relations,
+                    ..obs::EvidenceRefRequest::default()
+                }),
+                _ => None,
+            };
+            let proj = obs::project_evidence_ref(
+                &root,
+                &obs::EvidenceRefQuery {
+                    reference,
+                    expected_repo_id: repo_id,
+                    list_available,
+                    kind_filter: if list_available { kind } else { None },
+                    limit,
+                    ..obs::EvidenceRefQuery::default()
+                },
+            )?;
+            if format == "text" {
+                print!("{}", obs::render_evidence_ref_human(&proj));
             } else {
                 println!(
                     "{}",
@@ -20997,7 +21467,9 @@ fn classify_decapod_error_for_rpc(
                         | dactyl_db::AdapterErrorKind::IdempotencyInProgress
                         | dactyl_db::AdapterErrorKind::TransactionAborted
                 )
-            ) =>
+            ) || dactyl_err
+                .adapter_code()
+                .is_some_and(|code| core::cloud_client::diagnostic_for_status_code(code, None).is_some()) =>
         {
             let op_kind = if _op.starts_with("observe.")
                 || matches!(
@@ -22035,7 +22507,8 @@ fn dispatch_rpc_request_internal(
         | "observe.pr_manifest"
         | "observe.context_provenance"
         | "observe.telemetry"
-        | "observe.supervisory" => rpc_handlers::handle_observe(&rpc_ctx),
+        | "observe.supervisory"
+        | "observe.evidence_ref" => rpc_handlers::handle_observe(&rpc_ctx),
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
