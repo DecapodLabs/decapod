@@ -2260,7 +2260,6 @@ fn standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs() {
     );
 }
 
-<<<<<<< HEAD
 struct DelayedPrProvider {
     delay: Duration,
     by_branch: HashMap<String, Result<Option<PrMetadata>, String>>,
@@ -2559,8 +2558,8 @@ fn expired_budget_defers_single_scratch_candidate_and_recovers_on_retry() {
     assert_eq!(reclaimed.remaining_candidates, 0, "{reclaimed:?}");
     assert_eq!(reclaimed.reclaimed.len(), 1, "{reclaimed:?}");
     assert!(!scratch.exists(), "eligible retry must reclaim scratch");
-||||||| 8fd6a0de1
-=======
+}
+
 fn parse_admission_diagnostics(
     err: &decapod::core::error::DecapodError,
 ) -> workspace_capacity::AdmissionDiagnostics {
@@ -3152,5 +3151,4 @@ fn standalone_retirement_preserves_proof_for_exact_index_overlap() {
         .unwrap();
     assert_eq!(records.len(), 1);
     assert_eq!(fs::read(records[0].path()).unwrap(), index_before);
->>>>>>> origin/master
 }
