@@ -1441,6 +1441,11 @@
       "id": "cp-2367-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2367 against accepted master adb929b55562",
       "input_digest": "sha256:7df350725f7e9697607d88c43498c9e1aa04e798c39e529191cde6dca9f13088"
+    },
+    {
+      "id": "cp-2367-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2367 against accepted master adb929b55562",
+      "input_digest": "sha256:5886fb137f9056688b5675ac70e5b666efff0258ad7cddcf8b8fdb56636c5b12"
     }
   ],
   "intents": {
@@ -1484,34 +1489,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-v0.185.0 merge review: retains origin/master architecture and documents #2116 OnceLock static regex caching, zero-fsync ephemeral progress writes, and ValidationTimeoutSnapshot supervision.",
-          "reviewed_code_fingerprint": "845e7b76277276da9e6930def956aa56c7e88c2f362676da2fd02c171ac893f1",
-          "reviewed_diff_fingerprint": "a99c2cbe57081504ae9bfedbd27168418b873f72edb4e814af0eb0cb6fc69e05",
-          "spec_material_hash": "169e911f56de68de1f6f4117c88cf22068b718b2a7162a72b29645438473836e"
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0945f5f95da5fd4c8dc6446959e5e3a69d5547e79cde437dfde1408b67f0da7d",
+          "reviewed_diff_fingerprint": "92d212ea17d41ea237b2e819dc08f1a3f806a3199a3942dd5af100881066e67d",
+          "spec_material_hash": "eb2537f49aa5d88b953719c40768e6276a53eb2e76fc0efc95d277d3b942ffdf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-v0.185.0 merge review: retains origin/master interfaces and documents #2116 structured --format json timeout contract on VALIDATE_TIMEOUT_OR_LOCK.",
-          "reviewed_code_fingerprint": "845e7b76277276da9e6930def956aa56c7e88c2f362676da2fd02c171ac893f1",
-          "reviewed_diff_fingerprint": "a99c2cbe57081504ae9bfedbd27168418b873f72edb4e814af0eb0cb6fc69e05",
-          "spec_material_hash": "822171c8d942ebf886a7372d416cc6346243a82b1ac22400c1dbde0a341cddd0"
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0945f5f95da5fd4c8dc6446959e5e3a69d5547e79cde437dfde1408b67f0da7d",
+          "reviewed_diff_fingerprint": "92d212ea17d41ea237b2e819dc08f1a3f806a3199a3942dd5af100881066e67d",
+          "spec_material_hash": "c78c05005b69e4a0f912e3d24b0ed46fb234bbc0c6824fc0da8eca1b7054b6a2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-v0.185.0 merge review: retains origin/master operations and documents #2116 bounded project-check timeout observability without per-gate temp-dir fsync overhead and preserved self_heal refresh actions.",
-          "reviewed_code_fingerprint": "845e7b76277276da9e6930def956aa56c7e88c2f362676da2fd02c171ac893f1",
-          "reviewed_diff_fingerprint": "a99c2cbe57081504ae9bfedbd27168418b873f72edb4e814af0eb0cb6fc69e05",
-          "spec_material_hash": "fccc5d629e116c9917901cb2b1d77e159b02901ee24e055462cee61d67442aed"
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0945f5f95da5fd4c8dc6446959e5e3a69d5547e79cde437dfde1408b67f0da7d",
+          "reviewed_diff_fingerprint": "92d212ea17d41ea237b2e819dc08f1a3f806a3199a3942dd5af100881066e67d",
+          "spec_material_hash": "3bf4fe3837f47336212685ec31b5b32f6636785ea96b21abf62d0c4c781c2c99"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-v0.185.0 merge review: preserves origin/master SECURITY.md verbatim aside from generated attestation fingerprint; #2116 does not alter security or trust boundaries.",
-          "reviewed_code_fingerprint": "845e7b76277276da9e6930def956aa56c7e88c2f362676da2fd02c171ac893f1",
-          "reviewed_diff_fingerprint": "a99c2cbe57081504ae9bfedbd27168418b873f72edb4e814af0eb0cb6fc69e05",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0945f5f95da5fd4c8dc6446959e5e3a69d5547e79cde437dfde1408b67f0da7d",
+          "reviewed_diff_fingerprint": "92d212ea17d41ea237b2e819dc08f1a3f806a3199a3942dd5af100881066e67d",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
@@ -1522,7 +1527,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796999479Z"
+      "updated_at": "1797125333Z"
     },
     "trajectory": {
       "active_boundaries": [
