@@ -1886,6 +1886,39 @@ fn evaluate_checkout_candidate(
         UniquenessCheck::Clean(proof) => proof,
     };
 
+    // #2405 / #2168: Before reclaiming a merged workspace on an observation-enabled
+    // Cloud repository, verify any required observation obligation is satisfied or
+    // durably recoverable from accepted Git history so unique evidence is never lost.
+    if is_cloud
+        && let Some(ev) = merge_evidence.as_ref()
+        && let Ok(project_cfg) = crate::cli::DecapodProjectConfig::load(main_repo)
+    {
+        let target_sha = ev
+            .merge_commit_oid
+            .as_deref()
+            .filter(|s| !s.is_empty())
+            .unwrap_or(&ev.head_oid);
+        let accepted_ref = format!("origin/{base_branch}");
+        if let Err(detail) =
+            crate::core::cloud_observation::verify_workspace_retirement_observation_recoverable(
+                main_repo,
+                &main_repo.join(".decapod"),
+                &ev.repo,
+                is_cloud,
+                project_cfg.repo.observation_publication.as_ref(),
+                &accepted_ref,
+                target_sha,
+            )
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "observation_evidence_unrecoverable".to_string(),
+                detail,
+            });
+            return Ok(CandidateOutcome::Completed);
+        }
+    }
+
     if deadline_expired(deadline) {
         return Ok(CandidateOutcome::BudgetExpired);
     }

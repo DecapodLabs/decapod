@@ -1356,6 +1356,7 @@
       "trajectory:e6b0bb96ddfbd405": "Preserve040d sourceCI lock failure and separate officialvalidator publicGithubCommitChecks403/reset1792449991. Actual anonymous publicBuildkite setup log confirms MODULE.bazel.lock stale because Cargo.toml packagingexclusion changed; prescribed repair is bazel mod deps --lockfile_mode=update. Installed officialHomebrewBazelisk1.29 afterreading officialformula/installerdocs, restored Homebrew developer modeoff. Run batch metadata regeneration only underrepositorypinnedBazel9.3, notmanualbuild/test orshadowpreflight; preserve dependencies, scientificgates and failedholdout. No native execution on040d is claimed. Newfullvalidation mustwaitreportedpublicAPIreset and bindcorrectedexactcandidate.",
       "trajectory:e75f5b9f6163b9ce": "the maintainers create the decapod Cachix cache and the CACHIX_AUTH_TOKEN secret; until then the publish step is skipped",
       "trajectory:e765d893d1533fc1": "Standalone integration targets are not automatically scheduled by the finite accepted CI recipe; include the three consumer regression modules in required cli_contracts.",
+      "trajectory:e7662254cbea1a72": "Hosted Postgres/Dactyl schema parity for idx_proof_events_claim_id remains separately coordinated outside this Local SQLite repository.",
       "trajectory:e8f66e34f627d476": "Direct Git transport unavailable in this container; exact remote source check pending",
       "trajectory:e99e15278c8de6ad": "User explicitly authorizes functional acceptance replacingresearchqualification, not fabricatedsuccess/accuracy. Fixedcasebytes97b4667e frozen before firstmodelrun, nofitting/threshold/model/calibration/tolerancechange. Actualcontractchecksrun beforeobservationconstruction; three meaningful positives, negative/uncertain/manipulated/declared-proof and failed/stale controls. Sharedproduction code andstrictfinalreducer rederiveoutcomes; oldstudiesfailures preserved. Issue1445andbroader1052/1069/1070/1398/1024updated; closeonlyfullyresolved1445. Sourceconfigreview0e9afdd8 unchanged8runargs; no newprereq/task/branch. Preserve originaltask/branch andfullfinalvalidationgates.",
       "trajectory:eb8e7d89645f7cab": "Historical source tests and benchmarks do not prove the new accepted-target integration.",
@@ -1438,6 +1439,11 @@
       "id": "cp-2385-66321e0e8bb3-bind-specs",
       "summary": "Bind reviewed specifications for #2385 against accepted master 66321e0e8bb3",
       "input_digest": "sha256:403b2196636275f9d8e2b7bb1247a8a8e6032a1727b0a8edeb3d14bf6cc9bd64"
+    },
+    {
+      "id": "cp-2385-59c07faf118f-reconcile",
+      "summary": "Reconcile accepted master for #2385 against accepted master 59c07faf118f",
+      "input_digest": "sha256:3a13b7fc656e7f2c9178a289f8d7c3990e876038c18d737b25d9b5a7b3654fe6"
     }
   ],
   "intents": {

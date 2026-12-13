@@ -2281,6 +2281,30 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 stability: "beta".to_string(),
                 cost: "medium".to_string(),
             },
+            Capability {
+                name: "cloud.projection.publish".to_string(),
+                description: "Publish a bounded, schema-versioned revision-bound observation bundle through the admitted Cloud control seam with receipt persistence (#2405)".to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "cloud.projection.status".to_string(),
+                description: "Inspect durable revision-bound observation publication obligations, observed source head, and last verified publication (#2405)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "cloud.projection.recover".to_string(),
+                description: "Recover pending, failed, or unknown revision-bound observation publication obligations chronologically within configured bounds (#2405)".to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "cloud.projection.readback".to_string(),
+                description: "Strictly read-only independent server readback of persisted revision-bound observations (#2405)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
         ],
         subsystems: vec![
             SubsystemInfo {
@@ -2918,6 +2942,8 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "verify.lane.inspect"
                 | "verify.lane.replay"
                 | "cloud.orgs"
+                | "cloud.projection.status"
+                | "cloud.projection.readback"
         )
 }
 
