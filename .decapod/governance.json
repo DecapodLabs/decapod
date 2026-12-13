@@ -1481,6 +1481,11 @@
       "id": "cp-2338-dockerfile-0187",
       "summary": "Refresh Dockerfile.decapod to 0.187.0 for #2338",
       "input_digest": "sha256:8e6f9a5402e2e09460664077a1304d7641c2c2c9101bc706b00837622832c3aa"
+    },
+    {
+      "id": "cp-2338-rebind-0187",
+      "summary": "Re-bind reviewed specifications for #2338 after 0.187.0 Dockerfile refresh",
+      "input_digest": "sha256:5202cdf79aff074658fceb4cffb549f9dbfdd3d52b109945ff8802ffda1e57b0"
     }
   ],
   "intents": {
@@ -1571,33 +1576,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reason": "Re-bound reviewed specification for #2338 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
-          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "reviewed_diff_fingerprint": "58043296be7e10f76f948d564ad22d88b0781e295fe03646245364cf27ecea03",
           "spec_material_hash": "7c392d592a32c69366c22980004a3818d3dd0dc2e1e613fcb688ed4664580b35"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reason": "Re-bound reviewed specification for #2338 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
-          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "reviewed_diff_fingerprint": "58043296be7e10f76f948d564ad22d88b0781e295fe03646245364cf27ecea03",
           "spec_material_hash": "621f4550716a27686c3ae0ad0e8296e38175f4411f216826a8c9878f81f2eb0d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reason": "Re-bound reviewed specification for #2338 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
-          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "reviewed_diff_fingerprint": "58043296be7e10f76f948d564ad22d88b0781e295fe03646245364cf27ecea03",
           "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reason": "Re-bound reviewed specification for #2338 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
-          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "reviewed_diff_fingerprint": "58043296be7e10f76f948d564ad22d88b0781e295fe03646245364cf27ecea03",
           "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
@@ -1609,7 +1614,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797125139Z"
+      "updated_at": "1797129122Z"
     },
     "trajectory": {
       "active_boundaries": [
