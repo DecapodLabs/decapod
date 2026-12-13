@@ -54,6 +54,7 @@ pub mod db;
 pub mod db_maintenance;
 pub mod derived_release_driver;
 pub mod derived_release_profile;
+pub mod detector_qualification;
 pub mod deterministic_verification;
 pub mod dirty_classification;
 pub mod docs;

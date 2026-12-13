@@ -231,6 +231,15 @@
   - Extends `ContextResolveParams` with optional `evidence_plan: Option<serde_json::Value>` and `ContextResolveResult` with optional `evidence_query: Option<EvidenceQueryResult>` (`skip_serializing_if = "Option::is_none"` for 100% backward compatibility when omitted).
 - **Verification suites (`src/decapod/core/evidence_query.rs`, `tests/context_capsule_rpc.rs`, `tests/interop_conformance.rs`)**: Covers unit and real-binary deterministic replay, cursor pinning, fail-closed rejection of unknown operators/SQL escapes/unbounded limits/mutating intents, cross-scope reachable node denial, time-interval and authority-class provenance preservation, stale-source detection, partial/truncated coverage disclosure, and interop read-only dispatch probing.
 
+## Detector Qualification, Observed Coverage, and Review-Finding Contracts (#2147)
+
+- **Core Rust contract (`src/decapod/core/detector_qualification.rs`)**: Exports `DETECTOR_QUALIFICATION_SCHEMA` (`"decapod.detector-qualification.v1"`), `EvidenceClass` (`deterministic_detector` | `advisory_model_review`), `CandidateBinding`, `ScopeBucket` (`checked` | `unchecked` | `excluded` | `unknown`), `ScopeAccounting`, `DetectorExecutionOutcome` (`clean` | `violation_detected` | `unexpectedly_empty` | `incomplete_scope` | `qualification_failed` | `interrupted` | `unavailable` | `not_applicable`), `QualificationKey`, `QualificationControlReceipt`, `qualify_or_reuse`, `DetectorEvidenceRecord::{evaluate, verify_applicability, to_blockers}`, and `ReviewFindingLedger::{record_rejected_hypothesis, evaluate_challenge, substitutes_for_deterministic_detector_proof}`.
+- **Gatekeeper CLI & library surface (`src/decapod/core/gatekeeper.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `gatekeeper::run_gatekeeper_qualified`, `gatekeeper::qualify_gatekeeper_controls`, `gatekeeper_ruleset_digest`, `gatekeeper_coverage_mode_digest`, and optional `--format text|json` on `decapod govern gatekeeper check`, returning structured `{ passed, violation_count, violations, evidence }` in JSON mode and compact observed-coverage + qualification status in text mode while failing closed whenever `!evidence.permits_clean_readiness`.
+- **Validation runtime & observability projections (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections.rs`)**:
+  - Adds additive `detector_evidence: Vec<DetectorEvidenceRecord>` and `ValidationReport::apply_detector_evidence(&mut self, records, current_binding)` on `ValidationReport`, emitting deterministic blocker codes (`DETECTOR_QUALIFICATION_FAILED`, `DETECTOR_UNEXPECTEDLY_EMPTY`, `DETECTOR_INCOMPLETE_SCOPE`, `DETECTOR_INTERRUPTED`, `DETECTOR_UNAVAILABLE`, `DETECTOR_VIOLATION_DETECTED`, `DETECTOR_STALE_EVIDENCE`).
+  - Adds `DetectorCoverageProjection`, `ValidationPlanProjection.detector_coverage`, and `project_validation_plan_with_detectors` so ordinary agents automatically discover applicable required detectors (`gatekeeper.safety`, `validation.publication_privacy`) through `observe.validation_plan` without manual workflow selection.
+- **Verification suites (`tests/security_guarantee_assurance_1964.rs`, `tests/unit/core/gatekeeper_tests.rs`, `tests/unit/core/publication_privacy_tests.rs`, `src/decapod/core/validation_runtime/tests.rs`)**: Covers positive/clean control qualification, cache reuse and ruleset/version invalidation, misconfigured roots, missing/unreadable files, unexpectedly empty coverage, interrupted execution, authorized staged deletions, candidate staleness withdrawal, ordinary CLI discovery/failure/fix/retest workflow, and review-finding rejected-hypothesis retention.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3367,8 +3376,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3ad64d06bcd0277e9f05e512a7bb7e66883e12a2370ff4c8a51a67843abd4acf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (314 files), `tests/` (324 files)
+- Repository signal fingerprint: `69e9bd278350dc9ee1e48b6e9b9c0f30d6ad35f852a4a33a5dbcf1fbf6769463`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (315 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
