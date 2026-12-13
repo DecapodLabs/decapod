@@ -1472,6 +1472,11 @@
       "id": "cp-2357-60782712e7e0-reconcile",
       "summary": "Reconcile accepted master for #2357 against accepted master 60782712e7e0",
       "input_digest": "sha256:5f3f408ac04aa155eae468f79651d8668422ae5def17f9c006f8dad27ab7f69e"
+    },
+    {
+      "id": "cp-2357-60782712e7e0-bind-specs",
+      "summary": "Bind reviewed specifications for #2357 against accepted master 60782712e7e0",
+      "input_digest": "sha256:412910a1750ac9e34854c1a39bf8cfa921fe55666c723248500a510b9f4d982f"
     }
   ],
   "intents": {
@@ -1520,34 +1525,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge (8fd6a0de1 / v0.185.0) canonical review confirming #2270 workspace.attach/detach RPC, capability, interop manifest, and native boundary architecture prose alongside origin/master.",
-          "reviewed_code_fingerprint": "60748d93e637d8afc9f5870498ef105a698f57243aabad2eab32013f461bbf29",
-          "reviewed_diff_fingerprint": "624f2a2888680f63a928f5745e10c5a8aebd7187aebd0082a0e925d6feafea84",
-          "spec_material_hash": "bd6bd5e6cc72d235d55419f8392ff83b05dda63ddc1756ea8b4e8dd50415e165"
+          "reason": "Compared the authored specification additions and removals for #2357 before and after integration with 60782712e7e0. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "375938aebd4259c314e648e3c57025a3b6e25067b456f126fcdd0aa6a78072bb",
+          "reviewed_diff_fingerprint": "b787589157520dbb84466c128e8b413935eb22c9357d31e7af40c2d4a6630220",
+          "spec_material_hash": "d9df0825800eb07aa51251aec0b3a01b5d7f113d3048786a89a5025f48d46aef"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge (8fd6a0de1 / v0.185.0) canonical review confirming #2270 workspace.attach/detach RPC, interop.manifest, and native_boundary interface contract prose alongside origin/master.",
-          "reviewed_code_fingerprint": "60748d93e637d8afc9f5870498ef105a698f57243aabad2eab32013f461bbf29",
-          "reviewed_diff_fingerprint": "624f2a2888680f63a928f5745e10c5a8aebd7187aebd0082a0e925d6feafea84",
-          "spec_material_hash": "7c9b3088f3ef066c78f85245a66bdac6f01cb338359953e74b5c1a20752774ec"
+          "reason": "Compared the authored specification additions and removals for #2357 before and after integration with 60782712e7e0. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "375938aebd4259c314e648e3c57025a3b6e25067b456f126fcdd0aa6a78072bb",
+          "reviewed_diff_fingerprint": "b787589157520dbb84466c128e8b413935eb22c9357d31e7af40c2d4a6630220",
+          "spec_material_hash": "dbe7d3fbcc4c02e2236b1c2c4d4c29ef2158092e607031f43f4c30865b8486c6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge (8fd6a0de1 / v0.185.0) canonical review confirming #2270 operational attach/detach RPC and native boundary procedures alongside origin/master.",
-          "reviewed_code_fingerprint": "60748d93e637d8afc9f5870498ef105a698f57243aabad2eab32013f461bbf29",
-          "reviewed_diff_fingerprint": "624f2a2888680f63a928f5745e10c5a8aebd7187aebd0082a0e925d6feafea84",
-          "spec_material_hash": "7e659b4a6daf7e422bd9993623d7dd01b4a4823707937bf2669f07a450b768f5"
+          "reason": "Compared the authored specification additions and removals for #2357 before and after integration with 60782712e7e0. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "375938aebd4259c314e648e3c57025a3b6e25067b456f126fcdd0aa6a78072bb",
+          "reviewed_diff_fingerprint": "b787589157520dbb84466c128e8b413935eb22c9357d31e7af40c2d4a6630220",
+          "spec_material_hash": "a359cb38c25e14e11be87e97d6a8716b36ab0cf88a16a39b1d9e4daf199319cd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge (8fd6a0de1 / v0.185.0) canonical review: #2270 preserves all session authentication, managed-worktree refusal, and custody security invariants unchanged; no material SECURITY.md prose change needed.",
-          "reviewed_code_fingerprint": "60748d93e637d8afc9f5870498ef105a698f57243aabad2eab32013f461bbf29",
-          "reviewed_diff_fingerprint": "624f2a2888680f63a928f5745e10c5a8aebd7187aebd0082a0e925d6feafea84",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2357 before and after integration with 60782712e7e0. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "375938aebd4259c314e648e3c57025a3b6e25067b456f126fcdd0aa6a78072bb",
+          "reviewed_diff_fingerprint": "b787589157520dbb84466c128e8b413935eb22c9357d31e7af40c2d4a6630220",
+          "spec_material_hash": "00acc0b47dd992833709f8381e8b83c08e3d2b9e09497eff71a98eb3a5a6c3c6"
         }
       ],
       "state": "APPROVED",
@@ -1558,7 +1563,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797015624Z"
+      "updated_at": "1797175134Z"
     },
     "trajectory": {
       "active_boundaries": [
