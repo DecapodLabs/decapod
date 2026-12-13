@@ -1415,6 +1415,11 @@
       "id": "ckpt-2405-docs-and-reviews",
       "summary": "Regenerate docs/agent/command-contracts.md and bind canonical spec reviews to final post-merge diff (#2405)",
       "input_digest": "sha256:06f87e08f3152bafa241230b27273653cacd4745c80e93667486781403deb6d7"
+    },
+    {
+      "id": "ckpt-2405-bind-reviews",
+      "summary": "Bind canonical spec reviews to committed docs/agent/command-contracts.md diff (#2405)",
+      "input_digest": "sha256:6ad660264c2eb1772f4aaa764f96630fe0b6ac4107bde15a750a5c1a7b891ea4"
     }
   ],
   "intents": {
@@ -1496,7 +1501,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797169355Z"
+      "updated_at": "1797169380Z"
     },
     "trajectory": {
       "active_boundaries": [
