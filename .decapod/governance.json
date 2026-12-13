@@ -1450,6 +1450,11 @@
       "id": "ckpt-2405-reviews-0190-manifest",
       "summary": "Bind canonical spec reviews after v0.190.0 manifest refresh (#2405)",
       "input_digest": "sha256:6808dfce8079661339de1dd596fa46310141b34e5f4245c93e0f9738960fd9d9"
+    },
+    {
+      "id": "ckpt-2405-dockerfile-0190",
+      "summary": "Refresh managed Dockerfile.decapod pin to Decapod v0.190.0 (#2405)",
+      "input_digest": "sha256:ec77e567b44ac12e5176cf660f26201d2ff791a7dc30ae2cd4923997431ae9e8"
     }
   ],
   "intents": {
