@@ -1374,6 +1374,18 @@
     "base_commit": "5d0dda4ba00968ac8a07f077dfe760e95cd1d9ad",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:constitution-doctrine-2400": {
+      "statement": "Updated Constitution engineering doctrine across 11 existing nodes improves targeted retrieval across terse feature, state machine, UI regression, interrupted task, and cross-module fixtures within existing budgets while preserving binding/advisory authority boundaries and zero extra unconditional ceremony.",
+      "falsifier": "Any targeted retrieval fixture misses relevant doctrine within limit=5 or retrieves unrelated noise, any advisory node gains binding authority or synthetic enforcement claims, or workspace.ensure mandates expand beyond the 3 canonical gates.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/constitution_claims.rs",
+        "tests/constitution_doctrine_2400.rs",
+        "tests/constitution_scaffolding.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2400-doctrine",
@@ -1394,6 +1406,11 @@
       "id": "cp-2400-refresh-after-config",
       "summary": "Refresh spec manifest config_input_hash after reviewed_sources_digest update (#2400)",
       "input_digest": "sha256:3185fd43972d96250950c665e880485269106124442f861df0de2dfeb9378df4"
+    },
+    {
+      "id": "cp-2400-claims",
+      "summary": "Record falsifiable PR claim for #2400 constitution doctrine and retrieval fixtures",
+      "input_digest": "sha256:438ae21a40d0a059f77522ea8af604bdfa38b6753f976989d1097d2ac2346e95"
     }
   ],
   "intents": {
