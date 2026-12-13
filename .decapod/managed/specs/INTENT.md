@@ -44,6 +44,12 @@ Keeps canonical proof-derived health correct and affordable as claims and `proof
 - **Single-pass streaming & non-N+1 reduction (`src/decapod/core/dactyl_db.rs`, `src/decapod/plugins/health.rs`)**: Introduces `Statement::try_for_each_row` and single-pass `ProofHistory` reduction across `derive_claim_health_from_connection`, `get_all_health` (2 queries total instead of N+1), `get_autonomy_at`, and read-only `SnapshotReader::visit` inspection (`inspect_claim`, `list_health_bounded`), eliminating full-history `Vec<ProofEvent>` materialization and SQLite temp B-tree sorts while preserving numeric epoch ordering, tied-failure dominance, inclusive SLA expiry across every tied pass, and fail-closed rejection of cross-claim, malformed, future, unknown, and overflowing proofs.
 - **Explicit coverage, completeness, and subject bindings (`decapod.health.inspection.v1`, `#2195`/`#2277`/`#2239`)**: Exposes `subject`, `claim_kind`, and typed `coverage` (`exact_complete` vs `partial_bounded_limit` vs `unsupported`, `cache_authoritative: false`, `history_complete`, `scanned_proof_events`, `historical_events_superseded`, `proof_event_ids_truncated`, and page-level `is_global_total`) so independent readers never mistake a bounded scan or derived `health_cache` entry for an exact current verdict or global total; exceeding the per-claim bound fails closed as `ASSERTED` (`PROOF_HISTORY_LIMIT`).
 
+## Bounded Machine-Native Read-Only Claim Health Inspection Across CLI, RPC & Schemas (#2194)
+
+Completes `#2194` beyond `#2242`'s initial Local CLI slice so agents and harnesses can discover and invoke bounded, read-only, current-evidence claim health inspection uniformly across CLI, stdin/`--op` RPC, HTTP RPC, capabilities, and JSON schemas without parsing human prose, mutating `health_cache`, initializing tables, or acquiring write custody:
+- **Discoverable CLI/RPC/schema parity (`src/decapod/plugins/health.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers read-only, session-free `health.inspect` and `health.list` in `RPC_OPS`, `builtin_manifest`, `generate_capabilities()`, `health_schema()` (`data schema`), and `schema.get` (`entity = "health_inspection"`), preserving human-readable `decapod govern health get` output and zero drift under `interop.drift.check`.
+- **Bounded filtering, single-clock snapshots, scope enforcement & epistemic separation**: Extends `decapod.health.inspection.v1` additively with explicit `inspection_status: "ok"`, `read_only: true`, `cache_refreshed: false`, `authoritative_readiness: false`, `snapshot_consistency: "single_read_transaction"`, `scope`, `matched_by`, `verified`, `evidence_present`, and `proof_event_ids_truncated`; adds `--state`, `--subject`, and `--scope` filtering with bounded forward-progress cursor pagination (`scan_limited`, `next_after`); and keeps missing/uninitialized/corrupted storage, ambiguous subjects, denied scopes, unknown evidence, and unsupported Cloud backends cleanly distinguishable without mutating `.decapod/data/decapod.db` or WAL files.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1763,7 +1769,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3f4054bfe834c5603bed7718dd85f37a461e84cef1149dd81dfc24a3c18aaf83`
+- Repository signal fingerprint: `eba23d90574c9dcf3bb137e04e7c11fcc800db66836905d0220d066c1a5e5608`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (311 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
