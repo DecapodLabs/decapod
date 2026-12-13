@@ -1852,7 +1852,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `53f1bdc5ddfc9b0bf7d4db114f28a5b915eb5bd6f1ff2808709b1241a7be1ea2`
+- Repository signal fingerprint: `0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

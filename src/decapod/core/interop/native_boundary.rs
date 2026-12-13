@@ -701,6 +701,8 @@ fn execute_begin_run(
         intent_tags: None,
         query: query.map(ToString::to_string),
         limit: None,
+        tier: None,
+        host_administered_duties: None,
     };
     let context_args = rpc_args(
         "context.resolve",

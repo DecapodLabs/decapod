@@ -73,6 +73,13 @@ Completes external orchestrator parity atop `#2215` by exposing `workspace.attac
 - **Negotiated catalog & zero authorization drift (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `rpc:workspace.attach` and `rpc:workspace.detach` with `session_required = true` (strictly aligned with `interop.drift.check` and `rpc_op_bypasses_session`), reusing `workspace::attach_external_workspace` and `workspace::detach_external_workspace` without weakening protected-branch, symlink, Cloud, or `decapod_managed` worktree boundaries.
 - **Cooperative host boundary (`src/decapod/core/interop/native_boundary.rs`)**: Adds `Boundary::WorkspaceAttach` (`workspace_attach`) and `Boundary::WorkspaceDetach` (`workspace_detach`) with bounded secret-free label validation so external orchestrators and embedded runtimes can attach and detach externally provisioned Git worktrees through one uniform contract while preserving external worktree files on detach.
 
+## Tiered Minimal Governance Context Projections for Constrained Models (#2274)
+
+Adds explicit bounded projection tiers (`minimal | standard | full`) to `context.resolve` so small-window models and native host runtimes can obtain compact governance context without paying for duplicated fragments, verbose spec prose, or redundant authority boilerplate—while preserving the exact same governance reality:
+
+- **Same semantic contract across tiers (`src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: `tier = "minimal"` preserves every mandatory governance fact (`governed_plan` intent/state/task binding/proof hooks/forbidden paths/unresolved items, `knowledge`, `resolved_authority`, `selection`, `local_project_specs.{canonical_paths, constitution_refs}`, `mandates`, `allowed_next_ops`, and `context_capsule.security`), eliminates triple-copied `fragments` and double-copied spec/authority prose, honors `limit = 0` cleanly, and always discloses `omitted_sections` alongside canonical `drill_down_ops`.
+- **Explicit host-administered lifecycle duties (`host_administered_duties` -> `runtime_administered_duties`)**: Lets authenticated native runtimes (including `core/interop/native_boundary.rs::Boundary::Context`) identify mechanical lifecycle duties already owned by the host so constrained models avoid rereading managed CLI machinery, while rejecting malformed/secret-bearing labels fail-closed and never waiving mandates or enforcement.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1792,7 +1799,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `53f1bdc5ddfc9b0bf7d4db114f28a5b915eb5bd6f1ff2808709b1241a7be1ea2`
+- Repository signal fingerprint: `0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

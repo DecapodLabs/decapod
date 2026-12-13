@@ -164,6 +164,14 @@
   - `validation_runtime::run` persists `git-acceptance.json`, `carrier-container.json`, and `carrier-proof-verified.json` into the private evidence directory, performs pre/post TOCTOU re-verification (`GIT_ACCEPTANCE_DRIFT`, `CARRIER_CONTAINER_TOOLCHAIN_CHANGED`), and surfaces `ValidationReport.carrier` (`CarrierReadinessSummary`).
   - `init_reconciliation` discovers `.forgejo/{workflows,actions}` and `.gitea/{workflows,actions}` in `SOURCE_DIRECTORIES` / `is_workflow()`, and `ValidationScope::public_validate()` detects `FORGEJO_ACTIONS=true`, `GITEA_ACTIONS=true`, and `GITLAB_CI=true` as partial `ci_local` (`publication_ready = false`).
 
+## Tiered `context.resolve` Projection Architecture (#2274)
+
+- **Projection tier contract (`src/decapod/core/rpc.rs`)**: Introduces `ContextProjectionTier` (`Minimal`, `Standard` default, `Full`), adds optional `tier` and `host_administered_duties` to `ContextResolveParams` (automatically exposed to cooperative hosts via `core/interop/native_boundary.rs::Boundary::Context`), and adds additive `tier`, `omitted_sections`, `drill_down_ops`, and `runtime_administered_duties` to `ContextResolveResult`. Unknown tier strings fail closed during serde deserialization.
+- **Deduplication and bounded-envelope projection (`src/decapod/lib.rs::handle_context_resolve`)**:
+  - `Standard` (default when omitted) preserves existing 5-fragment default and complete result + `ContextCapsule` parity; `Full` scales the fragment limit up to `docs::MAX_CONTEXT_FRAGMENTS`.
+  - `Minimal` bounds fragments to `params.limit.unwrap_or(1).min(2)` (and honors explicit `limit: 0` cleanly by clearing `fragments` and recording `"fragments"` in `omitted_sections`), clears duplicated `scoped_fragments` and bulky `local_project_specs` prose fields (keeping `canonical_paths` and `constitution_refs`), omits `authority_chain` only when `directives` is empty (always preserving active organization/project override provenance), reduces `ContextCapsule` to `security` only, and surfaces exact `omitted_sections` + canonical `drill_down_ops`.
+  - Validates `host_administered_duties` fail-closed (max 32 bounded, non-empty, control-free, secret-free labels deduplicated into `runtime_administered_duties`) without altering `mandates`, `governed_plan`, or enforcement paths.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2699,7 +2707,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `53f1bdc5ddfc9b0bf7d4db114f28a5b915eb5bd6f1ff2808709b1241a7be1ea2`
+- Repository signal fingerprint: `0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
