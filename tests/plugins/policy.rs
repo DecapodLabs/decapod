@@ -1635,10 +1635,69 @@ fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_ba
 fn policy_request_webauthn_ceremony_cli_is_removed_2294_1949() {
     use clap::Parser;
     use decapod::plugins::policy::PolicyCli;
+    use std::fs;
+    use std::process::Command;
 
-    let parsed = PolicyCli::try_parse_from(["policy", "request"]);
+    // Local WebAuthn ceremony flags must be completely removed (#2294, #1949),
+    // while `policy request` remains exclusively for sender-bound Cloud consent (#2322).
+    for removed_flag in [
+        vec!["policy", "request", "--timeout-seconds", "60"],
+        vec!["policy", "request", "--bind-port", "8080"],
+        vec!["policy", "request", "--no-browser"],
+    ] {
+        let parsed = PolicyCli::try_parse_from(&removed_flag);
+        assert!(
+            parsed.is_err(),
+            "removed local WebAuthn ceremony flag must not parse: {removed_flag:?}"
+        );
+    }
+
+    // Running `govern policy request` in a local repository must fail closed with
+    // CLOUD_CONSENT_BACKEND_REQUIRED rather than initiating a local WebAuthn ceremony.
+    let tmp = tempfile::TempDir::new().unwrap();
+    let root = tmp.path().join("local-repo");
+    fs::create_dir_all(root.join(".decapod/data")).unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "[repo]\nbackend = \"local\"\n",
+    )
+    .unwrap();
+    let mut git_cmd = Command::new("git");
+    git_cmd.current_dir(&root).args(["init", "-b", "main"]);
+    for (k, _) in std::env::vars_os() {
+        if k.to_string_lossy().starts_with("GIT_") {
+            git_cmd.env_remove(k);
+        }
+    }
+    let git_init = git_cmd.output().expect("git init");
+    assert!(git_init.status.success(), "git init failed");
+    let home = tmp.path().join("home");
+    fs::create_dir_all(&home).unwrap();
+    let bin = resolve_decapod_bin_2294();
+    let mut cmd = Command::new(&bin);
+    cmd.current_dir(&root);
+    for (k, _) in std::env::vars_os() {
+        let name = k.to_string_lossy();
+        if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+            cmd.env_remove(k);
+        }
+    }
+    let out = cmd
+        .env("HOME", &home)
+        .env("XDG_CONFIG_HOME", home.join(".config"))
+        .env("XDG_DATA_HOME", home.join(".local/share"))
+        .env("DECAPOD_AGENT_ID", "codex-local")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args(["govern", "policy", "request"])
+        .output()
+        .expect("run decapod");
     assert!(
-        parsed.is_err(),
-        "decapod govern policy request WebAuthn ceremony subcommand must be completely removed (#2294, #1949)"
+        !out.status.success(),
+        "local repository must fail closed on `govern policy request`"
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("CLOUD_CONSENT_BACKEND_REQUIRED"),
+        "expected CLOUD_CONSENT_BACKEND_REQUIRED on local repo, got: {stderr}"
     );
 }

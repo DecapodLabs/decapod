@@ -4572,15 +4572,32 @@ pub fn run() -> Result<(), error::DecapodError> {
         }
         Command::Qa(QaCli {
             command: QaCommand::Verify(verify_cli),
-        }) if verify::is_commit_lookup(&verify_cli) => {
-            // Historical evidence inspection must not initialize a datastore,
-            // acquire a session, refresh presence, or repair the current worktree.
+        }) if verify::is_commit_lookup(&verify_cli)
+            || verify::is_read_only_lane_lookup(&verify_cli) =>
+        {
+            // Historical evidence and read-only verification-lane lookups must not
+            // initialize a datastore, acquire a session, refresh presence, or repair
+            // the current worktree.
             let workspace_root = decapod_root_option?;
             let project_store = Store {
                 kind: StoreKind::Repo,
                 root: find_governance_root(&workspace_root).join(".decapod/data"),
             };
             verify::run_verify_cli(&project_store, &workspace_root, verify_cli)?;
+        }
+        Command::Rpc(rpc_cli)
+            if !rpc_cli.http_server
+                && predecoded_rpc_request
+                    .as_ref()
+                    .is_some_and(|request| is_allowlisted_readonly_observe_rpc(&request.op)) =>
+        {
+            // Read-only observability RPCs must match `decapod observe` and never
+            // initialize `.decapod/data`, run startup migrations, refresh agent
+            // presence, prune worktrees, or append RPC trace records (#2247).
+            let workspace_root = decapod_root_option?;
+            // Still fail closed on invalid/unsupported project config before dispatch.
+            let _ = load_project_config_if_present(&workspace_root)?;
+            run_rpc_command(rpc_cli, &workspace_root, predecoded_rpc_request)?;
         }
         Command::Session(session_cli) => {
             run_session_command(session_cli)?;
@@ -5043,7 +5060,9 @@ fn is_workspace_file_operation(
     matches!(
         command,
         Command::Workspace(WorkspaceCli {
-            command: WorkspaceCommand::Status | WorkspaceCommand::Publish { .. },
+            command: WorkspaceCommand::Status
+                | WorkspaceCommand::Publish { .. }
+                | WorkspaceCommand::Reconcile { .. },
         }) | Command::Govern(GovernCli {
             command: GovernCommand::Artifacts(ArtifactsCli {
                 command: ArtifactsCommand::Checkpoint { .. },
@@ -5061,7 +5080,7 @@ fn is_workspace_file_operation(
             && rpc_request.is_some_and(|request| {
                 matches!(
                     request.op.as_str(),
-                    "workspace.status" | "policy.grant.explain"
+                    "workspace.status" | "workspace.reconcile" | "policy.grant.explain"
                 )
             }))
 }
@@ -5117,6 +5136,7 @@ fn is_cloud_file_only_command(
                 | WorkspaceCommand::Detach
                 | WorkspaceCommand::Gc { .. }
                 | WorkspaceCommand::Storage { .. }
+                | WorkspaceCommand::Reconcile { .. }
         ),
         Command::Infer(infer_cli) => matches!(
             infer_cli.command,
@@ -5146,6 +5166,7 @@ fn is_cloud_file_only_command(
                     | "todo.claim"
                     | "workspace.gc"
                     | "workspace.storage"
+                    | "workspace.reconcile"
                     | "todo.done"
                     | "todo.list"
                     | "validate.run"
@@ -5168,6 +5189,10 @@ fn is_cloud_file_only_command(
                     | "action.matrix"
                     | "action.status"
                     | "action.audit"
+                    | "verify.lane.capabilities"
+                    | "verify.lane.run"
+                    | "verify.lane.inspect"
+                    | "verify.lane.replay"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5473,6 +5498,10 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "verify.lane.capabilities"
+            | "verify.lane.run"
+            | "verify.lane.inspect"
+            | "verify.lane.replay"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5589,6 +5618,10 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "verify.lane.capabilities"
+            | "verify.lane.run"
+            | "verify.lane.inspect"
+            | "verify.lane.replay"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -11772,6 +11805,10 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "verify.lane.capabilities"
+            | "verify.lane.run"
+            | "verify.lane.inspect"
+            | "verify.lane.replay"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -16325,6 +16362,79 @@ fn run_workspace_command(
                 );
             }
         }
+        WorkspaceCommand::Reconcile {
+            dry_run,
+            apply,
+            commit,
+            base_branch,
+            checkpoint_id,
+            json,
+        } => {
+            let effective_apply = apply && !dry_run;
+            let opts = core::workspace_reconcile::ReconcileOptions {
+                apply: effective_apply,
+                commit: effective_apply && commit,
+                base_branch,
+                checkpoint_id,
+            };
+            let report =
+                core::workspace_reconcile::run_workspace_reconciliation(project_root, &opts)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                match &report {
+                    core::workspace_reconcile::WorkspaceReconciliationReport::Preview(preview) => {
+                        println!(
+                            "Workspace Reconcile Preview ({} -> {}): status={:?} auto_recoverable={} conflicts={} recoverable={} blocking={}",
+                            preview.workspace_branch,
+                            preview.base_ref,
+                            preview.status,
+                            preview.auto_recoverable,
+                            preview.conflicts.len(),
+                            preview.recoverable_paths.len(),
+                            preview.blocking_paths.len(),
+                        );
+                        println!(
+                            "  head={} base={}",
+                            preview.head_commit, preview.base_commit
+                        );
+                        for conflict in &preview.conflicts {
+                            println!(
+                                "  {} {:?} (auto_recoverable={}): {}",
+                                conflict.family.as_str(),
+                                conflict.path,
+                                conflict.auto_recoverable,
+                                conflict.detail
+                            );
+                        }
+                        for step in &preview.next_steps {
+                            println!("  next: {step}");
+                        }
+                    }
+                    core::workspace_reconcile::WorkspaceReconciliationReport::Applied(applied) => {
+                        println!(
+                            "Workspace Reconcile Applied ({} <- {}): committed={} recovered_specs={} refreshed_manifest={} governance_reconciled={} spec_review_fresh={}",
+                            applied.workspace_branch,
+                            applied.base_ref,
+                            applied.merge_committed,
+                            applied.recovered_spec_paths.len(),
+                            applied.refreshed_manifest,
+                            applied.governance_reconciled,
+                            applied.spec_review.fresh,
+                        );
+                        for step in &applied.completed_steps {
+                            println!("  step {} [{}]: {}", step.step, step.status, step.detail);
+                        }
+                        for next in &applied.next_required_steps {
+                            println!("  next: {next}");
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Ok(())
@@ -17119,6 +17229,65 @@ mod rpc_handlers {
             ctx.request.params.clone(),
             Some(serde_json::to_value(report).map_err(|e| {
                 error::DecapodError::ValidationError(format!("serialize storage report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_workspace_reconcile(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let apply = ctx
+            .request
+            .params
+            .get("apply")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let dry_run = ctx
+            .request
+            .params
+            .get("dry_run")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(!apply);
+        let effective_apply = apply && !dry_run;
+        let commit = effective_apply
+            && ctx
+                .request
+                .params
+                .get("commit")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+        let base_branch = ctx
+            .request
+            .params
+            .get("base_branch")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let checkpoint_id = ctx
+            .request
+            .params
+            .get("checkpoint_id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let opts = crate::core::workspace_reconcile::ReconcileOptions {
+            apply: effective_apply,
+            commit,
+            base_branch,
+            checkpoint_id,
+        };
+        let report = crate::core::workspace_reconcile::run_workspace_reconciliation(
+            ctx.project_root,
+            &opts,
+        )?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize reconcile report: {e}"))
             })?),
             vec![],
             None,
@@ -19297,6 +19466,125 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_verify_lane_capabilities(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::VerifyLaneCapabilitiesParams = if ctx.request.params.is_null()
+        {
+            crate::core::rpc::VerifyLaneCapabilitiesParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid verify.lane.capabilities params: {e}"
+                ))
+            })?
+        };
+        let report = crate::core::deterministic_verification::discover_verification_providers(
+            params.config.as_ref(),
+            params.host_platform.as_deref(),
+        );
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_verify_lane_run(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::VerifyLaneRunParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid verify.lane.run params: {e}"))
+            })?;
+        let record =
+            crate::core::deterministic_verification::run_verification_obligation_with_provider(
+                &ctx.store.root,
+                params.config.as_ref(),
+                &params.obligation,
+                params.observation.as_ref(),
+                params.provider_input.as_ref(),
+                params.persist,
+            )?;
+        let payload = serde_json::to_value(&record)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_verify_lane_inspect(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::VerifyLaneInspectParams = if ctx.request.params.is_null() {
+            crate::core::rpc::VerifyLaneInspectParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid verify.lane.inspect params: {e}"
+                ))
+            })?
+        };
+        let report = crate::core::deterministic_verification::inspect_verification_evidence(
+            &ctx.store.root,
+            &params.filter,
+            params.current_context.as_ref(),
+        )?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_verify_lane_replay(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::VerifyLaneReplayParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid verify.lane.replay params: {e}"
+                ))
+            })?;
+        let report = crate::core::deterministic_verification::replay_verification_evidence(
+            &ctx.store.root,
+            &params.evidence_id,
+            params.replay_observation.as_ref(),
+            params.current_context.as_ref(),
+        )?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -20840,27 +21128,33 @@ fn emit_rpc_error_response(
             rpc_err.details = Some(custom);
         }
     }
-    let trace_event = trace::TraceEvent {
-        trace_id: request.id.clone(),
-        ts: crate::core::time::now_epoch_z(),
-        actor: agent_id.to_string(),
-        op: request.op.clone(),
-        request: serde_json::to_value(&core::rpc::RpcRequest {
+    if !is_allowlisted_readonly_observe_rpc(&request.op) {
+        let trace_event = trace::TraceEvent {
+            trace_id: request.id.clone(),
+            ts: crate::core::time::now_epoch_z(),
+            actor: agent_id.to_string(),
             op: request.op.clone(),
-            params: safe_params,
-            id: request.id.clone(),
-            session: None,
-        })
-        .unwrap_or(serde_json::Value::Null),
-        response: core::cloud_admin::redact_json_value(
-            &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
-        ),
-    };
-    let _ = trace::append_trace(project_root, trace_event);
+            request: serde_json::to_value(&core::rpc::RpcRequest {
+                op: request.op.clone(),
+                params: safe_params,
+                id: request.id.clone(),
+                session: None,
+            })
+            .unwrap_or(serde_json::Value::Null),
+            response: core::cloud_admin::redact_json_value(
+                &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
+            ),
+        };
+        let _ = trace::append_trace(project_root, trace_event);
+    }
     if emit_stdout {
         println!("{}", serde_json::to_string_pretty(&response).unwrap());
     }
     err
+}
+
+fn is_allowlisted_readonly_observe_rpc(op: &str) -> bool {
+    core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS.contains(&op)
 }
 
 pub use core::library_seam::{
@@ -21694,6 +21988,7 @@ fn dispatch_rpc_request_internal(
         "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
         "workspace.gc" => rpc_handlers::handle_workspace_gc(&rpc_ctx),
         "workspace.storage" => rpc_handlers::handle_workspace_storage(&rpc_ctx),
+        "workspace.reconcile" => rpc_handlers::handle_workspace_reconcile(&rpc_ctx),
         "todo.done" => rpc_handlers::handle_todo_done(&rpc_ctx),
         "todo.list" => rpc_handlers::handle_todo_list(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
@@ -21752,6 +22047,10 @@ fn dispatch_rpc_request_internal(
         "action.matrix" => rpc_handlers::handle_action_matrix(&rpc_ctx),
         "action.status" => rpc_handlers::handle_action_status(&rpc_ctx),
         "action.audit" => rpc_handlers::handle_action_audit(&rpc_ctx),
+        "verify.lane.capabilities" => rpc_handlers::handle_verify_lane_capabilities(&rpc_ctx),
+        "verify.lane.run" => rpc_handlers::handle_verify_lane_run(&rpc_ctx),
+        "verify.lane.inspect" => rpc_handlers::handle_verify_lane_inspect(&rpc_ctx),
+        "verify.lane.replay" => rpc_handlers::handle_verify_lane_replay(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(
@@ -21784,19 +22083,21 @@ fn dispatch_rpc_request_internal(
         }
     };
 
-    let mut traced_request = request.clone();
-    traced_request.params = core::cloud_admin::redact_json_value(&traced_request.params);
-    let trace_event = trace::TraceEvent {
-        trace_id: request.id.clone(),
-        ts: crate::core::time::now_epoch_z(),
-        actor: agent_id.to_string(),
-        op: request.op.clone(),
-        request: serde_json::to_value(&traced_request).unwrap_or(serde_json::Value::Null),
-        response: core::cloud_admin::redact_json_value(
-            &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
-        ),
-    };
-    let _ = trace::append_trace(project_root, trace_event);
+    if !is_allowlisted_readonly_observe_rpc(&request.op) {
+        let mut traced_request = request.clone();
+        traced_request.params = core::cloud_admin::redact_json_value(&traced_request.params);
+        let trace_event = trace::TraceEvent {
+            trace_id: request.id.clone(),
+            ts: crate::core::time::now_epoch_z(),
+            actor: agent_id.to_string(),
+            op: request.op.clone(),
+            request: serde_json::to_value(&traced_request).unwrap_or(serde_json::Value::Null),
+            response: core::cloud_admin::redact_json_value(
+                &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
+            ),
+        };
+        let _ = trace::append_trace(project_root, trace_event);
+    }
 
     core::library_seam::check_cancelled_post_effect(cancelled, op_is_mutating)?;
     Ok(response)
@@ -22296,7 +22597,11 @@ fn run_preflight_command(
             required_capsules.push("interfaces/TESTING");
             if workspace_status.git.is_protected {}
         }
-        "workspace.ensure" | "workspace.status" | "workspace.gc" | "workspace.storage" => {
+        "workspace.ensure"
+        | "workspace.status"
+        | "workspace.gc"
+        | "workspace.storage"
+        | "workspace.reconcile" => {
             required_capsules.push("core/DECAPOD");
             required_capsules.push("core/PLUGINS");
         }
