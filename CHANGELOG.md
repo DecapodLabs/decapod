@@ -7,6 +7,189 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.190.0](https://github.com/DecapodLabs/decapod/compare/v0.189.0...v0.190.0) - 2026-12-13
+
+### Added
+
+- *(cli)* pass qualification and version negotiation flags into observe projections ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(cli)* add optional qualification and historical subject flags to observe validation-plan ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* export qualification types and capability matrix from observability_projections ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* wire version, backend-profile, and subject-sha qualification params on HTTP surface ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* add schema-native semantics, coverage, and Cloud guard to supervisory projection ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* add schema-native semantics, coverage, and version checks to telemetry projection ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* add schema-native semantics, coverage, and Cloud guard to context-provenance projection ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* add schema-native semantics, coverage, and Cloud guard to workspace projection ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* expose publication disposition, semantics, and coverage in pr-manifest projection ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* add schema-native semantics, coverage, and Cloud guard to timeline projection ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* qualify validation-plan historical and current applicability with 6-way dispositions ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* add schema-native semantics, relationship paths, and strict HEAD binding in specs projection ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* enforce explicit backend profile with zero Cloud-to-Local SQLite fallback ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(observe)* add exact receipt binding, applicability qualification, and capability matrix ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(rpc)* wire early read-only health.inspect/health.list RPC dispatch and health_inspection schema ([#2194](https://github.com/DecapodLabs/decapod/pull/2194))
+- *(rpc)* add typed health.inspect/health.list params, capabilities, and failure classification ([#2194](https://github.com/DecapodLabs/decapod/pull/2194))
+- *(interop)* register read-only health.inspect and health.list RPC operations ([#2194](https://github.com/DecapodLabs/decapod/pull/2194))
+- *(health)* extend bounded read-only claim health inspection, filters, scope checks, and schemas ([#2194](https://github.com/DecapodLabs/decapod/pull/2194))
+- *(health)* stream proof-history evaluation, remove N+1, and expose bounded coverage/subject bindings ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(migration)* add transactional idempotent proof_events(claim_id) index migration ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(db)* add streaming Statement::try_for_each_row visitor without row collection ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(storage)* declare canonical proof_events(claim_id) index ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+
+### Other
+
+- Bind reviewed specifications after clippy fix for #2362
+- Re-bind reviewed specifications for #2362
+- Fix clippy::too_many_arguments on inspect_claim for #2362
+- Bind reviewed specifications for #2362 against master e88cb2057591
+- Reconcile accepted master for #2362 against master e88cb2057591
+- Bind reviewed specifications for #2359 against master d9035d4c2a42
+- Reconcile accepted master for #2359 against master d9035d4c2a42
+- Bind reviewed specifications for #2364 against master 5d0dda4ba009
+- Reconcile accepted master for #2364 against master 5d0dda4ba009
+- Bind reviewed specifications for #2350 against master b51a5ac9cf22-v2
+- Reconcile accepted master for #2350 against master b51a5ac9cf22-v2
+- Bind reviewed specifications for #2350 against master b51a5ac9cf22
+- Reconcile accepted master for #2350 against master b51a5ac9cf22
+- Resolve tests/observability_projections.rs conflict for #2350
+- Bind reviewed specifications for #2362 against master adb929b55562
+- Reconcile accepted master for #2362 against master adb929b55562
+- Reconcile accepted master for #2350 against master adb929b55562
+- Bind reviewed specifications for #2364 against master adb929b55562
+- Reconcile accepted master for #2364 against master adb929b55562
+- Bind reviewed specifications for #2350 against master adb929b55562
+- Reconcile accepted master for #2350 against master adb929b55562
+- Record final v0.185.0 current-content-bound Living Spec reviews ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh .manifest.json for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh VALIDATION.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh SEMANTICS.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh SECURITY.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh specs README.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh OPERATIONS.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh INTERFACES.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh INTENT.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh ARCHITECTURE.md projection for released Decapod v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh .decapod/managed/Dockerfile.decapod pin to v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Sync docs/agent/config-schema.md via decapod docs build for v0.185.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- reconcile origin/master (v0.185.0, 8fd6a0de1) into PR #2350 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127)) with checkpoint
+- *(govern)* record post-merge canonical spec reviews and final checkpoint after v0.185.0 reconciliation ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh VALIDATION.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh SEMANTICS.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh SECURITY.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh README.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh OPERATIONS.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh INTERFACES.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh INTENT.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh ARCHITECTURE.md attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* refresh .manifest.json attestation after v0.185.0 merge ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(release)* refresh .decapod/managed/Dockerfile.decapod pin to Decapod v0.185.0
+- *(agent)* sync config-schema.md via v0.185.0 docs build for docs_sync
+- reconcile origin/master (v0.185.0, 8fd6a0de1) into #2195 with checkpoint
+- *(govern)* record post-merge #2194 canonical spec reviews and final checkpoint
+- *(specs)* refresh VALIDATION.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh SEMANTICS.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh SECURITY.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh README.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh OPERATIONS.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh INTERFACES.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh INTENT.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh ARCHITECTURE.md attestation for #2194 after v0.185.0 merge
+- *(specs)* refresh .manifest.json for #2194 after v0.185.0 merge
+- *(managed)* refresh Dockerfile.decapod pin to v0.185.0 after merge
+- reconcile origin/master (v0.185.0) with checkpoint
+- *(govern)* refresh spec reviews and final checkpoint after docs sync ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(agent)* sync generated docs/agent/config-schema.md via decapod docs build ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(govern)* record v0.185.0 post-merge spec reviews and final checkpoint ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for VALIDATION.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for SEMANTICS.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for SECURITY.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for README.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for OPERATIONS.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for INTERFACES.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for INTENT.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for ARCHITECTURE.md on v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed manifest for v0.185.0 merge ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(managed)* refresh Dockerfile.decapod pin to v0.185.0 ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(merge)* merge origin/master (v0.185.0) into #2239 observation qualification branch
+- *(govern)* record #2239 trajectory, spec reviews, supported claims, and final checkpoint
+- *(specs)* refresh managed attestation for VALIDATION.md ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for SEMANTICS.md ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for SECURITY.md ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for README.md ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for OPERATIONS.md ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for INTENT.md ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* refresh managed attestation for .manifest.json ([#2239](https://github.com/DecapodLabs/decapod/pull/2239))
+- *(specs)* document #2239 observation qualification contract and matrix in INTERFACES.md
+- *(specs)* document #2239 read-only evidence projection qualification in ARCHITECTURE.md
+- *(conformance)* publish #2239 read-only evidence matrix, consumer example, and v0.183.0 measurements
+- *(observe)* add #2239 historical, adversarial mismatch, scoped-id, and Local/Cloud conformance suite
+- *(govern)* initialize #2239 governance journal and plan
+- *(govern)* record #2194 spec reviews, supported claims, trajectory, and final checkpoint
+- *(specs)* refresh VALIDATION.md after specs.refresh for #2194
+- *(specs)* refresh SEMANTICS.md after specs.refresh for #2194
+- *(specs)* refresh SECURITY.md after specs.refresh for #2194
+- *(specs)* refresh README.md after specs.refresh for #2194
+- *(specs)* refresh OPERATIONS.md after specs.refresh for #2194
+- *(specs)* refresh INTERFACES.md after specs.refresh for #2194
+- *(specs)* refresh INTENT.md after specs.refresh for #2194
+- *(specs)* refresh ARCHITECTURE.md after specs.refresh for #2194
+- *(specs)* refresh .manifest.json after specs.refresh for #2194
+- *(specs)* update SECURITY.md for #2194
+- *(specs)* update OPERATIONS.md for #2194
+- *(specs)* update INTERFACES.md for #2194
+- *(specs)* update ARCHITECTURE.md for #2194
+- *(specs)* update INTENT.md for #2194
+- *(health)* add real-binary E2E coverage for health RPC, states, filters, scope, cache, and Cloud parity ([#2194](https://github.com/DecapodLabs/decapod/pull/2194))
+- *(health)* verify bounded state-filter scan cursor pagination under one clock ([#2194](https://github.com/DecapodLabs/decapod/pull/2194))
+- *(govern)* initialize #2194 governance journal, plan, and claims
+- *(govern)* record #2195 plan, trajectory, 4 canonical spec reviews, and final checkpoint
+- *(specs)* refresh VALIDATION.md for #2195
+- *(specs)* refresh SEMANTICS.md for #2195
+- *(specs)* refresh SECURITY.md for #2195
+- *(specs)* refresh README.md for #2195
+- *(specs)* refresh .manifest.json for #2195
+- *(govern)* record #2195 trajectory, spec reviews, and final checkpoint
+- *(specs)* document proof_events index upgrade and bounded inspection operations in OPERATIONS.md ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* document bounded inspection coverage and list_health_bounded API in INTERFACES.md ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* document proof_events index, streaming reducer, and measurements in ARCHITECTURE.md ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(specs)* document indexed and bounded proof-history evaluation in INTENT.md ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(health)* verify bounded inspection coverage, subject binding, limit fail-closed, and concurrent snapshot consistency ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(health)* cover tied proof verdict precedence and discarded older expiry ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(health)* add query-plan, migration, 5000-case randomized equivalence, and bulk streaming unit tests ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(storage)* declare idx_proof_events_claim_id and inspection read ops in logical_contract_v1.json ([#2195](https://github.com/DecapodLabs/decapod/pull/2195))
+- *(govern)* initialize #2195 governance journal, plan, and claim
+- Record final v0.183.0 current-content-bound Living Spec reviews ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh .manifest.json for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh VALIDATION.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh SEMANTICS.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh SECURITY.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh specs README.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh OPERATIONS.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh INTERFACES.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh ARCHITECTURE.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh INTENT.md projection for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh Dockerfile.decapod pin for released Decapod v0.183.0 ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Merge origin/master (5df85b0bb, release v0.183.0)
+- Record #2127 trajectory, supported claims, and current-content-bound Living Spec reviews
+- Refresh managed specs .manifest.json for bounded evidence reference resolution ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh Living Spec VALIDATION.md generated projection ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh Living Spec SEMANTICS.md generated projection ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh Living Spec SECURITY.md generated projection ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Refresh Living Spec README.md generated projection ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Update Living Spec OPERATIONS.md for bounded evidence reference inspection ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Update Living Spec INTERFACES.md for observe.evidence_ref CLI/RPC/HTTP contract ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Update Living Spec ARCHITECTURE.md for bounded evidence reference resolution ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Update Living Spec INTENT.md for bounded evidence reference resolution ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Merge origin/master (45bc748eb) and reconcile governance journal
+- Add bounded evidence reference resolution, fail-closed, and historical audit tests ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Reconcile observe.evidence_ref in logical_contract_v1.json and inventory_digest ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Wire observe.evidence_ref CLI and read-only RPC allowlists in decapod lib ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Add decapod observe evidence-ref CLI subcommand ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Register observe.evidence_ref read-only metadata in interop RPC_OPS ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Register observe.evidence_ref capability metadata in static RPC capabilities ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Register observe.evidence_ref in read-only observability RPC and HTTP dispatcher ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Export bounded evidence reference projection types and renderer ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Add strictly read-only bounded logical evidence reference resolver ([#2127](https://github.com/DecapodLabs/decapod/pull/2127))
+- Record #2127 bounded evidence reference governance plan and claims
+
 ## [0.189.0](https://github.com/DecapodLabs/decapod/compare/v0.188.0...v0.189.0) - 2026-12-13
 
 ### Added
