@@ -1822,7 +1822,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `923ab21ccef274312c7426b3f0a1063e5f79d359b5261995917adc2503815f0d`
+- Repository signal fingerprint: `ec1884716b4180574a9a719441136f6e10e7f571f338804c927dd1988258168a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1966,3 +1966,8 @@ The native status response derives custody from the explicit caller with a verif
 ## Native snapshot references under concurrent work (#2325)
 
 The snapshot checks the candidate and accepted target, the working tree, the staged index and all captured tags independently. Unrelated Git refs contribute no content or authority to the snapshot. Tag movement invalidates preparation even when the captured working content is unchanged.
+
+### Authenticated Local custody horizon and pre-archival session enforcement (#2083)
+
+- **Fail-closed session timing observation (`src/decapod/core/workspace_diagnostic.rs::local_custody_horizon`)**: Observing `usable_horizon` requires `verify_strict_local_agent_session(root, root, actor, &password)` plus an exact `session.token` match on the checkout's own session record. Unauthenticated callers, wrong passwords, expired sessions, or governance-root fallback records receive `usable_horizon: null` and cannot infer checkout session deadlines.
+- **Session-gated proof archival (`src/decapod/lib.rs::verify_local_session_before_archive`, `archive_workbranch_readiness_with_session`)**: Before archiving a passing Local validation proof, Decapod deduplicates and runs `cleanup_expired_sessions` for the checkout (scoped to that checkout's bound task while leaving active peer worktrees untouched) and verifies that a live Local session still backs the captured session scope. Expired or revoked sessions block archival before any `VERIFICATION` event is appended, while explicit `decapod session release` continues to enforce repository-wide actor revocation across open tasks.

@@ -645,7 +645,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `923ab21ccef274312c7426b3f0a1063e5f79d359b5261995917adc2503815f0d`
+- Repository signal fingerprint: `ec1884716b4180574a9a719441136f6e10e7f571f338804c927dd1988258168a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -740,3 +740,9 @@ checkout remains available for recovery.
 Reclamation depends on Git reading the selected checkout's own repository
 and index. Inherited Git overrides preserve all resources until collection
 can inspect the checkout directly.
+
+### Long-validation session renewal and post-expiry recovery (#2083)
+
+- Operators and agents running long validations or concurrent Local worktrees inspect `usable_horizon` (`decapod workspace diagnose --json`, `decapod todo claim`, `decapod todo renew --heartbeat`) and run `decapod session renew` before expiry to extend checkout session TTL without rotating task `lease_generation` or `revision`.
+- `src/decapod/lib.rs::verify_local_session_before_archive` rechecks checkout session authority and triggers scoped `cleanup_expired_sessions` before `core::validation_history::finish_archive` can persist a completion record. If a checkout session expires or is revoked mid-validation, archival refuses with `VALIDATION_HISTORY_PERSIST_FAILED` / `TASK_LEASE_EXPIRED_OR_RELEASED` while preserving `proof_ready`, worktree commits, and active peer-worktree claims.
+- Recovery after session expiry follows the documented path in `docs/agent/error-recovery.md`: re-establish the session (`decapod session acquire`), reclaim task custody (`decapod todo claim --id <task-id>`), and revalidate the exact candidate commit and accepted base under current custody before publication.
