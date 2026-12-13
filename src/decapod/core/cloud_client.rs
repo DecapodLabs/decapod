@@ -77,7 +77,7 @@ fn diagnostic(
     DecapodError::CloudAuth(CloudAuthDiagnostic::new(status, message, next_action))
 }
 
-/// Bounded read-only retry budget for Cloud transport requests (`dactyl-db 0.25.0`).
+/// Bounded read-only retry budget for Cloud transport requests (`dactyl-db 0.26.0`).
 ///
 /// Only provably read-only operations retry under this policy; mutating and
 /// non-idempotent operations never replay automatically.
@@ -197,12 +197,18 @@ pub(crate) fn diagnostic_for_status_code(
 ) -> Option<CloudAuthDiagnostic> {
     let enroll_url = pricing_enrollment_url(repo_slug);
     let diagnostic = match code {
-        "mfa_step_up_required" => CloudAuthDiagnostic::new(
-            CloudAuthStatus::MfaRequired,
-            "Account-level AAL2 MFA step-up is required before device enrollment or privileged custody.",
-            "Complete account MFA verification in the browser, then retry the command.",
-        )
-        .with_error_code(CloudAuthErrorCode::MfaStepUpRequired),
+        "mfa_step_up_required" => {
+            let mfa_url = crate::core::cloud_mfa::mfa_handoff_url(repo_slug);
+            CloudAuthDiagnostic::new(
+                CloudAuthStatus::MfaRequired,
+                "Account-level AAL2 MFA step-up is required before device enrollment or privileged custody.",
+                format!(
+                    "Complete authenticator setup or MFA verification in the browser at {mfa_url} (setup keys stay strictly in the browser UI; never share keys, QR payloads, codes, or tokens in terminal or agent messages), then run `decapod cloud login --format json` and resume your original command."
+                ),
+            )
+            .with_authorization_url(mfa_url)
+            .with_error_code(CloudAuthErrorCode::MfaStepUpRequired)
+        }
         "admin_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::Unauthorized,
             "Organization administrator privileges are required for this operation.",
@@ -454,6 +460,74 @@ pub(crate) fn diagnostic_for_status_code(
             "Retry the operation after inspecting current state.",
         )
         .with_error_code(CloudAuthErrorCode::TransactionAborted),
+        "capability_unsupported" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service declined this operation because the requested storage or transport capability is unsupported.",
+            "Do not retry blindly or bypass Decapod surfaces. Inspect supported capabilities via `decapod capabilities --format json` or `decapod rpc --op interop.capability_contracts`.",
+        )
+        .with_error_code(CloudAuthErrorCode::CapabilityUnsupported)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "stale_cursor" | "cursor_expired" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected the pagination cursor because it is stale or expired.",
+            "Discard the expired cursor and start a fresh bounded read through Decapod CLI or RPC without falling back to local storage.",
+        )
+        .with_error_code(
+            CloudAuthErrorCode::from_code_str(code).unwrap_or(CloudAuthErrorCode::StaleCursor),
+        )
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "cursor_version_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected the pagination cursor because its format version does not match the active deployment.",
+            "Restart pagination from a fresh bounded read through Decapod CLI or RPC.",
+        )
+        .with_error_code(CloudAuthErrorCode::CursorVersionMismatch)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "cursor_scope_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::RepositoryDenied,
+            "The Cloud service rejected the pagination cursor because it belongs to a different repository or tenant scope.",
+            "Verify the active repository binding with `decapod cloud projects` and start a fresh bounded read within the authorized scope.",
+        )
+        .with_error_code(CloudAuthErrorCode::CursorScopeMismatch)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "snapshot_changed" | "snapshot_stale" | "generation_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud read snapshot or generation changed before this operation completed.",
+            "Re-read the current consistent snapshot through Decapod CLI or RPC before continuing; do not fall back to local storage.",
+        )
+        .with_error_code(
+            CloudAuthErrorCode::from_code_str(code)
+                .unwrap_or(CloudAuthErrorCode::SnapshotChanged),
+        )
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_not_found" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The requested reference was not found in the active Cloud repository scope.",
+            "Re-read current graph, task, or observability references through Decapod CLI or RPC to obtain valid identifiers.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceNotFound)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_redacted" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::RepositoryDenied,
+            "The requested reference is redacted under Cloud repository or tenant access policy.",
+            "Continue with non-redacted metadata or ask an organization administrator to review scope; do not attempt to bypass redaction.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceRedacted)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "reference_expired" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The requested Cloud reference has expired and is no longer retrievable.",
+            "Re-read current state through Decapod CLI or RPC to obtain a fresh reference.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceExpired)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_digest_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "Reference content failed digest integrity verification and was rejected fail-closed.",
+            "Discard the unverified payload and re-read authoritative state through Decapod CLI or RPC; never accept mismatched bytes.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceDigestMismatch)
+        .with_failure_class(CloudFailureClass::StateConflict),
         "maintenance" | "service_maintenance" | "scheduled_maintenance" => {
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::ProviderUnavailable,
@@ -780,11 +854,10 @@ pub fn transport_error_for_operation_with_metadata(
     if let Some(code) = disposition.code().or_else(|| error.adapter_code())
         && let Some(diagnostic) = diagnostic_for_status_code(code, repo_slug)
     {
-        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
-            diagnostic,
-            &disposition,
-            operation_kind,
-        ));
+        return DecapodError::CloudAuth(
+            enrich_diagnostic_from_disposition(diagnostic, &disposition, operation_kind)
+                .sanitized(),
+        );
     }
 
     let effective_outcome = if is_explicit_transient_gateway_refusal {
@@ -1088,29 +1161,29 @@ pub(crate) fn admin_transport_error_with_metadata(
     if let Some(code) = disposition.code().or_else(|| error.adapter_code())
         && let Some(diagnostic) = diagnostic_for_status_code(code, repo_slug)
     {
-        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
-            diagnostic,
-            &disposition,
-            op_kind,
-        ));
+        return DecapodError::CloudAuth(
+            enrich_diagnostic_from_disposition(diagnostic, &disposition, op_kind).sanitized(),
+        );
     }
 
     if disposition.error_kind() == Some(AdapterErrorKind::Authorization)
         && disposition.code().is_none()
     {
         if aal2_gated && bearer.and_then(bearer_aal2_claim) != Some(true) {
+            let mfa_url = crate::core::cloud_mfa::mfa_handoff_url(repo_slug);
             let diag = CloudAuthDiagnostic::new(
                 CloudAuthStatus::MfaRequired,
                 "This privileged Cloud admin mutation requires account-level AAL2 MFA step-up (`mfa_step_up_required`) or organization administrator authorization.",
-                "Complete AAL2 MFA verification in Cloud Admin (or verify organization admin/owner permissions) and retry.",
+                format!(
+                    "Complete AAL2 MFA verification in the browser at {mfa_url} (keep setup keys and codes out of terminal/agent output), then run `decapod cloud login --format json` and retry your original command."
+                ),
             )
+            .with_authorization_url(mfa_url)
             .with_error_code(CloudAuthErrorCode::MfaStepUpRequired)
             .with_failure_class(CloudFailureClass::AuthenticationRequired);
-            return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
-                diag,
-                &disposition,
-                op_kind,
-            ));
+            return DecapodError::CloudAuth(
+                enrich_diagnostic_from_disposition(diag, &disposition, op_kind).sanitized(),
+            );
         }
         let diag = CloudAuthDiagnostic::new(
             CloudAuthStatus::Unauthorized,
@@ -1389,7 +1462,9 @@ fn acquire_with_metadata(
     ),
     DecapodError,
 > {
-    acquire_for_journey(project_root, identity, restart, false)
+    let (connector, guard, meta, _freshly_exchanged) =
+        acquire_for_journey(project_root, identity, restart, false)?;
+    Ok((connector, guard, meta))
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -1416,9 +1491,11 @@ fn acquire_for_journey(
         dactyl_db::CloudConnector,
         SessionGuard,
         dactyl_db::CloudResponseMetadata,
+        bool,
     ),
     DecapodError,
 > {
+    let mut freshly_exchanged = false;
     let selected = selected_origin()?;
     let (connector, discover_meta) =
         dactyl_db::CloudConnector::discover_with_metadata(&selected)
@@ -1631,6 +1708,7 @@ fn acquire_for_journey(
         state.bootstrap.as_mut().expect("session bootstrap").code = None;
         state.phase = Phase::CheckingReadiness;
         guard.replace(state.clone())?;
+        freshly_exchanged = true;
     }
 
     let session = state.session.as_ref().ok_or_else(restart_required)?;
@@ -1690,7 +1768,7 @@ fn acquire_for_journey(
         return Err(restart_required());
     }
     let _ = store.save_origin_session(session);
-    Ok((connector, guard, discover_meta))
+    Ok((connector, guard, discover_meta, freshly_exchanged))
 }
 
 /// Fast local non-blocking readiness check for `decapod workspace status` on
@@ -1786,6 +1864,109 @@ pub(crate) fn connect_for_setup(
 }
 
 #[cfg(feature = "supabase-cloud")]
+fn refresh_human_session_for_mfa_step_up(
+    connector: &dactyl_db::CloudConnector,
+    project_root: &Path,
+    guard: &mut SessionGuard,
+    identity: &RepositoryIdentity,
+    current_session: &Session,
+) -> Result<Option<Session>, DecapodError> {
+    let store =
+        SessionStore::for_project(connector.origin(), &identity.canonical_name, project_root)?;
+    // If another invocation on this machine already upgraded the origin session to AAL2,
+    // adopt it before spending the one-time refresh token.
+    if let Ok(Some(origin_session)) = store.load_origin_session()
+        && origin_session.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS)
+        && bearer_aal2_claim(&origin_session.access_token) == Some(true)
+    {
+        let mut state = guard.state().clone();
+        state.session = Some(origin_session.clone());
+        state.phase = Phase::Ready;
+        guard.replace(state)?;
+        return Ok(Some(origin_session));
+    }
+
+    let Some(refresh) = current_session.refresh_token.as_deref() else {
+        return Ok(None);
+    };
+    if crate::core::cloud_dpop::is_dpop_refresh_token(refresh) {
+        return Ok(None);
+    }
+
+    let mut state = guard.state().clone();
+    let following_phase = state.phase;
+    state.phase = Phase::Refreshing;
+    guard.replace(state.clone())?;
+
+    let mut preserve_session_on_transient = false;
+    let refreshed = connector
+        .refresh_session(refresh)
+        .map_err(|error| {
+            preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
+            one_time_error(error, Some(&identity.canonical_name))
+        })
+        .and_then(managed_session);
+
+    match refreshed {
+        Ok(session) => {
+            state.session = Some(session.clone());
+            state.phase = following_phase;
+            guard.replace(state)?;
+            let _ = store.save_origin_session(&session);
+            Ok(Some(session))
+        }
+        Err(error) => {
+            if preserve_session_on_transient {
+                state.phase = following_phase;
+                guard.replace(state)?;
+            } else {
+                persist_restart(guard, state)?;
+            }
+            Err(error)
+        }
+    }
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn resolve_operational_session_with_mfa_refresh(
+    connector: &dactyl_db::CloudConnector,
+    guard: &mut SessionGuard,
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+    human_session: &Session,
+    routed: &RepositoryIdentity,
+    freshly_exchanged: bool,
+) -> Result<(dactyl_db::CloudConnector, Session, Session), DecapodError> {
+    match resolve_operational_session(connector, guard, project_root, human_session, routed) {
+        Ok((active_connector, active_session)) => {
+            Ok((active_connector, active_session, human_session.clone()))
+        }
+        Err(DecapodError::CloudAuth(diag)) if diag.status == CloudAuthStatus::MfaRequired => {
+            if !freshly_exchanged
+                && bearer_aal2_claim(&human_session.access_token) == Some(false)
+                && let Some(refreshed) = refresh_human_session_for_mfa_step_up(
+                    connector,
+                    project_root,
+                    guard,
+                    identity,
+                    human_session,
+                )?
+            {
+                let (active_connector, active_session) =
+                    resolve_operational_session(connector, guard, project_root, &refreshed, routed)
+                        .map_err(|err| match err {
+                            DecapodError::CloudAuth(d) => DecapodError::CloudAuth(d.sanitized()),
+                            other => other,
+                        })?;
+                return Ok((active_connector, active_session, refreshed));
+            }
+            Err(DecapodError::CloudAuth(diag.sanitized()))
+        }
+        Err(other) => Err(other),
+    }
+}
+
+#[cfg(feature = "supabase-cloud")]
 fn connect_for_journey(
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -1793,7 +1974,7 @@ fn connect_for_journey(
     check_readiness: bool,
     contributor: bool,
 ) -> Result<StorageContext, DecapodError> {
-    let (connector, mut guard, _) =
+    let (connector, mut guard, _, freshly_exchanged) =
         acquire_for_journey(project_root, identity, restart, contributor)?;
     let state = guard.state().clone();
     let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
@@ -1806,14 +1987,18 @@ fn connect_for_journey(
         contributor,
     );
     let routed = account_result(&mut guard, result)?;
-    let (_active_connector, active_session) = resolve_operational_session(
-        &connector,
-        &mut guard,
-        project_root,
-        &human_session,
-        &routed,
-    )?;
-    let used_device_sidecar = active_session.access_token != human_session.access_token;
+    let (_active_connector, active_session, effective_human_session) =
+        resolve_operational_session_with_mfa_refresh(
+            &connector,
+            &mut guard,
+            project_root,
+            identity,
+            &human_session,
+            &routed,
+            freshly_exchanged,
+        )?;
+    let used_device_sidecar = active_session.access_token != effective_human_session.access_token;
+    let state = guard.state().clone();
     let context = context(connector.origin(), &routed, &active_session)?;
     if check_readiness {
         // A valid cached token is not evidence of current account access.
@@ -2741,7 +2926,7 @@ pub fn connect_control(
     identity: &RepositoryIdentity,
 ) -> Result<(dactyl_db::CloudConnector, RepositoryIdentity, String), DecapodError> {
     let contributor = uses_contributor_admission(project_root);
-    let (connector, mut guard, _) =
+    let (connector, mut guard, _, freshly_exchanged) =
         acquire_for_journey(project_root, identity, false, contributor)?;
     let state = guard.state().clone();
     let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
@@ -2754,13 +2939,16 @@ pub fn connect_control(
         contributor,
     );
     let routed = account_result(&mut guard, result)?;
-    let (active_connector, active_session) = resolve_operational_session(
-        &connector,
-        &mut guard,
-        project_root,
-        &human_session,
-        &routed,
-    )?;
+    let (active_connector, active_session, _effective_human) =
+        resolve_operational_session_with_mfa_refresh(
+            &connector,
+            &mut guard,
+            project_root,
+            identity,
+            &human_session,
+            &routed,
+            freshly_exchanged,
+        )?;
     Ok((active_connector, routed, active_session.access_token))
 }
 
