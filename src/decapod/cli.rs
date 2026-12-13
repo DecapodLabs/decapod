@@ -1282,6 +1282,12 @@ pub struct RepoContext {
     /// delivery endpoint under accepted `repo.pr-readiness.v1` local proof (#2216).
     #[serde(default, skip_serializing_if = "is_false")]
     pub allow_local_git_delivery_remote: bool,
+    /// Opt-in configuration for durable, recoverable revision-bound hosted
+    /// observation publication obligations (#2405). Ignored with zero egress
+    /// on explicit Local repositories.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation_publication:
+        Option<crate::core::cloud_observation::ObservationPublicationConfig>,
 }
 
 impl RepoContext {
@@ -1512,6 +1518,71 @@ pub(crate) enum CloudCommand {
     Proof {
         #[clap(subcommand)]
         command: CloudProofCommand,
+    },
+    /// Publish, inspect, recover, or independently read back revision-bound hosted observations (#2405).
+    Projection {
+        #[clap(subcommand)]
+        command: CloudProjectionCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum CloudProjectionCommand {
+    /// Publish a bounded, schema-versioned observation bundle from stdin, a file, or the configured producer.
+    Publish {
+        /// Read observation bundle JSON from stdin.
+        #[clap(long)]
+        stdin: bool,
+        /// Read observation bundle JSON from a file path.
+        #[clap(long)]
+        file: Option<std::path::PathBuf>,
+        /// Target accepted Git revision (invokes configured `[repo.observation_publication].producer_command` when neither `--stdin` nor `--file` is supplied).
+        #[clap(long)]
+        rev: Option<String>,
+        /// Declared traversal coverage scope (`first_parent` or `reachable_dag`).
+        #[clap(long)]
+        scope: Option<String>,
+        /// Caller-supplied idempotent operation identifier.
+        #[clap(long)]
+        operation_id: Option<String>,
+        /// Skip independent server readback verification after receiving publish receipts.
+        #[clap(long)]
+        no_verify_readback: bool,
+        /// Validate bundle structure, bounds, and digests locally without performing network I/O.
+        #[clap(long)]
+        dry_run: bool,
+    },
+    /// Inspect durable revision-bound observation publication obligations, lag, and freshness.
+    Status,
+    /// Recover pending, failed, or unknown observation obligations chronologically within bounded limits.
+    Recover {
+        /// Skip independent server readback verification after receiving publish receipts.
+        #[clap(long)]
+        no_verify_readback: bool,
+    },
+    /// Strictly read-only independent readback of persisted hosted observations.
+    Readback {
+        /// Read the latest persisted revision overview and bounded revision list.
+        #[clap(long)]
+        latest: bool,
+        /// Specific unit kind (`overview`, `delta`, `component`) for single-unit readback.
+        #[clap(long)]
+        unit_kind: Option<String>,
+        /// Exact 40-char commit SHA for single-unit readback.
+        #[clap(long)]
+        commit: Option<String>,
+        /// Unit key (`overview`, `<prev7>..<head7>`, or component ID) for single-unit readback.
+        #[clap(long)]
+        unit_key: Option<String>,
+        /// Optional expected 40-char tree SHA pinning single-unit readback generation.
+        #[clap(long)]
+        tree: Option<String>,
+        /// Optional pagination cursor for `--latest` revision history.
+        #[clap(long)]
+        cursor: Option<String>,
+        /// Optional page size limit for `--latest` revision history.
+        #[clap(long)]
+        limit: Option<u32>,
     },
 }
 

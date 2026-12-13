@@ -731,6 +731,30 @@ rpc_catalog![
         description: "Inspect, request, apply, and cancel cloud organization tenant upgrades via AccountOperation::OrgUpgrades",
     },
     OpMeta {
+        op: "cloud.projection.publish",
+        read_only: false,
+        session_required: false,
+        description: "Publish a bounded, schema-versioned revision-bound observation bundle through the admitted Cloud control seam with receipt persistence (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.status",
+        read_only: true,
+        session_required: false,
+        description: "Inspect durable revision-bound observation publication obligations, observed source head, and last verified publication (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.recover",
+        read_only: false,
+        session_required: false,
+        description: "Recover pending, failed, or unknown revision-bound observation publication obligations chronologically within configured bounds (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.readback",
+        read_only: true,
+        session_required: false,
+        description: "Strictly read-only independent server readback of persisted revision-bound observations (#2405)",
+    },
+    OpMeta {
         op: "verify.lane.capabilities",
         read_only: true,
         session_required: false,

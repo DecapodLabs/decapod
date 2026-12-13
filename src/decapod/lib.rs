@@ -1339,6 +1339,265 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             }
             Ok(())
         }
+        CloudCommand::Projection { command } => {
+            let report = run_cloud_admin_action(&format, |root, identity| {
+                run_cloud_projection_command(root, identity, command)
+            })?;
+            if format != "json" {
+                println!(
+                    "Cloud projection: status={} state={} commit={} readback={}",
+                    report["status"].as_str().unwrap_or("ok"),
+                    report["state"]
+                        .as_str()
+                        .or_else(|| report["freshness"].as_str())
+                        .unwrap_or("-"),
+                    report["commit_sha"]
+                        .as_str()
+                        .or_else(|| report["last_verified_commit_sha"].as_str())
+                        .unwrap_or("-"),
+                    report["readback_status"].as_str().unwrap_or("-")
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_cloud_projection_command(
+    project_root: &Path,
+    identity: &core::repo_identity::RepositoryIdentity,
+    command: CloudProjectionCommand,
+) -> Result<serde_json::Value, error::DecapodError> {
+    use core::cloud_observation::*;
+    let decapod_root = project_root.join(".decapod");
+    let project_cfg = cli::DecapodProjectConfig::load(project_root).ok();
+    let is_cloud = project_cfg
+        .as_ref()
+        .map(|c| c.repo.effective_backend() == cli::BackendType::Cloud)
+        .unwrap_or(false);
+    let obs_cfg = project_cfg
+        .as_ref()
+        .and_then(|c| c.repo.observation_publication.clone())
+        .unwrap_or_default();
+    let base_branch = project_cfg
+        .as_ref()
+        .and_then(|c| c.repo.base_branch.clone())
+        .unwrap_or_else(|| "main".to_string());
+    let accepted_ref = format!("origin/{base_branch}");
+    let head_sha = resolve_git_revision_identity(project_root, &accepted_ref)
+        .or_else(|_| resolve_git_revision_identity(project_root, &base_branch))
+        .ok()
+        .map(|(c, _, _)| c);
+
+    match command {
+        CloudProjectionCommand::Status => build_status_report(
+            &decapod_root,
+            &identity.canonical_name,
+            is_cloud,
+            project_cfg
+                .as_ref()
+                .and_then(|c| c.repo.observation_publication.as_ref()),
+            Some(&accepted_ref),
+            head_sha.as_deref(),
+        ),
+        CloudProjectionCommand::Publish {
+            stdin,
+            file,
+            rev,
+            scope,
+            operation_id,
+            no_verify_readback,
+            dry_run,
+        } => {
+            if !is_cloud && !dry_run {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation publication is refused with zero network egress. Configure [repo] backend = \"cloud\" or pass --dry-run for local bundle validation.".into(),
+                ));
+            }
+            let raw = if stdin {
+                use std::io::Read;
+                let mut buf = String::new();
+                std::io::stdin()
+                    .read_to_string(&mut buf)
+                    .map_err(error::DecapodError::IoError)?;
+                buf
+            } else if let Some(path) = file {
+                std::fs::read_to_string(&path).map_err(error::DecapodError::IoError)?
+            } else {
+                run_configured_producer(project_root, &obs_cfg, rev.as_deref())?
+            };
+            let (bundle, bundle_digest) = parse_and_validate_bundle(&raw, scope.as_deref())?;
+            if dry_run {
+                struct NoopTransport;
+                impl ObservationControlTransport for NoopTransport {
+                    fn publish_unit(
+                        &self,
+                        _: &str,
+                        _: &str,
+                        _: &ObservationUnitInput,
+                        _: &str,
+                    ) -> TransportPublishOutcome {
+                        unreachable!("dry_run never dispatches transport")
+                    }
+                    fn readback_unit(
+                        &self,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                    ) -> TransportReadbackOutcome {
+                        unreachable!("dry_run never dispatches transport")
+                    }
+                    fn read_latest(
+                        &self,
+                        _: &str,
+                        _: &str,
+                        _: Option<&str>,
+                        _: Option<u32>,
+                    ) -> Result<serde_json::Value, error::DecapodError> {
+                        unreachable!("dry_run never dispatches transport")
+                    }
+                }
+                return publish_observation_bundle(
+                    &decapod_root,
+                    &identity.canonical_name,
+                    &accepted_ref,
+                    &obs_cfg,
+                    &bundle,
+                    &bundle_digest,
+                    operation_id.as_deref(),
+                    false,
+                    true,
+                    &NoopTransport,
+                );
+            }
+            #[cfg(feature = "supabase-cloud")]
+            {
+                let (transport, routed) =
+                    DactylObservationTransport::from_context(project_root, identity)?;
+                publish_observation_bundle(
+                    &decapod_root,
+                    &routed.canonical_name,
+                    &accepted_ref,
+                    &obs_cfg,
+                    &bundle,
+                    &bundle_digest,
+                    operation_id.as_deref(),
+                    !no_verify_readback,
+                    false,
+                    &transport,
+                )
+            }
+            #[cfg(not(feature = "supabase-cloud"))]
+            {
+                let _ = (operation_id, no_verify_readback, bundle, bundle_digest);
+                Err(error::DecapodError::Config(
+                    "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                ))
+            }
+        }
+        CloudProjectionCommand::Recover { no_verify_readback } => {
+            if !is_cloud {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation recovery is refused with zero network egress.".into(),
+                ));
+            }
+            #[cfg(feature = "supabase-cloud")]
+            {
+                let (transport, routed) =
+                    DactylObservationTransport::from_context(project_root, identity)?;
+                recover_pending_obligations(
+                    project_root,
+                    &decapod_root,
+                    &routed.canonical_name,
+                    &obs_cfg,
+                    !no_verify_readback,
+                    &transport,
+                )
+            }
+            #[cfg(not(feature = "supabase-cloud"))]
+            {
+                let _ = no_verify_readback;
+                Err(error::DecapodError::Config(
+                    "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                ))
+            }
+        }
+        CloudProjectionCommand::Readback {
+            latest,
+            unit_kind,
+            commit,
+            unit_key,
+            tree,
+            cursor,
+            limit,
+        } => {
+            if !is_cloud {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation readback is refused with zero network egress.".into(),
+                ));
+            }
+            #[cfg(feature = "supabase-cloud")]
+            {
+                let (transport, routed) =
+                    DactylObservationTransport::from_context(project_root, identity)?;
+                if latest || unit_kind.is_none() {
+                    let resp = transport.read_latest(
+                        &obs_cfg.read_rpc,
+                        &routed.canonical_name,
+                        cursor.as_deref(),
+                        limit,
+                    )?;
+                    Ok(serde_json::json!({
+                        "schema_version": OBSERVATION_READBACK_REPORT_SCHEMA_VERSION,
+                        "status": "ok",
+                        "repository_id": routed.canonical_name,
+                        "action": "latest",
+                        "response": resp,
+                    }))
+                } else {
+                    let uk = unit_kind.unwrap_or_default();
+                    let c = commit.ok_or_else(|| {
+                        error::DecapodError::ValidationError(
+                            "OBSERVATION_READBACK_INVALID: --commit is required for unit readback"
+                                .into(),
+                        )
+                    })?;
+                    let key = unit_key.unwrap_or_else(|| "overview".to_string());
+                    let expected_tree = tree.unwrap_or_else(|| {
+                        resolve_git_revision_identity(project_root, &c)
+                            .map(|(_, t, _)| t)
+                            .unwrap_or_default()
+                    });
+                    let out = transport.readback_unit(
+                        &obs_cfg.read_rpc,
+                        &routed.canonical_name,
+                        &uk,
+                        &c,
+                        &expected_tree,
+                        &key,
+                        "",
+                    );
+                    Ok(serde_json::json!({
+                        "schema_version": OBSERVATION_READBACK_REPORT_SCHEMA_VERSION,
+                        "status": "ok",
+                        "repository_id": routed.canonical_name,
+                        "action": "unit",
+                        "outcome": format!("{out:?}"),
+                    }))
+                }
+            }
+            #[cfg(not(feature = "supabase-cloud"))]
+            {
+                let _ = (latest, unit_kind, commit, unit_key, tree, cursor, limit);
+                Err(error::DecapodError::Config(
+                    "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                ))
+            }
+        }
     }
 }
 
@@ -5294,6 +5553,10 @@ fn is_cloud_file_only_command(
                     | "cloud.recovery"
                     | "cloud.policies"
                     | "cloud.upgrades"
+                    | "cloud.projection.publish"
+                    | "cloud.projection.status"
+                    | "cloud.projection.recover"
+                    | "cloud.projection.readback"
             )
         ),
         _ => false,
@@ -5598,6 +5861,10 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -5719,6 +5986,10 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -12031,6 +12302,10 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -17051,6 +17326,40 @@ mod rpc_handlers {
         let workspace_status = workspace::get_workspace_status_for_actor(ctx.project_root, actor)?;
         // Bounded debounced daemonless GC pass on agent.init (#2034).
         let _ = crate::core::workspace_gc::reconcile_bounded(ctx.project_root, "agent.init", false);
+        // Record accepted-head observation publication obligation if configured on a Cloud repo (#2405).
+        if let Ok(cfg) = cli::DecapodProjectConfig::load(ctx.project_root)
+            && cfg.repo.effective_backend() == cli::BackendType::Cloud
+            && let Some(obs_cfg) = cfg.repo.observation_publication.as_ref()
+            && obs_cfg.enabled
+            && let Ok(identity) =
+                crate::core::repo_identity::resolve_repository_identity(ctx.project_root)
+        {
+            let base = cfg.repo.base_branch.as_deref().unwrap_or("main");
+            let decapod_root = ctx.project_root.join(".decapod");
+            if let Ok(head_ref) = std::process::Command::new("git")
+                .args([
+                    "rev-parse",
+                    "--verify",
+                    &format!("origin/{base}^{{commit}}"),
+                ])
+                .current_dir(ctx.project_root)
+                .output()
+                && head_ref.status.success()
+            {
+                let commit_sha = String::from_utf8_lossy(&head_ref.stdout).trim().to_string();
+                if !commit_sha.is_empty() {
+                    let _ = crate::core::cloud_observation::record_accepted_revision_obligation(
+                        ctx.project_root,
+                        &decapod_root,
+                        &identity.repository,
+                        true,
+                        Some(obs_cfg),
+                        base,
+                        &commit_sha,
+                    );
+                }
+            }
+        }
         if workspace_status.git.in_worktree && workspace_status.can_work {
             ensure_session_valid_in_dir(
                 ctx.project_root,
@@ -20605,6 +20914,10 @@ fn is_cloud_admin_rpc_op(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -21026,6 +21339,228 @@ fn execute_cloud_admin_rpc(
                 }
             };
             core::cloud_admin::org_upgrades(&project_root, &identity, op)
+        }
+        "cloud.projection.status" => {
+            run_cloud_projection_command(&project_root, &identity, CloudProjectionCommand::Status)
+        }
+        "cloud.projection.publish" => {
+            let file = request
+                .params
+                .get("file")
+                .and_then(|v| v.as_str())
+                .map(std::path::PathBuf::from);
+            let rev = request
+                .params
+                .get("rev")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let scope = request
+                .params
+                .get("scope")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let operation_id = request
+                .params
+                .get("operation_id")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let no_verify_readback = request
+                .params
+                .get("no_verify_readback")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            let dry_run = request
+                .params
+                .get("dry_run")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            if let Some(bundle_val) = request.params.get("bundle") {
+                let raw = serde_json::to_string(bundle_val).map_err(invalid_params)?;
+                let project_cfg = cli::DecapodProjectConfig::load(&project_root).ok();
+                let is_cloud = project_cfg
+                    .as_ref()
+                    .map(|c| c.repo.effective_backend() == cli::BackendType::Cloud)
+                    .unwrap_or(false);
+                if !is_cloud && !dry_run {
+                    return Err(error::DecapodError::ValidationError(
+                        "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation publication is refused with zero network egress.".into(),
+                    ));
+                }
+                let obs_cfg = project_cfg
+                    .as_ref()
+                    .and_then(|c| c.repo.observation_publication.clone())
+                    .unwrap_or_default();
+                let base_branch = project_cfg
+                    .as_ref()
+                    .and_then(|c| c.repo.base_branch.clone())
+                    .unwrap_or_else(|| "main".to_string());
+                let accepted_ref = format!("origin/{base_branch}");
+                let (bundle, bundle_digest) =
+                    core::cloud_observation::parse_and_validate_bundle(&raw, scope.as_deref())?;
+                let decapod_root = project_root.join(".decapod");
+                if dry_run {
+                    struct DryRunNoop;
+                    impl core::cloud_observation::ObservationControlTransport for DryRunNoop {
+                        fn publish_unit(
+                            &self,
+                            _: &str,
+                            _: &str,
+                            _: &core::cloud_observation::ObservationUnitInput,
+                            _: &str,
+                        ) -> core::cloud_observation::TransportPublishOutcome
+                        {
+                            unreachable!()
+                        }
+                        fn readback_unit(
+                            &self,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                        ) -> core::cloud_observation::TransportReadbackOutcome
+                        {
+                            unreachable!()
+                        }
+                        fn read_latest(
+                            &self,
+                            _: &str,
+                            _: &str,
+                            _: Option<&str>,
+                            _: Option<u32>,
+                        ) -> Result<serde_json::Value, error::DecapodError>
+                        {
+                            unreachable!()
+                        }
+                    }
+                    core::cloud_observation::publish_observation_bundle(
+                        &decapod_root,
+                        &identity.canonical_name,
+                        &accepted_ref,
+                        &obs_cfg,
+                        &bundle,
+                        &bundle_digest,
+                        operation_id.as_deref(),
+                        false,
+                        true,
+                        &DryRunNoop,
+                    )
+                } else {
+                    #[cfg(feature = "supabase-cloud")]
+                    {
+                        let (transport, routed) =
+                            core::cloud_observation::DactylObservationTransport::from_context(
+                                &project_root,
+                                &identity,
+                            )?;
+                        core::cloud_observation::publish_observation_bundle(
+                            &decapod_root,
+                            &routed.canonical_name,
+                            &accepted_ref,
+                            &obs_cfg,
+                            &bundle,
+                            &bundle_digest,
+                            operation_id.as_deref(),
+                            !no_verify_readback,
+                            false,
+                            &transport,
+                        )
+                    }
+                    #[cfg(not(feature = "supabase-cloud"))]
+                    {
+                        let _ = (
+                            decapod_root,
+                            obs_cfg,
+                            accepted_ref,
+                            bundle,
+                            bundle_digest,
+                            operation_id,
+                            no_verify_readback,
+                        );
+                        Err(error::DecapodError::Config(
+                            "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                        ))
+                    }
+                }
+            } else {
+                run_cloud_projection_command(
+                    &project_root,
+                    &identity,
+                    CloudProjectionCommand::Publish {
+                        stdin: false,
+                        file,
+                        rev,
+                        scope,
+                        operation_id,
+                        no_verify_readback,
+                        dry_run,
+                    },
+                )
+            }
+        }
+        "cloud.projection.recover" => {
+            let no_verify_readback = request
+                .params
+                .get("no_verify_readback")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            run_cloud_projection_command(
+                &project_root,
+                &identity,
+                CloudProjectionCommand::Recover { no_verify_readback },
+            )
+        }
+        "cloud.projection.readback" => {
+            let latest = request
+                .params
+                .get("latest")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            let unit_kind = request
+                .params
+                .get("unit_kind")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let commit = request
+                .params
+                .get("commit")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let unit_key = request
+                .params
+                .get("unit_key")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let tree = request
+                .params
+                .get("tree")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let cursor = request
+                .params
+                .get("cursor")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let limit = request
+                .params
+                .get("limit")
+                .and_then(|v| v.as_u64())
+                .and_then(|n| u32::try_from(n).ok());
+            run_cloud_projection_command(
+                &project_root,
+                &identity,
+                CloudProjectionCommand::Readback {
+                    latest,
+                    unit_kind,
+                    commit,
+                    unit_key,
+                    tree,
+                    cursor,
+                    limit,
+                },
+            )
         }
         other => Err(error::DecapodError::ValidationError(format!(
             "Unknown cloud admin RPC operation `{other}`."

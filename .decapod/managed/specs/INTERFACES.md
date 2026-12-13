@@ -1,3 +1,14 @@
+## Admitted Observation Publication CLI, RPC, Configuration, and Recovery Contracts (#2405)
+
+- **CLI surface (`src/decapod/cli.rs::CloudCommand::Projection`, `CloudProjectionCommand`, `src/decapod/lib.rs::run_cloud_projection_command`)**:
+  - `decapod cloud projection publish [--stdin | --file <path> | --rev <ref>] [--no-verify-readback] [--dry-run] [--format json|text]`: Validates a bounded composable observation bundle (`darkmatter.structural_projection.bundle.v1`, `<= 262,144` bytes per unit, canonical `overview` -> optional `delta` -> sorted `component` ordering, exact 40-hex Git `commit_sha`/`tree_sha`/`predecessor_sha`, and SHA-256 `content_digest` parity), publishes units sequentially over Dactyl authenticated control transport, optionally verifies independent readback, and persists a machine-local durability receipt. Refuses Local-backend repositories with `OBSERVATION_LOCAL_BACKEND_DENIED` and zero network egress.
+  - `decapod cloud projection status [--format json|text]`: Read-only status reporting effective backend, `[repo.observation_publication]` configuration, durable obligation counts (`required`, `in_flight`, `verified`, `unknown`, `failed`, `recovered`), and pending/last-verified receipts without network side effects.
+  - `decapod cloud projection recover [--rev <ref>] [--limit <n>] [--no-verify-readback] [--format json|text]`: Replays pending/interrupted/unknown obligations from a fresh process by invoking the configured read-only producer command or reconciling `unknown` outcomes via independent persisted readback.
+  - `decapod cloud projection readback [--rev <ref>] [--unit-kind <kind>] [--unit-key <key>] [--limit <n>] [--format json|text]`: Queries independent persisted observation readback over the Dactyl control transport without mutating hosted state; degrades explicitly when the backend has not yet allowlisted readback on the device control seam.
+- **RPC & capability discovery (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `cloud.projection.publish`, `cloud.projection.status` (`read_only: true`), `cloud.projection.recover`, and `cloud.projection.readback` (`read_only: true`) in `OP_META`, `static_capabilities()`, `is_read_only_rpc_op()`, and the Cloud-backend RPC allowlist, and documents the surface in embedded agent docs (`src/decapod/core/docs_cli.rs`).
+- **Configuration contract (`src/decapod/cli.rs::RepoContext::observation_publication`, `src/decapod/core/cloud_observation.rs::ObservationPublicationConfig`)**: Adds opt-in `[repo.observation_publication]` (`enabled`, `schema_version`, `coverage_scope`, `producer_command`, `producer_timeout_seconds`, `max_unit_bytes`, `verify_readback`). Disabled by default so Local and unconfigured repositories incur zero egress and unchanged behavior.
+- **Verification suite (`tests/cloud_observation_2405.rs`)**: Exercises positive single/multi-revision publication, idempotent replay, post-commit `unknown` readback reconciliation, fault-injected denials/outages/tampered readbacks/invalid bundle invariants, workspace retirement recoverability guard, fresh-process producer recovery, and Local zero-egress enforcement.
+
 ## Deterministic Verification Lane CLI, RPC, Pilot Adapter, and Common Typed Evidence Contracts (#2380, #2381, #2382)
 
 - **CLI surface (`src/decapod/plugins/verify.rs::VerifyCommand::Lane`, `VerifyLaneCli`, `VerifyLaneCommand`, `run_verify_lane_cli`)**:
@@ -3246,8 +3257,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `39ccf657047e1291464a2c9bdd63104c7d1e8c140d6251e1d79afbfa0ff1a754`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (310 files), `tests/` (323 files)
+- Repository signal fingerprint: `3f4054bfe834c5603bed7718dd85f37a461e84cef1149dd81dfc24a3c18aaf83`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (311 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
