@@ -8,6 +8,7 @@
 //! `read_only = true` and `authoritative = false`, never mutates repository or
 //! SQLite state, and preserves unknown/stale/not_proven uncertainty explicitly.
 
+pub mod evidence_ref;
 pub mod pr_manifest;
 pub mod provenance;
 pub mod server;
@@ -19,6 +20,13 @@ pub mod timeline;
 pub mod validation_plan;
 pub mod workspace;
 
+pub use evidence_ref::{
+    ByteAccounting, DEFAULT_CATALOG_LIMIT, DEFAULT_MAX_REF_BYTES, EVIDENCE_REF_SCHEMA_VERSION,
+    EvidenceApplicability, EvidenceRefAuthorityContext, EvidenceRefHandle, EvidenceRefKind,
+    EvidenceRefProjection, EvidenceRefQuery, EvidenceRefRequest, EvidenceResolutionStatus,
+    HARD_CATALOG_LIMIT, HARD_MAX_BATCH_REFS, HARD_MAX_REF_BYTES, HistoricalRevisionDetails,
+    ResolvedEvidenceRef, project_evidence_ref, render_evidence_ref_human,
+};
 pub use pr_manifest::{
     PrCorrespondenceReport, PrCorrespondenceState, PrDriftFlag, PrManifestProjection,
     PrManifestQuery, ProspectivePrManifest, PublishedPrInput, PublishedPrRecord,

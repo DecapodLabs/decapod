@@ -100,6 +100,16 @@
 - **Exclusive-lease conflict guidance (`src/decapod/core/todo.rs::exclusive_lease_completion_gate_on_conn`)**: Scoped or delegated tasks advise completing with `--validated` after proof while holding custody (explicitly noting that yielding denies plain completion), while unscoped tasks retain `"complete with --validated after proof, or yield the lease first"` and persist completion across `todo claim -> todo yield -> todo done`.
 - **Regression coverage (`tests/group_broker.rs`)**: `yielded_scoped_task_completion_denial_is_durable_without_reexecution` and `yielded_unscoped_task_claim_yield_done_persists_completion` verify both scoped and unscoped `claim -> yield -> done` sequences through the real Unix group broker, SQLite `tasks` and `request_dedupe` state, exact-once `pre_exec` hook counts on same-ID replay, and absence of `BROKER_UNKNOWN`.
 
+## Bounded Evidence Reference Resolution CLI, RPC & HTTP Contract (#2127)
+
+- **RPC & HTTP surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - Adds strictly read-only, non-authoritative, sessionless operation `observe.evidence_ref` (`schema_version = "decapod.observe.v1"`, `projection_schema_version = "decapod.observe-evidence-ref.v1"`, `read_only = true`, `authoritative = false`, `reference_is_not_authority = true`, `reference_is_not_proof = true`, `response_digest_is_not_proof = true`) to `ALLOWLISTED_OBSERVE_RPC_OPS`, `dispatch_observe_rpc_op`, `interop::RPC_OPS`, `static_capabilities()`, `lib.rs` read-only/worktree/session allowlists, and loopback HTTP `GET /observe/v1/evidence-ref` + `POST /rpc/v1`.
+  - Accepts `EvidenceRefQuery { reference, references (capped at 32), authority, expected_repo_id, list_available, kind_filter, limit }` where empty `{}` params return compact `available_handles` (`EvidenceRefHandle`) without full payloads. Each `ResolvedEvidenceRef` carries `status` (`resolved | denied | stale | superseded | partial | unavailable | unsupported`), `reason_code`, `recovery_hint`, `applicability` (`EvidenceApplicability`), redacted `compact_summary`, sanitized `metadata`, optional bounded `excerpt`, bounded `related_refs`, optional `historical` (`HistoricalRevisionDetails`), and `byte_accounting` (`ByteAccounting`).
+- **CLI (`src/decapod/cli.rs::ObserveCommand::EvidenceRef`, `src/decapod/lib.rs`)**:
+  - Adds `decapod observe evidence-ref [--dir <PATH>] [--kind <KIND>] [--subject-id <ID>] [--repo-id <ID>] [--scope <SCOPE>] [--revision <REV>] [--digest <SHA256>] [--expected-ref <REF>] [--purpose <PURPOSE>] [--max-bytes <N>] [--include-excerpt] [--include-relations] [--list-available] [--limit <N>] [--format json|text]`.
+- **Datastore logical contract & verification (`docs/datastore-v2/logical_contract_v1.json`, `tests/observability_projections.rs`, `tests/datastore_contract.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**:
+  - Reconciles `observe.evidence_ref` 1-to-1 in `read_side_observation_operations` (`local_support = "implemented_operational"`, `cloud_support = "specified_pending_hosted_parity"`) with recomputed `inventory_digest`. `issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit` verifies cross-kind ID isolation, compact-vs-full payload savings, redaction, all 7 typed outcomes, historical accepted-branch audit + rewritten-ref detection, loopback HTTP/RPC/CLI parity, and byte-for-byte read-only identity on SQLite/WAL/SHM and Git.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3214,8 +3224,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9bd2da66d870707c2f7a2be9e20e4822391ba8533e8d925bfc8591fdf41bc9e1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
+- Repository signal fingerprint: `e048d3d362c2962b7d0d5500e28e70901cec065d5554500c9b705e92585f73ae`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (309 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

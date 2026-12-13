@@ -28,6 +28,14 @@ Separates a proof command's execution outcome from durable evidence acceptance s
 - **No stale-pass survival & durable idempotent reconciliation without rerunning commands (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/events.rs`, `src/decapod/core/observability_projections/supervisory.rs`)**: Health derivation (`derive_claim_health_from_connection`, `inspect_claim`, `get_autonomy_at`), obligation verification (`obligation::derive_obligation_status`, `validate_obligations`), and supervisory projections cross-check canonical `events` (`stream = "verification"`, `event_type = "proof.executed"`) against `proof_events`; any unreconciled execution invalidates stale prior passes (`ASSERTED` + `PROOF_OBSERVATION_UNRECORDED`) until durably reconciled via `decapod govern proof reconcile` using the exact original `operation_id`, timestamp, actor, candidate commit, and proof definition digest with independent readback and zero command re-execution.
 - **Cloud fail-closed parity & non-blocking ancillary cache boundary (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/cloud_proof.rs`)**: Cloud repositories fail closed with `CLOUD_BACKEND_UNAVAILABLE` on local proof/health SQLite paths without fallback, while hosted Cloud proof capture preserves read-only `get_operation` reconciliation on ambiguous post-send `outcome_unknown`. Failures in the non-authoritative `health_cache` projection surface `HEALTH_CACHE_PROJECTION_DEGRADED` truthfully without failing authoritative health reads or blocking unrelated verified obligation completion.
 
+## Bounded Evidence Reference Resolution Through Governed Interfaces (#2127)
+
+Allows governed tasks, agents, and verifiers to list compact scoped evidence handles and resolve bounded logical resource references (`kind`, `subject_id`, canonical `repo_id`/`scope`, optional immutable `revision` or `content_digest`) instead of repeating full payloads in context — without introducing a new artifact store, background process, or direct storage access by agents:
+
+- **Guardrail invariant (`src/decapod/core/observability_projections/evidence_ref.rs`)**: Every handle, resolution, and top-level `EvidenceRefProjection` sets `read_only = true`, `authoritative = false`, `reference_is_not_authority = true`, `reference_is_not_proof = true`, and `response_digest_is_not_proof = true`. A dereferenceable ID, handle listing, or content digest never grants access authority or satisfies current proof on its own.
+- **Logical kind isolation & fail-closed outcomes**: Resolves ten logical record kinds (`historical_revision`, `governance_claim`, `validation_receipt`, `source_anchor`, `claim`, `proof_event`, `decision`, `knowledge`, `federation_node`, `task`) strictly within their own canonical tables/sources so equal IDs across kinds or tenants never collide. Emits explicit typed outcomes (`resolved`, `denied`, `stale`, `superseded`, `partial`, `unavailable`, `unsupported`) on scope/tenant mismatch, revoked or missing authority, secret-sensitive or direct-storage paths, forbidden purposes, TTL expiry, record supersession, budget truncation, absent history, or unsupported transports/URIs (`cloud_support = "specified_pending_hosted_parity"`).
+- **Historical accepted-source inspection without an active worktree**: Qualifies bounded inspection of an accepted default-branch Git revision and its historical `.decapod/governance.json` / `.decapod/managed/.manifest.json`, preserving exact `commit_sha`, `tree_sha`, predecessors, shallow-clone state, `governance_unchanged_from_predecessor`, rewritten-ref detection (`REWRITTEN_REF_DETECTED`), and the distinction between an accessible historical integration (`historical_accepted_integration`) and current candidate proof.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1739,7 +1747,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 705 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (308), `tests/` (323)
+- Tracked significant codebase files: 706 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (309), `tests/` (323)
 - Core modules: 170 | Workflows: 10 | Integration targets: 205
 <!-- decapod:codebase-contract:end -->
 
@@ -1747,8 +1755,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9bd2da66d870707c2f7a2be9e20e4822391ba8533e8d925bfc8591fdf41bc9e1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
+- Repository signal fingerprint: `e048d3d362c2962b7d0d5500e28e70901cec065d5554500c9b705e92585f73ae`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (309 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

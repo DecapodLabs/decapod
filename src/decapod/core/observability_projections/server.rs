@@ -11,6 +11,9 @@ use crate::core::http_transport::{
     self, HttpRequest, HttpResponse, HttpTransportConfig, bind_checked_listener, error_code_json,
     extract_rpc_op, serve_on_listener,
 };
+use crate::core::observability_projections::evidence_ref::{
+    EvidenceRefQuery, EvidenceRefRequest, project_evidence_ref,
+};
 use crate::core::observability_projections::pr_manifest::{PrManifestQuery, project_pr_manifest};
 use crate::core::observability_projections::provenance::{
     ContextProvenanceQuery, project_context_provenance,
@@ -51,6 +54,7 @@ pub const ALLOWLISTED_OBSERVE_RPC_OPS: &[&str] = &[
     "observe.context_provenance",
     "observe.telemetry",
     "observe.supervisory",
+    "observe.evidence_ref",
 ];
 
 /// Data contract and least-privilege authorization policy for optional
@@ -328,6 +332,60 @@ pub fn dispatch_observe_http_request(
                     p.snapshot.snapshot_id.clone()
                 })
             }
+            "/observe/v1/evidence-ref" => {
+                let reference =
+                    params
+                        .get("kind")
+                        .zip(params.get("subject_id"))
+                        .map(|(kind, subject_id)| EvidenceRefRequest {
+                            kind: kind.clone(),
+                            subject_id: subject_id.clone(),
+                            repo_id: params.get("repo_id").cloned(),
+                            scope: params.get("scope").cloned(),
+                            tenant_id: params.get("tenant_id").cloned(),
+                            revision: params.get("revision").cloned(),
+                            content_digest: params.get("digest").cloned(),
+                            expected_ref: params.get("expected_ref").cloned(),
+                            purpose: params.get("purpose").cloned(),
+                            transport: Some("loopback_http".to_string()),
+                            max_bytes: params
+                                .get("max_bytes")
+                                .and_then(|v| v.parse::<usize>().ok()),
+                            include_excerpt: params
+                                .get("include_excerpt")
+                                .map(|v| v == "true" || v == "1")
+                                .unwrap_or(false),
+                            include_relations: params
+                                .get("include_relations")
+                                .map(|v| v != "false" && v != "0")
+                                .unwrap_or(true),
+                            start_line: params
+                                .get("start_line")
+                                .and_then(|v| v.parse::<usize>().ok())
+                                .unwrap_or(1),
+                            end_line: params
+                                .get("end_line")
+                                .and_then(|v| v.parse::<usize>().ok())
+                                .unwrap_or(0),
+                        });
+                let q = EvidenceRefQuery {
+                    reference,
+                    expected_repo_id: params
+                        .get("repo_id")
+                        .cloned()
+                        .or_else(|| Some(repo_id.to_string())),
+                    list_available: params
+                        .get("list_available")
+                        .map(|v| v == "true" || v == "1")
+                        .unwrap_or(false),
+                    kind_filter: params.get("kind_filter").cloned(),
+                    limit,
+                    ..EvidenceRefQuery::default()
+                };
+                encode_projection_result(project_evidence_ref(repo_root, &q), |p| {
+                    p.snapshot.snapshot_id.clone()
+                })
+            }
             _ => HttpResponse::json(
                 404,
                 error_code_json("unknown_projection", "unknown /observe/v1 projection route"),
@@ -504,6 +562,16 @@ pub fn dispatch_observe_rpc_op(
             let q: SupervisoryReentryQuery =
                 serde_json::from_value(params.clone()).unwrap_or_default();
             let proj = project_supervisory_reentry(repo_root, &q)?;
+            let snap = proj.snapshot.snapshot_id.clone();
+            Ok((
+                serde_json::to_value(proj)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                snap,
+            ))
+        }
+        "observe.evidence_ref" => {
+            let q: EvidenceRefQuery = serde_json::from_value(params.clone()).unwrap_or_default();
+            let proj = project_evidence_ref(repo_root, &q)?;
             let snap = proj.snapshot.snapshot_id.clone();
             Ok((
                 serde_json::to_value(proj)
