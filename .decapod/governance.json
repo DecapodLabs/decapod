@@ -1410,6 +1410,11 @@
       "id": "cp-2353-03bdec1e6efd-reconcile",
       "summary": "Reconcile accepted master for #2353 against accepted master 03bdec1e6efd",
       "input_digest": "sha256:7695f0a1839449c1bf1f069fd4c3f478e9fc1aecc43dd0dc8e91d3d4f39b644b"
+    },
+    {
+      "id": "cp-2353-03bdec1e6efd-bind-specs",
+      "summary": "Bind reviewed specifications for #2353 against accepted master 03bdec1e6efd",
+      "input_digest": "sha256:1af53d946f8a01a2ce0a8d80ce9294b21270938335fb2a24c1e59c2abfaf40dd"
     }
   ],
   "intents": {
@@ -1456,34 +1461,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2126 transactional SQLite CAS enforcement in todo and knowledge, shared REVISION_CONFLICT codec, and Cloud fail-closed boundaries, reconciled cleanly onto v0.185.0.",
-          "reviewed_code_fingerprint": "af149234dcc465598819db0b5cf0b0f8696e5b2dd086700afe8b1ec693506d94",
-          "reviewed_diff_fingerprint": "36485f5ff0f3938c8f2bbbc211707c111ea0c87b9bebc357033e6be0c59b64c2",
-          "spec_material_hash": "5066e89b459bfe51f17dbae0947538dda5dd2386825f8404f4c9986610538924"
+          "reason": "Compared the authored specification additions and removals for #2353 before and after integration with 03bdec1e6efd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "32456a096d2c42a756c5f256455a78b0a89c2c654b47fddd6ded00fc800807f3",
+          "reviewed_diff_fingerprint": "ad73693a27252cc8460757544fc3cf22be91001e7b98cda1379bb13f088c6b69",
+          "spec_material_hash": "09e06bda2937cd27b3a87d4271cc57b2bfa1b6eff020fe635f2d5e49579ae6b4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with --expected-revision, --expected-supersedes-id, TodoDoneParams.expected_revision, store.upsert expected_supersedes_id, typed revision_conflict RPC details, and #2126 test coverage, reconciled cleanly onto v0.185.0.",
-          "reviewed_code_fingerprint": "af149234dcc465598819db0b5cf0b0f8696e5b2dd086700afe8b1ec693506d94",
-          "reviewed_diff_fingerprint": "36485f5ff0f3938c8f2bbbc211707c111ea0c87b9bebc357033e6be0c59b64c2",
-          "spec_material_hash": "3d904e5da3f1461459f245ae2744e48dc7becd829576e61a9d665a54bde215b5"
+          "reason": "Compared the authored specification additions and removals for #2353 before and after integration with 03bdec1e6efd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "32456a096d2c42a756c5f256455a78b0a89c2c654b47fddd6ded00fc800807f3",
+          "reviewed_diff_fingerprint": "ad73693a27252cc8460757544fc3cf22be91001e7b98cda1379bb13f088c6b69",
+          "spec_material_hash": "ad7077c5a175bfc6506bf7d402975c768b12674d9121d13b2ad6764687a3fe40"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with REVISION_CONFLICT re-observation recovery, lost-ack DECAPOD_GROUP_BROKER_REQUEST_ID pairing, and CLOUD_CONDITIONAL_REVISION_UNSUPPORTED boundary, reconciled cleanly onto v0.185.0.",
-          "reviewed_code_fingerprint": "af149234dcc465598819db0b5cf0b0f8696e5b2dd086700afe8b1ec693506d94",
-          "reviewed_diff_fingerprint": "36485f5ff0f3938c8f2bbbc211707c111ea0c87b9bebc357033e6be0c59b64c2",
-          "spec_material_hash": "69774228c86357b44da19b879931b0ff0aa532282e55a4988f5e7b35e2317b28"
+          "reason": "Compared the authored specification additions and removals for #2353 before and after integration with 03bdec1e6efd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "32456a096d2c42a756c5f256455a78b0a89c2c654b47fddd6ded00fc800807f3",
+          "reviewed_diff_fingerprint": "ad73693a27252cc8460757544fc3cf22be91001e7b98cda1379bb13f088c6b69",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md against origin/master (v0.185.0): only the generated codebase attestation fingerprint refreshed; #2126 preserves policy and authorization checks ahead of revision disclosure, enforces conditional CAS atomically inside SQLite transactions, and refuses unvalidated Cloud conditional writes fail-closed without altering custody or grant invariants.",
-          "reviewed_code_fingerprint": "af149234dcc465598819db0b5cf0b0f8696e5b2dd086700afe8b1ec693506d94",
-          "reviewed_diff_fingerprint": "36485f5ff0f3938c8f2bbbc211707c111ea0c87b9bebc357033e6be0c59b64c2",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2353 before and after integration with 03bdec1e6efd. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "32456a096d2c42a756c5f256455a78b0a89c2c654b47fddd6ded00fc800807f3",
+          "reviewed_diff_fingerprint": "ad73693a27252cc8460757544fc3cf22be91001e7b98cda1379bb13f088c6b69",
+          "spec_material_hash": "6be0bef788b33e9caa9a8227e81364686efdc00142ad9971b58010b646b9c741"
         }
       ],
       "state": "APPROVED",
@@ -1494,7 +1499,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797019195Z"
+      "updated_at": "1797187175Z"
     },
     "trajectory": {
       "active_boundaries": [
