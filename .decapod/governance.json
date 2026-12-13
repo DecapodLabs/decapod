@@ -1385,6 +1385,11 @@
       "id": "ckpt-2405-reconcile",
       "summary": "Reconcile Decapod proof profile digest and canonical spec reviews for #2405",
       "input_digest": "sha256:8f83887b20782bee2f9c8fa241dd78293af30aaa896744caa046642105886dab"
+    },
+    {
+      "id": "ckpt-2405-v0189",
+      "summary": "Refresh 0.189.0 release projections and specs manifest for #2405",
+      "input_digest": "sha256:142ecfb410a3288b617e86c08e5d752175b081c3045f2dfff913a1468a268115"
     }
   ],
   "intents": {
@@ -1430,7 +1435,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2405 producer-agnostic observation publication seam, durable obligation ledger, and agent.init/workspace_gc lifecycle hooks.",
           "reviewed_code_fingerprint": "3f4054bfe834c5603bed7718dd85f37a461e84cef1149dd81dfc24a3c18aaf83",
-          "reviewed_diff_fingerprint": "6a0cee85c2a7c8be1fcc7c69d890815701add4f370f9518371fb1a1a93245396",
+          "reviewed_diff_fingerprint": "a512bbd743b2b83f38b3a01a9773d2eebdbf8e9633a3dd694ddd7d3a726cbfaf",
           "spec_material_hash": "439b51b41cc95f0535dae4f804c5777b6f53bdcb09ecbc76006659b7ccf76470"
         },
         {
@@ -1438,23 +1443,23 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2405 cloud projection CLI, RPC, config, and test contracts.",
           "reviewed_code_fingerprint": "3f4054bfe834c5603bed7718dd85f37a461e84cef1149dd81dfc24a3c18aaf83",
-          "reviewed_diff_fingerprint": "6a0cee85c2a7c8be1fcc7c69d890815701add4f370f9518371fb1a1a93245396",
+          "reviewed_diff_fingerprint": "a512bbd743b2b83f38b3a01a9773d2eebdbf8e9633a3dd694ddd7d3a726cbfaf",
           "spec_material_hash": "df347912b1e12552ddfd952f469ef6e98676fc223879a54734f6532c3bc1a200"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Scoped #2405 observation publication contract documented in INTERFACES.md and ARCHITECTURE.md; OPERATIONS.md remains accurate.",
+          "reason": "Scoped #2405 observation publication CLI/RPC and recovery lifecycle documented in INTERFACES.md and ARCHITECTURE.md.",
           "reviewed_code_fingerprint": "3f4054bfe834c5603bed7718dd85f37a461e84cef1149dd81dfc24a3c18aaf83",
-          "reviewed_diff_fingerprint": "6a0cee85c2a7c8be1fcc7c69d890815701add4f370f9518371fb1a1a93245396",
+          "reviewed_diff_fingerprint": "a512bbd743b2b83f38b3a01a9773d2eebdbf8e9633a3dd694ddd7d3a726cbfaf",
           "spec_material_hash": "a61430640262263b31075c0f5b3336016e0ddc3477ec72ad6146288393053d1c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Scoped #2405 observation publication contract documented in INTERFACES.md and ARCHITECTURE.md; SECURITY.md remains accurate.",
+          "reason": "Scoped #2405 observation publication seam preserves existing security and Local zero-egress guarantees.",
           "reviewed_code_fingerprint": "3f4054bfe834c5603bed7718dd85f37a461e84cef1149dd81dfc24a3c18aaf83",
-          "reviewed_diff_fingerprint": "6a0cee85c2a7c8be1fcc7c69d890815701add4f370f9518371fb1a1a93245396",
+          "reviewed_diff_fingerprint": "a512bbd743b2b83f38b3a01a9773d2eebdbf8e9633a3dd694ddd7d3a726cbfaf",
           "spec_material_hash": "4cdc73aa456fdfae78071f332ebca1614cb8dde355b40740058d20296549b849"
         }
       ],
@@ -1466,7 +1471,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797167609Z"
+      "updated_at": "1797167840Z"
     },
     "trajectory": {
       "active_boundaries": [
