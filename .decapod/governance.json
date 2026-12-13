@@ -1457,6 +1457,11 @@
       "id": "rebind-spec-2362-1797166706",
       "summary": "Re-bind reviewed specifications after clippy fix for PR #2362",
       "input_digest": "sha256:9a0fd8f20be81e5e574a6f6134234e50afaeb674430f4537e06d5651ec2cdacf"
+    },
+    {
+      "id": "rebind-spec2-2362-1797166758",
+      "summary": "Re-bind reviewed specifications after clippy fix for PR #2362",
+      "input_digest": "sha256:4ed1dacd99445bf2287db199ef93b445fe30b866a3ba61c8f6f0b3048fa80001"
     }
   ],
   "intents": {
@@ -1511,32 +1516,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "f0c9d6eae164290e1d2eb7403a86d520257ad50c7108a3c12f2396e264b05f8a",
-          "reviewed_diff_fingerprint": "51ca15a69a5a3a6a442137529c179a30695f2a601f193bab31b14580678e04a9",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
           "spec_material_hash": "e1dfc481fb01f5e3763a6c4b304e9f3755085a4501b57febd2e3e0cc4a449336"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "f0c9d6eae164290e1d2eb7403a86d520257ad50c7108a3c12f2396e264b05f8a",
-          "reviewed_diff_fingerprint": "51ca15a69a5a3a6a442137529c179a30695f2a601f193bab31b14580678e04a9",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
           "spec_material_hash": "3bf87835bafc0f9bc2bf3109ebb6310736d035ae243cfe5c566bbe589a4b872c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "f0c9d6eae164290e1d2eb7403a86d520257ad50c7108a3c12f2396e264b05f8a",
-          "reviewed_diff_fingerprint": "51ca15a69a5a3a6a442137529c179a30695f2a601f193bab31b14580678e04a9",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
           "spec_material_hash": "29d9d6936ba9576b8c2f97886520b8df8b8f9c8f6ed3dc7acbdf484bee85508d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "f0c9d6eae164290e1d2eb7403a86d520257ad50c7108a3c12f2396e264b05f8a",
-          "reviewed_diff_fingerprint": "51ca15a69a5a3a6a442137529c179a30695f2a601f193bab31b14580678e04a9",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
           "spec_material_hash": "ceaa529613b7d601dbab42f07bc1ac9bfd5c10ea76869a96c79e19a288d7e522"
         }
       ],
@@ -1548,7 +1553,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797164176Z"
+      "updated_at": "1797166758Z"
     },
     "trajectory": {
       "active_boundaries": [
