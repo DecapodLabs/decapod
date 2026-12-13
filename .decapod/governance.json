@@ -1370,101 +1370,87 @@
     }
   },
   "change": {
-    "id": "change_2196_bugs_01m9gb9xdw6yysrc",
+    "id": "change_2118_bugs_01m9gdbhv8ps1a3r",
     "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "target_base": "origin/master"
   },
   "claims": {
-    "proof-evidence-persistence-2196": {
-      "statement": "Proof execution outcomes and durable evidence acceptance remain distinct: claim sync distinguishes idempotent duplicates from conflicts/invalid claims/storage or policy errors; health persistence failures return typed PROOF_OBSERVATION_UNRECORDED preserving execution verdict and stable operation/journal identity; stale passing proof_events never satisfy health or obligation readiness while an unreconciled verification journal execution exists; durable reconciliation replays exact observations idempotently without rerunning commands; Cloud paths fail closed without local SQLite fallback and reconcile outcome_unknown via read-only lookup; ancillary health_cache degradation is reported truthfully without falsely blocking verified completion.",
-      "falsifier": "Any ignored health or claim persistence error, stale passing proof_events satisfying health/obligation readiness after an unrecorded execution, duplicate/conflicting replay manufacturing new events or corrupting evidence, Cloud local SQLite fallback, or health_cache write failure blocking authoritative verified completion.",
+    "claim-2118-durable-completion-denial": {
+      "statement": "Plain todo done on a yielded scoped/delegated Local task produces a final NOT_COMMITTED broker receipt (commit_marker=None, retry_after_ms_hint=None, error=BROKER_POLICY_DENIED) with GRANT_CUSTODY_NOT_HELD and supported completion path guidance, never BROKER_UNKNOWN, does not re-execute on same-ID replay, preserves task state and worktree custody checks, while an unscoped yielded task completes cleanly via claim->yield->done.",
+      "falsifier": "Real Unix group broker test running todo claim -> todo yield -> todo done on both scoped and unscoped tasks emits BROKER_UNKNOWN, records status!=NOT_COMMITTED or non-null commit_marker on denial, invokes the broker child more than once on same-ID replay, mutates denied task state, or fails to persist unscoped completion.",
       "status": "supported",
       "proof_refs": [
-        "tests/health_inspection_2194.rs",
-        "tests/unit/core/cloud_proof_tests.rs",
-        "tests/unit/core/proof_tests.rs",
-        "tests/unit/plugins/health_tests.rs"
+        "tests/group_broker.rs::archive_policy_denial_is_durable_without_reexecution",
+        "tests/group_broker.rs::yielded_scoped_task_completion_denial_is_durable_without_reexecution",
+        "tests/group_broker.rs::yielded_unscoped_task_claim_yield_done_persists_completion"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2196-journal-init",
-      "summary": "chore(govern): initialize #2196 governance journal and approved plan",
-      "input_digest": "sha256:3365d1f5017027c2e4686010c754f85c71ac67a2fcbcd22de94565641f5973b5"
+      "id": "chk-2118-00-journal-init",
+      "summary": "chore(govern): initialize #2118 governance journal, approved plan, trajectory, and claim",
+      "input_digest": "sha256:043fb61b0bdacd26a7546321b27381ec628d671ecdc19969c79aff9381cb37a7"
     },
     {
-      "id": "chk-2196-final-governance",
-      "summary": "chore(govern): record #2196 trajectory, spec reviews, and final checkpoint",
-      "input_digest": "sha256:fc069e7817a820d31ef079cde7ee16bd2269846a8fee0bc43162a0eb5c1d7bbb"
+      "id": "chk-2118-final-governance",
+      "summary": "chore(govern): record #2118 trajectory, supported claim, spec reviews, and final checkpoint",
+      "input_digest": "sha256:9d5c1f9fd0182fcdb393b62a0d931f04e604105850ec466ed5e63745f0a9377e"
     },
     {
-      "id": "chk-2196-merge-origin-master",
-      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2196",
-      "input_digest": "sha256:68a5a91f46d6bc5f5922d141833aacc310706e690551b02e369e12d75fafd717"
+      "id": "chk-2118-merge-v01850",
+      "summary": "Merge origin/master (v0.185.0, 8fd6a0de1) into PR #2361 branch and reconcile governance journal",
+      "input_digest": "sha256:91d3e1116424247db24b88e297bf25bf3a91d928ed5e18e03950c202dbcd9a44"
     },
     {
-      "id": "chk-2196-postmerge-govern",
-      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2196",
-      "input_digest": "sha256:a6cc0e36f5810c8a74874bc62d5735513524a522aa0478de02f8e9cd8e5df3b8"
+      "id": "chk-2118-reconcile-11-governance",
+      "summary": "chore(govern): record v0.185.0 post-merge spec reviews and final checkpoint for #2118",
+      "input_digest": "sha256:d3f94dfccda2ce232cf8441d338053df21c5f091943619cb147e7596d3eb5632"
     },
     {
-      "id": "chk-2196-postmerge-govern-docs",
-      "summary": "chore(govern): update trajectory scope, canonical spec reviews, and checkpoint after docs sync (#2196)",
-      "input_digest": "sha256:a774fc225da52d8f38fdd857342e08e95ec2c3ed16f9ff887fba2434594dcda6"
+      "id": "cp-2361-adb929b55562-reconcile",
+      "summary": "Reconcile accepted master for #2361 against accepted master adb929b55562",
+      "input_digest": "sha256:7e50ebad11b8dab294abe8a6eda71223c7a0874d31f2773b78b688f449c97039"
     },
     {
-      "id": "cp-2363-adb929b55562-reconcile",
-      "summary": "Reconcile accepted master for #2363 against accepted master adb929b55562",
-      "input_digest": "sha256:7961927850bb2fc7eef1aec2a80c8f30e6015d4d1e59c0dac0185475f52d2814"
+      "id": "cp-2361-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2361 against accepted master adb929b55562",
+      "input_digest": "sha256:a8121cc01ea4ca8442951cea75f230448f0eb2009679ee8e2476e67da16d9f79"
     },
     {
-      "id": "cp-2363-adb929b55562-bind-specs",
-      "summary": "Bind reviewed specifications for #2363 against accepted master adb929b55562",
-      "input_digest": "sha256:6a7625c8115350a1a17bda40309026fe4a6e326ad8eae8328f8aa58711ad7eed"
+      "id": "cp-2361-834f3d4cb923-reconcile",
+      "summary": "Reconcile accepted master for #2361 against accepted master 834f3d4cb923",
+      "input_digest": "sha256:37f9dacb14cd56d2fed53e1dc34d0acf5ffe483cdfcff4fe24def9672efdd02c"
     },
     {
-      "id": "cp-2363-0c2a8d159a0e-reconcile",
-      "summary": "Reconcile accepted master for #2363 against accepted master 0c2a8d159a0e",
-      "input_digest": "sha256:6c0341a2daa1c9f72d8a5eaa36660499b6de5d48d2796c2ed2f9892d7e1b549c"
-    },
-    {
-      "id": "cp-2363-0c2a8d159a0e-bind-specs",
-      "summary": "Bind reviewed specifications for #2363 against accepted master 0c2a8d159a0e",
-      "input_digest": "sha256:17e728d1294681a69f82d9d582c6de943890c66b3024aa1b75f479d1743026f7"
+      "id": "cp-2361-834f3d4cb923-bind-specs",
+      "summary": "Bind reviewed specifications for #2361 against accepted master 834f3d4cb923",
+      "input_digest": "sha256:833edfe83d127112d196719eecadb0901cc490ee15815e43aacd5d2a65ac42e5"
     }
   ],
   "intents": {
-    "intent:run_2196_bugs_01m9gb9xdw6yysrc": {
+    "intent:run_2118_bugs_01m9gdbhv8ps1a3r": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "No new database; reuse canonical decapod.db events, claims, proof_events, health_cache",
-        "No new tests/*.rs files; append integration tests to tests/health_inspection_2194.rs",
-        "Strict 1-file-per-commit history with matching Decapod-Checkpoint trailers"
+        "preserve ordinary worktree authoring custody checks",
+        "strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
       "constraints": [
-        "src/decapod/core/proof.rs",
-        "src/decapod/plugins/health.rs",
-        "src/decapod/core/events.rs",
-        "src/decapod/cli.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "tests/unit/core/proof_tests.rs",
-        "tests/unit/plugins/health_tests.rs",
-        "tests/unit/core/cloud_proof_tests.rs",
-        "tests/health_inspection_2194.rs",
-        ".decapod/managed/specs/"
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "tests/group_broker.rs",
+        ".decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+      "id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Resolve DecapodLabs/decapod#2196: [kernel/proof] Surface evidence-persistence failures and reconcile executed checks durably",
-      "refined_intent": "Separate execution verdicts from durable health persistence, surface typed PROOF_OBSERVATION_UNRECORDED and claim/conflict/policy/IO/Cloud failures, reject stale passing proof_events while unreconciled verification observations exist, add idempotent reconciliation via stable operation_id without rerunning commands, and report ancillary health_cache degradation without blocking verified completion.",
+      "raw_intent": "Fix #2118: preserve durable NOT_COMMITTED broker receipt on plain todo done after exclusive lease yield",
+      "refined_intent": "Map pre-write todo.done grant/policy denials to MutationRejectedBeforeWrite with supported completion path guidance, align exclusive-lease conflict advice for scoped vs unscoped tasks, and verify claim->yield->done through the real Unix group broker.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1477,119 +1463,116 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Separate proof command execution verdicts from durable evidence persistence, surface typed PROOF_OBSERVATION_UNRECORDED and claim-sync/conflict/policy/IO/Cloud-outcome-unknown failures, prevent stale persisted passes from satisfying health/obligation readiness while observations remain unreconciled, support durable idempotent reconciliation via stable operation identity without rerunning commands, and preserve non-blocking degradation boundaries for ancillary health_cache projections.",
+      "intent": "Ensure pre-write delegated/scoped grant denials on todo.done map to MutationRejectedBeforeWrite with supported completion path guidance so the Unix group broker records a durable NOT_COMMITTED receipt without BROKER_UNKNOWN, align exclusive-lease conflict guidance for scoped vs unscoped tasks, and add real-broker claim->yield->done integration tests.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --lib core::proof",
-        "cargo test --lib plugins::health",
-        "cargo test --lib core::cloud_proof",
-        "cargo test --test health_inspection_2194"
+        "cargo test --test group_broker",
+        "cargo test --lib core::effective_grant",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with 0c2a8d159a0e. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809",
-          "reviewed_diff_fingerprint": "59a9ac2e759d340f639ea8ef9eb678e35a64cf1e82c5a731b96e36e266c135f4",
-          "spec_material_hash": "494908838168e7e7fd5d1a7bfde94b79ce11bfcb29f05754ba752a84d53cf59f"
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with 834f3d4cb923. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "9bd2da66d870707c2f7a2be9e20e4822391ba8533e8d925bfc8591fdf41bc9e1",
+          "reviewed_diff_fingerprint": "381c4757f9f0c77ee94917488b3f92f4b2de5ea7ca0b613fc0c58ee1b711af0a",
+          "spec_material_hash": "8e321ccb83d952a5cbe58529d5c2711892b930d4ba69fc66939fdddc20c52a73"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with 0c2a8d159a0e. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809",
-          "reviewed_diff_fingerprint": "59a9ac2e759d340f639ea8ef9eb678e35a64cf1e82c5a731b96e36e266c135f4",
-          "spec_material_hash": "9a112832e58f8ba6e0e05cabb7f9a71e9770921317c42bd7586fcb16655651a8"
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with 834f3d4cb923. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "9bd2da66d870707c2f7a2be9e20e4822391ba8533e8d925bfc8591fdf41bc9e1",
+          "reviewed_diff_fingerprint": "381c4757f9f0c77ee94917488b3f92f4b2de5ea7ca0b613fc0c58ee1b711af0a",
+          "spec_material_hash": "309d7abd757e46fc8e5104ef6a8a001d92614a550af2c1abf5ee34e0d4461b3f"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with 0c2a8d159a0e. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809",
-          "reviewed_diff_fingerprint": "59a9ac2e759d340f639ea8ef9eb678e35a64cf1e82c5a731b96e36e266c135f4",
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with 834f3d4cb923. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "9bd2da66d870707c2f7a2be9e20e4822391ba8533e8d925bfc8591fdf41bc9e1",
+          "reviewed_diff_fingerprint": "381c4757f9f0c77ee94917488b3f92f4b2de5ea7ca0b613fc0c58ee1b711af0a",
           "spec_material_hash": "8c88765ff6a2652d2c514962bf01cbd5f4ce1d1f31c0e80d0c6329f28f81b129"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with 0c2a8d159a0e. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809",
-          "reviewed_diff_fingerprint": "59a9ac2e759d340f639ea8ef9eb678e35a64cf1e82c5a731b96e36e266c135f4",
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with 834f3d4cb923. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "9bd2da66d870707c2f7a2be9e20e4822391ba8533e8d925bfc8591fdf41bc9e1",
+          "reviewed_diff_fingerprint": "381c4757f9f0c77ee94917488b3f92f4b2de5ea7ca0b613fc0c58ee1b711af0a",
           "spec_material_hash": "4cdc73aa456fdfae78071f332ebca1614cb8dde355b40740058d20296549b849"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Surface proof evidence-persistence failures and reconcile executed checks durably (#2196)",
+      "title": "Fix #2118: durable NOT_COMMITTED broker receipt on plain todo done after exclusive lease yield",
       "todo_ids": [
-        "bugs_01m9gb9xdw6yysrc"
+        "bugs_01m9gdbhv8ps1a3r"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797148795Z"
+      "updated_at": "1797150513Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "No new database; reuse canonical decapod.db events, claims, proof_events, health_cache",
-        "No new tests/*.rs files; append integration tests to tests/health_inspection_2194.rs",
-        "Strict 1-file-per-commit history with matching Decapod-Checkpoint trailers"
+        "preserve ordinary worktree authoring custody checks",
+        "strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:22e2793f9f4e6ef78d81e14deb1aec1ae194c4bbe48d3a096286294a415b1d58",
+      "artifact_hash": "sha256:4cb77d3f863958d43bb0fba64076fb6370b5755a8aed2fdfd62a0c6b7ebe1f21",
       "checks": [
         {
-          "name": "cargo-clippy",
+          "name": "cargo_clippy_targeted",
           "status": "passed"
         },
         {
-          "name": "cargo-fmt-check",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "integration-health-inspection-2194",
+          "name": "integration_group_broker_2118",
           "status": "passed"
         },
         {
-          "name": "unit-core-cloud-proof",
+          "name": "unit_core_effective_grant",
           "status": "passed"
         },
         {
-          "name": "unit-core-proof",
+          "name": "unit_core_group_broker",
           "status": "passed"
         },
         {
-          "name": "unit-plugins-health",
+          "name": "unit_core_todo",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_2196_bugs_01m9gb9xdw6yysrc",
+            "detail": "trajectory:run_2118_bugs_01m9gdbhv8ps1a3r",
             "event_id": "event:4",
-            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:run_2196_bugs_01m9gb9xdw6yysrc",
+            "detail": "trajectory:run_2118_bugs_01m9gdbhv8ps1a3r",
             "event_id": "event:5",
-            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -1598,81 +1581,57 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_2196_bugs_01m9gb9xdw6yysrc": {
+          "run_2118_bugs_01m9gdbhv8ps1a3r": {
             "evidence_only": true,
-            "id": "run_2196_bugs_01m9gb9xdw6yysrc",
-            "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+            "id": "run_2118_bugs_01m9gdbhv8ps1a3r",
+            "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
             "steps": [
               {
-                "action": "verification",
+                "action": "plan",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/proof.rs",
-                  "src/decapod/plugins/health.rs",
-                  "src/decapod/core/obligation.rs",
-                  "src/decapod/core/events.rs",
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/observability_projections/supervisory.rs",
-                  "src/decapod/core/events.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/plugins/health.rs",
-                  "src/decapod/core/observability_projections/supervisory.rs",
-                  "src/decapod/core/proof.rs",
-                  "tests/unit/core/proof_tests.rs",
-                  "tests/unit/plugins/health_tests.rs",
-                  "tests/unit/core/cloud_proof_tests.rs",
-                  "tests/health_inspection_2194.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md"
+                  "src/main.rs",
+                  "src/decapod/core/group_broker.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/lib.rs",
+                  "tests/group_broker.rs"
                 ],
-                "proof_refs": [
-                  "cargo-fmt-check",
-                  "cargo-clippy",
-                  "unit-core-proof",
-                  "unit-plugins-health",
-                  "unit-core-cloud-proof",
-                  "integration-health-inspection-2194"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  ".decapod/managed/specs/",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/events.rs",
-                  "src/decapod/core/observability_projections/supervisory.rs",
-                  "src/decapod/core/proof.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/plugins/health.rs",
-                  "tests/health_inspection_2194.rs",
-                  "tests/unit/core/cloud_proof_tests.rs",
-                  "tests/unit/core/proof_tests.rs",
-                  "tests/unit/plugins/health_tests.rs"
+                  ".decapod/managed/specs/*",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
-                "action": "trajectory.record",
+                "action": "verify",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "docs/agent/config-schema.md"
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Focused real-broker integration tests (3/3: yielded_scoped_task_completion_denial_is_durable_without_reexecution, yielded_unscoped_task_claim_yield_done_persists_completion, archive_policy_denial_is_durable_without_reexecution) and unit suites (core::effective_grant 7/7, core::group_broker 17/17, core::todo 95/95) plus cargo fmt --check and cargo clippy --lib --bins --test group_broker -- -D warnings all passed."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_targeted",
+                  "unit_core_effective_grant",
+                  "unit_core_group_broker",
+                  "unit_core_todo",
+                  "integration_group_broker_2118"
+                ],
                 "scope": [
-                  ".decapod/managed/specs/",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/events.rs",
-                  "src/decapod/core/observability_projections/supervisory.rs",
-                  "src/decapod/core/proof.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/plugins/health.rs",
-                  "tests/health_inspection_2194.rs",
-                  "tests/unit/core/cloud_proof_tests.rs",
-                  "tests/unit/core/proof_tests.rs",
-                  "tests/unit/plugins/health_tests.rs"
+                  ".decapod/managed/specs/*",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "tests/group_broker.rs"
                 ],
                 "sequence": 5,
                 "validation_findings": []
@@ -1682,53 +1641,37 @@
         }
       },
       "declared_commands": [],
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/events.rs",
-        "src/decapod/core/obligation.rs",
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "src/decapod/core/proof.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/plugins/health.rs"
+      "destination": "pull request",
+      "evidence": [
+        "Focused real-broker integration tests (3/3: yielded_scoped_task_completion_denial_is_durable_without_reexecution, yielded_unscoped_task_claim_yield_done_persists_completion, archive_policy_denial_is_durable_without_reexecution) and unit suites (core::effective_grant 7/7, core::group_broker 17/17, core::todo 95/95) plus cargo fmt --check and cargo clippy --lib --bins --test group_broker -- -D warnings all passed."
       ],
-      "intent_id": "intent:run_2196_bugs_01m9gb9xdw6yysrc",
+      "inspected_files": [
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/group_broker.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "src/main.rs",
+        "tests/group_broker.rs"
+      ],
+      "intent_id": "intent:run_2118_bugs_01m9gdbhv8ps1a3r",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/events.rs",
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "src/decapod/core/proof.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/plugins/health.rs",
-        "tests/health_inspection_2194.rs",
-        "tests/unit/core/cloud_proof_tests.rs",
-        "tests/unit/core/proof_tests.rs",
-        "tests/unit/plugins/health_tests.rs"
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "tests/group_broker.rs"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/",
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/events.rs",
-        "src/decapod/core/observability_projections/supervisory.rs",
-        "src/decapod/core/proof.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/plugins/health.rs",
-        "tests/health_inspection_2194.rs",
-        "tests/unit/core/cloud_proof_tests.rs",
-        "tests/unit/core/proof_tests.rs",
-        "tests/unit/plugins/health_tests.rs"
+        ".decapod/managed/specs/*",
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "tests/group_broker.rs"
       ],
-      "run_id": "run_2196_bugs_01m9gb9xdw6yysrc",
+      "run_id": "run_2118_bugs_01m9gdbhv8ps1a3r",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9gb9xdw6yysrc",
+      "task_id": "bugs_01m9gdbhv8ps1a3r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

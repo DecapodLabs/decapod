@@ -90,6 +90,16 @@
   - Classifies `PROOF_OBSERVATION_UNRECORDED`, `PROOF_EVIDENCE_UNRECONCILED`, and `CLOUD_OUTCOME_UNKNOWN` as `unknown_outcome_readback_required` (`recovery_mode = "readback_before_retry"`) in `rpc::derive_failure_recovery`, preventing blind retry recommendations.
 - **Verification suites (`tests/unit/core/proof_tests.rs`, `tests/unit/plugins/health_tests.rs`, `tests/unit/core/cloud_proof_tests.rs`, `tests/health_inspection_2194.rs`)**: Covers duplicate vs conflicting/invalid claim sync, injected `proof_events` failures after passing and failing checks with existing stale passes, zero-rerun restart reconciliation, idempotent replay, payload conflict rejection, policy/scope denial, lock/IO classification, Cloud fail-closed & `outcome_unknown` readback reconciliation, and non-blocking `health_cache` degradation on the real compiled CLI.
 
+## Plain `todo done` Durable Pre-Write Broker Receipt & Scoped Lease Conflict Contract (#2118)
+
+- **Shared delegated-grant predicate (`src/decapod/core/effective_grant.rs`)**: Exposes `pub(crate) fn task_requires_delegated_grant_on_conn(conn, task_id) -> Result<bool, DecapodError>` shared between `enforce_task_request_if_delegated` and `todo.rs::exclusive_lease_completion_gate_on_conn`.
+- **Pre-write completion denial & broker receipt (`src/decapod/core/todo.rs`, `src/main.rs`, `src/decapod/core/group_broker.rs`)**:
+  - `TodoCommand::Done` and `complete_task_for_actor` map pre-write `enforce_task_operation_if_delegated(..., "todo.done", ...)` rejections through `map_todo_done_grant_denial` to `DecapodError::MutationRejectedBeforeWrite`, appending the supported completion path (`decapod todo claim --id <id>` + `decapod todo done --id <id> --validated` after proof, or `--validated --commit <sha>` for historical proof) when custody or lease state is missing or expired (`GRANT_CUSTODY_NOT_HELD`, `GRANT_LEASE_UNSPECIFIED`, `GRANT_LEASE_EXPIRED`).
+  - Pre-transaction `PolicyDenied` failures from `update_status_with_verification` in `TodoCommand::Done` also map to `MutationRejectedBeforeWrite`, matching `TodoCommand::Archive`.
+  - Under the Unix group broker, internal child processes exit with `PRE_MUTATION_POLICY_DENIAL_EXIT`, persisting a terminal `NOT_COMMITTED` row in `request_dedupe` (`commit_marker = None`, `retry_after_ms_hint = None`, `result_envelope.error = "BROKER_POLICY_DENIED"`) instead of `BROKER_UNKNOWN`; same-ID replay returns the stored denial without re-executing the child.
+- **Exclusive-lease conflict guidance (`src/decapod/core/todo.rs::exclusive_lease_completion_gate_on_conn`)**: Scoped or delegated tasks advise completing with `--validated` after proof while holding custody (explicitly noting that yielding denies plain completion), while unscoped tasks retain `"complete with --validated after proof, or yield the lease first"` and persist completion across `todo claim -> todo yield -> todo done`.
+- **Regression coverage (`tests/group_broker.rs`)**: `yielded_scoped_task_completion_denial_is_durable_without_reexecution` and `yielded_unscoped_task_claim_yield_done_persists_completion` verify both scoped and unscoped `claim -> yield -> done` sequences through the real Unix group broker, SQLite `tasks` and `request_dedupe` state, exact-once `pre_exec` hook counts on same-ID replay, and absence of `BROKER_UNKNOWN`.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -2829,11 +2839,14 @@ cannot replace an existing UNKNOWN or committed result with NOT_COMMITTED. The
 real execution-boundary regression checks both outcomes and both retry timings,
 including the unchanged stored result and commit marker. No new operation runs
 when the same-ID outcome is already recorded.
-An explicit policy refusal before a local `todo archive` transaction returns
-`NOT_COMMITTED` with `BROKER_POLICY_DENIED`, the policy diagnostic, and no
-commit marker or retry delay. A same-ID request returns the stored denial.
-The foreground acceptance window follows the originating request budget, and
-existing per-command limits and UNKNOWN/replay handling remain in force.
+An explicit policy or delegated-grant refusal before a local `todo archive` or
+`todo done` transaction returns `NOT_COMMITTED` with `BROKER_POLICY_DENIED`,
+the typed policy or `GRANT_CUSTODY_NOT_HELD` diagnostic (including the supported
+completion path for scoped/delegated tasks), and no commit marker or retry
+delay. A same-ID request returns the stored denial without re-executing the
+child worker. The foreground acceptance window follows the originating request
+budget, and existing per-command limits and UNKNOWN/replay handling remain in
+force.
 
 `tests/group_broker.rs` declares its existing 300-second twenty-client workload
 at both the outer process boundary and broker request boundary, retains the
@@ -3201,7 +3214,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809`
+- Repository signal fingerprint: `9bd2da66d870707c2f7a2be9e20e4822391ba8533e8d925bfc8591fdf41bc9e1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
