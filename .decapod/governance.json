@@ -1471,6 +1471,11 @@
       "id": "cp-2338-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2338 against accepted master adb929b55562",
       "input_digest": "sha256:ce444b7766f4858c272f3a96952a6f1dbb7b1bd33d4c3ffd477a962681132dbf"
+    },
+    {
+      "id": "cp-2338-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2338 against accepted master adb929b55562",
+      "input_digest": "sha256:3676dd07853d149bb1ae09f1d4dfc17334bbc3dd476aa2a05ee9cec4735fcdff"
     }
   ],
   "intents": {
@@ -1514,34 +1519,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with Dactyl v0.26.0 registry pin, lockfile verification, and portable #166/#168 refusal wiring across error, cloud_client, cloud_proof, rpc, and lib while preserving all origin/master v0.185.0 sections.",
-          "reviewed_code_fingerprint": "bc2679739402788f05304275e62a21fa43b4d1074b5c5b14649d0f5ae7009a58",
-          "reviewed_diff_fingerprint": "3d02899084f076b801178eecf5461f90474eacb2b1f428cedf8e68ea3e99a2c2",
-          "spec_material_hash": "d73e5117a5dda2e9f862fb35e32e66089860d04888684adaf0f64a45c6b8b65e"
+          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
+          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "spec_material_hash": "7c392d592a32c69366c22980004a3818d3dd0dc2e1e613fcb688ed4664580b35"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with Dactyl v0.26.0 portable #166/#168 diagnostic codes, RPC failure classification, and consumer qualification test contract while preserving all origin/master v0.185.0 sections.",
-          "reviewed_code_fingerprint": "bc2679739402788f05304275e62a21fa43b4d1074b5c5b14649d0f5ae7009a58",
-          "reviewed_diff_fingerprint": "3d02899084f076b801178eecf5461f90474eacb2b1f428cedf8e68ea3e99a2c2",
-          "spec_material_hash": "d4acdd491b2d5d88f8383bdd51608b2af94ea514f4602ecd28560b69f431883c"
+          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
+          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "spec_material_hash": "621f4550716a27686c3ae0ad0e8296e38175f4411f216826a8c9878f81f2eb0d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "PR #2338 upgrades the dactyl-db crate pin to 0.26.0 and wires typed #166/#168 refusal classification and CLI/RPC consumer qualification tests without changing operational deployment workflows, release pipelines, or runbooks; only the generated codebase attestation block refreshed.",
-          "reviewed_code_fingerprint": "bc2679739402788f05304275e62a21fa43b4d1074b5c5b14649d0f5ae7009a58",
-          "reviewed_diff_fingerprint": "3d02899084f076b801178eecf5461f90474eacb2b1f428cedf8e68ea3e99a2c2",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
+          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "PR #2338 preserves all existing security boundaries, patched dependency floors, and fail-closed Cloud/Local auth and proof invariants without adding new trust boundaries or security surfaces; only the generated codebase attestation block refreshed.",
-          "reviewed_code_fingerprint": "bc2679739402788f05304275e62a21fa43b4d1074b5c5b14649d0f5ae7009a58",
-          "reviewed_diff_fingerprint": "3d02899084f076b801178eecf5461f90474eacb2b1f428cedf8e68ea3e99a2c2",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2338 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b0abce56911a12bd6b9defae3bb9d8c26b386df7a195349f6e4d78898e5f66f9",
+          "reviewed_diff_fingerprint": "82bcc0d2d60a82eaf7c0a2c3b224a99a18646c3cd7a8a69024ded78e47d73fbb",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
@@ -1552,7 +1557,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797027267Z"
+      "updated_at": "1797125139Z"
     },
     "trajectory": {
       "active_boundaries": [
