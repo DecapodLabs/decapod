@@ -344,6 +344,10 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `PolicyGrantExplain`
 ### Operation: `RecoveryPlan`
 ### Operation: `CounterexampleEvaluate`
+### Operation: `VerifyLaneCapabilities`
+### Operation: `VerifyLaneRun`
+### Operation: `VerifyLaneInspect`
+### Operation: `VerifyLaneReplay`
 ### Operation: `ActionAdmit`
 ### Operation: `ActionExecuteConfined`
 ### Operation: `ActionReconcile`
