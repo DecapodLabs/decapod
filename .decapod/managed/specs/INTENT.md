@@ -20,6 +20,14 @@ Extends `#2034` and `#2168`'s bounded daemonless workspace garbage collector so 
 - **Batched canonical ref comparison without weakening uniqueness protection**: Loads canonical repository refs once per GC pass via `git --no-replace-objects for-each-ref` and checks exact `(refname, objectname)` matches before falling back to per-ref ancestry checks, preserving every unique branch, annotated tag, custom ref namespace, reflog-only commit, and ignored non-reproducible asset while eliminating redundant per-ref subprocess storms.
 - **Safe retry and honest boundary reporting**: Deferred candidates remain recoverable on subsequent passes without mutating disk or ledger state; cooperative traversal checks the deadline between entries while acknowledging that an individual blocking filesystem call or already-admitted cleanup effect may still run past the planning deadline and will still set `budget_exhausted = true`.
 
+## Surface Proof Evidence-Persistence Failures and Reconcile Executed Checks Durably (#2196)
+
+Separates a proof command's execution outcome from durable evidence acceptance so an observation never silently disappears or leaves an older passing observation authoritative when a newer required result failed to record:
+
+- **Distinct execution verdict vs durable evidence acceptance (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`)**: `run_proofs` and `decapod govern proof run` never swallow claim-sync or health-observation write errors. Claim synchronization (`health::ensure_claim`) distinguishes expected idempotent duplicates from mismatched claim identity/kind/provenance (`PROOF_CLAIM_CONFLICT`), invalid claims (`PROOF_CLAIM_INVALID`), policy/scope denials, and storage/IO failures. Health persistence failures preserve the independent execution verdict (`passed` / `exit_code`) alongside the durable `verification` journal `event_id` and return typed `PROOF_OBSERVATION_UNRECORDED` rather than misrepresenting a persistence failure as an executed test failure or a verified pass.
+- **No stale-pass survival & durable idempotent reconciliation without rerunning commands (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/events.rs`, `src/decapod/core/observability_projections/supervisory.rs`)**: Health derivation (`derive_claim_health_from_connection`, `inspect_claim`, `get_autonomy_at`), obligation verification (`obligation::derive_obligation_status`, `validate_obligations`), and supervisory projections cross-check canonical `events` (`stream = "verification"`, `event_type = "proof.executed"`) against `proof_events`; any unreconciled execution invalidates stale prior passes (`ASSERTED` + `PROOF_OBSERVATION_UNRECORDED`) until durably reconciled via `decapod govern proof reconcile` using the exact original `operation_id`, timestamp, actor, candidate commit, and proof definition digest with independent readback and zero command re-execution.
+- **Cloud fail-closed parity & non-blocking ancillary cache boundary (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/cloud_proof.rs`)**: Cloud repositories fail closed with `CLOUD_BACKEND_UNAVAILABLE` on local proof/health SQLite paths without fallback, while hosted Cloud proof capture preserves read-only `get_operation` reconciliation on ambiguous post-send `outcome_unknown`. Failures in the non-authoritative `health_cache` projection surface `HEALTH_CACHE_PROJECTION_DEGRADED` truthfully without failing authoritative health reads or blocking unrelated verified obligation completion.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1739,7 +1747,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60`
+- Repository signal fingerprint: `49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

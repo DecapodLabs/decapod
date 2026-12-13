@@ -35,6 +35,12 @@
 - **Truthful overrun reporting & deferral**: When bounded `workspace_gc::reconcile_bounded` (default `1,500 ms` wall-clock budget) or `decapod workspace gc` with `max_wall_clock` runs out of planning budget on a slow candidate (including a single standalone clone or scratch directory), the controller preserves the candidate on disk and in the ledger, reports `budget_exhausted: true` with `remaining_candidates >= 1` and zero partial reclaimed bytes, and leaves the candidate recoverable on the next pass without advancing past it.
 - **Retry & unbounded operator reclamation**: Operators encountering repeated bounded deferral on a very large repository or slow forge response can run an explicit unbounded `decapod workspace gc --dry-run --json` followed by `decapod workspace gc --apply` (which retains full identity, merge authentication, custody, uniqueness, and cleanup effect-receipt verification). Note that cooperative byte traversal checks the deadline between directory entries, so an individual blocking filesystem call or already-admitted cleanup removal may still complete past the planning deadline while reporting `budget_exhausted: true`.
 
+## Recovering Unrecorded Proof Observations Without Rerunning Commands (#2196)
+
+- **Distinguish persistence failure from test failure**: When `decapod govern proof run` exits with `PROOF_OBSERVATION_UNRECORDED`, inspect the emitted `execution_verdict`, `operation_id`, `journal_event_id`, and `persistence_failure_kind` before taking action. Stale prior `proof_events` passes are automatically blocked from satisfying `govern health inspect|get` or `obligation verify` while an unreconciled execution remains in the canonical `verification` journal.
+- **Reconcile durably after clearing storage/policy faults**: Resolve the underlying SQLite lock, IO, or policy condition and run `decapod govern proof reconcile` (optionally scoped with `--operation-id <ID>`). Reconciliation replays the exact original execution observation, timestamp, actor, candidate commit, and proof definition digest into `proof_events` + `events(assurance)` with independent readback and zero command re-execution. Re-running `reconcile` is idempotent (`already_recorded`), while conflicting payloads fail closed (`PROOF_OBSERVATION_CONFLICT`).
+- **Cloud & ancillary projection boundaries**: Under `[repo].backend = "cloud"`, local `govern proof run|reconcile` refuse with `CLOUD_BACKEND_UNAVAILABLE` without touching local SQLite; hosted Cloud `CLOUD_OUTCOME_UNKNOWN` captures reconcile via read-only `get_operation` rather than blind write replay. If `govern health get` emits a `HEALTH_CACHE_PROJECTION_DEGRADED` warning, authoritative `proof_events` and obligation readiness remain unaffected.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -662,7 +668,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60`
+- Repository signal fingerprint: `49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
