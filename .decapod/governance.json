@@ -1444,6 +1444,11 @@
       "id": "cp-2385-59c07faf118f-reconcile",
       "summary": "Reconcile accepted master for #2385 against accepted master 59c07faf118f",
       "input_digest": "sha256:3a13b7fc656e7f2c9178a289f8d7c3990e876038c18d737b25d9b5a7b3654fe6"
+    },
+    {
+      "id": "cp-2385-59c07faf118f-bind-specs",
+      "summary": "Bind reviewed specifications for #2385 against accepted master 59c07faf118f",
+      "input_digest": "sha256:d2308b805d8d8d32666f5c353898fe5d5eb1dc1e93cd1dad117fb380058858b7"
     }
   ],
   "intents": {
@@ -1487,33 +1492,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 66321e0e8bb3. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "2d74af84ff01671b511e00fec569cf987168a240861c75d6c308dbf291a20011",
-          "reviewed_diff_fingerprint": "f60a5202701bd4daeb7e5cf94dd2b250007fc6cfa70aa8d57dfe3ff2be7029ba",
-          "spec_material_hash": "63767291f2d966096eeac0dd3d8bdbb5a572d3768046afee03dc63e8f52454c5"
+          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 59c07faf118f. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2b97ac43989c7a6a5867987709bbe2ac6bc788af8343f8c8ff514f6c9de617dc",
+          "reviewed_diff_fingerprint": "3328c9c61726bbc06453f0076d6ef4871b0add8cb30d9ef0dea6b75e7b581373",
+          "spec_material_hash": "aa177831425e78346ca184fd7ef090a77ce51876b74fce30eb4259e84f14a18e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 66321e0e8bb3. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "2d74af84ff01671b511e00fec569cf987168a240861c75d6c308dbf291a20011",
-          "reviewed_diff_fingerprint": "f60a5202701bd4daeb7e5cf94dd2b250007fc6cfa70aa8d57dfe3ff2be7029ba",
-          "spec_material_hash": "e4558a7b065c9affb7bfaa0afb04267d292baf66ced318640dde4f6f89ee1cb0"
+          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 59c07faf118f. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2b97ac43989c7a6a5867987709bbe2ac6bc788af8343f8c8ff514f6c9de617dc",
+          "reviewed_diff_fingerprint": "3328c9c61726bbc06453f0076d6ef4871b0add8cb30d9ef0dea6b75e7b581373",
+          "spec_material_hash": "0ab81e32fa6d23d3746ffbbc40ac24ac85536fd934fd5fb58945fbd176ae7f61"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 66321e0e8bb3. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "2d74af84ff01671b511e00fec569cf987168a240861c75d6c308dbf291a20011",
-          "reviewed_diff_fingerprint": "f60a5202701bd4daeb7e5cf94dd2b250007fc6cfa70aa8d57dfe3ff2be7029ba",
+          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 59c07faf118f. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2b97ac43989c7a6a5867987709bbe2ac6bc788af8343f8c8ff514f6c9de617dc",
+          "reviewed_diff_fingerprint": "3328c9c61726bbc06453f0076d6ef4871b0add8cb30d9ef0dea6b75e7b581373",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 66321e0e8bb3. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "2d74af84ff01671b511e00fec569cf987168a240861c75d6c308dbf291a20011",
-          "reviewed_diff_fingerprint": "f60a5202701bd4daeb7e5cf94dd2b250007fc6cfa70aa8d57dfe3ff2be7029ba",
+          "reason": "Compared the authored specification additions and removals for #2385 before and after integration with 59c07faf118f. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2b97ac43989c7a6a5867987709bbe2ac6bc788af8343f8c8ff514f6c9de617dc",
+          "reviewed_diff_fingerprint": "3328c9c61726bbc06453f0076d6ef4871b0add8cb30d9ef0dea6b75e7b581373",
           "spec_material_hash": "22b4b0a5d3918799039f393e9911ebf852c2d4f28843310500e22812a88f23c1"
         }
       ],
@@ -1525,7 +1530,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797202962Z"
+      "updated_at": "1797205746Z"
     },
     "trajectory": {
       "active_boundaries": [
