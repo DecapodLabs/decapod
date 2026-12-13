@@ -1479,6 +1479,11 @@
       "id": "cp-2378-dockerfile-0187",
       "summary": "Refresh Dockerfile.decapod and manifest to 0.187.0 for #2378",
       "input_digest": "sha256:76134a80a9048034aef181614dd52520a65e73c8f4fe4285e5ae67b68f630aea"
+    },
+    {
+      "id": "cp-2378-rebind-0187",
+      "summary": "Re-bind reviewed specifications for #2378 after 0.187.0 Dockerfile refresh",
+      "input_digest": "sha256:2976e6b2fc1646a9d6909a3ec981fb4f3a1d9516d101c3aa3e41ea1f58e32313"
     }
   ],
   "intents": {
@@ -1572,33 +1577,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 manifest refresh against adb929b55562.",
+          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "a8a8e9c4abf12c05d4e17c99af0b55c539ace9b99fa468ea744eb23ea1fd5149",
-          "reviewed_diff_fingerprint": "04a17f8f4f9dccbb03ee63ce61297fa469e697234e2c7752eae609602e4bb7f2",
+          "reviewed_diff_fingerprint": "b51389c0ca549bcaabc677d222a198a922f1d617f250d55357a9bdbebc38e98f",
           "spec_material_hash": "774dddfa0186b35ae494f4f5ba4867683a53a462a68f792a65216219ca46735b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 manifest refresh against adb929b55562.",
+          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "a8a8e9c4abf12c05d4e17c99af0b55c539ace9b99fa468ea744eb23ea1fd5149",
-          "reviewed_diff_fingerprint": "04a17f8f4f9dccbb03ee63ce61297fa469e697234e2c7752eae609602e4bb7f2",
+          "reviewed_diff_fingerprint": "b51389c0ca549bcaabc677d222a198a922f1d617f250d55357a9bdbebc38e98f",
           "spec_material_hash": "44444d1c881391cab695fa9a4aae728bdce86f78b1395c9da8da6337d2f080b3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 manifest refresh against adb929b55562.",
+          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "a8a8e9c4abf12c05d4e17c99af0b55c539ace9b99fa468ea744eb23ea1fd5149",
-          "reviewed_diff_fingerprint": "04a17f8f4f9dccbb03ee63ce61297fa469e697234e2c7752eae609602e4bb7f2",
+          "reviewed_diff_fingerprint": "b51389c0ca549bcaabc677d222a198a922f1d617f250d55357a9bdbebc38e98f",
           "spec_material_hash": "3efbf87443e52b76cbc5413e727b37eba0f50fee04c16cea2a37b93003fc7e58"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 manifest refresh against adb929b55562.",
+          "reason": "Re-bound reviewed specification for #2378 after 0.187.0 Dockerfile refresh against adb929b55562.",
           "reviewed_code_fingerprint": "a8a8e9c4abf12c05d4e17c99af0b55c539ace9b99fa468ea744eb23ea1fd5149",
-          "reviewed_diff_fingerprint": "04a17f8f4f9dccbb03ee63ce61297fa469e697234e2c7752eae609602e4bb7f2",
+          "reviewed_diff_fingerprint": "b51389c0ca549bcaabc677d222a198a922f1d617f250d55357a9bdbebc38e98f",
           "spec_material_hash": "c26324c00c5588e7d3024d3c0ed0486c9b04217eed3983e5991f90129b3abefc"
         }
       ],
@@ -1610,7 +1615,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797125168Z"
+      "updated_at": "1797129068Z"
     },
     "trajectory": {
       "active_boundaries": [
