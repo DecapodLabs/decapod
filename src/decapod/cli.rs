@@ -4239,6 +4239,9 @@ pub(crate) enum GatekeeperCommand {
         /// Disable dangerous pattern scanning
         #[clap(long)]
         no_dangerous: bool,
+        /// Output format: text (default) or json
+        #[clap(long, default_value = "text")]
+        format: String,
     },
 }
 
