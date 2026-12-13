@@ -6,8 +6,13 @@
 
 use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
+use crate::core::observability_projections::qualification::{
+    AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
+    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
-    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with,
+    OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with, is_cloud_backend,
 };
 use crate::core::observability_projections::specs::extract_intent_lineage;
 use crate::core::path_policy;
@@ -60,6 +65,10 @@ pub struct ContextProvenanceQuery {
     /// explicitly rejected to prevent cross-scope data leakage (#1732).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_repo_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
 }
 
 impl Default for ContextProvenanceQuery {
@@ -69,6 +78,8 @@ impl Default for ContextProvenanceQuery {
             limit: default_prov_limit(),
             task_id: None,
             expected_repo_id: None,
+            expected_schema_version: None,
+            backend_profile: None,
         }
     }
 }
@@ -147,6 +158,10 @@ pub struct ContextProvenanceProjection {
     pub schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
     pub snapshot: ObservationSnapshot,
     pub intent_context: IntentProvenanceSummary,
     pub consultations: Vec<RedactedConsultationRecord>,
@@ -310,12 +325,15 @@ pub fn project_context_provenance(
     repo_root: &Path,
     query: &ContextProvenanceQuery,
 ) -> Result<ContextProvenanceProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
+    let is_cloud = is_cloud_backend(repo_root);
     let limit = query.limit.clamp(1, HARD_PROVENANCE_LIMIT);
 
     let (snapshot, inner) = capture_observation_with(repo_root, |root, data_root| {
         let doc = governance_document::load(root).ok().flatten();
         let trace_path = data_root.join("traces.jsonl");
-        let trace_lines: Vec<String> = if trace_path.exists() {
+        let trace_lines: Vec<String> = if !is_cloud && trace_path.exists() {
             fs::read_to_string(&trace_path)
                 .ok()
                 .map(|raw| {
@@ -522,10 +540,42 @@ pub fn project_context_provenance(
     let end = (start + limit).min(total);
     let paged = records[start..end].to_vec();
 
+    let endpoint_semantics = build_endpoint_semantics(
+        &snapshot,
+        "observe.context_provenance",
+        "context_provenance",
+        intent_context
+            .intent_id
+            .as_deref()
+            .unwrap_or("intent:unrecorded"),
+        "decapod::core::trace + governance_document",
+        AuthorityEvidenceClass::AdvisoryContext,
+    );
+    let coverage = build_bounded_coverage(
+        &snapshot,
+        "context_provenance",
+        paged.len(),
+        if total >= MAX_TRACE_SCAN_LINES {
+            None
+        } else {
+            Some(total)
+        },
+        if is_cloud {
+            TotalsSemantics::Unknown
+        } else if total >= MAX_TRACE_SCAN_LINES {
+            TotalsSemantics::Capped
+        } else {
+            TotalsSemantics::Exact
+        },
+        end < total,
+    );
+
     Ok(ContextProvenanceProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics,
+        coverage,
         snapshot,
         intent_context,
         consultations: paged.clone(),
