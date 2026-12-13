@@ -1474,6 +1474,11 @@
       "id": "cp-2378-adb929b55562-bind-0187",
       "summary": "Re-bind reviewed specifications for #2378 after 0.187.0 refresh",
       "input_digest": "sha256:85508b216923a15e54b987d46efb61bbd71c3b6347b6f96af504978baac6f5fd"
+    },
+    {
+      "id": "cp-2378-dockerfile-0187",
+      "summary": "Refresh Dockerfile.decapod and manifest to 0.187.0 for #2378",
+      "input_digest": "sha256:76134a80a9048034aef181614dd52520a65e73c8f4fe4285e5ae67b68f630aea"
     }
   ],
   "intents": {
@@ -1497,6 +1502,53 @@
       "refined_intent": "Issue #2042: Complete Cloud authenticator setup without exposing setup keys in terminal output",
       "status": "refined",
       "updated_sequence": 3
+    }
+  },
+  "epochs": {
+    "ve_dda5cfbbdb295449": {
+      "constitution_hash": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
+      "constitution_version": "embedded-docs@0.187.0",
+      "epoch_id": "ve_dda5cfbbdb295449",
+      "evaluator_identity": "decapod-validate@0.187.0",
+      "evaluator_set_hash": "sha256:1e99b803cd1a33f779e1848c3515d2e0655a71f0edb89860a0b8d35c13254377",
+      "generated_specs_fingerprint": "a8a8e9c4abf12c05d4e17c99af0b55c539ace9b99fa468ea744eb23ea1fd5149",
+      "generated_specs_manifest_hash": "sha256:f3e02b3c06ac114c732ec44114f2ad076d9cdbcd974da316584157b819ad833b",
+      "material_hashes": {
+        "constitution:core/DECAPOD": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
+        "generated_spec:.decapod/managed/specs/ARCHITECTURE.md": "sha256:598debb182d5c8c1a10b773b35081e26e62b8f600dba70277833b2a8c5761b98",
+        "generated_spec:.decapod/managed/specs/INTENT.md": "sha256:730e2ce2a7e96fda9fd0f97914f45376e8f23edf7c69863047686407f23878cc",
+        "generated_spec:.decapod/managed/specs/INTERFACES.md": "sha256:c141f31be746dae794cdda0ef6acca2d7ae28b5354d5361bb7cdb8aaa08b6e07",
+        "generated_spec:.decapod/managed/specs/OPERATIONS.md": "sha256:b4467d43aed4d4023e236814a0ae29dd6ae8f4e09a810548723c1b6d71134337",
+        "generated_spec:.decapod/managed/specs/README.md": "sha256:fd51793509857eaeebd62cff6b5bcf4e9551aa6a573e8a78bbbe9770d1cb07e4",
+        "generated_spec:.decapod/managed/specs/SECURITY.md": "sha256:712c5dc7d1b1baf51c827f2203698ece6fd4ddee26b208e6cbb9f07cc7a82c63",
+        "generated_spec:.decapod/managed/specs/SEMANTICS.md": "sha256:56b51a2570002d5afd7467e1f82f12ae17bd7359de8b1798b4255e838619bb21",
+        "generated_spec:.decapod/managed/specs/VALIDATION.md": "sha256:681db7037610565c49264a4793748303ae66c5e6a3dba687a2136d40f6f5b1f1",
+        "generated_specs_fingerprint": "a8a8e9c4abf12c05d4e17c99af0b55c539ace9b99fa468ea744eb23ea1fd5149",
+        "generated_specs_manifest": "sha256:f3e02b3c06ac114c732ec44114f2ad076d9cdbcd974da316584157b819ad833b",
+        "governance_context": "sha256:89ef480bf62ac47e16de420138e221d9a8b8d0b654d1f099773e27259cdcb24c",
+        "governance_material:.decapod/managed/Dockerfile.decapod": "sha256:759ee10cb69b7b8e8bcf1b59002eecef94181e7b2f2e5ba755a2dbcceee73dab",
+        "governance_material:AGENTS.md": "sha256:177f289b5ba51a163dd015b543bd22cfc87628cc61d46b046dba7bf446bed89b",
+        "governance_material:CLAUDE.md": "sha256:6e684a51d549b103986635dda8103124c46d2acad74cb01f7461ce8ed81685f9",
+        "governance_material:CODEX.md": "sha256:da749dc709976bbdc7bd2fc63944ac86bd0821e034a4f5692bfee60148f301b8",
+        "governance_material:GEMINI.md": "sha256:cdf0f14677f6c28a965d3007807d0c1c897773dc95a34ee9e7a3018ff065bbd8",
+        "governance_section:claims": "sha256:40e539c443c36508c95f162eb7366b851c4a3eaf35a60eaa7c679d0180315485",
+        "governance_section:plan": "sha256:30dd3a383ab45c493435929dddbbd46089f1b3068ed25779c6eb6392157286ea",
+        "living_spec_material:.decapod/managed/specs/ARCHITECTURE.md": "sha256:774dddfa0186b35ae494f4f5ba4867683a53a462a68f792a65216219ca46735b",
+        "living_spec_material:.decapod/managed/specs/INTENT.md": "sha256:87cedba0b9fdff33bee74fa58a55c4083d45501e1695144a8a9c379ed57b166d",
+        "living_spec_material:.decapod/managed/specs/INTERFACES.md": "sha256:44444d1c881391cab695fa9a4aae728bdce86f78b1395c9da8da6337d2f080b3",
+        "living_spec_material:.decapod/managed/specs/OPERATIONS.md": "sha256:3efbf87443e52b76cbc5413e727b37eba0f50fee04c16cea2a37b93003fc7e58",
+        "living_spec_material:.decapod/managed/specs/README.md": "sha256:b438399f5c0f241858ccea303abbd1076a8728d2560509e7a15e012dd698765c",
+        "living_spec_material:.decapod/managed/specs/SECURITY.md": "sha256:c26324c00c5588e7d3024d3c0ed0486c9b04217eed3983e5991f90129b3abefc",
+        "living_spec_material:.decapod/managed/specs/SEMANTICS.md": "sha256:4d1901833ef2dcc583dd157a6076def9551314bfb5bc8837591e0bd38337e28c",
+        "living_spec_material:.decapod/managed/specs/VALIDATION.md": "sha256:3283fbcaa827e93dd5629d237a8094456212e5c6750c12589914756e9da10624",
+        "proof_rubric": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
+        "validation_profile": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
+      },
+      "proof_rubric": "decapod-validate/current-proof-v1",
+      "proof_rubric_hash": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
+      "schema_version": "1.0.0",
+      "validation_profile": "default",
+      "validation_profile_hash": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
     }
   },
   "sections": {
@@ -1564,7 +1616,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0020bfb75750ea44aba40a86f45b24b2ebe7a7d9576b06d176c41faad8db6576",
+      "artifact_hash": "sha256:4317904ebb726f069cf240e853748a687f36b71d9e82e2a285b916c569e07fe9",
       "checks": [
         {
           "name": "cargo_clippy_default",
@@ -1576,6 +1628,10 @@
         },
         {
           "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "decapod validate",
           "status": "passed"
         },
         {
@@ -1591,7 +1647,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1612,10 +1668,17 @@
             "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9HHZVFR2F03DERCW55WH69X",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9HHZVFR2F03DERCW55WH69X": {
@@ -1664,6 +1727,24 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "command": "decapod validate",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/governance.json",
+                  ".decapod/governance.json",
+                  "validation epoch ve_dda5cfbbdb295449 completed with zero failures"
+                ],
+                "proof_refs": [
+                  "decapod validate"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1675,11 +1756,13 @@
         "cargo fmt --check",
         "cargo test --features supabase-cloud --lib core::cloud_mfa",
         "cargo test --features supabase-cloud --test cloud_admin_boundary",
-        "cargo test --features supabase-cloud --test cloud_dpop_e2e_1878"
+        "cargo test --features supabase-cloud --test cloud_dpop_e2e_1878",
+        "decapod validate"
       ],
       "destination": "pull request",
       "evidence": [
-        "cargo test --features supabase-cloud --lib core::cloud_mfa (9/9 passed); core::cloud_client (6/6 passed); core::cloud_admin (7/7 passed); tests/cloud_dpop_e2e_1878.rs (5/5 passed); tests/cloud_admin_boundary.rs (10/10 passed); cargo clippy --all-targets --features supabase-cloud -- -D warnings & default passed with zero warnings"
+        "cargo test --features supabase-cloud --lib core::cloud_mfa (9/9 passed); core::cloud_client (6/6 passed); core::cloud_admin (7/7 passed); tests/cloud_dpop_e2e_1878.rs (5/5 passed); tests/cloud_admin_boundary.rs (10/10 passed); cargo clippy --all-targets --features supabase-cloud -- -D warnings & default passed with zero warnings",
+        "validation epoch ve_dda5cfbbdb295449 completed with zero failures"
       ],
       "inspected_files": [
         "src/decapod/core/cloud_admin.rs",
@@ -1693,6 +1776,7 @@
       ],
       "intent_id": "intent:change_01M9HHZVBHEDM89C2QS7PB9Y43",
       "modified_files": [
+        ".decapod/governance.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
@@ -1708,7 +1792,8 @@
         "tests/cloud_dpop_e2e_1878.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "publish"
       ],
       "repo_scope": [
         "root"
@@ -1719,6 +1804,277 @@
       "task_id": "bugs_01m9hhpvtwjjrgwc",
       "tool_calls": [],
       "unresolved_assumptions": []
+    },
+    "validation": {
+      "ci_prediction": {
+        "confidence": "medium",
+        "recommendations": [
+          "Review the reported validation warnings before relying on the CI result.",
+          "Use `decapod validate -v --format json` to inspect the affected gate output."
+        ],
+        "result": "review"
+      },
+      "decapod_release": "0.187.0",
+      "drift_findings": [],
+      "elapsed_ms": 76658,
+      "epoch_ref": "ve_dda5cfbbdb295449",
+      "fail_count": 0,
+      "failures": [],
+      "gate_timings": [
+        {
+          "elapsed_ms": 33913,
+          "name": "validate_markdown_primitives_roundtrip_gate"
+        },
+        {
+          "elapsed_ms": 10988,
+          "name": "validate_validation_rules"
+        },
+        {
+          "elapsed_ms": 5350,
+          "name": "validate_entrypoint_invariants"
+        },
+        {
+          "elapsed_ms": 1710,
+          "name": "validate_project_specs_docs"
+        },
+        {
+          "elapsed_ms": 1344,
+          "name": "validate_federation_gates"
+        },
+        {
+          "elapsed_ms": 661,
+          "name": "validate_lineage_hard_gate"
+        },
+        {
+          "elapsed_ms": 594,
+          "name": "validate_obligations"
+        },
+        {
+          "elapsed_ms": 401,
+          "name": "validate_security_admission_gate"
+        },
+        {
+          "elapsed_ms": 346,
+          "name": "validate_legacy_jsonl_retired"
+        },
+        {
+          "elapsed_ms": 345,
+          "name": "validate_knowledge_integrity"
+        },
+        {
+          "elapsed_ms": 318,
+          "name": "validate_policy_integrity"
+        },
+        {
+          "elapsed_ms": 303,
+          "name": "validate_control_plane_contract"
+        },
+        {
+          "elapsed_ms": 282,
+          "name": "validate_risk_map_violations"
+        },
+        {
+          "elapsed_ms": 239,
+          "name": "validate_project_config_toml"
+        },
+        {
+          "elapsed_ms": 220,
+          "name": "validate_archive_integrity"
+        },
+        {
+          "elapsed_ms": 203,
+          "name": "validate_canon_mutation"
+        },
+        {
+          "elapsed_ms": 201,
+          "name": "validate_lcm_immutability"
+        },
+        {
+          "elapsed_ms": 189,
+          "name": "validate_lcm_rebuild_gate"
+        },
+        {
+          "elapsed_ms": 186,
+          "name": "validate_watcher_purity"
+        },
+        {
+          "elapsed_ms": 175,
+          "name": "validate_watcher_audit"
+        },
+        {
+          "elapsed_ms": 153,
+          "name": "validate_no_legacy_namespaces"
+        },
+        {
+          "elapsed_ms": 152,
+          "name": "validate_knowledge_promotions_if_present"
+        },
+        {
+          "elapsed_ms": 117,
+          "name": "validate_database_schema_versions"
+        },
+        {
+          "elapsed_ms": 116,
+          "name": "validate_health_cache_integrity"
+        },
+        {
+          "elapsed_ms": 90,
+          "name": "validate_gatekeeper_gate"
+        },
+        {
+          "elapsed_ms": 53,
+          "name": "validate_repomap_determinism"
+        },
+        {
+          "elapsed_ms": 44,
+          "name": "validate_schema_determinism"
+        },
+        {
+          "elapsed_ms": 26,
+          "name": "validate_generated_artifact_whitelist"
+        },
+        {
+          "elapsed_ms": 23,
+          "name": "validate_embedded_self_contained"
+        },
+        {
+          "elapsed_ms": 20,
+          "name": "validate_context_capsule_policy_contract"
+        },
+        {
+          "elapsed_ms": 19,
+          "name": "validate_interface_contract_bootstrap"
+        },
+        {
+          "elapsed_ms": 18,
+          "name": "validate_spec_drift"
+        },
+        {
+          "elapsed_ms": 18,
+          "name": "validate_coplayer_policy_tightening"
+        },
+        {
+          "elapsed_ms": 14,
+          "name": "validate_git_workspace_context"
+        },
+        {
+          "elapsed_ms": 13,
+          "name": "validate_health_purity"
+        },
+        {
+          "elapsed_ms": 11,
+          "name": "validate_override_authority"
+        },
+        {
+          "elapsed_ms": 11,
+          "name": "validate_open_file_limits"
+        },
+        {
+          "elapsed_ms": 11,
+          "name": "validate_context_capsules_if_present"
+        },
+        {
+          "elapsed_ms": 11,
+          "name": "validate_validation_receipt_if_present"
+        },
+        {
+          "elapsed_ms": 11,
+          "name": "validate_repo_map"
+        },
+        {
+          "elapsed_ms": 11,
+          "name": "validate_trajectory_artifacts_if_present"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_recursive_improvement_passes_if_present"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_research_claims_if_present"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_docs_templates_bucket"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_composed_capability_contract"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_heartbeat_invocation_gate"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_risk_map"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_eval_gate_if_required"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_internalization_artifacts_if_present"
+        },
+        {
+          "elapsed_ms": 10,
+          "name": "validate_project_scoped_state"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_plan_governed_execution_gate"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_machine_contract"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_root_dockerfile_seed_detection"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_workunit_manifests_if_present"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_tooling_gate"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_git_protected_branch"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_git_push_pr_gate"
+        },
+        {
+          "elapsed_ms": 9,
+          "name": "validate_state_commit_gate"
+        },
+        {
+          "elapsed_ms": 8,
+          "name": "validate_stale_workspaces"
+        }
+      ],
+      "git_revision": "841adf746a50bc8b24a239eada262225037fdcf0",
+      "kind": "validation_receipt",
+      "parallelism": 1,
+      "pass_count": 201,
+      "prediction_uses_warnings": true,
+      "receipt_hash": "sha256:be57e0633820dea6b5531409c736fd5b13096b90932b6aa85d049c3604808085",
+      "repo_signal_fingerprint": "a8a8e9c4abf12c05d4e17c99af0b55c539ace9b99fa468ea744eb23ea1fd5149",
+      "schema_version": "1.0.0",
+      "status": "ok",
+      "temporary_artifacts_cleaned": 0,
+      "trajectory_artifact_hash": "sha256:4317904ebb726f069cf240e853748a687f36b71d9e82e2a285b916c569e07fe9",
+      "trajectory_run_id": "branch_01M9HHZVFR2F03DERCW55WH69X",
+      "warn_count": 2,
+      "warnings": [
+        "Audit log contains 232 potential crash divergence(s); historical pending entries detected. Run `decapod data broker verify` for details.",
+        "Risk map missing (run `decapod govern policy riskmap init`)"
+      ]
     }
   },
   "legacy_digests": {
