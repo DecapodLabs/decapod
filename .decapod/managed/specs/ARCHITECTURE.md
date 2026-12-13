@@ -193,6 +193,12 @@
 - **Transactional SQLite CAS in `knowledge` (`src/decapod/plugins/knowledge.rs`, `src/decapod/core/cloud_context.rs`)**:
   - `add_scoped_knowledge_conditional` and `supersede_knowledge_conditional` validate `expected_supersedes_id` inside `broker.with_transaction` for both explicit `--supersedes` targets and `(merge_key, scope)` active lookups, enforce `WHERE id = ?1 AND status ...` SQL guards, and resolve the current active or superseding entry ID as `observed_revision` in `REVISION_CONFLICT` without mutating rows or appending `knowledge.before_correction`.
 
+## Bounded Typed Evidence-Query Plans with Deterministic Execution and Replay (#2050)
+
+- **Versioned allowlisted selection plan AST & semantic descriptors (`src/decapod/core/evidence_query.rs`, `src/decapod/core/mod.rs`)**: Introduces `EvidenceQueryPlan` (`schema_version = "decapod.evidence-query-plan.v1"`) with `#[serde(deny_unknown_fields)]` over existing authorized knowledge, source, constitution, and relationship projections without adding a second memory engine, vector search service, new database, or mandatory model call. Coordinates with `#2277`/`#2239` via versioned `SemanticEntityKind`, `SemanticRelationDescriptor` (`semantic_relation_descriptors()`), `RelationshipBasis`, `TraversalDirection`, and controlled vocabulary resolution (`resolve_controlled_symbol` under `EVIDENCE_TAXONOMY_REVISION = "decapod.semantic-taxonomy.v1"`), keeping unknown/ambiguous symbol codes and cross-namespace identities explicit rather than silently merging.
+- **Deterministic read-only execution & snapshot/cursor replay (`execute_admitted_plan`, `compute_store_watermark_readonly`, `build_snapshot_revision`)**: Captures consistent read-only multi-store observations via `observability_projections::snapshot::capture_observation_with` and `open_sqlite_readonly` (`PRAGMA query_only = ON`), derives a domain-event/table `store_watermark` excluding operational `traces`/`broker` telemetry streams so repeated read-only RPC executions against an unchanged snapshot produce byte-identical ordered `EvidenceRecord` sets, `plan_digest`, `snapshot_revision`, `next_cursor`, and `result_digest`, and invalidates pinned snapshots or pagination cursors fail-closed (`EvidenceQueryStatus::ProjectionStale`) on any domain mutation, policy drift, or source edit.
+- **Governed RPC integration (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/observability_projections/provenance.rs`, `src/decapod/lib.rs`)**: Exposes read-only, session-free `context.evidence.query` (`rpc_handlers::handle_context_evidence_query`) and optional `evidence_plan` / `evidence_query` on `context.resolve` (`handle_context_resolve`), preserving mandatory constitution rules and `MAX_CONTEXT_ENVELOPE_BYTES` enforcement.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2719,7 +2725,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (173): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+157 more)
+- Core modules (174): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+158 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2728,8 +2734,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `18001d82c7e028735c6c99ce70aaf86c4dbb43a6b9012c59629bd124c4f60556`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (313 files), `tests/` (324 files)
+- Repository signal fingerprint: `03680c62a6056226a9ae1b2fb6fac5cdc5bd2a6cf5e280ce8a08259552a3c30a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (314 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

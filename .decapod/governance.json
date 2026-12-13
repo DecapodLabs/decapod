@@ -1550,6 +1550,11 @@
       "id": "ckpt-2405-reviews-v0191",
       "summary": "Bind canonical spec reviews after v0.191.0 reconciliation (#2405)",
       "input_digest": "sha256:c5d6b53ea1669fc8ea11cf5162d798959d186ed6623f4fc4165b509b25e8364a"
+    },
+    {
+      "id": "ckpt-2405-merge-2383",
+      "summary": "Merge origin/master (#2383) and refresh v0.191.0 spec attestations (#2405)",
+      "input_digest": "sha256:8538bc444a6b0b3ed3c33e525e73da4cedf1d0e757f49e5d2948d8b4cc04232d"
     }
   ],
   "intents": {
