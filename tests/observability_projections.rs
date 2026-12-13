@@ -1317,7 +1317,6 @@ fn issue_1095_execution_telemetry_projection_is_deterministic_readonly_and_denie
     );
 }
 
-<<<<<<< HEAD
 #[test]
 fn issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit() {
     use sha2::{Digest, Sha256};
@@ -2000,8 +1999,8 @@ fn issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit()
     assert_eq!(s2, 200, "POST /rpc/v1 observe.evidence_ref failed: {b2}");
     assert!(b2.contains("PROOF_EVENT_RESOLVED"));
     handle.join().unwrap();
-||||||| 8fd6a0de1
-=======
+}
+
 fn snapshot_non_git_files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     fn walk(base: &Path, dir: &Path, out: &mut BTreeMap<PathBuf, Vec<u8>>) {
         let mut entries: Vec<_> = fs::read_dir(dir)
@@ -2401,5 +2400,4 @@ fn issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_wri
             "unsupported backend refusal",
         );
     }
->>>>>>> origin/master
 }
