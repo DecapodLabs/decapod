@@ -154,6 +154,8 @@ pub struct Blocker {
     pub code: String,
     pub detail: String,
     pub check: Option<CheckKey>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure_gate: Option<String>,
 }
 impl Blocker {
     pub fn new(code: &str, detail: impl Into<String>) -> Self {
@@ -161,6 +163,7 @@ impl Blocker {
             code: code.into(),
             detail: detail.into(),
             check: None,
+            failure_gate: None,
         }
     }
     pub fn missing(key: CheckKey, detail: impl Into<String>) -> Self {
@@ -168,9 +171,60 @@ impl Blocker {
             code: "MISSING_REQUIRED_PROOF_ADAPTER".into(),
             detail: detail.into(),
             check: Some(key),
+            failure_gate: None,
+        }
+    }
+
+    pub(crate) fn at_gate(mut self, gate: ReadinessGate) -> Self {
+        self.failure_gate = Some(gate.code().into());
+        self
+    }
+}
+/// Coarse failure boundaries emitted alongside opaque readiness errors.
+/// These identify the failed prerequisite without exposing its diagnostic text.
+#[derive(Clone, Copy)]
+pub(crate) enum ReadinessGate {
+    Invocation,
+    ProjectConfiguration,
+    PublicationPrerequisites,
+    RepositoryIdentity,
+    TaskHistory,
+    ProjectPrerequisites,
+    SourceIdentity,
+    AcceptedTarget,
+    PublicationPrivacy,
+    AdapterSelection,
+    ProofPlanning,
+    EvidenceStorage,
+    ProofExecution,
+    ProofRecheck,
+    ReadinessAssessment,
+    Finalization,
+}
+
+impl ReadinessGate {
+    pub(crate) const fn code(self) -> &'static str {
+        match self {
+            Self::Invocation => "READINESS_GATE_INVOCATION",
+            Self::ProjectConfiguration => "READINESS_GATE_PROJECT_CONFIGURATION",
+            Self::PublicationPrerequisites => "READINESS_GATE_PUBLICATION_PREREQUISITES",
+            Self::RepositoryIdentity => "READINESS_GATE_REPOSITORY_IDENTITY",
+            Self::TaskHistory => "READINESS_GATE_TASK_HISTORY",
+            Self::ProjectPrerequisites => "READINESS_GATE_PROJECT_PREREQUISITES",
+            Self::SourceIdentity => "READINESS_GATE_SOURCE_IDENTITY",
+            Self::AcceptedTarget => "READINESS_GATE_ACCEPTED_TARGET",
+            Self::PublicationPrivacy => "READINESS_GATE_PUBLICATION_PRIVACY",
+            Self::AdapterSelection => "READINESS_GATE_ADAPTER_SELECTION",
+            Self::ProofPlanning => "READINESS_GATE_PROOF_PLANNING",
+            Self::EvidenceStorage => "READINESS_GATE_EVIDENCE_STORAGE",
+            Self::ProofExecution => "READINESS_GATE_PROOF_EXECUTION",
+            Self::ProofRecheck => "READINESS_GATE_PROOF_RECHECK",
+            Self::ReadinessAssessment => "READINESS_GATE_READINESS_ASSESSMENT",
+            Self::Finalization => "READINESS_GATE_FINALIZATION",
         }
     }
 }
+
 /// Agent-facing phase guidance; it never changes execution authority or proof.
 /// The configured project tools stay inside the selected validation route.
 #[derive(Debug, Serialize)]
@@ -350,7 +404,7 @@ impl ValidationReport {
             sarif: super::counterexample::to_sarif_log(evaluations, env!("CARGO_PKG_VERSION")),
         }
     }
-    fn finish(mut self, result: io::Result<()>) -> Self {
+    fn finish(mut self, result: io::Result<()>, failure_gate: ReadinessGate) -> Self {
         if let Err(error) = result {
             // A late evidence write/sync failure must revoke an earlier verdict
             // and its delivery instructions, even after proof and Laya passed.
@@ -387,7 +441,12 @@ impl ValidationReport {
                     "READINESS_BLOCKED"
                 }
             };
-            self.blockers.push(Blocker::new(code, error.to_string()));
+            let blocker = Blocker::new(code, error.to_string());
+            self.blockers.push(if code == "READINESS_BLOCKED" {
+                blocker.at_gate(failure_gate)
+            } else {
+                blocker
+            });
         }
         self
     }
@@ -1492,14 +1551,16 @@ pub fn validate(options: &Options, host: &mut dyn Host, cancel: &Cancellation) -
         evidence_path: None,
         carrier: None,
     };
-    let result = run(options, host, cancel, &mut report);
-    report.finish(result)
+    let mut failure_gate = ReadinessGate::Invocation;
+    let result = run(options, host, cancel, &mut report, &mut failure_gate);
+    report.finish(result, failure_gate)
 }
 fn run(
     options: &Options,
     host: &mut dyn Host,
     cancel: &Cancellation,
     report: &mut ValidationReport,
+    failure_gate: &mut ReadinessGate,
 ) -> io::Result<()> {
     require_full_readiness_environment()?;
     if options.timeout.is_zero()
@@ -1518,10 +1579,12 @@ fn run(
         bytes_left: options.max_input_bytes,
     };
     validate_options(options, &budget)?;
+    *failure_gate = ReadinessGate::ProjectPrerequisites;
     let prerequisites = host.project_check(&budget)?;
     if prerequisites == ProjectPrerequisites::Failed {
         return Err(invalid("PROJECT_PREREQUISITES_FAILED"));
     }
+    *failure_gate = ReadinessGate::ProjectConfiguration;
     let project = load_project(options, &mut budget)?;
     report.observed_path = super::trajectory::path::Judgment::unavailable(
         project
@@ -1575,6 +1638,7 @@ fn run(
     // Freeze source/governance/accepted target before any remote preparation or
     // useful partial native execution performed by adapter selection. Execution
     // tooling is frozen separately after its independently measured preparation.
+    *failure_gate = ReadinessGate::SourceIdentity;
     let initial_identity = native_proof::capture_current_identity(
         &project.identity_inputs,
         &BTreeMap::new(),
@@ -1588,6 +1652,7 @@ fn run(
                 .map_err(io::Error::other)?;
         evidence::digest(&governance["sections"]["trajectory"]).map_err(io::Error::other)?
     };
+    *failure_gate = ReadinessGate::AcceptedTarget;
     let initial_target =
         host.accepted_target(&options.repository, &options.base_branch, &budget)?;
     if initial_target != initial_identity.accepted_base_revision {
@@ -1595,7 +1660,9 @@ fn run(
             "STALE_ACCEPTED_BASE: current remote target differs before adapter preparation",
         ));
     }
+    *failure_gate = ReadinessGate::PublicationPrivacy;
     publication_privacy::check(options, &budget, &initial_identity)?;
+    *failure_gate = ReadinessGate::AdapterSelection;
     let selection = match host.select(&project, &budget) {
         Ok(selection) => selection,
         Err(blockers) if !blockers.is_empty() => {
@@ -1618,6 +1685,7 @@ fn run(
             "execution route differs from the accepted preflight policy",
         ));
     }
+    *failure_gate = ReadinessGate::ProofPlanning;
     let state = publication_state(options, &project, &selection, &mut budget)?;
     let mut source_before = initial_identity;
     source_before.toolchain_digest = state.identity.toolchain_digest.clone();
@@ -1634,6 +1702,7 @@ fn run(
         &state.governance_policy_digest,
     )
     .map_err(|e| invalid(e.to_string()))?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     let directory = private_tempdir(&options.evidence_parent, "decapod-readiness-")?;
     // Keep incomplete evidence on errors as well. Nothing is written to Git.
     let directory = directory.keep();
@@ -1661,14 +1730,17 @@ fn run(
         .unwrap()
         .to_string_lossy()
         .into_owned();
+    *failure_gate = ReadinessGate::AcceptedTarget;
     let target = TargetObservation {
         invocation_id: invocation.clone(),
         repository: options.repository.clone(),
         branch: options.base_branch.clone(),
         revision: host.accepted_target(&options.repository, &options.base_branch, &budget)?,
     };
+    *failure_gate = ReadinessGate::ProofPlanning;
     let frozen = profile::freeze(&invocation, prerequisites, &compiled, &state, &target)
         .map_err(|e| invalid(format!("FREEZE_FAILED: {e:?}")))?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     write_new(
         &directory.join("required-catalog.json"),
         &serde_json::to_vec_pretty(&project.catalog).map_err(io::Error::other)?,
@@ -1677,6 +1749,7 @@ fn run(
         &directory.join("expected-plan.json"),
         &serde_json::to_vec_pretty(compiled.plan()).map_err(io::Error::other)?,
     )?;
+    *failure_gate = ReadinessGate::ProofExecution;
     let carrier_before = if let Some(carrier) = &project.configuration.carrier {
         let canonical_local = project
             .configuration
@@ -1723,6 +1796,7 @@ fn run(
         &directory,
         &budget,
     )?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     write_new(
         &directory.join("observations.json"),
         &serde_json::to_vec_pretty(&result.evidence).map_err(io::Error::other)?,
@@ -1765,6 +1839,7 @@ fn run(
         &directory.join("observed-path.json"),
         &serde_json::to_vec_pretty(&report.observed_path).map_err(io::Error::other)?,
     )?;
+    *failure_gate = ReadinessGate::ProofRecheck;
     if !report.observed_path.permits() {
         report.proof_ready = evidence::verify(
             compiled.plan(),
@@ -1955,6 +2030,7 @@ fn run(
     report.proof_ready = verdict == Verdict::Ready;
     // The only Laya invocation: deterministic proof and custody already passed.
     // The assessment cannot create proof readiness or waive any required check.
+    *failure_gate = ReadinessGate::ReadinessAssessment;
     let config = &laya_config;
     if super::laya_readiness::configuration(&options.root)? != *config {
         return Err(invalid("LAYA_POLICY_CHANGED_DURING_VALIDATION"));
@@ -2050,6 +2126,7 @@ fn run(
         // independently completed deterministic proof disposition distinct.
         decision.stale();
     }
+    *failure_gate = ReadinessGate::Finalization;
     write_new(
         &directory.join("laya-readiness.json"),
         &serde_json::to_vec_pretty(&decision).map_err(io::Error::other)?,

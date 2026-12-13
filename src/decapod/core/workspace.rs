@@ -27,6 +27,7 @@ use std::collections::{HashMap, HashSet};
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 
 #[path = "workspace_publication.rs"]
 mod publication;
@@ -1175,7 +1176,17 @@ pub fn ensure_workspace(
             .as_deref()
             .map(str::to_string)
             .unwrap_or_else(|| resolve_base_branch(&main_repo, None));
-        create_worktree(repo_root, branch, agent_id, &todo_scope, &base_branch)?
+        let task = scoped_todos
+            .iter()
+            .find(|todo| branch_contains_any_todo_id_or_hash(branch, std::slice::from_ref(*todo)));
+        create_worktree_for_task(
+            repo_root,
+            branch,
+            agent_id,
+            &todo_scope,
+            &base_branch,
+            task.map(|task| task.id.as_str()),
+        )?
     };
 
     if status.git.in_worktree
@@ -1460,6 +1471,17 @@ fn create_worktree(
     todo_scope: &str,
     base_branch: &str,
 ) -> Result<(PathBuf, Option<String>), DecapodError> {
+    create_worktree_for_task(repo_root, branch, agent_id, todo_scope, base_branch, None)
+}
+
+fn create_worktree_for_task(
+    repo_root: &Path,
+    branch: &str,
+    agent_id: &str,
+    todo_scope: &str,
+    base_branch: &str,
+    workstream_id: Option<&str>,
+) -> Result<(PathBuf, Option<String>), DecapodError> {
     let main_repo = get_main_repo_root(repo_root)?;
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
     verify_workspace_parent(&main_repo)?;
@@ -1533,7 +1555,7 @@ fn create_worktree(
         &workspaces_dir,
         &base_commit,
         false,
-        None,
+        workstream_id,
     )?;
     let is_cloud_base = crate::core::cloud_workspace::is_cloud_project(&main_repo)
         || crate::core::cloud_workspace::committed_ref_is_cloud_project(&main_repo, &base_commit);
@@ -1592,8 +1614,10 @@ fn create_worktree(
     }
 
     ownership.mark_ready()?;
-    let task_id = extract_task_ids_from_branch(branch).into_iter().next();
-    let _ = crate::core::workspace_ledger::register_worktree_resource(
+    let task_id = workstream_id
+        .map(str::to_owned)
+        .or_else(|| extract_task_ids_from_branch(branch).into_iter().next());
+    let registered = crate::core::workspace_ledger::register_worktree_resource_with_workstream(
         &main_repo,
         &worktree_path,
         ownership.invocation(),
@@ -1603,7 +1627,16 @@ fn create_worktree(
         &base_commit,
         task_id,
         Some(agent_id.to_string()),
+        workstream_id.map(str::to_owned),
     );
+    if workstream_id.is_some()
+        && admission
+            .policy
+            .workstream_budget_bytes
+            .is_some_and(|n| n > 0)
+    {
+        registered?;
+    }
     Ok((worktree_path, Some(base_commit)))
 }
 
@@ -2211,45 +2244,25 @@ pub fn check_merge_conflicts(repo_root: &Path, base_branch: &str) -> Result<(), 
 }
 
 /// Check a named local branch against the configured base without checking it out.
+///
+/// Uses a disposable scratch `GIT_OBJECT_DIRECTORY` via
+/// [`crate::core::workspace_reconcile::preview_branch_reconciliation`] so the
+/// repository's object store, index, and worktree stay intact, and classifies
+/// each conflicting path by its reconciliation family.
 pub fn check_merge_conflicts_for_branch(
     repo_root: &Path,
     base_branch: &str,
     head_branch: &str,
 ) -> Result<(), DecapodError> {
-    let base_ref = base_ref_for_branch(repo_root, base_branch).ok_or_else(|| {
-        DecapodError::ValidationError(format!(
-            "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_BASE_REF_MISSING severity=transient auto_remediable=true audience=agent agent_action=\"fetch the configured base branch, then rerun publication\" user_note=\"The configured PR base is not available in local Git metadata.\"\nCannot preflight merge conflicts: base branch '{base_branch}' is missing locally. Fetch origin/{base_branch} and retry."
-        ))
-    })?;
-    let output = Command::new("git")
-        .args([
-            "-C",
-            repo_root.to_str().unwrap_or("."),
-            "merge-tree",
-            "--write-tree",
-            &base_ref,
-            head_branch,
-        ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .map_err(DecapodError::IoError)?;
-    if output.status.success() {
+    let preview = crate::core::workspace_reconcile::preview_branch_reconciliation(
+        repo_root,
+        base_branch,
+        head_branch,
+    )?;
+    if preview.conflicts.is_empty() {
         return Ok(());
     }
-
-    let details = format!(
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let details = details
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .take(20)
-        .collect::<Vec<_>>()
-        .join("\\n");
-    Err(DecapodError::ValidationError(format!(
-        "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_MERGE_CONFLICT severity=blocking auto_remediable=true audience=agent agent_action=\"rebase or merge {base_branch} into the feature branch, resolve conflicts, rerun validation, and retry publication\" user_note=\"The feature branch cannot be safely proposed against the configured base branch.\"\nMerge conflict preflight failed for '{head_branch}' against '{base_ref}'.\n{details}"
-    )))
+    Err(crate::core::workspace_reconcile::format_preflight_conflict_error(&preview))
 }
 
 fn current_branch(repo_root: &Path) -> Result<String, DecapodError> {
@@ -4289,13 +4302,21 @@ pub(crate) fn publish_workspace_with_options(
     })
 }
 
+fn task_id_branch_regex() -> &'static Regex {
+    static TASK_ID_BRANCH_REGEX: OnceLock<Regex> = OnceLock::new();
+    TASK_ID_BRANCH_REGEX.get_or_init(|| {
+        Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}")
+            .expect("static regex")
+    })
+}
+
 pub fn extract_task_ids_from_branch(branch: &str) -> Vec<String> {
     // A task-shaped actor name belongs to the owner of a managed branch.
     // Keep the existing extractor for legacy unscoped refs.
     let scoped = branch.strip_prefix("agent/");
     let managed_topic = scoped.and_then(|scoped| scoped.split_once('/').map(|(_, topic)| topic));
     let topic = managed_topic.or(scoped).unwrap_or(branch);
-    let re = Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}").expect("static regex");
+    let re = task_id_branch_regex();
     let is_generated_id = |id: &str| {
         id.split_once(['_', '-']).is_some_and(|(_, body)| {
             // New TODO IDs use the first 16 characters of a Crockford ULID.
@@ -5591,10 +5612,17 @@ const WORKTREE_DIRTY_STATUS_ARGS: &[&str] = &[
 ];
 
 pub(crate) fn worktree_is_dirty(path: &Path) -> Result<bool, DecapodError> {
+    worktree_is_dirty_with_timeout(path, CONTROL_TIMEOUT)
+}
+
+pub(crate) fn worktree_is_dirty_with_timeout(
+    path: &Path,
+    timeout: std::time::Duration,
+) -> Result<bool, DecapodError> {
     let output = Command::new("git")
         .args(["-C", path.to_str().unwrap_or(".")])
         .args(WORKTREE_DIRTY_STATUS_ARGS)
-        .bounded_output(CONTROL_TIMEOUT)
+        .bounded_output(timeout)
         .map_err(DecapodError::IoError)?;
     if !output.status.success() {
         return Err(DecapodError::ValidationError(format!(
