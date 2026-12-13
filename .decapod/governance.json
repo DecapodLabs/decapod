@@ -1422,6 +1422,11 @@
       "id": "cp-2384-111dd84afce6-reconcile",
       "summary": "Reconcile accepted master for #2384 against accepted master 111dd84afce6",
       "input_digest": "sha256:eabf8dd0dc0ebc3630a23aef2a2e9ad0752d570c8272914a6bd91193cdf9d23c"
+    },
+    {
+      "id": "cp-2384-111dd84afce6-bind-specs",
+      "summary": "Bind reviewed specifications for #2384 against accepted master 111dd84afce6",
+      "input_digest": "sha256:dfbd6a24f72a1d3082fa30d68b4a3892b4809d8fb717cefc96755c83053f6c3b"
     }
   ],
   "intents": {
@@ -1469,34 +1474,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented separated TemporalFacets, TemporalLineageRef, contextual temporal selection, and (repository, stream, sequence, event_id) evolution lineage across knowledge, federation, compositional_authority, and observability timeline (#2051).",
-          "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
-          "spec_material_hash": "bb6ba706767cdcfca077de7899b648ebfcb9f76587285e603ed23ccb2f79ed66"
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
+          "spec_material_hash": "a6c6182856153f01eced1143dd1008a5a5d7dbc005b246d7dea875daf242e0ac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented ContextResolveParams.as_of, KnowledgeContext historical_references and evaluation_mode, TemporalFacets/TemporalLineageRef fields, canonical event temporal metadata/revocation APIs, and TimelineHistoryMarkers (#2051).",
-          "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
-          "spec_material_hash": "395dbbd21155a26c1efe70842e4cb900c7f19ae7311786335e46484fd367c02f"
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
+          "spec_material_hash": "88809578caaaeca85f1bd51bf1e89241a9789427a737b49b9f05049dfb27c5ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, storage migration, daemon, or operational runbook procedures changed; temporal facets and evolution lineage ride on existing canonical SQLite event streams and read-only projections (#2051).",
-          "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authentication, credential, trust boundary, or privilege surfaces changed; existing task-scope confinement, secret redaction, and non-binding advisory authority guarantees are preserved unchanged (#2051).",
-          "reviewed_code_fingerprint": "1bf2f249cc7c632d4c429f9ad2340e33b6c9c52c398853fb95c32b019fb657c5",
-          "reviewed_diff_fingerprint": "372c607d0dbaecd4999be9a80bcd5c5c33ecf31ecca99005937db45f4ee890e7",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
+          "spec_material_hash": "ff3c9aeb6c240dc619c5e5ee4e64e199d8e75f368c2cdec7c343702bb5bb773e"
         }
       ],
       "state": "APPROVED",
@@ -1507,7 +1512,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796974646Z"
+      "updated_at": "1797195103Z"
     },
     "trajectory": {
       "active_boundaries": [
