@@ -186,6 +186,17 @@
   - `{"kind": "workspace_attach", "task_id": "<id>", "external_ref": "<optional-label>"}` and `{"kind": "workspace_detach"}` under `decapod.native-boundary.v1` (`decapod infer boundary --input <file>`).
 - **Conformance coverage (`tests/external_workspace_2215.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**: `external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270` verifies `interop.manifest` advertisement, clean `interop.drift.check`, RPC attach/detach preserving external worktree files, `decapod infer boundary` round-trip, and fail-closed refusal on managed worktrees.
 
+## Forge-Agnostic Proof Carrier Configuration, CLI, RPC & Evidence Interfaces (#2272)
+
+- **Configuration schema (`src/decapod/core/proof.rs::ProjectProofConfig`, `src/decapod/core/proof_carrier.rs`, `src/decapod/cli.rs::InitConfig`)**:
+  - Adds optional `[proof.carrier]` (`ProofCarrierConfig`, `#[serde(deny_unknown_fields)]`, preserved across `decapod init` via `existing_carrier`) with `schema = "decapod.proof-carrier.v1"`, `forge` (`github|forgejo|gitea|gitlab|self_hosted_git|local_git`), `executor` (`pinned_local_command|pinned_local_container|forgejo_actions|gitea_actions|gitlab_ci|custom_runner`), `[proof.carrier.git_acceptance]`, optional `[proof.carrier.container]`, and optional `[proof.carrier.external_runner]`. Documented in `core::proof::schema()`.
+- **CLI & RPC surfaces (`src/decapod/cli.rs::ValidateCli`, `src/decapod/core/rpc.rs::ValidateRunParams`, `src/decapod/lib.rs`)**:
+  - Adds optional `--carrier-proof <FILE>` on `decapod validate` (and `carrier_proof` on RPC `validate.run`, plus fallback `DECAPOD_CARRIER_PROOF_PATH` or accepted `external_runner.attestation_file`), rejected in partial `ci_local` and `project_prerequisites` scopes.
+  - Exposes `carrier` (`CarrierReadinessSummary`: `schema`, `forge`, `executor`, `policy_digest`, `git_acceptance`, optional `container_measurement`, optional `external_proof`) on `ValidationReport` (omitted when absent) and `decapod validate --format json` alongside `delivery_tier`, `forge`, `publication_ready`, `git_published`, and `forge_admitted`.
+  - Recognizes `FORGEJO_ACTIONS=true`, `GITEA_ACTIONS=true`, and `GITLAB_CI=true` in `ValidationScope::public_validate()` as `scope = "ci_local"` (`publication_ready = false`), and discovers `.forgejo/workflows/*` and `.gitea/workflows/*` in `init_reconciliation::discover_source_inventory`.
+- **Verification suites (`src/decapod/core/proof_carrier.rs`, `src/decapod/validation_scope.rs`, `src/decapod/core/init_reconciliation/tests.rs`, `tests/headless_forge_interop_2216.rs`)**:
+  - Covers config validation, candidate mutation refusal (`CARRIER_POLICY_NOT_ACCEPTED`), real SSH-signed commit verification + rogue-signer rejection, pinned container runtime measurement + in-checkout binary rejection, Ed25519 external `CarrierProofEnvelope` verification + negative controls, Forgejo/Gitea workflow discovery, and real-binary end-to-end `decapod validate --format json` readiness without `gh` or GitHub/Buildkite.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3300,8 +3311,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
+- Repository signal fingerprint: `cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (313 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

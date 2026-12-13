@@ -50,6 +50,16 @@
   - `Boundary::RecordEvidence` rejects secret-bearing inputs (`trace::redact_string` and `db_maintenance::redact_secrets`), path traversal, absolute paths, flag prefixes, invalid check syntax, and over-budget batches fail-closed, tags every recorded entry `host_reported_evidence; not independently verified completion`, and never emits `--completion-claim` or `--bypass-validation`.
   - `Boundary::Finalize` never waives per-effect admission or fabricates independent proof (`per_effect_admission_bypassed = false`, `proof_fabricated = false`) and refuses `publication_ready = true` or `merge_authorized = true` unless `evaluate_canonical_validation_truth` confirms passing exit code `0`, non-partial full-readiness scope, empty `readiness.blockers`, and (for merge) `forge_admitted == true`.
 
+## Forge-Agnostic Proof Carrier Candidate-Cannot-Authorize-Itself Boundaries (#2272)
+
+- **Accepted-base immutability of `[proof.carrier]` (`src/decapod/core/proof_carrier.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/workspace.rs`)**:
+  - Candidate commits cannot introduce, remove, or alter `[proof.carrier]` relative to `{accepted_base}:.decapod/config.toml`; any divergence fails closed with `CARRIER_POLICY_NOT_ACCEPTED` and requires independent base-branch acceptance (`ValidationGuidance::for_human_authorization_required()`).
+  - `[proof.carrier]` cannot override `decapod.pr-readiness.v1` strict source-CI (`CARRIER_PROFILE_CONFLICT`), cannot combine with Buildkite/GitHub Actions preflights (`CARRIER_POLICY_CONFLICT`), and enforces forge-remote consistency (`CARRIER_FORGE_REMOTE_MISMATCH`) while keeping `forge_admitted = false` for non-GitHub pure-Git delivery.
+- **Accepted-base signer pinning & external executor custody**:
+  - When `git_acceptance.require_signed_commits = true`, `verify_git_acceptance` reads `allowed_signers_path` strictly from `accepted_base_sha` (`git show <base>:<path>`), writes to a private `0600` temp file, and verifies every commit in `base..head` via isolated `git verify-commit` (`GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `protocol.allow=never`); a candidate adding its own key to `.decapod/allowed_signers` fails closed with `GIT_ACCEPTANCE_SIGNATURE_FAILED`.
+  - `pinned_local_container` requires an immutable `@sha256:<64 hex>` image digest (`CARRIER_CONTAINER_IMAGE_UNPINNED`) and a canonical regular runtime outside the checkout (`CARRIER_CONTAINER_TOOL_IN_CHECKOUT`), re-measured before and after execution (`CARRIER_CONTAINER_TOOLCHAIN_CHANGED`).
+  - External carriers (`forgejo_actions`, `gitea_actions`, `gitlab_ci`, `custom_runner`) reject envelopes inside the checkout or `.git` directory (`CARRIER_PROOF_IN_CHECKOUT_REJECTED`), reject URL credentials in `endpoint_url`, require a valid `ring::signature::ED25519` signature against the accepted-base-pinned public key (`CARRIER_PROOF_SIGNATURE_INVALID`), and bind exact `repository`, `work_branch`, `accepted_base_revision`, `head_revision`, `tree_digest`, optional `expected_plan_digest`, passing `required_checks` (`exit_code == 0 && passed`), and `sha256:` `required_artifacts`.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1842,8 +1852,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
+- Repository signal fingerprint: `cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (313 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
