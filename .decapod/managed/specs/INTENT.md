@@ -1769,7 +1769,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eba23d90574c9dcf3bb137e04e7c11fcc800db66836905d0220d066c1a5e5608`
+- Repository signal fingerprint: `498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (311 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
