@@ -1465,6 +1465,11 @@
       "id": "ckpt-2405-merge-2351",
       "summary": "Merge origin/master (#2351) and refresh v0.190.0 spec attestations (#2405)",
       "input_digest": "sha256:d17a28038422541512f560ce30c569091895a32afe5297c6746212ff6ea7298a"
+    },
+    {
+      "id": "ckpt-2405-reviews-2351",
+      "summary": "Bind canonical spec reviews after #2351 merge (#2405)",
+      "input_digest": "sha256:2698a150fb6887a5c19bce17337ef17420681775eaa680e28e01825fcf2cda46"
     }
   ],
   "intents": {
@@ -1509,32 +1514,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2405 producer-agnostic observation publication seam, durable obligation ledger, and agent.init/workspace_gc lifecycle hooks.",
-          "reviewed_code_fingerprint": "498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb",
-          "reviewed_diff_fingerprint": "4d6d2185626f98e3c9db7f02af7608b6aee2aa446a15faddf191c9b0f574f846",
-          "spec_material_hash": "96b1535ff1e0f0e95ff0939b11dfc1bd2da501535a220e9b2d9c24ccb4053b93"
+          "reviewed_code_fingerprint": "5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796",
+          "reviewed_diff_fingerprint": "d755ce1d152b647f271c7cadb6d5b6d306f446372cf31c2647007af01fff677b",
+          "spec_material_hash": "d957b07a8209fa86e2938b8fcbd2f089d954059f8cf9b5c84baabcfbdb1263c3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2405 cloud projection CLI, RPC, config, and test contracts.",
-          "reviewed_code_fingerprint": "498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb",
-          "reviewed_diff_fingerprint": "4d6d2185626f98e3c9db7f02af7608b6aee2aa446a15faddf191c9b0f574f846",
-          "spec_material_hash": "d3853f8da06984db4b429e983c37d495e958119c92f531f2044949c2996bc33d"
+          "reviewed_code_fingerprint": "5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796",
+          "reviewed_diff_fingerprint": "d755ce1d152b647f271c7cadb6d5b6d306f446372cf31c2647007af01fff677b",
+          "spec_material_hash": "ed8a9e9e7be008e3f062154ddb1761de4c13b75a68ca3f92533be5d1a1a10194"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Scoped #2405 observation publication CLI/RPC and recovery lifecycle documented in INTERFACES.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb",
-          "reviewed_diff_fingerprint": "4d6d2185626f98e3c9db7f02af7608b6aee2aa446a15faddf191c9b0f574f846",
-          "spec_material_hash": "29d9d6936ba9576b8c2f97886520b8df8b8f9c8f6ed3dc7acbdf484bee85508d"
+          "reviewed_code_fingerprint": "5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796",
+          "reviewed_diff_fingerprint": "d755ce1d152b647f271c7cadb6d5b6d306f446372cf31c2647007af01fff677b",
+          "spec_material_hash": "654e8cb329079acd0eb6fcda870de7a58d0ffe4b7e370ed4136fbea72cdd252d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Scoped #2405 observation publication seam preserves existing security and Local zero-egress guarantees.",
-          "reviewed_code_fingerprint": "498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb",
-          "reviewed_diff_fingerprint": "4d6d2185626f98e3c9db7f02af7608b6aee2aa446a15faddf191c9b0f574f846",
+          "reviewed_code_fingerprint": "5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796",
+          "reviewed_diff_fingerprint": "d755ce1d152b647f271c7cadb6d5b6d306f446372cf31c2647007af01fff677b",
           "spec_material_hash": "ceaa529613b7d601dbab42f07bc1ac9bfd5c10ea76869a96c79e19a288d7e522"
         }
       ],
@@ -1546,7 +1551,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797172418Z"
+      "updated_at": "1797172487Z"
     },
     "trajectory": {
       "active_boundaries": [
