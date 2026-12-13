@@ -1430,6 +1430,11 @@
       "id": "fix-carrier-2358-1797180095",
       "summary": "Add carrier: None to ValidationReport literal in validation_history_archive_tests.rs for PR #2358",
       "input_digest": "sha256:cc5bd3821274a279374d0197eab9494b01705101738a1b5dfe6a68da6856a2c4"
+    },
+    {
+      "id": "rebind-spec-2358-1797180104",
+      "summary": "Re-bind reviewed specifications after test fix for PR #2358",
+      "input_digest": "sha256:4476e3236cb053f602ae727597cf382387982ba33ad3257f8aafa8fdaccb126d"
     }
   ],
   "intents": {
@@ -1476,32 +1481,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Compared the authored specification additions and removals for #2358 before and after integration with 6468cdab772b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "53f1bdc5ddfc9b0bf7d4db114f28a5b915eb5bd6f1ff2808709b1241a7be1ea2",
-          "reviewed_diff_fingerprint": "105e81753f821bca69dfbe7ba1a5fe0cac8f91d85a56f8f2c9a856eb1405ff52",
+          "reviewed_code_fingerprint": "21fbc17886365b91935147fa4440f9bc28389c598e42fc195b8e042804037e63",
+          "reviewed_diff_fingerprint": "08e08609c67da79a935ae07f8d08d8d386fe22ea80cc4df03fd0398a1e14f907",
           "spec_material_hash": "4403526c2faddb5a96fc78d6896f8e3dab68ae930a77c425e3211690cc2b3dbe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Compared the authored specification additions and removals for #2358 before and after integration with 6468cdab772b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "53f1bdc5ddfc9b0bf7d4db114f28a5b915eb5bd6f1ff2808709b1241a7be1ea2",
-          "reviewed_diff_fingerprint": "105e81753f821bca69dfbe7ba1a5fe0cac8f91d85a56f8f2c9a856eb1405ff52",
+          "reviewed_code_fingerprint": "21fbc17886365b91935147fa4440f9bc28389c598e42fc195b8e042804037e63",
+          "reviewed_diff_fingerprint": "08e08609c67da79a935ae07f8d08d8d386fe22ea80cc4df03fd0398a1e14f907",
           "spec_material_hash": "4199f9194cecb0cbf61c90b76d09e4a469a5b1f28fb9b4e6c956a462059b7f46"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Compared the authored specification additions and removals for #2358 before and after integration with 6468cdab772b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "53f1bdc5ddfc9b0bf7d4db114f28a5b915eb5bd6f1ff2808709b1241a7be1ea2",
-          "reviewed_diff_fingerprint": "105e81753f821bca69dfbe7ba1a5fe0cac8f91d85a56f8f2c9a856eb1405ff52",
+          "reviewed_code_fingerprint": "21fbc17886365b91935147fa4440f9bc28389c598e42fc195b8e042804037e63",
+          "reviewed_diff_fingerprint": "08e08609c67da79a935ae07f8d08d8d386fe22ea80cc4df03fd0398a1e14f907",
           "spec_material_hash": "35fdd5911fcc2b512adfa3abcd4a6ecef95e63893c638e262a4a530f6e86e436"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Compared the authored specification additions and removals for #2358 before and after integration with 6468cdab772b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "53f1bdc5ddfc9b0bf7d4db114f28a5b915eb5bd6f1ff2808709b1241a7be1ea2",
-          "reviewed_diff_fingerprint": "105e81753f821bca69dfbe7ba1a5fe0cac8f91d85a56f8f2c9a856eb1405ff52",
+          "reviewed_code_fingerprint": "21fbc17886365b91935147fa4440f9bc28389c598e42fc195b8e042804037e63",
+          "reviewed_diff_fingerprint": "08e08609c67da79a935ae07f8d08d8d386fe22ea80cc4df03fd0398a1e14f907",
           "spec_material_hash": "6be0bef788b33e9caa9a8227e81364686efdc00142ad9971b58010b646b9c741"
         }
       ],
@@ -1513,7 +1518,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797178344Z"
+      "updated_at": "1797180104Z"
     },
     "trajectory": {
       "active_boundaries": [
