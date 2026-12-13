@@ -130,6 +130,15 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-actor-autonomy-2193": {
+        "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
+        "proof_refs": [
+          "tests/health_autonomy_2193.rs",
+          "tests/unit/plugins/health_tests.rs"
+        ],
+        "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
+        "status": "open"
+      },
       "claim:claim-local-contention-2340": {
         "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
         "proof_refs": [
@@ -1439,6 +1448,11 @@
       "id": "chk-2281-v01850-reviews",
       "summary": "chore(govern): record canonical spec reviews for v0.185.0 (#2281)",
       "input_digest": "sha256:eea95a8cb080addec74906ba2baebaef10118c62732bedb11803ec16765a246f"
+    },
+    {
+      "id": "cp-2368-adb929b55562-reconcile",
+      "summary": "Reconcile accepted master for #2368 against accepted master adb929b55562",
+      "input_digest": "sha256:9c67ed8015f4990bf8244d4a6c756a9bec0f64c60a96b87019692c62aeeccf7b"
     }
   ],
   "intents": {

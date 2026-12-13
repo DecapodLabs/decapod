@@ -689,6 +689,7 @@ pub fn verify_merge_with_forge_observation(
     if !verify_squash_or_merge_patch_equivalence(
         main_repo,
         candidate_dir,
+        base_branch,
         primary_base_oid,
         head_oid,
         merge_commit,
@@ -1259,6 +1260,21 @@ fn collect_workspaces(
     started: Instant,
     deadline: Option<Instant>,
 ) -> Result<GcReport, DecapodError> {
+<<<<<<< HEAD
+||||||| 8fd6a0de1
+    let started = Instant::now();
+    let main_repo = workspace::get_main_repo_root(repo_root)?;
+=======
+    // A redirected Git observation cannot establish which checkout data is safe to retire.
+    if crate::core::validation_history::has_disallowed_ambient_git_overrides(std::env::vars_os()) {
+        return Err(DecapodError::ValidationError(
+            "WORKSPACE_GIT_CONTEXT_UNSAFE: workspace reclamation requires the checkout's own Git repository and index. Clear inherited Git overrides and retry.".into(),
+        ));
+    }
+
+    let started = Instant::now();
+    let main_repo = workspace::get_main_repo_root(repo_root)?;
+>>>>>>> origin/master
     let canonical_main = main_repo.canonicalize().map_err(DecapodError::IoError)?;
     let is_cloud = is_cloud_workspace_root(&canonical_main);
     let cutoff_epoch = match options.before_date.as_deref() {
@@ -1423,6 +1439,7 @@ fn collect_workspaces(
                 path,
                 file_type,
                 mtime,
+<<<<<<< HEAD
             } => {
                 if checkout_ctx.is_none() {
                     if deadline_expired(deadline) {
@@ -1443,6 +1460,938 @@ fn collect_workspaces(
                     let store_root = main_repo.join(".decapod").join("data");
                     let tasks = if !is_cloud && store_root.exists() {
                         todo::list_tasks(&store_root, None, None, None, None, None)?
+||||||| 8fd6a0de1
+            } => (path, file_type, mtime),
+        };
+        last_attempt = Some(key);
+        report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
+
+        if let Some(cutoff) = cutoff_epoch
+            && mtime > cutoff
+        {
+            continue;
+        }
+
+        let persisted_path =
+            path_policy::normalize_persisted_path(repo_root, &dir_path.to_string_lossy());
+
+        // Symlink escape check (NEVER follow symlinks, even with --force!)
+        if file_type.is_symlink() {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "unregistered_workspace".to_string(),
+                detail: "workspace entry is a symlink; --force never authorizes following or deleting symlinks".to_string(),
+            });
+            continue;
+        }
+
+        // CWD protection
+        if process_is_inside_workspace(process_dir.as_deref(), &dir_path) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "current_workspace".to_string(),
+                detail: "workspace contains the current process; rerun prune/gc from the host checkout after leaving this workspace so Git can release the branch".to_string(),
+            });
+            continue;
+        }
+
+        let dir_name = dir_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_string();
+        let normalized_dir = normalize_path_for_compare(&dir_path);
+        let matching_wt = worktrees.get(&normalized_dir);
+        let ledger_rec = ledger_by_path.get(&normalized_dir).cloned();
+
+        if matching_wt.is_some()
+            && !external_worktree_ids.is_empty()
+            && external_worktree_ids.contains(&workspace::observe_checkout(&dir_path).worktree_id)
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "externally_provisioned_worktree".into(),
+                detail: "Decapod authoring custody does not authorize removal of this worktree"
+                    .into(),
+            });
+            continue;
+        }
+
+        // Acquire lifecycle lease + verify directory identity
+        let ownership = match workspace_lifecycle::acquire(&main_repo, &dir_path) {
+            Ok(owned) => owned,
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "workspace_lifecycle_busy".into(),
+                    detail: error.to_string(),
+                });
+                continue;
+            }
+        };
+
+        // If ledger record exists, re-verify recorded (dev, ino, birth/xattr) identity!
+        if let Some(rec) = ledger_rec.as_ref()
+            && let Err(error) = workspace_ledger::verify_record_identity(rec)
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "identity_mismatch".into(),
+                detail: format!(
+                    "directory identity no longer matches ledger record {}; preserving workspace: {error}",
+                    rec.resource_id
+                ),
+            });
+            continue;
+        }
+
+        // Check active owner process for standalone clones with producer PID
+        if let Some(rec) = ledger_rec.as_ref()
+            && matches!(rec.kind, ManagedResourceKind::StandaloneClone)
+            && rec
+                .owner
+                .owner_pid
+                .is_some_and(|pid| pid != std::process::id() && is_owner_process_alive(Some(pid)))
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "owner_process_active".into(),
+                detail: format!(
+                    "owning execution process {} is still alive; preserving standalone clone",
+                    rec.owner.owner_pid.unwrap_or_default()
+                ),
+            });
+            continue;
+        }
+
+        // Cloud mode custody safety (fixes Cloud blind spot + Propodus #299 reconciliation!)
+        let mut cloud_retirement_target: Option<CloudRetirementReceiptTarget> = None;
+        if is_cloud {
+            let custody_record = cloud_store
+                .as_ref()
+                .and_then(|store| store.load(&canonical_main, &dir_path).ok().flatten());
+            match effective_cloud_resolver.resolve_custody(
+                &canonical_main,
+                &dir_path,
+                custody_record.as_ref(),
+            ) {
+                CloudCustodyStatus::ActiveHeld { custody_id } => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "active_cloud_custody".into(),
+                        detail: format!(
+                            "workspace is held by active Cloud custody {custody_id}; --force cannot bypass active custody"
+                        ),
+                    });
+                    continue;
+                }
+                CloudCustodyStatus::PendingOperation { operation_id } => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "cloud_pending_operation".into(),
+                        detail: format!(
+                            "workspace has unresolved Cloud operation {operation_id}; reconcile via get_operation before reclamation"
+                        ),
+                    });
+                    continue;
+                }
+                CloudCustodyStatus::Unresolved(detail) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "cloud_state_unresolved".into(),
+                        detail,
+                    });
+                    continue;
+                }
+                CloudCustodyStatus::Released => {}
+                CloudCustodyStatus::ReleasedWithRetirement(target) => {
+                    cloud_retirement_target = Some(target);
+                }
+            }
+        } else {
+            // Local active claim protection (preserved from PR #2072)
+            let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
+            if active_claim {
+                let recovery = if !options.dry_run {
+                    ownership
+                        .as_ref()
+                        .filter(|owned| owned.producer_lease() && owned.container_expected())
+                        .map(|owned| {
+                            owned.container_runtime().and_then(|runtime| {
+                                container_runtime::remove_workspace_containers_for_invocation(
+                                    runtime,
+                                    &dir_path,
+                                    Some(owned.invocation()),
+                                )
+                            })
+                        })
+                } else {
+                    None
+                };
+                let detail = match recovery {
+                    Some(Ok(())) => "abandoned invocation container reconciled; active task files preserved".to_string(),
+                    Some(Err(error)) => format!("active task files preserved; abandoned container recovery remains blocked: {error}"),
+                    None => "workspace belongs to an active task claim; release or complete the claim before pruning".to_string(),
+                };
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "active_claim".into(),
+                    detail,
+                });
+                continue;
+            }
+        }
+
+        // Git registration identifies the checkout but does not grant removal authority.
+        let has_trusted_ownership = ownership.is_some()
+            || ledger_rec
+                .as_ref()
+                .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
+        if !has_trusted_ownership {
+            if options.legacy_plan {
+                report
+                    .legacy_plan
+                    .push(build_legacy_backfill_entry(&dir_path, &persisted_path));
+            }
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "unregistered_workspace".into(),
+                detail: "workspace ownership is unverified (LegacyUnverified); --force does not authorize deleting unrelated directories. Run `decapod workspace gc --legacy-plan` to inspect and adopt or archive explicitly".into(),
+            });
+            continue;
+        }
+
+        // Determine merge & staleness eligibility across BOTH linked worktrees and standalone clones
+        let is_standalone_clone = matching_wt.is_none() && dir_path.join(".git").is_dir();
+        let (is_stale, prune_reason, merge_evidence) = evaluate_staleness_and_merge(
+            &main_repo,
+            &dir_path,
+            &dir_name,
+            matching_wt,
+            is_standalone_clone,
+            &tasks,
+            is_cloud,
+            &base_branch,
+            pr_provider,
+            &mut report.skipped,
+            &persisted_path,
+        );
+
+        if !is_stale {
+            continue;
+        }
+
+        // If standalone clone without explicit git worktree registration, ensure we hold
+        // lifecycle ownership OR ledger registration (not an orphan unowned dir).
+        if matching_wt.is_none() && !is_standalone_clone && !options.force {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "unregistered_workspace".to_string(),
+                detail: "workspace directory is not registered with git; inspect it and preserve any needed files".to_string(),
+            });
+            continue;
+        }
+
+        // Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones!
+        if let Some((reason, detail)) = check_uniqueness_preservation(
+            &main_repo,
+            &dir_path,
+            matching_wt,
+            is_standalone_clone,
+            &base_branch,
+            merge_evidence.as_ref(),
+        ) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
+            });
+            continue;
+        }
+
+        let usage = workspace_storage::measure_directory_bytes(&dir_path);
+        let kind_str = if matching_wt.is_some() {
+            "linked_worktree"
+        } else if is_standalone_clone {
+            "standalone_clone"
+        } else {
+            "owned_directory"
+        };
+
+        if options.dry_run {
+            report.would_reclaim.push(ReclaimedResourceSummary {
+                path: persisted_path,
+                kind: kind_str.to_string(),
+                reason: prune_reason,
+                physical_bytes: usage.physical_bytes,
+                apparent_bytes: usage.apparent_bytes,
+                resource_id: ledger_rec.as_ref().map(|r| r.resource_id.clone()),
+                receipt_id: None,
+                cleanup_effect_digest: None,
+                merge_strategy: merge_evidence.as_ref().map(|e| e.strategy),
+            });
+            continue;
+        }
+
+        // Container cleanup before removing workspace directory
+        let container_cleanup = if let Some(owned) = ownership.as_ref() {
+            if owned.container_expected() {
+                owned.container_runtime().and_then(|runtime| {
+                    container_runtime::remove_workspace_containers_for_invocation(
+                        runtime,
+                        &dir_path,
+                        Some(owned.invocation()),
+                    )
+                })
+            } else {
+                Ok(())
+            }
+        } else if dir_path
+            .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
+            .exists()
+        {
+            Err(DecapodError::ValidationError(
+                "Container runtime provenance is unknown; preserve the workspace and recover its owning engine explicitly.".into(),
+            ))
+        } else {
+            Ok(())
+        };
+        if let Err(error) = container_cleanup {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "container_cleanup_failed".to_string(),
+                detail: format!(
+                    "workspace preserved because container cleanup could not be verified: {error}"
+                ),
+            });
+            continue;
+        }
+
+        // Advance durable fenced ledger state:
+        // Active -> MergedObserved -> CustodyReconciled -> ReclaimEligible
+        let mut active_ledger = ledger_rec;
+        if let Some(rec) = active_ledger.take() {
+            match advance_ledger_to_reclaim_eligible(&canonical_main, rec, merge_evidence.clone()) {
+                Ok(updated) => active_ledger = Some(updated),
+                Err(error) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "ledger_fence_conflict".to_string(),
+                        detail: error.to_string(),
+                    });
+                    continue;
+                }
+            }
+        }
+
+        let observed_worktree_id = workspace::observe_checkout(&dir_path).worktree_id;
+
+        // Re-verify identity immediately before deletion!
+        if let Some(owned) = ownership.as_ref()
+            && let Err(error) = owned.verify()
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "identity_mismatch".to_string(),
+                detail: error.to_string(),
+            });
+            continue;
+        }
+        if let Some(rec) = active_ledger.as_ref()
+            && let Err(error) = workspace_ledger::verify_record_identity(rec)
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "identity_mismatch".to_string(),
+                detail: error.to_string(),
+            });
+            continue;
+        }
+
+        // Remove linked worktree via git when registered
+        if matching_wt.is_some() {
+            let mut args = vec!["worktree", "remove"];
+            if options.force {
+                args.push("--force");
+            }
+            args.push(dir_path.to_str().unwrap_or("."));
+            let remove_output = Command::new("git")
+                .args(["-C", main_repo.to_str().unwrap_or(".")])
+                .args(&args)
+                .bounded_output(CONTROL_TIMEOUT);
+            match remove_output {
+                Ok(output) if output.status.success() => {}
+                Ok(output) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "git_remove_failed".to_string(),
+                        detail: format!(
+                            "git refused worktree removal: {}; no files were deleted",
+                            String::from_utf8_lossy(&output.stderr).trim()
+                        ),
+                    });
+                    continue;
+                }
+                Err(error) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "git_remove_failed".to_string(),
+                        detail: format!(
+                            "could not invoke git for worktree removal: {error}; no files were deleted"
+                        ),
+                    });
+                    continue;
+                }
+            }
+        }
+
+        let container_image_expected = ownership
+            .as_ref()
+            .is_some_and(|owned| owned.container_expected())
+            || active_ledger
+                .as_ref()
+                .is_some_and(|rec| rec.container_runtime.is_some())
+            || dir_path
+                .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
+                .exists();
+        if container_image_expected
+            && std::env::var_os("DECAPOD_VALIDATE_SKIP_CONTAINER_CLEANUP").is_none()
+            && container_runtime::container_runtime_available()
+        {
+            let _ = container_runtime::remove_workspace_images_for_path(&dir_path);
+        }
+
+        if dir_path.exists()
+            && let Some(owned) = ownership.as_ref()
+        {
+            owned.verify()?;
+        }
+        if let Err(error) = fs::remove_dir_all(&dir_path)
+            && error.kind() != std::io::ErrorKind::NotFound
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "workspace_remove_failed".into(),
+                detail: format!("workspace cleanup incomplete: {error}"),
+            });
+            continue;
+        }
+
+        if !is_cloud && !observed_worktree_id.is_empty() {
+            let _ = todo::release_authoring_binding(
+                &main_repo.join(".decapod/data"),
+                &observed_worktree_id,
+                &crate::current_agent_id(),
+                &options.trigger,
+            );
+        }
+
+        // Persist immutable reclaim receipt (with privacy-sanitized Dactyl 0.24.0
+        // CleanupEffectReceipt) on ledger record and report to Propodus #299 if applicable.
+        let mut receipt_id = None;
+        let resource_id_label = active_ledger
+            .as_ref()
+            .map(|r| r.resource_id.clone())
+            .unwrap_or_else(|| {
+                workspace_ledger::deterministic_resource_id(
+                    if is_standalone_clone {
+                        &ManagedResourceKind::StandaloneClone
+=======
+            } => (path, file_type, mtime),
+        };
+        last_attempt = Some(key);
+        report.evaluated_candidates = report.evaluated_candidates.saturating_add(1);
+
+        if let Some(cutoff) = cutoff_epoch
+            && mtime > cutoff
+        {
+            continue;
+        }
+
+        let persisted_path =
+            path_policy::normalize_persisted_path(repo_root, &dir_path.to_string_lossy());
+
+        // Symlink escape check (NEVER follow symlinks, even with --force!)
+        if file_type.is_symlink() {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "unregistered_workspace".to_string(),
+                detail: "workspace entry is a symlink; --force never authorizes following or deleting symlinks".to_string(),
+            });
+            continue;
+        }
+
+        // CWD protection
+        if process_is_inside_workspace(process_dir.as_deref(), &dir_path) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "current_workspace".to_string(),
+                detail: "workspace contains the current process; rerun prune/gc from the host checkout after leaving this workspace so Git can release the branch".to_string(),
+            });
+            continue;
+        }
+
+        let dir_name = dir_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("")
+            .to_string();
+        let normalized_dir = normalize_path_for_compare(&dir_path);
+        let matching_wt = worktrees.get(&normalized_dir);
+        let ledger_rec = ledger_by_path.get(&normalized_dir).cloned();
+
+        if matching_wt.is_some()
+            && !external_worktree_ids.is_empty()
+            && external_worktree_ids.contains(&workspace::observe_checkout(&dir_path).worktree_id)
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "externally_provisioned_worktree".into(),
+                detail: "Decapod authoring custody does not authorize removal of this worktree"
+                    .into(),
+            });
+            continue;
+        }
+
+        // Acquire lifecycle lease + verify directory identity
+        let ownership = match workspace_lifecycle::acquire(&main_repo, &dir_path) {
+            Ok(owned) => owned,
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "workspace_lifecycle_busy".into(),
+                    detail: error.to_string(),
+                });
+                continue;
+            }
+        };
+
+        // If ledger record exists, re-verify recorded (dev, ino, birth/xattr) identity!
+        if let Some(rec) = ledger_rec.as_ref()
+            && let Err(error) = workspace_ledger::verify_record_identity(rec)
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "identity_mismatch".into(),
+                detail: format!(
+                    "directory identity no longer matches ledger record {}; preserving workspace: {error}",
+                    rec.resource_id
+                ),
+            });
+            continue;
+        }
+
+        // Check active owner process for standalone clones with producer PID
+        if let Some(rec) = ledger_rec.as_ref()
+            && matches!(rec.kind, ManagedResourceKind::StandaloneClone)
+            && rec
+                .owner
+                .owner_pid
+                .is_some_and(|pid| pid != std::process::id() && is_owner_process_alive(Some(pid)))
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "owner_process_active".into(),
+                detail: format!(
+                    "owning execution process {} is still alive; preserving standalone clone",
+                    rec.owner.owner_pid.unwrap_or_default()
+                ),
+            });
+            continue;
+        }
+
+        // Cloud mode custody safety (fixes Cloud blind spot + Propodus #299 reconciliation!)
+        let mut cloud_retirement_target: Option<CloudRetirementReceiptTarget> = None;
+        if is_cloud {
+            let custody_record = cloud_store
+                .as_ref()
+                .and_then(|store| store.load(&canonical_main, &dir_path).ok().flatten());
+            match effective_cloud_resolver.resolve_custody(
+                &canonical_main,
+                &dir_path,
+                custody_record.as_ref(),
+            ) {
+                CloudCustodyStatus::ActiveHeld { custody_id } => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "active_cloud_custody".into(),
+                        detail: format!(
+                            "workspace is held by active Cloud custody {custody_id}; --force cannot bypass active custody"
+                        ),
+                    });
+                    continue;
+                }
+                CloudCustodyStatus::PendingOperation { operation_id } => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "cloud_pending_operation".into(),
+                        detail: format!(
+                            "workspace has unresolved Cloud operation {operation_id}; reconcile via get_operation before reclamation"
+                        ),
+                    });
+                    continue;
+                }
+                CloudCustodyStatus::Unresolved(detail) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "cloud_state_unresolved".into(),
+                        detail,
+                    });
+                    continue;
+                }
+                CloudCustodyStatus::Released => {}
+                CloudCustodyStatus::ReleasedWithRetirement(target) => {
+                    cloud_retirement_target = Some(target);
+                }
+            }
+        } else {
+            // Local active claim protection (preserved from PR #2072)
+            let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
+            if active_claim {
+                let recovery = if !options.dry_run {
+                    ownership
+                        .as_ref()
+                        .filter(|owned| owned.producer_lease() && owned.container_expected())
+                        .map(|owned| {
+                            owned.container_runtime().and_then(|runtime| {
+                                container_runtime::remove_workspace_containers_for_invocation(
+                                    runtime,
+                                    &dir_path,
+                                    Some(owned.invocation()),
+                                )
+                            })
+                        })
+                } else {
+                    None
+                };
+                let detail = match recovery {
+                    Some(Ok(())) => "abandoned invocation container reconciled; active task files preserved".to_string(),
+                    Some(Err(error)) => format!("active task files preserved; abandoned container recovery remains blocked: {error}"),
+                    None => "workspace belongs to an active task claim; release or complete the claim before pruning".to_string(),
+                };
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "active_claim".into(),
+                    detail,
+                });
+                continue;
+            }
+        }
+
+        // Git registration identifies the checkout but does not grant removal authority.
+        let has_trusted_ownership = ownership.is_some()
+            || ledger_rec
+                .as_ref()
+                .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
+        if !has_trusted_ownership {
+            if options.legacy_plan {
+                report.legacy_plan.push(build_legacy_backfill_entry(
+                    &dir_path,
+                    &persisted_path,
+                    is_cloud,
+                ));
+            }
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "unregistered_workspace".into(),
+                detail: "workspace ownership is unverified (LegacyUnverified); --force does not authorize deleting unrelated directories. Run `decapod workspace gc --legacy-plan` to inspect and adopt or archive explicitly".into(),
+            });
+            continue;
+        }
+
+        // Determine merge & staleness eligibility across BOTH linked worktrees and standalone clones
+        let is_standalone_clone = matching_wt.is_none() && dir_path.join(".git").is_dir();
+        let (is_stale, mut prune_reason, merge_evidence) = evaluate_staleness_and_merge(
+            &main_repo,
+            &dir_path,
+            &dir_name,
+            matching_wt,
+            is_standalone_clone,
+            &tasks,
+            is_cloud,
+            &base_branch,
+            pr_provider,
+            &mut report.skipped,
+            &persisted_path,
+        );
+
+        if !is_stale {
+            continue;
+        }
+
+        // If standalone clone without explicit git worktree registration, ensure we hold
+        // lifecycle ownership OR ledger registration (not an orphan unowned dir).
+        if matching_wt.is_none() && !is_standalone_clone && !options.force {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "unregistered_workspace".to_string(),
+                detail: "workspace directory is not registered with git; inspect it and preserve any needed files".to_string(),
+            });
+            continue;
+        }
+
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path, is_cloud) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
+            });
+            continue;
+        }
+
+        // Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones!
+        let index_proof = match check_uniqueness_preservation(
+            &main_repo,
+            &dir_path,
+            matching_wt,
+            is_standalone_clone,
+            &base_branch,
+            merge_evidence.as_ref(),
+            is_standalone_clone
+                && ownership
+                    .as_ref()
+                    .zip(ledger_rec.as_ref())
+                    .is_some_and(|(owned, record)| owned.invocation() == record.invocation_id),
+        ) {
+            Ok(proof) => proof,
+            Err((reason, detail)) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason,
+                    detail,
+                });
+                continue;
+            }
+        };
+
+        let usage = workspace_storage::measure_directory_bytes(&dir_path);
+        let kind_str = if matching_wt.is_some() {
+            "linked_worktree"
+        } else if is_standalone_clone {
+            "standalone_clone"
+        } else {
+            "owned_directory"
+        };
+
+        if options.dry_run {
+            report.would_reclaim.push(ReclaimedResourceSummary {
+                path: persisted_path,
+                kind: kind_str.to_string(),
+                reason: prune_reason,
+                physical_bytes: usage.physical_bytes,
+                apparent_bytes: usage.apparent_bytes,
+                resource_id: ledger_rec.as_ref().map(|r| r.resource_id.clone()),
+                receipt_id: None,
+                cleanup_effect_digest: None,
+                merge_strategy: merge_evidence.as_ref().map(|e| e.strategy),
+            });
+            continue;
+        }
+
+        // Container cleanup before removing workspace directory
+        let container_cleanup = if let Some(owned) = ownership.as_ref() {
+            if owned.container_expected() {
+                owned.container_runtime().and_then(|runtime| {
+                    container_runtime::remove_workspace_containers_for_invocation(
+                        runtime,
+                        &dir_path,
+                        Some(owned.invocation()),
+                    )
+                })
+            } else {
+                Ok(())
+            }
+        } else if dir_path
+            .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
+            .exists()
+        {
+            Err(DecapodError::ValidationError(
+                "Container runtime provenance is unknown; preserve the workspace and recover its owning engine explicitly.".into(),
+            ))
+        } else {
+            Ok(())
+        };
+        if let Err(error) = container_cleanup {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "container_cleanup_failed".to_string(),
+                detail: format!(
+                    "workspace preserved because container cleanup could not be verified: {error}"
+                ),
+            });
+            continue;
+        }
+
+        // Advance durable fenced ledger state:
+        // Active -> MergedObserved -> CustodyReconciled -> ReclaimEligible
+        let mut active_ledger = ledger_rec;
+        if let Some(rec) = active_ledger.take() {
+            match advance_ledger_to_reclaim_eligible(&canonical_main, rec, merge_evidence.clone()) {
+                Ok(updated) => active_ledger = Some(updated),
+                Err(error) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "ledger_fence_conflict".to_string(),
+                        detail: error.to_string(),
+                    });
+                    continue;
+                }
+            }
+        }
+
+        let observed_worktree_id = workspace::observe_checkout(&dir_path).worktree_id;
+
+        // Re-verify identity immediately before deletion!
+        if let Some(owned) = ownership.as_ref()
+            && let Err(error) = owned.verify()
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "identity_mismatch".to_string(),
+                detail: error.to_string(),
+            });
+            continue;
+        }
+        if let Some(rec) = active_ledger.as_ref()
+            && let Err(error) = workspace_ledger::verify_record_identity(rec)
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "identity_mismatch".to_string(),
+                detail: error.to_string(),
+            });
+            continue;
+        }
+
+        if let Some((reason, detail)) = checkout_state_blocker(&dir_path, is_cloud) {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason,
+                detail,
+            });
+            continue;
+        }
+
+        if let (Some(original), Some(merge), Some(record)) = (
+            index_proof.as_ref(),
+            merge_evidence.as_ref(),
+            active_ledger.as_ref(),
+        ) {
+            if !index_recovery_is_quiescent(&dir_path)
+                || reconstructable_standalone_index(&dir_path, &merge.head_oid).as_ref()
+                    != Some(original)
+            {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "dirty_workspace".into(),
+                    detail:
+                        "index recovery proof changed during reconciliation; preserving workspace"
+                            .into(),
+                });
+                continue;
+            }
+            match retain_index_proof(&canonical_main, is_cloud, record, original) {
+                Ok(digest) => prune_reason = format!("{prune_reason} index_proof={digest}"),
+                Err(error) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "index_proof_unavailable".into(),
+                        detail: error.to_string(),
+                    });
+                    continue;
+                }
+            }
+        }
+
+        // Remove linked worktree via git when registered
+        if matching_wt.is_some() {
+            let mut args = vec!["worktree", "remove"];
+            if options.force {
+                args.push("--force");
+            }
+            args.push(dir_path.to_str().unwrap_or("."));
+            let remove_output = Command::new("git")
+                .args(["-C", main_repo.to_str().unwrap_or(".")])
+                .args(&args)
+                .bounded_output(CONTROL_TIMEOUT);
+            match remove_output {
+                Ok(output) if output.status.success() => {}
+                Ok(output) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "git_remove_failed".to_string(),
+                        detail: format!(
+                            "git refused worktree removal: {}; no files were deleted",
+                            String::from_utf8_lossy(&output.stderr).trim()
+                        ),
+                    });
+                    continue;
+                }
+                Err(error) => {
+                    report.skipped.push(SkippedWorkspace {
+                        path: persisted_path,
+                        reason: "git_remove_failed".to_string(),
+                        detail: format!(
+                            "could not invoke git for worktree removal: {error}; no files were deleted"
+                        ),
+                    });
+                    continue;
+                }
+            }
+        }
+
+        let container_image_expected = ownership
+            .as_ref()
+            .is_some_and(|owned| owned.container_expected())
+            || active_ledger
+                .as_ref()
+                .is_some_and(|rec| rec.container_runtime.is_some())
+            || dir_path
+                .join(crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH)
+                .exists();
+        if container_image_expected
+            && std::env::var_os("DECAPOD_VALIDATE_SKIP_CONTAINER_CLEANUP").is_none()
+            && container_runtime::container_runtime_available()
+        {
+            let _ = container_runtime::remove_workspace_images_for_path(&dir_path);
+        }
+
+        if dir_path.exists()
+            && let Some(owned) = ownership.as_ref()
+        {
+            owned.verify()?;
+        }
+        if let Err(error) = fs::remove_dir_all(&dir_path)
+            && error.kind() != std::io::ErrorKind::NotFound
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "workspace_remove_failed".into(),
+                detail: format!("workspace cleanup incomplete: {error}"),
+            });
+            continue;
+        }
+
+        if !is_cloud && !observed_worktree_id.is_empty() {
+            let _ = todo::release_authoring_binding(
+                &main_repo.join(".decapod/data"),
+                &observed_worktree_id,
+                &crate::current_agent_id(),
+                &options.trigger,
+            );
+        }
+
+        // Persist immutable reclaim receipt (with privacy-sanitized Dactyl 0.24.0
+        // CleanupEffectReceipt) on ledger record and report to Propodus #299 if applicable.
+        let mut receipt_id = None;
+        let resource_id_label = active_ledger
+            .as_ref()
+            .map(|r| r.resource_id.clone())
+            .unwrap_or_else(|| {
+                workspace_ledger::deterministic_resource_id(
+                    if is_standalone_clone {
+                        &ManagedResourceKind::StandaloneClone
+>>>>>>> origin/master
                     } else {
                         vec![]
                     };
@@ -3041,10 +3990,19 @@ fn verify_merge_checked(
                         pr.number
                     )));
                 }
+<<<<<<< HEAD
                 // Verify patch equivalence between the branch diff and the squash/merge commit!
                 let patch_equiv = match verify_squash_or_merge_patch_equivalence_bounded(
+||||||| 8fd6a0de1
+                // Verify patch equivalence between the branch diff and the squash/merge commit!
+                let patch_equiv = verify_squash_or_merge_patch_equivalence(
+=======
+                // Check the branch changes against the authenticated integration tree.
+                let patch_equiv = verify_squash_or_merge_patch_equivalence(
+>>>>>>> origin/master
                     main_repo,
                     candidate_dir,
+                    base_branch,
                     primary_base_oid,
                     head_oid,
                     merge_commit,
@@ -3192,6 +4150,7 @@ fn git_rev_parse_bounded(
     BoundedResult::Ready(if s.is_empty() { None } else { Some(s) })
 }
 
+<<<<<<< HEAD
 fn git_commit_exists_bounded(
     repo: &Path,
     oid: &str,
@@ -3201,6 +4160,14 @@ fn git_commit_exists_bounded(
         return BoundedResult::BudgetExpired;
     };
     let result = Command::new("git")
+||||||| 8fd6a0de1
+fn git_commit_exists(repo: &Path, oid: &str) -> bool {
+    Command::new("git")
+=======
+fn git_commit_exists(repo: &Path, oid: &str) -> bool {
+    Command::new("git")
+        .arg("--no-replace-objects")
+>>>>>>> origin/master
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -3216,6 +4183,7 @@ fn git_commit_exists_bounded(
 }
 
 fn git_is_ancestor(repo: &Path, ancestor: &str, descendant: &str) -> bool {
+<<<<<<< HEAD
     match git_is_ancestor_bounded(repo, ancestor, descendant, None) {
         BoundedResult::Ready(value) => value,
         BoundedResult::BudgetExpired => false,
@@ -3232,6 +4200,12 @@ fn git_is_ancestor_bounded(
         return BoundedResult::BudgetExpired;
     };
     let result = Command::new("git")
+||||||| 8fd6a0de1
+    Command::new("git")
+=======
+    Command::new("git")
+        .arg("--no-replace-objects")
+>>>>>>> origin/master
         .args([
             "-C",
             repo.to_str().unwrap_or("."),
@@ -3472,10 +4446,12 @@ fn verify_standalone_clone_patch_equivalence_bounded(
 fn verify_squash_or_merge_patch_equivalence(
     main_repo: &Path,
     candidate_dir: &Path,
+    base_branch: &str,
     base_oid: &str,
     head_oid: &str,
     merge_commit: &str,
 ) -> bool {
+<<<<<<< HEAD
     match verify_squash_or_merge_patch_equivalence_bounded(
         main_repo,
         candidate_dir,
@@ -3502,7 +4478,16 @@ fn verify_squash_or_merge_patch_equivalence_bounded(
         BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
         BoundedResult::Ready(true) => return BoundedResult::Ready(true),
         BoundedResult::Ready(false) => {}
+||||||| 8fd6a0de1
+    // 1. Direct ancestry: merge commit literally contains head_oid
+    if git_is_ancestor(main_repo, head_oid, merge_commit) {
+        return true;
+=======
+    if git_is_ancestor(main_repo, head_oid, merge_commit) {
+        return true;
+>>>>>>> origin/master
     }
+<<<<<<< HEAD
     // 2. Patch-id equivalence between branch cumulative diff and squash commit diff
     let merge_patch =
         match compute_patch_id_bounded(main_repo, &["show", "--format=", merge_commit], deadline) {
@@ -3514,10 +4499,18 @@ fn verify_squash_or_merge_patch_equivalence_bounded(
         BoundedResult::Ready(exists) => exists,
     };
     let branch_repo = if head_in_main {
+||||||| 8fd6a0de1
+    // 2. Patch-id equivalence between branch cumulative diff and squash commit diff
+    let merge_patch = compute_patch_id(main_repo, &["show", "--format=", merge_commit]);
+    let branch_repo = if git_commit_exists(main_repo, head_oid) {
+=======
+    let branch_repo = if git_commit_exists(main_repo, head_oid) {
+>>>>>>> origin/master
         main_repo
     } else {
         candidate_dir
     };
+<<<<<<< HEAD
     let branch_base = match git_merge_base_bounded(branch_repo, base_oid, head_oid, deadline) {
         BoundedResult::BudgetExpired => return BoundedResult::BudgetExpired,
         BoundedResult::Ready(Some(base)) => base,
@@ -3546,13 +4539,55 @@ fn verify_squash_or_merge_patch_equivalence_bounded(
         return BoundedResult::BudgetExpired;
     };
     let changed = match Command::new("git")
+||||||| 8fd6a0de1
+    let branch_base = git_merge_base(branch_repo, base_oid, head_oid)
+        .or_else(|| git_rev_parse(branch_repo, "refs/decapod/base"))
+        .unwrap_or_else(|| base_oid.to_string());
+    let branch_patch = compute_patch_id(
+        branch_repo,
+        &["diff", &format!("{branch_base}..{head_oid}")],
+    );
+    if merge_patch.is_some() && merge_patch == branch_patch {
+        return true;
+    }
+    // 3. Tree equivalence check: diff between head_oid and base_oid has zero unmerged changes
+    //    if merge-tree or file diff shows every changed path in branch matches merge_commit tree
+    if let Ok(changed) = Command::new("git")
+=======
+
+    // A no-local historical clone may never have received the accepted merge
+    // or current base. Its recorded fork is useful only if both object stores
+    // can verify it as an ancestor of the authenticated integration and head.
+    let branch_base = git_merge_base(branch_repo, merge_commit, head_oid).or_else(|| {
+        let remote_base = format!("refs/remotes/origin/{base_branch}");
+        ["refs/decapod/base", remote_base.as_str()]
+            .into_iter()
+            .filter_map(|reference| git_rev_parse(branch_repo, reference))
+            .filter_map(|tip| git_merge_base(branch_repo, &tip, head_oid))
+            .find(|fork| {
+                git_is_ancestor(main_repo, fork, merge_commit)
+                    && git_is_ancestor(main_repo, fork, base_oid)
+            })
+    });
+    let Some(branch_base) = branch_base else {
+        return false;
+    };
+    let Ok(changed_paths) = Command::new("git")
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(branch_repo)
+>>>>>>> origin/master
         .args([
-            "-C",
-            branch_repo.to_str().unwrap_or("."),
-            "diff",
+            "diff-tree",
+            "--no-commit-id",
             "--name-only",
-            &format!("{branch_base}..{head_oid}"),
+            "--no-renames",
+            "-r",
+            "-z",
+            &branch_base,
+            head_oid,
         ])
+<<<<<<< HEAD
         .bounded_output(timeout)
     {
         Ok(changed) => changed,
@@ -3599,10 +4634,86 @@ fn verify_squash_or_merge_patch_equivalence_bounded(
                 return BoundedResult::Ready(true);
             }
         }
+||||||| 8fd6a0de1
+        .bounded_output(CONTROL_TIMEOUT)
+        && changed.status.success()
+    {
+        let files: Vec<String> = String::from_utf8_lossy(&changed.stdout)
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .map(str::to_string)
+            .collect();
+        if !files.is_empty() && git_commit_exists(main_repo, head_oid) {
+            let all_match = files.iter().all(|f| {
+                let b_blob = git_rev_parse(main_repo, &format!("{head_oid}:{f}"));
+                let m_blob = git_rev_parse(main_repo, &format!("{merge_commit}:{f}"));
+                b_blob == m_blob
+            });
+            if all_match {
+                return true;
+            }
+        }
+=======
+        .bounded_output(CONTROL_TIMEOUT)
+    else {
+        return false;
+    };
+    let Some(paths) = changed_paths.stdout.strip_suffix(&[0]) else {
+        return false;
+    };
+    if !changed_paths.status.success() || paths.is_empty() {
+        return false;
+>>>>>>> origin/master
     }
+<<<<<<< HEAD
     BoundedResult::Ready(false)
+||||||| 8fd6a0de1
+    false
+=======
+
+    let Some(head_entries) = git_tree_entries(branch_repo, head_oid) else {
+        return false;
+    };
+    let Some(merged_entries) = git_tree_entries(main_repo, merge_commit) else {
+        return false;
+    };
+    // Compare the mode, kind, and object ID at each changed path. Patch IDs
+    // normalize whitespace and one rebased commit need not be the whole PR.
+    paths
+        .split(|byte| *byte == 0)
+        .all(|path| !path.is_empty() && head_entries.get(path) == merged_entries.get(path))
 }
 
+fn git_tree_entries(repo: &Path, commit: &str) -> Option<HashMap<Vec<u8>, Vec<u8>>> {
+    let output = Command::new("git")
+        .arg("--no-replace-objects")
+        .arg("-C")
+        .arg(repo)
+        .args(["ls-tree", "--full-tree", "-r", "-z", commit])
+        .bounded_output(CONTROL_TIMEOUT)
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    if output.stdout.is_empty() {
+        return Some(HashMap::new());
+    }
+    output
+        .stdout
+        .strip_suffix(&[0])?
+        .split(|byte| *byte == 0)
+        .map(|entry| {
+            let mut fields = entry.splitn(2, |byte| *byte == b'\t');
+            let metadata = fields.next()?;
+            let path = fields.next()?;
+            Some((path.to_vec(), metadata.to_vec()))
+        })
+        .collect()
+>>>>>>> origin/master
+}
+
+<<<<<<< HEAD
 fn git_merge_base_bounded(
     repo: &Path,
     a: &str,
@@ -3613,6 +4724,14 @@ fn git_merge_base_bounded(
         return BoundedResult::BudgetExpired;
     };
     let out = match Command::new("git")
+||||||| 8fd6a0de1
+fn git_merge_base(repo: &Path, a: &str, b: &str) -> Option<String> {
+    let out = Command::new("git")
+=======
+fn git_merge_base(repo: &Path, a: &str, b: &str) -> Option<String> {
+    let out = Command::new("git")
+        .arg("--no-replace-objects")
+>>>>>>> origin/master
         .args(["-C", repo.to_str().unwrap_or("."), "merge-base", a, b])
         .bounded_output(timeout)
     {
@@ -3636,9 +4755,34 @@ fn git_merge_base_bounded(
 }
 
 /// Full uniqueness & liveness preservation suite on BOTH linked worktrees and standalone clones.
+<<<<<<< HEAD
 /// Returns `UniquenessCheck::Preserve(reason, detail)` when the workspace MUST be preserved,
 /// or `UniquenessCheck::BudgetExpired` when the cooperative planning deadline expires.
 #[allow(clippy::too_many_arguments)]
+||||||| 8fd6a0de1
+/// Returns `Some((reason, detail))` when the workspace MUST be preserved.
+=======
+/// Returns `Some((reason, detail))` when the workspace MUST be preserved.
+fn checkout_state_blocker(path: &Path, is_cloud: bool) -> Option<(String, String)> {
+    use workspace_storage::CheckoutStateProtection;
+    match workspace_storage::checkout_state_protection(path, is_cloud) {
+        Ok(None) => None,
+        Ok(Some(CheckoutStateProtection::GovernanceState)) => Some((
+            "workspace_governance_state".into(),
+            "checkout contains local governance state or database sidecars; preserve their evidence before retirement".into(),
+        )),
+        Ok(Some(CheckoutStateProtection::NestedWorkspaces)) => Some((
+            "nested_managed_workspaces".into(),
+            "checkout contains nested managed workspaces; their custody must be resolved independently".into(),
+        )),
+        Err(error) => Some((
+            "workspace_governance_unavailable".into(),
+            format!("checkout-local state could not be verified as empty: {error}"),
+        )),
+    }
+}
+
+>>>>>>> origin/master
 fn check_uniqueness_preservation(
     main_repo: &Path,
     dir_path: &Path,
@@ -3646,41 +4790,87 @@ fn check_uniqueness_preservation(
     is_standalone_clone: bool,
     base_branch: &str,
     merge_evidence: Option<&MergeEvidence>,
+<<<<<<< HEAD
     deadline: Option<Instant>,
     canonical_refs_cache: &mut Option<Result<HashMap<String, String>, String>>,
 ) -> UniquenessCheck {
+||||||| 8fd6a0de1
+) -> Option<(String, String)> {
+=======
+    can_recover_index: bool,
+) -> Result<Option<Vec<u8>>, (String, String)> {
+>>>>>>> origin/master
     if matching_wt.is_none() && !is_standalone_clone {
+<<<<<<< HEAD
         return UniquenessCheck::Clean;
     }
     if deadline_expired(deadline) {
         return UniquenessCheck::BudgetExpired;
+||||||| 8fd6a0de1
+        return None;
+=======
+        return Ok(None);
+>>>>>>> origin/master
     }
 
+<<<<<<< HEAD
     // Dirty and untracked data always prevent reclamation.
     let Some(status_timeout) = remaining_timeout(deadline, CONTROL_TIMEOUT) else {
         return UniquenessCheck::BudgetExpired;
     };
     match workspace::worktree_is_dirty_with_timeout(dir_path, status_timeout) {
         Ok(_) if deadline_expired(deadline) => return UniquenessCheck::BudgetExpired,
+||||||| 8fd6a0de1
+    // Dirty and untracked data always prevent reclamation.
+    match workspace::worktree_is_dirty(dir_path) {
+=======
+    let index_proof = match workspace::worktree_is_dirty(dir_path) {
+>>>>>>> origin/master
         Ok(true) => {
+<<<<<<< HEAD
             return UniquenessCheck::Preserve(
                 "dirty_workspace".to_string(),
                 "workspace contains tracked or untracked changes; preserve or review them before reclamation".to_string(),
             );
+||||||| 8fd6a0de1
+            return Some((
+                "dirty_workspace".to_string(),
+                "workspace contains tracked or untracked changes; preserve or review them before reclamation".to_string(),
+            ));
+=======
+            let proven = merge_evidence
+                .filter(|_| can_recover_index)
+                .and_then(|merge| reconstructable_standalone_index(dir_path, &merge.head_oid))
+                .filter(|_| index_recovery_is_quiescent(dir_path));
+            if proven.is_none() {
+                return Err((
+                    "dirty_workspace".to_string(),
+                    "workspace contains tracked or untracked changes without exact index recovery proof; preserving workspace".to_string(),
+                ));
+            }
+            proven
+>>>>>>> origin/master
         }
-        Ok(false) => {}
+        Ok(false) => None,
         Err(error) => {
+<<<<<<< HEAD
             if deadline_expired(deadline) {
                 return UniquenessCheck::BudgetExpired;
             }
             return UniquenessCheck::Preserve(
+||||||| 8fd6a0de1
+            return Some((
+=======
+            return Err((
+>>>>>>> origin/master
                 "workspace_status_unavailable".to_string(),
                 format!("could not establish that the workspace is clean: {error}"),
             );
         }
-    }
+    };
 
     // 2. Hidden index flags (`git ls-files -v`: assume-unchanged `h`, skip-worktree `S`)
+<<<<<<< HEAD
     match check_hidden_index_flags(dir_path, deadline) {
         BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
         BoundedResult::Ready(Some(flagged)) => {
@@ -3692,9 +4882,27 @@ fn check_uniqueness_preservation(
             );
         }
         BoundedResult::Ready(None) => {}
+||||||| 8fd6a0de1
+    if let Some(flagged) = check_hidden_index_flags(dir_path) {
+        return Some((
+            "hidden_index_flags".to_string(),
+            format!(
+                "workspace index has hidden assume-unchanged/skip-worktree entries ({flagged}); --force never discards hidden index state"
+            ),
+        ));
+=======
+    if let Some(flagged) = check_hidden_index_flags(dir_path) {
+        return Err((
+            "hidden_index_flags".to_string(),
+            format!(
+                "workspace index has hidden assume-unchanged/skip-worktree entries ({flagged}); --force never discards hidden index state"
+            ),
+        ));
+>>>>>>> origin/master
     }
 
     // 3. Submodule changes
+<<<<<<< HEAD
     match check_dirty_submodules(dir_path, deadline) {
         BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
         BoundedResult::Ready(Some(sub)) => {
@@ -3706,6 +4914,23 @@ fn check_uniqueness_preservation(
             );
         }
         BoundedResult::Ready(None) => {}
+||||||| 8fd6a0de1
+    if let Some(sub) = check_dirty_submodules(dir_path) {
+        return Some((
+            "dirty_submodule".to_string(),
+            format!(
+                "workspace contains modified or uninitialized submodule state ({sub}); preserving workspace"
+            ),
+        ));
+=======
+    if let Some(sub) = check_dirty_submodules(dir_path) {
+        return Err((
+            "dirty_submodule".to_string(),
+            format!(
+                "workspace contains modified or uninitialized submodule state ({sub}); preserving workspace"
+            ),
+        ));
+>>>>>>> origin/master
     }
 
     // 4. Stashes (`refs/stash`): NEVER bypassed by --force.
@@ -3714,6 +4939,7 @@ fn check_uniqueness_preservation(
         .map(|b| b.strip_prefix("refs/heads/").unwrap_or(b))
         .map(str::to_string)
     {
+<<<<<<< HEAD
         Some(branch) => Some(branch),
         None => match git_current_branch_optional_bounded(dir_path, deadline) {
             BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
@@ -3743,6 +4969,21 @@ fn check_uniqueness_preservation(
             }
             BoundedResult::Ready(None) => {}
         }
+||||||| 8fd6a0de1
+        return Some((
+            "unclaimed_stash".to_string(),
+            format!(
+                "workspace has unapplied stash entries ({stash_detail}); --force never discards stashes"
+            ),
+        ));
+=======
+        return Err((
+            "unclaimed_stash".to_string(),
+            format!(
+                "workspace has unapplied stash entries ({stash_detail}); --force never discards stashes"
+            ),
+        ));
+>>>>>>> origin/master
     }
 
     // 5. Extra local refs / tags in standalone clones: NEVER bypassed by --force.
@@ -3766,6 +5007,7 @@ fn check_uniqueness_preservation(
             dir_path,
             verified_base_oid.as_deref(),
             merged_head_oid.as_deref(),
+<<<<<<< HEAD
             deadline,
             canonical_refs_cache,
         ) {
@@ -3780,6 +5022,25 @@ fn check_uniqueness_preservation(
             }
             BoundedResult::Ready(None) => {}
         }
+||||||| 8fd6a0de1
+        )
+    {
+        return Some((
+            "extra_local_refs".to_string(),
+            format!(
+                "standalone clone contains unmerged local branches or tags ({extra}); --force never discards unique refs"
+            ),
+        ));
+=======
+        )
+    {
+        return Err((
+            "extra_local_refs".to_string(),
+            format!(
+                "standalone clone contains unmerged local branches or tags ({extra}); --force never discards unique refs"
+            ),
+        ));
+>>>>>>> origin/master
     }
 
     // 6. Reflog-only unique commits (e.g. commits orphaned by `git reset --hard`): NEVER bypassed.
@@ -3791,6 +5052,7 @@ fn check_uniqueness_preservation(
         is_standalone_clone,
         deadline,
     ) {
+<<<<<<< HEAD
         BoundedResult::BudgetExpired => return UniquenessCheck::BudgetExpired,
         BoundedResult::Ready(Some(reflog_oid)) => {
             return UniquenessCheck::Preserve(
@@ -3801,6 +5063,21 @@ fn check_uniqueness_preservation(
             );
         }
         BoundedResult::Ready(None) => {}
+||||||| 8fd6a0de1
+        return Some((
+            "reflog_unique_commits".to_string(),
+            format!(
+                "workspace reflog could not be verified redundant ({reflog_oid}); preserving reflog-only work"
+            ),
+        ));
+=======
+        return Err((
+            "reflog_unique_commits".to_string(),
+            format!(
+                "workspace reflog could not be verified redundant ({reflog_oid}); preserving reflog-only work"
+            ),
+        ));
+>>>>>>> origin/master
     }
 
     // 7. Ignored non-reproducible assets (signing keys, offline models, evidence, .env, user data): NEVER bypassed.
@@ -3815,7 +5092,13 @@ fn check_uniqueness_preservation(
             .take(4)
             .map(|a| format!("{} ({})", a.relative_path, a.reason))
             .collect();
+<<<<<<< HEAD
         return UniquenessCheck::Preserve(
+||||||| 8fd6a0de1
+        return Some((
+=======
+        return Err((
+>>>>>>> origin/master
             "ignored_nonreproducible_assets".to_string(),
             format!(
                 "workspace contains ignored non-reproducible assets [{}]; --force never deletes non-reproducible assets",
@@ -3824,13 +5107,192 @@ fn check_uniqueness_preservation(
         );
     }
 
+<<<<<<< HEAD
     if deadline_expired(deadline) {
         return UniquenessCheck::BudgetExpired;
     }
 
     UniquenessCheck::Clean
+||||||| 8fd6a0de1
+    None
+=======
+    Ok(index_proof)
 }
 
+#[cfg(unix)]
+fn reconstructable_standalone_index(repo: &Path, head: &str) -> Option<Vec<u8>> {
+    use std::io::Read;
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    let git_dir = repo.join(".git");
+    if !fs::symlink_metadata(&git_dir).ok()?.is_dir()
+        || [
+            "index.lock",
+            "MERGE_HEAD",
+            "REBASE_HEAD",
+            "CHERRY_PICK_HEAD",
+            "REVERT_HEAD",
+            "rebase-apply",
+            "rebase-merge",
+            "sequencer",
+        ]
+        .iter()
+        .any(|name| {
+            !matches!(
+                fs::symlink_metadata(git_dir.join(name)),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound
+            )
+        })
+    {
+        return None;
+    }
+    for entry in fs::read_dir(&git_dir).ok()? {
+        if entry
+            .ok()?
+            .file_name()
+            .as_encoded_bytes()
+            .starts_with(b"sharedindex.")
+        {
+            return None;
+        }
+    }
+    let read_index = || {
+        let index = fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW)
+            .open(git_dir.join("index"))
+            .ok()?;
+        const MAX_INDEX_BYTES: u64 = 16 * 1024 * 1024;
+        let metadata = index.metadata().ok()?;
+        if !metadata.is_file() || metadata.len() > MAX_INDEX_BYTES {
+            return None;
+        }
+        let mut bytes = Vec::new();
+        index
+            .take(MAX_INDEX_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .ok()?;
+        (bytes.starts_with(b"DIRC") && bytes.len() as u64 <= MAX_INDEX_BYTES).then_some(bytes)
+    };
+    let original = read_index()?;
+    let git = |arguments: &[&str]| {
+        let output = Command::new("git")
+            .arg("--no-replace-objects")
+            .args(["-c", "core.fsmonitor=false", "-c", "core.ignoreStat=false"])
+            .env("GIT_OPTIONAL_LOCKS", "0")
+            .current_dir(repo)
+            .args(arguments)
+            .bounded_output(CONTROL_TIMEOUT)
+            .ok()?;
+        output.status.success().then_some(output.stdout)
+    };
+    if std::str::from_utf8(&git(&["rev-parse", "--verify", "HEAD^{commit}"])?)
+        .ok()?
+        .trim()
+        != head
+    {
+        return None;
+    }
+
+    let status = git(&[
+        "status",
+        "--porcelain=v1",
+        "-z",
+        "--untracked-files=all",
+        "--ignore-submodules=none",
+    ])?;
+    let mut deleted = HashSet::new();
+    let mut untracked = HashSet::new();
+    for entry in status.strip_suffix(&[0])?.split(|byte| *byte == 0) {
+        if let Some(path) = entry.strip_prefix(b"D  ") {
+            if path.is_empty() || !deleted.insert(path) {
+                return None;
+            }
+        } else if let Some(path) = entry.strip_prefix(b"?? ") {
+            if path.is_empty() || !untracked.insert(path) {
+                return None;
+            }
+        } else {
+            return None;
+        }
+    }
+    if deleted.is_empty() || deleted != untracked {
+        return None;
+    }
+
+    let index_flags = git(&["ls-files", "-v", "-z"])?;
+    if index_flags
+        .split(|byte| *byte == 0)
+        .filter_map(|entry| entry.first())
+        .any(|flag| *flag == b'S' || flag.is_ascii_lowercase())
+    {
+        return None;
+    }
+    let tree = git(&["ls-tree", "--full-tree", "-rz", head])?;
+    let root = repo.canonicalize().ok()?;
+    let mut entries = Vec::new();
+    let mut matched_deletions = 0;
+    let mut total_bytes = 0u64;
+    for entry in tree.strip_suffix(&[0])?.split(|byte| *byte == 0) {
+        let mut parts = entry.splitn(2, |byte| *byte == b'\t');
+        let metadata = parts.next()?;
+        let name = parts.next()?;
+        if deleted.contains(name) {
+            matched_deletions += 1;
+        }
+        let (mode, oid) = metadata.split_at_checked(12)?;
+        let executable = match mode {
+            b"100644 blob " => false,
+            b"100755 blob " => true,
+            _ => return None,
+        };
+        let name = std::str::from_utf8(name).ok()?;
+        let relative = Path::new(name);
+        if !relative
+            .components()
+            .all(|part| matches!(part, std::path::Component::Normal(_)))
+        {
+            return None;
+        }
+        let path = root.join(relative);
+        let metadata = fs::symlink_metadata(&path).ok()?;
+        if !metadata.is_file()
+            || path.canonicalize().ok()? != path
+            || (metadata.permissions().mode() & 0o100 != 0) != executable
+        {
+            return None;
+        }
+        total_bytes = total_bytes.checked_add(metadata.len())?;
+        if total_bytes > 64 * 1024 * 1024 {
+            return None;
+        }
+        entries.push((name, std::str::from_utf8(oid).ok()?));
+    }
+    if matched_deletions != deleted.len() {
+        return None;
+    }
+    for batch in entries.chunks(64) {
+        let mut arguments = vec!["hash-object", "--no-filters", "--"];
+        arguments.extend(batch.iter().map(|(name, _)| *name));
+        let hashes = git(&arguments)?;
+        if !std::str::from_utf8(&hashes)
+            .ok()?
+            .lines()
+            .eq(batch.iter().map(|(_, oid)| *oid))
+        {
+            return None;
+        }
+    }
+    (read_index()? == original).then_some(original)
+}
+
+#[cfg(not(unix))]
+fn reconstructable_standalone_index(_repo: &Path, _head: &str) -> Option<Vec<u8>> {
+    None
+>>>>>>> origin/master
+}
+
+<<<<<<< HEAD
 fn check_hidden_index_flags(
     dir_path: &Path,
     deadline: Option<Instant>,
@@ -3839,6 +5301,57 @@ fn check_hidden_index_flags(
         return BoundedResult::BudgetExpired;
     };
     let out = match Command::new("git")
+||||||| 8fd6a0de1
+fn check_hidden_index_flags(dir_path: &Path) -> Option<String> {
+    let out = Command::new("git")
+=======
+// The per-workspace lifecycle lease protects managed producers. An additional
+// host observation preserves a checkout used by a live external process.
+fn index_recovery_is_quiescent(repo: &Path) -> bool {
+    let excluded = format!("^{}", std::process::id());
+    Command::new("lsof")
+        .args(["-nP", "-t", "-a", "-p", &excluded, "+D"])
+        .arg(repo)
+        .bounded_output(Duration::from_secs(2))
+        .is_ok_and(|result| {
+            result.status.code() == Some(1) && result.stdout.is_empty() && result.stderr.is_empty()
+        })
+}
+
+fn retain_index_proof(
+    root: &Path,
+    cloud: bool,
+    resource: &ManagedResourceRecord,
+    original: &[u8],
+) -> Result<String, DecapodError> {
+    let storage = if cloud {
+        workspace_lifecycle::cloud_lifecycle_dir(root)?
+    } else {
+        root.join(".decapod/data")
+    }
+    .join("workspace-index-proof");
+    fs_permissions::ensure_private_dir(&storage)?;
+    let identity = format!(
+        "{:x}",
+        Sha256::digest(format!(
+            "{}:{}",
+            resource.resource_id, resource.invocation_id
+        ))
+    );
+    let digest = format!("{:x}", Sha256::digest(original));
+    let path = storage.join(format!("{identity}-{digest}.index"));
+    fs_permissions::write_private(&path, original)?;
+    if fs::read(&path)? != original {
+        return Err(DecapodError::ValidationError(
+            "WORKSPACE_INDEX_PROOF_UNAVAILABLE: retained index failed readback".to_string(),
+        ));
+    }
+    Ok(format!("sha256:{digest}"))
+}
+
+fn check_hidden_index_flags(dir_path: &Path) -> Option<String> {
+    let out = Command::new("git")
+>>>>>>> origin/master
         .args(["-C", dir_path.to_str().unwrap_or("."), "ls-files", "-v"])
         .bounded_output(timeout)
     {
@@ -4213,6 +5726,7 @@ fn check_reflog_unique_commits(
     BoundedResult::Ready(None)
 }
 
+<<<<<<< HEAD
 fn build_legacy_backfill_entry_until(
     dir_path: &Path,
     persisted_path: &str,
@@ -4221,6 +5735,15 @@ fn build_legacy_backfill_entry_until(
     if deadline_expired(deadline) {
         return None;
     }
+||||||| 8fd6a0de1
+fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyBackfillEntry {
+=======
+fn build_legacy_backfill_entry(
+    dir_path: &Path,
+    persisted_path: &str,
+    is_cloud: bool,
+) -> LegacyBackfillEntry {
+>>>>>>> origin/master
     let detected_kind = if dir_path.join(".git").is_file() {
         "linked_worktree"
     } else if dir_path.join(".git").is_dir() {
@@ -4260,7 +5783,9 @@ fn build_legacy_backfill_entry_until(
         state: ManagedResourceState::LegacyUnverified,
         physical_bytes: usage.physical_bytes,
         branch,
-        has_uncommitted_or_unique_work: dirty || ignored_assets,
+        has_uncommitted_or_unique_work: dirty
+            || ignored_assets
+            || checkout_state_blocker(dir_path, is_cloud).is_some(),
         operator_steps: vec![
             format!(
                 "Inspect contents and git status under `{persisted_path}` (no receipt was forged)."
