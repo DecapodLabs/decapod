@@ -1417,6 +1417,11 @@
       "id": "cp-2352-210a5835da37-reconcile",
       "summary": "Reconcile accepted master for #2352 against accepted master 210a5835da37",
       "input_digest": "sha256:7c830ee043581302bdaad4c898f77efc2a7acff3238d8970488deeecd485fd70"
+    },
+    {
+      "id": "cp-2352-210a5835da37-bind-specs",
+      "summary": "Bind reviewed specifications for #2352 against accepted master 210a5835da37",
+      "input_digest": "sha256:da380de920eb7a0a714ed986891dfb59bcd41ca7367b92178b2acc4dbc17e366"
     }
   ],
   "intents": {
@@ -1464,34 +1469,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2273 single-shot lifecycle boundary composition prose alongside all v0.185.0 origin/master sections and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
-          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
-          "spec_material_hash": "60f6144b8bc500571839e84029742905992d2a9d2fcf41c041f1dcbbd393ef4b"
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "669df844be62529e16f69e459180de6b4cbd42d9a19cee603c60ae4c3176529b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2273 decapod.native-boundary.v1 BeginRun/RecordEvidence/Finalize interface contract prose alongside all v0.185.0 origin/master sections and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
-          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
-          "spec_material_hash": "e604b9e7f97f3afcb7f0c1af8ab456093f7acbb26692c7943767e2a14e048f15"
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "c07c3bbe6aa28fe701446cb0bd4102635215e902c7dbc59f8be5a50bbd47000e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No authored prose diff vs origin/master; #2273 introduces additive interop boundary variants over existing kernel CLI/RPC owners without changing deployment, runtime operations, or recovery procedures (attestation-only refresh).",
-          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
-          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "654e8cb329079acd0eb6fcda870de7a58d0ffe4b7e370ed4136fbea72cdd252d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2273 pre-dispatch prompt safety, non-authoritative host duties, env gate scrubbing, secret rejection, and canonical proof-truth security invariants alongside all v0.185.0 origin/master sections and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "68f563568bdd7ed81d3c5793d341ac6dbd8bb180991cd59186ad36c6939c2812",
-          "reviewed_diff_fingerprint": "790fdb9975c1f44c597119745009b6cffd7ddb72fa971574a5f14e821ba9f787",
-          "spec_material_hash": "0ed43eee26366ebe1183eb8454c6ea833ec90c3bb3a4b978490ad6ea4bab7ed8"
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "00acc0b47dd992833709f8381e8b83c08e3d2b9e09497eff71a98eb3a5a6c3c6"
         }
       ],
       "state": "APPROVED",
@@ -1502,7 +1507,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797019394Z"
+      "updated_at": "1797172482Z"
     },
     "trajectory": {
       "active_boundaries": [
