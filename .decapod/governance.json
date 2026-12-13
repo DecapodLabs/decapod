@@ -1389,6 +1389,11 @@
       "id": "cp-2400-config-v0189",
       "summary": "chore(config): reconcile reviewed_sources_digest for v0.189.0 (#2400)",
       "input_digest": "sha256:769610a7b3653b3d9ff66f0b99b4ffdeea3b06dc2edda658b42e2ca68e4deddd"
+    },
+    {
+      "id": "cp-2400-refresh-after-config",
+      "summary": "Refresh spec manifest config_input_hash after reviewed_sources_digest update (#2400)",
+      "input_digest": "sha256:3185fd43972d96250950c665e880485269106124442f861df0de2dfeb9378df4"
     }
   ],
   "intents": {
