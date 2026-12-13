@@ -8622,15 +8622,24 @@ fn cloud_todo_diagnostic_with_auth(
     kind: cloud_todo_operation::FailureKind,
     auth: &error::CloudAuthDiagnostic,
 ) -> CloudTodoDiagnostic {
+    let safe_auth = auth.clone().sanitized();
     let mut diagnostic = CloudTodoDiagnostic::new(operation, status, kind);
-    if auth.status == crate::core::error::CloudAuthStatus::OnboardingPending {
-        diagnostic.authorization_url = auth.authorization_url.clone();
+    if matches!(
+        safe_auth.status,
+        crate::core::error::CloudAuthStatus::OnboardingPending
+            | crate::core::error::CloudAuthStatus::MfaRequired
+    ) {
+        diagnostic.authorization_url = safe_auth.authorization_url.clone();
     }
-    diagnostic.enrollment_url = auth.enrollment_url.clone();
+    diagnostic.enrollment_url = safe_auth.enrollment_url.clone();
     // Auth message/recovery text can contain private adapter
     // details. Only explicit validated handoff fields cross
     // into the public task receipt; guidance stays fixed.
-    diagnostic.next_action = match auth.status {
+    diagnostic.next_action = match safe_auth.status {
+        crate::core::error::CloudAuthStatus::MfaRequired => format!(
+            "Agent: share authorization_url with the user so they can complete authenticator setup or MFA verification in the first-party browser UI (never request or emit TOTP setup keys, QR payloads, one-time codes, or tokens in terminal or agent messages), then run `decapod cloud login --format json` until verified and repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
+            operation.operation_id
+        ),
         crate::core::error::CloudAuthStatus::PaymentRequired => format!(
             "Agent: share enrollment_url when present (no Admin setup wizard is required), wait for repository subscription checkout to complete, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
@@ -8647,7 +8656,7 @@ fn cloud_todo_diagnostic_with_auth(
             "Agent: this organization is already enrolled in Decapod Cloud; ask an existing organization administrator for an invite or seat assignment instead of re-purchasing, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
-        _ if auth.enrollment_url.is_some() => format!(
+        _ if safe_auth.enrollment_url.is_some() => format!(
             "Agent: share enrollment_url when present or ask the organization administrator to assign a paid seat (no Admin setup wizard is required), then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),

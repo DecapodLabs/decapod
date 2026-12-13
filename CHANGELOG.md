@@ -7,6 +7,124 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.188.0](https://github.com/DecapodLabs/decapod/compare/v0.187.0...v0.188.0) - 2026-12-13
+
+### Added
+
+- *(cloud)* handle interactive MFA browser handoff inline and sanitize JSON diagnostics ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(cloud)* emit MFA browser handoff and refresh AAL1->AAL2 session on resume ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(cloud)* register core::cloud_mfa module ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(cloud)* add cloud_mfa browser handoff, redaction, and masked TOTP retry/reconcile ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(rpc)* route structured portable Dactyl adapter status codes through transport diagnostics
+- *(rpc)* classify #166/#168 portable cursor, snapshot, and reference failure classes
+- *(cloud)* classify #166/#168 portable control errors in DactylProofControlTransport
+- *(cloud)* map all 12 portable #166/#168 transport error codes without raw DB/HTTP advice
+- *(error)* add all 12 portable #166/#168 CloudAuthErrorCode variants
+
+### Fixed
+
+- *(cloud)* preserve validated MFA authorization_url on agent todo diagnostics ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(cloud)* redact TOTP, QR, OTP, and refresh fields in cloud_admin JSON redactor ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(cloud)* sanitize CloudAuthDiagnostic and error Display against MFA/token leaks ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+
+### Other
+
+- Bind reviewed specifications for #2338 against master a677fb3d4d8a
+- Reconcile accepted master for #2338 against master a677fb3d4d8a
+- Bind reviewed specifications for #2338 after 0.187.0 refresh
+- Bind reviewed specifications for #2378 after 0.187.0 refresh
+- Refresh Dockerfile.decapod to 0.187.0 for #2338
+- Refresh Dockerfile.decapod to 0.187.0 for #2378
+- Bind reviewed specifications for #2378 with decapod 0.187.0
+- Refresh release-bound manifest for #2378 with decapod 0.187.0
+- Bind reviewed specifications for #2338 against master adb929b55562
+- Reconcile accepted master for #2338 against master adb929b55562
+- Bind reviewed specifications for #2378 against master adb929b55562
+- Reconcile accepted master for #2378 against master adb929b55562
+- Bind reviewed specifications for #2378 against master be024922c027
+- Reconcile accepted master for #2378 against master be024922c027
+- *(governance)* bind canonical Living Spec reviews after integrating v0.185.0
+- *(specs)* refresh .manifest.json config_input_hash for v0.185.0
+- *(config)* reconcile reviewed_sources_digest for v0.185.0
+- *(agent)* sync config-schema.md with decapod v0.185.0 docs build
+- reconcile origin/master (v0.185.0, 8fd6a0de1) and refresh Living Spec attestations
+- *(govern)* re-record canonical spec reviews after v0.185.0 Dockerfile pin ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(managed)* pin Dockerfile.decapod to v0.185.0 ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(govern)* record post-merge v0.185.0 canonical spec reviews ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 VALIDATION.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 SEMANTICS.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 SECURITY.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 README.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 OPERATIONS.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 INTERFACES.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 INTENT.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 ARCHITECTURE.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge v0.185.0 .manifest.json projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- Merge origin/master (8fd6a0de1, v0.185.0) into cloud-mfa-2042 ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(govern)* record final post-merge canonical spec reviews ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge VALIDATION.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge SEMANTICS.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge SECURITY.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge README.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge OPERATIONS.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge INTERFACES.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge INTENT.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge ARCHITECTURE.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh post-merge .manifest.json projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- Merge origin/master into cloud-mfa-2042 ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(gov)* record final spec reviews against refreshed projections ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh .manifest.json projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh VALIDATION.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh SEMANTICS.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh README.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh INTENT.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh SECURITY.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh OPERATIONS.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh INTERFACES.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* refresh ARCHITECTURE.md projection ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* document Cloud MFA key custody and redaction boundaries ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* document Cloud MFA setup and resumption operations ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* document Cloud MFA interfaces and diagnostic contracts ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(specs)* document Cloud MFA handoff and AAL2 refresh architecture ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(cloud)* add admin MFA handoff redaction and AAL2 resumption proof ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(cloud)* add E2E MFA browser handoff, AAL2 refresh, and todo resume proofs ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(gov)* record approved plan, trajectory, and claims ([#2042](https://github.com/DecapodLabs/decapod/pull/2042))
+- *(governance)* bind Living Spec reviews after integrating PR #2334
+- Merge origin/master (PR #2334) and refresh Living Spec attestations
+- *(governance)* bind Living Spec reviews for signed v0.182.6 (#166/#168/#2277)
+- *(specs)* refresh .manifest.json for signed v0.182.6
+- *(specs)* refresh SEMANTICS.md attestation for signed v0.182.6
+- *(specs)* refresh SECURITY.md attestation for signed v0.182.6
+- *(specs)* refresh specs README.md attestation for signed v0.182.6
+- *(specs)* refresh OPERATIONS.md attestation for signed v0.182.6
+- *(specs)* refresh VALIDATION.md attestation for signed v0.182.6
+- *(specs)* refresh INTERFACES.md attestation for signed v0.182.6
+- *(specs)* refresh ARCHITECTURE.md attestation for signed v0.182.6
+- *(specs)* refresh INTENT.md attestation for signed v0.182.6
+- *(managed)* refresh Dockerfile.decapod pin for signed v0.182.6
+- *(config)* reconcile reviewed_sources_digest for v0.182.6
+- Merge origin/master (release v0.182.6)
+- *(governance)* bind Living Spec reviews after integrating PR #2327
+- Merge origin/master (PR #2327) and refresh Living Spec attestations
+- *(governance)* bind Living Spec reviews for signed v0.182.5 (#166/#168/#2277)
+- *(specs)* refresh .manifest.json for signed v0.182.5
+- *(specs)* refresh SEMANTICS.md generated attestation
+- *(specs)* refresh SECURITY.md generated attestation
+- *(specs)* refresh specs README.md generated attestation
+- *(specs)* refresh OPERATIONS.md generated attestation
+- *(specs)* document dactyl-db 0.26.0 qualification test coverage in VALIDATION.md
+- *(specs)* document #166/#168 portable error codes and qualification contract in INTERFACES.md
+- *(specs)* document dactyl-db 0.26.0 pin and #166/#168 error wiring in ARCHITECTURE.md
+- *(specs)* document dactyl-db 0.26.0 consumer qualification intent (#166/#168/#2277)
+- *(managed)* refresh Dockerfile.decapod pin for signed v0.182.5
+- *(dactyl)* add CLI/RPC consumer qualification suite for dactyl-db 0.26.0 (#166/#168/#2277)
+- *(deps)* pin dactyl-db =0.26.0 and crates.io SHA-256 in release dependency policy
+- *(config)* reconcile reviewed_sources_digest for dactyl-db 0.26.0
+- *(bazel)* sync MODULE.bazel.lock for dactyl-db 0.26.0 and v0.182.5
+- *(deps)* lock dactyl-db 0.26.0 from crates.io (#166/#168)
+- *(deps)* bump dactyl-db to =0.26.0 (#166/#168/#2277)
+- *(governance)* initialize checkpointed PR governance journal for dactyl-db 0.26.0 qualification ([#2277](https://github.com/DecapodLabs/decapod/pull/2277))
+
 ## [0.187.0](https://github.com/DecapodLabs/decapod/compare/v0.186.1...v0.187.0) - 2026-12-12
 
 ### Added

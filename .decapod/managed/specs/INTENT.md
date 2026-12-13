@@ -5,6 +5,14 @@ Ensures every allowlisted `observe.*` RPC (`observe.specs`, `observe.timeline`, 
 - **Bypass Local startup & RPC trace appends (`src/decapod/lib.rs`)**: Routes allowlisted non-HTTP `Command::Rpc` `observe.*` requests directly to `run_rpc_command` after read-only `load_project_config_if_present` validation (bypassing `ensure_storage_dir`, startup migrations, worktree pruning, and agent presence clock-in) and guards both success and error `trace::append_trace` calls so neither normal nor refused observation RPCs create or append `.decapod/data/traces.jsonl`.
 - **Physically zero-write live-WAL SQLite snapshot reads (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`, `src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/projection_budget.rs`, `src/decapod/core/telemetry.rs`)**: Eliminates SQLite WAL reader-mark mutations at `decapod.db-shm` offset 104 and `.lock` sidecar creation by acquiring an optional `O_RDONLY` shared lock only when `decapod.db.lock` already exists, copying `decapod.db` plus any active `-wal`/`-journal` sidecars into a private temporary directory, replaying/checkpointing only the temporary copy, and opening the snapshot through Dactyl's `AccessMode::ReadOnly` + `PRAGMA query_only = ON`. Live uncheckpointed WAL events remain visible while every repository file stays byte-identical.
 
+## Dactyl v0.26.0 Consumer Qualification and Portable `#166`/`#168` Error Handling (`#2277` Phase 3)
+
+Upgrades Decapod's pinned storage transport to `dactyl-db = "=0.26.0"` (crates.io SHA-256 `bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`) and qualifies the `#166`/`#168` relation, cursor, snapshot, and reference consumer contract end-to-end through Decapod's real CLI and RPC surfaces (`decapod todo`, `decapod data federation`, `decapod observe supervisory`, `decapod rpc`):
+
+- **Coherent read-only snapshot parity**: Consumes `dactyl-db 0.26.0`'s SQLite `BEGIN DEFERRED` + `ReadSnapshotGuard` wrapping on read-only `Connection::atomic()` batches via `DactylBridge::open_local(..., AccessMode::ReadOnly)` so multi-statement local reads never observe torn state across concurrent paired Decapod mutations.
+- **Typed portable `#166`/`#168` transport refusals**: Maps all 12 portable Cloud capability, cursor, snapshot, generation, and reference error codes (`capability_unsupported`, `stale_cursor`, `cursor_expired`, `cursor_version_mismatch`, `cursor_scope_mismatch`, `snapshot_changed`, `snapshot_stale`, `generation_mismatch`, `reference_not_found`, `reference_redacted`, `reference_expired`, `reference_digest_mismatch`) plus `receipt_cursor_mismatch` cleanly across `CloudAuthErrorCode`, `cloud_client::diagnostic_for_status_code`, `cloud_proof::map_dactyl_control_error`, `rpc::classify_failure`, and `lib.rs::classify_decapod_error_for_rpc` with zero raw SQL/HTTP workaround advice and zero silent fallback to local SQLite.
+- **Honest verification boundary**: Explicitly separates verified Local Decapod CLI/RPC consumer execution and deterministic transport refusal proofs (`tests/dactyl_consumer_qualification_166_168.rs`) from live hosted Decapod Cloud / Propodus remote `/batch`, cursor, snapshot, and reference round-trips, which remain pending live hosted deployment.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1716,16 +1724,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 703 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (307), `tests/` (322)
-- Core modules: 169 | Workflows: 10 | Integration targets: 204
+- Tracked significant codebase files: 705 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (308), `tests/` (323)
+- Core modules: 170 | Workflows: 10 | Integration targets: 205
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d179a9f4d3a25dcfb95bf892997d9547376802c16c8b3d0db50bcbc368b3638f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
+- Repository signal fingerprint: `ec1884716b4180574a9a719441136f6e10e7f571f338804c927dd1988258168a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
