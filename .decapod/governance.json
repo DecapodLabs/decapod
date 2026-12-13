@@ -1456,6 +1456,11 @@
       "id": "cp-2383-afc4fa0b12e5-reconcile",
       "summary": "Reconcile accepted master for #2383 against accepted master afc4fa0b12e5",
       "input_digest": "sha256:3c2d7cdd7fa529a7eeb3b746f8b80fa24f72705a363d2f55d7f39abf451f3d35"
+    },
+    {
+      "id": "cp-2383-afc4fa0b12e5-bind-specs",
+      "summary": "Bind reviewed specifications for #2383 against accepted master afc4fa0b12e5",
+      "input_digest": "sha256:51015dcc6ff17bf4016c76833da5a244ff457b735e266d88eb0078ee497387ca"
     }
   ],
   "intents": {
@@ -1503,34 +1508,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented core::evidence_query allowlisted AST, #2277/#2239 semantic entity/relation descriptors, deterministic read-only snapshot/cursor replay engine, and RPC integration (#2050).",
-          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
-          "spec_material_hash": "bfea11948214be2b56f611a6a4f9dbd352d1616669b12f8bb117873d83abe136"
+          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
+          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
+          "spec_material_hash": "7d527e75e269910ad03fd468b2fad777cf477764eb182b7cbc8738bda818848e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod.evidence-query-plan.v1 / decapod.evidence-query-result.v1 schemas, context.evidence.query RPC op, optional context.resolve evidence_plan/evidence_query fields, and verification suites (#2050).",
-          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
-          "spec_material_hash": "210ea1bb5d129b703c1651a828771be72fdb7adbaee29bc0684881a2b1fe775c"
+          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
+          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
+          "spec_material_hash": "af462b136d807e270558b36065b320ae78b00c7eaf5f31a788e0ed22e9b46a43"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Issue #2050 introduces strictly read-only in-process retrieval over existing projections with zero new daemons, databases, deployment services, or operational runbook procedures.",
-          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
+          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed AST admission, rejection of unknown operators/SQL escapes/unbounded limits/mutating intents, per-node non-reachability authorization checks, revoked-grant redaction, and stale-replay invalidation (#2050).",
-          "reviewed_code_fingerprint": "7561db5d988a487d3ac9cd38cfeea7b85d999fad0b921c0b47af0cea8c4e86a1",
-          "reviewed_diff_fingerprint": "d08a5103effa9306ee70fc2f96a3597faec31c15269ba1b955bd09b717b0cd26",
-          "spec_material_hash": "29c2475a2036ff7c7fadf7b5396474c065ef91cd4a31ecc8365ba298d4d3d7f5"
+          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
+          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
+          "spec_material_hash": "ff3c9aeb6c240dc619c5e5ee4e64e199d8e75f368c2cdec7c343702bb5bb773e"
         }
       ],
       "state": "APPROVED",
@@ -1541,7 +1546,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796974327Z"
+      "updated_at": "1797192411Z"
     },
     "trajectory": {
       "active_boundaries": [
