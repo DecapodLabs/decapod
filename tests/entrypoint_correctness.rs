@@ -496,6 +496,9 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
             "Linked session fixture",
         ],
     );
+    let mut cfg = fs::read_to_string(repo.join(".decapod/config.toml")).unwrap();
+    cfg.push_str("\n[workspace]\nmin_free_bytes = 1\n");
+    fs::write(repo.join(".decapod/config.toml"), cfg).unwrap();
     git(&["add", "-A"]);
     git(&["commit", "-m", "Session fixture baseline"]);
     git(&["init", "--bare", origin.to_str().unwrap()]);
@@ -519,11 +522,13 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
         .unwrap();
         let checkout = std::path::PathBuf::from(workspace["worktree_path"].as_str().unwrap());
         assert!(workspace["can_work"].as_bool().unwrap());
-        invoke(&checkout, &["session", "acquire"]);
-        (id, checkout)
+        let session = invoke(&checkout, &["session", "acquire"]);
+        let password = extract_password(&String::from_utf8(session).unwrap()).unwrap();
+        (id, checkout, password)
     };
-    let (expired_id, expired_checkout) = create_checkout("Task with expired checkout session");
-    let (peer_id, peer_checkout) = create_checkout("Task with active peer checkout session");
+    let (expired_id, expired_checkout, password) =
+        create_checkout("Task with expired checkout session");
+    let (peer_id, peer_checkout, _) = create_checkout("Task with active peer checkout session");
     assert_ne!(expired_checkout, peer_checkout);
 
     let owner = |id| {
@@ -549,6 +554,107 @@ fn test_expired_linked_session_preserves_other_worktree_custody() {
         .join(format!("{actor}.json"));
     let mut session: serde_json::Value =
         serde_json::from_slice(&fs::read(&expired_session_path).unwrap()).unwrap();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let short_deadline = now + 120;
+    session["expires_at_epoch_secs"] = serde_json::json!(short_deadline);
+    fs::write(&expired_session_path, serde_json::to_vec(&session).unwrap()).unwrap();
+
+    // Exercise a short authenticated session paired with a longer 7,500s heartbeat.
+    let mut authenticated = env.to_vec();
+    authenticated.push(("DECAPOD_SESSION_PASSWORD", &password));
+    let heartbeat = run_raw(
+        &expired_checkout,
+        &[
+            "todo",
+            "renew",
+            "--id",
+            &expired_id,
+            "--heartbeat",
+            "--lease-seconds",
+            "7500",
+            "--format",
+            "json",
+        ],
+        &authenticated,
+    );
+    assert!(
+        heartbeat.status.success(),
+        "short-session fixture heartbeat failed: {}",
+        String::from_utf8_lossy(&heartbeat.stderr)
+    );
+    let heartbeat_json: serde_json::Value =
+        serde_json::from_slice(&heartbeat.stdout).expect("structured heartbeat json");
+    let heartbeat_horizon = &heartbeat_json["result"]["usable_horizon"];
+    assert_eq!(heartbeat_horizon["expires_at_epoch_secs"], short_deadline);
+    assert_eq!(heartbeat_horizon["limiting_deadline"], "session");
+    assert_eq!(
+        heartbeat_horizon["session_expires_at_epoch_secs"],
+        short_deadline
+    );
+    assert!(
+        heartbeat_horizon["task_lease_expires_at_epoch_secs"]
+            .as_u64()
+            .unwrap()
+            > short_deadline
+    );
+
+    let diagnostic = |credentials: &[(&str, &str)]| -> serde_json::Value {
+        let observed = run_raw(
+            &expired_checkout,
+            &[
+                "workspace",
+                "diagnose",
+                "--offline",
+                "--json",
+                "--operation",
+                "workspace.authoring",
+            ],
+            credentials,
+        );
+        serde_json::from_slice(&observed.stdout).expect("structured workspace diagnosis")
+    };
+    let observed = diagnostic(&authenticated);
+    assert_eq!(observed["active_todo"]["task_id"], expired_id);
+    let horizon = &observed["active_todo"]["usable_horizon"];
+    assert_eq!(horizon["expires_at_epoch_secs"], short_deadline);
+    assert_eq!(horizon["limiting_deadline"], "session");
+    let backend_deadline = observed["active_todo"]["lease_expires_at"]
+        .as_str()
+        .unwrap();
+    let backend_deadline_secs =
+        decapod::core::fleet_coord::parse_epoch_z(backend_deadline).unwrap();
+    assert!(backend_deadline_secs > short_deadline);
+
+    // Negative control: wrong session password must not observe session timing.
+    let mut wrong_password = env.to_vec();
+    wrong_password.push(("DECAPOD_SESSION_PASSWORD", "not-the-fixture-password"));
+    assert!(diagnostic(&wrong_password)["active_todo"]["usable_horizon"].is_null());
+
+    // Controlled session transition: renewing the active checkout session extends
+    // the effective usable horizon to the task lease without dropping custody.
+    let renewed = run_raw(
+        &expired_checkout,
+        &["session", "renew", "--format", "json"],
+        &authenticated,
+    );
+    assert!(
+        renewed.status.success(),
+        "controlled session renew failed: {}",
+        String::from_utf8_lossy(&renewed.stderr)
+    );
+    let restored = diagnostic(&authenticated);
+    let restored_horizon = &restored["active_todo"]["usable_horizon"];
+    assert_eq!(restored_horizon["limiting_deadline"], "task_lease");
+    assert_eq!(
+        restored_horizon["expires_at_epoch_secs"],
+        backend_deadline_secs
+    );
+    assert_eq!(owner(&expired_id), actor);
+    assert_eq!(owner(&peer_id), actor);
+
     session["expires_at_epoch_secs"] = serde_json::json!(0);
     let expired_record = serde_json::to_vec(&session).unwrap();
     let legacy_sessions = expired_checkout.join(".decapod/managed/sessions");

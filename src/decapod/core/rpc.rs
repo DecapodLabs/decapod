@@ -459,6 +459,63 @@ pub struct CounterexampleEvaluateParams {
     pub include_sarif: bool,
 }
 
+/// Parameters for offline `verify.lane.capabilities` discovery (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VerifyLaneCapabilitiesParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<crate::core::deterministic_verification::VerificationLaneConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_platform: Option<String>,
+}
+
+/// Parameters for bounded `verify.lane.run` adjudication and canonical persistence (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneRunParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<crate::core::deterministic_verification::VerificationLaneConfig>,
+    pub obligation: crate::core::deterministic_verification::VerificationObligation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation: Option<crate::core::deterministic_verification::VerificationRunnerObservation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_input: Option<crate::core::deterministic_verification::ProviderRunInput>,
+    #[serde(default = "default_verify_lane_persist")]
+    pub persist: bool,
+}
+
+fn default_verify_lane_persist() -> bool {
+    true
+}
+
+/// Parameters for read-only `verify.lane.inspect` canonical evidence inspection (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VerifyLaneInspectParams {
+    #[serde(default)]
+    pub filter: crate::core::deterministic_verification::VerificationInspectFilter,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_context:
+        Option<crate::core::deterministic_verification::CurrentVerificationContext>,
+}
+
+/// Parameters for read-only `verify.lane.replay` deterministic replay verification (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneReplayParams {
+    pub evidence_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replay_observation:
+        Option<crate::core::deterministic_verification::VerificationRunnerObservation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_context:
+        Option<crate::core::deterministic_verification::CurrentVerificationContext>,
+}
+
 /// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -1721,6 +1778,38 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "verify.lane.capabilities".to_string(),
+                description:
+                    "Offline capability discovery for optional pinned deterministic verification providers (Anneal/Tear) without altering ordinary validate (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.run".to_string(),
+                description:
+                    "Adjudicate and persist a bounded deterministic verification obligation under the 6-class non-collapsing assurance taxonomy (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "verify.lane.inspect".to_string(),
+                description:
+                    "Inspect canonical deterministic verification-lane evidence with digest integrity and dependency invalidation checks (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.replay".to_string(),
+                description:
+                    "Verify deterministic replayability of persisted verification-lane evidence separating reproducibility from correctness (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
                 stability: "stable".to_string(),
@@ -1746,6 +1835,14 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                         .to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.reconcile".to_string(),
+                description:
+                    "Preview or recover managed spec projection and governance conflicts against the accepted base"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "medium".to_string(),
             },
             Capability {
                 name: "eval.gate".to_string(),
@@ -1984,6 +2081,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             Capability {
                 name: "observe.supervisory".to_string(),
                 description: "Read-only supervisory re-entry revision-relative decision/assumption/obligation/proof delta and P0-hygienic bounded actionable human dependencies (#2053, #2054)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.evidence_ref".to_string(),
+                description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution with fail-closed scope/authority checks (#2127)".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
@@ -2371,6 +2474,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "outcome_unknown",
+            "cloud_outcome_unknown",
             "unknown_mutation_outcome",
             "restart_required",
             "unknown_outcome",
@@ -2378,9 +2482,18 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "cancelled_unknown_outcome",
             "idempotency_in_progress",
             "idempotency_conflict",
+            "proof_observation_unrecorded",
+            "proof_evidence_unreconciled",
         ],
-    ) || contains_any(&msg_lc, &["outcome is unknown", "uncertain write"])
-    {
+    ) || contains_any(
+        &msg_lc,
+        &[
+            "outcome is unknown",
+            "uncertain write",
+            "proof_observation_unrecorded",
+            "cloud_outcome_unknown",
+        ],
+    ) {
         return FailureClass::UnknownOutcome;
     }
 
@@ -2442,6 +2555,8 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "signup_required",
             "entitlement_denied",
             "read_only_session_denied",
+            "cursor_scope_mismatch",
+            "reference_redacted",
         ],
     ) || contains_any(
         &msg_lc,
@@ -2495,6 +2610,14 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "policy_snapshot_stale",
             "validation_history_task_stale",
             "constitutional_awareness_stale",
+            "stale_cursor",
+            "cursor_expired",
+            "cursor_version_mismatch",
+            "snapshot_changed",
+            "snapshot_stale",
+            "generation_mismatch",
+            "receipt_cursor_mismatch",
+            "reference_expired",
         ],
     ) || contains_any(
         &msg_lc,
@@ -2542,6 +2665,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "proof_hook_failed",
             "missing_proof",
             "mandate_violation",
+            "reference_digest_mismatch",
         ],
     ) {
         return FailureClass::FailedProof;
@@ -2645,6 +2769,9 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "action.matrix"
                 | "action.status"
                 | "action.audit"
+                | "verify.lane.capabilities"
+                | "verify.lane.inspect"
+                | "verify.lane.replay"
                 | "cloud.orgs"
         )
 }

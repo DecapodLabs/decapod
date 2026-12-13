@@ -253,6 +253,27 @@ pub(crate) enum WorkspaceCommand {
         #[clap(long)]
         json: bool,
     },
+    /// Preview or deterministically recover managed spec projection and governance conflicts against the accepted base (#2108)
+    Reconcile {
+        /// Preview reconciliation conflicts without mutating Git objects, index, or working tree (default unless --apply is set)
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Apply deterministic projection-only reconciliation against the accepted base
+        #[clap(long)]
+        apply: bool,
+        /// Record a governed merge checkpoint and create the merge commit after --apply succeeds
+        #[clap(long, requires = "apply")]
+        commit: bool,
+        /// Explicit base branch or ref to reconcile against (defaults to configured repo base branch)
+        #[clap(long = "base-branch")]
+        base_branch: Option<String>,
+        /// Optional explicit checkpoint ID to use with --commit
+        #[clap(long = "checkpoint-id", requires = "commit")]
+        checkpoint_id: Option<String>,
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3664,12 +3685,30 @@ pub(crate) enum ObserveCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
-    /// Read-only validation-plan applicability, requirement coverage, and joint checks (#1730)
+    /// Read-only validation-plan applicability, requirement coverage, and joint checks (#1730, #2239)
     ValidationPlan {
         #[clap(short, long)]
         dir: Option<PathBuf>,
         #[clap(long = "require")]
         accepted_requirements: Vec<String>,
+        #[clap(long)]
+        subject_sha: Option<String>,
+        #[clap(long)]
+        expected_repo_id: Option<String>,
+        #[clap(long)]
+        expected_task_id: Option<String>,
+        #[clap(long)]
+        expected_policy_revision: Option<String>,
+        #[clap(long)]
+        expected_custody_holder: Option<String>,
+        #[clap(long)]
+        expected_lease_generation: Option<i64>,
+        #[clap(long)]
+        expected_grant_ref: Option<String>,
+        #[clap(long)]
+        backend_profile: Option<String>,
+        #[clap(long)]
+        schema_version: Option<String>,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
@@ -3735,6 +3774,39 @@ pub(crate) enum ObserveCommand {
         #[clap(long, default_value_t = 0)]
         offset: usize,
         #[clap(long, default_value_t = 64)]
+        limit: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Read-only bounded logical evidence reference and historical accepted-branch revision resolution (#2127)
+    EvidenceRef {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        kind: Option<String>,
+        #[clap(long)]
+        subject_id: Option<String>,
+        #[clap(long)]
+        repo_id: Option<String>,
+        #[clap(long)]
+        scope: Option<String>,
+        #[clap(long)]
+        revision: Option<String>,
+        #[clap(long)]
+        digest: Option<String>,
+        #[clap(long)]
+        expected_ref: Option<String>,
+        #[clap(long)]
+        purpose: Option<String>,
+        #[clap(long)]
+        max_bytes: Option<usize>,
+        #[clap(long)]
+        include_excerpt: bool,
+        #[clap(long, default_value_t = true)]
+        include_relations: bool,
+        #[clap(long)]
+        list_available: bool,
+        #[clap(long, default_value_t = 32)]
         limit: usize,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
@@ -4155,6 +4227,12 @@ pub enum ProofSubCommand {
     },
     /// Show proof configuration and results
     List,
+    /// Reconcile executed proof observations from the verification journal into authoritative health evidence
+    Reconcile {
+        /// Optional specific operation/event ID to reconcile
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]
