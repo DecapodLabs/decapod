@@ -1,5 +1,29 @@
 # Operations
 
+## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
+
+- **Zero-impact local-first default**: Repositories without explicit verification-lane configuration experience zero change to `decapod init`, `decapod validate`, CI discovery, or release readiness. `decapod qa verify lane capabilities --json` (and RPC `verify.lane.capabilities`) executes completely offline with live adapter probes (`anneal_pilot::discover_anneal_capability`, `tear_pilot::discover_tear_capability`), performs no tool installation, creates no database on unconfigured repos, and reports `ordinary_validate_impact = "none"` and `grants_validation_or_release_readiness = false`.
+- **Running live provider obligations, inspecting evidence, and replaying counterexamples**:
+  - Run `decapod qa verify lane run --obligation <obligation.json> --provider-input <provider_input.json> --json` (or RPC `verify.lane.run` with `provider_input`) to execute live Anomaly Tear custody exploration (`tear_custody`, running in disposable `TempDir` SQLite stores with zero mutation to `.decapod/data` or repo checkouts) or ingest/adjudicate a Google Anneal Receipt Schema v3 (`anneal_receipt_v3`), persisting canonical `VerificationEvidenceRecord` entries into `.decapod/data/decapod.db` (`events::VERIFICATION`).
+  - Inspect persisted records and live drift applicability with `decapod qa verify lane inspect [--evidence-id <id>] [--provider anneal|tear] [--context <current_context.json>] --json` (or RPC `verify.lane.inspect`).
+  - Deterministically reproduce persisted Tear `tpbt1_decapod_` counterexamples in a fresh isolated disposable store with `decapod qa verify lane replay --evidence-id <id> --json` (or RPC `verify.lane.replay`).
+- **Host/pilot qualification boundaries & verification commands**: Google Anneal remains `advisory_experimental_only` on non-`x86_64-unknown-linux-gnu` hosts (`aarch64-apple-darwin` fails closed honestly without fabricating live Lean runs; synthetic qualification exercises `#1907`'s `CapacityAccountingState::conservation_holds`). Anomaly Tear CLI external binary discovery probes only an explicit pinned path or `PATH` for `tear 0.3.1` with zero auto-download, while in-process Ring 3 custody exploration runs cleanly via `cargo test --lib deterministic_verification`, `cargo test --lib anneal_pilot`, `cargo test --lib tear_pilot`, `cargo test --lib proof::tests`, `cargo test --lib verify::tests`, `cargo test --lib interop::tests`, and `cargo test --test concurrency_state_machine_2174`.
+
+## Zero-Write Read-Only Observation Over Live WAL Repositories (#2247)
+
+- **Safe inspection on cold, warm, and active-WAL Local checkouts**: Running `decapod observe <subcommand>`, `decapod rpc --op observe.*`, `decapod rpc --stdin` (or loopback HTTP observation RPCs), or `execute_library_rpc("observe.*")` never creates `.decapod/data/`, runs repository migrations, mutates `decapod.db-shm` reader-mark bytes, creates `decapod.db.lock`, prunes worktree config, updates agent presence, or appends `.decapod/data/traces.jsonl`. Live uncheckpointed WAL commits are read from an ephemeral private temp snapshot copy (`TempDir`) that is removed automatically when the query completes.
+
+## Recovering Managed Spec Projection Conflicts After an Accepted Merge (#2108)
+
+- **Preview before mutating**: Inside a claimed isolated worktree, run `decapod workspace reconcile --dry-run --json` (or RPC `workspace.reconcile` with `{"dry_run": true}`) after fetching the updated accepted base. Preview leaves Git objects, the index, and the working tree untouched and classifies every conflicting path by family (`managed_spec_projection`, `authored_spec_review`, `managed_spec_manifest`, `governance_lineage`, `reviewed_configuration`, `source_conflict`).
+- **Deterministic projection-only recovery**: When preview reports `status = "recoverable_projection_only"`, run `decapod workspace reconcile --apply --commit --json` (or omit `--commit` to inspect staged changes with `MERGE_HEAD` active before recording a checkpoint and committing). Recovery replays `governance_document::reconcile_merge` and `project_specs::refresh_specs_from_codebase`, retains both branches' authored prose and signed parent commits, reports each step in `completed_steps` (and failed-step context if interrupted by contention), and surfaces any post-merge `STALE_SPEC_REVIEW` / `SPEC_REVIEW_REQUIRED` obligation.
+- **Post-reconciliation completion**: Re-review affected canonical specs against the current merged bytes via `decapod govern plan review-spec`, record a checkpoint and commit `.decapod/governance.json`, and run `decapod validate` against the exact new candidate head and accepted base before publication. When preview reports `manual_resolution_required` or `RECONCILE_BASE_ADVANCED`, resolve overlapping authored text, reviewed configuration drift, or source conflicts explicitly and re-preview.
+
+## Renewing Hosted Leases Safely Without Unbound Cloud Calls (#2336)
+
+- **Bind workspace custody before renewing or heartbeating**: In `[repo].backend = "cloud"` repositories, run `decapod workspace ensure` to establish a machine-scoped local custody record before calling `decapod todo renew [--heartbeat]`. Renewing or heartbeating without a matching local custody binding immediately fails closed with `CLOUD_CUSTODY_UNBOUND` before contacting Cloud, constructing a hosted task store, or creating `.decapod/data/decapod.db`.
+- **Reproducing the boundary check**: Run `cargo test --locked --test cloud_cli_boundary -- --test-threads=1` to verify deterministic `CLOUD_CUSTODY_UNBOUND` rejection for unbound and mismatched renewals/heartbeats alongside live Cloud authentication enforcement when a compatible binding is present.
+
 ## Inspecting Claim Health Read-Only via CLI and RPC (#2194)
 
 - **Machine-native read-only inspection**: Run `decapod govern health inspect --id <id> [--scope <scope>]` / `decapod rpc --op health.inspect --params '{"id":"<id>"}'` or `decapod govern health list [--after <id>] [--kind <kind>] [--state <state>] [--subject <subject>] [--scope <scope>] [--limit <1..=64>]` / `decapod rpc --op health.list --params '{...}'` to evaluate current proof-derived claim health inside one read-only SQLite snapshot without touching `health_cache`, creating tables, or acquiring write custody.
@@ -18,7 +42,16 @@
 
 - **Inspect physical storage & amplification**: Run `decapod workspace storage --json` (or RPC `workspace.storage`) to inspect allocated physical bytes (`blocks * 512`), apparent vs shared/COW bytes, hardlink deduplication, and all nine #2035 categories without modifying repository state.
 - **Inspect and apply post-merge reclamation**: Run `decapod workspace gc --dry-run --json --legacy-plan` to preview eligible merged workspaces, finished `BuildScratch` directories, preserved safety-gated workspaces, and pre-receipt `LegacyUnverified` directories with operator review steps (no receipts are forged). Run `decapod workspace gc --apply --include-scratch [--before YYYY-MM-DD]` to execute verified reclamation with digest-bound Dactyl `0.24.0` `CleanupEffectReceipt` records and Propodus `#299` Cloud custody reconciliation.
-- **Bounded daemonless maintenance**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode.
+- **Bounded daemonless maintenance & capacity refusal triage (`#2319`)**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode. When `admit_new_workspace` refuses admission after bounded GC, inspect `gc_outcome` and `retry_disposition` in the refusal error or `diagnostics=` JSON: `retry_after_gc_budget_exhausted`, `retry_after_gc_error`, `retry_after_gc_debounced`, and `retry_after_partial_reclamation` indicate recoverable admission via retry or `decapod workspace prune`, whereas `manual_action_required` with `gc_outcome=no_eligible_work` and `gc_skipped_reasons` indicates genuinely live/protected workspaces that require merging, completion, or policy adjustment.
+
+## Linked workspace capacity
+
+Local linked checkout admission uses the task resolved from the assigned
+authoring scope as its workstream key. Newly registered checkouts carry that
+same key, so subsequent allocations for the task account for existing physical
+checkout bytes. Existing resources with no authenticated workstream association
+have no task attribution. Cloud and standalone container allocation use their
+existing custody entry points.
 
 ## Building and Auditing Documentation (`#1977`, `#1978`, `#1995`)
 
@@ -241,6 +274,13 @@ claims protect local clones as well as registered worktrees. Container recovery
 uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
+
+Checkout retirement preserves populated or unreadable checkout-local governance
+stores, any database sidecars, and nested managed workspaces. The collector
+checks again immediately before removal. An empty state directory, a zero-byte
+placeholder, and a verified pristine SQLite shell remain eligible when the
+checkout passes the existing ownership, integration and quiescence checks.
+Cloud retirement preserves any checkout-local database file without opening it.
 
 ## Validation and publication
 
@@ -604,8 +644,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (303 files), `tests/` (321 files)
+- Repository signal fingerprint: `ad58f4fab8ca20c9954e6a0437520fdf6673e6a6f29a95b8651d39226482dd14`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -661,8 +701,41 @@ gives the bounded collector one opportunity under pressure. The reserve
 automatically scales with the volume. An explicit committed disk floor,
 including zero, continues to control the allocation.
 
+### Integration evidence for historical standalone workspaces
+
+The existing collector verifies an authenticated merged pull request against
+its local accepted base. When the source and integration commits are in
+separate Git object stores, the clone's fork must be an ancestor of both
+the checkout and the authenticated integration. For a squash or rebase,
+each changed path must match the integration tree by type, mode, and
+object ID. Reclamation also requires ownership, current custody,
+quiescence, and a clean checkout.
+
 ## Operating autonomous repository contract transitions and dual-root verification (#2294, #1949)
 
 - **Zero ceremonial prompts in validation:** `decapod validate` adjudicates `repo.pr-readiness.v1` transitions deterministically without launching loopback WebAuthn listeners or pausing for Touch ID, passkey, or manual maintainer approval ceremonies.
 - **Dual-root diagnostics:** When Layer B triggers `DualRootRequired`, Pass 1 writes private diagnostics to `<evidence_dir>/dual-root-base-{N}.{stdout,stderr,diagnostic.json}` recording `accepted_base_sha`, `overlaid_paths`, `overlay_package_json_scripts`, exit code, and termination before Pass 2 executes `native-{N}` checks.
 - **Autonomous remediation loop:** On `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`, `PROOF_PROFILE_RECONCILIATION_REQUIRED`, `STALE_COMMAND_CONTRACT`, or `ACCEPTED_BASE_VERIFIER_FAILED`, agents reconcile digests, restore weakened obligations, or fix candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`.
+
+### Rust validation worker scratch custody
+
+A Rust worker binds its actual target directory to a fresh ownership
+record when the authoritative lifecycle store is available. The finished
+worker marks that generation eligible. The ordinary workspace collector
+verifies identity, removes the owned compiler output, and records the
+cleanup receipt. A worker with no initialized store uses fresh temporary
+storage scoped to the invocation.
+### Standalone index recovery during retirement
+
+The collector may retire an owned standalone clone with a staged-delete
+and untracked overlap when it can verify the exact integrated checkout.
+All deleted paths must have the same on-disk files, modes and Git objects
+as the verified commit, and all other tracked files must also match.
+It checks that there is no active local process or unfinished Git
+operation, retains the original index in private proof storage, and
+binds its digest into the reclaim receipt. An ambiguous or unverified
+checkout remains available for recovery.
+
+Reclamation depends on Git reading the selected checkout's own repository
+and index. Inherited Git overrides preserve all resources until collection
+can inspect the checkout directly.

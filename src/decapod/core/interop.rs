@@ -233,6 +233,12 @@ rpc_catalog![
         description: "Measure physical byte accounting, storage amplification, and category breakdown",
     },
     OpMeta {
+        op: "workspace.reconcile",
+        read_only: false,
+        session_required: true,
+        description: "Preview or recover managed spec projection and governance conflicts against the accepted base",
+    },
+    OpMeta {
         op: "todo.add",
         read_only: false,
         session_required: true,
@@ -729,6 +735,30 @@ rpc_catalog![
         read_only: false,
         session_required: false,
         description: "Inspect, request, apply, and cancel cloud organization tenant upgrades via AccountOperation::OrgUpgrades",
+    },
+    OpMeta {
+        op: "verify.lane.capabilities",
+        read_only: true,
+        session_required: false,
+        description: "Offline capability discovery for optional pinned deterministic verification providers (Anneal/Tear) with zero network install or ordinary validate impact (#2380)",
+    },
+    OpMeta {
+        op: "verify.lane.run",
+        read_only: false,
+        session_required: false,
+        description: "Adjudicate and persist a bounded deterministic verification obligation into canonical decapod.db verification events under the 6-class non-collapsing assurance taxonomy (#2380)",
+    },
+    OpMeta {
+        op: "verify.lane.inspect",
+        read_only: true,
+        session_required: false,
+        description: "Inspect canonical deterministic verification-lane evidence records with digest integrity and optional dependency-invalidation applicability checks (#2380)",
+    },
+    OpMeta {
+        op: "verify.lane.replay",
+        read_only: true,
+        session_required: false,
+        description: "Verify deterministic replayability of persisted verification-lane evidence while separating reproducibility from behavioral correctness and never granting release readiness (#2380)",
     },
 ];
 
