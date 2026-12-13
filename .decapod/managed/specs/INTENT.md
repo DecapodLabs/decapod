@@ -58,6 +58,14 @@ Provides a deterministic, non-interactive execution contract so unattended hosts
 - **Typed escalation envelopes & distinct exit code (`decapod.headless-escalation.v1`, exit code `42`)**: When bounded reflection (`govern plan reflect`, `infer orientation --reflection`, or `rpc --op mentor.obligations`) reaches a `human_decision` or `blocked` disposition under headless mode, Decapod emits a deterministic machine-readable JSON escalation envelope carrying immutable `decision_id`, `blocker_id`, `resume_handle`, `subject`, `required_authority` (`self_authorization_permitted: false`), `human_action_required`, `completion_proven: false`, and `contains_cli_admin_noise: false`, and exits with code `42` (distinct from generic error `1` and success `0`) while preserving non-headless exit codes and payloads unchanged.
 - **P0 `#1949/#2294` hygiene & durable cold resume**: Enforces `contains_cli_admin_noise` filtering so headless escalation payloads never emit human-facing Decapod CLI commands, raw env vars, operator impersonation instructions, or manual receipt-ID relay text; supports cold-process readback (`govern plan reflect --status`) and durable resumption to `proceed` once independent policy or plan authority arrives.
 
+## Deterministic Single-Shot Lifecycle Boundary for Non-Native Runtimes (#2273)
+
+Extends the cooperative host adapter (`src/decapod/core/interop/native_boundary.rs`, `decapod.native-boundary.v1`, invoked via `decapod infer boundary --input <json>`) with three deterministic, single-shot JSON-in / JSON-out lifecycle composition variants so external harnesses can administer routine Decapod lifecycle steps around model turns without LLM CLI ceremony, new policy engines, or weakened per-effect controls:
+
+- **Fail-closed run initialization (`Boundary::BeginRun`)**: Evaluates the untrusted prompt in-process via `agent_eval::evaluate_prompt` first and blocks immediately (`kernel_execution_blocked = true`, `blocked_at = "prompt_eval"`, zero downstream subprocess dispatch) whenever `status != Allow`. When allowed, delegates sequentially to existing `agent.init` and `context.resolve` (forwarding bounded `task_id` and `query`) and records explicitly allowlisted mechanical `host_administered_duties` as strictly non-authoritative (`grants_trust = false`, `grants_approval = false`, `waives_per_effect_admission = false`, `per_effect_admission_still_required = true`).
+- **Honest batch trajectory recording (`Boundary::RecordEvidence`)**: Validates bounded, secret-free `run_id`, relative `modified_files`, `name=status` `checks`, `observations`, and optional 64-hex `observation_sha256` fail-closed before delegating to one deterministic `decapod govern trajectory record` invocation tagged with `host_reported_evidence; not independently verified completion` while preserving existing worktree/actor custody checks.
+- **Truthful finalization (`Boundary::Finalize`)**: Composes optional `govern artifacts checkpoint`, optional `govern trajectory status`, and canonical `decapod validate --format json` without ever bypassing per-effect admission (`per_effect_admission_bypassed = false`), fabricating proof (`proof_fabricated = false`), or reporting `publication_ready = true` / `merge_authorized = true` unless proven by the underlying canonical validator and forge admission (`evaluate_canonical_validation_truth`).
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1777,7 +1785,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `92657cb6cf2345f5f7e42c51f2ec7e4b74e2e512d318d31e707e7604dc48dc9f`
+- Repository signal fingerprint: `2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (311 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

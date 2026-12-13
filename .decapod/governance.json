@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "45bc748eb3ec13cef2a82ecd200099c3d9fc0850",
+    "accepted_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1370,98 +1370,79 @@
     }
   },
   "change": {
-    "id": "change-2271-headless",
-    "base_commit": "45bc748eb3ec13cef2a82ecd200099c3d9fc0850",
+    "id": "change_01M9G1CT1PV3XQWBGK31XKKHH9",
+    "base_commit": "5df85b0bb3084afb5cd38a2fe3bdc17ada0ed273",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:headless-escalation-2271": {
-      "statement": "First-class headless mode (--headless or DECAPOD_HEADLESS=1) emits deterministic decapod.headless-escalation.v1 JSON envelopes with exit code 42 on human_decision and blocked dispositions, enforces P0 #1949/#2294 CLI-noise hygiene, supports cold-process resume after independent authority arrives, and preserves non-headless exit codes and payloads.",
-      "falsifier": "Headless reflection blocks on TTY, exits 0 or 1 instead of 42 on human_decision/blocked, leaks CLI admin commands/env vars/receipt-ID relay text, fails cold resume after independent approval, or changes non-headless exit codes/payloads.",
+    "claim-lifecycle-boundary-2273": {
+      "statement": "decapod.native-boundary.v1 BeginRun, RecordEvidence, and Finalize compose existing kernel owners deterministically in single-shot JSON-in/JSON-out calls while enforcing fail-closed prompt safety before dispatch, bounded secret-free inputs, non-authoritative host duty labels, honest host-reported evidence provenance, custody/actor conflict checks, and canonical validator proof for publication_ready/merge_authorized without bypassing per-effect admission.",
+      "falsifier": "Prompt injection reaches agent.init or context.resolve; secret-bearing, malformed, or unauthorized host duty inputs pass; RecordEvidence bypasses custody/actor conflict or fabricates verified completion; or Finalize waives per-effect admission or reports publication_ready=true or merge_authorized=true without passing canonical validation.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/headless.rs",
-        "tests/headless_forge_interop_2216.rs",
-        "tests/infer_precision.rs"
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/activation_conformance.rs",
+        "tests/unit/core/native_boundary_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2271-init-scope",
-      "summary": "chore(govern): initialize #2271 governance journal and plan",
-      "input_digest": "sha256:a8c44b549a2de92de277e28a9781076b3b1d42879a92e1e20ab68c526092b2ed"
+      "id": "cp-2273-governance-init",
+      "summary": "chore(governance): initialize plan, claim, and trajectory for #2273",
+      "input_digest": "sha256:d5cfe1c95f8fc2e7d0a0ce5dfa6718f86f18ae4960b936afb86a1226d20eaaad",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     },
     {
-      "id": "chk-2271-final-gov",
-      "summary": "chore(govern): record #2271 trajectory, spec reviews, and final checkpoint",
-      "input_digest": "sha256:350d6f9b441392905e850f8c4bc23de6d7927e80f678dbb6301d34019f1cf00e"
+      "id": "cp-2273-governance-final",
+      "summary": "chore(governance): record #2273 spec reviews, evidence, and claim support",
+      "input_digest": "sha256:3fa7c4a30913f3cc8ca69ed75a512ecb826d63eaba6f29837c60461af3f9d70a",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     },
     {
-      "id": "chk-2271-merge-v01830",
-      "summary": "Merge origin/master v0.183.0 into #2271 headless escalation candidate",
-      "input_digest": "sha256:2b689edfdade73820d38ea985dda644b1c39977b5c4c57a06ef7b4400865bb7f"
+      "id": "chk-2273-merge-v01850",
+      "summary": "merge: reconcile origin/master (v0.185.0, 8fd6a0de1) into #2273 with checkpoint",
+      "input_digest": "sha256:eeed8a203dee7928505b96df92766cc060d1800ea5bcc3d79e4b093e27474341"
     },
     {
-      "id": "chk-2271-final-gov-v01830",
-      "summary": "chore(govern): record final #2271 spec reviews after v0.183.0 merge",
-      "input_digest": "sha256:961331bdc7977df0ff066e3dc909fadd9b253247283886909c35399cd158dad9"
+      "id": "chk-2273-v01850-postmerge-govern",
+      "summary": "chore(governance): record post-merge v0.185.0 canonical spec reviews and checkpoint for #2273",
+      "input_digest": "sha256:718f5455e8f0917991d90b61b90d3d4cea7129eaa753ee81e8b3d4b29292a24c"
     },
     {
-      "id": "chk-2271-final-01830",
-      "summary": "chore(govern): record final #2271 spec reviews for v0.183.0",
-      "input_digest": "sha256:b3012ec5575cce4fada38147160a017f6690cc921fd53e28aab1f2acd1bdaffe"
+      "id": "cp-2352-210a5835da37-reconcile",
+      "summary": "Reconcile accepted master for #2352 against accepted master 210a5835da37",
+      "input_digest": "sha256:7c830ee043581302bdaad4c898f77efc2a7acff3238d8970488deeecd485fd70"
     },
     {
-      "id": "chk-2271-merge-v01850",
-      "summary": "merge: reconcile origin/master (v0.185.0) into #2271 headless escalation candidate",
-      "input_digest": "sha256:66c63d9784ff3ae5cc0486896b7837a842d5ff4f3cf45ca1d1b9228228dc9013"
-    },
-    {
-      "id": "chk-2271-final-v01850",
-      "summary": "chore(govern): record final #2271 spec reviews for v0.185.0",
-      "input_digest": "sha256:34ea980e8da6cfad4b438fcc1ed2c47dbf3dbf7c2b99132995ed90d422f94b9a"
-    },
-    {
-      "id": "chk-2271-final-v01850-docs",
-      "summary": "chore(govern): record final #2271 spec reviews after v0.185.0 docs sync",
-      "input_digest": "sha256:6b4c7c1f10c9fe67598d38a2a835bb2162a2a3cb37bd4a76c8eab660249adc4f"
-    },
-    {
-      "id": "chk-2271-final-v01850-fix",
-      "summary": "chore(govern): record final #2271 spec reviews after headless fixture fix",
-      "input_digest": "sha256:29b8e8bcacfefff22f0433967cc28976a24ba0a4458c26b6899484b188ee9f61"
-    },
-    {
-      "id": "cp-2351-2932b0a51c8d-reconcile",
-      "summary": "Reconcile accepted master for #2351 against accepted master 2932b0a51c8d",
-      "input_digest": "sha256:e5d3bc79e4ea55c50824525437a00260430adae3a53ffc9be82fa2ba0de88555"
-    },
-    {
-      "id": "cp-2351-2932b0a51c8d-bind-specs",
-      "summary": "Bind reviewed specifications for #2351 against accepted master 2932b0a51c8d",
-      "input_digest": "sha256:34a237777b7732baacc08a2d52f036e37aabe944ff3ec071b26f28d9a6359abd"
+      "id": "cp-2352-210a5835da37-bind-specs",
+      "summary": "Bind reviewed specifications for #2352 against accepted master 210a5835da37",
+      "input_digest": "sha256:da380de920eb7a0a714ed986891dfb59bcd41ca7367b92178b2acc4dbc17e366"
     }
   ],
   "intents": {
-    "intent:run_2271_headless": {
+    "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep non-headless exit codes and payloads unchanged; preserve daemonless and P0 authority separation; add tests to existing tests/headless_forge_interop_2216.rs"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/headless.rs,src/decapod/core/mod.rs,src/decapod/core/mentor/reflection.rs,src/decapod/core/mentor/reflection/escalation.rs,src/decapod/core/rpc.rs,src/decapod/core/propodus.rs,src/decapod/core/todo.rs,src/decapod/cli.rs,src/decapod/lib.rs,tests/headless_forge_interop_2216.rs,.decapod/managed/specs/*"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_2271_headless",
+      "id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Decapod #2271 first-class headless mode with typed escalation dispositions",
-      "refined_intent": "Expose global --headless CLI flag, govern plan reflect CLI surface, decapod.headless-escalation.v1 JSON envelope with exit code 42, P0 #1949/#2294 hygiene, and durable cold resume across fresh processes",
+      "raw_intent": "Implement #2273 deterministic single-shot lifecycle boundary\n\nImplement deterministic single-shot lifecycle boundary variants (BeginRun, RecordEvidence, Finalize) on decapod.native-boundary.v1 with fail-closed tests and Living Specs",
+      "refined_intent": "Implement #2273 deterministic single-shot lifecycle boundary\n\nImplement deterministic single-shot lifecycle boundary variants (BeginRun, RecordEvidence, Finalize) on decapod.native-boundary.v1 with fail-closed tests and Living Specs",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1474,11 +1455,13 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Decapod #2271 first-class headless mode with typed escalation dispositions",
+      "intent": "Extend decapod.native-boundary.v1 (src/decapod/core/interop/native_boundary.rs) with BeginRun, RecordEvidence, and Finalize deterministic single-shot JSON-in/JSON-out lifecycle composition variants delegating strictly to existing kernel owners without bypassing per-effect admission, custody, or canonical proof.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --test headless_forge_interop_2216",
-        "cargo test --locked --test infer_precision",
+        "cargo test --locked --lib native_boundary",
+        "cargo test --locked --test activation_conformance",
+        "cargo fmt --check",
+        "cargo clippy --locked -- -D warnings",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -1486,144 +1469,151 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2351 before and after integration with 2932b0a51c8d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "92657cb6cf2345f5f7e42c51f2ec7e4b74e2e512d318d31e707e7604dc48dc9f",
-          "reviewed_diff_fingerprint": "c6f99ea444530250b17a32084aeb2a17a72b0c558cfbbf9e02108c8bc1b2f739",
-          "spec_material_hash": "3f09242bb9b0a8aa961487206259754aac73ed21d4128cebcfba5e1938570608"
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "669df844be62529e16f69e459180de6b4cbd42d9a19cee603c60ae4c3176529b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2351 before and after integration with 2932b0a51c8d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "92657cb6cf2345f5f7e42c51f2ec7e4b74e2e512d318d31e707e7604dc48dc9f",
-          "reviewed_diff_fingerprint": "c6f99ea444530250b17a32084aeb2a17a72b0c558cfbbf9e02108c8bc1b2f739",
-          "spec_material_hash": "e500a0c7e7a6daac798384afa6bd4c5a3b7a02ef45e10f80d22cf0f12a5f58d6"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2351 before and after integration with 2932b0a51c8d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "92657cb6cf2345f5f7e42c51f2ec7e4b74e2e512d318d31e707e7604dc48dc9f",
-          "reviewed_diff_fingerprint": "c6f99ea444530250b17a32084aeb2a17a72b0c558cfbbf9e02108c8bc1b2f739",
-          "spec_material_hash": "654e8cb329079acd0eb6fcda870de7a58d0ffe4b7e370ed4136fbea72cdd252d"
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "c07c3bbe6aa28fe701446cb0bd4102635215e902c7dbc59f8be5a50bbd47000e"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "654e8cb329079acd0eb6fcda870de7a58d0ffe4b7e370ed4136fbea72cdd252d"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2351 before and after integration with 2932b0a51c8d. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "92657cb6cf2345f5f7e42c51f2ec7e4b74e2e512d318d31e707e7604dc48dc9f",
-          "reviewed_diff_fingerprint": "c6f99ea444530250b17a32084aeb2a17a72b0c558cfbbf9e02108c8bc1b2f739",
-          "spec_material_hash": "ceaa529613b7d601dbab42f07bc1ac9bfd5c10ea76869a96c79e19a288d7e522"
+          "reason": "Compared the authored specification additions and removals for #2352 before and after integration with 210a5835da37. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2de001e880d348b8f33fc8a473a060699f8890aa14214750f30f2c653d84f0e3",
+          "reviewed_diff_fingerprint": "726c420d420a3cacb81169075d8714a503bbbefe6dc5f253f2b138a93bd663ed",
+          "spec_material_hash": "00acc0b47dd992833709f8381e8b83c08e3d2b9e09497eff71a98eb3a5a6c3c6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement Decapod #2271 first-class headless mode with typed escalation dispositions",
+      "title": "Implement #2273 deterministic single-shot lifecycle boundary",
       "todo_ids": [
-        "feat_01m9fv4smjwa9wxa"
+        "feat_01m9fz1aepddrjtt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797170200Z"
+      "updated_at": "1797172482Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep non-headless exit codes and payloads unchanged; preserve daemonless and P0 authority separation; add tests to existing tests/headless_forge_interop_2216.rs"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8b25e8549706d88a93d2c9443baf10a3502181b480738f1608412b1aa4282918",
+      "artifact_hash": "sha256:ad51deef74711125aa8a599c57a8a94d2f434f90596a40620cfdbc121c0077b9",
       "checks": [
         {
-          "name": "cargo_clippy_changed_targets",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "cargo_test_core_headless",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "cargo_test_headless_forge_interop_2216",
+          "name": "cargo_test_activation_conformance",
           "status": "passed"
         },
         {
-          "name": "cargo_test_infer_precision",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_reflection",
+          "name": "cargo_test_native_boundary",
           "status": "passed"
         }
       ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_2271_headless",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_2271_headless",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_2271_headless",
+            "detail": "trajectory:branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
             "event_id": "event:4",
-            "intent_id": "intent:run_2271_headless",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_2271_headless": {
+          "branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ": {
             "evidence_only": true,
-            "id": "run_2271_headless",
-            "intent_id": "intent:run_2271_headless",
+            "id": "branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
+            "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "planning",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/mentor/reflection.rs",
-                  "src/decapod/core/mentor/reflection/escalation.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "tests/headless_forge_interop_2216.rs",
-                  "src/decapod/core/headless.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/mentor/reflection.rs",
-                  "src/decapod/core/mentor/reflection/escalation.rs",
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "tests/unit/core/native_boundary_tests.rs",
+                  "tests/activation_conformance.rs",
+                  "src/decapod/core/agent_eval.rs",
                   "src/decapod/core/rpc.rs",
-                  "src/decapod/core/propodus.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "tests/headless_forge_interop_2216.rs",
+                  "src/decapod/core/trajectory.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "tests/unit/core/native_boundary_tests.rs",
+                  "tests/activation_conformance.rs",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "cargo test --locked --lib core::headless (2/2 passed)",
-                  "cargo test --locked --lib core::mentor::reflection (33/33 passed)",
-                  "cargo test --locked --test headless_forge_interop_2216 (13/13 passed, including 5 new #2271 real-binary tests)",
-                  "cargo test --locked --test infer_precision (10/10 passed)",
-                  "cargo clippy --locked --lib --bins --test headless_forge_interop_2216 --test infer_precision -- -D warnings (0 warnings)"
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo test --locked --lib native_boundary: 8 passed, 0 failed",
+                  "cargo test --locked --test activation_conformance: 3 passed, 0 failed",
+                  "cargo fmt --check and cargo clippy --locked -- -D warnings passed with zero warnings"
                 ],
                 "proof_refs": [
-                  "cargo_test_core_headless",
-                  "cargo_test_reflection",
-                  "cargo_test_headless_forge_interop_2216",
-                  "cargo_test_infer_precision",
-                  "cargo_clippy_changed_targets"
+                  "cargo_fmt",
+                  "cargo_test_native_boundary",
+                  "cargo_test_activation_conformance",
+                  "cargo_clippy"
                 ],
                 "scope": [
-                  "src/decapod/core/headless.rs,src/decapod/core/mod.rs,src/decapod/core/mentor/reflection.rs,src/decapod/core/mentor/reflection/escalation.rs,src/decapod/core/rpc.rs,src/decapod/core/propodus.rs,src/decapod/core/todo.rs,src/decapod/cli.rs,src/decapod/lib.rs,tests/headless_forge_interop_2216.rs,.decapod/managed/specs/*"
+                  "root"
                 ],
-                "sequence": 4,
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1631,44 +1621,40 @@
         }
       },
       "declared_commands": [],
+      "destination": "pull request",
       "evidence": [
-        "cargo clippy --locked --lib --bins --test headless_forge_interop_2216 --test infer_precision -- -D warnings (0 warnings)",
-        "cargo test --locked --lib core::headless (2/2 passed)",
-        "cargo test --locked --lib core::mentor::reflection (33/33 passed)",
-        "cargo test --locked --test headless_forge_interop_2216 (13/13 passed, including 5 new #2271 real-binary tests)",
-        "cargo test --locked --test infer_precision (10/10 passed)"
+        "cargo fmt --check and cargo clippy --locked -- -D warnings passed with zero warnings",
+        "cargo test --locked --lib native_boundary: 8 passed, 0 failed",
+        "cargo test --locked --test activation_conformance: 3 passed, 0 failed"
       ],
       "inspected_files": [
-        "src/decapod/cli.rs",
-        "src/decapod/core/mentor/reflection.rs",
-        "src/decapod/core/mentor/reflection/escalation.rs",
-        "src/decapod/lib.rs",
-        "tests/headless_forge_interop_2216.rs"
+        "src/decapod/core/agent_eval.rs",
+        "src/decapod/core/interop/native_boundary.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/trajectory.rs",
+        "tests/activation_conformance.rs",
+        "tests/unit/core/native_boundary_tests.rs"
       ],
-      "intent_id": "intent:run_2271_headless",
+      "intent_id": "intent:change_01M9G1CT1PV3XQWBGK31XKKHH9",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/headless.rs",
-        "src/decapod/core/mentor/reflection.rs",
-        "src/decapod/core/mentor/reflection/escalation.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/propodus.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "tests/headless_forge_interop_2216.rs"
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/activation_conformance.rs",
+        "tests/unit/core/native_boundary_tests.rs"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "src/decapod/core/headless.rs,src/decapod/core/mod.rs,src/decapod/core/mentor/reflection.rs,src/decapod/core/mentor/reflection/escalation.rs,src/decapod/core/rpc.rs,src/decapod/core/propodus.rs,src/decapod/core/todo.rs,src/decapod/cli.rs,src/decapod/lib.rs,tests/headless_forge_interop_2216.rs,.decapod/managed/specs/*"
+        "root"
       ],
-      "run_id": "run_2271_headless",
+      "run_id": "branch_01M9G1CT5PCEJQ6B2PN2ZZPWGQ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9fv4smjwa9wxa",
+      "task_id": "feat_01m9fz1aepddrjtt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
