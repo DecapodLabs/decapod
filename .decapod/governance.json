@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "accepted_commit": "3774d113e1a24e61f36e3025d163be458fb65e00",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1370,101 +1370,67 @@
     }
   },
   "change": {
-    "id": "change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
-    "base_commit": "64d75217df5025b928bafee81c390cddb0d0d0fd",
+    "id": "change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
+    "base_commit": "3774d113e1a24e61f36e3025d163be458fb65e00",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2050-ast-fail-closed": {
-      "statement": "EvidenceQueryPlan admission validates schema_version, allowlisted targets/entity/relation kinds, endpoint types, traversal directions, bounded limits/depth/bytes, scope grammar, temporal intervals, and rejects unknown fields/operators, query escape hatches, and mutating intents fail-closed without physical execution.",
-      "falsifier": "Any test fixture supplying an unknown field/operator, SQL/regex escape hatch, mutating intent, unbounded limit, malformed time range, or disallowed target/relation/scope is admitted instead of rejected fail-closed.",
+    "claim:temporal-context-facets-2051": {
+      "statement": "Knowledge context, context.resolve, incremental replay, and read-only timeline projections preserve distinct event_time (with precision/unknown status), observed_at/recorded_at, source_revision, and decision_effective_at/decision_revoked_at facets plus (repository, stream, sequence, event_id) lineage without collapsing timestamps or relying on SQL rowid; late retellings and revoked decisions never masquerade as active truth while historical as_of queries remain separable from current operative authority.",
+      "falsifier": "Any legacy record synthesizes current time for unknown event_time, a late retelling overrides a newer accepted decision, a revoked decision remains active after decision_revoked_at, two streams with equal seq collide, or frequency upgrades trust/authority.",
       "status": "supported",
       "proof_refs": [
-        "file:src/decapod/core/evidence_query.rs",
-        "file:tests/context_capsule_rpc.rs"
-      ]
-    },
-    "claim-2050-deterministic-replay": {
-      "statement": "Evaluating an admitted EvidenceQueryPlan against a fixed authorized snapshot yields byte-identical ordered results, plan_digest, snapshot_revision, next_cursor, and result_digest on replay, while snapshot/policy/grant mutations or mismatched cursors fail closed with projection_stale or stale_source.",
-      "falsifier": "Repeated execution against the same snapshot differs in ordering, digest, or cursor, or replaying a pinned snapshot/cursor after a source/DB/policy change silently returns stale results as current.",
-      "status": "supported",
-      "proof_refs": [
-        "file:src/decapod/core/evidence_query.rs",
-        "file:tests/context_capsule_rpc.rs"
-      ]
-    },
-    "claim-2050-reachability-not-auth": {
-      "statement": "Relationship traversal enforces per-node repository, scope, grant/revocation, and secret redaction checks on every visited neighbor so reachable out-of-scope or revoked nodes are never returned and instead recorded as safely redacted denied dispositions alongside honest coverage/truncation/unresolved disclosures.",
-      "falsifier": "A node in an unauthorized scope, revoked grant, or secret-bearing record is returned merely because it is reachable from an authorized seed node, or truncation/missing endpoints/ambiguous identities are silently omitted.",
-      "status": "supported",
-      "proof_refs": [
-        "file:src/decapod/core/evidence_query.rs",
-        "file:tests/context_capsule_rpc.rs"
+        "tests/context_capsule_rpc.rs",
+        "tests/derived_replay_1936.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2050-00-init-gov",
-      "summary": "chore(govern): initialize plan, falsifiable claims, and trajectory for #2050",
-      "input_digest": "sha256:dd5fb6015515e2fdb275008a9813b04f152537d885cda54e116f1602b90edc6d",
-      "proof_refs": [
-        "file:.decapod/governance.json"
-      ]
+      "id": "chk-2051-00",
+      "summary": "chore(govern): initialize plan, claim, and trajectory for #2051",
+      "input_digest": "sha256:0a9334ec9c8154c39233cac1708acb0b316d176660f0c107cffb1d9c138bf765"
     },
     {
-      "id": "cp-2050-09-merge-origin-master",
-      "summary": "merge: reconcile origin/master (912407486) with checkpoint",
-      "input_digest": "sha256:c1e8d451aec6b6466f2069a0f33b1fc926700a51bce58136a79f0d7be4715ec6",
-      "proof_refs": [
-        "file:.decapod/governance.json"
-      ]
+      "id": "chk-2051-merge-2379",
+      "summary": "merge: reconcile origin/master (#2379) with checkpoint",
+      "input_digest": "sha256:5bddd3f2dfa9e04c155f4247d8c0010a4ea9765f8202dc179eb8618569fa982b"
     },
     {
-      "id": "cp-2050-22-final-gov",
-      "summary": "chore(govern): record canonical spec reviews, supported claims, and trajectory evidence for #2050",
-      "input_digest": "sha256:802ed023a8dcf9f578965b568a62df2e8c7440f04ea07aa188d749420c5e6786",
-      "proof_refs": [
-        "file:.decapod/governance.json"
-      ]
+      "id": "chk-2051-pm-final",
+      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint for #2051",
+      "input_digest": "sha256:7d9cc1ae5e468bbb70fc2ffbc1a62e0dacadf8eecb667f1d0e69ad7497d21380"
     },
     {
-      "id": "cp-2050-23-merge-v01850",
-      "summary": "merge: reconcile origin/master (8fd6a0de1, v0.185.0 release commit) with checkpoint",
-      "input_digest": "sha256:5b434c92fd061723304fb738a39680d143cf6a34483545ccd64fc192b9d223ce",
-      "proof_refs": [
-        "file:.decapod/governance.json"
-      ]
+      "id": "chk-2051-merge-2376",
+      "summary": "merge: reconcile origin/master (#2376 v0.185.0) with checkpoint",
+      "input_digest": "sha256:115ad1199ed6991e7a839cda8fccffd3dce6123a9ce7f1ffa4efd823be3f9ca2"
     },
     {
-      "id": "cp-2050-33-postmerge-reviews",
-      "summary": "chore(govern): record post-merge canonical spec reviews after 8fd6a0de1 reconciliation (#2050)",
-      "input_digest": "sha256:a04b3ca734518321b0b24ffede6aa9f5185b306b0d996487da98c17f194205f4",
-      "proof_refs": [
-        "file:.decapod/governance.json"
-      ]
+      "id": "chk-2051-pm2-final",
+      "summary": "chore(govern): record post-merge canonical spec reviews and checkpoint after #2376 (#2051)",
+      "input_digest": "sha256:4c0569d951d144818d52705282691f75d3bd453fa4705b767732df8e2d18537b"
     },
     {
-      "id": "cp-2050-45-v01850-reviews",
-      "summary": "chore(govern): record canonical spec reviews after v0.185.0 projection alignment (#2050)",
-      "input_digest": "sha256:033ab2e1b9764f30548601ceda1122acdaae8a11d54397c9ceb537db1b28bc31",
-      "proof_refs": [
-        "file:.decapod/governance.json"
-      ]
+      "id": "chk-2051-185-final",
+      "summary": "chore(govern): record canonical spec reviews for Decapod v0.185.0 (#2051)",
+      "input_digest": "sha256:1f687bc23a1728eca059a3c5fe2fc3ef99de9d38ba85ace934be686b27a92502"
     },
     {
-      "id": "cp-2383-afc4fa0b12e5-reconcile",
-      "summary": "Reconcile accepted master for #2383 against accepted master afc4fa0b12e5",
-      "input_digest": "sha256:3c2d7cdd7fa529a7eeb3b746f8b80fa24f72705a363d2f55d7f39abf451f3d35"
+      "id": "cp-2384-111dd84afce6-reconcile",
+      "summary": "Reconcile accepted master for #2384 against accepted master 111dd84afce6",
+      "input_digest": "sha256:eabf8dd0dc0ebc3630a23aef2a2e9ad0752d570c8272914a6bd91193cdf9d23c"
     },
     {
-      "id": "cp-2383-afc4fa0b12e5-bind-specs",
-      "summary": "Bind reviewed specifications for #2383 against accepted master afc4fa0b12e5",
-      "input_digest": "sha256:51015dcc6ff17bf4016c76833da5a244ff457b735e266d88eb0078ee497387ca"
+      "id": "cp-2384-111dd84afce6-bind-specs",
+      "summary": "Bind reviewed specifications for #2384 against accepted master 111dd84afce6",
+      "input_digest": "sha256:dfbd6a24f72a1d3082fa30d68b4a3892b4809d8fb717cefc96755c83053f6c3b"
     }
   ],
   "intents": {
-    "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H": {
+    "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1474,14 +1440,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+      "id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement bounded typed evidence-query plans with deterministic execution and replay (#2050)\n\nEvaluate bounded, typed evidence-query plans with deterministic execution and replay (#2050)",
-      "refined_intent": "Implement bounded typed evidence-query plans with deterministic execution and replay (#2050)\n\nEvaluate bounded, typed evidence-query plans with deterministic execution and replay (#2050)",
+      "raw_intent": "[knowledge/temporal] Preserve distinct event, observation, source and decision time in active context (#2051)",
+      "refined_intent": "[knowledge/temporal] Preserve distinct event, observation, source and decision time in active context (#2051)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1494,113 +1460,117 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement a versioned, strictly allowlisted, read-only typed evidence-query selection plan AST (src/decapod/core/evidence_query.rs) coordinated with #2277/#2239 semantic entity and relation descriptors, deterministic snapshot/revision/cursor execution and replay with explicit coverage/truncation/unresolved/denied disclosures, fail-closed rejection of unknown operators/unbounded limits/unauthorized cross-scope reachable nodes/mutating intents, and governed integration into context.resolve and context.evidence.query without adding a second memory engine, vector search service, new database, or mandatory model call.",
+      "intent": "Preserve distinct event_time, observed_at/recorded_at, source_revision, and decision_effective_at/decision_revoked_at temporal facets and (repository, stream, sequence, event_id) evolution lineage across knowledge, context.resolve, compositional replay, and read-only observation timelines without schema migration (#2051)",
       "phases": [],
       "proof_hooks": [
-        "cargo test --lib core::evidence_query",
-        "cargo test --test context_capsule_rpc",
-        "cargo test --test interop_conformance",
-        "cargo clippy --all-targets -- -D warnings",
-        "decapod validate"
+        "decapod validate",
+        "cargo test --lib plugins::knowledge::tests",
+        "cargo test --test core derived_replay_1936",
+        "cargo test --test observability_projections",
+        "cargo test --test context_capsule_rpc"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
-          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
-          "spec_material_hash": "7d527e75e269910ad03fd468b2fad777cf477764eb182b7cbc8738bda818848e"
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
+          "spec_material_hash": "a6c6182856153f01eced1143dd1008a5a5d7dbc005b246d7dea875daf242e0ac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
-          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
-          "spec_material_hash": "af462b136d807e270558b36065b320ae78b00c7eaf5f31a788e0ed22e9b46a43"
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
+          "spec_material_hash": "88809578caaaeca85f1bd51bf1e89241a9789427a737b49b9f05049dfb27c5ec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
-          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2383 before and after integration with afc4fa0b12e5. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "ea603cfa753f85e5593ed57ff69e1b9dd04b7b65d1b7db63c862dc416be55de6",
-          "reviewed_diff_fingerprint": "349a2e78105e31b92483052707565565b87ad3014a5af46f6ee4f253e188fea1",
+          "reason": "Compared the authored specification additions and removals for #2384 before and after integration with 111dd84afce6. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "c8c23ec860b6475b4c3028a5b77cb5e6de162ef73779b1322b1eaeb7ae1d249a",
+          "reviewed_diff_fingerprint": "b43319ffc91d8fa6d312a6f9e679501a40f2a2e8a4302b32bfe2cf952bcdc468",
           "spec_material_hash": "ff3c9aeb6c240dc619c5e5ee4e64e199d8e75f368c2cdec7c343702bb5bb773e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Evaluate bounded, typed evidence-query plans with deterministic execution and replay (#2050)",
+      "title": "[knowledge/temporal] Preserve distinct event, observation, source and decision time in active context (#2051)",
       "todo_ids": [
-        "feat_01m9hqgpr19sxv3g"
+        "cicd_01m9hts73n8p33d8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797192411Z"
+      "updated_at": "1797195103Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5ac6335f28f88c00dcb28a4279a03e15e2a6da0e54ed4e7bb6b9172ae0ba7ec3",
+      "artifact_hash": "sha256:d9af53404082d4aa6e17f40374fa49158836c83319be847300f868c93f69d91b",
       "checks": [
         {
           "name": "cargo_clippy_all_targets",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "cargo_test_context_capsule_rpc_2050",
+          "name": "context_capsule_rpc",
           "status": "passed"
         },
         {
-          "name": "cargo_test_core_evidence_query",
+          "name": "derived_replay_1936",
           "status": "passed"
         },
         {
-          "name": "cargo_test_interop_conformance_discovery",
+          "name": "knowledge_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9HQTR0NYADR0X1XM03Q3X1Q",
+            "detail": "trajectory:branch_01M9HV7TB5267HGHHS9VJD71CW",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M9HQTR0NYADR0X1XM03Q3X1Q",
+            "detail": "trajectory:branch_01M9HV7TB5267HGHHS9VJD71CW",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -1609,26 +1579,23 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9HQTR0NYADR0X1XM03Q3X1Q": {
+          "branch_01M9HV7TB5267HGHHS9VJD71CW": {
             "evidence_only": true,
-            "id": "branch_01M9HQTR0NYADR0X1XM03Q3X1Q",
-            "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+            "id": "branch_01M9HV7TB5267HGHHS9VJD71CW",
+            "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
                   "src/decapod/plugins/knowledge.rs",
                   "src/decapod/plugins/federation.rs",
                   "src/decapod/plugins/federation_ext.rs",
-                  "src/decapod/core/docs.rs",
-                  "src/decapod/core/context_capsule.rs",
-                  "src/decapod/core/observability_projections/snapshot.rs",
-                  "src/decapod/core/observability_projections/provenance.rs",
+                  "src/decapod/core/cloud_context.rs",
                   "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
                   "src/decapod/lib.rs",
-                  "docs/datastore-v2/logical_contract_v1.json"
+                  "src/decapod/core/compositional_authority.rs",
+                  "src/decapod/core/observability_projections/timeline.rs"
                 ],
                 "proof_refs": [],
                 "scope": [
@@ -1638,27 +1605,31 @@
                 "validation_findings": []
               },
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "src/decapod/core/evidence_query.rs",
-                  "src/decapod/core/mod.rs",
+                  "src/decapod/plugins/federation.rs",
+                  "src/decapod/plugins/federation_ext.rs",
+                  "src/decapod/plugins/knowledge.rs",
+                  "src/decapod/core/cloud_context.rs",
                   "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/observability_projections/provenance.rs",
                   "src/decapod/lib.rs",
+                  "src/decapod/core/compositional_authority.rs",
+                  "src/decapod/core/observability_projections/timeline.rs",
+                  "tests/unit/plugins/knowledge_tests.rs",
+                  "tests/derived_replay_1936.rs",
+                  "tests/observability_projections.rs",
                   "tests/context_capsule_rpc.rs",
-                  "tests/interop_conformance.rs",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md"
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
+                  "cargo_fmt",
                   "cargo_clippy_all_targets",
-                  "cargo_test_core_evidence_query",
-                  "cargo_test_context_capsule_rpc_2050",
-                  "cargo_test_interop_conformance_discovery"
+                  "knowledge_unit_tests",
+                  "derived_replay_1936",
+                  "observability_projections",
+                  "context_capsule_rpc"
                 ],
                 "scope": [
                   "root"
@@ -1674,31 +1645,31 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/context_capsule.rs",
-        "src/decapod/core/docs.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/observability_projections/provenance.rs",
-        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/cloud_context.rs",
+        "src/decapod/core/compositional_authority.rs",
+        "src/decapod/core/observability_projections/timeline.rs",
         "src/decapod/core/rpc.rs",
         "src/decapod/lib.rs",
         "src/decapod/plugins/federation.rs",
         "src/decapod/plugins/federation_ext.rs",
         "src/decapod/plugins/knowledge.rs"
       ],
-      "intent_id": "intent:change_01M9HQTQV5AY4CTP4DJVWA5Y6H",
+      "intent_id": "intent:change_01M9HV7T3VAAS3HF5B4V6KFS4Y",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/evidence_query.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/observability_projections/provenance.rs",
+        "src/decapod/core/cloud_context.rs",
+        "src/decapod/core/compositional_authority.rs",
+        "src/decapod/core/observability_projections/timeline.rs",
         "src/decapod/core/rpc.rs",
         "src/decapod/lib.rs",
+        "src/decapod/plugins/federation.rs",
+        "src/decapod/plugins/federation_ext.rs",
+        "src/decapod/plugins/knowledge.rs",
         "tests/context_capsule_rpc.rs",
-        "tests/interop_conformance.rs"
+        "tests/derived_replay_1936.rs",
+        "tests/observability_projections.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1706,10 +1677,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9HQTR0NYADR0X1XM03Q3X1Q",
+      "run_id": "branch_01M9HV7TB5267HGHHS9VJD71CW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m9hqgpr19sxv3g",
+      "task_id": "cicd_01m9hts73n8p33d8",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

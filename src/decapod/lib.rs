@@ -18220,7 +18220,7 @@ mod rpc_handlers {
                 params.query.as_deref(),
                 params.task_id.as_deref(),
                 &touched_vec,
-                None,
+                params.as_of.as_deref(),
             )?,
             fragments,
             scoped_fragments,

@@ -3,7 +3,9 @@ use crate::cli::KnowledgeCommand;
 use crate::core::backend::StorageContext;
 use crate::core::dactyl::DactylBridge;
 use crate::core::error::DecapodError;
-use crate::plugins::knowledge::{KnowledgeContext, KnowledgeContextRecord};
+use crate::plugins::knowledge::{
+    ClaimEvolutionKind, KnowledgeContext, KnowledgeContextRecord, TemporalFacets, TemporalPrecision,
+};
 use dactyl_db::{AccessMode, MutationOutcome, Operation, OperationResult};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -171,6 +173,7 @@ fn compose_context(snapshot: Snapshot) -> KnowledgeContext {
         }
         let excerpt: String = request.content.chars().take(320).collect();
         packet.content_bytes += excerpt.len();
+        let recorded_at = record.recorded_at;
         packet.records.push(KnowledgeContextRecord {
             id: request.id,
             title: request.title,
@@ -185,11 +188,24 @@ fn compose_context(snapshot: Snapshot) -> KnowledgeContext {
             reasons: vec!["authorized_repository_context".into()],
             source_observation: BTreeMap::from([
                 ("recorded_by".into(), record.principal),
-                ("recorded_at".into(), record.recorded_at),
+                ("recorded_at".into(), recorded_at.clone()),
                 ("revision".into(), record.revision.to_string()),
             ]),
             supersedes_id: request.supersedes_id,
             feedback_summary: None,
+            temporal: TemporalFacets {
+                event_time: None,
+                event_time_precision: TemporalPrecision::Unknown,
+                observed_at: None,
+                recorded_at: Some(recorded_at),
+                source_revision: Some(format!("cloud_revision:{}", record.revision)),
+                decision_effective_at: None,
+                decision_revoked_at: None,
+                uncertainty_flags: vec!["event_time_unknown".into()],
+            },
+            lineage: None,
+            claim_evolution: ClaimEvolutionKind::Original,
+            allegation_count: 1,
         });
     }
     packet
