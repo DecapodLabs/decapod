@@ -1420,6 +1420,11 @@
       "id": "ckpt-2405-bind-reviews",
       "summary": "Bind canonical spec reviews to committed docs/agent/command-contracts.md diff (#2405)",
       "input_digest": "sha256:6ad660264c2eb1772f4aaa764f96630fe0b6ac4107bde15a750a5c1a7b891ea4"
+    },
+    {
+      "id": "ckpt-2405-merge-0190",
+      "summary": "Reconcile origin/master v0.190.0 release commit (#2405)",
+      "input_digest": "sha256:e784e16fcd8d96d9394535fe0cd1fcc2f1cac7296722228929290675907f4569"
     }
   ],
   "intents": {
