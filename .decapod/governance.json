@@ -1440,6 +1440,11 @@
       "id": "ckpt-2405-reviews-0190-final",
       "summary": "Bind canonical spec reviews to final reconciled diff (#2405)",
       "input_digest": "sha256:e848cf85aa324c1b1758e56f9170bc8a14d4c64b4dacef9a44cdb2dc0e20d1d6"
+    },
+    {
+      "id": "ckpt-2405-manifest-0190",
+      "summary": "Refresh managed specs manifest to Decapod v0.190.0 (#2405)",
+      "input_digest": "sha256:f61ef42165dabd4efb00561da08e8d4c717c58609da0be7110dc8047b9a9a1f2"
     }
   ],
   "intents": {
