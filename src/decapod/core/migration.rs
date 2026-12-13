@@ -210,7 +210,49 @@ pub fn all_migrations() -> Vec<Migration> {
             description: "Reconstruct missing task commitments from the canonical task creation events (#2081)",
             up: migrate_task_commitment_lineage,
         },
+        Migration {
+            id: "health.proof_events.claim_index.v001",
+            sequence: 1400,
+            scope: "governance",
+            kind: "rust",
+            script_path: None,
+            min_version: "0.183.0",
+            target_version: "0.183.0",
+            description: "Index proof evidence by claim for canonical health reads (#2195)",
+            up: migrate_proof_event_claim_index,
+        },
     ]
+}
+
+fn migrate_proof_event_claim_index(root: &Path) -> Result<(), error::DecapodError> {
+    let path = root.join("data").join(schemas::LOCAL_DB_NAME);
+    if !path.exists() {
+        return Ok(());
+    }
+    let conn = db::db_connect(&path.to_string_lossy())?;
+    if !conn.has_table("proof_events")? {
+        return Ok(());
+    }
+    let transaction = conn.transaction()?;
+    transaction.execute(schemas::HEALTH_DB_SCHEMA_INDEX_PROOF_CLAIM, [])?;
+    let valid: bool = transaction.query_row(
+        r#"SELECT EXISTS(
+            SELECT 1 FROM pragma_index_list('proof_events') AS i
+            WHERE i.name='idx_proof_events_claim_id' AND i."unique"=0 AND i.partial=0
+            AND (SELECT COUNT(*) FROM pragma_index_xinfo(i.name) WHERE key=1)=1
+            AND EXISTS(SELECT 1 FROM pragma_index_xinfo(i.name)
+                       WHERE key=1 AND name='claim_id' AND coll='BINARY' AND desc=0)
+        )"#,
+        [],
+        |row| row.get(0),
+    )?;
+    if !valid {
+        return Err(error::DecapodError::ValidationError(
+            "HEALTH_PROOF_INDEX_INVALID: expected a nonunique proof_events(claim_id) index".into(),
+        ));
+    }
+    transaction.commit()?;
+    Ok(())
 }
 
 /// Older versions could commit a task and its creation event before the
@@ -2581,6 +2623,7 @@ fn initialize_single_datastore_schema(conn: &Connection) -> Result<(), error::De
     }
     for index in [
         schemas::POLICY_DB_SCHEMA_INDEX,
+        schemas::HEALTH_DB_SCHEMA_INDEX_PROOF_CLAIM,
         schemas::MEMORY_DB_INDEX_NODES_TYPE,
         schemas::MEMORY_DB_INDEX_NODES_STATUS,
         schemas::MEMORY_DB_INDEX_NODES_SCOPE,
