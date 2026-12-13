@@ -1454,6 +1454,11 @@
       "id": "cp-2378-be024922c027-Bind reviewed specifications",
       "summary": "Bind reviewed specifications for #2378 against accepted master be024922c027",
       "input_digest": "sha256:b0e62862413df00cebb4d88fe1e9082efa70cd82eb1ae9965a3b7f712eb864d1"
+    },
+    {
+      "id": "cp-2378-adb929b55562-reconcile",
+      "summary": "Reconcile accepted master for #2378 against accepted master adb929b55562",
+      "input_digest": "sha256:79acdd254c3421d27af4510c05b6bea54b95f57f9b6fe28f7c0c055c178c86c7"
     }
   ],
   "intents": {
