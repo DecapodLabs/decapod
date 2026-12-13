@@ -209,6 +209,17 @@
   - `runtime_administered_duties`: deduplicated host-administered lifecycle duties echoed back for model-facing prompt clarity.
 - **Verification suite (`tests/context_capsule_rpc.rs`)**: `rpc_context_resolve_tiered_minimal_projection_reduces_envelope_without_dropping_mandatory_facts` verifies `< 50%` serialized envelope size for `"minimal"` vs `"standard"`, identical `governed_plan`/`mandates`/`allowed_next_ops`/`resolved_authority`/`canonical_paths`/`knowledge`/`security`, `limit: 0` fragment omission, `"full"` parity, deduplicated `host_administered_duties`, and fail-closed rejection of unknown tiers and blank duties.
 
+## Observation-Bound Conditional Mutation CLI, RPC, and Library Interfaces (#2126)
+
+- **CLI flags (`src/decapod/core/todo.rs::TodoCommand`, `src/decapod/cli.rs::KnowledgeCommand`)**:
+  - Adds optional `--expected-revision <i64>` to `decapod todo {edit, comment, done, archive}` (and reflects `expected_revision` + `revision` in `todo::schema()`).
+  - Adds optional `--expected-supersedes-id <ID>` to `decapod data knowledge add` (reflected in `knowledge::schema()` and wired through hosted `cloud_context::run_command`).
+- **RPC & Rust library surfaces (`src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/knowledge.rs`)**:
+  - Extends `TodoDoneParams` with `#[serde(default)] pub expected_revision: Option<i64>` and `store.upsert` (`entity: "knowledge"`) with optional `payload.expected_supersedes_id` (and `supersedes_id`/`supersedes`), preserving `interop.drift.check` parity with zero new op names.
+  - Exports `todo::edit_task_with_expected_revision`, `todo::comment_task_with_expected_revision`, `knowledge::add_scoped_knowledge_conditional`, `knowledge::supersede_knowledge_conditional`, `DecapodError::revision_conflict`, and `DecapodError::parse_revision_conflict_details` while preserving existing signatures (`edit_task`, `comment_task`, `update_status`, `add_scoped_knowledge`, `supersede_knowledge`).
+  - Emits typed RPC error `code: "revision_conflict"` with `details.{resource_id, expected_revision, observed_revision, failure_class: "stale_state_reread_required", retry_safe: false}` and fail-closed `CLOUD_CONDITIONAL_REVISION_UNSUPPORTED` on unvalidated Cloud `todo done --expected-revision`.
+- **Verification (`tests/concurrency_state_machine_2174.rs`, `tests/cloud_command_path.rs`)**: Covers barrier-synchronized concurrent conditional todo/knowledge mutations (exactly 1 accepted + 1 `REVISION_CONFLICT`), non-conflicting parallel work, valid re-observation + retry, real-binary CLI/RPC parity, lost-ack `DECAPOD_GROUP_BROKER_REQUEST_ID` idempotent replay vs `BROKER_DEDUPE_PAYLOAD_MISMATCH`, `interop.drift.check`, and Cloud fail-closed refusal.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3323,7 +3334,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9a4346c5577d65f9d31e88bffae02ab6188812c2e28477eb4fd111f0e4ae00f2`
+- Repository signal fingerprint: `cf846b6963272f806273be4661d3c50a35496eee73f2164e94e9957f5ac7c400`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (313 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
