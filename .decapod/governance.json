@@ -1485,6 +1485,11 @@
       "id": "ckpt-2405-strip-symbols",
       "summary": "Strip symbols on Linux Bazel decapod executable to keep setup custody artifact within 128 MiB cap (#2405)",
       "input_digest": "sha256:9dc8001e7c63086ada202bbb77a012b8f20a73c5d65fd0f46751f8c5cc83f762"
+    },
+    {
+      "id": "ckpt-2405-reviews-strip",
+      "summary": "Bind canonical spec reviews after Bazel symbol-strip fix (#2405)",
+      "input_digest": "sha256:9a9c63dd016caea8e5ebfd7f656f734ee957dbcd18da7c6e9997ef03beb6530e"
     }
   ],
   "intents": {
@@ -1530,7 +1535,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2405 producer-agnostic observation publication seam, durable obligation ledger, and agent.init/workspace_gc lifecycle hooks.",
           "reviewed_code_fingerprint": "d9cf3b053d1e58a63e64b805d6c6298aea506632a85b45ed244805c1dd194081",
-          "reviewed_diff_fingerprint": "b570023bca8d855a4062d7b3d8f3369168a9e15a6ade1e72d2922cc0d9df133e",
+          "reviewed_diff_fingerprint": "38cffe985dca771fae406dc8000183cc4bff15db97e99afa2a312206d2fe94d8",
           "spec_material_hash": "4a8eaca74fb999bb42d14c50ab7e52be8d5a14451399627851d9ccdce5e3b974"
         },
         {
@@ -1538,7 +1543,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2405 cloud projection CLI, RPC, config, and test contracts.",
           "reviewed_code_fingerprint": "d9cf3b053d1e58a63e64b805d6c6298aea506632a85b45ed244805c1dd194081",
-          "reviewed_diff_fingerprint": "b570023bca8d855a4062d7b3d8f3369168a9e15a6ade1e72d2922cc0d9df133e",
+          "reviewed_diff_fingerprint": "38cffe985dca771fae406dc8000183cc4bff15db97e99afa2a312206d2fe94d8",
           "spec_material_hash": "7c75229c6281deedc10a8b6ca6f7db44289d70446824b2d38f547929c8627f6b"
         },
         {
@@ -1546,15 +1551,15 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Scoped #2405 observation publication CLI/RPC and recovery lifecycle documented in INTERFACES.md and ARCHITECTURE.md.",
           "reviewed_code_fingerprint": "d9cf3b053d1e58a63e64b805d6c6298aea506632a85b45ed244805c1dd194081",
-          "reviewed_diff_fingerprint": "b570023bca8d855a4062d7b3d8f3369168a9e15a6ade1e72d2922cc0d9df133e",
+          "reviewed_diff_fingerprint": "38cffe985dca771fae406dc8000183cc4bff15db97e99afa2a312206d2fe94d8",
           "spec_material_hash": "654e8cb329079acd0eb6fcda870de7a58d0ffe4b7e370ed4136fbea72cdd252d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Scoped #2405 observation publication seam preserves existing security and Local zero-egress guarantees.",
+          "reason": "Scoped #2405 observation publication seam and Linux Bazel symbol stripping preserve security and Local zero-egress guarantees.",
           "reviewed_code_fingerprint": "d9cf3b053d1e58a63e64b805d6c6298aea506632a85b45ed244805c1dd194081",
-          "reviewed_diff_fingerprint": "b570023bca8d855a4062d7b3d8f3369168a9e15a6ade1e72d2922cc0d9df133e",
+          "reviewed_diff_fingerprint": "38cffe985dca771fae406dc8000183cc4bff15db97e99afa2a312206d2fe94d8",
           "spec_material_hash": "00acc0b47dd992833709f8381e8b83c08e3d2b9e09497eff71a98eb3a5a6c3c6"
         }
       ],
@@ -1566,7 +1571,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797174923Z"
+      "updated_at": "1797177834Z"
     },
     "trajectory": {
       "active_boundaries": [
