@@ -87,6 +87,10 @@ struct GatewayFixtureState {
     fail_refresh_with_code: Option<&'static str>,
     fail_query_with_code: Option<&'static str>,
     resolved_uuid_project_id: Option<&'static str>,
+    expected_human_jwt: String,
+    aal1_human_jwt: Option<String>,
+    mfa_verified_on_refresh: bool,
+    refresh_calls: usize,
     calls: Vec<RecordedCall>,
     enroll_body: Option<Value>,
     refresh_body: Option<Value>,
@@ -107,6 +111,10 @@ impl GatewayFixtureState {
             fail_refresh_with_code: None,
             fail_query_with_code: None,
             resolved_uuid_project_id: None,
+            expected_human_jwt: HUMAN_JWT.to_string(),
+            aal1_human_jwt: None,
+            mfa_verified_on_refresh: false,
+            refresh_calls: 0,
             calls: Vec::new(),
             enroll_body: None,
             refresh_body: None,
@@ -239,17 +247,43 @@ impl PropodusGatewayServer {
                     "schema": "dactyl_api",
                 }),
             ),
-            "/functions/v1/decapod-onboarding/account-status" => {
+            "/auth/v1/token?grant_type=refresh_token" => {
+                st.refresh_calls += 1;
+                let token = if st.mfa_verified_on_refresh {
+                    st.expected_human_jwt.clone()
+                } else {
+                    st.aal1_human_jwt
+                        .clone()
+                        .unwrap_or_else(|| st.expected_human_jwt.clone())
+                };
+                (
+                    200,
+                    json!({
+                        "access_token": token,
+                        "refresh_token": format!("synthetic-human-refresh-{}", st.refresh_calls),
+                        "token_type": "bearer",
+                        "expires_in": 3600,
+                    }),
+                )
+            }
+            "/functions/v1/decapod-onboarding/account-status"
+            | "/functions/v1/decapod-onboarding/account-register" => {
                 // Mirror Propodus accounts.js: reject DPoP / device tokens and DPoP proofs.
                 let is_device = auth
                     .as_deref()
                     .is_some_and(|a| a.starts_with("DPoP ") || a.contains("dpc_at_"));
+                let is_valid_human = auth.as_deref()
+                    == Some(&format!("Bearer {}", st.expected_human_jwt))
+                    || st
+                        .aal1_human_jwt
+                        .as_deref()
+                        .is_some_and(|aal1| auth.as_deref() == Some(&format!("Bearer {aal1}")));
                 if is_device || dpop.is_some() {
                     (
                         403,
                         json!({"error": {"code": "mfa_step_up_required", "message": "human bearer only"}}),
                     )
-                } else if auth.as_deref() != Some(&format!("Bearer {HUMAN_JWT}")) {
+                } else if !is_valid_human {
                     (401, json!({"error": {"code": "invalid_token"}}))
                 } else {
                     let effective_project = st.resolved_uuid_project_id.unwrap_or(PROJECT);
@@ -273,9 +307,24 @@ impl PropodusGatewayServer {
             }
             "/functions/v1/decapod-onboarding/device-challenge" => {
                 let expected_project = st.resolved_uuid_project_id;
+                let is_aal1 = st
+                    .aal1_human_jwt
+                    .as_deref()
+                    .is_some_and(|aal1| auth.as_deref() == Some(&format!("Bearer {aal1}")));
                 if st.disable_device_endpoints {
                     (404, json!({"error": {"code": "not_found"}}))
-                } else if auth.as_deref() != Some(&format!("Bearer {HUMAN_JWT}")) || dpop.is_some()
+                } else if is_aal1 {
+                    (
+                        403,
+                        json!({
+                            "error": {
+                                "code": "mfa_step_up_required",
+                                "message": "aal2 required; otpauth://totp/Decapod:test?secret=JBSWY3DPEHPK3PXP qr_code=<svg/> otp=654321"
+                            }
+                        }),
+                    )
+                } else if auth.as_deref() != Some(&format!("Bearer {}", st.expected_human_jwt))
+                    || dpop.is_some()
                 {
                     (401, json!({"error": {"code": "invalid_token"}}))
                 } else if expected_project
@@ -300,7 +349,7 @@ impl PropodusGatewayServer {
             "/functions/v1/decapod-onboarding/device-enroll" => {
                 if st.disable_device_endpoints {
                     (404, json!({"error": {"code": "not_found"}}))
-                } else if auth.as_deref() != Some(&format!("Bearer {HUMAN_JWT}")) {
+                } else if auth.as_deref() != Some(&format!("Bearer {}", st.expected_human_jwt)) {
                     (401, json!({"error": {"code": "invalid_token"}}))
                 } else {
                     assert!(body.get("public_key").is_none());
@@ -315,7 +364,7 @@ impl PropodusGatewayServer {
                         jwt,
                         &method,
                         &full_url,
-                        Some(HUMAN_JWT),
+                        Some(&st.expected_human_jwt),
                         Some("challenge-nonce-1234567890"),
                         Some(&origin),
                         now_secs,
@@ -337,7 +386,7 @@ impl PropodusGatewayServer {
             "/functions/v1/decapod-onboarding/device-session" => {
                 if st.disable_device_endpoints {
                     (404, json!({"error": {"code": "not_found"}}))
-                } else if auth.as_deref() != Some(&format!("Bearer {HUMAN_JWT}")) {
+                } else if auth.as_deref() != Some(&format!("Bearer {}", st.expected_human_jwt)) {
                     (401, json!({"error": {"code": "invalid_token"}}))
                 } else if !st.session_nonce_issued {
                     st.session_nonce_issued = true;
@@ -353,7 +402,7 @@ impl PropodusGatewayServer {
                         jwt,
                         &method,
                         &full_url,
-                        Some(HUMAN_JWT),
+                        Some(&st.expected_human_jwt),
                         Some("server-nonce-session-1"),
                         None,
                         now_secs,
@@ -480,17 +529,99 @@ impl PropodusGatewayServer {
                 )
                 .expect("valid cloud-batch DPoP proof");
                 assert_eq!(st.enrolled_jkt.as_deref(), Some(verified.jkt.as_str()));
-                (
-                    200,
-                    json!({
-                        "results": [{
-                            "columns": [],
-                            "rows": [],
-                            "affected_rows": 1,
-                            "generated_keys": [],
-                        }]
-                    }),
-                )
+                let ops = body
+                    .pointer("/request/operations")
+                    .or_else(|| body.get("operations"))
+                    .and_then(Value::as_array);
+                if let Some(ops) = ops
+                    && ops.len() == 3
+                    && let Some(params) = ops[0]
+                        .get("parameters")
+                        .or_else(|| ops[0].get("params"))
+                        .and_then(Value::as_array)
+                    && params.len() >= 14
+                {
+                    let param_str = |idx: usize| -> String {
+                        params
+                            .get(idx)
+                            .and_then(|v| {
+                                v.as_str()
+                                    .or_else(|| v.get("value").and_then(Value::as_str))
+                                    .or_else(|| v.get("Text").and_then(Value::as_str))
+                            })
+                            .unwrap_or_default()
+                            .to_owned()
+                    };
+                    let repo_id = param_str(0);
+                    let id = param_str(1);
+                    let hash = param_str(2);
+                    let title = param_str(3);
+                    let description = param_str(4);
+                    let tags = param_str(5);
+                    let status = param_str(7);
+                    let dir_path = param_str(8);
+                    let scope = param_str(9);
+                    let priority = param_str(10);
+                    let category = param_str(11);
+                    let ts = param_str(13);
+                    (
+                        200,
+                        json!({
+                            "results": [
+                                {
+                                    "columns": [],
+                                    "rows": [],
+                                    "affected_rows": 1,
+                                    "generated_keys": [],
+                                },
+                                {
+                                    "columns": [],
+                                    "rows": [],
+                                    "affected_rows": 1,
+                                    "generated_keys": [],
+                                },
+                                {
+                                    "columns": [
+                                        "repo_id", "id", "hash", "title", "description", "status",
+                                        "assignee", "scope", "dir_path", "priority", "category",
+                                        "tags", "created_at", "updated_at", "version"
+                                    ],
+                                    "rows": [{
+                                        "repo_id": repo_id,
+                                        "id": id,
+                                        "hash": hash,
+                                        "title": title,
+                                        "description": description,
+                                        "status": status,
+                                        "assignee": "",
+                                        "scope": scope,
+                                        "dir_path": dir_path,
+                                        "priority": priority,
+                                        "category": category,
+                                        "tags": tags,
+                                        "created_at": ts,
+                                        "updated_at": ts,
+                                        "version": 1,
+                                    }],
+                                    "affected_rows": 0,
+                                    "generated_keys": [],
+                                }
+                            ]
+                        }),
+                    )
+                } else {
+                    (
+                        200,
+                        json!({
+                            "results": [{
+                                "columns": [],
+                                "rows": [],
+                                "affected_rows": 1,
+                                "generated_keys": [],
+                            }]
+                        }),
+                    )
+                }
             }
             "/functions/v1/decapod-onboarding/cloud-control" => {
                 let expected_at = st
@@ -903,6 +1034,282 @@ fn post_login_auto_reconciles_slug_to_server_uuid_project_without_cloud_project_
         }
         other => panic!("expected Cloud route, got {other:?}"),
     }
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!repo.join(".decapod/data/todo.db").exists());
+}
+
+fn synthetic_jwt_with_aal(aal: &str) -> String {
+    let header = decapod::core::cloud_dpop::base64url_encode(br#"{"alg":"HS256","typ":"JWT"}"#);
+    let payload = decapod::core::cloud_dpop::base64url_encode(
+        json!({ "sub": "user-2042", "aal": aal })
+            .to_string()
+            .as_bytes(),
+    );
+    format!("{header}.{payload}.sig2042")
+}
+
+fn seed_session_with_refresh(origin: &str, repo: &Path, access_token: &str, refresh_token: &str) {
+    let store = SessionStore::for_project(origin, PROJECT, repo).expect("session store");
+    let mut guard = store.lock(Duration::from_secs(2)).expect("lock");
+    guard
+        .replace(SessionState {
+            phase: Phase::Ready,
+            session: Some(Session {
+                access_token: access_token.to_string(),
+                refresh_token: Some(refresh_token.to_string()),
+                expires_at: time::OffsetDateTime::now_utc().unix_timestamp() + 3600,
+            }),
+            bootstrap: None,
+        })
+        .expect("seed session");
+}
+
+fn run_decapod_cli(repo: &Path, xdg: &Path, origin: &str, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .args(args)
+        .current_dir(repo)
+        .env("DECAPOD_TEST_MODE", "1")
+        .env("DECAPOD_HEADLESS", "1")
+        .env("DECAPOD_NO_BROWSER", "1")
+        .env("DECAPOD_CLOUD_TEST_ORIGIN", origin)
+        .env("DECAPOD_CLOUD_AUTH_SCHEME", "dpop")
+        .env("HOME", xdg)
+        .env("XDG_DATA_HOME", xdg)
+        .env("DECAPOD_AGENT_ID", "agent-2042")
+        .env_remove("DECAPOD_CONTAINER_SIGNER_SOCKET")
+        .output()
+        .expect("run decapod cli")
+}
+
+fn assert_no_mfa_secret_leakage(stdout: &str, stderr: &str, secrets: &[&str]) {
+    for (stream_name, content) in [("stdout", stdout), ("stderr", stderr)] {
+        assert!(
+            !decapod::core::cloud_mfa::contains_sensitive_mfa_or_token_material(content),
+            "sensitive MFA or token material leaked in {stream_name}: {content}"
+        );
+        for secret in secrets {
+            assert!(
+                !content.contains(secret),
+                "secret `{secret}` leaked in {stream_name}: {content}"
+            );
+        }
+    }
+}
+
+#[test]
+fn cloud_mfa_first_time_browser_handoff_refreshes_aal2_and_resumes_with_zero_sqlite() {
+    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = TempDir::new().expect("tempdir");
+    init_cloud_repo(tmp.path());
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(&xdg).unwrap();
+
+    let aal1_jwt = synthetic_jwt_with_aal("aal1");
+    let aal2_jwt = synthetic_jwt_with_aal("aal2");
+    let server = PropodusGatewayServer::start(900);
+    {
+        let mut st = server.state.lock().unwrap();
+        st.expected_human_jwt = aal2_jwt.clone();
+        st.aal1_human_jwt = Some(aal1_jwt.clone());
+        st.mfa_verified_on_refresh = false;
+    }
+
+    let _env = EnvRestoreGuard::set(&[
+        ("DECAPOD_TEST_MODE", Some("1")),
+        ("DECAPOD_CLOUD_TEST_ORIGIN", Some(&server.origin)),
+        ("HOME", Some(xdg.to_str().unwrap())),
+        ("XDG_DATA_HOME", Some(xdg.to_str().unwrap())),
+        ("DECAPOD_CLOUD_AUTH_SCHEME", Some("dpop")),
+        ("DECAPOD_CONTAINER_SIGNER_SOCKET", None),
+        ("DECAPOD_AGENT_ID", Some("agent-2042")),
+    ]);
+
+    seed_session_with_refresh(
+        &server.origin,
+        &repo,
+        &aal1_jwt,
+        "synthetic-human-refresh-initial",
+    );
+
+    let before_mfa = run_decapod_cli(
+        &repo,
+        &xdg,
+        &server.origin,
+        &["cloud", "--format", "json", "login"],
+    );
+    assert!(!before_mfa.status.success());
+    let stdout = String::from_utf8_lossy(&before_mfa.stdout);
+    let stderr = String::from_utf8_lossy(&before_mfa.stderr);
+    assert_no_mfa_secret_leakage(
+        &stdout,
+        &stderr,
+        &[
+            "otpauth://",
+            "JBSWY3DPEHPK3PXP",
+            "<svg",
+            "654321",
+            &aal1_jwt,
+            &aal2_jwt,
+            "synthetic-human-refresh-initial",
+        ],
+    );
+    let diag: Value = serde_json::from_str(&stdout).expect("json diagnostic");
+    assert_eq!(diag["status"], "mfa_required");
+    assert_eq!(diag["error_code"], "mfa_step_up_required");
+    assert_eq!(
+        diag["authorization_url"],
+        "https://decapodlabs.ai/signup/?step=mfa&repo=DecapodLabs%2Fdpop-proof-repo"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!repo.join(".decapod/data/todo.db").exists());
+
+    server.state.lock().unwrap().mfa_verified_on_refresh = true;
+    let after_mfa = run_decapod_cli(
+        &repo,
+        &xdg,
+        &server.origin,
+        &["cloud", "--format", "json", "login"],
+    );
+    let stdout_after = String::from_utf8_lossy(&after_mfa.stdout);
+    let stderr_after = String::from_utf8_lossy(&after_mfa.stderr);
+    assert!(
+        after_mfa.status.success(),
+        "login must resume and succeed after browser MFA verification; stdout={stdout_after} stderr={stderr_after}"
+    );
+    assert_no_mfa_secret_leakage(
+        &stdout_after,
+        &stderr_after,
+        &[
+            "otpauth://",
+            "JBSWY3DPEHPK3PXP",
+            &aal1_jwt,
+            &aal2_jwt,
+            "dpc_at_initial_tok_1",
+            "dpc_rt_initial_tok_1",
+        ],
+    );
+    assert!(
+        server.state.lock().unwrap().enrolled_jkt.is_some(),
+        "device key must enroll with refreshed AAL2 session"
+    );
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!repo.join(".decapod/data/todo.db").exists());
+}
+
+#[test]
+fn cloud_mfa_agent_config_first_todo_handoff_and_resume_with_zero_sqlite() {
+    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = TempDir::new().expect("tempdir");
+    init_cloud_repo(tmp.path());
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(&xdg).unwrap();
+
+    let aal1_jwt = synthetic_jwt_with_aal("aal1");
+    let aal2_jwt = synthetic_jwt_with_aal("aal2");
+    let server = PropodusGatewayServer::start(900);
+    {
+        let mut st = server.state.lock().unwrap();
+        st.expected_human_jwt = aal2_jwt.clone();
+        st.aal1_human_jwt = Some(aal1_jwt.clone());
+        st.mfa_verified_on_refresh = false;
+    }
+
+    let _env = EnvRestoreGuard::set(&[
+        ("DECAPOD_TEST_MODE", Some("1")),
+        ("DECAPOD_CLOUD_TEST_ORIGIN", Some(&server.origin)),
+        ("HOME", Some(xdg.to_str().unwrap())),
+        ("XDG_DATA_HOME", Some(xdg.to_str().unwrap())),
+        ("DECAPOD_CLOUD_AUTH_SCHEME", Some("dpop")),
+        ("DECAPOD_CONTAINER_SIGNER_SOCKET", None),
+        ("DECAPOD_AGENT_ID", Some("agent-2042")),
+    ]);
+
+    seed_session_with_refresh(
+        &server.origin,
+        &repo,
+        &aal1_jwt,
+        "synthetic-human-refresh-todo-0",
+    );
+
+    let blocked = run_decapod_cli(
+        &repo,
+        &xdg,
+        &server.origin,
+        &["todo", "add", "Resume task after MFA", "--format", "json"],
+    );
+    assert!(!blocked.status.success());
+    let blocked_out = String::from_utf8_lossy(&blocked.stdout);
+    let blocked_err = String::from_utf8_lossy(&blocked.stderr);
+    assert_no_mfa_secret_leakage(
+        &blocked_out,
+        &blocked_err,
+        &[
+            "otpauth://",
+            "JBSWY3DPEHPK3PXP",
+            "<svg",
+            "654321",
+            &aal1_jwt,
+            &aal2_jwt,
+        ],
+    );
+    let diag: Value = serde_json::from_str(&blocked_out).expect("todo diagnostic json");
+    assert_eq!(
+        diag["authorization_url"],
+        "https://decapodlabs.ai/signup/?step=mfa&repo=DecapodLabs%2Fdpop-proof-repo"
+    );
+    let operation_id = diag["operation_id"]
+        .as_str()
+        .expect("preserved operation_id")
+        .to_owned();
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!repo.join(".decapod/data/todo.db").exists());
+
+    server.state.lock().unwrap().mfa_verified_on_refresh = true;
+    let login = run_decapod_cli(
+        &repo,
+        &xdg,
+        &server.origin,
+        &["cloud", "--format", "json", "login"],
+    );
+    assert!(
+        login.status.success(),
+        "cloud login after browser MFA must succeed: {}",
+        String::from_utf8_lossy(&login.stderr)
+    );
+
+    let resumed = run_decapod_cli(
+        &repo,
+        &xdg,
+        &server.origin,
+        &[
+            "todo",
+            "add",
+            "Resume task after MFA",
+            "--operation-id",
+            &operation_id,
+            "--format",
+            "json",
+        ],
+    );
+    let resumed_out = String::from_utf8_lossy(&resumed.stdout);
+    let resumed_err = String::from_utf8_lossy(&resumed.stderr);
+    assert!(
+        resumed.status.success(),
+        "resumed todo add must succeed with repository-scoped access; stdout={resumed_out} stderr={resumed_err}"
+    );
+    assert_no_mfa_secret_leakage(
+        &resumed_out,
+        &resumed_err,
+        &[
+            "otpauth://",
+            "JBSWY3DPEHPK3PXP",
+            &aal1_jwt,
+            &aal2_jwt,
+            "dpc_at_initial_tok_1",
+        ],
+    );
     assert!(!repo.join(".decapod/data/decapod.db").exists());
     assert!(!repo.join(".decapod/data/todo.db").exists());
 }

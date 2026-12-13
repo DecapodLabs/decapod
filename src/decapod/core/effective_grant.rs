@@ -2316,6 +2316,42 @@ pub(crate) fn enforce_historical_completion_if_delegated(
     })
 }
 
+pub(crate) fn task_requires_delegated_grant_on_conn(
+    conn: &Connection,
+    task_id: &str,
+) -> Result<bool, DecapodError> {
+    if !conn.has_table("tasks")? {
+        return Ok(false);
+    }
+    let Some(task) = load_task_custody_row(conn, task_id)? else {
+        return Ok(false);
+    };
+    if task.parent_task_id.is_some() {
+        return Ok(true);
+    }
+    let parsed =
+        parse_scope_spec(&task.scope).map_err(|r| DecapodError::ValidationError(r.summary()))?;
+    let has_scope_restriction = !matches!(parsed.allowances, ScopeAllowanceSet::Unconstrained)
+        || !parsed.denials.is_empty()
+        || parsed.allowed_operations.is_some()
+        || parsed.allowed_resources.is_some()
+        || parsed.max_budget_units.is_some()
+        || parsed.max_delegation_depth.is_some()
+        || parsed.expected_recipient.is_some();
+    if !parsed.is_advisory_paths && has_scope_restriction {
+        return Ok(true);
+    }
+    let all_events = if conn.has_table("events")? {
+        query_all_on_conn(conn, events::TODO)?
+    } else {
+        Vec::new()
+    };
+    let policies = extract_delegation_policies(&all_events);
+    Ok(policies
+        .iter()
+        .any(|p| p.parent_task_id == task_id || p.child_task_id.as_deref() == Some(task_id)))
+}
+
 fn enforce_task_request_if_delegated(
     project_root: &Path,
     store_root: &Path,
@@ -2336,39 +2372,7 @@ fn enforce_task_request_if_delegated(
         crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
         "effective_grant.delegation_check",
         "Retry the governed command or inspect `decapod govern policy grant` once concurrent Local datastore transactions finish.",
-        |conn| {
-            if !conn.has_table("tasks")? {
-                return Ok(false);
-            }
-            let Some(task) = load_task_custody_row(conn, task_id)? else {
-                return Ok(false);
-            };
-            if task.parent_task_id.is_some() {
-                return Ok(true);
-            }
-            let parsed = parse_scope_spec(&task.scope)
-                .map_err(|r| DecapodError::ValidationError(r.summary()))?;
-            let has_scope_restriction =
-                !matches!(parsed.allowances, ScopeAllowanceSet::Unconstrained)
-                    || !parsed.denials.is_empty()
-                    || parsed.allowed_operations.is_some()
-                    || parsed.allowed_resources.is_some()
-                    || parsed.max_budget_units.is_some()
-                    || parsed.max_delegation_depth.is_some()
-                    || parsed.expected_recipient.is_some();
-            if !parsed.is_advisory_paths && has_scope_restriction {
-                return Ok(true);
-            }
-            let all_events = if conn.has_table("events")? {
-                query_all_on_conn(conn, events::TODO)?
-            } else {
-                Vec::new()
-            };
-            let policies = extract_delegation_policies(&all_events);
-            Ok(policies.iter().any(|p| {
-                p.parent_task_id == task_id || p.child_task_id.as_deref() == Some(task_id)
-            }))
-        },
+        |conn| task_requires_delegated_grant_on_conn(conn, task_id),
     )?;
     if !should_enforce {
         return Ok(None);

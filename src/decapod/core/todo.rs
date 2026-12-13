@@ -6159,6 +6159,19 @@ fn exclusive_lease_proof_gate_on_conn(
         }
         return Ok(None);
     }
+    let requires_delegated_grant =
+        crate::core::effective_grant::task_requires_delegated_grant_on_conn(conn, task_id)?;
+    let message = if requires_delegated_grant {
+        format!(
+            "Task {task_id} holds an exclusive lease ({}) on a scoped or delegated task; complete with --validated after proof while holding custody (yielding the lease denies plain completion)",
+            lifecycle.as_str()
+        )
+    } else {
+        format!(
+            "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof, or yield the lease first",
+            lifecycle.as_str()
+        )
+    };
     Ok(Some(serde_json::json!({
         "ts": now_iso(),
         "cmd": "todo.done",
@@ -6168,15 +6181,32 @@ fn exclusive_lease_proof_gate_on_conn(
         "result": {
             "status": "conflict",
             "resolution": "proof_required",
-            "message": format!(
-                "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof, or yield the lease first",
-                lifecycle.as_str()
-            ),
+            "message": message,
             "lease_lifecycle": lifecycle.as_str(),
             "assigned_to": assigned_to,
             "last_verified_status": effective
         }
     })))
+}
+
+fn map_todo_done_grant_denial(task_id: &str, error: error::DecapodError) -> error::DecapodError {
+    match error {
+        error::DecapodError::ValidationError(reason)
+        | error::DecapodError::PolicyDenied(reason) => {
+            let detail = if reason.starts_with("GRANT_CUSTODY_NOT_HELD:")
+                || reason.starts_with("GRANT_LEASE_UNSPECIFIED:")
+                || reason.starts_with("GRANT_LEASE_EXPIRED:")
+            {
+                format!(
+                    "{reason}; scoped or delegated tasks require active exclusive custody to complete — reclaim custody with `decapod todo claim --id {task_id}` and complete with `decapod todo done --id {task_id} --validated` after proof (or `decapod todo done --id {task_id} --validated --commit <sha>` for historical proof)"
+                )
+            } else {
+                reason
+            };
+            error::DecapodError::MutationRejectedBeforeWrite(detail)
+        }
+        other => other,
+    }
 }
 
 #[cfg(test)]
@@ -8799,15 +8829,24 @@ fn cloud_todo_diagnostic_with_auth(
     kind: cloud_todo_operation::FailureKind,
     auth: &error::CloudAuthDiagnostic,
 ) -> CloudTodoDiagnostic {
+    let safe_auth = auth.clone().sanitized();
     let mut diagnostic = CloudTodoDiagnostic::new(operation, status, kind);
-    if auth.status == crate::core::error::CloudAuthStatus::OnboardingPending {
-        diagnostic.authorization_url = auth.authorization_url.clone();
+    if matches!(
+        safe_auth.status,
+        crate::core::error::CloudAuthStatus::OnboardingPending
+            | crate::core::error::CloudAuthStatus::MfaRequired
+    ) {
+        diagnostic.authorization_url = safe_auth.authorization_url.clone();
     }
-    diagnostic.enrollment_url = auth.enrollment_url.clone();
+    diagnostic.enrollment_url = safe_auth.enrollment_url.clone();
     // Auth message/recovery text can contain private adapter
     // details. Only explicit validated handoff fields cross
     // into the public task receipt; guidance stays fixed.
-    diagnostic.next_action = match auth.status {
+    diagnostic.next_action = match safe_auth.status {
+        crate::core::error::CloudAuthStatus::MfaRequired => format!(
+            "Agent: share authorization_url with the user so they can complete authenticator setup or MFA verification in the first-party browser UI (never request or emit TOTP setup keys, QR payloads, one-time codes, or tokens in terminal or agent messages), then run `decapod cloud login --format json` until verified and repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
+            operation.operation_id
+        ),
         crate::core::error::CloudAuthStatus::PaymentRequired => format!(
             "Agent: share enrollment_url when present (no Admin setup wizard is required), wait for repository subscription checkout to complete, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
@@ -8824,7 +8863,7 @@ fn cloud_todo_diagnostic_with_auth(
             "Agent: this organization is already enrolled in Decapod Cloud; ask an existing organization administrator for an invite or seat assignment instead of re-purchasing, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
-        _ if auth.enrollment_url.is_some() => format!(
+        _ if safe_auth.enrollment_url.is_some() => format!(
             "Agent: share enrollment_url when present or ask the organization administrator to assign a paid seat (no Admin setup wizard is required), then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
@@ -9330,6 +9369,9 @@ fn run_cloud_todo_command_with_factory<F: CloudTodoStoreFactory>(
 ) -> Result<JsonValue, error::DecapodError> {
     // Reject unsupported claim and renewal parameters before connector work.
     check_cloud_todo_preflight(root, command)?;
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
+    }
     let mut operation = cloud_add_request(command)
         .map(|payload| {
             OperationRecord::new(
@@ -9920,6 +9962,50 @@ fn resolve_cloud_repo_roots(
     (project_root, main_repo, toplevel)
 }
 
+fn validate_cloud_renew_inputs(
+    agent_id: &str,
+    lease_seconds: Option<u64>,
+) -> Result<u64, error::DecapodError> {
+    if authoring::is_missing_or_unknown_actor(agent_id) {
+        return Err(authoring::authoring_actor_required_error());
+    }
+    let ttl = lease_seconds.unwrap_or(DEFAULT_CLAIM_LEASE_SECS);
+    if !(60..=86400).contains(&ttl) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "CLOUD_LEASE_TTL_INVALID: lease_seconds must be in 60..=86400, got {ttl}"
+        )));
+    }
+    Ok(ttl)
+}
+
+fn dispatch_cloud_renew(
+    root: &Path,
+    command: &TodoCommand,
+) -> Option<Result<JsonValue, error::DecapodError>> {
+    let TodoCommand::Renew {
+        id,
+        agent,
+        lease_seconds,
+        heartbeat,
+    } = command
+    else {
+        return None;
+    };
+    let fallback_actor = env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    let effective_actor = agent.as_deref().unwrap_or(&fallback_actor);
+    if let Err(error) = validate_cloud_renew_inputs(effective_actor, *lease_seconds) {
+        return Some(Err(error));
+    }
+    Some(cloud_heartbeat_or_renew_lease(
+        root,
+        id,
+        effective_actor,
+        *lease_seconds,
+        None,
+        *heartbeat,
+    ))
+}
+
 #[cfg(feature = "supabase-cloud")]
 fn cloud_heartbeat_or_renew_lease(
     root: &Path,
@@ -9934,15 +10020,7 @@ fn cloud_heartbeat_or_renew_lease(
         CLOUD_TASK_REVISION_ENV, CLOUD_WORKSPACE_ID_ENV, CloudCustodyStore,
         RelayProofControlTransport, custody_renew_or_reconcile, is_container_relay_active,
     };
-    if authoring::is_missing_or_unknown_actor(agent_id) {
-        return Err(authoring::authoring_actor_required_error());
-    }
-    let ttl = lease_seconds.unwrap_or(DEFAULT_CLAIM_LEASE_SECS);
-    if !(60..=86400).contains(&ttl) {
-        return Err(error::DecapodError::ValidationError(format!(
-            "CLOUD_LEASE_TTL_INVALID: lease_seconds must be in 60..=86400, got {ttl}"
-        )));
-    }
+    let ttl = validate_cloud_renew_inputs(agent_id, lease_seconds)?;
     let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
     if is_container_relay_active() {
         let relay = RelayProofControlTransport::from_env()?;
@@ -10009,13 +10087,21 @@ fn cloud_heartbeat_or_renew_lease(
     }
 
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
+    let custody_store = CloudCustodyStore::machine()?;
+    let unbound = || {
+        error::DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
+        ))
+    };
+    if !custody_store.has_custody_candidate(&main_repo, &toplevel, &identity, id, agent_id)? {
+        return Err(unbound());
+    }
     let config_root =
         crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
     let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
         config_root,
         &identity,
     )?;
-    let custody_store = CloudCustodyStore::machine()?;
     let mut record = custody_store
         .find_custody_for_task(
             &main_repo,
@@ -10024,11 +10110,7 @@ fn cloud_heartbeat_or_renew_lease(
             id,
             Some(agent_id),
         )?
-        .ok_or_else(|| {
-            error::DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
-            ))
-        })?;
+        .ok_or_else(unbound)?;
     if let Some(exp) = expected_generation
         && record.fencing_generation != Some(exp)
     {
@@ -10069,11 +10151,12 @@ fn cloud_heartbeat_or_renew_lease(
 fn cloud_heartbeat_or_renew_lease(
     _root: &Path,
     _id: &str,
-    _agent_id: &str,
-    _lease_seconds: Option<u64>,
+    agent_id: &str,
+    lease_seconds: Option<u64>,
     _expected_generation: Option<i64>,
     _heartbeat: bool,
 ) -> Result<JsonValue, error::DecapodError> {
+    let _ = validate_cloud_renew_inputs(agent_id, lease_seconds)?;
     Err(error::DecapodError::NotImplemented(
         "CLOUD_CAPABILITY_DISABLED: hosted lease renewal requires supabase-cloud".into(),
     ))
@@ -10244,6 +10327,10 @@ pub fn run_cloud_todo_command_with_store(
     command: &TodoCommand,
     store: &dyn TodoStore,
 ) -> Result<JsonValue, error::DecapodError> {
+    check_cloud_todo_preflight(root, command)?;
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
+    }
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -10384,7 +10471,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             Err(error @ error::DecapodError::CloudAuth(_)) => {
                 if (matches!(cli.format, OutputFormat::Json)
                     || !std::io::stdin().is_terminal()
-                    || std::env::var_os("DECAPOD_HEADLESS").is_some()
+                    || crate::core::headless::is_headless()
                     || std::env::var_os("GITHUB_ACTIONS").is_some())
                     && let error::DecapodError::CloudAuth(diagnostic) = &error
                 {
@@ -10509,7 +10596,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     &task_id,
                     None,
                     &[],
-                )?;
+                )
+                .map_err(|error| map_todo_done_grant_denial(&task_id, error))?;
                 if crate::plan_governance::load_plan(&project_root)?.is_some() {
                     crate::plan_governance::ensure_execute_ready(
                         crate::plan_governance::ExecuteCheckInput {
@@ -10599,7 +10687,14 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     serde_json::json!({}),
                     prepared.as_ref(),
                     *expected_revision,
-                )?
+                )
+                .map_err(|error| match error {
+                    // The broker policy gate runs before entering the task transaction.
+                    error::DecapodError::PolicyDenied(reason) => {
+                        error::DecapodError::MutationRejectedBeforeWrite(reason)
+                    }
+                    other => other,
+                })?
             };
             if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
                 out["completion"] = "historical_validation".into();
@@ -10731,6 +10826,9 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 let _ =
                     crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.claim", false);
             }
+            if claim_ok {
+                attach_local_usable_horizon(&mut out, workspace_root, agent_id);
+            }
 
             out
         }
@@ -10754,11 +10852,13 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             let default_agent =
                 env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
             let agent_id = agent.as_deref().unwrap_or(&default_agent);
-            if *heartbeat {
+            let mut out = if *heartbeat {
                 heartbeat_claim_lease(root, id, agent_id, *lease_seconds, None)?
             } else {
                 renew_claim_lease(root, id, agent_id, *lease_seconds)?
-            }
+            };
+            attach_local_usable_horizon(&mut out, workspace_root, agent_id);
+            out
         }
         TodoCommand::Yield { id, agent, reason } => {
             let default_agent =
@@ -11238,7 +11338,8 @@ where
             task_id,
             None,
             &[],
-        )?;
+        )
+        .map_err(|error| map_todo_done_grant_denial(task_id, error))?;
         if crate::plan_governance::load_plan(&project_root)?.is_some() {
             crate::plan_governance::ensure_execute_ready(
                 crate::plan_governance::ExecuteCheckInput {
@@ -11413,6 +11514,30 @@ pub(crate) fn prepare_validated_done_handoff(
     };
     let path = verify::write_prepared_done_handoff(store, request_id, &prepared)?;
     Ok(Some(path))
+}
+
+fn attach_local_usable_horizon(out: &mut serde_json::Value, workspace_root: &Path, agent_id: &str) {
+    let checkout = crate::core::workspace::observe_checkout(workspace_root);
+    if !checkout.registered
+        || !crate::core::workspace::is_admitted_isolated_workspace(workspace_root)
+    {
+        return;
+    }
+    let Some(lease_expires_at) = out
+        .get("result")
+        .and_then(|r| r.get("lease_expires_at"))
+        .cloned()
+    else {
+        return;
+    };
+    if let Some(horizon) = crate::core::workspace_diagnostic::local_custody_horizon(
+        workspace_root,
+        agent_id,
+        &lease_expires_at,
+    ) && let Some(result_obj) = out.get_mut("result").and_then(|r| r.as_object_mut())
+    {
+        result_obj.insert("usable_horizon".to_string(), horizon);
+    }
 }
 
 pub fn is_heartbeat_command(cli: &TodoCli) -> bool {
