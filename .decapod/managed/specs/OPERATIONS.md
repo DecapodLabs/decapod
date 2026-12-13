@@ -24,6 +24,23 @@
 - **Bind workspace custody before renewing or heartbeating**: In `[repo].backend = "cloud"` repositories, run `decapod workspace ensure` to establish a machine-scoped local custody record before calling `decapod todo renew [--heartbeat]`. Renewing or heartbeating without a matching local custody binding immediately fails closed with `CLOUD_CUSTODY_UNBOUND` before contacting Cloud, constructing a hosted task store, or creating `.decapod/data/decapod.db`.
 - **Reproducing the boundary check**: Run `cargo test --locked --test cloud_cli_boundary -- --test-threads=1` to verify deterministic `CLOUD_CUSTODY_UNBOUND` rejection for unbound and mismatched renewals/heartbeats alongside live Cloud authentication enforcement when a compatible binding is present.
 
+## Completing Cloud Authenticator Setup and Resuming Operations (#2042)
+
+- **Interactive setup (`decapod init` / `decapod cloud login`)**: When a first-time GitHub-signed-in Cloud user hits `mfa_step_up_required` after OAuth on an authorized repository, `bootstrap_cloud_session_interactive` displays and opens the clean first-party browser handoff URL (`https://decapodlabs.ai/signup/?step=mfa&repo=<org>%2F<repo>`) without printing setup keys or QR codes, then polls within the same setup flow until the refreshed AAL2 session enrolls a DPoP device key and confirms repository read access with zero local SQLite files.
+- **Agent-triggered config-first and admin-first flows**: When `decapod todo add` or `decapod cloud <admin>` receives `mfa_step_up_required`, agents share only the validated `authorization_url` with the human, wait for browser MFA completion, run `decapod cloud login --format json` to refresh the saved session to AAL2, and repeat the exact original operation (`--operation-id <id>` for `todo add`, or the original admin command).
+- **Interactive masked 6-digit verification**: Where a terminal accepts a 6-digit MFA code (`cloud_mfa::run_interactive_mfa_step_up`), typed digits echo only as `*`, rejected or expired codes keep the prompt open, expired or unapplied challenges require explicit `'r'` retry to allocate a fresh challenge, and uncertain verification outcomes reconcile live state before any replay.
+
+## Bounded Single-Candidate Workspace GC Deferral and Safe Retry (#2281)
+
+- **Truthful overrun reporting & deferral**: When bounded `workspace_gc::reconcile_bounded` (default `1,500 ms` wall-clock budget) or `decapod workspace gc` with `max_wall_clock` runs out of planning budget on a slow candidate (including a single standalone clone or scratch directory), the controller preserves the candidate on disk and in the ledger, reports `budget_exhausted: true` with `remaining_candidates >= 1` and zero partial reclaimed bytes, and leaves the candidate recoverable on the next pass without advancing past it.
+- **Retry & unbounded operator reclamation**: Operators encountering repeated bounded deferral on a very large repository or slow forge response can run an explicit unbounded `decapod workspace gc --dry-run --json` followed by `decapod workspace gc --apply` (which retains full identity, merge authentication, custody, uniqueness, and cleanup effect-receipt verification). Note that cooperative byte traversal checks the deadline between directory entries, so an individual blocking filesystem call or already-admitted cleanup removal may still complete past the planning deadline while reporting `budget_exhausted: true`.
+
+## Recovering Unrecorded Proof Observations Without Rerunning Commands (#2196)
+
+- **Distinguish persistence failure from test failure**: When `decapod govern proof run` exits with `PROOF_OBSERVATION_UNRECORDED`, inspect the emitted `execution_verdict`, `operation_id`, `journal_event_id`, and `persistence_failure_kind` before taking action. Stale prior `proof_events` passes are automatically blocked from satisfying `govern health inspect|get` or `obligation verify` while an unreconciled execution remains in the canonical `verification` journal.
+- **Reconcile durably after clearing storage/policy faults**: Resolve the underlying SQLite lock, IO, or policy condition and run `decapod govern proof reconcile` (optionally scoped with `--operation-id <ID>`). Reconciliation replays the exact original execution observation, timestamp, actor, candidate commit, and proof definition digest into `proof_events` + `events(assurance)` with independent readback and zero command re-execution. Re-running `reconcile` is idempotent (`already_recorded`), while conflicting payloads fail closed (`PROOF_OBSERVATION_CONFLICT`).
+- **Cloud & ancillary projection boundaries**: Under `[repo].backend = "cloud"`, local `govern proof run|reconcile` refuse with `CLOUD_BACKEND_UNAVAILABLE` without touching local SQLite; hosted Cloud `CLOUD_OUTCOME_UNKNOWN` captures reconcile via read-only `get_operation` rather than blind write replay. If `govern health get` emits a `HEALTH_CACHE_PROJECTION_DEGRADED` warning, authoritative `proof_events` and obligation readiness remain unaffected.
+
 ## Inspecting Bounded Evidence References and Historical Revisions (#2127)
 
 - **Compact handle discovery & bounded readback**: Agents and verifiers run `decapod observe evidence-ref --format json` (or `decapod rpc --op observe.evidence_ref --params '{}'`) to list compact logical handles (`EvidenceRefHandle`) before resolving individual evidence IDs with `--kind <kind> --subject-id <id> [--max-bytes <n>] [--include-excerpt]`. Responses stay strictly read-only (`PRAGMA query_only = ON`, `GIT_OPTIONAL_LOCKS=0`), preserve byte-identity on `.decapod/data/decapod.db` / `-wal` / `-shm`, redact tokens/paths, and never treat a reference, listing, or `response_digest` as authority or proof.
@@ -361,6 +378,18 @@ candidate commit SHA (`head_revision`), canonical tracked `tree_digest`,
   spawn. `system doctor check` warns when the shell soft limit is below `4096`, and
   `validate_open_file_limits` emits a non-blocking `RLIMIT_NOFILE_LOW` advisory when
   hard caps keep the worker below `4096`.
+- **Bounded `project-check` timeout observability and refresh preservation (#2116):**
+  The supervised `__project-check-worker` updates its ephemeral private progress
+  file via atomic temp-file rename without per-gate temp-directory `fsync`
+  (`write_ephemeral_progress_file`), keeping no-op gates near `0ms` while
+  capturing the active gate (`validate_repo_store_dogfood`,
+  `validate_project_specs_docs`, etc.) and any completed in-worker
+  `--refresh-specs` actions. When `decapod govern project-check --format json`
+  or local `decapod validate --format json` hits `VALIDATE_TIMEOUT_OR_LOCK`,
+  stdout preserves the completed `self_heal` refresh actions and exact active
+  gate with `publication_ready=false` and `report=null` while exiting nonzero
+  with the typed stderr diagnostic so automation never observes empty JSON or
+  loses track of refreshed pins/manifests.
 - **Partial and local scopes:** `GITHUB_ACTIONS=true` / `BUILDKITE=true` runs
   (`scope=ci_local`, `publication_ready=false`, `readiness=null`), `govern
   project-check` (`publication_ready=false`), and `validate --snapshot-prepare`
@@ -644,8 +673,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `afcc92555357b1d1bf6666d694993d7f2c1e0f847cdbf7a106ffb03ae209f875`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (322 files)
+- Repository signal fingerprint: `bfbf017a1ef1bdee014f102db589907474c7e26b5613a64ef1e9647ab957f62d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (309 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -739,3 +768,9 @@ checkout remains available for recovery.
 Reclamation depends on Git reading the selected checkout's own repository
 and index. Inherited Git overrides preserve all resources until collection
 can inspect the checkout directly.
+
+### Long-validation session renewal and post-expiry recovery (#2083)
+
+- Operators and agents running long validations or concurrent Local worktrees inspect `usable_horizon` (`decapod workspace diagnose --json`, `decapod todo claim`, `decapod todo renew --heartbeat`) and run `decapod session renew` before expiry to extend checkout session TTL without rotating task `lease_generation` or `revision`.
+- `src/decapod/lib.rs::verify_local_session_before_archive` rechecks checkout session authority and triggers scoped `cleanup_expired_sessions` before `core::validation_history::finish_archive` can persist a completion record. If a checkout session expires or is revoked mid-validation, archival refuses with `VALIDATION_HISTORY_PERSIST_FAILED` / `TASK_LEASE_EXPIRED_OR_RELEASED` while preserving `proof_ready`, worktree commits, and active peer-worktree claims.
+- Recovery after session expiry follows the documented path in `docs/agent/error-recovery.md`: re-establish the session (`decapod session acquire`), reclaim task custody (`decapod todo claim --id <task-id>`), and revalidate the exact candidate commit and accepted base under current custody before publication.

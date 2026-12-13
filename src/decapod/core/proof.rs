@@ -1,12 +1,15 @@
 use crate::ProofCommandCli;
+use crate::core::error::StorageFailureKind;
 use crate::core::events;
 use crate::core::external_action::{self, ExternalCapability};
 use crate::core::store::Store;
 use crate::error::DecapodError;
 use crate::plugins::health;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::time::Instant;
 
 /// Canonical live authority for project proof commands (repository-relative).
@@ -78,8 +81,38 @@ pub struct ResolvedProofConfig {
     pub authority: String,
 }
 
+/// Durable evidence recording state for an executed proof check, kept distinct
+/// from the check's execution verdict (`passed`) (#2196).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProofEvidenceStatus {
+    /// Both canonical verification journal and authoritative health evidence
+    /// (`proof_events` + `assurance` attribution) were durably persisted and read back.
+    Recorded,
+    /// Proof execution completed, but authoritative durable evidence persistence failed.
+    Unrecorded,
+    /// A remote/Cloud evidence persistence call ended with an ambiguous post-send outcome.
+    OutcomeUnknown,
+}
+
+/// Typed classification for evidence-persistence failures (#2196).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProofPersistenceFailureKind {
+    StorageLockOrContention,
+    StorageIo,
+    StorageConstraintOrTrigger,
+    InvalidClaimOrPayload,
+    ClaimConflict,
+    ObservationConflict,
+    ScopeOrPolicyDenied,
+    CloudBackendUnavailable,
+    CloudOutcomeUnknown,
+    Unknown,
+}
+
 /// Result of running a single proof
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProofResult {
     pub name: String,
     pub command: String,
@@ -88,19 +121,40 @@ pub struct ProofResult {
     pub passed: bool,
     pub output: String,
     pub required: bool,
+    pub operation_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal_event_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub health_event_id: Option<String>,
+    pub evidence_status: ProofEvidenceStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub persistence_failure_kind: Option<ProofPersistenceFailureKind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub persistence_error: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_sha: Option<String>,
+    pub proof_definition_digest: String,
 }
 
 /// Event logged for each proof run
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProofEvent {
+    pub event_type: String,
     pub ts: String,
     pub event_id: String,
+    pub operation_id: String,
     pub run_id: String,
     pub proof_name: String,
+    pub claim_id: String,
     pub command: String,
     pub exit_code: i32,
     pub duration_ms: u64,
     pub passed: bool,
+    pub required: bool,
+    pub authority: String,
+    pub proof_definition_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_sha: Option<String>,
     pub store: String,
     pub root: String,
     pub actor: String,
@@ -111,7 +165,7 @@ pub struct ProofEvent {
 }
 
 /// Summary of a proof run
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProofRunSummary {
     pub run_id: String,
     pub ts: String,
@@ -119,6 +173,8 @@ pub struct ProofRunSummary {
     pub passed: usize,
     pub failed: usize,
     pub skipped: usize,
+    pub unrecorded: usize,
+    pub evidence_complete: bool,
     pub all_passed: bool,
     pub results: Vec<ProofResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -127,11 +183,174 @@ pub struct ProofRunSummary {
     pub proof_requirements: Option<Vec<String>>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProofReconcileItemStatus {
+    Reconciled,
+    AlreadyRecorded,
+    Conflict,
+    Failed,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProofReconcileItem {
+    pub operation_id: String,
+    pub claim_id: String,
+    pub proof_name: String,
+    pub execution_passed: bool,
+    pub ts: String,
+    pub actor: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_sha: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proof_definition_digest: Option<String>,
+    pub status: ProofReconcileItemStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure_kind: Option<ProofPersistenceFailureKind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProofReconcileReport {
+    pub schema: String,
+    pub total: usize,
+    pub reconciled: usize,
+    pub already_recorded: usize,
+    pub conflicts: usize,
+    pub failed: usize,
+    pub items: Vec<ProofReconcileItem>,
+}
+
+/// Deterministic SHA-256 digest of a proof command definition and its authority.
+pub fn compute_proof_definition_digest(proof_def: &ProofDef, authority: &str) -> String {
+    let mut h = Sha256::new();
+    h.update(b"decapod.proof-definition.v1\0");
+    let frame = |h: &mut Sha256, value: &str| {
+        h.update((value.len() as u64).to_be_bytes());
+        h.update(value.as_bytes());
+    };
+    frame(&mut h, authority);
+    frame(&mut h, &proof_def.name);
+    frame(&mut h, &proof_def.command);
+    h.update((proof_def.args.len() as u64).to_be_bytes());
+    for arg in &proof_def.args {
+        frame(&mut h, arg);
+    }
+    h.update([u8::from(proof_def.required)]);
+    let sum = h.finalize();
+    let mut out = String::with_capacity(7 + 64);
+    out.push_str("sha256:");
+    for b in sum {
+        use std::fmt::Write;
+        let _ = write!(&mut out, "{b:02x}");
+    }
+    out
+}
+
+fn resolve_candidate_head_sha(project_root: &Path) -> Option<String> {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(project_root)
+        .args(["rev-parse", "--verify", "HEAD"])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let sha = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if sha.is_empty() { None } else { Some(sha) }
+}
+
+pub fn classify_persistence_error(err: &DecapodError) -> ProofPersistenceFailureKind {
+    match err {
+        DecapodError::PolicyDenied(_) => ProofPersistenceFailureKind::ScopeOrPolicyDenied,
+        DecapodError::NotImplemented(msg) if msg.contains("CLOUD_BACKEND_UNAVAILABLE") => {
+            ProofPersistenceFailureKind::CloudBackendUnavailable
+        }
+        DecapodError::ValidationError(msg) => {
+            if msg.contains("PROOF_CLAIM_CONFLICT") {
+                ProofPersistenceFailureKind::ClaimConflict
+            } else if msg.contains("PROOF_OBSERVATION_CONFLICT") {
+                ProofPersistenceFailureKind::ObservationConflict
+            } else if msg.contains("CLOUD_OUTCOME_UNKNOWN")
+                || msg.to_ascii_lowercase().contains("outcome_unknown")
+            {
+                ProofPersistenceFailureKind::CloudOutcomeUnknown
+            } else if msg.contains("CLOUD_ENTITLEMENT_DENIED")
+                || msg.contains("POLICY_DENIED")
+                || msg.contains("SCOPE_DENIED")
+            {
+                ProofPersistenceFailureKind::ScopeOrPolicyDenied
+            } else if msg.contains("PROOF_CLAIM_INVALID")
+                || msg.contains("PROOF_OBSERVATION_INVALID")
+                || msg.contains("STORAGE_CONTRACT")
+                || msg.contains("HEALTH_ACTOR_REQUIRED")
+            {
+                ProofPersistenceFailureKind::InvalidClaimOrPayload
+            } else {
+                match err.storage_failure_kind() {
+                    StorageFailureKind::Contention => {
+                        ProofPersistenceFailureKind::StorageLockOrContention
+                    }
+                    StorageFailureKind::Io | StorageFailureKind::Capability => {
+                        ProofPersistenceFailureKind::StorageIo
+                    }
+                    StorageFailureKind::Constraint => {
+                        ProofPersistenceFailureKind::StorageConstraintOrTrigger
+                    }
+                    StorageFailureKind::Value => ProofPersistenceFailureKind::InvalidClaimOrPayload,
+                    _ => ProofPersistenceFailureKind::Unknown,
+                }
+            }
+        }
+        DecapodError::IoError(_) => ProofPersistenceFailureKind::StorageIo,
+        _ => match err.storage_failure_kind() {
+            StorageFailureKind::Contention => ProofPersistenceFailureKind::StorageLockOrContention,
+            StorageFailureKind::Io | StorageFailureKind::Capability => {
+                ProofPersistenceFailureKind::StorageIo
+            }
+            StorageFailureKind::Constraint => {
+                ProofPersistenceFailureKind::StorageConstraintOrTrigger
+            }
+            StorageFailureKind::Value => ProofPersistenceFailureKind::InvalidClaimOrPayload,
+            _ => {
+                let lower = err.to_string().to_ascii_lowercase();
+                if lower.contains("readonly")
+                    || lower.contains("read-only")
+                    || lower.contains("permission denied")
+                    || lower.contains("disk i/o")
+                {
+                    ProofPersistenceFailureKind::StorageIo
+                } else if lower.contains("abort")
+                    || lower.contains("trigger")
+                    || lower.contains("constraint")
+                {
+                    ProofPersistenceFailureKind::StorageConstraintOrTrigger
+                } else {
+                    ProofPersistenceFailureKind::Unknown
+                }
+            }
+        },
+    }
+}
+
+fn proof_command_surface(proof_def: &ProofDef) -> String {
+    if proof_def.args.is_empty() {
+        proof_def.command.clone()
+    } else {
+        format!("{} {}", proof_def.command, proof_def.args.join(" "))
+    }
+}
+
 /// Result of running a single proof
 fn run_single_proof(
     proof_def: &ProofDef,
     working_dir: &Path,
     store_root: &Path,
+    operation_id: String,
+    candidate_sha: Option<String>,
+    proof_definition_digest: String,
 ) -> Result<ProofResult, DecapodError> {
     let start_time = Instant::now();
 
@@ -163,6 +382,14 @@ fn run_single_proof(
         passed,
         output: format!("{output_truncated}\n{stderr}"),
         required: proof_def.required,
+        operation_id,
+        journal_event_id: None,
+        health_event_id: None,
+        evidence_status: ProofEvidenceStatus::Unrecorded,
+        persistence_failure_kind: None,
+        persistence_error: None,
+        candidate_sha,
+        proof_definition_digest,
     })
 }
 
@@ -317,13 +544,22 @@ pub fn load_proof_config(path: &Path) -> Result<ProofConfig, DecapodError> {
     Ok(resolve_proof_config(path)?.config)
 }
 
-/// Run all configured proofs
+/// Run all configured proofs, keeping execution results and durable evidence
+/// persistence explicitly distinct (#2196).
 pub fn run_proofs(
     store: &Store,
     path: &Path,
     actor: &str,
 ) -> Result<ProofRunSummary, DecapodError> {
     let project_root = resolve_project_root(path)?;
+    if crate::core::broker::DbBroker::new(&store.root).is_cloud()
+        || crate::core::cloud_workspace::is_cloud_project(&project_root)
+    {
+        return Err(DecapodError::NotImplemented(
+            "CLOUD_BACKEND_UNAVAILABLE: local proof execution and health evidence persistence are unsupported under backend = \"cloud\" without SQLite fallback; use hosted Cloud proof capture and read-only get_operation reconciliation"
+                .into(),
+        ));
+    }
     let resolved = resolve_proof_config(path)?;
     if resolved.config.proof.is_empty() {
         return Err(DecapodError::ValidationError(
@@ -339,28 +575,51 @@ pub fn run_proofs(
             .unwrap()
             .as_secs()
     );
+    let candidate_sha = resolve_candidate_head_sha(&project_root);
 
-    // Initialize health database and sync proof claims
+    // Initialize health database and sync proof claims strictly (never ignore
+    // conflicts, invalid claims, policy denials, or storage/IO errors).
     health::initialize_health_db(&store.root)?;
-    sync_proof_claims_to_health(store, &resolved)?;
+    sync_proof_claims_to_health(store, actor, &resolved)?;
 
     let mut results = Vec::new();
     let mut passed = 0;
     let mut failed = 0;
+    let mut unrecorded = 0;
 
     for proof_def in &resolved.config.proof {
+        let operation_id = crate::core::ulid::new_ulid();
+        let proof_definition_digest =
+            compute_proof_definition_digest(proof_def, &resolved.authority);
+        let claim_id = format!("proof.{}", proof_def.name);
+        let command_surface = proof_command_surface(proof_def);
+
         // Execute against the project root, not the store root.
-        let result = run_single_proof(proof_def, &project_root, &store.root)?;
+        let mut result = run_single_proof(
+            proof_def,
+            &project_root,
+            &store.root,
+            operation_id.clone(),
+            candidate_sha.clone(),
+            proof_definition_digest.clone(),
+        )?;
 
         let event = ProofEvent {
+            event_type: "proof.executed".to_string(),
             ts: ts.clone(),
-            event_id: crate::core::ulid::new_ulid(),
+            event_id: operation_id.clone(),
+            operation_id: operation_id.clone(),
             run_id: run_id.clone(),
             proof_name: proof_def.name.clone(),
-            command: format!("{} {}", proof_def.command, proof_def.args.join(" ")),
+            claim_id: claim_id.clone(),
+            command: command_surface.clone(),
             exit_code: result.exit_code,
             duration_ms: result.duration_ms,
             passed: result.passed,
+            required: proof_def.required,
+            authority: resolved.authority.clone(),
+            proof_definition_digest: proof_definition_digest.clone(),
+            candidate_sha: candidate_sha.clone(),
             store: format!("{:?}", store.kind),
             root: store.root.to_string_lossy().to_string(),
             actor: actor.to_string(),
@@ -368,23 +627,60 @@ pub fn run_proofs(
             proof_requirements: None,
         };
 
-        append_proof_event(store, &event)?;
-
-        // Also record to health database for claim tracking with canonical actor
-        // attribution for independently observed proof executions (#2193).
-        let health_result = if result.passed { "pass" } else { "fail" };
-        let _ = health::record_observed_proof_for_actor(
-            store,
-            actor,
-            &format!("proof.{}", proof_def.name),
-            &format!("{} {}", proof_def.command, proof_def.args.join(" ")),
-            health_result,
-            86400, // 24 hour SLA for proofs
-            "observed_execution",
-            None,
-            None,
-            None,
-        );
+        // Step 1: Persist execution observation to canonical verification journal.
+        match append_proof_event(store, &event) {
+            Ok(()) => {
+                result.journal_event_id = Some(operation_id.clone());
+                // Step 2: Persist authoritative health observation + actor attribution
+                // atomically with stable operation_id and independent readback (#2193, #2196).
+                let health_result = if result.passed { "pass" } else { "fail" };
+                let obs_input = health::ObservedProofRecordInput {
+                    operation_id: &operation_id,
+                    actor_id: actor,
+                    claim_id: &claim_id,
+                    ts: &ts,
+                    surface: &command_surface,
+                    result: health_result,
+                    sla_seconds: 86400, // 24 hour SLA for proofs
+                    provenance: "observed_execution",
+                    scope: None,
+                    task_id: None,
+                    commit_sha: candidate_sha.as_deref(),
+                    proof_definition_digest: Some(&proof_definition_digest),
+                    authority: Some(&resolved.authority),
+                };
+                match health::record_observed_proof_with_operation_id(store, &obs_input) {
+                    Ok(_) => {
+                        result.health_event_id = Some(operation_id.clone());
+                        result.evidence_status = ProofEvidenceStatus::Recorded;
+                    }
+                    Err(err) => {
+                        let kind = classify_persistence_error(&err);
+                        result.evidence_status =
+                            if kind == ProofPersistenceFailureKind::CloudOutcomeUnknown {
+                                ProofEvidenceStatus::OutcomeUnknown
+                            } else {
+                                ProofEvidenceStatus::Unrecorded
+                            };
+                        result.persistence_failure_kind = Some(kind);
+                        result.persistence_error = Some(err.to_string());
+                        unrecorded += 1;
+                    }
+                }
+            }
+            Err(err) => {
+                let kind = classify_persistence_error(&err);
+                result.evidence_status = if kind == ProofPersistenceFailureKind::CloudOutcomeUnknown
+                {
+                    ProofEvidenceStatus::OutcomeUnknown
+                } else {
+                    ProofEvidenceStatus::Unrecorded
+                };
+                result.persistence_failure_kind = Some(kind);
+                result.persistence_error = Some(err.to_string());
+                unrecorded += 1;
+            }
+        }
 
         if result.passed {
             passed += 1;
@@ -395,6 +691,8 @@ pub fn run_proofs(
         results.push(result);
     }
 
+    let evidence_complete = unrecorded == 0;
+
     Ok(ProofRunSummary {
         run_id,
         ts,
@@ -402,16 +700,246 @@ pub fn run_proofs(
         passed,
         failed,
         skipped: 0,
-        all_passed: has_required && failed == 0,
+        unrecorded,
+        evidence_complete,
+        all_passed: has_required && failed == 0 && evidence_complete,
         results,
         stop_conditions: None,
         proof_requirements: None,
     })
 }
 
-/// Sync proof definitions to health claims with accurate authority provenance.
+/// Durably reconcile executed proof observations from the canonical Local
+/// `verification` journal into authoritative `proof_events` + `assurance`
+/// attribution using the original stable `operation_id`, timestamp, actor,
+/// candidate commit, and proof definition digest — without rerunning any proof
+/// command or manufacturing new event IDs (#2196).
+pub fn reconcile_proof_observations(
+    store: &Store,
+    path: &Path,
+    actor: &str,
+    operation_id_filter: Option<&str>,
+) -> Result<ProofReconcileReport, DecapodError> {
+    let project_root = resolve_project_root(path)?;
+    if crate::core::broker::DbBroker::new(&store.root).is_cloud()
+        || crate::core::cloud_workspace::is_cloud_project(&project_root)
+    {
+        return Err(DecapodError::NotImplemented(
+            "CLOUD_BACKEND_UNAVAILABLE: local proof observation reconciliation is unsupported under backend = \"cloud\" without SQLite fallback; reconcile Cloud operations via read-only get_operation"
+                .into(),
+        ));
+    }
+    health::initialize_health_db(&store.root)?;
+
+    let mut journal_events = events::query(&store.root, events::VERIFICATION, usize::MAX)?;
+    journal_events.sort_by(|a, b| a.seq.cmp(&b.seq).then_with(|| a.event_id.cmp(&b.event_id)));
+
+    let matching: Vec<_> = journal_events
+        .into_iter()
+        .filter(|ev| ev.event_type == "proof.executed")
+        .filter(|ev| match operation_id_filter {
+            Some(filter) => {
+                ev.event_id == filter
+                    || ev
+                        .payload
+                        .get("operation_id")
+                        .and_then(serde_json::Value::as_str)
+                        == Some(filter)
+            }
+            None => true,
+        })
+        .collect();
+
+    if let Some(filter) = operation_id_filter
+        && matching.is_empty()
+    {
+        return Err(DecapodError::NotFound(format!(
+            "PROOF_OPERATION_NOT_FOUND: no executed proof observation '{filter}' found in canonical verification journal"
+        )));
+    }
+
+    let mut items = Vec::with_capacity(matching.len());
+    let mut reconciled = 0usize;
+    let mut already_recorded = 0usize;
+    let mut conflicts = 0usize;
+    let mut failed = 0usize;
+
+    for ev in matching {
+        let p = &ev.payload;
+        let op_id = p
+            .get("operation_id")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or(&ev.event_id)
+            .to_string();
+        let proof_name = p
+            .get("proof_name")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let claim_id = p
+            .get("claim_id")
+            .and_then(serde_json::Value::as_str)
+            .map(ToOwned::to_owned)
+            .unwrap_or_else(|| format!("proof.{proof_name}"));
+        let command = p
+            .get("command")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let passed = p
+            .get("passed")
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false);
+        let required = p
+            .get("required")
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(true);
+        let authority = p
+            .get("authority")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or(PROOF_CONFIG_AUTHORITY)
+            .to_string();
+        let candidate_sha = p
+            .get("candidate_sha")
+            .and_then(serde_json::Value::as_str)
+            .map(ToOwned::to_owned);
+        let proof_definition_digest = p
+            .get("proof_definition_digest")
+            .and_then(serde_json::Value::as_str)
+            .map(ToOwned::to_owned);
+        let orig_actor = if !ev.actor.trim().is_empty() {
+            ev.actor.clone()
+        } else {
+            actor.to_string()
+        };
+        let kind = if required { "REQUIRED" } else { "OPTIONAL" };
+
+        if let Err(err) =
+            health::ensure_claim(store, &orig_actor, &claim_id, &proof_name, kind, &authority)
+        {
+            let fkind = classify_persistence_error(&err);
+            let status = if matches!(
+                fkind,
+                ProofPersistenceFailureKind::ClaimConflict
+                    | ProofPersistenceFailureKind::ObservationConflict
+            ) {
+                conflicts += 1;
+                ProofReconcileItemStatus::Conflict
+            } else {
+                failed += 1;
+                ProofReconcileItemStatus::Failed
+            };
+            items.push(ProofReconcileItem {
+                operation_id: op_id,
+                claim_id,
+                proof_name,
+                execution_passed: passed,
+                ts: ev.ts,
+                actor: orig_actor,
+                candidate_sha,
+                proof_definition_digest,
+                status,
+                failure_kind: Some(fkind),
+                error: Some(err.to_string()),
+            });
+            continue;
+        }
+
+        let obs_input = health::ObservedProofRecordInput {
+            operation_id: &op_id,
+            actor_id: &orig_actor,
+            claim_id: &claim_id,
+            ts: &ev.ts,
+            surface: &command,
+            result: if passed { "pass" } else { "fail" },
+            sla_seconds: 86400,
+            provenance: "observed_execution",
+            scope: None,
+            task_id: None,
+            commit_sha: candidate_sha.as_deref(),
+            proof_definition_digest: proof_definition_digest.as_deref(),
+            authority: Some(&authority),
+        };
+        match health::record_observed_proof_with_operation_id(store, &obs_input) {
+            Ok(health::ProofObservationWriteOutcome::Recorded) => {
+                reconciled += 1;
+                items.push(ProofReconcileItem {
+                    operation_id: op_id,
+                    claim_id,
+                    proof_name,
+                    execution_passed: passed,
+                    ts: ev.ts,
+                    actor: orig_actor,
+                    candidate_sha,
+                    proof_definition_digest,
+                    status: ProofReconcileItemStatus::Reconciled,
+                    failure_kind: None,
+                    error: None,
+                });
+            }
+            Ok(health::ProofObservationWriteOutcome::AlreadyRecordedIdempotent) => {
+                already_recorded += 1;
+                items.push(ProofReconcileItem {
+                    operation_id: op_id,
+                    claim_id,
+                    proof_name,
+                    execution_passed: passed,
+                    ts: ev.ts,
+                    actor: orig_actor,
+                    candidate_sha,
+                    proof_definition_digest,
+                    status: ProofReconcileItemStatus::AlreadyRecorded,
+                    failure_kind: None,
+                    error: None,
+                });
+            }
+            Err(err) => {
+                let fkind = classify_persistence_error(&err);
+                let status = if matches!(
+                    fkind,
+                    ProofPersistenceFailureKind::ClaimConflict
+                        | ProofPersistenceFailureKind::ObservationConflict
+                ) {
+                    conflicts += 1;
+                    ProofReconcileItemStatus::Conflict
+                } else {
+                    failed += 1;
+                    ProofReconcileItemStatus::Failed
+                };
+                items.push(ProofReconcileItem {
+                    operation_id: op_id,
+                    claim_id,
+                    proof_name,
+                    execution_passed: passed,
+                    ts: ev.ts,
+                    actor: orig_actor,
+                    candidate_sha,
+                    proof_definition_digest,
+                    status,
+                    failure_kind: Some(fkind),
+                    error: Some(err.to_string()),
+                });
+            }
+        }
+    }
+
+    Ok(ProofReconcileReport {
+        schema: "decapod.proof.reconcile.v1".to_string(),
+        total: items.len(),
+        reconciled,
+        already_recorded,
+        conflicts,
+        failed,
+        items,
+    })
+}
+
+/// Sync proof definitions to health claims with accurate authority provenance,
+/// allowing only exact idempotent duplicates and surfacing conflicts, invalid
+/// claims, policy denials, and storage failures (#2196).
 fn sync_proof_claims_to_health(
     store: &Store,
+    actor: &str,
     resolved: &ResolvedProofConfig,
 ) -> Result<(), DecapodError> {
     for proof_def in &resolved.config.proof {
@@ -424,16 +952,18 @@ fn sync_proof_claims_to_health(
         };
         let provenance = resolved.authority.clone();
 
-        // Try to add claim - ignore duplicate errors
-        let _ = health::add_claim(store, &claim_id, &subject, kind, &provenance);
+        health::ensure_claim(store, actor, &claim_id, &subject, kind, &provenance)?;
     }
     Ok(())
 }
 
-/// Append proof event to store
+/// Append proof event to canonical verification journal.
 fn append_proof_event(store: &Store, event: &ProofEvent) -> Result<(), DecapodError> {
     if crate::core::broker::DbBroker::new(&store.root).is_cloud() {
-        return Ok(());
+        return Err(DecapodError::NotImplemented(
+            "CLOUD_BACKEND_UNAVAILABLE: local verification journal append is unsupported under backend = \"cloud\" without SQLite fallback"
+                .into(),
+        ));
     }
     events::append(
         &store.root,
@@ -452,16 +982,45 @@ pub struct ProofConfig {
 
 /// Run proof CLI command
 pub fn execute_proof_cli(cli: &ProofCommandCli, store_root: &Path) -> Result<(), DecapodError> {
+    let actor = std::env::var("DECAPOD_AGENT_ID")
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "cli".to_string());
+    let store = Store {
+        kind: super::store::StoreKind::Repo,
+        root: store_root.to_path_buf(),
+    };
     match &cli.command {
         crate::ProofSubCommand::Run => {
-            let result = run_proofs(
-                &Store {
-                    kind: super::store::StoreKind::Repo,
-                    root: store_root.to_path_buf(),
-                },
-                store_root,
-                "cli",
-            )?;
+            let result = run_proofs(&store, store_root, &actor)?;
+            if !result.evidence_complete {
+                let unrecorded_items: Vec<String> = result
+                    .results
+                    .iter()
+                    .filter(|r| r.evidence_status != ProofEvidenceStatus::Recorded)
+                    .map(|r| {
+                        let verdict = if r.passed { "pass" } else { "fail" };
+                        let journal = r.journal_event_id.as_deref().unwrap_or("none");
+                        let detail = r
+                            .persistence_error
+                            .as_deref()
+                            .unwrap_or("unknown persistence failure");
+                        format!(
+                            "proof='{}' execution_verdict={verdict} exit_code={} operation_id={} journal_event_id={journal} evidence_status={:?} error={detail}",
+                            r.name, r.exit_code, r.operation_id, r.evidence_status
+                        )
+                    })
+                    .collect();
+                if let Ok(json_report) = serde_json::to_string_pretty(&result) {
+                    eprintln!("{json_report}");
+                }
+                return Err(DecapodError::ValidationError(format!(
+                    "PROOF_OBSERVATION_UNRECORDED: {} executed proof observation(s) were not durably recorded in authoritative health evidence ({}). Reconcile persisted journal observations via `decapod govern proof reconcile` after resolving the storage/policy failure; do not treat persistence failure as an executed test failure or a verified pass.",
+                    result.unrecorded,
+                    unrecorded_items.join("; ")
+                )));
+            }
             if result.all_passed {
                 println!("✅ All required proofs passed for Epoch 1!");
             } else {
@@ -501,6 +1060,28 @@ pub fn execute_proof_cli(cli: &ProofCommandCli, store_root: &Path) -> Result<(),
             }
             Ok(())
         }
+        crate::ProofSubCommand::Reconcile { operation_id } => {
+            let report =
+                reconcile_proof_observations(&store, store_root, &actor, operation_id.as_deref())?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?
+            );
+            if report.conflicts > 0 {
+                return Err(DecapodError::ValidationError(format!(
+                    "PROOF_OBSERVATION_CONFLICT: {} executed proof observation(s) conflicted with existing canonical evidence",
+                    report.conflicts
+                )));
+            }
+            if report.failed > 0 {
+                return Err(DecapodError::ValidationError(format!(
+                    "PROOF_OBSERVATION_UNRECORDED: {} executed proof observation(s) failed durable reconciliation",
+                    report.failed
+                )));
+            }
+            Ok(())
+        }
     }
 }
 
@@ -508,11 +1089,12 @@ pub fn execute_proof_cli(cli: &ProofCommandCli, store_root: &Path) -> Result<(),
 pub fn schema() -> serde_json::Value {
     serde_json::json!({
         "name": "proof",
-        "version": "0.2.0",
-        "description": "Configurable proof registry - executable checks with audit trail",
+        "version": "0.3.0",
+        "description": "Configurable proof registry - executable checks with durable audit trail and reconciliation",
         "config_file": PROOF_CONFIG_AUTHORITY,
         "legacy_config_file": LEGACY_PROOF_REGISTRY,
         "authority_policy": "single_source_fail_closed",
+        "commands": ["run", "test", "list", "reconcile"],
         "config_schema": {
             "proof": {
                 "required_profile": {
@@ -530,8 +1112,8 @@ pub fn schema() -> serde_json::Value {
                 }]
             }
         },
-        "events": ["proof.run"],
-        "storage": ["decapod.db:verification_events"]
+        "events": ["proof.executed", "proof.run"],
+        "storage": ["decapod.db:events(verification,assurance)", "decapod.db:claims", "decapod.db:proof_events"]
     })
 }
 #[cfg(test)]

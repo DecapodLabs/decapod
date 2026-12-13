@@ -357,3 +357,281 @@ fn issue_2193_actor_autonomy_attributes_only_qualified_actor_evidence_and_fails_
         before_cloud
     );
 }
+
+#[test]
+fn issue_2196_real_cli_evidence_persistence_failure_reconciliation_and_stale_pass_rejection() {
+    use decapod::core::{db, obligation};
+
+    let repo = TempDir::new().expect("isolated repository");
+    let root = repo.path();
+
+    // Initialize a minimal git repo so candidate_sha and decapod init work end-to-end.
+    for args in [
+        &["init", "-q"][..],
+        &["config", "user.email", "test@test.com"][..],
+        &["config", "user.name", "Test"][..],
+    ] {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(root)
+            .output()
+            .expect("git setup");
+        assert!(out.status.success(), "{out:?}");
+    }
+    fs::write(root.join("README.md"), "# 2196 fixture\n").unwrap();
+    for args in [&["add", "."][..], &["commit", "-q", "-m", "init"][..]] {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(root)
+            .output()
+            .expect("git commit");
+        assert!(out.status.success(), "{out:?}");
+    }
+
+    let run_cli = |args: &[&str]| -> Output {
+        Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .current_dir(root)
+            .env("XDG_CONFIG_HOME", root.join(".config"))
+            .env("DECAPOD_AGENT_ID", "agent-cli-2196")
+            .env("DECAPOD_SESSION_PASSWORD", "test-pass-2196")
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .env("DECAPOD_GROUP_BROKER_IDLE_SECS", "1")
+            .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
+            .env_remove("GITHUB_ACTIONS")
+            .env_remove("BUILDKITE")
+            .args(args)
+            .output()
+            .expect("run compiled decapod CLI")
+    };
+
+    let init = run_cli(&["init", "--force", "--product-summary", "2196 proof fixture"]);
+    assert!(
+        init.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+    let sess = run_cli(&["session", "acquire"]);
+    assert!(
+        sess.status.success(),
+        "session acquire failed: {}",
+        String::from_utf8_lossy(&sess.stderr)
+    );
+
+    // Configure a real proof command that increments a counter file on every execution
+    // and exits with the status stored in exit.code.
+    let counter_path = root.join("proof_exec.count");
+    let exit_code_path = root.join("proof_exit.code");
+    fs::write(&counter_path, "").unwrap();
+    fs::write(&exit_code_path, "0").unwrap();
+    let config_path = root.join(".decapod/config.toml");
+    let mut cfg: toml::Value = toml::from_str(&fs::read_to_string(&config_path).unwrap()).unwrap();
+    let script = format!(
+        "echo run >> '{}' && exit $(cat '{}')",
+        counter_path.display(),
+        exit_code_path.display()
+    );
+    let cmds: toml::Value = toml::from_str(&format!(
+        r#"
+[[commands]]
+name = "cli-gate"
+command = "sh"
+args = ["-c", "{script}"]
+required = true
+description = "2196 real CLI gate"
+"#
+    ))
+    .unwrap();
+    cfg["proof"]["commands"] = cmds["commands"].clone();
+    fs::write(&config_path, toml::to_string_pretty(&cfg).unwrap()).unwrap();
+
+    // 1. Baseline passing run -> VERIFIED + obligation proofs_satisfied=true.
+    let run1 = run_cli(&["govern", "proof", "run"]);
+    assert!(
+        run1.status.success(),
+        "baseline run failed: {}",
+        String::from_utf8_lossy(&run1.stderr)
+    );
+    assert_eq!(
+        fs::read_to_string(&counter_path).unwrap().lines().count(),
+        1
+    );
+
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: root.join(".decapod/data"),
+    };
+    obligation::initialize_obligation_db(&store.root).unwrap();
+    let obl_id =
+        obligation::add_obligation(&store, "intent:cli-2196", "high", "", "proof.cli-gate")
+            .unwrap();
+    obligation::complete_obligation(&store, &obl_id, "commit-root-2196").unwrap();
+
+    let inspect1 = inspect_json(root, &["inspect", "--id", "proof.cli-gate"]);
+    assert_eq!(inspect1["claim"]["state"], "VERIFIED");
+    let obl_v1 = run_cli(&["obligation", "verify", "--id", &obl_id]);
+    assert!(
+        obl_v1.status.success(),
+        "baseline obligation verify failed: {}",
+        String::from_utf8_lossy(&obl_v1.stderr)
+    );
+
+    // 2. Inject failure on proof_events ONLY via SQLite trigger.
+    let db_path = health::health_db_path(&store.root);
+    let conn = db::Connection::open(&db_path).unwrap();
+    conn.execute(
+        "CREATE TRIGGER reject_proof_events_cli BEFORE INSERT ON proof_events BEGIN SELECT RAISE(ABORT, 'injected_cli_proof_events_failure'); END",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+
+    // 2a. Passing execution with refused health observation write.
+    let run2 = run_cli(&["govern", "proof", "run"]);
+    assert!(
+        !run2.status.success(),
+        "persistence failure must exit non-zero"
+    );
+    let run2_err = String::from_utf8_lossy(&run2.stderr);
+    assert!(
+        run2_err.contains("PROOF_OBSERVATION_UNRECORDED"),
+        "{run2_err}"
+    );
+    assert!(run2_err.contains("execution_verdict=pass"), "{run2_err}");
+    assert!(run2_err.contains("journal_event_id="), "{run2_err}");
+    assert!(
+        !run2_err.contains("Required proof plan is incomplete or failed"),
+        "persistence failure must not masquerade as an executed test failure: {run2_err}"
+    );
+    assert_eq!(
+        fs::read_to_string(&counter_path).unwrap().lines().count(),
+        2
+    );
+
+    // Stale prior pass MUST NOT report VERIFIED or satisfy obligation!
+    let inspect2 = inspect_json(root, &["inspect", "--id", "proof.cli-gate"]);
+    assert_eq!(inspect2["claim"]["state"], "ASSERTED");
+    assert_eq!(
+        inspect2["claim"]["reason_code"],
+        "PROOF_OBSERVATION_UNRECORDED"
+    );
+    let obl_v2 = run_cli(&["obligation", "verify", "--id", &obl_id]);
+    assert!(!obl_v2.status.success());
+    let obl_v2_out = String::from_utf8_lossy(&obl_v2.stdout);
+    assert!(
+        obl_v2_out.contains("\"proofs_satisfied\": false"),
+        "{obl_v2_out}"
+    );
+
+    // 2b. Failing execution with refused health observation write.
+    fs::write(&exit_code_path, "1").unwrap();
+    let run3 = run_cli(&["govern", "proof", "run"]);
+    assert!(!run3.status.success());
+    let run3_err = String::from_utf8_lossy(&run3.stderr);
+    assert!(
+        run3_err.contains("PROOF_OBSERVATION_UNRECORDED"),
+        "{run3_err}"
+    );
+    assert!(run3_err.contains("execution_verdict=fail"), "{run3_err}");
+    assert!(run3_err.contains("exit_code=1"), "{run3_err}");
+    assert_eq!(
+        fs::read_to_string(&counter_path).unwrap().lines().count(),
+        3
+    );
+
+    // 3. Clear injected fault and reconcile via real CLI (brand-new process, zero reruns!).
+    let conn = db::Connection::open(&db_path).unwrap();
+    conn.execute("DROP TRIGGER reject_proof_events_cli", [])
+        .unwrap();
+    drop(conn);
+
+    let rec1 = run_cli(&["govern", "proof", "reconcile"]);
+    assert!(
+        rec1.status.success(),
+        "reconcile failed: {}",
+        String::from_utf8_lossy(&rec1.stderr)
+    );
+    let rec1_json: Value = serde_json::from_slice(&rec1.stdout).expect("reconcile JSON");
+    assert_eq!(rec1_json["reconciled"], 2);
+    assert_eq!(rec1_json["already_recorded"], 1);
+    assert_eq!(rec1_json["conflicts"], 0);
+    assert_eq!(rec1_json["failed"], 0);
+    assert_eq!(
+        fs::read_to_string(&counter_path).unwrap().lines().count(),
+        3,
+        "reconcile must never rerun consequential proof commands"
+    );
+
+    // Latest reconciled observation was run 3's failure -> CONTRADICTED!
+    let inspect3 = inspect_json(root, &["inspect", "--id", "proof.cli-gate"]);
+    assert_eq!(inspect3["claim"]["state"], "CONTRADICTED");
+    assert_eq!(inspect3["claim"]["reason_code"], "LATEST_PROOF_FAILED");
+
+    // Reconciling again is idempotent (0 new writes, 0 reruns).
+    let rec2 = run_cli(&["govern", "proof", "reconcile"]);
+    assert!(rec2.status.success());
+    let rec2_json: Value = serde_json::from_slice(&rec2.stdout).expect("idempotent reconcile JSON");
+    assert_eq!(rec2_json["reconciled"], 0);
+    assert_eq!(rec2_json["already_recorded"], 3);
+    assert_eq!(
+        fs::read_to_string(&counter_path).unwrap().lines().count(),
+        3
+    );
+
+    // 4. Subsequent passing run succeeds; ancillary health_cache failure degrades truthfully
+    //    without blocking authoritative VERIFIED health or obligation completion.
+    //    Sleep 1s so epoch-second timestamp advances strictly past run 3's failure.
+    std::thread::sleep(std::time::Duration::from_secs(1));
+    fs::write(&exit_code_path, "0").unwrap();
+    let run4 = run_cli(&["govern", "proof", "run"]);
+    assert!(
+        run4.status.success(),
+        "recovery pass run failed: {}",
+        String::from_utf8_lossy(&run4.stderr)
+    );
+    assert_eq!(
+        fs::read_to_string(&counter_path).unwrap().lines().count(),
+        4
+    );
+
+    let conn = db::Connection::open(&db_path).unwrap();
+    conn.execute(
+        "CREATE TRIGGER reject_cache_cli BEFORE INSERT ON health_cache BEGIN SELECT RAISE(ABORT, 'injected_cli_cache_failure'); END",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+
+    let get_degraded = run_cli(&["govern", "health", "get", "--id", "proof.cli-gate"]);
+    assert!(
+        get_degraded.status.success(),
+        "ancillary cache degradation must not fail authoritative health get: {}",
+        String::from_utf8_lossy(&get_degraded.stderr)
+    );
+    let get_stdout = String::from_utf8_lossy(&get_degraded.stdout);
+    let get_stderr = String::from_utf8_lossy(&get_degraded.stderr);
+    assert!(get_stdout.contains("Health: VERIFIED"), "{get_stdout}");
+    assert!(
+        get_stderr.contains("HEALTH_CACHE_PROJECTION_DEGRADED"),
+        "{get_stderr}"
+    );
+    let obl_v4 = run_cli(&["obligation", "verify", "--id", &obl_id]);
+    assert!(
+        obl_v4.status.success(),
+        "ancillary cache degradation must not block verified obligation completion: {}",
+        String::from_utf8_lossy(&obl_v4.stderr)
+    );
+
+    // 5. Cloud backend fails closed without touching local SQLite.
+    let wal_path = db_path.with_extension("db-wal");
+    let before_cloud = (fs::read(&db_path).unwrap(), fs::read(&wal_path).ok());
+    cfg["repo"]["backend"] = toml::Value::String("cloud".to_string());
+    fs::write(&config_path, toml::to_string_pretty(&cfg).unwrap()).unwrap();
+    let cloud_run = run_cli(&["govern", "proof", "run"]);
+    assert!(!cloud_run.status.success());
+    let cloud_rec = run_cli(&["govern", "proof", "reconcile"]);
+    assert!(!cloud_rec.status.success());
+    assert_eq!(
+        (fs::read(&db_path).unwrap(), fs::read(&wal_path).ok()),
+        before_cloud
+    );
+}
