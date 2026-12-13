@@ -1390,6 +1390,11 @@
       "id": "ckpt-2405-v0189",
       "summary": "Refresh 0.189.0 release projections and specs manifest for #2405",
       "input_digest": "sha256:142ecfb410a3288b617e86c08e5d752175b081c3045f2dfff913a1468a268115"
+    },
+    {
+      "id": "ckpt-2405-claim",
+      "summary": "Record falsifiable #2405 observation publication claim in .decapod/governance.json",
+      "input_digest": "sha256:efb246c476c26b45388029646b8b7eefbb864ebe6997821684f7b932fd971bb7"
     }
   ],
   "intents": {
@@ -1471,7 +1476,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797167840Z"
+      "updated_at": "1797168194Z"
     },
     "trajectory": {
       "active_boundaries": [
