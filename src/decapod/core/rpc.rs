@@ -314,6 +314,8 @@ pub struct ContextResolveParams {
     pub intent_tags: Option<Vec<String>>,
     pub query: Option<String>,
     pub limit: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_plan: Option<serde_json::Value>,
     #[serde(default)]
     pub tier: Option<ContextProjectionTier>,
     #[serde(default)]
@@ -335,6 +337,8 @@ pub struct ContextResolveResult {
     pub selection: crate::core::docs::ContextSelection,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authority_chain: Option<crate::core::org_overlay::AuthorityChainProvenance>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_query: Option<crate::core::evidence_query::EvidenceQueryResult>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub omitted_sections: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1698,6 +1702,14 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "context.evidence.query".to_string(),
+                description:
+                    "Evaluate a bounded, typed, read-only evidence-query selection plan with deterministic snapshot/cursor replay"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "schema.get".to_string(),
                 description: "Get authoritative JSON schemas for entities".to_string(),
                 stability: "stable".to_string(),
@@ -2868,6 +2880,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "context.resolve"
                 | "context.scope"
                 | "context.capsule.query"
+                | "context.evidence.query"
                 | "context.bindings"
                 | "constitution.get"
                 | "constitution.links.query"
