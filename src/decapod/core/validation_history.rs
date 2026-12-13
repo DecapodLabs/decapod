@@ -124,7 +124,7 @@ fn is_safe_ambient_git_config_entry(key: &str, value: &str) -> bool {
     })
 }
 
-fn has_disallowed_ambient_git_overrides<I, K, V>(vars: I) -> bool
+pub(super) fn has_disallowed_ambient_git_overrides<I, K, V>(vars: I) -> bool
 where
     I: IntoIterator<Item = (K, V)>,
     K: AsRef<OsStr>,
