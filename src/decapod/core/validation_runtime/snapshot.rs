@@ -409,7 +409,7 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             &serde_json::to_vec_pretty(&project.catalog).map_err(io::Error::other)?,
         )?;
         let mut blockers:Vec<_>=project.catalog.obligations().iter().map(|obligation|Blocker{
-            code:"REQUIRED_PROOF_NOT_AUTHENTICATED".into(),detail:"required current execution has not yet supplied complete authenticated measurements".into(),check:Some(obligation.key.clone()),
+            code:"REQUIRED_PROOF_NOT_AUTHENTICATED".into(),detail:"required current execution has not yet supplied complete authenticated measurements".into(),check:Some(obligation.key.clone()),failure_gate:None,
         }).collect();
         if matches!(self.mode, SnapshotMode::PrepareForHost) {
             blockers.insert(0,Blocker::new("SNAPSHOT_UPLOAD_PENDING",format!(

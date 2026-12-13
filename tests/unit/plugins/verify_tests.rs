@@ -540,7 +540,7 @@ fn scoped_validation_diagnostics_ignore_ttl_low_advisory_and_expose_execution_st
             }]
         }
     });
-    let stderr_warning = b"VALIDATION_LEASE_TTL_LOW: remaining task claim lease (3590s) for 'code_01m7yeeq4kzbm5q8' is shorter than the validation budget (7500s); validation continues without mutating custody, but a lease that expires mid-run fails with VALIDATION_HISTORY_TASK_STALE; run `decapod todo renew --id code_01m7yeeq4kzbm5q8 --lease-seconds 7500` and refresh any workunit/governance checkpoint before running validation\n";
+    let stderr_warning = b"VALIDATION_LEASE_TTL_LOW: remaining task claim lease (3590s) for 'code_01m7yeeq4kzbm5q8' is shorter than the validation budget (7500s); validation continues without mutating custody, but a lease that expires mid-run fails with VALIDATION_HISTORY_TASK_STALE; run `decapod todo renew --id code_01m7yeeq4kzbm5q8 --lease-seconds 7500` and refresh any workunit/governance checkpoint before running validation\nVALIDATION_SESSION_TTL_LOW: the Local session for this checkout has 120s remaining against a 7200s validation budget. Session cleanup can release task custody before proof archival; run `decapod session renew` to extend the checkout session before validation.\n";
 
     let diag = super::extract_safe_validation_diagnostic(
         serde_json::to_string(&child_json).unwrap().as_bytes(),
@@ -756,6 +756,62 @@ fn scoped_validation_diagnostics_distinguish_all_task_history_and_unbound_precon
         vec!["TASK_JOURNAL_INCOMPLETE_HISTORY", "READINESS_BLOCKED"]
     );
     assert!(!diag.message.contains("code_secret"));
+}
+
+#[test]
+fn scoped_recovery_gate_comes_from_structured_blockers() {
+    let report = serde_json::json!({
+        "status": "fail",
+        "readiness": {
+            "scope": "repository_local_readiness",
+            "ready": false,
+            "blockers": [
+                {
+                    "code": "READINESS_BLOCKED",
+                    "failure_gate": "READINESS_GATE_EVIDENCE_STORAGE",
+                    "detail": "READINESS_GATE_PROOF_PLANNING: secret child detail",
+                },
+            ],
+        },
+    });
+    let stderr = b"READINESS_GATE_PROOF_EXECUTION: secret child detail";
+    let diagnostic = super::extract_safe_validation_diagnostic(
+        serde_json::to_string(&report).unwrap().as_bytes(),
+        stderr,
+    );
+    assert_eq!(
+        diagnostic.labels,
+        vec!["READINESS_GATE_EVIDENCE_STORAGE", "READINESS_BLOCKED"]
+    );
+    assert!(!diagnostic.message.contains("secret child detail"));
+    let fallback = super::extract_safe_validation_diagnostic(b"", stderr);
+    assert!(fallback.labels.is_empty());
+
+    // Precise leaf blockers (including READINESS_GATE_OVERRIDE_UNSUPPORTED) keep
+    // precedence and suppress the coarse fallback failure_gate label.
+    let override_report = serde_json::json!({
+        "status": "fail",
+        "readiness": {
+            "scope": "repository_local_readiness",
+            "ready": false,
+            "blockers": [
+                {
+                    "code": "READINESS_BLOCKED",
+                    "failure_gate": "READINESS_GATE_INVOCATION",
+                    "detail": "READINESS_GATE_OVERRIDE_UNSUPPORTED: secret override detail",
+                },
+            ],
+        },
+    });
+    let override_diag = super::extract_safe_validation_diagnostic(
+        serde_json::to_string(&override_report).unwrap().as_bytes(),
+        b"",
+    );
+    assert_eq!(
+        override_diag.labels,
+        vec!["READINESS_GATE_OVERRIDE_UNSUPPORTED", "READINESS_BLOCKED"]
+    );
+    assert!(!override_diag.message.contains("secret override detail"));
 }
 
 #[test]

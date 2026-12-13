@@ -24,6 +24,17 @@
   - Confirmation links are validated fail-closed by `validate_consent_url` (`CLOUD_CONSENT_LINK_INVALID`), enforcing `https://`, `<= 2048` bytes, no whitespace/control chars, no embedded userinfo (`@`), no `#` fragment, no credential/grant query parameters, and exact `governance_request=<request_id>` binding.
   - Before consuming a decision from `--cloud-request-id`, Decapod verifies exact `(project_id, request_id, capability, obligation_id, base_commit, candidate_commit, affected_commit, tree_oid)`, checks non-expiry independently against the local clock, checks `current_generation_matches == true` and `live_valid == true`, and performs an independent `resolve_live_decision` check verifying `authority_expires_at > now` and matching `decision_id`. Revoked provider authority, generation rotation, candidate tampering, cross-account lookups, and lost-response `uncertain` states all fail closed without local SQLite fallback on Cloud repositories.
 
+## Cloud Authenticator Setup Key Custody & MFA Redaction Boundaries (#2042)
+
+- **Browser-only TOTP setup key custody (`src/decapod/core/cloud_mfa.rs`, `src/decapod/core/error.rs`, `src/decapod/core/cloud_admin.rs`, `src/decapod/lib.rs`)**: First-time TOTP enrollment stays strictly in the first-party browser UI via validated `https://` handoff URLs (`validate_mfa_handoff_url` rejects `otpauth://`, `data:`, fragments, userinfo, and secret/token/OTP/QR query parameters). `redact_mfa_text`, `omit_sensitive_mfa_json`, `cloud_admin::redact_json_value`, `CloudAuthDiagnostic::sanitized`, `DecapodError::Display`, and `print_cloud_auth_json_if_needed` strip or omit `otpauth://` URIs, base32 setup keys, QR payloads (`data:image/*`, `<svg>`), one-time codes, JWTs, `Bearer`/`DPoP` tokens, `dpc_at_`/`dpc_rt_` tokens, and refresh material before reaching terminal output, logs, agent messages, or JSON diagnostics.
+- **Masked zeroizing code entry and non-replaying reconciliation (`src/decapod/core/cloud_mfa.rs`)**: `MfaCode` zeroizes its buffer on drop and masks `Debug`/`Display` as `[REDACTED]`; `read_masked_totp_code_tty` disables OS echo via raw `termios` (restored on drop) and echoes only `*` (erasing with `\x08 \x08` on backspace). Expired challenges cannot be reused without an explicit retry creating a fresh server challenge, and ambiguous verification responses always reconcile via authoritative live readback before replay (failing closed with `OutcomeUnknown` and `readback_required = true` when readback is unavailable).
+- **Zero local SQLite fallback on MFA recovery (`src/decapod/core/cloud_client.rs`, `tests/cloud_dpop_e2e_1878.rs`, `tests/cloud_admin_boundary.rs`)**: AAL1->AAL2 session refresh preserves private custody under `Phase::Refreshing` -> `Phase::Ready` without creating `.decapod/data/decapod.db` or `.decapod/data/todo.db` during `mfa_step_up_required` handoff or resumption.
+
+## Fail-Closed Proof Evidence Integrity and Conflict Rejection (#2196)
+
+- **Zero stale-pass authorization after unrecorded checks (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/obligation.rs`)**: Because `proof::run_proofs` persists every executed check to the canonical `verification` journal before updating `proof_events` and all health/obligation/autonomy/supervisory consumers check `find_unreconciled_proof_execution`, a refused or interrupted health write can never leave an older passing observation authoritative. Both `proof_events` and `events(assurance)` commit atomically inside one `DbBroker::with_transaction` followed by independent readback verification.
+- **Strict identity conflict and backend isolation enforcement (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/cloud_proof.rs`)**: Claim sync rejects subject/kind/provenance drift (`PROOF_CLAIM_CONFLICT`) rather than overwriting or ignoring errors; observation replay rejects payload mutation under an existing `operation_id` (`PROOF_OBSERVATION_CONFLICT`); broker mutation policy denials (`PolicyDenied`) propagate truthfully; Cloud repositories fail closed (`CLOUD_BACKEND_UNAVAILABLE`) on local proof/health SQLite paths with zero SQLite fallback; and Cloud `outcome_unknown` reconciles strictly via read-only `get_operation` rejecting mismatched `operation_id` or `fingerprint` receipts (`CLOUD_PROOF_RECEIPT_INVALID`).
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -146,12 +157,23 @@ on this decision. Registered worktree reuse preserves the existing checkout.
 - **Mandatory causal witness verification (`verify_security_readiness_for_candidate`)**: Under accepted `host_mediated` or `oci_confined`, every authored candidate file outside kernel-generated control-plane projections must match a verified, reconciled authoritative `ActionEffectReceipt` + `KernelExecutionWitness` (`recompute_witness_digest` verified) meeting minimum qualification (`observed_host_mediated` or `observed_oci_isolation`) at exact current SHA-256; unmediated edits, post-witness disk tampering, unreconciled execution claims, and unremediated adverse receipts fail `decapod validate` and `workspace publish` even when downstream source checks pass.
 - **Dactyl `0.23.0` compatibility (`tests/release_dependency_policy.rs`)**: Pins official registry `dactyl-db = "=0.23.0"` (checksum `0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628`) while preserving `quinn-proto >= 0.11.19`, `quinn-udp >= 0.5.16`, and `rustix >= 1.1.6` floors.
 
-## Recorded custody for historical completion (#2065)
+## Recorded custody for historical completion (#2065, #2142)
 
 The historical completion grant admits the original task's time-only lease
 expiry using an internally loaded validation record. Repository and delegation
 policy, actor authentication, task and generation matching, and current
 transactional verification remain required.
+
+Advisory historical-repair guidance (`src/decapod/core/validation_history.rs::latest_candidate_for_task`,
+`src/decapod/plugins/verify.rs::missing_artifacts_remediation`, and
+`src/decapod/core/validate.rs::validate_plan_governed_execution_gate`) enforces
+the same fail-closed custody replay (`todo::check_validation_binding_on_conn`
+with `allow_lifecycle_progress = true`) and non-target-scoped full record
+filtering before recommending `decapod todo done <id> --validated --commit <sha>`.
+Interrupted custody chains (including same-generation `todo.session.cleanup` and
+`todo.claim` reacquisition), target-scoped records, and foreign-task receipts
+cannot be surfaced or reused; intact post-completion release remains recoverable
+strictly for the verified task without mutating unrelated tasks or journal history.
 
 # Security
 
@@ -1805,8 +1827,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1d29e314ee08582e747690f351990608f6176f3466b6696d70df509c3da1d7b9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (322 files)
+- Repository signal fingerprint: `b7df8f8b15ff1411f8b341b02affcb01938aa848432db248e1951fdc25e2834c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (310 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1949,3 +1971,8 @@ The native status response derives custody from the explicit caller with a verif
 ## Native snapshot references under concurrent work (#2325)
 
 The snapshot checks the candidate and accepted target, the working tree, the staged index and all captured tags independently. Unrelated Git refs contribute no content or authority to the snapshot. Tag movement invalidates preparation even when the captured working content is unchanged.
+
+### Authenticated Local custody horizon and pre-archival session enforcement (#2083)
+
+- **Fail-closed session timing observation (`src/decapod/core/workspace_diagnostic.rs::local_custody_horizon`)**: Observing `usable_horizon` requires `verify_strict_local_agent_session(root, root, actor, &password)` plus an exact `session.token` match on the checkout's own session record. Unauthenticated callers, wrong passwords, expired sessions, or governance-root fallback records receive `usable_horizon: null` and cannot infer checkout session deadlines.
+- **Session-gated proof archival (`src/decapod/lib.rs::verify_local_session_before_archive`, `archive_workbranch_readiness_with_session`)**: Before archiving a passing Local validation proof, Decapod deduplicates and runs `cleanup_expired_sessions` for the checkout (scoped to that checkout's bound task while leaving active peer worktrees untouched) and verifies that a live Local session still backs the captured session scope. Expired or revoked sessions block archival before any `VERIFICATION` event is appended, while explicit `decapod session release` continues to enforce repository-wide actor revocation across open tasks.

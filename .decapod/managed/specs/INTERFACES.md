@@ -43,6 +43,73 @@
 - **Wire RPC contract (`src/decapod/core/repository_policy_approval.rs::cloud`)**:
   - Targets `propodus_governance_agent_v1` over DPoP `/functions/v1/decapod-onboarding/cloud-control` with actions `request_exception` (`OperationKind::Write`), `poll_request` (`OperationKind::Read`), `resolve_live_decision` (`OperationKind::Read`), and `verify_decision` (`OperationKind::Read`), preserving `propodus_governance_v1` for legacy bearer JWT verification.
 
+## Cloud MFA Browser Handoff, Masked Terminal Entry, and Sanitized Diagnostics (#2042)
+
+- **Core MFA API (`src/decapod/core/cloud_mfa.rs`)**: Exports `CLOUD_MFA_SETUP_URL`, `mfa_handoff_url(repo_slug)`, `validate_mfa_handoff_url(raw)`, `is_sensitive_mfa_key(key)`, `redact_mfa_text(raw)`, `omit_sensitive_mfa_json(value)`, `contains_sensitive_mfa_or_token_material(text)`, `sanitize_diagnostic(diagnostic)`, `MfaCode`, `MaskedCodeInput`, `read_masked_totp_code`, `read_masked_totp_code_tty`, `MfaAccountState`, `MfaChallenge`, `MfaVerifyError`, `MfaReconcileState`, `MfaStepUpOutcome`, `MfaStepUpTransport`, and `run_interactive_mfa_step_up`.
+- **Diagnostic & CLI contracts (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_admin.rs`, `src/decapod/core/todo.rs`, `src/decapod/lib.rs`)**:
+  - `CloudAuthDiagnostic::sanitized` and `DecapodError::Display` enforce zero emission of `otpauth://`, base32 setup keys, QR payloads, one-time codes, JWTs, bearer/DPoP tokens, and refresh tokens in terminal output, error messages, and JSON diagnostics (`print_cloud_auth_json_if_needed`).
+  - `diagnostic_for_status_code("mfa_step_up_required", repo_slug)` and `admin_transport_error_with_metadata` emit `status = "mfa_required"`, `error_code = "mfa_step_up_required"`, and validated first-party `authorization_url` (`https://decapodlabs.ai/signup/?step=mfa[&repo=...]`).
+  - `cloud_todo_diagnostic_with_auth` preserves validated `authorization_url` for `CloudAuthStatus::MfaRequired` alongside `operation_id` so agent-triggered `decapod todo add` resumes cleanly via `decapod cloud login --format json` and `--operation-id`.
+- **Regression coverage (`src/decapod/core/cloud_mfa.rs`, `tests/cloud_dpop_e2e_1878.rs`, `tests/cloud_admin_boundary.rs`)**: Exercises first-time browser handoff without secret leakage, masked 6-digit code entry with backspace, kept-open prompt on rejected/expired codes with fresh challenge on explicit `'r'` retry, ambiguous verification reconciliation before replay (verified, still-required, and fail-closed `OutcomeUnknown`), and end-to-end `decapod cloud login`, `decapod todo add --operation-id`, and `decapod cloud members assign` resumption with repository-scoped access and zero local SQLite creation.
+
+## Dactyl v0.26.0 Portable `#166`/`#168` Diagnostic and Consumer Qualification Contract (`#2277` Phase 3)
+
+- **Portable `CloudAuthErrorCode` & RPC failure classification (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Exposes 12 machine-readable `snake_case` codes across `CloudAuthDiagnostic.error_code` and RPC error envelopes: `capability_unsupported` (`unsupported_no_recovery`), `stale_cursor` / `cursor_expired` / `cursor_version_mismatch` / `snapshot_changed` / `snapshot_stale` / `generation_mismatch` / `reference_expired` (`stale_state_reread_required`), `cursor_scope_mismatch` / `reference_redacted` (`authority_required`), `reference_not_found` (`invalid_input`), and `reference_digest_mismatch` (`failed_proof_repair_required`). Every refusal sets `retry_safe = false` and forbids raw SQL/HTTP workaround advice.
+- **Consumer qualification test suite (`tests/dactyl_consumer_qualification_166_168.rs`)**:
+  - Exercises compiled `decapod` CLI/RPC dispatch (`todo add/get`, `data federation add/link/get/graph`, `observe supervisory`, `rpc --op observe.supervisory`, `rpc --op observe.timeline`, `rpc --op store.query`) inside governed isolated worktrees alongside concurrent `DactylBridge::open_local(..., AccessMode::ReadOnly)::atomic()` snapshot coherence, independent per-stream sequence numbers (`todo` vs `federation` in canonical `events`), bounded pagination, missing/unknown ref refusals, all 12 portable `#166`/`#168` transport error classifications, and explicit separation of verified Local consumer execution vs pending live hosted Cloud round-trips.
+
+## Cooperative Deadline Storage Scans & Truthful Single-Candidate GC Budget Reporting (#2281)
+
+- **Workspace storage deadline APIs (`src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Exposes `pub fn measure_directory_bytes_until(root: &Path, deadline: Option<Instant>) -> Option<DirectoryByteUsage>`, `pub fn measure_directory_bytes_with_seen_until(root: &Path, seen_inodes: &mut HashSet<(u64, u64)>, deadline: Option<Instant>) -> Option<DirectoryByteUsage>`, `pub fn git_tracked_files_until(checkout_root: &Path, deadline: Option<Instant>) -> Option<HashSet<PathBuf>>`, `pub fn find_ignored_nonreproducible_assets_until(checkout_root: &Path, deadline: Option<Instant>) -> Option<Vec<IgnoredAssetFinding>>`, and `pub(crate) fn workspace::worktree_is_dirty_with_timeout(path: &Path, timeout: Duration) -> Result<bool, DecapodError>` while keeping existing unbounded wrappers (`measure_directory_bytes`, `measure_directory_bytes_with_seen`, `git_tracked_files`, `find_ignored_nonreproducible_assets`, `worktree_is_dirty`) intact.
+- **`GcReport` budget accounting contract (`src/decapod/core/workspace_gc.rs`)**: Preserves the existing `GcOptions` and `GcReport` JSON/Rust schemas (`budget_exhausted`, `evaluated_candidates`, `remaining_candidates`, `elapsed_ms`, `physical_bytes_reclaimed`, `apparent_bytes_reclaimed`, `reclaimed`, `would_reclaim`, `skipped`, `legacy_plan`) and guarantees that an over-budget candidate during planning (including a single candidate) sets `budget_exhausted = true`, keeps `remaining_candidates >= 1`, omits partial byte totals and incomplete classifications, and preserves disk and ledger state for subsequent retry.
+- **Regression coverage (`src/decapod/core/workspace_storage.rs`, `tests/workspace_gc_storage_2034_2035.rs`)**: `cooperative_directory_byte_scan_defers_without_partial_totals_after_deadline`, `final_slow_clone_is_preserved_and_can_retry_after_budget_expiry`, and `expired_budget_defers_single_scratch_candidate_and_recovers_on_retry` verify expired-deadline deferral, truthful accounting, inherited-tag batched ref verification, unique-ref preservation on retry, and final receipt-backed reclamation.
+
+## Structured JSON Timeout Contract for `govern project-check` and Local `validate` (#2116)
+
+- **CLI `--format json` timeout/contention output (`src/decapod/lib.rs::emit_validation_timeout_json_if_applicable`)**:
+  - When `decapod govern project-check [--refresh-specs] --format json` or local `decapod validate --format json` terminates with `VALIDATE_TIMEOUT_OR_LOCK` (worker timeout or storage lock contention), stdout emits a complete structured JSON document instead of empty output:
+    - `status: "fail"`, `scope`, `delivery_tier`, `forge`, `publication_ready: false`, `git_published: false`, `forge_admitted: false`
+    - `error_code: "VALIDATE_TIMEOUT_OR_LOCK"`, `reason_code` (`"timeout_running_validations"` | `"timeout_acquiring_lock"`), `error`, `timeout_secs`
+    - `active_gate` (`Option<String>`), `active_gate_state` (`Option<String>`), `active_gate_elapsed_ms` (`Option<u64>`)
+    - `self_heal`: array of all completed pre-worker heal actions (e.g., `heal_override_checksum`, `heal_release_bound_entrypoints`, `heal_generated_dockerfile`) merged with completed in-worker refresh actions (`refresh_project_specs`, `refresh_project_specs_layout`)
+    - `report: null`
+  - Exit status remains nonzero and stderr retains `Validation error: VALIDATE_TIMEOUT_OR_LOCK: ...` (preserving all existing CLI and text-mode contracts).
+- **Worker progress snapshot schema (`DECAPOD_VALIDATE_PROGRESS_PATH`)**:
+  - Extends `{ gate, state, elapsed_ms }` additively with optional `completed_actions: Vec<ValidationHealAction>` while remaining backwards-compatible with legacy progress payloads omitting `completed_actions`.
+
+## Proof Evidence Persistence, Typed Unrecorded Diagnostics, and Durable Reconciliation Contracts (#2196)
+
+- **CLI (`src/decapod/cli.rs::ProofSubCommand`, `src/decapod/core/proof.rs`)**:
+  - Adds `decapod govern proof reconcile [--operation-id <ID>]` (`ProofSubCommand::Reconcile`), emitting `ProofReconcileReport` (`schema = "decapod.proof.reconcile.v1"`, `reconciled`, `already_recorded`, `conflicts`, `failed`, `items`) and exiting non-zero with `PROOF_OBSERVATION_CONFLICT` or `PROOF_OBSERVATION_UNRECORDED` if any item conflicts or remains unrecorded.
+  - `decapod govern proof run` emits structured `ProofRunSummary` diagnostics on stderr and exits non-zero with `PROOF_OBSERVATION_UNRECORDED` whenever durable persistence fails, preserving each proof's independent `execution_verdict` (`pass`/`fail`), `exit_code`, `operation_id`, `journal_event_id`, `evidence_status`, and `persistence_failure_kind` separately from normal recorded execution failures (`"Required proof plan is incomplete or failed"`).
+  - `decapod govern health get --id <claim>` prints an explicit `HEALTH_CACHE_PROJECTION_DEGRADED` warning to stderr when the non-authoritative `health_cache` write fails while still succeeding with authoritative `HealthState`.
+- **Rust & RPC contracts (`src/decapod/core/proof.rs`, `src/decapod/plugins/health.rs`, `src/decapod/core/rpc.rs`)**:
+  - Exports `ProofEvidenceStatus` (`recorded`, `unrecorded`, `outcome_unknown`), `ProofPersistenceFailureKind`, `ProofReconcileItemStatus`, `ProofReconcileItem`, `ProofReconcileReport`, `compute_proof_definition_digest`, `classify_persistence_error`, and `reconcile_proof_observations` alongside extended `ProofResult`, `ProofEvent`, and `ProofRunSummary` (`unrecorded`, `evidence_complete`).
+  - Exports `health::ClaimSyncOutcome`, `health::ProofObservationWriteOutcome`, `health::ObservedProofRecordInput`, `health::HealthProjectionDegradation`, `health::HealthReadResult`, `health::ensure_claim`, `health::record_observed_proof_with_operation_id`, and `health::get_health_with_projection_status`.
+  - Classifies `PROOF_OBSERVATION_UNRECORDED`, `PROOF_EVIDENCE_UNRECONCILED`, and `CLOUD_OUTCOME_UNKNOWN` as `unknown_outcome_readback_required` (`recovery_mode = "readback_before_retry"`) in `rpc::derive_failure_recovery`, preventing blind retry recommendations.
+- **Verification suites (`tests/unit/core/proof_tests.rs`, `tests/unit/plugins/health_tests.rs`, `tests/unit/core/cloud_proof_tests.rs`, `tests/health_inspection_2194.rs`)**: Covers duplicate vs conflicting/invalid claim sync, injected `proof_events` failures after passing and failing checks with existing stale passes, zero-rerun restart reconciliation, idempotent replay, payload conflict rejection, policy/scope denial, lock/IO classification, Cloud fail-closed & `outcome_unknown` readback reconciliation, and non-blocking `health_cache` degradation on the real compiled CLI.
+
+## Plain `todo done` Durable Pre-Write Broker Receipt & Scoped Lease Conflict Contract (#2118)
+
+- **Shared delegated-grant predicate (`src/decapod/core/effective_grant.rs`)**: Exposes `pub(crate) fn task_requires_delegated_grant_on_conn(conn, task_id) -> Result<bool, DecapodError>` shared between `enforce_task_request_if_delegated` and `todo.rs::exclusive_lease_completion_gate_on_conn`.
+- **Pre-write completion denial & broker receipt (`src/decapod/core/todo.rs`, `src/main.rs`, `src/decapod/core/group_broker.rs`)**:
+  - `TodoCommand::Done` and `complete_task_for_actor` map pre-write `enforce_task_operation_if_delegated(..., "todo.done", ...)` rejections through `map_todo_done_grant_denial` to `DecapodError::MutationRejectedBeforeWrite`, appending the supported completion path (`decapod todo claim --id <id>` + `decapod todo done --id <id> --validated` after proof, or `--validated --commit <sha>` for historical proof) when custody or lease state is missing or expired (`GRANT_CUSTODY_NOT_HELD`, `GRANT_LEASE_UNSPECIFIED`, `GRANT_LEASE_EXPIRED`).
+  - Pre-transaction `PolicyDenied` failures from `update_status_with_verification` in `TodoCommand::Done` also map to `MutationRejectedBeforeWrite`, matching `TodoCommand::Archive`.
+  - Under the Unix group broker, internal child processes exit with `PRE_MUTATION_POLICY_DENIAL_EXIT`, persisting a terminal `NOT_COMMITTED` row in `request_dedupe` (`commit_marker = None`, `retry_after_ms_hint = None`, `result_envelope.error = "BROKER_POLICY_DENIED"`) instead of `BROKER_UNKNOWN`; same-ID replay returns the stored denial without re-executing the child.
+- **Exclusive-lease conflict guidance (`src/decapod/core/todo.rs::exclusive_lease_completion_gate_on_conn`)**: Scoped or delegated tasks advise completing with `--validated` after proof while holding custody (explicitly noting that yielding denies plain completion), while unscoped tasks retain `"complete with --validated after proof, or yield the lease first"` and persist completion across `todo claim -> todo yield -> todo done`.
+- **Regression coverage (`tests/group_broker.rs`)**: `yielded_scoped_task_completion_denial_is_durable_without_reexecution` and `yielded_unscoped_task_claim_yield_done_persists_completion` verify both scoped and unscoped `claim -> yield -> done` sequences through the real Unix group broker, SQLite `tasks` and `request_dedupe` state, exact-once `pre_exec` hook counts on same-ID replay, and absence of `BROKER_UNKNOWN`.
+
+## Bounded Evidence Reference Resolution CLI, RPC & HTTP Contract (#2127)
+
+- **RPC & HTTP surface (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - Adds strictly read-only, non-authoritative, sessionless operation `observe.evidence_ref` (`schema_version = "decapod.observe.v1"`, `projection_schema_version = "decapod.observe-evidence-ref.v1"`, `read_only = true`, `authoritative = false`, `reference_is_not_authority = true`, `reference_is_not_proof = true`, `response_digest_is_not_proof = true`) to `ALLOWLISTED_OBSERVE_RPC_OPS`, `dispatch_observe_rpc_op`, `interop::RPC_OPS`, `static_capabilities()`, `lib.rs` read-only/worktree/session allowlists, and loopback HTTP `GET /observe/v1/evidence-ref` + `POST /rpc/v1`.
+  - Accepts `EvidenceRefQuery { reference, references (capped at 32), authority, expected_repo_id, list_available, kind_filter, limit }` where empty `{}` params return compact `available_handles` (`EvidenceRefHandle`) without full payloads. Each `ResolvedEvidenceRef` carries `status` (`resolved | denied | stale | superseded | partial | unavailable | unsupported`), `reason_code`, `recovery_hint`, `applicability` (`EvidenceApplicability`), redacted `compact_summary`, sanitized `metadata`, optional bounded `excerpt`, bounded `related_refs`, optional `historical` (`HistoricalRevisionDetails`), and `byte_accounting` (`ByteAccounting`).
+- **CLI (`src/decapod/cli.rs::ObserveCommand::EvidenceRef`, `src/decapod/lib.rs`)**:
+  - Adds `decapod observe evidence-ref [--dir <PATH>] [--kind <KIND>] [--subject-id <ID>] [--repo-id <ID>] [--scope <SCOPE>] [--revision <REV>] [--digest <SHA256>] [--expected-ref <REF>] [--purpose <PURPOSE>] [--max-bytes <N>] [--include-excerpt] [--include-relations] [--list-available] [--limit <N>] [--format json|text]`.
+- **Datastore logical contract & verification (`docs/datastore-v2/logical_contract_v1.json`, `tests/observability_projections.rs`, `tests/datastore_contract.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**:
+  - Reconciles `observe.evidence_ref` 1-to-1 in `read_side_observation_operations` (`local_support = "implemented_operational"`, `cloud_support = "specified_pending_hosted_parity"`) with recomputed `inventory_digest`. `issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit` verifies cross-kind ID isolation, compact-vs-full payload savings, redaction, all 7 typed outcomes, historical accepted-branch audit + rewritten-ref detection, loopback HTTP/RPC/CLI parity, and byte-for-byte read-only identity on SQLite/WAL/SHM and Git.
+
 ## Qualified Read-Only Evidence Projection Contract & Capability Matrix (#2239)
 
 - **Additive `decapod.observe.v1` schema qualification (`src/decapod/core/observability_projections/qualification.rs`, `validation_plan.rs`, `specs.rs`, `timeline.rs`, `workspace.rs`, `pr_manifest.rs`, `provenance.rs`, `telemetry.rs`, `supervisory.rs`)**:
@@ -1904,9 +1971,17 @@ is global and applies to every `qa verify` subcommand, including
 `last_verified_at` and `verification_policy_days`) and returns without
 running any child validation (#1527). Closing a task via `todo done` without
 `--validated` records `verification_status: "CLAIMED"` and actionable `remediation`
-pointing to `todo done <id> --validated --commit <sha>` (when a recorded candidate
-exists via `validation_history::latest_candidate_for_task`), `qa verify regen <id>`,
-or `qa verify recover --artifact <id>=<file>`. `PROOF_HOOK_FAILED` and
+pointing to `todo done <id> --validated --commit <sha>` when a full,
+non-target-scoped `validation.completed` record decodes cleanly and passes
+canonical task-journal custody replay (`validation_history::latest_candidate_for_task`
+via `todo::check_validation_binding_on_conn` with `allow_lifecycle_progress = true`),
+or to `qa verify regen <id>` and `qa verify recover --artifact <id>=<file>` for
+fresh evidence (#2142). When no custody-intact historical candidate qualifies
+(such as after same-generation session cleanup and reclaim interruptions),
+`missing_artifacts_remediation` omits the stale historical-commit command and
+`PROOF_HOOK_FAILED` states that historical completion requires an integrated
+validation record and an intact recorded task custody chain. The historical
+completion command still verifies the integrated candidate and actor. `PROOF_HOOK_FAILED` and
 `verify_target` surface the same self-service recovery paths, and `qa verify regen <id>`
 enters `VerifyingTodosGuard` around its baseline capture so regenerating proof for
 an unverified `done` task cannot self-deadlock on its own `CLAIMED` entry. Explicit
@@ -2787,11 +2862,14 @@ cannot replace an existing UNKNOWN or committed result with NOT_COMMITTED. The
 real execution-boundary regression checks both outcomes and both retry timings,
 including the unchanged stored result and commit marker. No new operation runs
 when the same-ID outcome is already recorded.
-An explicit policy refusal before a local `todo archive` transaction returns
-`NOT_COMMITTED` with `BROKER_POLICY_DENIED`, the policy diagnostic, and no
-commit marker or retry delay. A same-ID request returns the stored denial.
-The foreground acceptance window follows the originating request budget, and
-existing per-command limits and UNKNOWN/replay handling remain in force.
+An explicit policy or delegated-grant refusal before a local `todo archive` or
+`todo done` transaction returns `NOT_COMMITTED` with `BROKER_POLICY_DENIED`,
+the typed policy or `GRANT_CUSTODY_NOT_HELD` diagnostic (including the supported
+completion path for scoped/delegated tasks), and no commit marker or retry
+delay. A same-ID request returns the stored denial without re-executing the
+child worker. The foreground acceptance window follows the originating request
+budget, and existing per-command limits and UNKNOWN/replay handling remain in
+force.
 
 `tests/group_broker.rs` declares its existing 300-second twenty-client workload
 at both the outer process boundary and broker request boundary, retains the
@@ -3103,6 +3181,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
   - Readiness blockers mirrored into `report.failures` (`"publication_readiness: ..."`) retain `stage = "readiness"` / `"post_validation_readiness"` and readiness scope when no non-readiness project gate failed.
 - **Actionable execution-binding recovery (`src/decapod/core/trajectory/execution.rs`, `src/decapod/core/todo.rs`, `docs/agent/error-recovery.md`)**:
   - `verify_execution_binding` classifies `EXECUTION_STATE_CHANGED` into the changed dimension (`EXECUTION_POLICY_CHANGED`, `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`, `EXECUTION_PLAN_OR_INTENT_CHANGED`, `EXECUTION_GOVERNANCE_OR_TRAJECTORY_CHANGED`) and surfaces `decapod govern workunit checkpoint --task-id <id> --operation-id <id>` / `decapod govern trajectory checkpoint` so lease renewals or independent policy approvals can refresh active workunit custody without altering Git `HEAD` or historical `done` task completion timestamps.
+- **Structured readiness-gate fallback on opaque `READINESS_BLOCKED` (#2128)**:
+  - `core::validation_runtime::Blocker` includes an optional `failure_gate` field populated via `Blocker::at_gate(ReadinessGate)` when an opaque readiness error collapses to `READINESS_BLOCKED` in `core::validation_runtime::validate` / `run` or `run_current_workbranch_readiness_with` (`src/decapod/lib.rs`).
+  - `src/decapod/plugins/verify.rs` defines compile-time `SAFE_READINESS_GATE_LABELS` (the 16 `READINESS_GATE_*` boundary codes) and extracts `failure_gate` strictly from structured `READINESS_BLOCKED` JSON blocker objects, never from free-form child `detail` text or `stderr`.
+  - `build_safe_validation_diagnostic` treats `SAFE_READINESS_GATE_LABELS` strictly as fallback context: when any existing precise leaf blocker (including `READINESS_GATE_OVERRIDE_UNSUPPORTED`) is observed, the fallback gate label is suppressed while child-output redaction and full publication/historical-proof contracts remain unchanged.
 
 ## Configuration and badge surfaces (#1838, #1023)
 
@@ -3155,8 +3237,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1d29e314ee08582e747690f351990608f6176f3466b6696d70df509c3da1d7b9`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (322 files)
+- Repository signal fingerprint: `b7df8f8b15ff1411f8b341b02affcb01938aa848432db248e1951fdc25e2834c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (310 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3374,3 +3456,10 @@ CLI validation report.
 - **Transition adjudication surface (`src/decapod/core/repository_profile.rs`):** Exposes `pub enum TransitionExecutionMode { BaseVerifierIntact, DualRootRequired { base_verifier_paths, overlay_package_json_scripts } }` and `verify_accepted_transition_mode(...)` (wrapped by `verify_accepted_transition(...)`).
 - **Dual-root execution and guidance surface (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/native_proof/snapshot.rs`):** `CurrentProject::dual_root_verification` (`Option<DualRootBaseVerification>`) drives `execute_dual_root_base_verifiers` and `overlay_accepted_base_verifiers`, emitting blocker code `ACCEPTED_BASE_VERIFIER_FAILED` and `ValidationGuidance::for_repository_contract_repair()` (`next_action: "repair_repository_contract_and_revalidate"`) instead of human-ceremony prompts.
 - **RPC, recovery, and projection surfaces (`src/decapod/core/rpc.rs`, `src/decapod/core/recovery_plan.rs`, `src/decapod/core/projection.rs`):** `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` and `ACCEPTED_BASE_VERIFIER_FAILED` classify as autonomously repairable contract/validation failures rather than `AuthorityRequired` / `MissingHumanAuthority` blocks.
+
+### Effective Local checkout custody horizon (#2083)
+
+- `src/decapod/core/workspace_diagnostic.rs::local_custody_horizon` computes the effective usable deadline for an authenticated, registered, admitted isolated Local checkout as `min(session.expires_at_epoch_secs, task.lease_expires_at)` and reports `observed_at_epoch_secs`, `expires_at_epoch_secs`, `remaining_seconds`, `limiting_deadline` (`"session"`, `"session_and_task_lease"`, or `"task_lease"`), `session_expires_at_epoch_secs`, `task_lease_expires_at_epoch_secs`, and `source` (`"authenticated_local_checkout_session_and_canonical_task_lease"`).
+- `decapod workspace diagnose --json` exposes this object at `active_todo.usable_horizon` (or `null` when unauthenticated, expired, or outside an admitted isolated checkout).
+- `src/decapod/core/todo.rs::attach_local_usable_horizon` attaches `result.usable_horizon` to Local `decapod todo claim`, `decapod todo renew`, and `decapod todo renew --heartbeat` JSON responses inside admitted isolated workspaces so callers immediately observe when checkout session expiry precedes a longer task lease.
+- `src/decapod/lib.rs::validation_session_budget_advisory` emits `VALIDATION_SESSION_TTL_LOW:` on `stderr` with `decapod session renew` guidance when session TTL is shorter than the validation budget, and `src/decapod/plugins/verify.rs::is_non_blocking_advisory_line` filters `VALIDATION_SESSION_TTL_LOW:` alongside `VALIDATION_LEASE_TTL_LOW:` so `qa verify` never misclassifies session TTL advisories as failure blockers.
