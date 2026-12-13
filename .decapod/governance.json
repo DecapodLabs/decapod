@@ -1464,6 +1464,11 @@
       "id": "cp-2378-adb929b55562-bind-specs",
       "summary": "Bind reviewed specifications for #2378 against accepted master adb929b55562",
       "input_digest": "sha256:c18c2d399e2bbf9141b55ee2f808a2604cc3672af35b60e43036d83d1ed082a5"
+    },
+    {
+      "id": "cp-2378-adb929b55562-refresh-0187",
+      "summary": "Refresh release-bound manifest and Dockerfile for #2378 with decapod 0.187.0",
+      "input_digest": "sha256:d4f48ddf0f8b2ceac8267ec16fdf910be3eff536593b8349a32b3fd29d934924"
     }
   ],
   "intents": {
