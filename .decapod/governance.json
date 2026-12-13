@@ -1417,6 +1417,11 @@
       "id": "cp-2363-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2363 against accepted master adb929b55562",
       "input_digest": "sha256:7961927850bb2fc7eef1aec2a80c8f30e6015d4d1e59c0dac0185475f52d2814"
+    },
+    {
+      "id": "cp-2363-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2363 against accepted master adb929b55562",
+      "input_digest": "sha256:6a7625c8115350a1a17bda40309026fe4a6e326ad8eae8328f8aa58711ad7eed"
     }
   ],
   "intents": {
@@ -1476,34 +1481,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves all origin/master v0.185.0 architecture prose and adds #2196 two-surface proof persistence, unreconciled-observation guard, and ancillary health_cache degradation boundary; attestation refreshed to current repo signal fingerprint.",
-          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
-          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
-          "spec_material_hash": "caea737511fb255769a59f8ca6a5979ae9041420d137ce3c258a8841d2a1fe95"
+          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7e05c9b61987f23b596eb326f340b197edd121cad032d0e14665e2f48530cc60",
+          "reviewed_diff_fingerprint": "28233f323804fb3d0936df1d18dd8da1e898d789f2d82d09f989225fecd14cb6",
+          "spec_material_hash": "a4dcc474284a0c1968875502f138882f3af1f5dfacf02c230ebb93584cb09eac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves all origin/master v0.185.0 interface prose and adds #2196 govern proof reconcile CLI, proof/health/RPC contracts, and regression suites; synced docs/agent/config-schema.md via docs build; attestation refreshed.",
-          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
-          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
-          "spec_material_hash": "d50b82f45d3413f4021e1d6e101e79839841db00aad4394712a09868fd3b4ee0"
+          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7e05c9b61987f23b596eb326f340b197edd121cad032d0e14665e2f48530cc60",
+          "reviewed_diff_fingerprint": "28233f323804fb3d0936df1d18dd8da1e898d789f2d82d09f989225fecd14cb6",
+          "spec_material_hash": "9aed0f40990f5cce6babc7b5f2ad56bcfd02408fea7f61cb7a32d8152f26103d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserves all origin/master v0.185.0 operations prose and adds #2196 runbook for diagnosing PROOF_OBSERVATION_UNRECORDED, zero-rerun reconcile, and Cloud/health_cache boundaries; attestation refreshed to current repo signal fingerprint.",
-          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
-          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
-          "spec_material_hash": "641bbb2b30ce53bb965a60d208633e0a75a81447f823ef93b8c205b874a1892d"
+          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7e05c9b61987f23b596eb326f340b197edd121cad032d0e14665e2f48530cc60",
+          "reviewed_diff_fingerprint": "28233f323804fb3d0936df1d18dd8da1e898d789f2d82d09f989225fecd14cb6",
+          "spec_material_hash": "da4d1e9b1e7c10a79045dcb2473b946abccd893000129d657b2f220328285870"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves all origin/master v0.185.0 security prose and adds #2196 anti-stale-pass guarantees, PROOF_CLAIM_CONFLICT/PROOF_OBSERVATION_CONFLICT rejection, and Cloud fail-closed isolation; attestation refreshed to current repo signal fingerprint.",
-          "reviewed_code_fingerprint": "d7ca5c9ee18b65ced532b1033653a1da618cbc1f90fe2c077357f4afd1864705",
-          "reviewed_diff_fingerprint": "909d805659a6ba9b0f7fefb4e9095d78fc57b7bcb24c511d81dc7f39ae8fa8dd",
-          "spec_material_hash": "c56fa20874091e72e2bd694ea87bf001e41b070329b626e1079e6f820151c937"
+          "reason": "Compared the authored specification additions and removals for #2363 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "7e05c9b61987f23b596eb326f340b197edd121cad032d0e14665e2f48530cc60",
+          "reviewed_diff_fingerprint": "28233f323804fb3d0936df1d18dd8da1e898d789f2d82d09f989225fecd14cb6",
+          "spec_material_hash": "42bc48636fd9b0c915ce58a257cb1272bf38c0fc7c2f93c1153b5fa5d61448bb"
         }
       ],
       "state": "APPROVED",
@@ -1514,7 +1519,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797007203Z"
+      "updated_at": "1797125358Z"
     },
     "trajectory": {
       "active_boundaries": [
