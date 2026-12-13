@@ -124,7 +124,7 @@ fn is_safe_ambient_git_config_entry(key: &str, value: &str) -> bool {
     })
 }
 
-fn has_disallowed_ambient_git_overrides<I, K, V>(vars: I) -> bool
+pub(super) fn has_disallowed_ambient_git_overrides<I, K, V>(vars: I) -> bool
 where
     I: IntoIterator<Item = (K, V)>,
     K: AsRef<OsStr>,
@@ -1537,35 +1537,48 @@ pub(crate) fn lookup_for_target(
     })
 }
 
-/// Advisory read-only lookup of the latest recorded candidate SHA for `task_id`
-/// in the verification event stream, used solely to enrich recovery guidance.
+/// Find a full recorded candidate whose original task custody still passes
+/// journal replay. This is advisory; completion also verifies integration.
 pub(crate) fn latest_candidate_for_task(store: &Store, task_id: &str) -> Option<String> {
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return None;
     }
-    let history = DbBroker::new(&store.root)
+    DbBroker::new(&store.root)
         .with_conn(
             &path,
             "decapod",
             None,
             "verify.history.candidate_hint",
-            |conn| events::query_all_on_conn(conn, events::VERIFICATION),
+            |conn| {
+                let history = events::query_all_on_conn(conn, events::VERIFICATION)?;
+                let candidate = history
+                    .iter()
+                    .rev()
+                    .take(256)
+                    .filter(|event| {
+                        event.event_type == EVENT_TYPE
+                            && event
+                                .payload
+                                .pointer("/task_binding/task_id")
+                                .and_then(Value::as_str)
+                                == Some(task_id)
+                    })
+                    .filter_map(|event| decode(event).ok())
+                    .find(|record| {
+                        !is_target_scoped_record(record)
+                            && todo::check_validation_binding_on_conn(
+                                conn,
+                                &record.task_binding,
+                                true,
+                            )
+                            .is_ok()
+                    });
+                Ok(candidate.map(|record| record.candidate_sha))
+            },
         )
-        .ok()?;
-    for event in history.iter().rev().take(256) {
-        if event
-            .payload
-            .pointer("/task_binding/task_id")
-            .and_then(Value::as_str)
-            == Some(task_id)
-            && let Some(sha) = event.payload.get("candidate_sha").and_then(Value::as_str)
-            && full_sha(sha)
-        {
-            return Some(sha.to_owned());
-        }
-    }
-    None
+        .ok()
+        .flatten()
 }
 
 /// Current custody is an exact selector, never permission to borrow a prior
@@ -3106,7 +3119,9 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(path.clone()),
+            carrier: None,
             completed_evidence: Some(record.proof),
         };
         crate::archive_workbranch_readiness(&store, dir.path(), Some(&binding), &mut report);
@@ -3274,7 +3289,9 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(evidence_dir.path().to_path_buf()),
+            carrier: None,
             completed_evidence: Some(completed),
         };
         assert!(!report.publication_ready());

@@ -203,6 +203,9 @@ pub struct TodoDoneParams {
     pub commit: Option<String>,
     #[serde(default)]
     pub artifact: Vec<String>,
+    /// Optional expected authoritative task revision for conditional CAS (#2126).
+    #[serde(default)]
+    pub expected_revision: Option<i64>,
 }
 
 /// Read-only task listing over RPC.
@@ -246,6 +249,18 @@ pub struct WorkspaceEnsureResult {
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+pub struct WorkspaceAttachParams {
+    pub task_id: String,
+    #[serde(default)]
+    pub external_ref: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkspaceDetachParams {}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct WorkspacePublishParams {
     pub title: Option<String>,
     pub description: Option<String>,
@@ -274,6 +289,22 @@ pub struct WorkspacePublishResult {
 }
 
 // Context Subsystem
+/// Explicit projection tier for `context.resolve` (#2274).
+///
+/// Context tiers are bounded projections of the same semantic contract, never
+/// different governance realities: `Minimal` trims redundant copies and verbose
+/// spec prose for constrained/small-window models while retaining accepted
+/// intent, obligations, authority, custody/scope, proof hooks, and drill-down
+/// pointers.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ContextProjectionTier {
+    Minimal,
+    #[default]
+    Standard,
+    Full,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ContextResolveParams {
     #[serde(default)]
@@ -283,10 +314,23 @@ pub struct ContextResolveParams {
     pub intent_tags: Option<Vec<String>>,
     pub query: Option<String>,
     pub limit: Option<usize>,
+    /// Optional point-in-time evaluation instant (`<epoch>Z` or RFC3339 with
+    /// explicit offset) separating "what was accepted at that time?" from
+    /// "what is authorized now?" (#2051).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_plan: Option<serde_json::Value>,
+    #[serde(default)]
+    pub tier: Option<ContextProjectionTier>,
+    #[serde(default)]
+    pub host_administered_duties: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ContextResolveResult {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tier: Option<ContextProjectionTier>,
     pub governed_plan: GovernedPlanContext,
     #[serde(default)]
     pub knowledge: crate::plugins::knowledge::KnowledgeContext,
@@ -298,6 +342,14 @@ pub struct ContextResolveResult {
     pub selection: crate::core::docs::ContextSelection,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authority_chain: Option<crate::core::org_overlay::AuthorityChainProvenance>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_query: Option<crate::core::evidence_query::EvidenceQueryResult>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub omitted_sections: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drill_down_ops: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub runtime_administered_duties: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -459,6 +511,63 @@ pub struct CounterexampleEvaluateParams {
     pub include_sarif: bool,
 }
 
+/// Parameters for offline `verify.lane.capabilities` discovery (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VerifyLaneCapabilitiesParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<crate::core::deterministic_verification::VerificationLaneConfig>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host_platform: Option<String>,
+}
+
+/// Parameters for bounded `verify.lane.run` adjudication and canonical persistence (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneRunParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<crate::core::deterministic_verification::VerificationLaneConfig>,
+    pub obligation: crate::core::deterministic_verification::VerificationObligation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation: Option<crate::core::deterministic_verification::VerificationRunnerObservation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_input: Option<crate::core::deterministic_verification::ProviderRunInput>,
+    #[serde(default = "default_verify_lane_persist")]
+    pub persist: bool,
+}
+
+fn default_verify_lane_persist() -> bool {
+    true
+}
+
+/// Parameters for read-only `verify.lane.inspect` canonical evidence inspection (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VerifyLaneInspectParams {
+    #[serde(default)]
+    pub filter: crate::core::deterministic_verification::VerificationInspectFilter,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_context:
+        Option<crate::core::deterministic_verification::CurrentVerificationContext>,
+}
+
+/// Parameters for read-only `verify.lane.replay` deterministic replay verification (`#2380`).
+#[cfg_attr(test, derive(Debug, Serialize))]
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VerifyLaneReplayParams {
+    pub evidence_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replay_observation:
+        Option<crate::core::deterministic_verification::VerificationRunnerObservation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_context:
+        Option<crate::core::deterministic_verification::CurrentVerificationContext>,
+}
+
 /// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -600,6 +709,45 @@ pub struct SchemaGetResult {
 pub struct StorageInventoryParams {
     pub scope: String,
     pub options: crate::core::storage_inventory::InventoryOptions,
+}
+
+/// Read-only single-claim health inspection parameters (`health.inspect`, #2194).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HealthInspectParams {
+    pub id: String,
+    #[serde(default)]
+    pub scope: Option<String>,
+}
+
+fn default_health_list_limit() -> usize {
+    crate::plugins::health::INSPECTION_DEFAULT_LIMIT
+}
+
+/// Read-only bounded claim health list/filter/pagination parameters (`health.list`, #2194).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct HealthListParams {
+    pub after: Option<String>,
+    pub kind: Option<String>,
+    pub state: Option<String>,
+    pub subject: Option<String>,
+    pub scope: Option<String>,
+    #[serde(default = "default_health_list_limit")]
+    pub limit: usize,
+}
+
+impl Default for HealthListParams {
+    fn default() -> Self {
+        Self {
+            after: None,
+            kind: None,
+            state: None,
+            subject: None,
+            scope: None,
+            limit: default_health_list_limit(),
+        }
+    }
 }
 
 impl Default for StorageInventoryParams {
@@ -802,6 +950,8 @@ pub struct ValidateRunParams {
     pub snapshot_adopt: Option<String>,
     pub provider_artifacts: Option<std::path::PathBuf>,
     #[serde(default)]
+    pub carrier_proof: Option<std::path::PathBuf>,
+    #[serde(default)]
     pub target: Option<String>,
 }
 
@@ -863,6 +1013,8 @@ pub struct MentorObligationsResult {
     pub obligations: crate::core::mentor::Obligations,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reflection: Option<crate::core::mentor::reflection::Outcome>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub headless_escalation: Option<crate::core::headless::HeadlessEscalationEnvelope>,
 }
 
 // Assurance Subsystem
@@ -1555,6 +1707,14 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "context.evidence.query".to_string(),
+                description:
+                    "Evaluate a bounded, typed, read-only evidence-query selection plan with deterministic snapshot/cursor replay"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "schema.get".to_string(),
                 description: "Get authoritative JSON schemas for entities".to_string(),
                 stability: "stable".to_string(),
@@ -1563,6 +1723,18 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             Capability {
                 name: "data.database.inspect".to_string(),
                 description: "Bounded read-only local storage inventory without startup migrations or maintenance".to_string(),
+                stability: "beta".to_string(),
+                cost: "bounded_scan".to_string(),
+            },
+            Capability {
+                name: "health.inspect".to_string(),
+                description: "Read-only machine-native single-claim current-evidence health inspection without refreshing cache or mutating storage".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "health.list".to_string(),
+                description: "Bounded deterministic read-only claim health listing, filtering, and cursor pagination using one evaluation clock per snapshot".to_string(),
                 stability: "beta".to_string(),
                 cost: "bounded_scan".to_string(),
             },
@@ -1721,8 +1893,56 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "verify.lane.capabilities".to_string(),
+                description:
+                    "Offline capability discovery for optional pinned deterministic verification providers (Anneal/Tear) without altering ordinary validate (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.run".to_string(),
+                description:
+                    "Adjudicate and persist a bounded deterministic verification obligation under the 6-class non-collapsing assurance taxonomy (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "verify.lane.inspect".to_string(),
+                description:
+                    "Inspect canonical deterministic verification-lane evidence with digest integrity and dependency invalidation checks (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "verify.lane.replay".to_string(),
+                description:
+                    "Verify deterministic replayability of persisted verification-lane evidence separating reproducibility from correctness (#2380)"
+                        .to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.attach".to_string(),
+                description:
+                    "Attach an externally provisioned Git worktree into Decapod authoring custody"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.detach".to_string(),
+                description:
+                    "Release Decapod custody for an externally provisioned worktree without deleting it"
+                        .to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
             },
@@ -1746,6 +1966,14 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                         .to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.reconcile".to_string(),
+                description:
+                    "Preview or recover managed spec projection and governance conflicts against the accepted base"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "medium".to_string(),
             },
             Capability {
                 name: "eval.gate".to_string(),
@@ -1984,6 +2212,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             Capability {
                 name: "observe.supervisory".to_string(),
                 description: "Read-only supervisory re-entry revision-relative decision/assumption/obligation/proof delta and P0-hygienic bounded actionable human dependencies (#2053, #2054)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.evidence_ref".to_string(),
+                description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution with fail-closed scope/authority checks (#2127)".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
@@ -2371,6 +2605,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "outcome_unknown",
+            "cloud_outcome_unknown",
             "unknown_mutation_outcome",
             "restart_required",
             "unknown_outcome",
@@ -2378,9 +2613,18 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "cancelled_unknown_outcome",
             "idempotency_in_progress",
             "idempotency_conflict",
+            "proof_observation_unrecorded",
+            "proof_evidence_unreconciled",
         ],
-    ) || contains_any(&msg_lc, &["outcome is unknown", "uncertain write"])
-    {
+    ) || contains_any(
+        &msg_lc,
+        &[
+            "outcome is unknown",
+            "uncertain write",
+            "proof_observation_unrecorded",
+            "cloud_outcome_unknown",
+        ],
+    ) {
         return FailureClass::UnknownOutcome;
     }
 
@@ -2442,6 +2686,9 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "signup_required",
             "entitlement_denied",
             "read_only_session_denied",
+            "health_inspection_scope_denied",
+            "cursor_scope_mismatch",
+            "reference_redacted",
         ],
     ) || contains_any(
         &msg_lc,
@@ -2487,6 +2734,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "stale",
             "state_conflict",
             "conflict",
+            "revision_conflict",
             "version_conflict",
             "custody_conflict",
             "policy_template_conflict",
@@ -2495,6 +2743,14 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "policy_snapshot_stale",
             "validation_history_task_stale",
             "constitutional_awareness_stale",
+            "stale_cursor",
+            "cursor_expired",
+            "cursor_version_mismatch",
+            "snapshot_changed",
+            "snapshot_stale",
+            "generation_mismatch",
+            "receipt_cursor_mismatch",
+            "reference_expired",
         ],
     ) || contains_any(
         &msg_lc,
@@ -2542,6 +2798,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "proof_hook_failed",
             "missing_proof",
             "mandate_violation",
+            "reference_digest_mismatch",
         ],
     ) {
         return FailureClass::FailedProof;
@@ -2551,6 +2808,9 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "inventory_unavailable",
+            "health_store_unavailable",
+            "health_store_uninitialized",
+            "health_store_invalid",
             "observe_error",
             "offline",
             "provider_unavailable",
@@ -2580,6 +2840,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "unknown_op",
             "capability_unsupported",
             "data_compact_cloud_unsupported",
+            "health_inspection_cloud_unsupported",
             "context_budget_exceeded",
             "not_implemented",
             "rpc_request_budget",
@@ -2600,6 +2861,11 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "inventory_parameters",
             "inventory_scope",
             "inventory_budget",
+            "health_inspection_parameters",
+            "health_inspection_invalid_limit",
+            "health_inspection_invalid_state",
+            "health_claim_ambiguous",
+            "health_claim_not_found",
             "db_maintenance_parameters",
             "not_found",
         ],
@@ -2619,6 +2885,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "context.resolve"
                 | "context.scope"
                 | "context.capsule.query"
+                | "context.evidence.query"
                 | "context.bindings"
                 | "constitution.get"
                 | "constitution.links.query"
@@ -2627,6 +2894,8 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "schema.get"
                 | "store.query"
                 | "data.database.inspect"
+                | "health.inspect"
+                | "health.list"
                 | "interop.manifest"
                 | "interop.negotiate"
                 | "interop.project"
@@ -2645,6 +2914,9 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "action.matrix"
                 | "action.status"
                 | "action.audit"
+                | "verify.lane.capabilities"
+                | "verify.lane.inspect"
+                | "verify.lane.replay"
                 | "cloud.orgs"
         )
 }
@@ -2716,6 +2988,12 @@ pub fn derive_failure_recovery(
                     op: "store.query".to_string(),
                     reason: "Read fresh store state after revision or custody drift".to_string(),
                     required_params: vec!["entity".to_string()],
+                }
+            } else if op.starts_with("todo.") {
+                AllowedOp {
+                    op: "todo.list".to_string(),
+                    reason: "Re-read current task revision and state before retrying conditional mutation".to_string(),
+                    required_params: vec![],
                 }
             } else if op == "state.resolve" || op == "state.diff" {
                 AllowedOp {

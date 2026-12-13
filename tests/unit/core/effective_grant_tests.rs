@@ -973,6 +973,7 @@ fn readiness_reports_a_refused_publication_grant() {
             proof_ready: true,
             scope: READINESS_SCOPE,
             blockers: Vec::new(),
+            detector_evidence: Vec::new(),
             evidence_path: None,
             completed_evidence: None,
             observed_path: crate::core::trajectory::path::Judgment::unavailable(false, "Fixture"),
@@ -981,6 +982,7 @@ fn readiness_reports_a_refused_publication_grant() {
             agent_guidance: ValidationGuidance::for_outcome(true),
             stage_dispositions: Vec::new(),
             laya_readiness: None,
+            carrier: None,
         };
         crate::finalize_workbranch_readiness(&store, root, actor, None, &mut report);
         report

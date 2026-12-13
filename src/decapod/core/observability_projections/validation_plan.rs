@@ -1,14 +1,24 @@
 //! Read-only validation-plan, requirement coverage, joint/integration checks,
 //! and global constraint-relation consistency projection (#1730).
 
+use crate::core::detector_qualification::{
+    CandidateBinding, DetectorEvidenceRecord, DetectorExecutionOutcome, EvidenceClass,
+};
 use crate::core::error::DecapodError;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
+use crate::core::observability_projections::qualification::{
+    BoundedCoverage, EndpointSemantics, EvidenceDispositions, ExactReceiptBinding,
+    QualificationEvalInput, TypedRelationshipEdge, evaluate_validation_plan_qualification,
+    load_qualification_db_state_readonly, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, capture_observation_with,
-    enumerate_live_workspace_inventory,
+    enumerate_live_workspace_inventory, is_cloud_backend, load_raw_governance_json_readonly,
+    read_tasks_readonly_for_backend,
 };
 use crate::core::observability_projections::specs::{
-    extract_intent_lineage, inspect_validation_receipt,
+    extract_intent_lineage, inspect_validation_receipt_value,
 };
 use crate::core::validation_rules::{
     EvaluationPhase, RuleAuthority, RuleId, RuleRemediation, RuleSeverity, RuleVerdict,
@@ -60,6 +70,37 @@ pub struct ValidationPlanQuery {
     /// assumption disclosures merged with persisted trajectory disclosures (#2036).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub executed_check_disclosures: Vec<ExecutedCheckCoverageDisclosure>,
+    /// Optional schema version negotiation; unsupported versions fail closed (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    /// Optional explicit backend profile (`"local"` or `"cloud"`); mismatches fail closed (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
+    /// Optional expected repository scope ID; mismatches fail closed (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_repo_id: Option<String>,
+    /// Optional expected task scope ID (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_task_id: Option<String>,
+    /// Optional expected policy revision or validation profile (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_policy_revision: Option<String>,
+    /// Optional expected active custody holder (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_custody_holder: Option<String>,
+    /// Optional expected custody lease generation (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_lease_generation: Option<i64>,
+    /// Optional expected approval/grant reference (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_grant_ref: Option<String>,
+    /// Optional immutable historical commit SHA to inspect preserved historical
+    /// evidence independently of current HEAD applicability (#2239).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_sha: Option<String>,
+    /// Optional deterministic UTC epoch seconds for SLA/expiry evaluation in tests.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evaluation_time_epoch_s: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -237,12 +278,43 @@ pub struct JointCheckProjection {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DetectorCoverageProjection {
+    pub detector_id: String,
+    pub required: bool,
+    pub safety_critical: bool,
+    pub evidence_class: EvidenceClass,
+    pub status: String,
+    pub qualified: bool,
+    pub exact_candidate_match: bool,
+    pub observed_unit_count: usize,
+    pub unchecked_unit_count: usize,
+    pub excluded_unit_count: usize,
+    pub unknown_unit_count: usize,
+    pub genuinely_empty_subject: bool,
+    pub permits_clean_readiness: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub blockers: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ValidationPlanProjection {
     pub schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
     pub snapshot: ObservationSnapshot,
     pub overall_readiness: OverallReadinessVerdict,
+    #[serde(default)]
+    pub dispositions: EvidenceDispositions,
+    #[serde(default)]
+    pub applicable_receipt: ExactReceiptBinding,
+    #[serde(default)]
+    pub historical_receipts: Vec<ExactReceiptBinding>,
+    #[serde(default)]
+    pub relationship_paths: Vec<TypedRelationshipEdge>,
     pub individual_check_pass_implies_readiness: bool,
     pub semantic_assurance_status: String,
     pub candidate_identity: CandidateIdentity,
@@ -251,6 +323,8 @@ pub struct ValidationPlanProjection {
     pub local_checks: Vec<PlannedCheckProjection>,
     pub joint_integration_checks: Vec<JointCheckProjection>,
     pub relation_consistency: ConstraintConsistencyReport,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub detector_coverage: Vec<DetectorCoverageProjection>,
     pub unresolved_decisions: Vec<String>,
     pub blockers: Vec<String>,
     /// Mandatory uncovered or stale obligations that block applicable completion (#2036).
@@ -378,9 +452,35 @@ pub fn project_validation_plan(
     repo_root: &Path,
     query: &ValidationPlanQuery,
 ) -> Result<ValidationPlanProjection, DecapodError> {
-    let (snapshot, doc) = capture_observation_with(repo_root, |root, _| {
-        Ok(governance_document::load(root).ok().flatten())
-    })?;
+    project_validation_plan_with_detectors(repo_root, query, &[])
+}
+
+/// Project validation plan alongside candidate-bound required-detector
+/// qualification and observed-coverage evidence (#2147).
+pub fn project_validation_plan_with_detectors(
+    repo_root: &Path,
+    query: &ValidationPlanQuery,
+    detector_evidence: &[DetectorEvidenceRecord],
+) -> Result<ValidationPlanProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
+    let is_cloud = is_cloud_backend(repo_root);
+    let now_epoch_s = query.evaluation_time_epoch_s.unwrap_or_else(|| {
+        crate::core::time::now_epoch_z()
+            .trim_end_matches('Z')
+            .parse::<u64>()
+            .unwrap_or(0)
+    });
+
+    let (snapshot, (doc, raw_gov, db_state)) =
+        capture_observation_with(repo_root, |root, data_root| {
+            let doc = governance_document::load(root).ok().flatten();
+            let raw_gov = load_raw_governance_json_readonly(root);
+            let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
+            let db_state =
+                load_qualification_db_state_readonly(data_root, is_cloud, tasks, now_epoch_s);
+            Ok((doc, raw_gov, db_state))
+        })?;
 
     let inventory = enumerate_live_workspace_inventory(repo_root, &snapshot.snapshot_id, 0, 256);
     let working_tree_dirty = inventory.total_observed > 0;
@@ -389,8 +489,17 @@ pub fn project_validation_plan(
         .and_then(|d| d.sections.get("plan"))
         .and_then(|v| serde_json::from_value(v.clone()).ok());
     let lineage = extract_intent_lineage(doc.as_ref(), plan_opt.as_ref());
+    let raw_val_section = doc
+        .as_ref()
+        .and_then(|d| d.sections.get("validation"))
+        .or_else(|| {
+            raw_gov
+                .as_ref()
+                .and_then(|v| v.get("sections"))
+                .and_then(|s| s.get("validation"))
+        });
     let receipt =
-        inspect_validation_receipt(doc.as_ref(), snapshot.worktree.head_commit.as_deref());
+        inspect_validation_receipt_value(raw_val_section, snapshot.worktree.head_commit.as_deref());
 
     let candidate_identity = CandidateIdentity {
         head_commit: snapshot.worktree.head_commit.clone(),
@@ -931,6 +1040,188 @@ pub fn project_validation_plan(
         blockers.push("CONSTRAINT_RELATION_CONTRADICTION".to_string());
     }
 
+    // 5. Required detector discovery & observed coverage projection (#2147)
+    let mut detector_coverage = Vec::new();
+    let mut seen_detectors = BTreeSet::new();
+    let current_cfg_digest = std::fs::read(repo_root.join(".decapod/config.toml"))
+        .map(|b| crate::core::detector_qualification::sha256_prefixed(&b))
+        .unwrap_or_default();
+    let current_head = snapshot.worktree.head_commit.clone().unwrap_or_default();
+    let current_base = snapshot.baseline.pinned_commit.clone().unwrap_or_default();
+
+    for rec in detector_evidence {
+        seen_detectors.insert(rec.detector_id.clone());
+        let expected_binding = CandidateBinding {
+            repository: rec.candidate_binding.repository.clone(),
+            base_revision: if rec.candidate_binding.base_revision.is_empty() {
+                String::new()
+            } else {
+                current_base.clone()
+            },
+            head_revision: if rec.candidate_binding.head_revision.is_empty() {
+                String::new()
+            } else {
+                current_head.clone()
+            },
+            tree_digest: rec.candidate_binding.tree_digest.clone(),
+            configuration_digest: if rec.candidate_binding.configuration_digest.is_empty() {
+                String::new()
+            } else {
+                current_cfg_digest.clone()
+            },
+        };
+        let mut rec_blockers = rec.blockers.clone();
+        let mut exact_match = !working_tree_dirty;
+        if let Err(stale) = rec.verify_applicability(
+            &expected_binding,
+            &rec.detector_version,
+            &rec.ruleset_digest,
+        ) {
+            match stale {
+                crate::core::detector_qualification::DetectorStalenessReason::CandidateChanged {
+                    field,
+                    ..
+                } => {
+                    exact_match = false;
+                    rec_blockers.push(format!(
+                        "DETECTOR_STALE_CANDIDATE:{}:{field}",
+                        rec.detector_id
+                    ));
+                }
+                crate::core::detector_qualification::DetectorStalenessReason::DetectorVersionChanged { .. } => {
+                    exact_match = false;
+                    rec_blockers.push(format!("DETECTOR_STALE_VERSION:{}", rec.detector_id));
+                }
+                crate::core::detector_qualification::DetectorStalenessReason::RulesetChanged { .. } => {
+                    exact_match = false;
+                    rec_blockers.push(format!("DETECTOR_STALE_RULESET:{}", rec.detector_id));
+                }
+                crate::core::detector_qualification::DetectorStalenessReason::EvidenceClassNotDeterministic => {
+                    exact_match = false;
+                    rec_blockers.push(format!("DETECTOR_NON_DETERMINISTIC:{}", rec.detector_id));
+                }
+                crate::core::detector_qualification::DetectorStalenessReason::OutcomeDoesNotPermitCleanReadiness => {}
+            }
+        }
+        if working_tree_dirty && rec.permits_clean_readiness {
+            rec_blockers.push(format!("DETECTOR_STALE_DIRTY_WORKTREE:{}", rec.detector_id));
+        }
+        let status = match &rec.outcome {
+            DetectorExecutionOutcome::Clean if exact_match && rec.permits_clean_readiness => {
+                "clean"
+            }
+            DetectorExecutionOutcome::Clean => "stale",
+            DetectorExecutionOutcome::ViolationDetected { .. } => "failed",
+            DetectorExecutionOutcome::UnexpectedlyEmpty { .. } => "unexpectedly_empty",
+            DetectorExecutionOutcome::IncompleteScope { .. } => "incomplete_scope",
+            DetectorExecutionOutcome::QualificationFailed { .. } => "qualification_failed",
+            DetectorExecutionOutcome::Interrupted { .. } => "interrupted",
+            DetectorExecutionOutcome::Unavailable { .. } => "unavailable",
+            DetectorExecutionOutcome::NotApplicable { .. } => "not_applicable",
+        };
+        let permits = rec.permits_clean_readiness && exact_match && rec_blockers.is_empty();
+        if rec.required && !permits {
+            for b in &rec_blockers {
+                blockers.push(b.clone());
+            }
+            if rec_blockers.is_empty() {
+                blockers.push(format!("DETECTOR_NOT_READY:{}", rec.detector_id));
+            }
+        }
+        let qualified = rec
+            .qualification
+            .as_ref()
+            .is_some_and(|q| q.positive_control_detected && q.clean_control_clean);
+        detector_coverage.push(DetectorCoverageProjection {
+            detector_id: rec.detector_id.clone(),
+            required: rec.required,
+            safety_critical: rec.safety_critical,
+            evidence_class: rec.evidence_class,
+            status: status.to_string(),
+            qualified,
+            exact_candidate_match: exact_match,
+            observed_unit_count: rec.scope.observed_unit_count,
+            unchecked_unit_count: rec.scope.unchecked_units.len(),
+            excluded_unit_count: rec.scope.excluded_units.len(),
+            unknown_unit_count: rec.scope.unknown_units.len(),
+            genuinely_empty_subject: rec.scope.genuinely_empty_subject,
+            permits_clean_readiness: permits,
+            blockers: rec_blockers,
+        });
+    }
+
+    // Automatically discover applicable required detectors so ordinary agents
+    // see them without manual workflow selection.
+    if !seen_detectors.contains(crate::core::gatekeeper::GATEKEEPER_DETECTOR_ID) {
+        detector_coverage.push(DetectorCoverageProjection {
+            detector_id: crate::core::gatekeeper::GATEKEEPER_DETECTOR_ID.to_string(),
+            required: true,
+            safety_critical: true,
+            evidence_class: EvidenceClass::DeterministicDetector,
+            status: "discovered_pending_execution".to_string(),
+            qualified: false,
+            exact_candidate_match: false,
+            observed_unit_count: 0,
+            unchecked_unit_count: 0,
+            excluded_unit_count: 0,
+            unknown_unit_count: 0,
+            genuinely_empty_subject: false,
+            permits_clean_readiness: false,
+            blockers: Vec::new(),
+        });
+    }
+    if !seen_detectors.contains("validation.publication_privacy") {
+        let local_deny_present = crate::core::store::find_governance_root(repo_root)
+            .join(".decapod/data/publication-deny.txt")
+            .is_file();
+        let config_deny_present = std::fs::read_to_string(repo_root.join(".decapod/config.toml"))
+            .map(|s| s.contains("publication_deny_identifiers"))
+            .unwrap_or(false);
+        let applicable = local_deny_present || config_deny_present;
+        detector_coverage.push(DetectorCoverageProjection {
+            detector_id: "validation.publication_privacy".to_string(),
+            required: true,
+            safety_critical: true,
+            evidence_class: EvidenceClass::DeterministicDetector,
+            status: if applicable {
+                "discovered_pending_execution".to_string()
+            } else {
+                "not_applicable".to_string()
+            },
+            qualified: false,
+            exact_candidate_match: false,
+            observed_unit_count: 0,
+            unchecked_unit_count: 0,
+            excluded_unit_count: 0,
+            unknown_unit_count: 0,
+            genuinely_empty_subject: !applicable,
+            permits_clean_readiness: !applicable,
+            blockers: Vec::new(),
+        });
+    }
+
+    // 6. Canonical exact receipt binding, historical preservation, and current applicability (#2239)
+    let mut qual = evaluate_validation_plan_qualification(&QualificationEvalInput {
+        repo_root,
+        snapshot: &snapshot,
+        doc: doc.as_ref(),
+        raw_gov: raw_gov.as_ref(),
+        plan: plan_opt.as_ref(),
+        receipt_summary: &receipt,
+        db_state: &db_state,
+        working_tree_dirty,
+        accepted_requirements: &query.accepted_requirements,
+        expected_repo_id: query.expected_repo_id.as_deref(),
+        expected_task_id: query.expected_task_id.as_deref(),
+        expected_policy_revision: query.expected_policy_revision.as_deref(),
+        expected_custody_holder: query.expected_custody_holder.as_deref(),
+        expected_lease_generation: query.expected_lease_generation,
+        expected_grant_ref: query.expected_grant_ref.as_deref(),
+        subject_sha: query.subject_sha.as_deref(),
+        evaluation_time_epoch_s: query.evaluation_time_epoch_s,
+    });
+    blockers.extend(qual.extra_blockers);
+
     blockers.sort();
     blockers.dedup();
     open_claim_challenges.sort();
@@ -945,12 +1236,18 @@ pub fn project_validation_plan(
             || b.contains("FAILED")
             || b.contains("CONTRADICTION")
             || b.contains("CHALLENGE")
+            || b.contains("WRONG_")
+            || b.contains("UNVERIFIED_SUCCESS_STRING")
     }) {
         OverallReadinessVerdict::Blocked
-    } else if blockers
-        .iter()
-        .any(|b| b.contains("STALE") || b.contains("DIRTY") || b.contains("MOVED"))
-    {
+    } else if blockers.iter().any(|b| {
+        b.contains("STALE")
+            || b.contains("DIRTY")
+            || b.contains("MOVED")
+            || b.contains("EXPIRED_")
+            || b.contains("CUSTODY_")
+            || b.contains("POLICY_REVISION_MISMATCH")
+    }) {
         OverallReadinessVerdict::Stale
     } else if blockers.iter().any(|b| {
         b.contains("UNCOVERED")
@@ -959,18 +1256,27 @@ pub fn project_validation_plan(
             || b.contains("ZERO_ASSERTION")
             || b.contains("MISSING")
             || b.contains("UNRUN")
+            || b.contains("AUTHORIZATION_WITHOUT_EXECUTION")
+            || b.contains("OBLIGATION_UNMET")
     }) {
         OverallReadinessVerdict::NotProven
     } else {
         OverallReadinessVerdict::NotReady
     };
+    qual.dispositions.readiness = overall_readiness;
 
     Ok(ValidationPlanProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics: qual.endpoint_semantics,
+        coverage: qual.coverage,
         snapshot,
         overall_readiness,
+        dispositions: qual.dispositions,
+        applicable_receipt: qual.applicable_receipt,
+        historical_receipts: qual.historical_receipts,
+        relationship_paths: qual.relationship_paths,
         individual_check_pass_implies_readiness: false,
         semantic_assurance_status: "not_proven".to_string(),
         candidate_identity,
@@ -979,6 +1285,7 @@ pub fn project_validation_plan(
         local_checks,
         joint_integration_checks,
         relation_consistency,
+        detector_coverage,
         unresolved_decisions,
         blockers,
         mandatory_uncovered_obligations: mandatory_uncovered_obligations.into_iter().collect(),
