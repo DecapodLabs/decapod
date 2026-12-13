@@ -1455,6 +1455,11 @@
       "id": "cp-2350-b51a5ac9cf22-bind-specs",
       "summary": "Bind reviewed specifications for #2350 against accepted master b51a5ac9cf22",
       "input_digest": "sha256:aca08046ed292585e2e034abdbc0016b12fb9b9204984085d04fe7acdaf3a67e"
+    },
+    {
+      "id": "cp-2350-b51a5ac9cf22-v2-reconcile",
+      "summary": "Reconcile accepted master for #2350 against accepted master b51a5ac9cf22-v2",
+      "input_digest": "sha256:b69f0129308a0f4daf149b0572b94442451372a6dd50570e965a7e0f9f728f71"
     }
   ],
   "intents": {

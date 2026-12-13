@@ -3275,7 +3275,7 @@ pub fn project_evidence_ref(
         repo_root,
         snapshot: &snapshot,
         raw_gov: raw_gov.as_ref(),
-        conn_opt: conn_opt.as_ref(),
+        conn_opt: conn_opt.as_deref(),
         db_err: db_err.as_deref(),
         authority: &query.authority,
     };
@@ -3291,7 +3291,7 @@ pub fn project_evidence_ref(
             collect_available_handles(
                 &snapshot,
                 raw_gov.as_ref(),
-                conn_opt.as_ref(),
+                conn_opt.as_deref(),
                 kind_filter,
                 catalog_limit,
             )
