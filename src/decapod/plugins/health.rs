@@ -906,6 +906,7 @@ fn snapshot_text(row: &Row, index: usize) -> Result<String, DactylError> {
     snapshot_str(row, index).map(str::to_owned)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn inspect_claim(
     reader: &mut dyn SnapshotReader,
     claim_id: String,

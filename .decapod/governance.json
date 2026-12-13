@@ -1447,6 +1447,11 @@
       "id": "cp-2362-e88cb2057591-bind-specs",
       "summary": "Bind reviewed specifications for #2362 against accepted master e88cb2057591",
       "input_digest": "sha256:b7ba0baf6e5eb55f855aacaeb32c8b355a915ae663233c6504b4d6a8b1b55a2c"
+    },
+    {
+      "id": "clippy-fix-2362-1797165310",
+      "summary": "Allow clippy::too_many_arguments on merged inspect_claim in PR #2362",
+      "input_digest": "sha256:9a0fd8f20be81e5e574a6f6134234e50afaeb674430f4537e06d5651ec2cdacf"
     }
   ],
   "intents": {
