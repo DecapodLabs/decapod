@@ -80,6 +80,13 @@ Adds explicit bounded projection tiers (`minimal | standard | full`) to `context
 - **Same semantic contract across tiers (`src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: `tier = "minimal"` preserves every mandatory governance fact (`governed_plan` intent/state/task binding/proof hooks/forbidden paths/unresolved items, `knowledge`, `resolved_authority`, `selection`, `local_project_specs.{canonical_paths, constitution_refs}`, `mandates`, `allowed_next_ops`, and `context_capsule.security`), eliminates triple-copied `fragments` and double-copied spec/authority prose, honors `limit = 0` cleanly, and always discloses `omitted_sections` alongside canonical `drill_down_ops`.
 - **Explicit host-administered lifecycle duties (`host_administered_duties` -> `runtime_administered_duties`)**: Lets authenticated native runtimes (including `core/interop/native_boundary.rs::Boundary::Context`) identify mechanical lifecycle duties already owned by the host so constrained models avoid rereading managed CLI machinery, while rejecting malformed/secret-bearing labels fail-closed and never waiving mandates or enforcement.
 
+## Observation-Bound Conditional Mutations Across Todo and Knowledge Surfaces (#2126)
+
+Prevents stale resource observations from silently authorizing or overwriting changed governed state across Decapod's CLI, JSON-RPC, and Rust library surfaces without introducing a new ledger, runtime, or lock service:
+
+- **Atomic transaction-bound compare-and-swap (`src/decapod/core/todo.rs`, `src/decapod/plugins/knowledge.rs`, `src/decapod/core/error.rs`)**: Allows callers to bind `expected_revision` on revision-dependent `todo` mutations (`edit`, `comment`, `done`, `archive`, and `todo.done` RPC) and `expected_supersedes_id` on `knowledge` supersession and `merge_key` mutations (`data knowledge add` and `store.upsert` RPC). Expected observations are verified strictly inside the authoritative SQLite transaction boundary (never as a separate non-atomic pre-read), failing closed with a typed, actionable `REVISION_CONFLICT` carrying `(resource_id, expected_revision, observed_revision)` without mutating state or appending conflicting events.
+- **Backwards compatibility, CLI/RPC parity, and explicit unsupported boundaries (`src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `src/decapod/core/cloud_context.rs`)**: Omitting `expected_revision` or `expected_supersedes_id` preserves existing backwards-compatible behavior; RPC errors classify `revision_conflict` under `stale_state_reread_required` with structured `details` (`resource_id`, `expected_revision`, `observed_revision`, `retry_safe: false`) and keep `interop.drift.check` clean; and unvalidated Cloud `todo done --expected-revision` explicitly fails closed with `CLOUD_CONDITIONAL_REVISION_UNSUPPORTED` rather than representing a non-atomic external read/write as enforced CAS.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1799,7 +1806,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6`
+- Repository signal fingerprint: `32456a096d2c42a756c5f256455a78b0a89c2c654b47fddd6ded00fc800807f3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
