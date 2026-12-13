@@ -1500,6 +1500,11 @@
       "id": "ckpt-2405-reviews-2357",
       "summary": "Bind canonical spec reviews after #2357 merge (#2405)",
       "input_digest": "sha256:c19a1e852a6b2c551dae6f360b1bf06531da61105cf2991081c9038273b43c88"
+    },
+    {
+      "id": "ckpt-2405-docs-sync-2357",
+      "summary": "Sync docs/agent/command-contracts.md after #2357 merge (#2405)",
+      "input_digest": "sha256:a10789fe72c2b777f0e9e2cdc9a29060c420d0b66e1f63bfd42edd2305372f95"
     }
   ],
   "intents": {

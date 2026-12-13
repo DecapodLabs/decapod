@@ -331,6 +331,8 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `TodoDone`
 ### Operation: `TodoList`
 ### Operation: `WorkspaceEnsure`
+### Operation: `WorkspaceAttach`
+### Operation: `WorkspaceDetach`
 ### Operation: `WorkspacePublish`
 ### Operation: `ContextResolve`
 ### Operation: `ContextCapsuleQuery`
