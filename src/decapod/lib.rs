@@ -15523,6 +15523,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     anchor_path,
                     start_line,
                     end_line,
+                    ..obs::SpecsProjectionQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15549,6 +15550,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     after_seq,
                     limit,
                     stream,
+                    ..obs::TimelineProjectionQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15595,6 +15597,15 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
         ObserveCommand::ValidationPlan {
             dir,
             accepted_requirements,
+            subject_sha,
+            expected_repo_id,
+            expected_task_id,
+            expected_policy_revision,
+            expected_custody_holder,
+            expected_lease_generation,
+            expected_grant_ref,
+            backend_profile,
+            schema_version,
             format,
         } => {
             let root = resolve_observe_root(dir)?;
@@ -15602,6 +15613,15 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                 &root,
                 &obs::ValidationPlanQuery {
                     accepted_requirements,
+                    subject_sha,
+                    expected_repo_id,
+                    expected_task_id,
+                    expected_policy_revision,
+                    expected_custody_holder,
+                    expected_lease_generation,
+                    expected_grant_ref,
+                    backend_profile,
+                    expected_schema_version: schema_version,
                     ..obs::ValidationPlanQuery::default()
                 },
             )?;
@@ -15654,6 +15674,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     limit,
                     task_id,
                     expected_repo_id: repo_id,
+                    ..obs::ContextProvenanceQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15686,6 +15707,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     task_id,
                     expected_repo_id: repo_id,
                     expected_head_sha,
+                    ..obs::TelemetryProjectionQuery::default()
                 },
             )?;
             if format == "text" {
@@ -15722,6 +15744,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     scope_filter,
                     offset,
                     limit,
+                    ..obs::SupervisoryReentryQuery::default()
                 },
             )?;
             if format == "text" {

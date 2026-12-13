@@ -1411,6 +1411,11 @@
       "id": "cp-2400-claims",
       "summary": "Record falsifiable PR claim for #2400 constitution doctrine and retrieval fixtures",
       "input_digest": "sha256:438ae21a40d0a059f77522ea8af604bdfa38b6753f976989d1097d2ac2346e95"
+    },
+    {
+      "id": "cp-2400-merge-d9035d4c2",
+      "summary": "Reconcile #2400 branch onto accepted origin/master d9035d4c2 and refresh specs",
+      "input_digest": "sha256:bcb1eb2864292406f8a1f43c94bedc6ec5aa786f560d510f1acfdb6130cbb8eb"
     }
   ],
   "intents": {
