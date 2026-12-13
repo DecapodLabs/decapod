@@ -1838,7 +1838,7 @@ pub fn execute_admitted_plan(
     })?;
 
     let (domain_max_event_seq, store_watermark) =
-        compute_store_watermark_readonly(exec_outcome.as_ref());
+        compute_store_watermark_readonly(exec_outcome.as_deref());
     let snapshot_revision = build_snapshot_revision(
         &snapshot,
         policy_revision,
@@ -2120,7 +2120,7 @@ pub fn execute_admitted_plan(
             acc.records.iter().map(|(r, _)| r.clone()).collect();
         for stage in &plan.stages {
             execute_dependent_stage(
-                conn_opt.as_ref(),
+                conn_opt.as_deref(),
                 repo_root,
                 &snapshot,
                 plan,
