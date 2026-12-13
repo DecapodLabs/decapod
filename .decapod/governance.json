@@ -1411,6 +1411,11 @@
       "id": "cp-2361-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2361 against accepted master adb929b55562",
       "input_digest": "sha256:7e50ebad11b8dab294abe8a6eda71223c7a0874d31f2773b78b688f449c97039"
+    },
+    {
+      "id": "cp-2361-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2361 against accepted master adb929b55562",
+      "input_digest": "sha256:a8121cc01ea4ca8442951cea75f230448f0eb2009679ee8e2476e67da16d9f79"
     }
   ],
   "intents": {
@@ -1460,34 +1465,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2118 authored Broker caller custody updates alongside v0.185.0 origin/master changes and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
-          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
-          "spec_material_hash": "34c0255ca1ff87df3bb13df16750ec10da20b7a721faa9fa7c2342b185179d7a"
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2107345502ef7df1f9da1fdb1fa542adc3db6718277f3dafc3268b721f927bb2",
+          "reviewed_diff_fingerprint": "3b4b7935bc9f92c8d6ed943a67ca8434c3fa3df845c55f4026a0dd4b2a9d4ce1",
+          "spec_material_hash": "866d5f324d26118791f2cf52191c12f15a27c08e3bc8078ba58d95998de1b984"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2118 authored todo.done pre-write broker receipt, scoped lease guidance, and group_broker.rs contract alongside v0.185.0 origin/master changes and refreshed codebase attestation.",
-          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
-          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
-          "spec_material_hash": "2302677ecfd68162c74a33741926735b574774c4fc9f011df10bb7ec0c53182e"
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2107345502ef7df1f9da1fdb1fa542adc3db6718277f3dafc3268b721f927bb2",
+          "reviewed_diff_fingerprint": "3b4b7935bc9f92c8d6ed943a67ca8434c3fa3df845c55f4026a0dd4b2a9d4ce1",
+          "spec_material_hash": "599491fd76a19a6804b5497b68f26ce5cc3498791feacbe5ee9cc557d3319e74"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Only machine-generated codebase attestation fingerprint refreshed after merging v0.185.0 origin/master; #2118 does not change operational runbooks, deployment topology, or maintenance procedures.",
-          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
-          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2107345502ef7df1f9da1fdb1fa542adc3db6718277f3dafc3268b721f927bb2",
+          "reviewed_diff_fingerprint": "3b4b7935bc9f92c8d6ed943a67ca8434c3fa3df845c55f4026a0dd4b2a9d4ce1",
+          "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only machine-generated codebase attestation fingerprint refreshed after merging v0.185.0 origin/master; #2118 preserves all existing worktree authoring custody, session authentication, and delegated grant enforcement boundaries unchanged.",
-          "reviewed_code_fingerprint": "14b755e79e413b2d95e2876a9128df7d2fbc2ba130c87811ea0b88a84605cc2a",
-          "reviewed_diff_fingerprint": "c59df9c1161561e003ac2f88bb7b416ff8e070445715356d43d0c9c0bd3e73f8",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2361 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "2107345502ef7df1f9da1fdb1fa542adc3db6718277f3dafc3268b721f927bb2",
+          "reviewed_diff_fingerprint": "3b4b7935bc9f92c8d6ed943a67ca8434c3fa3df845c55f4026a0dd4b2a9d4ce1",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
@@ -1498,7 +1503,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797010672Z"
+      "updated_at": "1797125385Z"
     },
     "trajectory": {
       "active_boundaries": [
