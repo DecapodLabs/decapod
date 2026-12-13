@@ -43,6 +43,22 @@
 - **Wire RPC contract (`src/decapod/core/repository_policy_approval.rs::cloud`)**:
   - Targets `propodus_governance_agent_v1` over DPoP `/functions/v1/decapod-onboarding/cloud-control` with actions `request_exception` (`OperationKind::Write`), `poll_request` (`OperationKind::Read`), `resolve_live_decision` (`OperationKind::Read`), and `verify_decision` (`OperationKind::Read`), preserving `propodus_governance_v1` for legacy bearer JWT verification.
 
+## Cloud MFA Browser Handoff, Masked Terminal Entry, and Sanitized Diagnostics (#2042)
+
+- **Core MFA API (`src/decapod/core/cloud_mfa.rs`)**: Exports `CLOUD_MFA_SETUP_URL`, `mfa_handoff_url(repo_slug)`, `validate_mfa_handoff_url(raw)`, `is_sensitive_mfa_key(key)`, `redact_mfa_text(raw)`, `omit_sensitive_mfa_json(value)`, `contains_sensitive_mfa_or_token_material(text)`, `sanitize_diagnostic(diagnostic)`, `MfaCode`, `MaskedCodeInput`, `read_masked_totp_code`, `read_masked_totp_code_tty`, `MfaAccountState`, `MfaChallenge`, `MfaVerifyError`, `MfaReconcileState`, `MfaStepUpOutcome`, `MfaStepUpTransport`, and `run_interactive_mfa_step_up`.
+- **Diagnostic & CLI contracts (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_admin.rs`, `src/decapod/core/todo.rs`, `src/decapod/lib.rs`)**:
+  - `CloudAuthDiagnostic::sanitized` and `DecapodError::Display` enforce zero emission of `otpauth://`, base32 setup keys, QR payloads, one-time codes, JWTs, bearer/DPoP tokens, and refresh tokens in terminal output, error messages, and JSON diagnostics (`print_cloud_auth_json_if_needed`).
+  - `diagnostic_for_status_code("mfa_step_up_required", repo_slug)` and `admin_transport_error_with_metadata` emit `status = "mfa_required"`, `error_code = "mfa_step_up_required"`, and validated first-party `authorization_url` (`https://decapodlabs.ai/signup/?step=mfa[&repo=...]`).
+  - `cloud_todo_diagnostic_with_auth` preserves validated `authorization_url` for `CloudAuthStatus::MfaRequired` alongside `operation_id` so agent-triggered `decapod todo add` resumes cleanly via `decapod cloud login --format json` and `--operation-id`.
+- **Regression coverage (`src/decapod/core/cloud_mfa.rs`, `tests/cloud_dpop_e2e_1878.rs`, `tests/cloud_admin_boundary.rs`)**: Exercises first-time browser handoff without secret leakage, masked 6-digit code entry with backspace, kept-open prompt on rejected/expired codes with fresh challenge on explicit `'r'` retry, ambiguous verification reconciliation before replay (verified, still-required, and fail-closed `OutcomeUnknown`), and end-to-end `decapod cloud login`, `decapod todo add --operation-id`, and `decapod cloud members assign` resumption with repository-scoped access and zero local SQLite creation.
+
+## Dactyl v0.26.0 Portable `#166`/`#168` Diagnostic and Consumer Qualification Contract (`#2277` Phase 3)
+
+- **Portable `CloudAuthErrorCode` & RPC failure classification (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Exposes 12 machine-readable `snake_case` codes across `CloudAuthDiagnostic.error_code` and RPC error envelopes: `capability_unsupported` (`unsupported_no_recovery`), `stale_cursor` / `cursor_expired` / `cursor_version_mismatch` / `snapshot_changed` / `snapshot_stale` / `generation_mismatch` / `reference_expired` (`stale_state_reread_required`), `cursor_scope_mismatch` / `reference_redacted` (`authority_required`), `reference_not_found` (`invalid_input`), and `reference_digest_mismatch` (`failed_proof_repair_required`). Every refusal sets `retry_safe = false` and forbids raw SQL/HTTP workaround advice.
+- **Consumer qualification test suite (`tests/dactyl_consumer_qualification_166_168.rs`)**:
+  - Exercises compiled `decapod` CLI/RPC dispatch (`todo add/get`, `data federation add/link/get/graph`, `observe supervisory`, `rpc --op observe.supervisory`, `rpc --op observe.timeline`, `rpc --op store.query`) inside governed isolated worktrees alongside concurrent `DactylBridge::open_local(..., AccessMode::ReadOnly)::atomic()` snapshot coherence, independent per-stream sequence numbers (`todo` vs `federation` in canonical `events`), bounded pagination, missing/unknown ref refusals, all 12 portable `#166`/`#168` transport error classifications, and explicit separation of verified Local consumer execution vs pending live hosted Cloud round-trips.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3098,6 +3114,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
   - Readiness blockers mirrored into `report.failures` (`"publication_readiness: ..."`) retain `stage = "readiness"` / `"post_validation_readiness"` and readiness scope when no non-readiness project gate failed.
 - **Actionable execution-binding recovery (`src/decapod/core/trajectory/execution.rs`, `src/decapod/core/todo.rs`, `docs/agent/error-recovery.md`)**:
   - `verify_execution_binding` classifies `EXECUTION_STATE_CHANGED` into the changed dimension (`EXECUTION_POLICY_CHANGED`, `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`, `EXECUTION_PLAN_OR_INTENT_CHANGED`, `EXECUTION_GOVERNANCE_OR_TRAJECTORY_CHANGED`) and surfaces `decapod govern workunit checkpoint --task-id <id> --operation-id <id>` / `decapod govern trajectory checkpoint` so lease renewals or independent policy approvals can refresh active workunit custody without altering Git `HEAD` or historical `done` task completion timestamps.
+- **Structured readiness-gate fallback on opaque `READINESS_BLOCKED` (#2128)**:
+  - `core::validation_runtime::Blocker` includes an optional `failure_gate` field populated via `Blocker::at_gate(ReadinessGate)` when an opaque readiness error collapses to `READINESS_BLOCKED` in `core::validation_runtime::validate` / `run` or `run_current_workbranch_readiness_with` (`src/decapod/lib.rs`).
+  - `src/decapod/plugins/verify.rs` defines compile-time `SAFE_READINESS_GATE_LABELS` (the 16 `READINESS_GATE_*` boundary codes) and extracts `failure_gate` strictly from structured `READINESS_BLOCKED` JSON blocker objects, never from free-form child `detail` text or `stderr`.
+  - `build_safe_validation_diagnostic` treats `SAFE_READINESS_GATE_LABELS` strictly as fallback context: when any existing precise leaf blocker (including `READINESS_GATE_OVERRIDE_UNSUPPORTED`) is observed, the fallback gate label is suppressed while child-output redaction and full publication/historical-proof contracts remain unchanged.
 
 ## Configuration and badge surfaces (#1838, #1023)
 
@@ -3150,8 +3170,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `635920ed63b1aace8e3ab4bddcf7f762db126dfbcd99ddb20247b7aca100e65e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
+- Repository signal fingerprint: `923ab21ccef274312c7426b3f0a1063e5f79d359b5261995917adc2503815f0d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

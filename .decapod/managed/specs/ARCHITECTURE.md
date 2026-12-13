@@ -39,6 +39,21 @@
   - Exposes `PolicyCommand::Request` (exclusively for sender-bound DPoP Cloud consent requests; fails closed with `CLOUD_CONSENT_BACKEND_REQUIRED` on Local repositories after `#2294`/`#1949` removed Local WebAuthn ceremonies) alongside `PolicyCommand::Poll` and `PolicyCommand::Consume { cloud_request_id }` in `run_policy_cli_in_workspace` (usable by basic-trust agents without `policy.control` escalation). On Cloud-backend repositories (`DbBroker::new(&store.root).is_cloud()`), `consume_transition_receipt_in_workspace` returns `build_cloud_consumed_receipt` directly for `cloud_governance_decision` receipts without opening or mutating `.decapod/data/decapod.db`, while Local repositories and Ed25519 receipts continue persisting through `persist_verified_transition_receipt`.
   - `HostCloudRelayHandler` in `src/decapod/core/cloud_workspace.rs` allowlists `propodus_governance_agent_v1` read actions (`poll_request`, `verify_decision`, `resolve_live_decision`, `status`) on `ProofControlRead` and strictly `request_exception` on `ProofControlWrite`.
 
+## Cloud Authenticator Browser Handoff, Masked Verification, and AAL2 Session Resumption (#2042)
+
+- **Dedicated Cloud MFA module (`src/decapod/core/cloud_mfa.rs`, `src/decapod/core/mod.rs`)**: Isolates first-party MFA browser handoff URL generation and strict validation (`mfa_handoff_url`, `validate_mfa_handoff_url`), multi-surface secret/MFA redaction and JSON omission (`redact_mfa_text`, `omit_sensitive_mfa_json`, `sanitize_diagnostic`, `contains_sensitive_mfa_or_token_material`), zeroizing 6-digit TOTP entry (`MfaCode`, `read_masked_totp_code`, `read_masked_totp_code_tty`), and the interactive challenge/verify/reconcile state machine (`MfaStepUpTransport`, `run_interactive_mfa_step_up`).
+- **Session refresh and operation resumption (`src/decapod/core/cloud_client.rs`, `src/decapod/core/todo.rs`, `src/decapod/lib.rs`)**: `acquire_for_journey` tracks whether a session was freshly exchanged in the current invocation so `resolve_operational_session_with_mfa_refresh` (shared by `connect_for_journey` and `connect_control`) refreshes a previously saved AAL1 human session via `refresh_human_session_for_mfa_step_up` (adopting an upgraded AAL2 origin session or rotating the refresh token under `Phase::Refreshing` -> `Phase::Ready`) without discarding custody or falling back to local SQLite. `bootstrap_cloud_session_interactive` handles `CloudAuthStatus::MfaRequired` inline during initial and post-OAuth polling so first-time users complete browser MFA within the original `decapod init` or `decapod cloud login` setup flow, while `cloud_todo_diagnostic_with_auth` preserves sanitized `authorization_url` alongside `operation_id` for agent-triggered config-first operations.
+
+## Dactyl v0.26.0 Integration and Portable `#166`/`#168` Refusal Wiring (`#2277` Phase 3)
+
+- **Registry pin & lockfile verification (`Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`)**: Pins `dactyl-db = { version = "=0.26.0", features = ["sqlite", "neon"] }` from `crates.io` (`bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`) with zero unrelated lockfile churn while preserving all patched security floors (`quinn-proto`, `quinn-udp`, `rustix`, `serde_json`).
+- **Transport, control-plane, and RPC error classification (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Adds all 12 portable `#166`/`#168` `CloudAuthErrorCode` variants (`CapabilityUnsupported`, `StaleCursor`, `CursorExpired`, `CursorVersionMismatch`, `CursorScopeMismatch`, `SnapshotChanged`, `SnapshotStale`, `GenerationMismatch`, `ReferenceNotFound`, `ReferenceRedacted`, `ReferenceExpired`, `ReferenceDigestMismatch`) with explicit `effective_failure_class()` mappings.
+  - Adds tailored `diagnostic_for_status_code` arms in `src/decapod/core/cloud_client.rs` that preserve exact error codes and emit Decapod-surface recovery guidance without raw DB/HTTP workarounds or local SQLite fallback.
+  - Expands `lib.rs::classify_decapod_error_for_rpc` so `DecapodError::DactylError` carrying any structured portable status code (including `AdapterErrorKind::{Capability, Protocol, NotFound, Corrupt}`) routes through `cloud_client::transport_error_ref_for_operation` rather than degrading to generic `"rpc_error"` or `"storage_corrupt"`.
+  - Updates `rpc::classify_failure` so `cursor_scope_mismatch` and `reference_redacted` map to `AuthorityRequired`, stale cursor/snapshot/generation/reference-expiry codes and `receipt_cursor_mismatch` map to `StaleState`, `reference_digest_mismatch` maps to `FailedProof`, `reference_not_found` maps to `InvalidInput`, and `capability_unsupported` maps to `Unsupported`, all with `retry_safe = false`.
+  - Updates `cloud_proof::map_dactyl_control_error` to map all 12 portable codes into typed `CloudControlError` responses (`Conflict` 409, `EntitlementForbidden` 403, `InvalidRequest` 404/501).
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2553,7 +2568,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (169): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+153 more)
+- Core modules (170): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+154 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2562,8 +2577,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `635920ed63b1aace8e3ab4bddcf7f762db126dfbcd99ddb20247b7aca100e65e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
+- Repository signal fingerprint: `923ab21ccef274312c7426b3f0a1063e5f79d359b5261995917adc2503815f0d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2670,7 +2685,7 @@ until their effective start.
 
 ## Cloud resilience and bounded transport outcome wiring (#2163)
 
-Decapod pins `dactyl-db = "=0.25.0"` in `Cargo.toml` and wires its bounded
+Decapod pins `dactyl-db = "=0.26.0"` (upgraded from `=0.25.0`) in `Cargo.toml` and wires its bounded
 transport outcome primitives (`ServiceOutcomeClass`, `ReadRetryPolicy`,
 `MAX_RETRY_AFTER_SECONDS`, `AccountOperation::is_safe_read_retry`, and
 `CloudResponseMetadata`) across `src/decapod/core/error.rs`,

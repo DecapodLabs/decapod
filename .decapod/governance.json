@@ -1442,6 +1442,11 @@
       "id": "cp-2372-adb929b55562-bind-specs",
       "summary": "Bind reviewed specifications for #2372 against accepted master adb929b55562",
       "input_digest": "sha256:025dbdfa510192444cb5328589accd5cd8c0cb2210c823f7b6a2f45745c7b609"
+    },
+    {
+      "id": "cp-2372-8cd5e3e89c11-reconcile",
+      "summary": "Reconcile accepted master for #2372 against accepted master 8cd5e3e89c11",
+      "input_digest": "sha256:0ccbdc2be5bcc4d10b6f7931e96c9b827e5ea9ac86a0693301dd14e2e08ceaec"
     }
   ],
   "intents": {
