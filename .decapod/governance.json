@@ -1437,6 +1437,11 @@
       "id": "cp-2372-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2372 against accepted master adb929b55562",
       "input_digest": "sha256:3f46db193d4109cfafe57f89d5caa623db2b516aaf4ebe194f168b8dfbdd6b15"
+    },
+    {
+      "id": "cp-2372-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2372 against accepted master adb929b55562",
+      "input_digest": "sha256:025dbdfa510192444cb5328589accd5cd8c0cb2210c823f7b6a2f45745c7b609"
     }
   ],
   "intents": {
@@ -1483,34 +1488,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Issue #2142 narrows advisory historical-candidate lookup and remediation text within existing validation_history, verify, and validate owners without changing repository architecture or module ownership; reconciled onto origin/master v0.185.0 (8fd6a0de1) with only the generated codebase attestation fingerprint refreshed.",
-          "reviewed_code_fingerprint": "b6cf0e6bf763f6e7854002acc1665773db071a4839a10a6b6343aecb727b955f",
-          "reviewed_diff_fingerprint": "ba39b9b722e54a1b85996fb18edd2487b25d2443000486fb1b1338653ad9c28a",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Compared the authored specification additions and removals for #2372 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "635920ed63b1aace8e3ab4bddcf7f762db126dfbcd99ddb20247b7aca100e65e",
+          "reviewed_diff_fingerprint": "ce34a0b1844c5f8f42eec4009950c784c4271d24e4ee0591e8fb76de79f03151",
+          "spec_material_hash": "b9159bfe356822aa72523ba5043c7a11b3ec45fb0f2b3489c1ed81c889b97d2e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md authored prose for #2142 to document canonical validation.completed decoding, non-target-scoped filtering, and task-journal custody replay in validation_history::latest_candidate_for_task and updated missing_artifacts_remediation / PROOF_HOOK_FAILED guidance; reconciled cleanly with origin/master v0.185.0 (8fd6a0de1).",
-          "reviewed_code_fingerprint": "b6cf0e6bf763f6e7854002acc1665773db071a4839a10a6b6343aecb727b955f",
-          "reviewed_diff_fingerprint": "ba39b9b722e54a1b85996fb18edd2487b25d2443000486fb1b1338653ad9c28a",
-          "spec_material_hash": "ab42dc1334ecd8d4cad6a4d41850644eb7d977c09af2c91d26e7494e722ce5b0"
+          "reason": "Compared the authored specification additions and removals for #2372 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "635920ed63b1aace8e3ab4bddcf7f762db126dfbcd99ddb20247b7aca100e65e",
+          "reviewed_diff_fingerprint": "ce34a0b1844c5f8f42eec4009950c784c4271d24e4ee0591e8fb76de79f03151",
+          "spec_material_hash": "5635d3401de2a570753de655b5098a1ac4451ae41637f0d9832d86456db88e93"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Issue #2142 does not change deployment topology, runbooks, or operational lifecycle procedures; reconciled onto origin/master v0.185.0 (8fd6a0de1) with only the generated codebase attestation fingerprint refreshed.",
-          "reviewed_code_fingerprint": "b6cf0e6bf763f6e7854002acc1665773db071a4839a10a6b6343aecb727b955f",
-          "reviewed_diff_fingerprint": "ba39b9b722e54a1b85996fb18edd2487b25d2443000486fb1b1338653ad9c28a",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2372 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "635920ed63b1aace8e3ab4bddcf7f762db126dfbcd99ddb20247b7aca100e65e",
+          "reviewed_diff_fingerprint": "ce34a0b1844c5f8f42eec4009950c784c4271d24e4ee0591e8fb76de79f03151",
+          "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md authored prose for #2142 under Recorded custody for historical completion to document fail-closed advisory guidance custody replay rejecting same-generation reclaim interruptions, target-scoped records, and foreign-task receipts; reconciled cleanly with origin/master v0.185.0 (8fd6a0de1).",
-          "reviewed_code_fingerprint": "b6cf0e6bf763f6e7854002acc1665773db071a4839a10a6b6343aecb727b955f",
-          "reviewed_diff_fingerprint": "ba39b9b722e54a1b85996fb18edd2487b25d2443000486fb1b1338653ad9c28a",
-          "spec_material_hash": "515d7f8d3f2d4ef8e9ac03c87600b2f28f62ce8374a16356dcbe253c8c9c810c"
+          "reason": "Compared the authored specification additions and removals for #2372 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "635920ed63b1aace8e3ab4bddcf7f762db126dfbcd99ddb20247b7aca100e65e",
+          "reviewed_diff_fingerprint": "ce34a0b1844c5f8f42eec4009950c784c4271d24e4ee0591e8fb76de79f03151",
+          "spec_material_hash": "b08b9216d0be273664e0b7cde510e240084de967662ce22601b24e5a32387b68"
         }
       ],
       "state": "APPROVED",
@@ -1521,7 +1526,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796989982Z"
+      "updated_at": "1797125255Z"
     },
     "trajectory": {
       "active_boundaries": [
