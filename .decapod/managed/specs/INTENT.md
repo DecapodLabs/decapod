@@ -66,6 +66,13 @@ Extends the cooperative host adapter (`src/decapod/core/interop/native_boundary.
 - **Honest batch trajectory recording (`Boundary::RecordEvidence`)**: Validates bounded, secret-free `run_id`, relative `modified_files`, `name=status` `checks`, `observations`, and optional 64-hex `observation_sha256` fail-closed before delegating to one deterministic `decapod govern trajectory record` invocation tagged with `host_reported_evidence; not independently verified completion` while preserving existing worktree/actor custody checks.
 - **Truthful finalization (`Boundary::Finalize`)**: Composes optional `govern artifacts checkpoint`, optional `govern trajectory status`, and canonical `decapod validate --format json` without ever bypassing per-effect admission (`per_effect_admission_bypassed = false`), fabricating proof (`proof_fabricated = false`), or reporting `publication_ready = true` / `merge_authorized = true` unless proven by the underlying canonical validator and forge admission (`evaluate_canonical_validation_truth`).
 
+## Externally Provisioned Workspace Attach/Detach RPC, `interop.manifest`, and `native_boundary` Parity (#2270)
+
+Completes external orchestrator parity atop `#2215` by exposing `workspace.attach` and `workspace.detach` through the canonical JSON-RPC dispatcher, `static_capabilities`, `interop.manifest` (`governed-task-execution` profile optional ops), and cooperative `native_boundary` (`decapod infer boundary`):
+
+- **Negotiated catalog & zero authorization drift (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `rpc:workspace.attach` and `rpc:workspace.detach` with `session_required = true` (strictly aligned with `interop.drift.check` and `rpc_op_bypasses_session`), reusing `workspace::attach_external_workspace` and `workspace::detach_external_workspace` without weakening protected-branch, symlink, Cloud, or `decapod_managed` worktree boundaries.
+- **Cooperative host boundary (`src/decapod/core/interop/native_boundary.rs`)**: Adds `Boundary::WorkspaceAttach` (`workspace_attach`) and `Boundary::WorkspaceDetach` (`workspace_detach`) with bounded secret-free label validation so external orchestrators and embedded runtimes can attach and detach externally provisioned Git worktrees through one uniform contract while preserving external worktree files on detach.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1785,7 +1792,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d9cf3b053d1e58a63e64b805d6c6298aea506632a85b45ed244805c1dd194081`
+- Repository signal fingerprint: `dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

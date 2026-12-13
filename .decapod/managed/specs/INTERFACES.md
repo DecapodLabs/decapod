@@ -177,6 +177,15 @@
   - `kind: "finalize"` (`Boundary::Finalize { run_id?, checkpoint_id?, summary?, validate? }`): Composes optional `govern artifacts checkpoint`, optional `govern trajectory status`, and canonical `decapod validate --format json` (default `validate = true`). Returns `{ stage: "finalize", success, verdict, blocked_at, per_effect_admission_bypassed: false, per_effect_admission_still_required: true, proof_fabricated: false, validation_executed, publication_ready, merge_authorized, checkpoint, trajectory_status, validation, recovery }`, setting `publication_ready = true` strictly when canonical full-readiness validation passes with empty blockers and `merge_authorized = true` strictly when forge admission also proves it.
 - **Verification (`tests/unit/core/native_boundary_tests.rs`, `tests/activation_conformance.rs`)**: Covers positive and duplicate invocations, prompt injection blocked pre-dispatch, unknown/authority host duty rejection, secret-bearing/malformed batch rejection, protected-branch and conflicting-actor custody refusal, and non-waivable proof truth checks.
 
+## `workspace.attach` and `workspace.detach` RPC, `interop.manifest`, and `native_boundary` Contracts (#2270)
+
+- **RPC operations (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - `workspace.attach` (`rpc:workspace.attach`, `session_required = true`): accepts `{"task_id": "<id>", "external_ref": "<optional-label>"}` (`deny_unknown_fields`) and returns `{ status, ownership_kind, task_id, agent_id, lease_generation, branch, repository_id, worktree_id, external_ref, worktree_path, can_work, blockers, required_actions }`.
+  - `workspace.detach` (`rpc:workspace.detach`, `session_required = true`): accepts `{}` (`deny_unknown_fields`) and returns `{ status, detached, worktree_path, branch, task_id, ownership_kind, worktree_preserved }`, failing closed with `WORKSPACE_DETACH_MANAGED_REFUSED` on `decapod_managed` worktrees.
+- **Native boundary JSON schema (`src/decapod/core/interop/native_boundary.rs`)**:
+  - `{"kind": "workspace_attach", "task_id": "<id>", "external_ref": "<optional-label>"}` and `{"kind": "workspace_detach"}` under `decapod.native-boundary.v1` (`decapod infer boundary --input <file>`).
+- **Conformance coverage (`tests/external_workspace_2215.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**: `external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270` verifies `interop.manifest` advertisement, clean `interop.drift.check`, RPC attach/detach preserving external worktree files, `decapod infer boundary` round-trip, and fail-closed refusal on managed worktrees.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3291,7 +3300,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d9cf3b053d1e58a63e64b805d6c6298aea506632a85b45ed244805c1dd194081`
+- Repository signal fingerprint: `dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

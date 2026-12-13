@@ -1490,6 +1490,11 @@
       "id": "ckpt-2405-reviews-strip",
       "summary": "Bind canonical spec reviews after Bazel symbol-strip fix (#2405)",
       "input_digest": "sha256:9a9c63dd016caea8e5ebfd7f656f734ee957dbcd18da7c6e9997ef03beb6530e"
+    },
+    {
+      "id": "ckpt-2405-merge-2357",
+      "summary": "Merge origin/master (#2357) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:40e1ed917a55a074c3a0fbd9051f2b7753ec63801069375e8a65f68516e62feb"
     }
   ],
   "intents": {
