@@ -1432,6 +1432,11 @@
       "id": "cp-2362-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2362 against accepted master adb929b55562",
       "input_digest": "sha256:4d7619b77b5329f3e4f7ef0a7632324c8c52ae857f0faf0f855709ae5806fc33"
+    },
+    {
+      "id": "cp-2362-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2362 against accepted master adb929b55562",
+      "input_digest": "sha256:413ad99a9e6469fab1879562eb5d2b4c4af62260fc408e97655db0cff4b5e31e"
     }
   ],
   "intents": {
@@ -1485,34 +1490,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2194 single-snapshot read-only health inspection primitives, bounded state-filter scan cursor pagination, and pre-startup RPC dispatch after v0.185.0 merge.",
-          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
-          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
-          "spec_material_hash": "54557aebbb9d4d3e76c7807651e8d70992d66dbc60e107544924c5755ab7e8f8"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ad58f4fab8ca20c9954e6a0437520fdf6673e6a6f29a95b8651d39226482dd14",
+          "reviewed_diff_fingerprint": "55972a9ad9b86aef4302ca687e35f3c6b62c70dc35195e888305d8637a85b432",
+          "spec_material_hash": "e4ba29eac91d95d5feabed36ffba37677643ee1a2cc178e5782d021fe5b4f24e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2194 health.inspect/health.list CLI/RPC/HTTP contracts, health_schema/schema.get/capabilities discovery, additive decapod.health.inspection.v1 fields, and typed error codes after v0.185.0 merge.",
-          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
-          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
-          "spec_material_hash": "9ac02997ffaef0e20127495b9e8c4b73dcf1d49080e2c677a9598ce1ba25fc8e"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ad58f4fab8ca20c9954e6a0437520fdf6673e6a6f29a95b8651d39226482dd14",
+          "reviewed_diff_fingerprint": "55972a9ad9b86aef4302ca687e35f3c6b62c70dc35195e888305d8637a85b432",
+          "spec_material_hash": "3812dae276083c5fff3570fc62b782e0194193056cbae958abf709287ae2dc9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented #2194 operational usage of read-only claim health inspection, bounded continuation cursors, and epistemic distinction between inspection status and publication readiness after v0.185.0 merge.",
-          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
-          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
-          "spec_material_hash": "9ffbc0fb6c44816f1f48a5aef0e4525b46286c4e936da8611724bd2cce9db03b"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ad58f4fab8ca20c9954e6a0437520fdf6673e6a6f29a95b8651d39226482dd14",
+          "reviewed_diff_fingerprint": "55972a9ad9b86aef4302ca687e35f3c6b62c70dc35195e888305d8637a85b432",
+          "spec_material_hash": "19af7e41aa986d9aaa4ba26d8335331351e2b9a5f83a43ace032302d1fadbdd0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2194 repository scope enforcement (HEALTH_INSPECTION_SCOPE_DENIED), zero write custody/cache mutation, poisoned-cache resistance, and Cloud fail-closed isolation after v0.185.0 merge.",
-          "reviewed_code_fingerprint": "d5f1f7697dbc07b9dbd116d41b0aa11c1bd4bb609b158d00ff9b674ffb8e19ca",
-          "reviewed_diff_fingerprint": "f7bd90adcccaf97b425614beef02a9f9fe646fc833a485bbbd5ea7ecf44ed4ae",
-          "spec_material_hash": "ce28a6051bf7eb954a7f71db85aa396174df97eca48083b3977935f0d6503de3"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ad58f4fab8ca20c9954e6a0437520fdf6673e6a6f29a95b8651d39226482dd14",
+          "reviewed_diff_fingerprint": "55972a9ad9b86aef4302ca687e35f3c6b62c70dc35195e888305d8637a85b432",
+          "spec_material_hash": "c58cfc3eea591fe71401d75e8c1ef1c46b823f2e5fc22eb1b627498da39a0e45"
         }
       ],
       "state": "APPROVED",
@@ -1523,7 +1528,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797006666Z"
+      "updated_at": "1797125500Z"
     },
     "trajectory": {
       "active_boundaries": [
