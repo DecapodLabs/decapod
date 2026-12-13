@@ -313,7 +313,6 @@ fn executing_empty_proof_plan_fails_before_storage_or_success_events() {
     );
 }
 
-<<<<<<< HEAD
 fn write_shell_proof_config(tmp: &tempfile::TempDir, name: &str, script: &str, required: bool) {
     let body = format!(
         r#"schema_version = "1.0.0"
@@ -723,8 +722,8 @@ fn issue_2196_scope_policy_denial_and_rpc_unknown_outcome_classification() {
         ))),
         ProofPersistenceFailureKind::StorageIo
     );
-||||||| 8fd6a0de1
-=======
+}
+
 #[test]
 fn verification_lane_capability_discovery_is_offline_and_preserves_unconfigured_repos() {
     use crate::core::deterministic_verification::{
@@ -1527,5 +1526,4 @@ fn unified_2380_common_typed_evidence_non_conflation_drift_and_orthogonality() {
     assert_eq!(resolved.authority, PROOF_CONFIG_AUTHORITY);
     assert_eq!(resolved.config.proof.len(), 1);
     assert_eq!(resolved.config.proof[0].name, "lint");
->>>>>>> origin/master
 }

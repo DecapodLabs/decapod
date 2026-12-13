@@ -18,6 +18,7 @@ impl SourceCollection {
             code: code.into(),
             detail: error.to_string(),
             check: Some(key.clone()),
+            failure_gate: None,
         });
     }
 }

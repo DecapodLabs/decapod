@@ -39,6 +39,39 @@
   - Exposes `PolicyCommand::Request` (exclusively for sender-bound DPoP Cloud consent requests; fails closed with `CLOUD_CONSENT_BACKEND_REQUIRED` on Local repositories after `#2294`/`#1949` removed Local WebAuthn ceremonies) alongside `PolicyCommand::Poll` and `PolicyCommand::Consume { cloud_request_id }` in `run_policy_cli_in_workspace` (usable by basic-trust agents without `policy.control` escalation). On Cloud-backend repositories (`DbBroker::new(&store.root).is_cloud()`), `consume_transition_receipt_in_workspace` returns `build_cloud_consumed_receipt` directly for `cloud_governance_decision` receipts without opening or mutating `.decapod/data/decapod.db`, while Local repositories and Ed25519 receipts continue persisting through `persist_verified_transition_receipt`.
   - `HostCloudRelayHandler` in `src/decapod/core/cloud_workspace.rs` allowlists `propodus_governance_agent_v1` read actions (`poll_request`, `verify_decision`, `resolve_live_decision`, `status`) on `ProofControlRead` and strictly `request_exception` on `ProofControlWrite`.
 
+## Cloud Authenticator Browser Handoff, Masked Verification, and AAL2 Session Resumption (#2042)
+
+- **Dedicated Cloud MFA module (`src/decapod/core/cloud_mfa.rs`, `src/decapod/core/mod.rs`)**: Isolates first-party MFA browser handoff URL generation and strict validation (`mfa_handoff_url`, `validate_mfa_handoff_url`), multi-surface secret/MFA redaction and JSON omission (`redact_mfa_text`, `omit_sensitive_mfa_json`, `sanitize_diagnostic`, `contains_sensitive_mfa_or_token_material`), zeroizing 6-digit TOTP entry (`MfaCode`, `read_masked_totp_code`, `read_masked_totp_code_tty`), and the interactive challenge/verify/reconcile state machine (`MfaStepUpTransport`, `run_interactive_mfa_step_up`).
+- **Session refresh and operation resumption (`src/decapod/core/cloud_client.rs`, `src/decapod/core/todo.rs`, `src/decapod/lib.rs`)**: `acquire_for_journey` tracks whether a session was freshly exchanged in the current invocation so `resolve_operational_session_with_mfa_refresh` (shared by `connect_for_journey` and `connect_control`) refreshes a previously saved AAL1 human session via `refresh_human_session_for_mfa_step_up` (adopting an upgraded AAL2 origin session or rotating the refresh token under `Phase::Refreshing` -> `Phase::Ready`) without discarding custody or falling back to local SQLite. `bootstrap_cloud_session_interactive` handles `CloudAuthStatus::MfaRequired` inline during initial and post-OAuth polling so first-time users complete browser MFA within the original `decapod init` or `decapod cloud login` setup flow, while `cloud_todo_diagnostic_with_auth` preserves sanitized `authorization_url` alongside `operation_id` for agent-triggered config-first operations.
+
+## Dactyl v0.26.0 Integration and Portable `#166`/`#168` Refusal Wiring (`#2277` Phase 3)
+
+- **Registry pin & lockfile verification (`Cargo.toml`, `Cargo.lock`, `tests/release_dependency_policy.rs`)**: Pins `dactyl-db = { version = "=0.26.0", features = ["sqlite", "neon"] }` from `crates.io` (`bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`) with zero unrelated lockfile churn while preserving all patched security floors (`quinn-proto`, `quinn-udp`, `rustix`, `serde_json`).
+- **Transport, control-plane, and RPC error classification (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_proof.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Adds all 12 portable `#166`/`#168` `CloudAuthErrorCode` variants (`CapabilityUnsupported`, `StaleCursor`, `CursorExpired`, `CursorVersionMismatch`, `CursorScopeMismatch`, `SnapshotChanged`, `SnapshotStale`, `GenerationMismatch`, `ReferenceNotFound`, `ReferenceRedacted`, `ReferenceExpired`, `ReferenceDigestMismatch`) with explicit `effective_failure_class()` mappings.
+  - Adds tailored `diagnostic_for_status_code` arms in `src/decapod/core/cloud_client.rs` that preserve exact error codes and emit Decapod-surface recovery guidance without raw DB/HTTP workarounds or local SQLite fallback.
+  - Expands `lib.rs::classify_decapod_error_for_rpc` so `DecapodError::DactylError` carrying any structured portable status code (including `AdapterErrorKind::{Capability, Protocol, NotFound, Corrupt}`) routes through `cloud_client::transport_error_ref_for_operation` rather than degrading to generic `"rpc_error"` or `"storage_corrupt"`.
+  - Updates `rpc::classify_failure` so `cursor_scope_mismatch` and `reference_redacted` map to `AuthorityRequired`, stale cursor/snapshot/generation/reference-expiry codes and `receipt_cursor_mismatch` map to `StaleState`, `reference_digest_mismatch` maps to `FailedProof`, `reference_not_found` maps to `InvalidInput`, and `capability_unsupported` maps to `Unsupported`, all with `retry_safe = false`.
+  - Updates `cloud_proof::map_dactyl_control_error` to map all 12 portable codes into typed `CloudControlError` responses (`Conflict` 409, `EntitlementForbidden` 403, `InvalidRequest` 404/501).
+
+## Cooperative Single-Candidate Wall-Clock Budget & Batched Ref Uniqueness in Workspace GC (#2281)
+
+- **Shared planning deadline & lazy context initialization (`src/decapod/core/workspace_gc.rs`)**: `run_gc_inner` and `run_gc_with_providers` compute one `started: Instant` and `deadline = deadline_from_options(started, options)` shared across `GitHubCliMergeProvider`, `collect_workspaces`, `evaluate_checkout_candidate`, `reclaim_build_scratch_candidate`, `evaluate_staleness_and_merge`, `verify_merge_checked`, `check_uniqueness_preservation`, `build_legacy_backfill_entry_until`, and `load_worktree_index_bounded`. `GitHubCliMergeProvider` resolves repository/base metadata lazily via `OnceLock`, and `collect_workspaces` initializes `CheckoutEvaluationContext` (worktrees, Local tasks, base branch, canonical refs) lazily on the first checkout candidate so pure scratch passes and short budgets do not spend wall-clock time on unused Git subprocesses.
+- **Explicit `BudgetExpired` deferral without partial state (`BoundedResult`, `MergeCheck`, `StalenessEvaluation`, `UniquenessCheck`, `CandidateOutcome`)**: Every planning Git subprocess uses `remaining_timeout(deadline, CONTROL_TIMEOUT)`, and every phase checks `deadline_expired(deadline)` before admitting `would_reclaim`, `legacy_plan`, `skipped`, or cleanup effects. When planning expires on any candidate (including a single final candidate), `collect_workspaces` leaves the candidate intact on disk and in the ledger, withholds partial byte totals and cursor advancement, sets `report.budget_exhausted = true`, and records `report.remaining_candidates = total_entries.saturating_sub(idx)`.
+- **Batched canonical ref inventory (`load_canonical_refs`, `check_extra_local_refs`)**: Reads `git --no-replace-objects -C <main_repo> for-each-ref --format=%(refname) %(objectname)` once per pass into `canonical_refs_cache`, reuses it for verified base OID lookup, linked-worktree branch/stash short-circuits, and O(1) exact `(refname, objectname)` comparison in `check_extra_local_refs` before running `git_is_ancestor_bounded` only on unmirrored commit refs.
+- **Cooperative directory byte and ignored-asset scans (`src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Adds `measure_directory_bytes_until`, `measure_directory_bytes_with_seen_until`, `git_tracked_files_until`, `find_ignored_nonreproducible_assets_until` (checking `git ls-files --others --ignored --exclude-standard -z` before tracked-file enumeration and returning `None` on deadline expiry), and `workspace::worktree_is_dirty_with_timeout` so interrupted scans fail closed into candidate deferral rather than returning partial bytes or false-clean results.
+
+## Cached Task-ID Regexes, Ephemeral Progress Writes, and Structured `project-check` Timeout Supervision (#2116)
+
+- **Static regex caching (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**:
+  - Caches the branch task-ID extractor pattern in `task_id_branch_regex()` (`OnceLock<Regex>`) inside `extract_task_ids_from_branch`, eliminating repeated `fancy_regex::Regex::new` compilation across `initialize_workbranch_governance`, `validate_publication_bundle_currency` -> `get_workspace_status` -> `check_authoring`, and `workspace ensure` without changing extracted ID semantics.
+  - Caches the static health-purity regex in `validate_health_purity` (`OnceLock<Regex>`) and the branch hash regex in `branch_contains_todo_ticket_id` (`OnceLock<fancy_regex::Regex>`).
+- **Zero-fsync atomic ephemeral worker progress & refresh tracking (`src/decapod/core/validate.rs`)**:
+  - Replaces double-`fsync` `write_private` writes on `DECAPOD_VALIDATE_PROGRESS_PATH` with private `0600` temp-file + `fs::rename` (`write_ephemeral_progress_file`), removing ~240 temp-directory fsyncs per validation run while maintaining atomic visibility for the parent timeout supervisor.
+  - Tracks completed in-worker spec-refresh actions (`record_validation_refresh_action`) in `ValidationProgressState` alongside `gate`, `state`, and `elapsed_ms` (reset at `run_validation_for_actor` start, updated during `validate_user_store_blank_slate`, `validate_repo_store_dogfood`, `validate_project_specs_docs`, and `validate_project_specs_layout`).
+- **Supervisor timeout snapshot capture (`src/decapod/lib.rs`)**:
+  - Parses `ValidationTimeoutSnapshot` (`read_validation_progress_snapshot`) in `run_validation_in_child_process_for_actor_and_snapshot` before removing `progress_path` on timeout or worker error, threads it through `run_validation_bounded_with_receipt_for_actor_and_snapshot`, and invokes `emit_validation_timeout_json_if_applicable` in `run_validate_command_local` so `--format json` preserves pre-worker `self_heal` actions, worker `completed_actions`, and active gate telemetry while still exiting nonzero on `VALIDATE_TIMEOUT_OR_LOCK`.
+
 ## Durable Proof Evidence Persistence, Reconciliation, and Ancillary Cache Isolation (#2196)
 
 - **Canonical two-surface authority in `decapod.db` with zero new databases (`src/decapod/core/proof.rs`, `src/decapod/core/events.rs`, `src/decapod/plugins/health.rs`)**:
@@ -2565,7 +2598,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (169): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+153 more)
+- Core modules (170): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+154 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2574,8 +2607,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7e05c9b61987f23b596eb326f340b197edd121cad032d0e14665e2f48530cc60`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
+- Repository signal fingerprint: `49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2682,7 +2715,7 @@ until their effective start.
 
 ## Cloud resilience and bounded transport outcome wiring (#2163)
 
-Decapod pins `dactyl-db = "=0.25.0"` in `Cargo.toml` and wires its bounded
+Decapod pins `dactyl-db = "=0.26.0"` (upgraded from `=0.25.0`) in `Cargo.toml` and wires its bounded
 transport outcome primitives (`ServiceOutcomeClass`, `ReadRetryPolicy`,
 `MAX_RETRY_AFTER_SECONDS`, `AccountOperation::is_safe_read_retry`, and
 `CloudResponseMetadata`) across `src/decapod/core/error.rs`,

@@ -5,6 +5,21 @@ Ensures every allowlisted `observe.*` RPC (`observe.specs`, `observe.timeline`, 
 - **Bypass Local startup & RPC trace appends (`src/decapod/lib.rs`)**: Routes allowlisted non-HTTP `Command::Rpc` `observe.*` requests directly to `run_rpc_command` after read-only `load_project_config_if_present` validation (bypassing `ensure_storage_dir`, startup migrations, worktree pruning, and agent presence clock-in) and guards both success and error `trace::append_trace` calls so neither normal nor refused observation RPCs create or append `.decapod/data/traces.jsonl`.
 - **Physically zero-write live-WAL SQLite snapshot reads (`src/decapod/core/storage_lock.rs`, `src/decapod/core/db.rs`, `src/decapod/core/observability_projections/snapshot.rs`, `src/decapod/core/projection_budget.rs`, `src/decapod/core/telemetry.rs`)**: Eliminates SQLite WAL reader-mark mutations at `decapod.db-shm` offset 104 and `.lock` sidecar creation by acquiring an optional `O_RDONLY` shared lock only when `decapod.db.lock` already exists, copying `decapod.db` plus any active `-wal`/`-journal` sidecars into a private temporary directory, replaying/checkpointing only the temporary copy, and opening the snapshot through Dactyl's `AccessMode::ReadOnly` + `PRAGMA query_only = ON`. Live uncheckpointed WAL events remain visible while every repository file stays byte-identical.
 
+## Dactyl v0.26.0 Consumer Qualification and Portable `#166`/`#168` Error Handling (`#2277` Phase 3)
+
+Upgrades Decapod's pinned storage transport to `dactyl-db = "=0.26.0"` (crates.io SHA-256 `bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`) and qualifies the `#166`/`#168` relation, cursor, snapshot, and reference consumer contract end-to-end through Decapod's real CLI and RPC surfaces (`decapod todo`, `decapod data federation`, `decapod observe supervisory`, `decapod rpc`):
+
+- **Coherent read-only snapshot parity**: Consumes `dactyl-db 0.26.0`'s SQLite `BEGIN DEFERRED` + `ReadSnapshotGuard` wrapping on read-only `Connection::atomic()` batches via `DactylBridge::open_local(..., AccessMode::ReadOnly)` so multi-statement local reads never observe torn state across concurrent paired Decapod mutations.
+- **Typed portable `#166`/`#168` transport refusals**: Maps all 12 portable Cloud capability, cursor, snapshot, generation, and reference error codes (`capability_unsupported`, `stale_cursor`, `cursor_expired`, `cursor_version_mismatch`, `cursor_scope_mismatch`, `snapshot_changed`, `snapshot_stale`, `generation_mismatch`, `reference_not_found`, `reference_redacted`, `reference_expired`, `reference_digest_mismatch`) plus `receipt_cursor_mismatch` cleanly across `CloudAuthErrorCode`, `cloud_client::diagnostic_for_status_code`, `cloud_proof::map_dactyl_control_error`, `rpc::classify_failure`, and `lib.rs::classify_decapod_error_for_rpc` with zero raw SQL/HTTP workaround advice and zero silent fallback to local SQLite.
+- **Honest verification boundary**: Explicitly separates verified Local Decapod CLI/RPC consumer execution and deterministic transport refusal proofs (`tests/dactyl_consumer_qualification_166_168.rs`) from live hosted Decapod Cloud / Propodus remote `/batch`, cursor, snapshot, and reference round-trips, which remain pending live hosted deployment.
+
+## Cooperative Single-Candidate Wall-Clock Budgeting for Daemonless Workspace GC (#2281)
+
+Extends `#2034` and `#2168`'s bounded daemonless workspace garbage collector so a single expensive candidate (such as a standalone clone with hundreds of inherited tags, slow forge merge verification, or a large directory tree) cannot silently overrun `max_wall_clock` and report `budget_exhausted = false`:
+- **One shared planning deadline across all phases (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Carries one `Instant` deadline from entry through forge lookup, Git ref/merge/uniqueness checks, legacy backfill scans, and recursive directory byte accounting (`measure_directory_bytes_until`, `find_ignored_nonreproducible_assets_until`). Any candidate whose planning crosses the deadline is deferred intact with zero partial byte totals, zero premature skips or ledger transitions, `budget_exhausted = true`, and truthful `remaining_candidates` (including with a single candidate).
+- **Batched canonical ref comparison without weakening uniqueness protection**: Loads canonical repository refs once per GC pass via `git --no-replace-objects for-each-ref` and checks exact `(refname, objectname)` matches before falling back to per-ref ancestry checks, preserving every unique branch, annotated tag, custom ref namespace, reflog-only commit, and ignored non-reproducible asset while eliminating redundant per-ref subprocess storms.
+- **Safe retry and honest boundary reporting**: Deferred candidates remain recoverable on subsequent passes without mutating disk or ledger state; cooperative traversal checks the deadline between entries while acknowledging that an individual blocking filesystem call or already-admitted cleanup effect may still run past the planning deadline and will still set `budget_exhausted = true`.
+
 ## Surface Proof Evidence-Persistence Failures and Reconcile Executed Checks Durably (#2196)
 
 Separates a proof command's execution outcome from durable evidence acceptance so an observation never silently disappears or leaves an older passing observation authoritative when a newer required result failed to record:
@@ -1724,16 +1739,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 703 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (307), `tests/` (322)
-- Core modules: 169 | Workflows: 10 | Integration targets: 204
+- Tracked significant codebase files: 705 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (308), `tests/` (323)
+- Core modules: 170 | Workflows: 10 | Integration targets: 205
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7e05c9b61987f23b596eb326f340b197edd121cad032d0e14665e2f48530cc60`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (307 files), `tests/` (322 files)
+- Repository signal fingerprint: `49cb67df79a4e690cdbaf8c9d0f903024c219753bdf0f60322d0a96f30709809`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
