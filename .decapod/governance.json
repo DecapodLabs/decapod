@@ -1479,6 +1479,11 @@
       "id": "cp-2360-139e5ab68645-reconcile",
       "summary": "Reconcile accepted master for #2360 against accepted master 139e5ab68645",
       "input_digest": "sha256:87214b978660a4885e7dabb03e319ffc9af6c9a85c65685e9bc62692dfb5b1d9"
+    },
+    {
+      "id": "cp-2360-139e5ab68645-bind-specs",
+      "summary": "Bind reviewed specifications for #2360 against accepted master 139e5ab68645",
+      "input_digest": "sha256:3dd2ba008ad221345d697e317ae3a7a64c548c4500a083b152a1e13f77274616"
     }
   ],
   "intents": {
@@ -1523,34 +1528,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge (8fd6a0de1, v0.185.0) canonical review confirming #2274 tiered context projections (minimal/standard/full) and host_administered_duties contract alongside origin/master changes",
-          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
-          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
-          "spec_material_hash": "9d9aa8978237b580f37a44218ed027b80e7767ba34d21cb67e8b33ab565300d8"
+          "reason": "Compared the authored specification additions and removals for #2360 before and after integration with 139e5ab68645. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6",
+          "reviewed_diff_fingerprint": "612e7d37b9c90fc24c2a9465423aa49cd5b73d7e61a9815b143763b13a7a5490",
+          "spec_material_hash": "e07c928663c57ae0fc58cd569085c0dcc857ee8336ab09faa81bb55453ba43c6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge (8fd6a0de1, v0.185.0) canonical review confirming #2274 ContextProjectionTier, ContextResolveParams, and ContextResolveResult contract alongside origin/master changes",
-          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
-          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
-          "spec_material_hash": "8a0cb5c57695fd98b9220f1fb38d528886323e3d3db67bdd10801b603c340dfa"
+          "reason": "Compared the authored specification additions and removals for #2360 before and after integration with 139e5ab68645. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6",
+          "reviewed_diff_fingerprint": "612e7d37b9c90fc24c2a9465423aa49cd5b73d7e61a9815b143763b13a7a5490",
+          "spec_material_hash": "deead534807368707d53d5239b4a0e6186f9d45fdcc771654b23c0e345cb6037"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge (8fd6a0de1, v0.185.0) canonical review confirming #2274 compact minimal orientation and drill_down_ops operational guidance alongside origin/master changes",
-          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
-          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
-          "spec_material_hash": "b99425b42546ace1c294f31178f73e74dab1549fecb7190a6e739ad0cb837607"
+          "reason": "Compared the authored specification additions and removals for #2360 before and after integration with 139e5ab68645. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6",
+          "reviewed_diff_fingerprint": "612e7d37b9c90fc24c2a9465423aa49cd5b73d7e61a9815b143763b13a7a5490",
+          "spec_material_hash": "7c2f50d738883bc4c36b2b0a121587ff6541cce0c700444f36d8f60b7fb16aa2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge (8fd6a0de1, v0.185.0) review: #2274 preserves all security mandates, session enforcement, and authority boundaries unchanged; no material SECURITY.md prose change needed.",
-          "reviewed_code_fingerprint": "dd8975b63eabc405206e739e093f9b3e3ebe045f60ab4543b41a18895c08f701",
-          "reviewed_diff_fingerprint": "3e597b3259bd707a8f03be64900f228aff3c21cbd29d91eac45d08c8f268e9f9",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2360 before and after integration with 139e5ab68645. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "0a3680efe05646e58986f9dc43cc817f3480a3fdc90c761eaad871ecb4c428d6",
+          "reviewed_diff_fingerprint": "612e7d37b9c90fc24c2a9465423aa49cd5b73d7e61a9815b143763b13a7a5490",
+          "spec_material_hash": "6be0bef788b33e9caa9a8227e81364686efdc00142ad9971b58010b646b9c741"
         }
       ],
       "state": "APPROVED",
@@ -1561,7 +1566,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797012469Z"
+      "updated_at": "1797182740Z"
     },
     "trajectory": {
       "active_boundaries": [
