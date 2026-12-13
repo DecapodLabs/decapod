@@ -1545,6 +1545,11 @@
       "id": "ckpt-2405-merge-v0191",
       "summary": "Reconcile origin/master v0.191.0, reviewed_sources_digest, and v0.191.0 projections (#2405)",
       "input_digest": "sha256:76cd9bb8c097a48a72992bfd90433d8323ecd5592b3955a79e50e496fe013214"
+    },
+    {
+      "id": "ckpt-2405-reviews-v0191",
+      "summary": "Bind canonical spec reviews after v0.191.0 reconciliation (#2405)",
+      "input_digest": "sha256:c5d6b53ea1669fc8ea11cf5162d798959d186ed6623f4fc4165b509b25e8364a"
     }
   ],
   "intents": {
@@ -1589,32 +1594,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2405 producer-agnostic observation publication seam, durable obligation ledger, and agent.init/workspace_gc lifecycle hooks.",
-          "reviewed_code_fingerprint": "cf846b6963272f806273be4661d3c50a35496eee73f2164e94e9957f5ac7c400",
-          "reviewed_diff_fingerprint": "1ddc180259619400b2694c05af5c410967204e75805e0a2d224e571a678f3483",
+          "reviewed_code_fingerprint": "18001d82c7e028735c6c99ce70aaf86c4dbb43a6b9012c59629bd124c4f60556",
+          "reviewed_diff_fingerprint": "a0eee205e760f694461bfe5de0816f410fbb0ae135033ef8bf303ed1bbcc2f8e",
           "spec_material_hash": "6b773d4b5a2546225629ca1fbeb5795554af8527fd446ed99ab01b0bb42ad9b8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2405 cloud projection CLI, RPC, config, and test contracts.",
-          "reviewed_code_fingerprint": "cf846b6963272f806273be4661d3c50a35496eee73f2164e94e9957f5ac7c400",
-          "reviewed_diff_fingerprint": "1ddc180259619400b2694c05af5c410967204e75805e0a2d224e571a678f3483",
+          "reviewed_code_fingerprint": "18001d82c7e028735c6c99ce70aaf86c4dbb43a6b9012c59629bd124c4f60556",
+          "reviewed_diff_fingerprint": "a0eee205e760f694461bfe5de0816f410fbb0ae135033ef8bf303ed1bbcc2f8e",
           "spec_material_hash": "8d2b86e75cbd8fa972516c704f61499a74a798344a36cbd6d7c0d4e97b74810f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Scoped #2405 observation publication CLI/RPC and recovery lifecycle documented in INTERFACES.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "cf846b6963272f806273be4661d3c50a35496eee73f2164e94e9957f5ac7c400",
-          "reviewed_diff_fingerprint": "1ddc180259619400b2694c05af5c410967204e75805e0a2d224e571a678f3483",
+          "reviewed_code_fingerprint": "18001d82c7e028735c6c99ce70aaf86c4dbb43a6b9012c59629bd124c4f60556",
+          "reviewed_diff_fingerprint": "a0eee205e760f694461bfe5de0816f410fbb0ae135033ef8bf303ed1bbcc2f8e",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Scoped #2405 observation publication seam and Linux Bazel symbol stripping preserve security and Local zero-egress guarantees.",
-          "reviewed_code_fingerprint": "cf846b6963272f806273be4661d3c50a35496eee73f2164e94e9957f5ac7c400",
-          "reviewed_diff_fingerprint": "1ddc180259619400b2694c05af5c410967204e75805e0a2d224e571a678f3483",
+          "reviewed_code_fingerprint": "18001d82c7e028735c6c99ce70aaf86c4dbb43a6b9012c59629bd124c4f60556",
+          "reviewed_diff_fingerprint": "a0eee205e760f694461bfe5de0816f410fbb0ae135033ef8bf303ed1bbcc2f8e",
           "spec_material_hash": "6be0bef788b33e9caa9a8227e81364686efdc00142ad9971b58010b646b9c741"
         }
       ],
@@ -1626,7 +1631,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797190123Z"
+      "updated_at": "1797193441Z"
     },
     "trajectory": {
       "active_boundaries": [
