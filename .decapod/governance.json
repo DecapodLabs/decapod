@@ -1565,6 +1565,11 @@
       "id": "ckpt-2405-merge-2384",
       "summary": "Merge origin/master (#2384) and refresh v0.191.0 spec attestations (#2405)",
       "input_digest": "sha256:201aa7a5b5cfcc78cf57b0ea0de954399ca5589e9c812b8a221615b8f104ca2b"
+    },
+    {
+      "id": "ckpt-2405-reviews-2384",
+      "summary": "Bind canonical spec reviews after #2384 merge (#2405)",
+      "input_digest": "sha256:e78e1dc5f0dbf5c29969f2ee23c94c0db3235acd894eb0bb006809e785d35a6d"
     }
   ],
   "intents": {
@@ -1609,32 +1614,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2405 producer-agnostic observation publication seam, durable obligation ledger, and agent.init/workspace_gc lifecycle hooks.",
-          "reviewed_code_fingerprint": "03680c62a6056226a9ae1b2fb6fac5cdc5bd2a6cf5e280ce8a08259552a3c30a",
-          "reviewed_diff_fingerprint": "731c4892dfde07359eb412fb5a5bb39db177d97f5fb39eb733f4cb28710427f7",
-          "spec_material_hash": "667fe134133972eb19c94df3c468fd6877d0038a83360b4f2bd6e03fa432980d"
+          "reviewed_code_fingerprint": "3ad64d06bcd0277e9f05e512a7bb7e66883e12a2370ff4c8a51a67843abd4acf",
+          "reviewed_diff_fingerprint": "4d7984512bdbb0b3a92dab213c2d2130237169db6dbfc8aceefe0139ba919796",
+          "spec_material_hash": "3f8199f0c291c383328f9a7b4c3000db140faaeac2d48cafca3ec77c34d2720f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2405 cloud projection CLI, RPC, config, and test contracts.",
-          "reviewed_code_fingerprint": "03680c62a6056226a9ae1b2fb6fac5cdc5bd2a6cf5e280ce8a08259552a3c30a",
-          "reviewed_diff_fingerprint": "731c4892dfde07359eb412fb5a5bb39db177d97f5fb39eb733f4cb28710427f7",
-          "spec_material_hash": "3a35a0c48ba0d1b90ea890f89511dee7eb6d188cecb7cf48122286f9822ee471"
+          "reviewed_code_fingerprint": "3ad64d06bcd0277e9f05e512a7bb7e66883e12a2370ff4c8a51a67843abd4acf",
+          "reviewed_diff_fingerprint": "4d7984512bdbb0b3a92dab213c2d2130237169db6dbfc8aceefe0139ba919796",
+          "spec_material_hash": "87b79494abf0fcfc7b50b1c4a8766ab40ccb15b22c619d05faa13f2bf54c564c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Scoped #2405 observation publication CLI/RPC and recovery lifecycle documented in INTERFACES.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "03680c62a6056226a9ae1b2fb6fac5cdc5bd2a6cf5e280ce8a08259552a3c30a",
-          "reviewed_diff_fingerprint": "731c4892dfde07359eb412fb5a5bb39db177d97f5fb39eb733f4cb28710427f7",
+          "reviewed_code_fingerprint": "3ad64d06bcd0277e9f05e512a7bb7e66883e12a2370ff4c8a51a67843abd4acf",
+          "reviewed_diff_fingerprint": "4d7984512bdbb0b3a92dab213c2d2130237169db6dbfc8aceefe0139ba919796",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Scoped #2405 observation publication seam and Linux Bazel symbol stripping preserve security and Local zero-egress guarantees.",
-          "reviewed_code_fingerprint": "03680c62a6056226a9ae1b2fb6fac5cdc5bd2a6cf5e280ce8a08259552a3c30a",
-          "reviewed_diff_fingerprint": "731c4892dfde07359eb412fb5a5bb39db177d97f5fb39eb733f4cb28710427f7",
+          "reviewed_code_fingerprint": "3ad64d06bcd0277e9f05e512a7bb7e66883e12a2370ff4c8a51a67843abd4acf",
+          "reviewed_diff_fingerprint": "4d7984512bdbb0b3a92dab213c2d2130237169db6dbfc8aceefe0139ba919796",
           "spec_material_hash": "ff3c9aeb6c240dc619c5e5ee4e64e199d8e75f368c2cdec7c343702bb5bb773e"
         }
       ],
@@ -1646,7 +1651,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797194611Z"
+      "updated_at": "1797198337Z"
     },
     "trajectory": {
       "active_boundaries": [
