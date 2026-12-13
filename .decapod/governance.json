@@ -1370,79 +1370,124 @@
     }
   },
   "change": {
-    "id": "change_01M9GAQJ35XK58XGDFNB010B4W",
+    "id": "change_2194_health_inspect",
     "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-proof-history-index-2195": {
-      "statement": "Canonical proof_events(claim_id) indexing, transactional migration, single-pass streaming evaluation (try_for_each_row / SnapshotReader::visit), non-N+1 full-list reduction, and bounded inspection with explicit coverage/completeness and subject bindings preserve exact canonical proof semantics and never confer VERIFIED from partial history or derived health_cache.",
-      "falsifier": "Any query plan falls back to SCAN proof_events or TEMP B-TREE on claim_id lookup; any malformed/future/overflow/unknown/cross-claim/tied proof history differs from reference semantics; bounded limit returns VERIFIED instead of typed PROOF_HISTORY_LIMIT + partial_bounded_limit; migration fails idempotency/rollback/invalid-index checks; or logical_contract_v1.json drifts from runtime schema.",
+    "claim-2194-bounded-pagination-epistemics": {
+      "statement": "Bounded deterministic claim listing supports kind/subject/state filtering and cursor pagination with one evaluation clock per snapshot, explicit truncation/continuation, and explicit distinction between inspection success, VERIFIED evidence, and publication readiness.",
+      "falsifier": "Pagination skips/duplicates claims, exceeds configured bounds, lacks explicit truncation/continuation, or conflates stale/contradicted inspection data with readiness.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/health_inspection_2194.rs::issue_2194_rpc_capabilities_schemas_states_filters_scope_readonly_and_cloud_parity",
+        "tests/observability_projections.rs",
+        "tests/unit/plugins/health_tests.rs::bounded_state_filter_scan_makes_forward_progress_without_skipping_claims"
+      ]
+    },
+    "claim-2194-readonly-scope-cloud": {
+      "statement": "Read-only claim inspection never initializes/migrates tables, refreshes health_cache, acquires write custody, or mutates DB/WAL bytes; missing/uninitialized/corrupted storage, ambiguous subjects, denied scope, and Cloud mode fail closed with distinct typed codes.",
+      "falsifier": "Any inspection invocation mutates DB/WAL bytes, recreates dropped health_cache, succeeds on denied scope or Cloud backend, or collapses distinct error classes.",
       "status": "supported",
       "proof_refs": [
         "tests/datastore_contract.rs",
-        "tests/health_inspection_2194.rs",
-        "tests/plugins/health.rs",
-        "tests/unit/plugins/health_tests.rs"
+        "tests/health_inspection_2194.rs::claim_inspection_uses_current_evidence_without_refreshing_the_cache",
+        "tests/health_inspection_2194.rs::issue_2194_rpc_capabilities_schemas_states_filters_scope_readonly_and_cloud_parity"
+      ]
+    },
+    "claim-2194-rpc-discovery": {
+      "statement": "Read-only claim health inspection is discoverable via capabilities, data schema, schema.get, and interop manifest, and executable over CLI, RPC (--op/--stdin), and HTTP RPC without drift.",
+      "falsifier": "interop.drift.check reports drift, capabilities/schemas omit health.inspect or health.list, or CLI/RPC/HTTP responses diverge.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/lib.rs::advertised_rpc_sessions_match_the_actual_entry_guards",
+        "tests/agent_interop_conformance.rs",
+        "tests/health_inspection_2194.rs::issue_2194_rpc_capabilities_schemas_states_filters_scope_readonly_and_cloud_parity",
+        "tests/interop_conformance.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2195-journal-init",
-      "summary": "chore(govern): initialize #2195 governance journal, plan, and claim",
-      "input_digest": "sha256:bcff3beed1bc06605a3dc3f042b77260bff4d78a1df087da2b4d0e26288fdf0a"
+      "id": "chk-2194-journal-init",
+      "summary": "chore(govern): initialize #2194 governance journal, plan, and claims",
+      "input_digest": "sha256:4f32603f5fef93ea51a398f3a8a6019192e7dd503482fc32d6059b8b909b6200"
     },
     {
-      "id": "chk-2195-final-governance",
-      "summary": "chore(govern): record #2195 trajectory, spec reviews, and final checkpoint",
-      "input_digest": "sha256:fde0369512e5c6db752892ed5613ae2bf66f16fb8b6f5a9eb3df7406a0a4b6ef"
+      "id": "chk-2194-final-governance",
+      "summary": "chore(govern): record #2194 spec reviews, supported claims, trajectory, and final checkpoint",
+      "input_digest": "sha256:872fe768966f83da9a72da139d6f7cf0a42e4c148ba3d5d60749bbb6465fbae1"
     },
     {
-      "id": "chk-2195-final-reviews",
-      "summary": "chore(govern): record #2195 plan, trajectory, 4 canonical spec reviews, and final checkpoint",
-      "input_digest": "sha256:a77c1e2ee4ebb1bb40efe2a790c36f88ddf9105bef8ecad43c260680aa1d76a6"
+      "id": "chk-2194-merge-v01850",
+      "summary": "merge: reconcile origin/master (v0.185.0) into #2194",
+      "input_digest": "sha256:a72bfa3668b909adb037e12335b8aa796dd2a3218c80974fb5312666e94c4b71"
     },
     {
-      "id": "chk_merge_v0_185_0",
-      "summary": "Reconcile origin/master (v0.185.0, 8fd6a0de1) into #2195 proof-history-index branch",
-      "input_digest": "sha256:558344bf3d30af0d35d55a1645a34880cda4fd3a88da73ed8e21cc6d8d0edfbf"
+      "id": "chk-2194-v01850-postmerge-govern",
+      "summary": "chore(govern): record post-merge #2194 canonical spec reviews and final checkpoint after v0.185.0 merge",
+      "input_digest": "sha256:ad272169af51abbfc5528ed21603307f56c21cacf90095f621ec80bfed310cb8"
     },
     {
-      "id": "chk_final_v01850_reconcile",
-      "summary": "Record post-merge canonical spec reviews and final checkpoint after v0.185.0 reconciliation (#2195)",
-      "input_digest": "sha256:bab57ef71707e1e5d4cc4dc25120468cd3087974897047cdf065a2e1a5889102"
+      "id": "cp-2362-adb929b55562-reconcile",
+      "summary": "Reconcile accepted master for #2362 against accepted master adb929b55562",
+      "input_digest": "sha256:4d7619b77b5329f3e4f7ef0a7632324c8c52ae857f0faf0f855709ae5806fc33"
     },
     {
-      "id": "cp-2359-d9035d4c2a42-reconcile",
-      "summary": "Reconcile accepted master for #2359 against accepted master d9035d4c2a42",
-      "input_digest": "sha256:cf39abe026a7c452af4654f8232cd932ab067eeacc543362bf4456633d3e99a9"
+      "id": "cp-2362-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2362 against accepted master adb929b55562",
+      "input_digest": "sha256:413ad99a9e6469fab1879562eb5d2b4c4af62260fc408e97655db0cff4b5e31e"
     },
     {
-      "id": "cp-2359-d9035d4c2a42-bind-specs",
-      "summary": "Bind reviewed specifications for #2359 against accepted master d9035d4c2a42",
-      "input_digest": "sha256:3cc5d4d66914e991d42ac63f519741ce282ea7434ef5cd5bbc3067d2bf226e0a"
+      "id": "cp-2362-e88cb2057591-reconcile",
+      "summary": "Reconcile accepted master for #2362 against accepted master e88cb2057591",
+      "input_digest": "sha256:5e761e0baff00c6374b611a246b5ac843e984cacaa0bb7ad03e1cb9eabf374f6"
+    },
+    {
+      "id": "cp-2362-e88cb2057591-bind-specs",
+      "summary": "Bind reviewed specifications for #2362 against accepted master e88cb2057591",
+      "input_digest": "sha256:b7ba0baf6e5eb55f855aacaeb32c8b355a915ae663233c6504b4d6a8b1b55a2c"
+    },
+    {
+      "id": "clippy-fix-2362-1797165310",
+      "summary": "Allow clippy::too_many_arguments on merged inspect_claim in PR #2362",
+      "input_digest": "sha256:9a0fd8f20be81e5e574a6f6134234e50afaeb674430f4537e06d5651ec2cdacf"
+    },
+    {
+      "id": "rebind-spec-2362-1797166706",
+      "summary": "Re-bind reviewed specifications after clippy fix for PR #2362",
+      "input_digest": "sha256:9a0fd8f20be81e5e574a6f6134234e50afaeb674430f4537e06d5651ec2cdacf"
+    },
+    {
+      "id": "rebind-spec2-2362-1797166758",
+      "summary": "Re-bind reviewed specifications after clippy fix for PR #2362",
+      "input_digest": "sha256:4ed1dacd99445bf2287db199ef93b445fe30b866a3ba61c8f6f0b3048fa80001"
     }
   ],
   "intents": {
-    "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1": {
+    "intent:run_2194_health_inspect": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree on origin/master 0889e9e3e; zero new tests/*.rs files; strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
       "constraints": [
-        "root"
+        "src/decapod/plugins/health.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/unit/plugins/health_tests.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+      "id": "intent:run_2194_health_inspect",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "[kernel/storage] Index and bound canonical proof-history evaluation (#2195)",
-      "refined_intent": "Add canonical proof_events(claim_id) index + transactional migration + logical_contract_v1.json parity, single-pass streaming ProofHistory evaluation without N+1 or full-history materialization, and bounded read-only inspection with explicit coverage/completeness and subject bindings (#2195).",
+      "raw_intent": "Resolve DecapodLabs/decapod#2194: Expose bounded machine-native, read-only claim health inspection",
+      "refined_intent": "Extend read-only claim health inspection to full CLI/RPC/capabilities/schema parity with bounded filtering/pagination, scope checks, explicit non-authoritative readiness markers, distinguishable error codes, and real-binary E2E proof",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1455,66 +1500,75 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Add canonical proof_events(claim_id) index + migration + logical contract parity, stream proof-history evaluation in O(1) memory without N+1 or full-history materialization, expose explicit coverage/completeness and subject bindings on bounded inspection, and preserve exact canonical proof semantics (#2195).",
+      "intent": "Extend existing read-only claim health inspection to full CLI/RPC/capabilities/schema parity with bounded filtering/pagination, scope enforcement, explicit non-authoritative inspection markers, distinguishable storage/evidence errors, and real-binary E2E proof without mutating cache or storage.",
       "phases": [],
       "proof_hooks": [
-        "cargo fmt --check",
-        "cargo clippy --all-targets -- -D warnings",
-        "cargo test --lib plugins::health",
-        "cargo test --test plugins_health_tests --test health_inspection_2194 --test datastore_contract --test single_datastore",
-        "decapod validate"
+        "decapod validate",
+        "cargo test --test health_inspection_2194",
+        "cargo test --test interop_conformance",
+        "cargo test --test agent_interop_conformance",
+        "cargo test --test datastore_contract",
+        "cargo test --test observability_projections"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2359 before and after integration with d9035d4c2a42. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "39ccf657047e1291464a2c9bdd63104c7d1e8c140d6251e1d79afbfa0ff1a754",
-          "reviewed_diff_fingerprint": "8e01f33b33b0cc00407d95dc626d9f4a0413484686dccecde124859497625b85",
-          "spec_material_hash": "69c3b2f6c8648bd5a3b49f643c666e581a748ee89365b9c1ce81b48a0f0a849b"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
+          "spec_material_hash": "e1dfc481fb01f5e3763a6c4b304e9f3755085a4501b57febd2e3e0cc4a449336"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2359 before and after integration with d9035d4c2a42. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "39ccf657047e1291464a2c9bdd63104c7d1e8c140d6251e1d79afbfa0ff1a754",
-          "reviewed_diff_fingerprint": "8e01f33b33b0cc00407d95dc626d9f4a0413484686dccecde124859497625b85",
-          "spec_material_hash": "a0c22047e3ed298713419cf72c370b81a8a13125a2fae9948b5310d8388fa476"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
+          "spec_material_hash": "3bf87835bafc0f9bc2bf3109ebb6310736d035ae243cfe5c566bbe589a4b872c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2359 before and after integration with d9035d4c2a42. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "39ccf657047e1291464a2c9bdd63104c7d1e8c140d6251e1d79afbfa0ff1a754",
-          "reviewed_diff_fingerprint": "8e01f33b33b0cc00407d95dc626d9f4a0413484686dccecde124859497625b85",
-          "spec_material_hash": "a61430640262263b31075c0f5b3336016e0ddc3477ec72ad6146288393053d1c"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
+          "spec_material_hash": "29d9d6936ba9576b8c2f97886520b8df8b8f9c8f6ed3dc7acbdf484bee85508d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2359 before and after integration with d9035d4c2a42. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "39ccf657047e1291464a2c9bdd63104c7d1e8c140d6251e1d79afbfa0ff1a754",
-          "reviewed_diff_fingerprint": "8e01f33b33b0cc00407d95dc626d9f4a0413484686dccecde124859497625b85",
-          "spec_material_hash": "4cdc73aa456fdfae78071f332ebca1614cb8dde355b40740058d20296549b849"
+          "reason": "Compared the authored specification additions and removals for #2362 before and after integration with e88cb2057591. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "5988209dc009c5c4e177cdf3807d076f8e7964d05bb8ab00246180f5bfebcf1e",
+          "reviewed_diff_fingerprint": "a115a6cc8499a4dd5dee9cd3221577c8987f7164b0076efe72833e0fb82b7364",
+          "spec_material_hash": "ceaa529613b7d601dbab42f07bc1ac9bfd5c10ea76869a96c79e19a288d7e522"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "[kernel/storage] Index and bound canonical proof-history evaluation (#2195)",
+      "title": "Resolve #2194: Expose bounded machine-native read-only claim health inspection across CLI, RPC, capabilities, and schemas",
       "todo_ids": [
-        "code_01m9ga9edkvjx3g7"
+        "bugs_01m9ga9369ctc5dy"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797161665Z"
+      "updated_at": "1797166758Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree on origin/master 0889e9e3e; zero new tests/*.rs files; strict 1-file-per-commit with Decapod-Checkpoint trailers"
       ],
-      "artifact_hash": "sha256:75f70b0dc0b1eb495dc5587781a057e5114e71451fcd93d4f2faccd14837d2ee",
+      "artifact_hash": "sha256:1f7ff33e92d11bd9a0e5fe1c858269747edc1a22e67bf4649ae4dd62eafeb53d",
       "checks": [
+        {
+          "name": "advertised_rpc_sessions_guard",
+          "status": "passed"
+        },
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
         {
           "name": "cargo_clippy_all_targets",
           "status": "passed"
@@ -1524,65 +1578,45 @@
           "status": "passed"
         },
         {
-          "name": "integration_datastore_contract",
+          "name": "datastore_contract",
           "status": "passed"
         },
         {
-          "name": "integration_datastore_relational_compaction",
+          "name": "health_inspection_2194",
           "status": "passed"
         },
         {
-          "name": "integration_derived_replay_1936",
+          "name": "interop_conformance",
           "status": "passed"
         },
         {
-          "name": "integration_health_inspection_2194",
+          "name": "observability_projections",
           "status": "passed"
         },
         {
-          "name": "integration_plugins_health_tests",
-          "status": "passed"
-        },
-        {
-          "name": "integration_semantic_inventory_conformance_2277",
-          "status": "passed"
-        },
-        {
-          "name": "integration_single_datastore",
-          "status": "passed"
-        },
-        {
-          "name": "integration_supervisory_reentry_2053_2054",
-          "status": "passed"
-        },
-        {
-          "name": "unit_core_migration",
-          "status": "passed"
-        },
-        {
-          "name": "unit_plugins_health",
+          "name": "plugins_health_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "verify",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "intent_id": "intent:run_2194_health_inspect",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "intent_id": "intent:run_2194_health_inspect",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "detail": "trajectory:run_2194_health_inspect",
             "event_id": "event:4",
-            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "intent_id": "intent:run_2194_health_inspect",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1591,60 +1625,49 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9GAQJ7ER8XVNPQ2P30B94W1": {
+          "run_2194_health_inspect": {
             "evidence_only": true,
-            "id": "branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
-            "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+            "id": "run_2194_health_inspect",
+            "intent_id": "intent:run_2194_health_inspect",
             "steps": [
               {
-                "action": "verify",
+                "action": "validation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/schemas.rs",
-                  "src/decapod/core/dactyl_db.rs",
-                  "src/decapod/core/migration.rs",
                   "src/decapod/plugins/health.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "tests/datastore_contract.rs",
-                  "tests/health_inspection_2194.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
                   "tests/unit/plugins/health_tests.rs",
-                  "tests/plugins/health.rs",
-                  "src/decapod/core/schemas.rs",
-                  "src/decapod/core/dactyl_db.rs",
-                  "src/decapod/core/migration.rs",
-                  "src/decapod/plugins/health.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "tests/unit/plugins/health_tests.rs",
-                  "tests/plugins/health.rs",
                   "tests/health_inspection_2194.rs",
-                  ".decapod/managed/.manifest.json",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/OPERATIONS.md",
-                  "112/112 targeted unit and integration tests passed; 5000-case randomized/adversarial reference equivalence passed; skewed 600-claim/89875-event SQLite benchmark: SCAN->SEARCH idx_proof_events_claim_id, cold 4.92ms->0.53ms, warm ordinary 3.113ms->0.078ms, full 600-claim list 1940.4ms->49.6ms, +1.62 MiB DB size."
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Real-binary E2E suite health_inspection_2194 (3/3), plugins::health::tests (9/9), advertised_rpc_sessions_match_the_actual_entry_guards (1/1), observability_projections, datastore_contract, interop_conformance, agent_interop_conformance (14/14), cargo fmt --check, and cargo clippy --all-targets -- -D warnings all passed."
                 ],
                 "proof_refs": [
                   "cargo_fmt",
                   "cargo_clippy_all_targets",
-                  "unit_plugins_health",
-                  "unit_core_migration",
-                  "integration_health_inspection_2194",
-                  "integration_plugins_health_tests",
-                  "integration_datastore_contract",
-                  "integration_single_datastore",
-                  "integration_semantic_inventory_conformance_2277",
-                  "integration_supervisory_reentry_2053_2054",
-                  "integration_datastore_relational_compaction",
-                  "integration_derived_replay_1936"
+                  "plugins_health_tests",
+                  "advertised_rpc_sessions_guard",
+                  "health_inspection_2194",
+                  "observability_projections",
+                  "datastore_contract",
+                  "interop_conformance",
+                  "agent_interop_conformance"
                 ],
                 "scope": [
-                  "root"
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/plugins/health.rs",
+                  "tests/health_inspection_2194.rs",
+                  "tests/unit/plugins/health_tests.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Hosted Postgres/Dactyl schema parity for idx_proof_events_claim_id remains separately coordinated outside this Local SQLite repository."
-                ]
+                "validation_findings": []
               }
             ]
           }
@@ -1652,46 +1675,40 @@
       },
       "declared_commands": [],
       "evidence": [
-        "112/112 targeted unit and integration tests passed; 5000-case randomized/adversarial reference equivalence passed; skewed 600-claim/89875-event SQLite benchmark: SCAN->SEARCH idx_proof_events_claim_id, cold 4.92ms->0.53ms, warm ordinary 3.113ms->0.078ms, full 600-claim list 1940.4ms->49.6ms, +1.62 MiB DB size."
+        "Real-binary E2E suite health_inspection_2194 (3/3), plugins::health::tests (9/9), advertised_rpc_sessions_match_the_actual_entry_guards (1/1), observability_projections, datastore_contract, interop_conformance, agent_interop_conformance (14/14), cargo fmt --check, and cargo clippy --all-targets -- -D warnings all passed."
       ],
-      "inspected_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/dactyl_db.rs",
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/schemas.rs",
-        "src/decapod/plugins/health.rs",
-        "tests/datastore_contract.rs",
-        "tests/health_inspection_2194.rs",
-        "tests/plugins/health.rs",
-        "tests/unit/plugins/health_tests.rs"
-      ],
-      "intent_id": "intent:branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+      "inspected_files": [],
+      "intent_id": "intent:run_2194_health_inspect",
       "modified_files": [
-        ".decapod/managed/.manifest.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/dactyl_db.rs",
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/schemas.rs",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
         "src/decapod/plugins/health.rs",
         "tests/health_inspection_2194.rs",
-        "tests/plugins/health.rs",
         "tests/unit/plugins/health_tests.rs"
       ],
-      "repo_scope": [
-        "root"
+      "next_transitions": [
+        "Verify checkpoints and run full decapod validate"
       ],
-      "run_id": "branch_01M9GAQJ7ER8XVNPQ2P30B94W1",
+      "repo_scope": [
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/health.rs",
+        "tests/health_inspection_2194.rs",
+        "tests/unit/plugins/health_tests.rs"
+      ],
+      "run_id": "run_2194_health_inspect",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9ga9edkvjx3g7",
+      "task_id": "bugs_01m9ga9369ctc5dy",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Hosted Postgres/Dactyl schema parity for idx_proof_events_claim_id remains separately coordinated outside this Local SQLite repository."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
