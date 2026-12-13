@@ -1873,6 +1873,7 @@ fn late_verdict_write_failure_revokes_readiness_and_pr_instructions() {
         stage_dispositions: Vec::new(),
         blockers: Vec::new(),
         evidence_path: Some(directory.path().to_owned()),
+        carrier: None,
     };
     let report = report.finish(Ok(()), ReadinessGate::Finalization);
     assert!(report.ready);
@@ -2437,6 +2438,7 @@ fn native_completion_write_failures_never_publish_success_artifacts() {
                 stage_dispositions: Vec::new(),
                 blockers: Vec::new(),
                 evidence_path: Some(directory.path().to_owned()),
+                carrier: None,
             }
             .finish(result, ReadinessGate::Finalization);
             assert!(!report.ready);
