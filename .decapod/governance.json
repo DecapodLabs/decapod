@@ -1455,6 +1455,11 @@
       "id": "cp-2373-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2373 against accepted master adb929b55562",
       "input_digest": "sha256:090c1069d6c94cb904c218f613d559dac978a3c6b4f346d38c55b63163da8f6c"
+    },
+    {
+      "id": "cp-2373-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2373 against accepted master adb929b55562",
+      "input_digest": "sha256:dbaf8402747207e0175a9add9c453c41e045ffe52beb230b0ecd2455676db2f7"
     }
   ],
   "intents": {
@@ -1503,34 +1508,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architecture topology or subsystem boundary changes authored by #2128 vs origin/master (8fd6a0de1, v0.185.0); v0.185.0 attestation and Dockerfile pins refreshed.",
-          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
-          "reviewed_diff_fingerprint": "2545cd63b0ea4a94d8b2b85fcb9bbdc32d1cdce14a8ecefef2b025afd8ff27a3",
-          "spec_material_hash": "e1677140c710a2751c74dff96a9fd6fd0512499e1fc5e09f9edce1ff9c9b0658"
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba6892072528af1f922ed0d2fc7e0a182086c54833d6e7319e6192bb1efa005d",
+          "reviewed_diff_fingerprint": "c8abc50c808fc652229b802c04b3d09615467efcc70fce94599271c6a6cd1dac",
+          "spec_material_hash": "b9159bfe356822aa72523ba5043c7a11b3ec45fb0f2b3489c1ed81c889b97d2e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented structured ReadinessGate failure_gate fallback metadata on READINESS_BLOCKED blockers, SAFE_READINESS_GATE_LABELS allowlist, leaf blocker precedence, and child output redaction in qa verify recover (#2128) reconciled onto origin/master (8fd6a0de1, v0.185.0).",
-          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
-          "reviewed_diff_fingerprint": "2545cd63b0ea4a94d8b2b85fcb9bbdc32d1cdce14a8ecefef2b025afd8ff27a3",
-          "spec_material_hash": "04c882919310ff1b70746db1442f35cfc825c02c3113b44e356edc82c8213f0e"
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba6892072528af1f922ed0d2fc7e0a182086c54833d6e7319e6192bb1efa005d",
+          "reviewed_diff_fingerprint": "c8abc50c808fc652229b802c04b3d09615467efcc70fce94599271c6a6cd1dac",
+          "spec_material_hash": "e0ea97832691f9083165475eb6d8d45015be49d908ba24f3fb283b1ceea3350f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, lifecycle, or operator procedure changes authored by #2128 vs origin/master (8fd6a0de1, v0.185.0); v0.185.0 attestation and Dockerfile pins refreshed.",
-          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
-          "reviewed_diff_fingerprint": "2545cd63b0ea4a94d8b2b85fcb9bbdc32d1cdce14a8ecefef2b025afd8ff27a3",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba6892072528af1f922ed0d2fc7e0a182086c54833d6e7319e6192bb1efa005d",
+          "reviewed_diff_fingerprint": "c8abc50c808fc652229b802c04b3d09615467efcc70fce94599271c6a6cd1dac",
+          "spec_material_hash": "c1252a81f2c07fa55a92cada560ed54f31434b702cf4a4e02258fcd80eb61a4d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Child output redaction, publication boundaries, and historical proof contracts are preserved without widening trust surfaces vs origin/master (8fd6a0de1, v0.185.0); v0.185.0 attestation and Dockerfile pins refreshed.",
-          "reviewed_code_fingerprint": "ba1ec79be6b9b4feac105b75cec86e692853c0038cf864f0d210c0fbf1bba5e5",
-          "reviewed_diff_fingerprint": "2545cd63b0ea4a94d8b2b85fcb9bbdc32d1cdce14a8ecefef2b025afd8ff27a3",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2373 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba6892072528af1f922ed0d2fc7e0a182086c54833d6e7319e6192bb1efa005d",
+          "reviewed_diff_fingerprint": "c8abc50c808fc652229b802c04b3d09615467efcc70fce94599271c6a6cd1dac",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
@@ -1541,7 +1546,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796991362Z"
+      "updated_at": "1797125227Z"
     },
     "trajectory": {
       "active_boundaries": [
