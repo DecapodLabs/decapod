@@ -1452,6 +1452,11 @@
       "id": "clippy-fix-2362-1797165310",
       "summary": "Allow clippy::too_many_arguments on merged inspect_claim in PR #2362",
       "input_digest": "sha256:9a0fd8f20be81e5e574a6f6134234e50afaeb674430f4537e06d5651ec2cdacf"
+    },
+    {
+      "id": "rebind-spec-2362-1797166706",
+      "summary": "Re-bind reviewed specifications after clippy fix for PR #2362",
+      "input_digest": "sha256:9a0fd8f20be81e5e574a6f6134234e50afaeb674430f4537e06d5651ec2cdacf"
     }
   ],
   "intents": {
