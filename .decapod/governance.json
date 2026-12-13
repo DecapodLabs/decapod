@@ -1379,6 +1379,11 @@
       "id": "cp-2400-doctrine",
       "summary": "Reconciled falsifiable outcome-first engineering doctrine across 11 constitution nodes with 5 targeted retrieval fixtures and authority-boundary tests (#2400)",
       "input_digest": "sha256:977ec7be254e8db3b25a3265d6e576387d44f84559d798af0bbb1658dbafa10c"
+    },
+    {
+      "id": "cp-2400-dockerfile-v0189",
+      "summary": "Restore v0.189.0 managed Dockerfile pin and refresh spec manifest for #2400",
+      "input_digest": "sha256:249ea572da77f5438fa74a97580b477b1f33eb51938f5e019ddda2e0b5c81ba0"
     }
   ],
   "intents": {
