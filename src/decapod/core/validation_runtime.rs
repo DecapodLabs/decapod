@@ -72,6 +72,8 @@ pub struct ProofConfiguration {
     pub repository_contract: Option<super::repository_profile::RepositoryContract>,
     #[serde(default)]
     pub rust_workers: Option<rust_worker::Configuration>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<super::proof_carrier::ProofCarrierConfig>,
 }
 impl ProofConfiguration {
     pub(crate) fn uses_remote_preflight(&self) -> bool {
@@ -152,6 +154,8 @@ pub struct Blocker {
     pub code: String,
     pub detail: String,
     pub check: Option<CheckKey>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure_gate: Option<String>,
 }
 impl Blocker {
     pub fn new(code: &str, detail: impl Into<String>) -> Self {
@@ -159,6 +163,7 @@ impl Blocker {
             code: code.into(),
             detail: detail.into(),
             check: None,
+            failure_gate: None,
         }
     }
     pub fn missing(key: CheckKey, detail: impl Into<String>) -> Self {
@@ -166,9 +171,60 @@ impl Blocker {
             code: "MISSING_REQUIRED_PROOF_ADAPTER".into(),
             detail: detail.into(),
             check: Some(key),
+            failure_gate: None,
+        }
+    }
+
+    pub(crate) fn at_gate(mut self, gate: ReadinessGate) -> Self {
+        self.failure_gate = Some(gate.code().into());
+        self
+    }
+}
+/// Coarse failure boundaries emitted alongside opaque readiness errors.
+/// These identify the failed prerequisite without exposing its diagnostic text.
+#[derive(Clone, Copy)]
+pub(crate) enum ReadinessGate {
+    Invocation,
+    ProjectConfiguration,
+    PublicationPrerequisites,
+    RepositoryIdentity,
+    TaskHistory,
+    ProjectPrerequisites,
+    SourceIdentity,
+    AcceptedTarget,
+    PublicationPrivacy,
+    AdapterSelection,
+    ProofPlanning,
+    EvidenceStorage,
+    ProofExecution,
+    ProofRecheck,
+    ReadinessAssessment,
+    Finalization,
+}
+
+impl ReadinessGate {
+    pub(crate) const fn code(self) -> &'static str {
+        match self {
+            Self::Invocation => "READINESS_GATE_INVOCATION",
+            Self::ProjectConfiguration => "READINESS_GATE_PROJECT_CONFIGURATION",
+            Self::PublicationPrerequisites => "READINESS_GATE_PUBLICATION_PREREQUISITES",
+            Self::RepositoryIdentity => "READINESS_GATE_REPOSITORY_IDENTITY",
+            Self::TaskHistory => "READINESS_GATE_TASK_HISTORY",
+            Self::ProjectPrerequisites => "READINESS_GATE_PROJECT_PREREQUISITES",
+            Self::SourceIdentity => "READINESS_GATE_SOURCE_IDENTITY",
+            Self::AcceptedTarget => "READINESS_GATE_ACCEPTED_TARGET",
+            Self::PublicationPrivacy => "READINESS_GATE_PUBLICATION_PRIVACY",
+            Self::AdapterSelection => "READINESS_GATE_ADAPTER_SELECTION",
+            Self::ProofPlanning => "READINESS_GATE_PROOF_PLANNING",
+            Self::EvidenceStorage => "READINESS_GATE_EVIDENCE_STORAGE",
+            Self::ProofExecution => "READINESS_GATE_PROOF_EXECUTION",
+            Self::ProofRecheck => "READINESS_GATE_PROOF_RECHECK",
+            Self::ReadinessAssessment => "READINESS_GATE_READINESS_ASSESSMENT",
+            Self::Finalization => "READINESS_GATE_FINALIZATION",
         }
     }
 }
+
 /// Agent-facing phase guidance; it never changes execution authority or proof.
 /// The configured project tools stay inside the selected validation route.
 #[derive(Debug, Serialize)]
@@ -292,6 +348,8 @@ pub struct ValidationReport {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub detector_evidence: Vec<super::detector_qualification::DetectorEvidenceRecord>,
     pub evidence_path: Option<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<super::proof_carrier::CarrierReadinessSummary>,
     /// Owned completion from this invocation; excluded from the stable public
     /// report. A path on disk alone can never mint durable validation history.
     #[serde(skip)]
@@ -348,7 +406,6 @@ impl ValidationReport {
             sarif: super::counterexample::to_sarif_log(evaluations, env!("CARGO_PKG_VERSION")),
         }
     }
-
     /// Apply candidate-bound required-detector qualification and observed-coverage
     /// evidence to this validation report (`#2147`).
     ///
@@ -416,7 +473,7 @@ impl ValidationReport {
         }
         blocked
     }
-    fn finish(mut self, result: io::Result<()>) -> Self {
+    fn finish(mut self, result: io::Result<()>, failure_gate: ReadinessGate) -> Self {
         if let Err(error) = result {
             // A late evidence write/sync failure must revoke an earlier verdict
             // and its delivery instructions, even after proof and Laya passed.
@@ -442,6 +499,7 @@ impl ValidationReport {
             } else {
                 let err_text = error.to_string();
                 if err_text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                    || err_text.contains("CARRIER_POLICY_NOT_ACCEPTED")
                     || err_text.contains("ACCEPTED_BASE_VERIFIER_FAILED")
                 {
                     self.agent_guidance = ValidationGuidance::for_repository_contract_repair();
@@ -452,7 +510,12 @@ impl ValidationReport {
                     "READINESS_BLOCKED"
                 }
             };
-            self.blockers.push(Blocker::new(code, error.to_string()));
+            let blocker = Blocker::new(code, error.to_string());
+            self.blockers.push(if code == "READINESS_BLOCKED" {
+                blocker.at_gate(failure_gate)
+            } else {
+                blocker
+            });
         }
         self
     }
@@ -597,6 +660,16 @@ pub trait Host {
     ) -> Result<ExecutionSelection, Vec<Blocker>>;
     /// Execute/poll the immutable whole plan under the shared deadline. Runtime
     /// must wire only trusted compiled adapters; this is not an evidence importer.
+    /// Optional external carrier proof envelope path outside the checkout (#2272).
+    fn carrier_proof_path(&self) -> Option<&Path> {
+        None
+    }
+
+    /// Resolved target remote URL when available to validate carrier compatibility.
+    fn target_remote_url(&self) -> Option<&str> {
+        None
+    }
+
     /// Logs/artifacts go in the fresh external evidence directory. No source writes.
     fn execute(
         &mut self,
@@ -910,6 +983,49 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         )?)?
     };
     configuration.verify_source_ci_authority(&accepted)?;
+    if configuration.carrier.is_some() || accepted.carrier.is_some() {
+        let strict_decapod_profile = configuration
+            .required_profile
+            .as_ref()
+            .is_some_and(|p| p.id == profile::REQUIRED_PROFILE);
+        let canonical_local = configuration
+            .repository_contract
+            .as_ref()
+            .is_some_and(|c| c.canonical_local_target);
+        // Remote URL compatibility is enforced with the resolved remote in
+        // workspace::resolve_readiness_repository and runtime::run(); here we
+        // enforce candidate-cannot-authorize-itself policy equality, schema
+        // validity, strict-profile non-override, and preflight exclusivity.
+        if configuration.carrier != accepted.carrier {
+            return Err(invalid(
+                "CARRIER_POLICY_NOT_ACCEPTED: candidate cannot introduce, remove, or modify [proof.carrier]; the exact forge, executor, git_acceptance, container, and external_runner policy must already be accepted on the target base commit",
+            ));
+        }
+        if let Some(carrier) = &configuration.carrier {
+            carrier.validate().map_err(invalid)?;
+            if strict_decapod_profile {
+                return Err(invalid(
+                    "CARRIER_PROFILE_CONFLICT: [proof.carrier] cannot override or replace decapod.pr-readiness.v1 strict source-CI profile",
+                ));
+            }
+            if configuration.uses_remote_preflight() {
+                return Err(invalid(
+                    "CARRIER_POLICY_CONFLICT: [proof.carrier] is mutually exclusive with validation_buildkite_preflights and validation_github_actions_preflights",
+                ));
+            }
+            if carrier.forge == super::proof_carrier::ForgeKind::LocalGit && !canonical_local {
+                return Err(invalid(
+                    "CARRIER_FORGE_REMOTE_MISMATCH: forge='local_git' requires accepted proof.repository_contract.canonical_local_target = true",
+                ));
+            }
+            if carrier.forge != super::proof_carrier::ForgeKind::LocalGit && canonical_local {
+                return Err(invalid(format!(
+                    "CARRIER_FORGE_REMOTE_MISMATCH: forge='{}' cannot be combined with canonical_local_target = true",
+                    carrier.forge.as_str()
+                )));
+            }
+        }
+    }
     rust_worker::preserve_accepted(
         configuration.rust_workers.as_ref(),
         accepted.rust_workers.as_ref(),
@@ -1503,15 +1619,18 @@ pub fn validate(options: &Options, host: &mut dyn Host, cancel: &Cancellation) -
         blockers: Vec::new(),
         detector_evidence: Vec::new(),
         evidence_path: None,
+        carrier: None,
     };
-    let result = run(options, host, cancel, &mut report);
-    report.finish(result)
+    let mut failure_gate = ReadinessGate::Invocation;
+    let result = run(options, host, cancel, &mut report, &mut failure_gate);
+    report.finish(result, failure_gate)
 }
 fn run(
     options: &Options,
     host: &mut dyn Host,
     cancel: &Cancellation,
     report: &mut ValidationReport,
+    failure_gate: &mut ReadinessGate,
 ) -> io::Result<()> {
     require_full_readiness_environment()?;
     if options.timeout.is_zero()
@@ -1530,10 +1649,12 @@ fn run(
         bytes_left: options.max_input_bytes,
     };
     validate_options(options, &budget)?;
+    *failure_gate = ReadinessGate::ProjectPrerequisites;
     let prerequisites = host.project_check(&budget)?;
     if prerequisites == ProjectPrerequisites::Failed {
         return Err(invalid("PROJECT_PREREQUISITES_FAILED"));
     }
+    *failure_gate = ReadinessGate::ProjectConfiguration;
     let project = load_project(options, &mut budget)?;
     report.observed_path = super::trajectory::path::Judgment::unavailable(
         project
@@ -1587,6 +1708,7 @@ fn run(
     // Freeze source/governance/accepted target before any remote preparation or
     // useful partial native execution performed by adapter selection. Execution
     // tooling is frozen separately after its independently measured preparation.
+    *failure_gate = ReadinessGate::SourceIdentity;
     let initial_identity = native_proof::capture_current_identity(
         &project.identity_inputs,
         &BTreeMap::new(),
@@ -1600,6 +1722,7 @@ fn run(
                 .map_err(io::Error::other)?;
         evidence::digest(&governance["sections"]["trajectory"]).map_err(io::Error::other)?
     };
+    *failure_gate = ReadinessGate::AcceptedTarget;
     let initial_target =
         host.accepted_target(&options.repository, &options.base_branch, &budget)?;
     if initial_target != initial_identity.accepted_base_revision {
@@ -1607,12 +1730,14 @@ fn run(
             "STALE_ACCEPTED_BASE: current remote target differs before adapter preparation",
         ));
     }
+    *failure_gate = ReadinessGate::PublicationPrivacy;
     let (privacy_evidence, privacy_result) =
         publication_privacy::check(options, &budget, &initial_identity);
     if let Some(record) = privacy_evidence {
         report.detector_evidence.push(record);
     }
     privacy_result?;
+    *failure_gate = ReadinessGate::AdapterSelection;
     let selection = match host.select(&project, &budget) {
         Ok(selection) => selection,
         Err(blockers) if !blockers.is_empty() => {
@@ -1635,6 +1760,7 @@ fn run(
             "execution route differs from the accepted preflight policy",
         ));
     }
+    *failure_gate = ReadinessGate::ProofPlanning;
     let state = publication_state(options, &project, &selection, &mut budget)?;
     let mut source_before = initial_identity;
     source_before.toolchain_digest = state.identity.toolchain_digest.clone();
@@ -1651,6 +1777,7 @@ fn run(
         &state.governance_policy_digest,
     )
     .map_err(|e| invalid(e.to_string()))?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     let directory = private_tempdir(&options.evidence_parent, "decapod-readiness-")?;
     // Keep incomplete evidence on errors as well. Nothing is written to Git.
     let directory = directory.keep();
@@ -1678,14 +1805,17 @@ fn run(
         .unwrap()
         .to_string_lossy()
         .into_owned();
+    *failure_gate = ReadinessGate::AcceptedTarget;
     let target = TargetObservation {
         invocation_id: invocation.clone(),
         repository: options.repository.clone(),
         branch: options.base_branch.clone(),
         revision: host.accepted_target(&options.repository, &options.base_branch, &budget)?,
     };
+    *failure_gate = ReadinessGate::ProofPlanning;
     let frozen = profile::freeze(&invocation, prerequisites, &compiled, &state, &target)
         .map_err(|e| invalid(format!("FREEZE_FAILED: {e:?}")))?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     write_new(
         &directory.join("required-catalog.json"),
         &serde_json::to_vec_pretty(&project.catalog).map_err(io::Error::other)?,
@@ -1694,6 +1824,45 @@ fn run(
         &directory.join("expected-plan.json"),
         &serde_json::to_vec_pretty(compiled.plan()).map_err(io::Error::other)?,
     )?;
+    *failure_gate = ReadinessGate::ProofExecution;
+    let carrier_before = if let Some(carrier) = &project.configuration.carrier {
+        let canonical_local = project
+            .configuration
+            .repository_contract
+            .as_ref()
+            .is_some_and(|contract| contract.canonical_local_target);
+        if let Some(remote_url) = host.target_remote_url() {
+            carrier
+                .forge
+                .validate_remote_compatibility(remote_url, canonical_local)
+                .map_err(invalid)?;
+        }
+        let default_target_ref = format!("refs/heads/{}", options.base_branch);
+        let git_acceptance = super::proof_carrier::verify_git_acceptance(
+            &options.root,
+            &options.git,
+            &state.identity.accepted_base_revision,
+            &state.identity.head_revision,
+            &default_target_ref,
+            &carrier.git_acceptance,
+        )
+        .map_err(invalid)?;
+        write_new(
+            &directory.join("git-acceptance.json"),
+            &serde_json::to_vec_pretty(&git_acceptance).map_err(io::Error::other)?,
+        )?;
+        let container_measurement = if let Some(container) = &carrier.container {
+            Some(
+                super::proof_carrier::measure_pinned_container_runtime(&options.root, container)
+                    .map_err(invalid)?,
+            )
+        } else {
+            None
+        };
+        Some((git_acceptance, container_measurement))
+    } else {
+        None
+    };
     let result = host.execute(
         &project,
         &selection,
@@ -1702,6 +1871,7 @@ fn run(
         &directory,
         &budget,
     )?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     write_new(
         &directory.join("observations.json"),
         &serde_json::to_vec_pretty(&result.evidence).map_err(io::Error::other)?,
@@ -1750,6 +1920,7 @@ fn run(
         &directory.join("observed-path.json"),
         &serde_json::to_vec_pretty(&report.observed_path).map_err(io::Error::other)?,
     )?;
+    *failure_gate = ReadinessGate::ProofRecheck;
     if !report.observed_path.permits() {
         report.proof_ready = evidence::verify(
             compiled.plan(),
@@ -1784,6 +1955,104 @@ fn run(
         branch: options.base_branch.clone(),
         revision: host.accepted_target(&options.repository, &options.base_branch, &budget)?,
     };
+    if let (Some(carrier), Some((git_before, container_before))) =
+        (&project.configuration.carrier, carrier_before)
+    {
+        let default_target_ref = format!("refs/heads/{}", options.base_branch);
+        let git_after = super::proof_carrier::verify_git_acceptance(
+            &options.root,
+            &options.git,
+            &current.identity.accepted_base_revision,
+            &current.identity.head_revision,
+            &default_target_ref,
+            &carrier.git_acceptance,
+        )
+        .map_err(invalid)?;
+        if git_after != git_before {
+            return Err(invalid(
+                "GIT_ACCEPTANCE_DRIFT: source-of-truth Git acceptance changed during validation",
+            ));
+        }
+        let container_measurement = if let (Some(spec), Some(before)) =
+            (&carrier.container, container_before)
+        {
+            let after = super::proof_carrier::measure_pinned_container_runtime(&options.root, spec)
+                .map_err(invalid)?;
+            if after != before {
+                return Err(invalid(
+                    "CARRIER_CONTAINER_TOOLCHAIN_CHANGED: pinned container runtime or toolchain changed during validation",
+                ));
+            }
+            write_new(
+                &directory.join("carrier-container.json"),
+                &serde_json::to_vec_pretty(&after).map_err(io::Error::other)?,
+            )?;
+            Some(after)
+        } else {
+            None
+        };
+        let external_proof = if carrier.executor.is_external_attestation_executor() {
+            let envelope_path = host
+                .carrier_proof_path()
+                .map(Path::to_path_buf)
+                .or_else(|| {
+                    std::env::var_os(super::proof_carrier::CARRIER_PROOF_PATH_ENV)
+                        .filter(|v| !v.is_empty())
+                        .map(PathBuf::from)
+                })
+                .or_else(|| {
+                    carrier
+                        .external_runner
+                        .as_ref()
+                        .and_then(|r| r.attestation_file.as_deref())
+                        .map(PathBuf::from)
+                })
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "CARRIER_PROOF_MISSING: external carrier '{}' requires an independently signed CarrierProofEnvelope outside the repository checkout (supply --carrier-proof <path> or {})",
+                        carrier.executor.as_str(),
+                        super::proof_carrier::CARRIER_PROOF_PATH_ENV
+                    ))
+                })?;
+            let git_dir = PathBuf::from(text(git(
+                options,
+                &budget,
+                &["rev-parse", "--path-format=absolute", "--git-dir"],
+            )?)?);
+            let plan_digest = compiled.plan().digest().map_err(io::Error::other)?;
+            let verified = super::proof_carrier::verify_external_carrier_proof(
+                &envelope_path,
+                &options.root,
+                &git_dir,
+                carrier,
+                &super::proof_carrier::ExternalProofExpectation {
+                    repository: &current.identity.repository,
+                    work_branch: &current.identity.work_branch,
+                    accepted_base_revision: &current.identity.accepted_base_revision,
+                    head_revision: &current.identity.head_revision,
+                    tree_digest: &git_after.tree_digest,
+                    expected_plan_digest: &plan_digest,
+                },
+            )
+            .map_err(invalid)?;
+            write_new(
+                &directory.join("carrier-proof-verified.json"),
+                &serde_json::to_vec_pretty(&verified).map_err(io::Error::other)?,
+            )?;
+            Some(verified)
+        } else {
+            None
+        };
+        report.carrier = Some(super::proof_carrier::CarrierReadinessSummary {
+            schema: super::proof_carrier::CARRIER_POLICY_SCHEMA.to_string(),
+            forge: carrier.forge,
+            executor: carrier.executor,
+            policy_digest: carrier.policy_digest().map_err(invalid)?,
+            git_acceptance: git_after,
+            container_measurement,
+            external_proof,
+        });
+    }
     report
         .observed_path
         .recheck_current(&current.identity, &current_target.revision);
@@ -1842,6 +2111,7 @@ fn run(
     report.proof_ready = verdict == Verdict::Ready;
     // The only Laya invocation: deterministic proof and custody already passed.
     // The assessment cannot create proof readiness or waive any required check.
+    *failure_gate = ReadinessGate::ReadinessAssessment;
     let config = &laya_config;
     if super::laya_readiness::configuration(&options.root)? != *config {
         return Err(invalid("LAYA_POLICY_CHANGED_DURING_VALIDATION"));
@@ -1937,6 +2207,7 @@ fn run(
         // independently completed deterministic proof disposition distinct.
         decision.stale();
     }
+    *failure_gate = ReadinessGate::Finalization;
     write_new(
         &directory.join("laya-readiness.json"),
         &serde_json::to_vec_pretty(&decision).map_err(io::Error::other)?,

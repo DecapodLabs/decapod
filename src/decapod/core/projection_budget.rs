@@ -729,7 +729,7 @@ pub fn project_events_read_only(
     }
 
     let timeout = Duration::from_millis(query.budget.reader_lock_timeout_ms);
-    let conn = match db::db_connect_readonly_bounded(&db_path.to_string_lossy(), timeout) {
+    let conn = match db::db_connect_readonly_snapshot_bounded(&db_path, timeout) {
         Ok(conn) => conn,
         Err(err) if is_contention_error(&err) => {
             let (content_sha256, window_receipt_sha256, continuity_receipt_sha256) =

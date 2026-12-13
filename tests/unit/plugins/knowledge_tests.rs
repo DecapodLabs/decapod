@@ -479,3 +479,566 @@ fn negative_retrieval_bias_excludes_repeated_hurt_and_rejects_plaintext_non_loop
     );
     assert_eq!(ctx.excluded.get("negative_retrieval_bias"), Some(&1));
 }
+
+#[test]
+fn issue_2051_preserves_distinct_temporal_facets_ambiguity_and_legacy_unknowns() {
+    let (temp, store) = fixture();
+
+    // 1. Legacy record without temporal assertion preserves unknown event_time
+    //    honestly (None / Unknown), never backfilled with current time.
+    let mut legacy = add("K_LEGACY", "legacy design guidance without event time");
+    legacy.title = "Legacy guidance";
+    legacy.merge_key = None;
+    add_knowledge(&store, legacy).unwrap();
+
+    // 2. Record with all four distinct temporal facets + evolution coordinates.
+    let mut faceted = add("K_FACETED", "faceted design protocol");
+    faceted.title = "Faceted protocol";
+    faceted.provenance = "commit:abcdef123456";
+    faceted.merge_key = None;
+    add_knowledge(&store, faceted).unwrap();
+    record_temporal_metadata(
+        &store,
+        "K_FACETED",
+        &KnowledgeTemporalMetadata {
+            event_time: Some("2029-12-20T08:15:00Z".into()),
+            observed_at: Some("2029-12-21T09:00:00Z".into()),
+            source_revision: Some("commit:abcdef123456".into()),
+            decision_effective_at: Some("2029-12-22T00:00:00Z".into()),
+            decision_revoked_at: Some("2035-01-01T00:00:00Z".into()),
+            repository: Some("repo:decapod-2051".into()),
+            task_revision: Some(7),
+            custody_generation: Some(3),
+            claim_evolution: Some(ClaimEvolutionKind::Original),
+            claim_identity: None,
+            actor_trust: Some("authorized_decision".into()),
+        },
+        "fixture",
+    )
+    .unwrap();
+
+    // 3. Date-only, partial, and timezone-less event times stay explicitly typed.
+    for (id, ev_time, expected_prec, expected_flag) in [
+        (
+            "K_DATE_ONLY",
+            "2029-12-01",
+            TemporalPrecision::DateOnly,
+            "event_time_date_only_precision",
+        ),
+        (
+            "K_PARTIAL",
+            "2029-12",
+            TemporalPrecision::Partial,
+            "event_time_partial_precision",
+        ),
+        (
+            "K_AMBIG_TZ",
+            "2029-12-01T12:00:00",
+            TemporalPrecision::Ambiguous,
+            "event_time_ambiguous_timezone",
+        ),
+    ] {
+        let mut entry = add(id, "temporal precision design note");
+        entry.title = id;
+        entry.merge_key = None;
+        add_knowledge(&store, entry).unwrap();
+        record_temporal_metadata(
+            &store,
+            id,
+            &KnowledgeTemporalMetadata {
+                event_time: Some(ev_time.into()),
+                ..Default::default()
+            },
+            "fixture",
+        )
+        .unwrap();
+        let ctx = resolve_context(
+            &store,
+            temp.path(),
+            Some("design"),
+            None,
+            &[],
+            Some("2030-01-05T00:00:00Z"),
+        )
+        .unwrap();
+        let rec = ctx.records.iter().find(|r| r.id == id).unwrap();
+        assert_eq!(rec.temporal.event_time.as_deref(), Some(ev_time));
+        assert_eq!(rec.temporal.event_time_precision, expected_prec);
+        assert!(
+            rec.temporal
+                .uncertainty_flags
+                .contains(&expected_flag.to_string()),
+            "missing flag {expected_flag} on {id}: {:?}",
+            rec.temporal.uncertainty_flags
+        );
+    }
+
+    let ctx = resolve_context(
+        &store,
+        temp.path(),
+        Some("design"),
+        None,
+        &[],
+        Some("2030-01-05T00:00:00Z"),
+    )
+    .unwrap();
+    let legacy_rec = ctx.records.iter().find(|r| r.id == "K_LEGACY").unwrap();
+    assert_eq!(legacy_rec.temporal.event_time, None);
+    assert_eq!(
+        legacy_rec.temporal.event_time_precision,
+        TemporalPrecision::Unknown
+    );
+    assert_eq!(legacy_rec.temporal.observed_at, None);
+    assert!(legacy_rec.temporal.recorded_at.is_some());
+    assert_eq!(legacy_rec.temporal.decision_effective_at, None);
+    assert_eq!(legacy_rec.temporal.decision_revoked_at, None);
+    assert!(
+        legacy_rec
+            .temporal
+            .uncertainty_flags
+            .contains(&"event_time_unknown".to_string())
+    );
+
+    let fac = ctx.records.iter().find(|r| r.id == "K_FACETED").unwrap();
+    assert_eq!(
+        fac.temporal.event_time.as_deref(),
+        Some("2029-12-20T08:15:00Z")
+    );
+    assert_eq!(fac.temporal.event_time_precision, TemporalPrecision::Exact);
+    assert_eq!(
+        fac.temporal.observed_at.as_deref(),
+        Some("2029-12-21T09:00:00Z")
+    );
+    assert!(fac.temporal.recorded_at.is_some());
+    assert_ne!(fac.temporal.event_time, fac.temporal.observed_at);
+    assert_eq!(
+        fac.temporal.source_revision.as_deref(),
+        Some("commit:abcdef123456")
+    );
+    assert_eq!(
+        fac.temporal.decision_effective_at.as_deref(),
+        Some("2029-12-22T00:00:00Z")
+    );
+    assert_eq!(
+        fac.temporal.decision_revoked_at.as_deref(),
+        Some("2035-01-01T00:00:00Z")
+    );
+    let lin = fac.lineage.as_ref().expect("lineage must be populated");
+    assert_eq!(lin.repository.as_deref(), Some("repo:decapod-2051"));
+    assert_eq!(lin.stream, events::KNOWLEDGE);
+    assert!(lin.sequence >= 1);
+    assert!(!lin.event_id.is_empty());
+    assert_eq!(lin.source_revision.as_deref(), Some("commit:abcdef123456"));
+    assert_eq!(lin.task_revision, Some(7));
+    assert_eq!(lin.custody_generation, Some(3));
+}
+
+#[test]
+fn issue_2051_day1_accepted_day2_untrusted_dispute_day3_revoked_separates_historical_from_current()
+{
+    let (temp, store) = fixture();
+
+    // Day 1: Authorized human_confirmed decision A accepted.
+    let decision_a = crate::plugins::federation::add_node(
+        &store,
+        "Release deployment policy",
+        "decision",
+        "notable",
+        "human_confirmed",
+        "Deploy design A with staged canary",
+        "commit:1111aaaa",
+        "accepted",
+        "root",
+        Some("2030-01-01T00:00:00Z"),
+        "fixture",
+    )
+    .unwrap();
+    crate::plugins::federation::record_node_temporal_metadata(
+        &store,
+        &decision_a.id,
+        &serde_json::json!({
+            "event_time": "2030-01-01T00:00:00Z",
+            "observed_at": "2030-01-01T00:05:00Z",
+            "source_revision": "commit:1111aaaa",
+            "repository": "repo:decapod-2051",
+            "task_revision": 1,
+            "custody_generation": 1,
+        }),
+        "fixture",
+    )
+    .unwrap();
+
+    // Day 2: Untrusted observation disputes Decision A.
+    let dispute_obs = crate::plugins::federation::add_node(
+        &store,
+        "Release deployment policy",
+        "observation",
+        "background",
+        "agent_inferred",
+        "Unverified comment claiming canary deployment design failed",
+        "cmd:fixture",
+        "dispute",
+        "root",
+        None,
+        "fixture",
+    )
+    .unwrap();
+    crate::plugins::federation::record_node_temporal_metadata(
+        &store,
+        &dispute_obs.id,
+        &serde_json::json!({
+            "event_time": "2030-01-02T00:00:00Z",
+            "observed_at": "2030-01-02T00:10:00Z",
+            "source_revision": "commit:1111aaaa",
+            "repository": "repo:decapod-2051",
+            "actor_trust": "untrusted_observation",
+        }),
+        "fixture",
+    )
+    .unwrap();
+
+    // Separate unrelated task scope to confirm zero cross-task disclosure.
+    let other_task = crate::plugins::federation::add_node(
+        &store,
+        "Release deployment policy",
+        "decision",
+        "notable",
+        "human_confirmed",
+        "Private other-task canary design secret",
+        "cmd:fixture",
+        "accepted",
+        "task:other-task",
+        Some("2030-01-01T00:00:00Z"),
+        "fixture",
+    )
+    .unwrap();
+    let _ = other_task;
+
+    // Day 3: Authorized revocation transition removes Decision A's authority.
+    crate::plugins::federation::revoke_node_at(
+        &store,
+        &decision_a.id,
+        Some("2030-01-03T00:00:00Z"),
+        "Authorized rollback after postmortem",
+        "fixture",
+    )
+    .unwrap();
+
+    let fed_id = format!("federation:{}", decision_a.id);
+    let obs_id = format!("federation:{}", dispute_obs.id);
+
+    // Historical query on Day 1.5 ("what was accepted at that time?"):
+    // Decision A WAS operative; Day-2 observation had not occurred yet.
+    let day1 = resolve_context(
+        &store,
+        temp.path(),
+        Some("canary"),
+        Some("task-a"),
+        &[],
+        Some("2030-01-01T12:00:00Z"),
+    )
+    .unwrap();
+    assert_eq!(day1.evaluation_mode.as_deref(), Some("historical_as_of"));
+    assert_eq!(day1.records.len(), 1);
+    assert_eq!(day1.records[0].id, fed_id);
+    assert_eq!(day1.records[0].status, "active_at_as_of");
+    assert_eq!(
+        day1.records[0].temporal.decision_effective_at.as_deref(),
+        Some("2030-01-01T00:00:00Z")
+    );
+    assert_eq!(
+        day1.records[0].temporal.decision_revoked_at.as_deref(),
+        Some("2030-01-03T00:00:00Z")
+    );
+    assert_eq!(day1.valid_until.as_deref(), Some("1893628800Z"));
+    assert!(!serde_json::to_string(&day1).unwrap().contains("other-task"));
+
+    // Historical query on Day 2.5: Decision A STILL takes precedence over Day-2
+    // untrusted observation, while the untrusted dispute is visible in audit refs.
+    let day2 = resolve_context(
+        &store,
+        temp.path(),
+        Some("canary"),
+        Some("task-a"),
+        &[],
+        Some("2030-01-02T12:00:00Z"),
+    )
+    .unwrap();
+    assert_eq!(day2.records.len(), 1);
+    assert_eq!(day2.records[0].id, fed_id);
+    assert!(
+        day2.historical_references
+            .iter()
+            .any(|r| r.id == obs_id && r.relation == "disputed_by_untrusted_observation")
+    );
+
+    // Day 4 operative context reflects revocation while both Decision A and
+    // Day-2 untrusted observation remain distinguishable in historical refs.
+    let day4 = resolve_context(
+        &store,
+        temp.path(),
+        Some("canary"),
+        Some("task-a"),
+        &[],
+        Some("2030-01-04T00:00:00Z"),
+    )
+    .unwrap();
+    assert!(day4.records.is_empty());
+    assert_eq!(day4.excluded.get("decision_revoked"), Some(&1));
+    let rev_ref = day4
+        .historical_references
+        .iter()
+        .find(|r| r.id == fed_id)
+        .expect("revoked decision preserved in historical_references");
+    assert_eq!(rev_ref.status, "revoked");
+    assert_eq!(rev_ref.relation, "revoked_decision");
+    assert_eq!(
+        rev_ref.temporal.decision_effective_at.as_deref(),
+        Some("2030-01-01T00:00:00Z")
+    );
+    assert_eq!(
+        rev_ref.temporal.decision_revoked_at.as_deref(),
+        Some("2030-01-03T00:00:00Z")
+    );
+    assert!(
+        day4.historical_references
+            .iter()
+            .any(|r| r.id == obs_id && r.status == "observation_dispute")
+    );
+    assert!(!serde_json::to_string(&day4).unwrap().contains("other-task"));
+}
+
+#[test]
+fn issue_2051_late_retelling_of_old_source_revision_cannot_override_newer_accepted_decision() {
+    let (temp, store) = fixture();
+    let policy_file = temp.path().join("policy.md");
+    std::fs::write(&policy_file, "v1 old policy").unwrap();
+
+    // Day 4 accepted decision.
+    let mut accepted = add("K_DAY4_DECISION", "Use synchronous WAL commit design");
+    accepted.title = "WAL commit mode";
+    accepted.provenance = "commit:4444dddd";
+    accepted.merge_key = None;
+    add_knowledge(&store, accepted).unwrap();
+    record_temporal_metadata(
+        &store,
+        "K_DAY4_DECISION",
+        &KnowledgeTemporalMetadata {
+            event_time: Some("2030-01-04T00:00:00Z".into()),
+            observed_at: Some("2030-01-04T00:01:00Z".into()),
+            source_revision: Some("commit:4444dddd".into()),
+            decision_effective_at: Some("2030-01-04T00:00:00Z".into()),
+            actor_trust: Some("authorized_decision".into()),
+            ..Default::default()
+        },
+        "fixture",
+    )
+    .unwrap();
+
+    // Day 5 late report retelling a Day 1 event on an older source revision.
+    let mut late_report = add("K_DAY5_RETELLING", "Day 1 report claiming async WAL design");
+    late_report.title = "WAL commit mode";
+    late_report.provenance = "file:policy.md";
+    late_report.merge_key = None;
+    add_attested_knowledge(&store, temp.path(), late_report, "root").unwrap();
+    record_temporal_metadata(
+        &store,
+        "K_DAY5_RETELLING",
+        &KnowledgeTemporalMetadata {
+            event_time: Some("2030-01-01T00:00:00Z".into()),
+            observed_at: Some("2030-01-05T10:00:00Z".into()),
+            source_revision: Some("commit:1111aaaa".into()),
+            actor_trust: Some("agent_reported".into()),
+            ..Default::default()
+        },
+        "fixture",
+    )
+    .unwrap();
+
+    // Also mutate policy.md to verify attested source revision mismatch detection
+    // on an active attested entry.
+    let mut active_file_entry = add("K_FILE_DRIFT", "Read policy design note");
+    active_file_entry.title = "Independent file note";
+    active_file_entry.provenance = "file:policy.md";
+    active_file_entry.merge_key = None;
+    add_attested_knowledge(&store, temp.path(), active_file_entry, "root").unwrap();
+    std::fs::write(&policy_file, "v2 mutated policy").unwrap();
+
+    let ctx = resolve_context(
+        &store,
+        temp.path(),
+        Some("design"),
+        None,
+        &[],
+        Some("2030-01-06T00:00:00Z"),
+    )
+    .unwrap();
+    assert_eq!(ctx.status, "advisory_knowledge_selected");
+    assert!(ctx.conflicts.is_empty());
+    assert!(ctx.records.iter().any(|r| r.id == "K_DAY4_DECISION"));
+    assert!(!ctx.records.iter().any(|r| r.id == "K_DAY5_RETELLING"));
+    assert_eq!(
+        ctx.excluded.get("historical_retelling_superseded"),
+        Some(&1)
+    );
+
+    let retell_ref = ctx
+        .historical_references
+        .iter()
+        .find(|r| r.id == "K_DAY5_RETELLING")
+        .expect("late retelling preserved in historical_references");
+    assert_eq!(
+        retell_ref.temporal.event_time.as_deref(),
+        Some("2030-01-01T00:00:00Z")
+    );
+    assert_eq!(
+        retell_ref.temporal.observed_at.as_deref(),
+        Some("2030-01-05T10:00:00Z")
+    );
+    assert_eq!(
+        retell_ref.temporal.source_revision.as_deref(),
+        Some("commit:1111aaaa")
+    );
+    assert_eq!(retell_ref.relation, "late_retelling_of_older_event");
+    assert!(
+        retell_ref
+            .temporal
+            .uncertainty_flags
+            .contains(&"late_retelling_of_older_event".to_string())
+    );
+
+    let drifted = ctx.records.iter().find(|r| r.id == "K_FILE_DRIFT").unwrap();
+    assert_eq!(drifted.freshness, "source_changed_since_write");
+    assert!(
+        drifted
+            .temporal
+            .uncertainty_flags
+            .contains(&"source_revision_mismatch".to_string())
+    );
+}
+
+#[test]
+fn issue_2051_repeated_allegation_correction_and_recurrence_have_distinct_identity_and_authority() {
+    let (temp, store) = fixture();
+
+    // 1. Repeated allegation: 3 reports of the same Day-1 incident -> deduplicated,
+    //    frequency never upgrades authority or provenance_class.
+    for (id, obs_ts) in [
+        ("K_ALLEG_1", "2030-01-01T01:00:00Z"),
+        ("K_ALLEG_2", "2030-01-01T02:00:00Z"),
+        ("K_ALLEG_3", "2030-01-01T03:00:00Z"),
+    ] {
+        let mut entry = add(id, "Reported timeout incident during sync");
+        entry.title = "Sync timeout report";
+        entry.claim_id = Some("claim-sync-timeout");
+        entry.merge_key = None;
+        add_knowledge(&store, entry).unwrap();
+        record_temporal_metadata(
+            &store,
+            id,
+            &KnowledgeTemporalMetadata {
+                event_time: Some("2030-01-01T00:30:00Z".into()),
+                observed_at: Some(obs_ts.into()),
+                source_revision: Some("commit:aaaa1111".into()),
+                claim_evolution: Some(ClaimEvolutionKind::RepeatedAllegation),
+                claim_identity: Some("incident:sync-timeout:2030-01-01".into()),
+                ..Default::default()
+            },
+            "fixture",
+        )
+        .unwrap();
+    }
+
+    // 2. Distinct recurrence on Day 5: separate auditable identity & event_time,
+    //    does not overwrite Day-1 event_time or upgrade authority.
+    let mut recurrence = add("K_RECURRENCE", "Second timeout incident on new revision");
+    recurrence.title = "Sync timeout recurrence";
+    recurrence.claim_id = Some("claim-sync-timeout");
+    recurrence.merge_key = None;
+    add_knowledge(&store, recurrence).unwrap();
+    record_temporal_metadata(
+        &store,
+        "K_RECURRENCE",
+        &KnowledgeTemporalMetadata {
+            event_time: Some("2030-01-05T04:00:00Z".into()),
+            observed_at: Some("2030-01-05T04:05:00Z".into()),
+            source_revision: Some("commit:bbbb2222".into()),
+            claim_evolution: Some(ClaimEvolutionKind::DistinctRecurrence),
+            ..Default::default()
+        },
+        "fixture",
+    )
+    .unwrap();
+
+    // 3. Explicit correction superseding an earlier note.
+    let mut old_note = add("K_ORIG_NOTE", "Initial timeout threshold 5s");
+    old_note.title = "Timeout threshold";
+    old_note.merge_key = None;
+    add_knowledge(&store, old_note).unwrap();
+    let mut fix_note = add("K_CORR_NOTE", "Corrected timeout threshold 15s");
+    fix_note.title = "Timeout threshold";
+    fix_note.merge_key = None;
+    supersede_knowledge(&store, fix_note, "root", "K_ORIG_NOTE").unwrap();
+
+    let ctx = resolve_context(
+        &store,
+        temp.path(),
+        Some("timeout"),
+        None,
+        &[],
+        Some("2030-01-06T00:00:00Z"),
+    )
+    .unwrap();
+    assert_eq!(ctx.status, "advisory_knowledge_selected");
+    assert_eq!(
+        ctx.excluded.get("repeated_allegation_deduplicated"),
+        Some(&2)
+    );
+
+    let alleg = ctx
+        .records
+        .iter()
+        .find(|r| r.id == "K_ALLEG_1")
+        .expect("canonical repeated allegation retained");
+    assert_eq!(alleg.allegation_count, 3);
+    assert_eq!(alleg.authority, "advisory_below_current_intent_and_policy");
+    assert_eq!(alleg.provenance_class, "recorded_source_unverified");
+    assert_eq!(
+        alleg.temporal.event_time.as_deref(),
+        Some("2030-01-01T00:30:00Z")
+    );
+
+    let recur = ctx
+        .records
+        .iter()
+        .find(|r| r.id == "K_RECURRENCE")
+        .expect("distinct recurrence retained separately");
+    assert_eq!(
+        recur.claim_evolution,
+        ClaimEvolutionKind::DistinctRecurrence
+    );
+    assert_eq!(
+        recur.temporal.event_time.as_deref(),
+        Some("2030-01-05T04:00:00Z")
+    );
+    assert_eq!(recur.authority, "advisory_below_current_intent_and_policy");
+
+    let corr = ctx
+        .records
+        .iter()
+        .find(|r| r.id == "K_CORR_NOTE")
+        .expect("explicit correction active");
+    assert_eq!(corr.claim_evolution, ClaimEvolutionKind::Correction);
+    assert_eq!(corr.supersedes_id.as_deref(), Some("K_ORIG_NOTE"));
+
+    let dup_refs: Vec<_> = ctx
+        .historical_references
+        .iter()
+        .filter(|r| r.relation == "repeated_allegation_deduplicated")
+        .collect();
+    assert_eq!(dup_refs.len(), 2);
+    assert_ne!(
+        dup_refs[0].lineage.as_ref().unwrap().event_id,
+        dup_refs[1].lineage.as_ref().unwrap().event_id
+    );
+}

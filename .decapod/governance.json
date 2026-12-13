@@ -130,6 +130,15 @@
         "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
+      "claim:claim-actor-autonomy-2193": {
+        "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
+        "proof_refs": [
+          "tests/health_autonomy_2193.rs",
+          "tests/unit/plugins/health_tests.rs"
+        ],
+        "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
+        "status": "open"
+      },
       "claim:claim-local-contention-2340": {
         "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
         "proof_refs": [
@@ -1439,6 +1448,11 @@
       "id": "cp-2147-reviews-v01850-docs-sync",
       "summary": "chore(govern): refresh canonical spec reviews and trajectory after v0.185.0 docs sync (#2147)",
       "input_digest": "sha256:f5a393c6201a4c2df233987ebb4dae77199e474061c8d4881e8e73261e020eca"
+    },
+    {
+      "id": "cp-2366-1905412e0f0b-reconcile",
+      "summary": "Reconcile accepted master for #2366 against accepted master 1905412e0f0b",
+      "input_digest": "sha256:c6addd9a29b65f2927301319a2a2d09ab72c581f26fbeb29827a04c74c4212ca"
     }
   ],
   "intents": {
