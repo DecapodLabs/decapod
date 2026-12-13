@@ -1480,6 +1480,11 @@
       "id": "ckpt-2405-reviews-2352",
       "summary": "Bind canonical spec reviews after #2352 merge (#2405)",
       "input_digest": "sha256:197ff2628f7b6ff24db318e0868c192949d0f958da581304d879053efd0b042f"
+    },
+    {
+      "id": "ckpt-2405-strip-symbols",
+      "summary": "Strip symbols on Linux Bazel decapod executable to keep setup custody artifact within 128 MiB cap (#2405)",
+      "input_digest": "sha256:9dc8001e7c63086ada202bbb77a012b8f20a73c5d65fd0f46751f8c5cc83f762"
     }
   ],
   "intents": {
