@@ -1515,6 +1515,11 @@
       "id": "ckpt-2405-merge-2358",
       "summary": "Merge origin/master (#2358) and refresh v0.190.0 spec attestations (#2405)",
       "input_digest": "sha256:f982b2468127eba06249ad7360d24cfe3132d9cebc71def41fe0956c02a24093"
+    },
+    {
+      "id": "ckpt-2405-reviews-2358",
+      "summary": "Bind canonical spec reviews after #2358 merge (#2405)",
+      "input_digest": "sha256:3917909f1fdb9af8329546644ea32f2f9f17cb36df8f9d2e6f101579a8dc80f3"
     }
   ],
   "intents": {
@@ -1559,33 +1564,33 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2405 producer-agnostic observation publication seam, durable obligation ledger, and agent.init/workspace_gc lifecycle hooks.",
-          "reviewed_code_fingerprint": "dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5",
-          "reviewed_diff_fingerprint": "908c528cda4572fa41be678610967083eeee64a9a42d0172c32a65576776255d",
-          "spec_material_hash": "f47655f6ac42b6adb765323fc51628adc688213a7166b615606f013f8c79fc00"
+          "reviewed_code_fingerprint": "cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58",
+          "reviewed_diff_fingerprint": "f44a057ff77437d900a7a33254f6b56551b525cbeb409e50c38d4b97b5df40d4",
+          "spec_material_hash": "72edff8a8f6020ba59cf18039c7739a569225d670ddb0005d8e3dc838afcae55"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2405 cloud projection CLI, RPC, config, and test contracts.",
-          "reviewed_code_fingerprint": "dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5",
-          "reviewed_diff_fingerprint": "908c528cda4572fa41be678610967083eeee64a9a42d0172c32a65576776255d",
-          "spec_material_hash": "9e591434504480c7b0db4f453db7a23f8cdd208dc805cc1b49873fa2ec541c4d"
+          "reviewed_code_fingerprint": "cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58",
+          "reviewed_diff_fingerprint": "f44a057ff77437d900a7a33254f6b56551b525cbeb409e50c38d4b97b5df40d4",
+          "spec_material_hash": "7aa5bb9230626912dc6ca37e7d638131ca9fd4fe8005a035aea67ce1c2ca81c4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Scoped #2405 observation publication CLI/RPC and recovery lifecycle documented in INTERFACES.md and ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5",
-          "reviewed_diff_fingerprint": "908c528cda4572fa41be678610967083eeee64a9a42d0172c32a65576776255d",
-          "spec_material_hash": "a359cb38c25e14e11be87e97d6a8716b36ab0cf88a16a39b1d9e4daf199319cd"
+          "reviewed_code_fingerprint": "cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58",
+          "reviewed_diff_fingerprint": "f44a057ff77437d900a7a33254f6b56551b525cbeb409e50c38d4b97b5df40d4",
+          "spec_material_hash": "35fdd5911fcc2b512adfa3abcd4a6ecef95e63893c638e262a4a530f6e86e436"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Scoped #2405 observation publication seam and Linux Bazel symbol stripping preserve security and Local zero-egress guarantees.",
-          "reviewed_code_fingerprint": "dfdcca46f62f88d8294273a4223fbc1caa080ae500bd4771f17ad3a008d81eb5",
-          "reviewed_diff_fingerprint": "908c528cda4572fa41be678610967083eeee64a9a42d0172c32a65576776255d",
-          "spec_material_hash": "00acc0b47dd992833709f8381e8b83c08e3d2b9e09497eff71a98eb3a5a6c3c6"
+          "reviewed_code_fingerprint": "cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58",
+          "reviewed_diff_fingerprint": "f44a057ff77437d900a7a33254f6b56551b525cbeb409e50c38d4b97b5df40d4",
+          "spec_material_hash": "6be0bef788b33e9caa9a8227e81364686efdc00142ad9971b58010b646b9c741"
         }
       ],
       "state": "APPROVED",
@@ -1596,7 +1601,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797178864Z"
+      "updated_at": "1797182491Z"
     },
     "trajectory": {
       "active_boundaries": [
