@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "fddec378994ac2d7f27b5a4df394a812b29206ca",
+    "accepted_commit": "e88cb205759148bc3bc3b164bce34321cba09968",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1356,6 +1356,7 @@
       "trajectory:e6b0bb96ddfbd405": "Preserve040d sourceCI lock failure and separate officialvalidator publicGithubCommitChecks403/reset1792449991. Actual anonymous publicBuildkite setup log confirms MODULE.bazel.lock stale because Cargo.toml packagingexclusion changed; prescribed repair is bazel mod deps --lockfile_mode=update. Installed officialHomebrewBazelisk1.29 afterreading officialformula/installerdocs, restored Homebrew developer modeoff. Run batch metadata regeneration only underrepositorypinnedBazel9.3, notmanualbuild/test orshadowpreflight; preserve dependencies, scientificgates and failedholdout. No native execution on040d is claimed. Newfullvalidation mustwaitreportedpublicAPIreset and bindcorrectedexactcandidate.",
       "trajectory:e75f5b9f6163b9ce": "the maintainers create the decapod Cachix cache and the CACHIX_AUTH_TOKEN secret; until then the publish step is skipped",
       "trajectory:e765d893d1533fc1": "Standalone integration targets are not automatically scheduled by the finite accepted CI recipe; include the three consumer regression modules in required cli_contracts.",
+      "trajectory:e7662254cbea1a72": "Hosted Postgres/Dactyl schema parity for idx_proof_events_claim_id remains separately coordinated outside this Local SQLite repository.",
       "trajectory:e8f66e34f627d476": "Direct Git transport unavailable in this container; exact remote source check pending",
       "trajectory:e99e15278c8de6ad": "User explicitly authorizes functional acceptance replacingresearchqualification, not fabricatedsuccess/accuracy. Fixedcasebytes97b4667e frozen before firstmodelrun, nofitting/threshold/model/calibration/tolerancechange. Actualcontractchecksrun beforeobservationconstruction; three meaningful positives, negative/uncertain/manipulated/declared-proof and failed/stale controls. Sharedproduction code andstrictfinalreducer rederiveoutcomes; oldstudiesfailures preserved. Issue1445andbroader1052/1069/1070/1398/1024updated; closeonlyfullyresolved1445. Sourceconfigreview0e9afdd8 unchanged8runargs; no newprereq/task/branch. Preserve originaltask/branch andfullfinalvalidationgates.",
       "trajectory:eb8e7d89645f7cab": "Historical source tests and benchmarks do not prove the new accepted-target integration.",
@@ -1370,115 +1371,236 @@
     }
   },
   "change": {
-    "id": "change_2147_1796935239",
-    "base_commit": "fddec378994ac2d7f27b5a4df394a812b29206ca",
+    "id": "change_01M9QP62FC6XKXW8YXFD6F1G92",
+    "base_commit": "e88cb205759148bc3bc3b164bce34321cba09968",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2147-controls-and-coverage": {
-      "statement": "Required safety-critical detectors (gatekeeper.safety, validation.publication_privacy) qualify their real traversal/matching path with synthetic known-bad positive and clean controls (cached across unchanged ruleset/version/coverage keys), record explicit checked/unchecked/excluded/unknown scope without leaking raw secrets, and fail closed on misconfigured roots, unexpectedly empty coverage, incomplete scope, failed controls, or interrupted execution.",
-      "falsifier": "A required detector passes readiness or returns Clean when given a misconfigured root, unexpectedly empty coverage, missing/unreadable files, failed positive control, interrupted run, or raw secret leakage in receipts.",
+    "claim:observation-publication-2405": {
+      "statement": "Admitted Cloud observation publication validates bounded revision-bound bundles locally, persists durable recovery obligations, guards merged-workspace retirement recoverability, verifies independent readback, and enforces zero egress on Local repositories.",
+      "falsifier": "Any Local repository performs network egress on cloud projection publish/recover, an invalid or tampered observation unit/readback is marked verified, or a merged observation-enabled Cloud workspace is retired without satisfied or durably recoverable obligation evidence.",
       "status": "supported",
       "proof_refs": [
-        "cargo test --locked --lib core::detector_qualification",
-        "cargo test --locked --lib core::gatekeeper",
-        "cargo test --locked --lib core::validation_runtime::publication_privacy",
-        "cargo test --locked --test security_guarantee_assurance_1964",
-        "decapod validate"
-      ]
-    },
-    "claim-2147-invalidation-and-findings": {
-      "statement": "Changed candidate identity or detector applicability withdraws stale acceptance while unchanged valid evidence remains usable, deterministic detector evidence remains distinct from advisory model review, and review findings retain rejected hypotheses while admitting independently scoped evidence-based challenges.",
-      "falsifier": "Stale detector evidence remains accepted after candidate head/tree/config or detector ruleset changes, or fresh model context alone overrides a rejected hypothesis or substitutes for deterministic detector proof.",
-      "status": "supported",
-      "proof_refs": [
-        "cargo test --locked --lib validation_report_apply_detector_evidence_blocks_false_clean_and_stale_2147",
-        "cargo test --locked --test security_guarantee_assurance_1964",
-        "decapod validate"
+        "tests/cloud_observation_2405.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2147-00-init",
-      "summary": "chore(govern): initialize plan, claims, and trajectory for #2147",
-      "input_digest": "sha256:ec3423cdb5795bc6e6eed3f4c2c813e82056f1f414678166d3d1403b15c9c776"
+      "id": "ckpt-2405-impl",
+      "summary": "Implement #2405 generic admitted observation publication CLI/RPC, durable obligation ledger, workspace retirement guard, agent.init accepted-head obligation hook, integration tests, and living specs",
+      "input_digest": "sha256:db379018fb0381d2ea4f586f2dcb28427cf276872a2c689ccc4ff2dc1d1bd66a"
     },
     {
-      "id": "cp-2147-final-reviews",
-      "summary": "chore(govern): record canonical spec reviews, supported claims, and trajectory evidence (#2147)",
-      "input_digest": "sha256:41d589e54fd0fb23321765310f425eb9799640e1aca172e1c23cf6f776a731c9"
+      "id": "ckpt-2405-reconcile",
+      "summary": "Reconcile Decapod proof profile digest and canonical spec reviews for #2405",
+      "input_digest": "sha256:8f83887b20782bee2f9c8fa241dd78293af30aaa896744caa046642105886dab"
     },
     {
-      "id": "cp-2147-bind-task",
-      "summary": "chore(govern): bind trajectory run to claimed task bugs_01m9gq9837cvddc5 (#2147)",
-      "input_digest": "sha256:0398b2779b2ea07c55592d1840e4d3f9cd454789fc64accab7fe6c42cb43e5ff"
+      "id": "ckpt-2405-v0189",
+      "summary": "Refresh 0.189.0 release projections and specs manifest for #2405",
+      "input_digest": "sha256:142ecfb410a3288b617e86c08e5d752175b081c3045f2dfff913a1468a268115"
     },
     {
-      "id": "cp-2147-final-docs-reviews",
-      "summary": "chore(govern): refresh canonical spec reviews and trajectory after docs sync (#2147)",
-      "input_digest": "sha256:c3b175fad25613fa55db1bd48374fed5dd82cb65d9952274651301c4749f1a54"
+      "id": "ckpt-2405-claim",
+      "summary": "Record falsifiable #2405 observation publication claim in .decapod/governance.json",
+      "input_digest": "sha256:efb246c476c26b45388029646b8b7eefbb864ebe6997821684f7b932fd971bb7"
     },
     {
-      "id": "cp-2147-merge-cb09046fc",
-      "summary": "chore(merge): reconcile with origin/master cb09046fc (v0.184.0) (#2147)",
-      "input_digest": "sha256:1e0ef182b05097f0079dc1775f7ad97002481e3d002c3ab1d675bd0179000bc5"
+      "id": "ckpt-2405-merge-master",
+      "summary": "Reconcile origin/master (#2362), record supported #2405 claim, refresh specs, and run GitHub Actions validation",
+      "input_digest": "sha256:f60d98ee2d6379c9a8167c7d54e045a9b6039cc8cd096278ae498b9aadaf104f"
     },
     {
-      "id": "cp-2147-reviews-cb09046fc",
-      "summary": "chore(govern): refresh canonical spec reviews after origin/master cb09046fc merge (#2147)",
-      "input_digest": "sha256:c03500cad12e091cde2c7cb11dcec06de8b7d9fdba1a170f661507a21397de71"
+      "id": "ckpt-2405-docs-and-reviews",
+      "summary": "Regenerate docs/agent/command-contracts.md and bind canonical spec reviews to final post-merge diff (#2405)",
+      "input_digest": "sha256:06f87e08f3152bafa241230b27273653cacd4745c80e93667486781403deb6d7"
     },
     {
-      "id": "cp-2147-reviews-v01840",
-      "summary": "chore(govern): refresh canonical spec reviews for Decapod v0.184.0 projections (#2147)",
-      "input_digest": "sha256:abc60eb0c86ac255ff9d3b7798ca3a5eef3f539a282b7691035523f652b10e9c"
+      "id": "ckpt-2405-bind-reviews",
+      "summary": "Bind canonical spec reviews to committed docs/agent/command-contracts.md diff (#2405)",
+      "input_digest": "sha256:6ad660264c2eb1772f4aaa764f96630fe0b6ac4107bde15a750a5c1a7b891ea4"
     },
     {
-      "id": "cp-2147-merge-8fd6a0de1",
-      "summary": "chore(merge): reconcile with origin/master 8fd6a0de1 (v0.185.0) (#2147)",
-      "input_digest": "sha256:c19ba6576c1e30f9abaf7ab490438922d487d91bfe14f39b588c4e6c06f1d7b2"
+      "id": "ckpt-2405-merge-0190",
+      "summary": "Reconcile origin/master v0.190.0 release commit (#2405)",
+      "input_digest": "sha256:e784e16fcd8d96d9394535fe0cd1fcc2f1cac7296722228929290675907f4569"
     },
     {
-      "id": "cp-2147-reviews-v01850",
-      "summary": "chore(govern): refresh canonical spec reviews for Decapod v0.185.0 after 8fd6a0de1 merge (#2147)",
-      "input_digest": "sha256:95ec5ca2b3d4bb6fc8a254afbc0ed87f242002caa5550d99db532ab3ec07d399"
+      "id": "ckpt-2405-reviews-0190",
+      "summary": "Bind canonical spec reviews after v0.190.0 merge (#2405)",
+      "input_digest": "sha256:8795d672ed7d51c8e40c3b50d8c064f7c6ffa23edea81f4bed697f0c1b9979a3"
     },
     {
-      "id": "cp-2147-reviews-v01850-docs-sync",
-      "summary": "chore(govern): refresh canonical spec reviews and trajectory after v0.185.0 docs sync (#2147)",
-      "input_digest": "sha256:f5a393c6201a4c2df233987ebb4dae77199e474061c8d4881e8e73261e020eca"
+      "id": "ckpt-2405-digest-0190",
+      "summary": "Reconcile reviewed_sources_digest for v0.190.0 release merge (#2405)",
+      "input_digest": "sha256:81f4a9b138bb1b58b680e4b772d3954dc33998f791b5d4fb4303aa6443f2ad2f"
     },
     {
-      "id": "cp-2366-1905412e0f0b-reconcile",
-      "summary": "Reconcile accepted master for #2366 against accepted master 1905412e0f0b",
-      "input_digest": "sha256:c6addd9a29b65f2927301319a2a2d09ab72c581f26fbeb29827a04c74c4212ca"
+      "id": "ckpt-2405-reviews-0190-final",
+      "summary": "Bind canonical spec reviews to final reconciled diff (#2405)",
+      "input_digest": "sha256:e848cf85aa324c1b1758e56f9170bc8a14d4c64b4dacef9a44cdb2dc0e20d1d6"
     },
     {
-      "id": "cp-2366-1905412e0f0b-bind-specs",
-      "summary": "Bind reviewed specifications for #2366 against accepted master 1905412e0f0b",
-      "input_digest": "sha256:0b0b956fc1f880468b47fd749dbc2dc56d853b99771e69e9173ad540a38e2cee"
+      "id": "ckpt-2405-manifest-0190",
+      "summary": "Refresh managed specs manifest to Decapod v0.190.0 (#2405)",
+      "input_digest": "sha256:f61ef42165dabd4efb00561da08e8d4c717c58609da0be7110dc8047b9a9a1f2"
+    },
+    {
+      "id": "ckpt-2405-reviews-0190-manifest",
+      "summary": "Bind canonical spec reviews after v0.190.0 manifest refresh (#2405)",
+      "input_digest": "sha256:6808dfce8079661339de1dd596fa46310141b34e5f4245c93e0f9738960fd9d9"
+    },
+    {
+      "id": "ckpt-2405-dockerfile-0190",
+      "summary": "Refresh managed Dockerfile.decapod pin to Decapod v0.190.0 (#2405)",
+      "input_digest": "sha256:ec77e567b44ac12e5176cf660f26201d2ff791a7dc30ae2cd4923997431ae9e8"
+    },
+    {
+      "id": "ckpt-2405-reviews-0190-final2",
+      "summary": "Bind canonical spec reviews after v0.190.0 Dockerfile refresh (#2405)",
+      "input_digest": "sha256:71f48c5eb90127e56805a2c9d28321fa62b7ccd96f3e4b467719de63af5fca46"
+    },
+    {
+      "id": "ckpt-2405-merge-2351",
+      "summary": "Merge origin/master (#2351) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:d17a28038422541512f560ce30c569091895a32afe5297c6746212ff6ea7298a"
+    },
+    {
+      "id": "ckpt-2405-reviews-2351",
+      "summary": "Bind canonical spec reviews after #2351 merge (#2405)",
+      "input_digest": "sha256:2698a150fb6887a5c19bce17337ef17420681775eaa680e28e01825fcf2cda46"
+    },
+    {
+      "id": "ckpt-2405-merge-2352",
+      "summary": "Merge origin/master (#2352) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:467608fa2fb508ac06fb0230aea1f0037c04ba001742229e2d45723f579f3835"
+    },
+    {
+      "id": "ckpt-2405-reviews-2352",
+      "summary": "Bind canonical spec reviews after #2352 merge (#2405)",
+      "input_digest": "sha256:197ff2628f7b6ff24db318e0868c192949d0f958da581304d879053efd0b042f"
+    },
+    {
+      "id": "ckpt-2405-strip-symbols",
+      "summary": "Strip symbols on Linux Bazel decapod executable to keep setup custody artifact within 128 MiB cap (#2405)",
+      "input_digest": "sha256:9dc8001e7c63086ada202bbb77a012b8f20a73c5d65fd0f46751f8c5cc83f762"
+    },
+    {
+      "id": "ckpt-2405-reviews-strip",
+      "summary": "Bind canonical spec reviews after Bazel symbol-strip fix (#2405)",
+      "input_digest": "sha256:9a9c63dd016caea8e5ebfd7f656f734ee957dbcd18da7c6e9997ef03beb6530e"
+    },
+    {
+      "id": "ckpt-2405-merge-2357",
+      "summary": "Merge origin/master (#2357) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:40e1ed917a55a074c3a0fbd9051f2b7753ec63801069375e8a65f68516e62feb"
+    },
+    {
+      "id": "ckpt-2405-reviews-2357",
+      "summary": "Bind canonical spec reviews after #2357 merge (#2405)",
+      "input_digest": "sha256:c19a1e852a6b2c551dae6f360b1bf06531da61105cf2991081c9038273b43c88"
+    },
+    {
+      "id": "ckpt-2405-docs-sync-2357",
+      "summary": "Sync docs/agent/command-contracts.md after #2357 merge (#2405)",
+      "input_digest": "sha256:a10789fe72c2b777f0e9e2cdc9a29060c420d0b66e1f63bfd42edd2305372f95"
+    },
+    {
+      "id": "ckpt-2405-reviews-docs-2357",
+      "summary": "Bind canonical spec reviews after #2357 docs sync (#2405)",
+      "input_digest": "sha256:12825a326d367a49206740bb7ad368b25efcf72a24d76df67b9f84c8d41d01a5"
+    },
+    {
+      "id": "ckpt-2405-merge-2358",
+      "summary": "Merge origin/master (#2358) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:f982b2468127eba06249ad7360d24cfe3132d9cebc71def41fe0956c02a24093"
+    },
+    {
+      "id": "ckpt-2405-reviews-2358",
+      "summary": "Bind canonical spec reviews after #2358 merge (#2405)",
+      "input_digest": "sha256:3917909f1fdb9af8329546644ea32f2f9f17cb36df8f9d2e6f101579a8dc80f3"
+    },
+    {
+      "id": "ckpt-2405-merge-2360",
+      "summary": "Merge origin/master (#2360) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:46a8142517248ec29aeb125cda79b8ddcde428bc21e6bf9151fca95003ed40ad"
+    },
+    {
+      "id": "ckpt-2405-reviews-2360",
+      "summary": "Bind canonical spec reviews after #2360 merge (#2405)",
+      "input_digest": "sha256:eb1a8d411f9baa2fbd0e6815708bb07eb3504c277e5c14d880ec0e236cc95598"
+    },
+    {
+      "id": "ckpt-2405-merge-2353",
+      "summary": "Merge origin/master (#2353) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:ce429545bb6e0fbfe2662f846873337cff12349b481a30f8f5fd4df2331707b8"
+    },
+    {
+      "id": "ckpt-2405-reviews-2353",
+      "summary": "Bind canonical spec reviews after #2353 merge (#2405)",
+      "input_digest": "sha256:6f74cb49a5681bcf0d2b4721b68833ed21506bd9cdd65114db50a5c6afcbf872"
+    },
+    {
+      "id": "ckpt-2405-merge-v0191",
+      "summary": "Reconcile origin/master v0.191.0, reviewed_sources_digest, and v0.191.0 projections (#2405)",
+      "input_digest": "sha256:76cd9bb8c097a48a72992bfd90433d8323ecd5592b3955a79e50e496fe013214"
+    },
+    {
+      "id": "ckpt-2405-reviews-v0191",
+      "summary": "Bind canonical spec reviews after v0.191.0 reconciliation (#2405)",
+      "input_digest": "sha256:c5d6b53ea1669fc8ea11cf5162d798959d186ed6623f4fc4165b509b25e8364a"
+    },
+    {
+      "id": "ckpt-2405-merge-2383",
+      "summary": "Merge origin/master (#2383) and refresh v0.191.0 spec attestations (#2405)",
+      "input_digest": "sha256:8538bc444a6b0b3ed3c33e525e73da4cedf1d0e757f49e5d2948d8b4cc04232d"
+    },
+    {
+      "id": "ckpt-2405-reviews-2383",
+      "summary": "Bind canonical spec reviews after #2383 merge (#2405)",
+      "input_digest": "sha256:6a152732a9df01550d69ef4e40f8901dde860db8f11440f840fc168c473b12dd"
+    },
+    {
+      "id": "ckpt-2405-merge-2384",
+      "summary": "Merge origin/master (#2384) and refresh v0.191.0 spec attestations (#2405)",
+      "input_digest": "sha256:201aa7a5b5cfcc78cf57b0ea0de954399ca5589e9c812b8a221615b8f104ca2b"
+    },
+    {
+      "id": "ckpt-2405-reviews-2384",
+      "summary": "Bind canonical spec reviews after #2384 merge (#2405)",
+      "input_digest": "sha256:e78e1dc5f0dbf5c29969f2ee23c94c0db3235acd894eb0bb006809e785d35a6d"
+    },
+    {
+      "id": "ckpt-2405-merge-2366",
+      "summary": "Merge origin/master (#2366) and refresh v0.191.0 spec attestations (#2405)",
+      "input_digest": "sha256:3d069b7be2f689a6a7c000e435190fce80da15d513bf94e2e60ff898c3833ad9"
+    },
+    {
+      "id": "ckpt-2405-reviews-2366",
+      "summary": "Bind canonical spec reviews after #2366 merge (#2405)",
+      "input_digest": "sha256:7c76b47a361e6110447f1970f2ae0f0b57417c4fe6db8789799342cc9f449354"
     }
   ],
   "intents": {
-    "intent:run_2147_1796935287": {
+    "intent:change_01M9QP62FC6XKXW8YXFD6F1G92": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Isolated worktree only; no new tests/*.rs files; zero raw secrets in receipts/logs; strict 1-file-per-commit checkpoint history."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_2147_1796935287",
+      "id": "intent:change_01M9QP62FC6XKXW8YXFD6F1G92",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify required detectors with positive controls and explicit observed coverage (#2147)",
-      "refined_intent": "Implement reusable required-detector qualification (positive/clean controls with cache reuse), explicit checked/unchecked/excluded/unknown scope accounting, fail-closed readiness enforcement, and privacy-safe review finding / rejected-hypothesis tracking across gatekeeper, publication_privacy, validation_runtime, and observe.validation_plan (#2147).",
+      "raw_intent": "Implement recoverable revision-bound observation publication seam and post-merge lifecycle obligation (#2405)",
+      "refined_intent": "Implement recoverable revision-bound observation publication seam and post-merge lifecycle obligation (#2405)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1491,7 +1613,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement reusable required-detector qualification (known-bad positive and clean controls with scoped cache reuse), explicit checked/unchecked/excluded/unknown scope accounting, fail-closed readiness enforcement against false-clean or stale detector outputs, and privacy-safe review finding and rejected-hypothesis retention across gatekeeper, publication_privacy, validation_runtime, and observe.validation_plan (#2147).",
+      "intent": "Add generic versioned observation publication CLI/RPC/capability surfaces (decapod cloud projection publish/status/recover/readback), durable revision-bound obligation ledger, automatic post-merge recording and workspace retirement recovery guard, and zero-egress Local enforcement.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1501,262 +1623,89 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2366 before and after integration with 1905412e0f0b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "6365e07525f37dd7b43c597338aea1ed34560dff75bb2d29f38218f0d8330686",
-          "reviewed_diff_fingerprint": "9ad231c134041ae8845620c7e89ce33d427ccc11cb44c19ca50338f2acb3f201",
-          "spec_material_hash": "d0d77385cf4aa6d8678231db393c12f83e03cd79c1e6d36cf95e4e78d729684f"
+          "reason": "Documented #2405 producer-agnostic observation publication seam, durable obligation ledger, and agent.init/workspace_gc lifecycle hooks.",
+          "reviewed_code_fingerprint": "69e9bd278350dc9ee1e48b6e9b9c0f30d6ad35f852a4a33a5dbcf1fbf6769463",
+          "reviewed_diff_fingerprint": "fe50610b0f4d101e36eef71b821921acd7518fc61ba0d0da670775fb7830bb6a",
+          "spec_material_hash": "086f299a24cd67fb684ed42a51417842d0a93743fc1c7d52f97f8e14039570ba"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2366 before and after integration with 1905412e0f0b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "6365e07525f37dd7b43c597338aea1ed34560dff75bb2d29f38218f0d8330686",
-          "reviewed_diff_fingerprint": "9ad231c134041ae8845620c7e89ce33d427ccc11cb44c19ca50338f2acb3f201",
-          "spec_material_hash": "2a200a778e25820b9a4b3176a221c1b59fd3e7e38b7ca2367f924b3aef802cc3"
+          "reason": "Documented #2405 cloud projection CLI, RPC, config, and test contracts.",
+          "reviewed_code_fingerprint": "69e9bd278350dc9ee1e48b6e9b9c0f30d6ad35f852a4a33a5dbcf1fbf6769463",
+          "reviewed_diff_fingerprint": "fe50610b0f4d101e36eef71b821921acd7518fc61ba0d0da670775fb7830bb6a",
+          "spec_material_hash": "483497cbcb4132ec1112c308590c925d1a6f339d6ac402dcde1104b2d370da43"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2366 before and after integration with 1905412e0f0b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "6365e07525f37dd7b43c597338aea1ed34560dff75bb2d29f38218f0d8330686",
-          "reviewed_diff_fingerprint": "9ad231c134041ae8845620c7e89ce33d427ccc11cb44c19ca50338f2acb3f201",
+          "reason": "Scoped #2405 observation publication CLI/RPC and recovery lifecycle documented in INTERFACES.md and ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "69e9bd278350dc9ee1e48b6e9b9c0f30d6ad35f852a4a33a5dbcf1fbf6769463",
+          "reviewed_diff_fingerprint": "fe50610b0f4d101e36eef71b821921acd7518fc61ba0d0da670775fb7830bb6a",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2366 before and after integration with 1905412e0f0b. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "6365e07525f37dd7b43c597338aea1ed34560dff75bb2d29f38218f0d8330686",
-          "reviewed_diff_fingerprint": "9ad231c134041ae8845620c7e89ce33d427ccc11cb44c19ca50338f2acb3f201",
+          "reason": "Scoped #2405 observation publication seam and Linux Bazel symbol stripping preserve security and Local zero-egress guarantees.",
+          "reviewed_code_fingerprint": "69e9bd278350dc9ee1e48b6e9b9c0f30d6ad35f852a4a33a5dbcf1fbf6769463",
+          "reviewed_diff_fingerprint": "fe50610b0f4d101e36eef71b821921acd7518fc61ba0d0da670775fb7830bb6a",
           "spec_material_hash": "974e739c9e089827d61565d78b32122cb77386ef12aa7583253b70bb6f346f10"
         }
       ],
-      "state": "EXECUTING",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify required detectors with positive controls and explicit observed coverage (#2147)",
+      "title": "Implement recoverable revision-bound observation publication seam and post-merge lifecycle obligation (#2405)",
       "todo_ids": [
-        "bugs_01m9gq9837cvddc5"
+        "feat_01m9qnxek7aqq6jp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797199082Z"
+      "updated_at": "1797202252Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Isolated worktree only; no new tests/*.rs files; zero raw secrets in receipts/logs; strict 1-file-per-commit checkpoint history."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4fef6fa4a34ecb20916f9a355fbc0e1b607b366402f2db68045ab5b9c2f0abf2",
-      "checks": [
-        {
-          "name": "cargo_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "core_detector_qualification_5",
-          "status": "passed"
-        },
-        {
-          "name": "core_gatekeeper_81",
-          "status": "passed"
-        },
-        {
-          "name": "docs_build_sync",
-          "status": "passed"
-        },
-        {
-          "name": "docs_build_v01850",
-          "status": "passed"
-        },
-        {
-          "name": "observability_projections_11",
-          "status": "passed"
-        },
-        {
-          "name": "publication_privacy_4",
-          "status": "passed"
-        },
-        {
-          "name": "security_guarantee_assurance_2147",
-          "status": "passed"
-        },
-        {
-          "name": "validation_runtime_detector_2147",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:64cbfca2b9eac5e522b75656dfe85fb0938c8710431626713eb1ebb91e2c1372",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_2147_1796935287",
+            "intent_id": "intent:change_01M9QP62FC6XKXW8YXFD6F1G92",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_2147_1796935287",
+            "intent_id": "intent:change_01M9QP62FC6XKXW8YXFD6F1G92",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:run_2147_1796935287",
-            "event_id": "event:4",
-            "intent_id": "intent:run_2147_1796935287",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:run_2147_1796935287",
-            "event_id": "event:5",
-            "intent_id": "intent:run_2147_1796935287",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:run_2147_1796935287",
-            "event_id": "event:6",
-            "intent_id": "intent:run_2147_1796935287",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:run_2147_1796935287",
-            "event_id": "event:7",
-            "intent_id": "intent:run_2147_1796935287",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "run_2147_1796935287": {
-            "evidence_only": true,
-            "id": "run_2147_1796935287",
-            "intent_id": "intent:run_2147_1796935287",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/gatekeeper.rs",
-                  "src/decapod/core/validation_runtime/publication_privacy.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/observability_projections/validation_plan.rs",
-                  "tests/security_guarantee_assurance_1964.rs"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/detector_qualification.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/gatekeeper.rs",
-                  "src/decapod/core/validation_runtime/publication_privacy.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/observability_projections/validation_plan.rs",
-                  "src/decapod/core/observability_projections.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "tests/security_guarantee_assurance_1964.rs"
-                ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy",
-                  "core_detector_qualification_5",
-                  "core_gatekeeper_81",
-                  "publication_privacy_4",
-                  "validation_runtime_detector_2147",
-                  "observability_projections_11",
-                  "security_guarantee_assurance_2147"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "docs/agent/config-schema.md"
-                ],
-                "proof_refs": [
-                  "docs_build_sync"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "docs/agent/config-schema.md",
-                  "docs_build_v01850"
-                ],
-                "proof_refs": [
-                  "docs_build_v01850"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
-      "evidence": [
-        "docs_build_v01850"
-      ],
-      "inspected_files": [
-        "src/decapod/core/gatekeeper.rs",
-        "src/decapod/core/observability_projections/validation_plan.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/validation_runtime/publication_privacy.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ],
-      "intent_id": "intent:run_2147_1796935287",
-      "modified_files": [
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/detector_qualification.rs",
-        "src/decapod/core/gatekeeper.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/observability_projections.rs",
-        "src/decapod/core/observability_projections/validation_plan.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/validation_runtime/publication_privacy.rs",
-        "src/decapod/lib.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+      "destination": "pull request",
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9QP62FC6XKXW8YXFD6F1G92",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "run_2147_1796935287",
+      "run_id": "branch_01M9QP62MFRKTCE4A2BWM0041D",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9gq9837cvddc5",
+      "task_id": "feat_01m9qnxek7aqq6jp",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

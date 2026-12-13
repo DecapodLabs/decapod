@@ -1,3 +1,13 @@
+## Generic Admitted Observation Publication & Durable Recovery Lifecycle (#2405)
+
+- **Core observation publication & obligation ledger (`src/decapod/core/cloud_observation.rs`, exported from `src/decapod/core/mod.rs`)**:
+  - Enforces a clean producer-agnostic seam: external read-only producers emit a bounded composable bundle (`ObservationBundleV1` / `ObservationUnitV1`), Decapod validates schema/ordering/bounds/SHA-256 `content_digest` via `parse_and_validate_bundle` before any network call, publishes through `ObservationControlTransport` (`DactylObservationTransport` over Dactyl authenticated control RPCs `propodus_structural_projection_publish_v1` and `propodus_structural_projection_read_v1`), and verifies independent persisted readback (`commit_sha`, `tree_sha`, `unit_kind`, `unit_key`, `content_digest`).
+  - Persists durable machine-local obligation state atomically (`ObservationObligationLedger` at `.decapod/data/maintenance/observation-obligations.json`) distinguishing `Required`, `InFlight`, `PublishedUnverified`, `Verified`, `Unknown`, `Failed`, and `Recovered` without fabricating verification when transport outcomes are ambiguous or readback is unsupported/unavailable.
+  - Strictly preserves Local-backend zero-egress guarantees: `is_cloud == false` refuses remote publication and recovery with `OBSERVATION_LOCAL_BACKEND_DENIED` before constructing any connector or executing network I/O.
+- **Enforceable lifecycle hooks (`src/decapod/lib.rs`, `src/decapod/core/workspace_gc.rs`)**:
+  - `handle_agent_init` records an accepted-head obligation via `record_accepted_revision_obligation` whenever `backend == cloud` and `[repo.observation_publication].enabled == true` so newly merged accepted revisions enter the durable ledger automatically across agent invocations and context resets.
+  - `workspace_gc` invokes `verify_workspace_retirement_observation_recoverable` before reclaiming merged workspaces on observation-enabled Cloud repositories, ensuring merged accepted commits are either already verified or durably recorded in the obligation ledger for fresh-process `recover_pending_obligations` via `run_configured_producer` (bounded process execution via `BoundedCommand`).
+
 ## Independent Deterministic Verification Lane, Provider Pilots, and Common Typed Evidence Bridges (#2380, #2381, #2382)
 
 - **Core verification lane & 6-class non-collapsing assurance taxonomy (`src/decapod/core/deterministic_verification.rs`, wired in `src/decapod/core/mod.rs`)**: Establishes `VERIFICATION_LANE_SCHEMA` (`"decapod.verification-lane.v1"`) as an explicitly invoked, local-first capability strictly orthogonal to `decapod validate`, `decapod init`, release readiness, and required proof profiles. Preserves six non-collapsing assurance classes in `VerificationAssuranceClass`: `MachineCheckedTheorem` (conditional on accepted specification and TCB audit; `is_universal_proof_unconditional: false`), `BoundedDeterministicExploration` (measured coverage with no counterexample within declared bounds; explicitly not a universal proof), `ObservedCounterexample` (minimized and deterministically replayable trace), `IncompleteOrUnsupported`, `InfrastructureOrCheckerFailure`, and `StaleOrInapplicable`.
@@ -2727,7 +2737,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (174): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+158 more)
+- Core modules (175): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+159 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2736,8 +2746,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6365e07525f37dd7b43c597338aea1ed34560dff75bb2d29f38218f0d8330686`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (314 files), `tests/` (323 files)
+- Repository signal fingerprint: `69e9bd278350dc9ee1e48b6e9b9c0f30d6ad35f852a4a33a5dbcf1fbf6769463`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (315 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
