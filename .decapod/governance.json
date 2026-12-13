@@ -1384,6 +1384,11 @@
       "id": "cp-2400-dockerfile-v0189",
       "summary": "Restore v0.189.0 managed Dockerfile pin and refresh spec manifest for #2400",
       "input_digest": "sha256:249ea572da77f5438fa74a97580b477b1f33eb51938f5e019ddda2e0b5c81ba0"
+    },
+    {
+      "id": "cp-2400-config-v0189",
+      "summary": "chore(config): reconcile reviewed_sources_digest for v0.189.0 (#2400)",
+      "input_digest": "sha256:769610a7b3653b3d9ff66f0b99b4ffdeea3b06dc2edda658b42e2ca68e4deddd"
     }
   ],
   "intents": {
