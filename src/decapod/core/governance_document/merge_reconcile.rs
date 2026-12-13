@@ -12,6 +12,27 @@ use crate::core::trajectory::{
 use crate::plan_governance::{GovernedPlan, SpecReview};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Read-only preflight for merging `.decapod/governance.json` between two
+/// immutable Git commits (`head` and `merge_head`) without writing to disk or
+/// requiring an active `MERGE_HEAD`.
+pub(crate) fn preview_reconcile_merge(
+    root: &Path,
+    head: &str,
+    merge_head: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    crate::core::entrypoint_integrity::ensure_ungrafted(root)
+        .map_err(|error| invalid(format!("GOVERNANCE_GIT_PROOF_UNAVAILABLE: {error}")))?;
+    let head = immutable_archive_git(
+        root,
+        &["rev-parse", "--verify", &format!("{head}^{{commit}}")],
+    )?;
+    let merge_head = immutable_archive_git(
+        root,
+        &["rev-parse", "--verify", &format!("{merge_head}^{{commit}}")],
+    )?;
+    compute_reconciled_merge(root, &head, &merge_head)
+}
+
 /// Reconcile an in-progress Git merge of `.decapod/governance.json` from
 /// immutable parent commits (`HEAD` and `MERGE_HEAD`).
 pub fn reconcile_merge(root: &Path) -> Result<GovernanceDocument, DecapodError> {
@@ -27,55 +48,64 @@ pub fn reconcile_merge(root: &Path) -> Result<GovernanceDocument, DecapodError> 
             })?;
         let head = immutable_archive_git(root, &["rev-parse", "--verify", "HEAD^{commit}"])?;
 
-        let ours_doc = committed_governance(root, &head)?;
-        let theirs_doc = committed_governance(root, &merge_head)?;
-        let base_doc = resolve_merge_base_governance(root, &head, &merge_head)?;
-
-        let mut reconciled = match (ours_doc, theirs_doc, base_doc) {
-            (None, None, _) => {
-                return Err(invalid(
-                    "GOVERNANCE_MERGE_NO_DOCUMENT: neither HEAD nor MERGE_HEAD contains a governance document",
-                ));
-            }
-            (Some(ours), None, Some(_)) => {
-                if ours.change.is_some() {
-                    return Err(invalid(
-                        "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: incoming merge deleted tracked governance while active workstream exists",
-                    ));
-                }
-                ours
-            }
-            (Some(ours), None, None) => ours,
-            (None, Some(_), Some(_)) => {
-                return Err(invalid(
-                    "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch deleted tracked governance while incoming branch retains it",
-                ));
-            }
-            (None, Some(mut theirs), None) => {
-                if theirs.change.is_some()
-                    && !is_accepted_on_target(
-                        root,
-                        &merge_head,
-                        theirs.change.as_ref().map(|c| c.target_base.as_str()),
-                    )
-                {
-                    return Err(invalid(
-                        "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch has no governance record while incoming branch carries an unaccepted workstream",
-                    ));
-                }
-                theirs.sections.remove("validation");
-                theirs
-            }
-            (Some(ours), Some(theirs), base) => {
-                reconcile_pair(root, &head, &merge_head, ours, theirs, base)?
-            }
-        };
-
-        prune_epochs(&mut reconciled)?;
-        validate_document(&reconciled)?;
+        let reconciled = compute_reconciled_merge(root, &head, &merge_head)?;
         save(root, &reconciled)?;
         Ok(reconciled)
     })
+}
+
+fn compute_reconciled_merge(
+    root: &Path,
+    head: &str,
+    merge_head: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    let ours_doc = committed_governance(root, head)?;
+    let theirs_doc = committed_governance(root, merge_head)?;
+    let base_doc = resolve_merge_base_governance(root, head, merge_head)?;
+
+    let mut reconciled = match (ours_doc, theirs_doc, base_doc) {
+        (None, None, _) => {
+            return Err(invalid(
+                "GOVERNANCE_MERGE_NO_DOCUMENT: neither HEAD nor MERGE_HEAD contains a governance document",
+            ));
+        }
+        (Some(ours), None, Some(_)) => {
+            if ours.change.is_some() {
+                return Err(invalid(
+                    "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: incoming merge deleted tracked governance while active workstream exists",
+                ));
+            }
+            ours
+        }
+        (Some(ours), None, None) => ours,
+        (None, Some(_), Some(_)) => {
+            return Err(invalid(
+                "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch deleted tracked governance while incoming branch retains it",
+            ));
+        }
+        (None, Some(mut theirs), None) => {
+            if theirs.change.is_some()
+                && !is_accepted_on_target(
+                    root,
+                    merge_head,
+                    theirs.change.as_ref().map(|c| c.target_base.as_str()),
+                )
+            {
+                return Err(invalid(
+                    "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch has no governance record while incoming branch carries an unaccepted workstream",
+                ));
+            }
+            theirs.sections.remove("validation");
+            theirs
+        }
+        (Some(ours), Some(theirs), base) => {
+            reconcile_pair(root, head, merge_head, ours, theirs, base)?
+        }
+    };
+
+    prune_epochs(&mut reconciled)?;
+    validate_document(&reconciled)?;
+    Ok(reconciled)
 }
 
 fn committed_governance(
