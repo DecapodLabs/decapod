@@ -40,6 +40,16 @@
 - **Repository scope & read-only custody boundary (`src/decapod/plugins/health.rs`, `src/decapod/lib.rs`)**: `health.inspect` and `health.list` (CLI, stdin/`--op` RPC, and HTTP RPC) dispatch before startup migrations and session/worktree writes, open `.decapod/data/decapod.db` strictly with `AccessMode::ReadOnly`, validate optional `scope` against `"repository"`, `compute_repo_id(project_root)`, or `repository_scope.stable_id` (`scope:<stable_id>`), and reject foreign, malformed, or path-traversal scopes fail-closed with `HEALTH_INSPECTION_SCOPE_DENIED` without mutating storage.
 - **Poisoned-cache resistance & Cloud fail-closed isolation**: Advisory `health_cache` rows are never read or refreshed during inspection (dropped or poisoned `health_cache` cannot forge `VERIFIED` state), inspection outputs explicitly declare `authoritative_readiness: false`, and Cloud projects fail closed with `HEALTH_INSPECTION_CLOUD_UNSUPPORTED` before opening any retained Local SQLite store.
 
+## Single-Shot Lifecycle Boundary Non-Bypass & Non-Authority Invariants (#2273)
+
+- **Pre-dispatch prompt safety & zero trust from host labels (`src/decapod/core/interop/native_boundary.rs`)**:
+  - `Boundary::BeginRun` executes `agent_eval::evaluate_prompt` in-process before spawning any kernel subprocess; blocked prompts return immediately with `kernel_execution_blocked = Some(true)` and zero `agent.init` / `context.resolve` dispatch.
+  - `host_administered_duties` accepts only an explicit allowlist of mechanical Decapod ceremony duties (`ALLOWED_HOST_ADMINISTERED_DUTIES`), failing closed on unknown or authority-claiming labels (`NATIVE_BOUNDARY_UNSUPPORTED_HOST_DUTY`) and recording `grants_trust = false`, `grants_approval = false`, `waives_per_effect_admission = false`, and `per_effect_admission_still_required = true`.
+- **Delegated gate preservation, secret rejection, and canonical proof truth (`native_boundary.rs`)**:
+  - `invoke_kernel` removes `DECAPOD_VALIDATE_SKIP_GIT_GATES` and `DECAPOD_VALIDATE_SKIP_TOOLING_GATES` before invoking delegated commands so host process environments cannot bypass `enforce_worktree_requirement`, `todo::check_authoring` actor-custody conflict checks, or validation gates.
+  - `Boundary::RecordEvidence` rejects secret-bearing inputs (`trace::redact_string` and `db_maintenance::redact_secrets`), path traversal, absolute paths, flag prefixes, invalid check syntax, and over-budget batches fail-closed, tags every recorded entry `host_reported_evidence; not independently verified completion`, and never emits `--completion-claim` or `--bypass-validation`.
+  - `Boundary::Finalize` never waives per-effect admission or fabricates independent proof (`per_effect_admission_bypassed = false`, `proof_fabricated = false`) and refuses `publication_ready = true` or `merge_authorized = true` unless `evaluate_canonical_validation_truth` confirms passing exit code `0`, non-partial full-readiness scope, empty `readiness.blockers`, and (for merge) `forge_admitted == true`.
+
 ## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
 
 - **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
@@ -1832,7 +1842,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796`
+- Repository signal fingerprint: `d9cf3b053d1e58a63e64b805d6c6298aea506632a85b45ed244805c1dd194081`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
