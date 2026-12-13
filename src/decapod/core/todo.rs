@@ -8652,15 +8652,24 @@ fn cloud_todo_diagnostic_with_auth(
     kind: cloud_todo_operation::FailureKind,
     auth: &error::CloudAuthDiagnostic,
 ) -> CloudTodoDiagnostic {
+    let safe_auth = auth.clone().sanitized();
     let mut diagnostic = CloudTodoDiagnostic::new(operation, status, kind);
-    if auth.status == crate::core::error::CloudAuthStatus::OnboardingPending {
-        diagnostic.authorization_url = auth.authorization_url.clone();
+    if matches!(
+        safe_auth.status,
+        crate::core::error::CloudAuthStatus::OnboardingPending
+            | crate::core::error::CloudAuthStatus::MfaRequired
+    ) {
+        diagnostic.authorization_url = safe_auth.authorization_url.clone();
     }
-    diagnostic.enrollment_url = auth.enrollment_url.clone();
+    diagnostic.enrollment_url = safe_auth.enrollment_url.clone();
     // Auth message/recovery text can contain private adapter
     // details. Only explicit validated handoff fields cross
     // into the public task receipt; guidance stays fixed.
-    diagnostic.next_action = match auth.status {
+    diagnostic.next_action = match safe_auth.status {
+        crate::core::error::CloudAuthStatus::MfaRequired => format!(
+            "Agent: share authorization_url with the user so they can complete authenticator setup or MFA verification in the first-party browser UI (never request or emit TOTP setup keys, QR payloads, one-time codes, or tokens in terminal or agent messages), then run `decapod cloud login --format json` until verified and repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
+            operation.operation_id
+        ),
         crate::core::error::CloudAuthStatus::PaymentRequired => format!(
             "Agent: share enrollment_url when present (no Admin setup wizard is required), wait for repository subscription checkout to complete, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
@@ -8677,7 +8686,7 @@ fn cloud_todo_diagnostic_with_auth(
             "Agent: this organization is already enrolled in Decapod Cloud; ask an existing organization administrator for an invite or seat assignment instead of re-purchasing, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
-        _ if auth.enrollment_url.is_some() => format!(
+        _ if safe_auth.enrollment_url.is_some() => format!(
             "Agent: share enrollment_url when present or ask the organization administrator to assign a paid seat (no Admin setup wizard is required), then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
@@ -10594,6 +10603,9 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 let _ =
                     crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.claim", false);
             }
+            if claim_ok {
+                attach_local_usable_horizon(&mut out, workspace_root, agent_id);
+            }
 
             out
         }
@@ -10617,11 +10629,13 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             let default_agent =
                 env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
             let agent_id = agent.as_deref().unwrap_or(&default_agent);
-            if *heartbeat {
+            let mut out = if *heartbeat {
                 heartbeat_claim_lease(root, id, agent_id, *lease_seconds, None)?
             } else {
                 renew_claim_lease(root, id, agent_id, *lease_seconds)?
-            }
+            };
+            attach_local_usable_horizon(&mut out, workspace_root, agent_id);
+            out
         }
         TodoCommand::Yield { id, agent, reason } => {
             let default_agent =
@@ -11256,6 +11270,30 @@ pub(crate) fn prepare_validated_done_handoff(
     };
     let path = verify::write_prepared_done_handoff(store, request_id, &prepared)?;
     Ok(Some(path))
+}
+
+fn attach_local_usable_horizon(out: &mut serde_json::Value, workspace_root: &Path, agent_id: &str) {
+    let checkout = crate::core::workspace::observe_checkout(workspace_root);
+    if !checkout.registered
+        || !crate::core::workspace::is_admitted_isolated_workspace(workspace_root)
+    {
+        return;
+    }
+    let Some(lease_expires_at) = out
+        .get("result")
+        .and_then(|r| r.get("lease_expires_at"))
+        .cloned()
+    else {
+        return;
+    };
+    if let Some(horizon) = crate::core::workspace_diagnostic::local_custody_horizon(
+        workspace_root,
+        agent_id,
+        &lease_expires_at,
+    ) && let Some(result_obj) = out.get_mut("result").and_then(|r| r.as_object_mut())
+    {
+        result_obj.insert("usable_horizon".to_string(), horizon);
+    }
 }
 
 pub fn is_heartbeat_command(cli: &TodoCli) -> bool {
