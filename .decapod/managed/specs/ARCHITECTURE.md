@@ -61,6 +61,17 @@
 - **Batched canonical ref inventory (`load_canonical_refs`, `check_extra_local_refs`)**: Reads `git --no-replace-objects -C <main_repo> for-each-ref --format=%(refname) %(objectname)` once per pass into `canonical_refs_cache`, reuses it for verified base OID lookup, linked-worktree branch/stash short-circuits, and O(1) exact `(refname, objectname)` comparison in `check_extra_local_refs` before running `git_is_ancestor_bounded` only on unmirrored commit refs.
 - **Cooperative directory byte and ignored-asset scans (`src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Adds `measure_directory_bytes_until`, `measure_directory_bytes_with_seen_until`, `git_tracked_files_until`, `find_ignored_nonreproducible_assets_until` (checking `git ls-files --others --ignored --exclude-standard -z` before tracked-file enumeration and returning `None` on deadline expiry), and `workspace::worktree_is_dirty_with_timeout` so interrupted scans fail closed into candidate deferral rather than returning partial bytes or false-clean results.
 
+## Cached Task-ID Regexes, Ephemeral Progress Writes, and Structured `project-check` Timeout Supervision (#2116)
+
+- **Static regex caching (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `src/decapod/lib.rs`)**:
+  - Caches the branch task-ID extractor pattern in `task_id_branch_regex()` (`OnceLock<Regex>`) inside `extract_task_ids_from_branch`, eliminating repeated `fancy_regex::Regex::new` compilation across `initialize_workbranch_governance`, `validate_publication_bundle_currency` -> `get_workspace_status` -> `check_authoring`, and `workspace ensure` without changing extracted ID semantics.
+  - Caches the static health-purity regex in `validate_health_purity` (`OnceLock<Regex>`) and the branch hash regex in `branch_contains_todo_ticket_id` (`OnceLock<fancy_regex::Regex>`).
+- **Zero-fsync atomic ephemeral worker progress & refresh tracking (`src/decapod/core/validate.rs`)**:
+  - Replaces double-`fsync` `write_private` writes on `DECAPOD_VALIDATE_PROGRESS_PATH` with private `0600` temp-file + `fs::rename` (`write_ephemeral_progress_file`), removing ~240 temp-directory fsyncs per validation run while maintaining atomic visibility for the parent timeout supervisor.
+  - Tracks completed in-worker spec-refresh actions (`record_validation_refresh_action`) in `ValidationProgressState` alongside `gate`, `state`, and `elapsed_ms` (reset at `run_validation_for_actor` start, updated during `validate_user_store_blank_slate`, `validate_repo_store_dogfood`, `validate_project_specs_docs`, and `validate_project_specs_layout`).
+- **Supervisor timeout snapshot capture (`src/decapod/lib.rs`)**:
+  - Parses `ValidationTimeoutSnapshot` (`read_validation_progress_snapshot`) in `run_validation_in_child_process_for_actor_and_snapshot` before removing `progress_path` on timeout or worker error, threads it through `run_validation_bounded_with_receipt_for_actor_and_snapshot`, and invokes `emit_validation_timeout_json_if_applicable` in `run_validate_command_local` so `--format json` preserves pre-worker `self_heal` actions, worker `completed_actions`, and active gate telemetry while still exiting nonzero on `VALIDATE_TIMEOUT_OR_LOCK`.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2584,7 +2595,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067`
+- Repository signal fingerprint: `26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

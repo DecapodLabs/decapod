@@ -16,6 +16,13 @@
   - `honest_separation_between_local_consumer_verification_and_pending_hosted_cloud_roundtrips`: records explicit separation between verified Local consumer qualification and pending live hosted Cloud `/batch`/cursor/snapshot/reference round-trips.
 - Regression suites verified alongside `dactyl-db = "=0.26.0"`: `tests/release_dependency_policy.rs` (`5/5`, verifying `=0.26.0` and crates.io SHA-256 `bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`), `tests/cloud_resilience_2163.rs` (`11/11`), and `tests/supervisory_reentry_2053_2054.rs` (`6/6`).
 
+## `project-check` JSON Timeout Diagnostics and Static Regex Cache Verification (#2116)
+
+- `tests/unit/core/workspace_tests.rs::extract_task_ids_from_branch_reuses_compiled_regex_across_repeated_calls` and the full `core::workspace::tests` suite (`43 passed; 0 failed`) verify deterministic branch task-ID extraction across 300 repeated managed/legacy branch evaluations (`0.00s`) using `OnceLock<Regex>`.
+- `tests/unit/lib_worker_isolation_2236_tests.rs::validation_progress_snapshot_preserves_active_gate_and_completed_actions` (`5/5` worker isolation tests) verifies legacy and rich `ValidationTimeoutSnapshot` parsing (`gate`, `state`, `elapsed_ms`, `completed_actions`), exact `Active gate:` hint formatting, and fail-safe handling of corrupt or missing progress files.
+- `tests/validate_termination.rs` (`16 passed; 0 failed`), including `project_check_json_timeout_preserves_self_heal_and_typed_blocker` and `validate_smoke_runtime_is_bounded_without_contention` (no-op gate timings reduced to `0ms` after replacing double-`fsync` ephemeral progress writes with atomic non-fsync private renames), verifies nonzero exit, `VALIDATE_TIMEOUT_OR_LOCK` stderr marker, structured JSON stdout (`status = "fail"`, `scope = "project_prerequisites"`, `publication_ready = false`, `error_code = "VALIDATE_TIMEOUT_OR_LOCK"`, `timeout_secs`, `reason_code`, `report = null`), and preserved `self_heal` entries (`heal_override_checksum`).
+- `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` passed with zero warnings.
+
 ## Pull-Request CI Fixture Isolation for Machine-Adjudicated Transitions (#2294, #1949)
 
 - `core::validation_rules::tests::accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony` (`src/decapod/core/validation_rules.rs`) explicitly binds `ApprovalInput.ci_target = Some("main")` when evaluating its `fresh-ci` `main`-branched fixture under `context.is_ci = true`, preventing ambient pull-request runner `GITHUB_BASE_REF=master` environment variables from leaking into unit test evaluation while preserving production `ApprovalInput::from_environment(context.is_ci)` resolution.
@@ -3070,7 +3077,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067`
+- Repository signal fingerprint: `26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

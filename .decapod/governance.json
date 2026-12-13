@@ -1370,190 +1370,115 @@
     }
   },
   "change": {
-    "id": "change_bugs_01m9gbdwetzn4ay5_2281",
+    "id": "change_01M9GR32F5ZSMG0CD2GR423CRB",
     "base_commit": "0889e9e3e73c712bb1389f8bf4cb4ce5dcf98100",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2281-batched-ref-uniqueness": {
-      "statement": "Standalone clone extra-ref verification loads canonical main-repo refs in a single batched for-each-ref call and checks exact (refname, objectname) matches before per-ref ancestry checks, while preserving every unique branch, annotated tag, and custom ref.",
-      "falsifier": "Standalone clone GC spawns per-ref git rev-parse calls for inherited tags/refs or fails to preserve an unmirrored branch, annotated tag, or custom ref namespace.",
+    "claim:project-check-timeout-json-and-regex-cache": {
+      "statement": "Cached static regexes eliminate repeated compilation in branch task-ID extraction and health purity gates, and project-check/local validation in --format json emits structured JSON preserving completed self-heal/refresh actions and active gate details while still failing nonzero on VALIDATE_TIMEOUT_OR_LOCK.",
+      "falsifier": "Branch task-ID extraction recompiles Regex::new per call or changes extracted IDs, or project-check --refresh-specs --format json emits empty stdout or drops completed refresh actions or active gate telemetry when hitting VALIDATE_TIMEOUT_OR_LOCK.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/workspace_gc.rs#load_canonical_refs",
-        "tests/workspace_gc_storage_2034_2035.rs#final_slow_clone_is_preserved_and_can_retry_after_budget_expiry",
-        "tests/workspace_gc_storage_2034_2035.rs#standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs"
-      ]
-    },
-    "claim-2281-cooperative-byte-scan": {
-      "statement": "Cooperative deadline-bounded directory byte measurement and ignored-asset scans abort cleanly on deadline expiration and return None so callers defer the candidate without partial byte totals or false-clean classification.",
-      "falsifier": "Directory byte traversal or ignored-asset scanning continues past an expired deadline or returns partial/empty results that permit unsafe reclamation.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/workspace_storage.rs#cooperative_directory_byte_scan_defers_without_partial_totals_after_deadline"
-      ]
-    },
-    "claim-2281-single-candidate-budget": {
-      "statement": "Bounded workspace GC carries one shared wall-clock deadline through planning, defers an over-budget candidate (including a single final candidate) without deleting it or emitting partial bytes, and reports budget_exhausted=true with truthful remaining_candidates.",
-      "falsifier": "A single expensive standalone clone exceeding max_wall_clock during merge verification, ref scanning, or directory byte accounting either gets reclaimed/reported as would_reclaim, reports budget_exhausted=false, reports remaining_candidates=0, or fails to recover on retry.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/workspace_gc_storage_2034_2035.rs#expired_budget_defers_single_scratch_candidate_and_recovers_on_retry",
-        "tests/workspace_gc_storage_2034_2035.rs#final_slow_clone_is_preserved_and_can_retry_after_budget_expiry"
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/lib_worker_isolation_2236_tests.rs",
+        "tests/validate_termination.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2281-init",
-      "summary": "chore(govern): initialize #2281 plan, trajectory, and claims",
-      "input_digest": "sha256:eb79d5502161754ea6bf72c457455b18a53c9be86c67609d6c11e2d2fc81e43a"
+      "id": "chk-governance-seed-2116",
+      "summary": "chore(govern): initialize approved plan, claim, and trajectory for #2116",
+      "input_digest": "sha256:d5cb4de1125b1e1439189a8468219fe15c8cb71f253e73c42a25b491c0f57dae"
     },
     {
-      "id": "chk-2281-final-governance",
-      "summary": "chore(govern): record #2281 trajectory, spec reviews, and final checkpoint",
-      "input_digest": "sha256:e0408e5b615359ed188edbf698605c389fa94d364312c5fe24e89d040fb01fdf"
+      "id": "chk-governance-init-2116",
+      "summary": "chore(govern): initialize approved plan, claim, and trajectory for #2116",
+      "input_digest": "sha256:05a52fd7924c8ad5c4bd8a7fbbecbe6b0fd4536c06e193ef1d57ac1bb99134fc"
     },
     {
-      "id": "chk-2281-merge-fddec3789",
-      "summary": "merge: reconcile origin/master (fddec3789) into #2281 with checkpoint",
-      "input_digest": "sha256:60e48b5f71f0de4197a970765bbfe468fa2ee7b082df04f1a1a730a1abd54ee4"
+      "id": "chk-governance-final-2116",
+      "summary": "chore(govern): record supported claim, verification trajectory, and canonical spec reviews (#2116)",
+      "input_digest": "sha256:f5ace830e0ba9fc1eb1ac3f650dd809f27394dcb46b8d67499bc6ab50be90ee1"
     },
     {
-      "id": "chk-2281-post-merge-reviews",
-      "summary": "chore(govern): record post-merge canonical spec reviews for #2281",
-      "input_digest": "sha256:a81f9c96fbe1e5d82e797530fa6df948b413edd1fcd842c3a2678ef34a18171f"
+      "id": "chk-merge-reconcile-fddec3789-2116",
+      "summary": "merge: reconcile origin/master (fddec3789) into #2116 with checkpoint",
+      "input_digest": "sha256:ec8cc92f42a82002232dfd963a225c9e799070937f46bb4d90f79ac897ae86e4"
     },
     {
-      "id": "chk-2281-merge-cb09046fc",
-      "summary": "merge: reconcile origin/master (v0.184.0 cb09046fc) into #2281 with checkpoint",
-      "input_digest": "sha256:ce0c0716aeb0be9dfc07ddf06dffcaa9f6887bf29d5522f21fb80eaed75fdd86"
+      "id": "chk-spec-reviews-post-merge-2116",
+      "summary": "chore(govern): record post-merge canonical spec reviews for #2116",
+      "input_digest": "sha256:1f49a895f2c17e2785a95e9c6ff4ab91812714b0394f717e5056bd86ec5f6d9e"
     },
     {
-      "id": "chk-2281-post-merge-v01840-reviews",
-      "summary": "chore(govern): record post-merge canonical spec reviews for v0.184.0 (#2281)",
-      "input_digest": "sha256:6b768a841eae1bd75421f2c9b458670f5e7dfb2e7780d38dde70e53228b2f66f"
+      "id": "chk-merge-reconcile-cb09046fc-2116",
+      "summary": "merge: reconcile origin/master (cb09046fc, v0.184.0) into #2116 with checkpoint",
+      "input_digest": "sha256:84ff18c07d7e310fc5ef9b4f38c1dcbfc1d8c3e399f9d40f8af133c266757ee9"
     },
     {
-      "id": "chk-2281-v01840-reviews",
-      "summary": "chore(govern): refresh canonical spec reviews for v0.184.0 projections (#2281)",
-      "input_digest": "sha256:9b4b422700da80b887ff6bca296695a7180704a84fbd547340ddc26e89bd196b"
+      "id": "chk-spec-reviews-cb09046fc-2116",
+      "summary": "chore(govern): record post-merge canonical spec reviews after cb09046fc (#2116)",
+      "input_digest": "sha256:8e369b1d7a8cd5761c0c92058ee53c034dde4db8672252a330729f355f1c38af"
     },
     {
-      "id": "chk-2281-merge-v01850",
-      "summary": "merge: reconcile origin/master (v0.185.0 8fd6a0de1) into #2281 with checkpoint",
-      "input_digest": "sha256:234e56f9cd21232c912538ee7dc28a8fd990aa64da020238bca08f8b0acd8b6b"
+      "id": "chk-spec-reviews-01840-2116",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.184.0 projections (#2116)",
+      "input_digest": "sha256:eba5707176501119bbd344dbb2763a2f2ab17827f6597b77861f5fd5c4d2ffff"
     },
     {
-      "id": "chk-2281-v01850-reviews",
-      "summary": "chore(govern): record canonical spec reviews for v0.185.0 (#2281)",
-      "input_digest": "sha256:eea95a8cb080addec74906ba2baebaef10118c62732bedb11803ec16765a246f"
+      "id": "chk-merge-reconcile-8fd6a0de1-2116",
+      "summary": "merge: reconcile origin/master (8fd6a0de1, v0.185.0) into #2116 with checkpoint",
+      "input_digest": "sha256:7ad4481ce25f5d5bbc96743c8f45f385704d723ee33528c2d866c89d0a181dd8"
     },
     {
-      "id": "cp-2368-adb929b55562-reconcile",
-      "summary": "Reconcile accepted master for #2368 against accepted master adb929b55562",
-      "input_digest": "sha256:9c67ed8015f4990bf8244d4a6c756a9bec0f64c60a96b87019692c62aeeccf7b"
+      "id": "chk-spec-reviews-01850-2116",
+      "summary": "chore(govern): refresh canonical spec reviews after v0.185.0 projections (#2116)",
+      "input_digest": "sha256:adf10446ac4516567bf2ab61881bed65afbe6defb523fd68bfeb55b9b7489786"
     },
     {
-      "id": "cp-2368-adb929b55562-bind-specs",
-      "summary": "Bind reviewed specifications for #2368 against accepted master adb929b55562",
-      "input_digest": "sha256:12440b977fc3f073f3f0e583d837e460fac9dba08a56b64b546171b767e83ebe"
+      "id": "cp-2367-adb929b55562-reconcile",
+      "summary": "Reconcile accepted master for #2367 against accepted master adb929b55562",
+      "input_digest": "sha256:7df350725f7e9697607d88c43498c9e1aa04e798c39e529191cde6dca9f13088"
     },
     {
-      "id": "cp-2368-0ad0fe58eaf7-reconcile",
-      "summary": "Reconcile accepted master for #2368 against accepted master 0ad0fe58eaf7",
-      "input_digest": "sha256:edcb8e939392fcb9b41588638644073e06696179fbe2066693888437df2ccac7"
+      "id": "cp-2367-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2367 against accepted master adb929b55562",
+      "input_digest": "sha256:5886fb137f9056688b5675ac70e5b666efff0258ad7cddcf8b8fdb56636c5b12"
     },
     {
-      "id": "cp-2368-0ad0fe58eaf7-bind-specs",
-      "summary": "Bind reviewed specifications for #2368 against accepted master 0ad0fe58eaf7",
-      "input_digest": "sha256:9bb4251c9ebbf02f4c5a9196135595371426e6a9fe0a9b00fadbd16775b5b562"
+      "id": "cp-2367-1c0fe9de7e83-reconcile",
+      "summary": "Reconcile accepted master for #2367 against accepted master 1c0fe9de7e83",
+      "input_digest": "sha256:7a73bd3ebb8f9677aa25386e71ab0bcacec05a2c33521d80ef72ca1dba80243f"
     },
     {
-      "id": "cp-2368-0ad0fe58eaf7-v2-reconcile",
-      "summary": "Reconcile accepted master for #2368 against accepted master 0ad0fe58eaf7-v2",
-      "input_digest": "sha256:7f13cafcec6dd129b16450d78404f314f0dfbea050772e5849c6694c0889dcd2"
-    },
-    {
-      "id": "cp-2368-0ad0fe58eaf7-v2-bind-specs",
-      "summary": "Bind reviewed specifications for #2368 against accepted master 0ad0fe58eaf7-v2",
-      "input_digest": "sha256:9a898775299b8f772a4b46ab47c9608e7388071c3a676db92b36559edb09bfd9"
+      "id": "cp-2367-1c0fe9de7e83-bind-specs",
+      "summary": "Bind reviewed specifications for #2367 against accepted master 1c0fe9de7e83",
+      "input_digest": "sha256:01157ebdda2705b049e8faf75d8492d27817cc4aa166bc91152aa9ba84121784"
     }
   ],
   "intents": {
-    "intent:run_bugs_01m9gbdwetzn4ay5_2281": {
+    "intent:change_01M9GR32F5ZSMG0CD2GR423CRB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "isolated_worktree",
-        "strict_1_file_per_commit",
-        "no_new_integration_test_files"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_storage.rs",
-        "src/decapod/core/workspace_gc.rs",
-        "tests/workspace_gc_storage_2034_2035.rs",
-        ".decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+      "id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix DecapodLabs/decapod#2281: Make the daemonless workspace GC wall-clock limit cover a single expensive candidate",
-      "refined_intent": "Carry one shared wall-clock deadline through bounded workspace GC planning, batch canonical ref comparison in standalone clone uniqueness checks, enforce cooperative deadlines in recursive directory byte accounting and ignored-asset scans, report budget_exhausted and remaining_candidates truthfully including with a single candidate, and preserve unresolved candidates for safe retry.",
+      "raw_intent": "Fix project-check timeout JSON contract and specs docs gate stall (#2116)",
+      "refined_intent": "Fix project-check timeout JSON contract and specs docs gate stall (#2116)",
       "status": "refined",
       "updated_sequence": 3
-    }
-  },
-  "epochs": {
-    "ve_422f003debd1f7a1": {
-      "constitution_hash": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
-      "constitution_version": "embedded-docs@0.188.0",
-      "epoch_id": "ve_422f003debd1f7a1",
-      "evaluator_identity": "decapod-validate@0.188.0",
-      "evaluator_set_hash": "sha256:0ca72a3d91a057d0b82f531d865c92df6e7d16a0586a52899dd1d5e833ee9b47",
-      "generated_specs_fingerprint": "93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067",
-      "generated_specs_manifest_hash": "sha256:d7a318d2852040621ae7e4236d1a8b0e2b2d5c2daeec4ff98e0dbc10a861c1b5",
-      "material_hashes": {
-        "constitution:core/DECAPOD": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
-        "generated_spec:.decapod/managed/specs/ARCHITECTURE.md": "sha256:4938a7c851c38010d5414497e18cfcf1a4f10054c8d077bf13cbf41bca05e287",
-        "generated_spec:.decapod/managed/specs/INTENT.md": "sha256:bde38acda1dee68c9189892d4101967c5cfb8c7dac6714ddb69d636d166a0e06",
-        "generated_spec:.decapod/managed/specs/INTERFACES.md": "sha256:2471759d6a85db3242ce3fa6aad0caaf12ee133ecd40b8a9822fad26657482da",
-        "generated_spec:.decapod/managed/specs/OPERATIONS.md": "sha256:85ab5f28528956254b94bebd752237291b6ba69aa5f7c6deb89cbde3ae887abd",
-        "generated_spec:.decapod/managed/specs/README.md": "sha256:641274dca5c725e8b01ba0780b7dbfdd00e3814adb43a3b782b245de7cca2e53",
-        "generated_spec:.decapod/managed/specs/SECURITY.md": "sha256:524d82fd97b63a301c0f6263bbbbad1221c8b6e354c371db84b890a6bb3dd065",
-        "generated_spec:.decapod/managed/specs/SEMANTICS.md": "sha256:77c21ea79851c2e11abc43b5ac3d9de017cba074aa5676b4537897a009920870",
-        "generated_spec:.decapod/managed/specs/VALIDATION.md": "sha256:b45a223d48d0bddc833c0fcbbe9c42af1951b9039143d53d6855067516983b67",
-        "generated_specs_fingerprint": "93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067",
-        "generated_specs_manifest": "sha256:d7a318d2852040621ae7e4236d1a8b0e2b2d5c2daeec4ff98e0dbc10a861c1b5",
-        "governance_context": "sha256:643417d48f0a6a7b247ec7c81817e2f88eea862a9ec4447037e56987468108ea",
-        "governance_material:.decapod/managed/Dockerfile.decapod": "sha256:b22c26eda19b29d63db1949495e67ab00ac0b001fa3264e426d3665abf6473b3",
-        "governance_material:AGENTS.md": "sha256:177f289b5ba51a163dd015b543bd22cfc87628cc61d46b046dba7bf446bed89b",
-        "governance_material:CLAUDE.md": "sha256:6e684a51d549b103986635dda8103124c46d2acad74cb01f7461ce8ed81685f9",
-        "governance_material:CODEX.md": "sha256:da749dc709976bbdc7bd2fc63944ac86bd0821e034a4f5692bfee60148f301b8",
-        "governance_material:GEMINI.md": "sha256:cdf0f14677f6c28a965d3007807d0c1c897773dc95a34ee9e7a3018ff065bbd8",
-        "governance_section:claims": "sha256:413f44a1a47c4c710e5904dbbd40163bfd28badfb7b7c46b2846c85d809b02d3",
-        "governance_section:plan": "sha256:ccde7fbd700cb96e3dc1236fabed215ffffb42bd8dc3584296f686c7a02c4b0b",
-        "living_spec_material:.decapod/managed/specs/ARCHITECTURE.md": "sha256:716998ac9264e95596358bbef728b2cdddb9cd0a449fe287838c32b65d7efc20",
-        "living_spec_material:.decapod/managed/specs/INTENT.md": "sha256:7076b8e2e5aaf9cd91d5c5ac583bbc19a3f8b2d85f83de5e747d7f71278a0713",
-        "living_spec_material:.decapod/managed/specs/INTERFACES.md": "sha256:cab7eaa325a4d2c745778ef7de2169f4136f40db9b34f7824ba520241afa9f02",
-        "living_spec_material:.decapod/managed/specs/OPERATIONS.md": "sha256:24026cbc79eb3f24c54795c2ffe0decefd70961983420195edb10d9610279e7b",
-        "living_spec_material:.decapod/managed/specs/README.md": "sha256:b438399f5c0f241858ccea303abbd1076a8728d2560509e7a15e012dd698765c",
-        "living_spec_material:.decapod/managed/specs/SECURITY.md": "sha256:1a98e665bb0e1bb8682945c6077f4d4c5237fba3a9a1c4bcaa2367bd641aef2a",
-        "living_spec_material:.decapod/managed/specs/SEMANTICS.md": "sha256:4d1901833ef2dcc583dd157a6076def9551314bfb5bc8837591e0bd38337e28c",
-        "living_spec_material:.decapod/managed/specs/VALIDATION.md": "sha256:4af0c5bfa554cc6df4d9490b2be9611cbdac75e9ad4b77fa2b45b5358ed30332",
-        "proof_rubric": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
-        "validation_profile": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
-      },
-      "proof_rubric": "decapod-validate/current-proof-v1",
-      "proof_rubric_hash": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
-      "schema_version": "1.0.0",
-      "validation_profile": "default",
-      "validation_profile_hash": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
     }
   },
   "sections": {
@@ -1564,122 +1489,109 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Carry one shared wall-clock deadline through bounded workspace GC planning, batch canonical ref comparison in standalone clone uniqueness checks, enforce cooperative deadlines in recursive directory byte accounting and ignored-asset scans, report budget_exhausted and remaining_candidates truthfully including with a single candidate, and preserve unresolved candidates for safe retry.",
+      "intent": "Eliminate repeated static regex compilation in branch task-ID extraction and health purity checks (OnceLock), record in-worker spec-refresh actions in validation progress snapshots, and emit structured JSON preserving completed self-heal/refresh actions and active gate details when project-check or local validation hits VALIDATE_TIMEOUT_OR_LOCK under --format json (#2116).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "cargo test --locked --features supabase-cloud --lib core::workspace_storage::lifecycle_inventory_tests",
-        "cargo test --locked --features supabase-cloud --test workspace_gc_storage_2034_2035 -- --test-threads=1",
-        "cargo clippy --locked --features supabase-cloud --all-targets -- -D warnings"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with 0ad0fe58eaf7-v2. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067",
-          "reviewed_diff_fingerprint": "cf9fcd969194b11689fe518519ba10d5ca054152273d21e9b8a39c77cef35ed3",
-          "spec_material_hash": "716998ac9264e95596358bbef728b2cdddb9cd0a449fe287838c32b65d7efc20"
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with 1c0fe9de7e83. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60",
+          "reviewed_diff_fingerprint": "bdc29277f322ba0c628e5126003400aebc02064bceeda8d5b316f1395cade15f",
+          "spec_material_hash": "1982ffb4b5edb3755242654b2845f3bb23a54264ac1c3d7b9fd7d6cb95176d22"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with 0ad0fe58eaf7-v2. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067",
-          "reviewed_diff_fingerprint": "cf9fcd969194b11689fe518519ba10d5ca054152273d21e9b8a39c77cef35ed3",
-          "spec_material_hash": "cab7eaa325a4d2c745778ef7de2169f4136f40db9b34f7824ba520241afa9f02"
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with 1c0fe9de7e83. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60",
+          "reviewed_diff_fingerprint": "bdc29277f322ba0c628e5126003400aebc02064bceeda8d5b316f1395cade15f",
+          "spec_material_hash": "4af10a6570bc12fd8b6ae03009ccb797849f5e20833be2a3b7f0190e56e713fe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with 0ad0fe58eaf7-v2. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067",
-          "reviewed_diff_fingerprint": "cf9fcd969194b11689fe518519ba10d5ca054152273d21e9b8a39c77cef35ed3",
-          "spec_material_hash": "24026cbc79eb3f24c54795c2ffe0decefd70961983420195edb10d9610279e7b"
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with 1c0fe9de7e83. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60",
+          "reviewed_diff_fingerprint": "bdc29277f322ba0c628e5126003400aebc02064bceeda8d5b316f1395cade15f",
+          "spec_material_hash": "7c316d69ed0e2daa705faf6dcc4427ce3f7fd6df1774c929c54016d8a3137c0f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with 0ad0fe58eaf7-v2. They match after excluding generated attestations.",
-          "reviewed_code_fingerprint": "93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067",
-          "reviewed_diff_fingerprint": "cf9fcd969194b11689fe518519ba10d5ca054152273d21e9b8a39c77cef35ed3",
+          "reason": "Compared the authored specification additions and removals for #2367 before and after integration with 1c0fe9de7e83. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "26b0683277a44c890e10a355406f8e01d96c03de7be9f28cc0626b37828cbc60",
+          "reviewed_diff_fingerprint": "bdc29277f322ba0c628e5126003400aebc02064bceeda8d5b316f1395cade15f",
           "spec_material_hash": "1a98e665bb0e1bb8682945c6077f4d4c5237fba3a9a1c4bcaa2367bd641aef2a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix #2281: Make daemonless workspace GC wall-clock limit cover a single expensive candidate",
+      "title": "Fix project-check timeout JSON contract and repeated regex compilation (#2116)",
       "todo_ids": [
-        "bugs_01m9gbdwetzn4ay5"
+        "bugs_01m9gqranw19gr10"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797144381Z"
+      "updated_at": "1797146092Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "isolated_worktree",
-        "no_new_integration_test_files",
-        "strict_1_file_per_commit"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:44711ffc730fd6e1e08ab3814198e0aa59b288aaab2a12c43f93b8c7d72bbe84",
+      "artifact_hash": "sha256:7d24dc5131e98708a2a17a01553e059c2bf4e571f0107135d72654edcebd6391",
       "checks": [
         {
-          "name": "cargo_clippy_all_targets",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "decapod validate",
+          "name": "validate_termination_suite",
           "status": "passed"
         },
         {
-          "name": "spec_reviews_all_four",
+          "name": "worker_isolation_unit_tests",
           "status": "passed"
         },
         {
-          "name": "specs_refresh",
-          "status": "passed"
-        },
-        {
-          "name": "workspace_gc_storage_integration_tests",
-          "status": "passed"
-        },
-        {
-          "name": "workspace_storage_unit_tests",
+          "name": "workspace_unit_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+            "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+            "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_bugs_01m9gbdwetzn4ay5_2281",
+            "detail": "trajectory:branch_01M9GR32K5SZAX7PSFWP2MJZEW",
             "event_id": "event:4",
-            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+            "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:run_bugs_01m9gbdwetzn4ay5_2281",
+            "detail": "trajectory:branch_01M9GR32K5SZAX7PSFWP2MJZEW",
             "event_id": "event:5",
-            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+            "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -1688,67 +1600,52 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_bugs_01m9gbdwetzn4ay5_2281": {
+          "branch_01M9GR32K5SZAX7PSFWP2MJZEW": {
             "evidence_only": true,
-            "id": "run_bugs_01m9gbdwetzn4ay5_2281",
-            "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+            "id": "branch_01M9GR32K5SZAX7PSFWP2MJZEW",
+            "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
                   "src/decapod/core/workspace.rs",
-                  "src/decapod/core/workspace_storage.rs",
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/bounded_process.rs",
-                  "src/decapod/core/workspace_capacity.rs",
-                  "tests/workspace_gc_storage_2034_2035.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/workspace_storage.rs",
-                  "src/decapod/core/workspace_gc.rs",
-                  "tests/workspace_gc_storage_2034_2035.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/.manifest.json"
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/lib.rs",
+                  "tests/validate_termination.rs",
+                  "tests/unit/core/workspace_tests.rs"
                 ],
-                "proof_refs": [
-                  "cargo_fmt_check",
-                  "cargo_clippy_all_targets",
-                  "workspace_storage_unit_tests",
-                  "workspace_gc_storage_integration_tests",
-                  "specs_refresh",
-                  "spec_reviews_all_four"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  ".decapod/managed/specs/",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/workspace_storage.rs",
-                  "tests/workspace_gc_storage_2034_2035.rs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
-                "action": "validation",
-                "command": "decapod validate",
+                "action": "verification",
                 "custody_event_id": "event:5",
                 "observations": [
-                  ".decapod/governance.json",
-                  ".decapod/governance.json",
-                  "validation epoch ve_422f003debd1f7a1 completed with zero failures"
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "tests/unit/lib_worker_isolation_2236_tests.rs",
+                  "tests/validate_termination.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "decapod validate"
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "workspace_unit_tests",
+                  "worker_isolation_unit_tests",
+                  "validate_termination_suite"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/workspace_gc.rs",
-                  "src/decapod/core/workspace_storage.rs",
-                  "tests/workspace_gc_storage_2034_2035.rs"
+                  "root"
                 ],
                 "sequence": 5,
                 "validation_findings": []
@@ -1757,321 +1654,41 @@
           }
         }
       },
-      "declared_commands": [
-        "decapod validate"
-      ],
-      "destination": "PullRequest",
-      "evidence": [
-        "validation epoch ve_422f003debd1f7a1 completed with zero failures"
-      ],
+      "declared_commands": [],
+      "destination": "pull request",
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/bounded_process.rs",
+        "src/decapod/core/validate.rs",
         "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_capacity.rs",
-        "src/decapod/core/workspace_gc.rs",
-        "src/decapod/core/workspace_storage.rs",
-        "tests/workspace_gc_storage_2034_2035.rs"
+        "src/decapod/lib.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/validate_termination.rs"
       ],
-      "intent_id": "intent:run_bugs_01m9gbdwetzn4ay5_2281",
+      "intent_id": "intent:change_01M9GR32F5ZSMG0CD2GR423CRB",
       "modified_files": [
-        ".decapod/governance.json",
-        ".decapod/managed/.manifest.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/validate.rs",
         "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_gc.rs",
-        "src/decapod/core/workspace_storage.rs",
-        "tests/workspace_gc_storage_2034_2035.rs"
+        "src/decapod/lib.rs",
+        "tests/unit/core/workspace_tests.rs",
+        "tests/unit/lib_worker_isolation_2236_tests.rs",
+        "tests/validate_termination.rs"
       ],
       "next_transitions": [
-        "publish"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_gc.rs",
-        "src/decapod/core/workspace_storage.rs",
-        "tests/workspace_gc_storage_2034_2035.rs"
+        "root"
       ],
-      "run_id": "run_bugs_01m9gbdwetzn4ay5_2281",
+      "run_id": "branch_01M9GR32K5SZAX7PSFWP2MJZEW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9gbdwetzn4ay5",
+      "task_id": "bugs_01m9gqranw19gr10",
       "tool_calls": [],
       "unresolved_assumptions": []
-    },
-    "validation": {
-      "ci_prediction": {
-        "confidence": "medium",
-        "recommendations": [
-          "Review the reported validation warnings before relying on the CI result.",
-          "Use `decapod validate -v --format json` to inspect the affected gate output."
-        ],
-        "result": "review"
-      },
-      "decapod_release": "0.188.0",
-      "drift_findings": [],
-      "elapsed_ms": 71312,
-      "epoch_ref": "ve_422f003debd1f7a1",
-      "fail_count": 0,
-      "failures": [],
-      "gate_timings": [
-        {
-          "elapsed_ms": 31505,
-          "name": "validate_markdown_primitives_roundtrip_gate"
-        },
-        {
-          "elapsed_ms": 10277,
-          "name": "validate_validation_rules"
-        },
-        {
-          "elapsed_ms": 4914,
-          "name": "validate_entrypoint_invariants"
-        },
-        {
-          "elapsed_ms": 2139,
-          "name": "validate_project_specs_docs"
-        },
-        {
-          "elapsed_ms": 1332,
-          "name": "validate_federation_gates"
-        },
-        {
-          "elapsed_ms": 637,
-          "name": "validate_lineage_hard_gate"
-        },
-        {
-          "elapsed_ms": 598,
-          "name": "validate_obligations"
-        },
-        {
-          "elapsed_ms": 582,
-          "name": "validate_security_admission_gate"
-        },
-        {
-          "elapsed_ms": 352,
-          "name": "validate_knowledge_integrity"
-        },
-        {
-          "elapsed_ms": 333,
-          "name": "validate_policy_integrity"
-        },
-        {
-          "elapsed_ms": 327,
-          "name": "validate_legacy_jsonl_retired"
-        },
-        {
-          "elapsed_ms": 320,
-          "name": "validate_control_plane_contract"
-        },
-        {
-          "elapsed_ms": 257,
-          "name": "validate_archive_integrity"
-        },
-        {
-          "elapsed_ms": 228,
-          "name": "validate_knowledge_promotions_if_present"
-        },
-        {
-          "elapsed_ms": 220,
-          "name": "validate_project_config_toml"
-        },
-        {
-          "elapsed_ms": 211,
-          "name": "validate_lcm_immutability"
-        },
-        {
-          "elapsed_ms": 209,
-          "name": "validate_watcher_audit"
-        },
-        {
-          "elapsed_ms": 208,
-          "name": "validate_lcm_rebuild_gate"
-        },
-        {
-          "elapsed_ms": 206,
-          "name": "validate_canon_mutation"
-        },
-        {
-          "elapsed_ms": 194,
-          "name": "validate_risk_map_violations"
-        },
-        {
-          "elapsed_ms": 183,
-          "name": "validate_watcher_purity"
-        },
-        {
-          "elapsed_ms": 158,
-          "name": "validate_database_schema_versions"
-        },
-        {
-          "elapsed_ms": 157,
-          "name": "validate_health_cache_integrity"
-        },
-        {
-          "elapsed_ms": 60,
-          "name": "validate_no_legacy_namespaces"
-        },
-        {
-          "elapsed_ms": 50,
-          "name": "validate_schema_determinism"
-        },
-        {
-          "elapsed_ms": 40,
-          "name": "validate_repomap_determinism"
-        },
-        {
-          "elapsed_ms": 38,
-          "name": "validate_gatekeeper_gate"
-        },
-        {
-          "elapsed_ms": 25,
-          "name": "validate_plan_governed_execution_gate"
-        },
-        {
-          "elapsed_ms": 24,
-          "name": "validate_generated_artifact_whitelist"
-        },
-        {
-          "elapsed_ms": 23,
-          "name": "validate_embedded_self_contained"
-        },
-        {
-          "elapsed_ms": 19,
-          "name": "validate_coplayer_policy_tightening"
-        },
-        {
-          "elapsed_ms": 18,
-          "name": "validate_interface_contract_bootstrap"
-        },
-        {
-          "elapsed_ms": 16,
-          "name": "validate_repo_map"
-        },
-        {
-          "elapsed_ms": 15,
-          "name": "validate_git_workspace_context"
-        },
-        {
-          "elapsed_ms": 13,
-          "name": "validate_context_capsule_policy_contract"
-        },
-        {
-          "elapsed_ms": 13,
-          "name": "validate_health_purity"
-        },
-        {
-          "elapsed_ms": 13,
-          "name": "validate_recursive_improvement_passes_if_present"
-        },
-        {
-          "elapsed_ms": 12,
-          "name": "validate_git_push_pr_gate"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_override_authority"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_composed_capability_contract"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_validation_receipt_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_machine_contract"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_context_capsules_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_research_claims_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_eval_gate_if_required"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_trajectory_artifacts_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_spec_drift"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_stale_workspaces"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_internalization_artifacts_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_git_protected_branch"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_workunit_manifests_if_present"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_heartbeat_invocation_gate"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_project_scoped_state"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_state_commit_gate"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_root_dockerfile_seed_detection"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_open_file_limits"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_risk_map"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_tooling_gate"
-        },
-        {
-          "elapsed_ms": 9,
-          "name": "validate_docs_templates_bucket"
-        }
-      ],
-      "git_revision": "b835ca4498bf67bc0fc848885c50d4af15f90ec7",
-      "kind": "validation_receipt",
-      "parallelism": 1,
-      "pass_count": 201,
-      "prediction_uses_warnings": true,
-      "receipt_hash": "sha256:af5af6290b256e89c1dbbdf1bf844b5c4dfdef0a21fd2e6bcc07ddcd5b67da38",
-      "repo_signal_fingerprint": "93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067",
-      "schema_version": "1.0.0",
-      "status": "ok",
-      "temporary_artifacts_cleaned": 0,
-      "trajectory_artifact_hash": "sha256:44711ffc730fd6e1e08ab3814198e0aa59b288aaab2a12c43f93b8c7d72bbe84",
-      "trajectory_run_id": "run_bugs_01m9gbdwetzn4ay5_2281",
-      "warn_count": 2,
-      "warnings": [
-        "Audit log contains 232 potential crash divergence(s); historical pending entries detected. Run `decapod data broker verify` for details.",
-        "Risk map missing (run `decapod govern policy riskmap init`)"
-      ]
     }
   },
   "legacy_digests": {
