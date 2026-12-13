@@ -1,3 +1,10 @@
+## Falsifiable, Outcome-First Engineering Doctrine and Targeted Constitution Retrieval (#2400)
+
+Strengthens Decapod's embedded engineering Constitution (`assets/constitution.json`, v3.1.0, 241 nodes) across 11 existing doctrine and methodology nodes (`core/ENGINEERING_EXCELLENCE`, `core/METHODOLOGY`, `methodology/TESTING`, `methodology/QA`, `methodology/PRODUCT`, `methodology/ARCHITECTURE`, `methodology/KNOWLEDGE`, `methodology/MEMORY`, `methodology/METRICS`, `methodology/RELEASE_MANAGEMENT`, `methodology/RESEARCH_PRODUCTION`) without expanding kernel authority or adding unconditional ceremony:
+
+- **Risk-first vertical slicing, behavioral contracts, and detector qualification**: Reconciles risk-first falsification, terse-prompt intent preservation (`#2036`, `#2053`), explicit state/transition/precondition/postcondition/invariant/liveness and observable-refusal modeling, compositional seam assurance (`#2147`, `#2380–#2382`), targeted mutation testing with full denominators, epistemic separation of assurance classes (`#2046`, `#880`), reusable evidence-backed lessons (`#2045`, `#2401`), and durable recovery into succinct existing sections.
+- **Authority preservation & targeted retrieval qualification (`tests/constitution_doctrine_2400.rs`)**: Preserves all 14 canonical binding identities and `constitution_admission::validate`, keeps all 10 updated doctrine nodes `binding = "advisory"` with zero synthetic `enforcement`/`claims` fields, preserves the 3 canonical `workspace.ensure` mandates, and qualifies 5 targeted CLI retrieval fixtures (`terse feature`, `state machine`, `UI regression`, `interrupted task`, `cross-module change`) within existing budgets while excluding unrelated corpus noise.
+
 ## Physically Read-Only Observability RPCs and Zero-Write SQLite WAL Snapshots (#2247)
 
 Ensures every allowlisted `observe.*` RPC (`observe.specs`, `observe.timeline`, `observe.workspace`, `observe.validation_plan`, `observe.pr_manifest`, `observe.context_provenance`, `observe.telemetry`, `observe.supervisory`) over CLI `--op`, `--stdin`, HTTP, or in-process library dispatch matches `decapod observe` by leaving every non-Git repository file and SQLite sidecar (`decapod.db`, `decapod.db-wal`, `decapod.db-shm`, `decapod.db.lock`, `migrations/catalog.json`, `version_counter.json`, `traces.jsonl`) 100% byte-identical and creating zero files when `.decapod/data` is absent:
@@ -1747,16 +1754,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 706 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (309), `tests/` (323)
-- Core modules: 170 | Workflows: 10 | Integration targets: 205
+- Tracked significant codebase files: 707 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (309), `tests/` (324)
+- Core modules: 170 | Workflows: 10 | Integration targets: 206
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e048d3d362c2962b7d0d5500e28e70901cec065d5554500c9b705e92585f73ae`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (309 files), `tests/` (323 files)
+- Repository signal fingerprint: `0b4edbfc8e4f364c2a8ec9a5ba6a4bb07a4655d302146daa10483f0fd6624676`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (309 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

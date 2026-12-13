@@ -1,3 +1,8 @@
+## Falsifiable Engineering Doctrine and Targeted Retrieval Fixtures (#2400)
+
+- **Embedded constitution corpus & lookup routing (`assets/constitution.json`, `assets/build/compress_constitution.rs`, `assets/build/constitution_admission.rs`)**: Updates 11 existing nodes (`core/ENGINEERING_EXCELLENCE`, `core/METHODOLOGY`, `methodology/TESTING`, `methodology/QA`, `methodology/PRODUCT`, `methodology/ARCHITECTURE`, `methodology/KNOWLEDGE`, `methodology/MEMORY`, `methodology/METRICS`, `methodology/RELEASE_MANAGEMENT`, `methodology/RESEARCH_PRODUCTION`) and adds 15 bounded `lookup` keys (`<= 12` references per key, matching `assets/schemas/constitution.schema.json`) so `docs::resolve_scoped_context` and `decapod constitution search` surface relevant doctrine within `limit = 5` without modifying `BINDING_NODES`, `authority_review`, or `docs::resolve_mandates`.
+- **Qualification suite (`tests/constitution_doctrine_2400.rs`)**: Executes `constitution_admission::validate`, verifies schema `lookup` item bounds, runs live `decapod constitution search --limit 5` and `decapod constitution get` against the compiled candidate binary across 5 scenario fixtures (`terse_feature`, `state_machine`, `ui_regression`, `interrupted_task`, `cross_module_change`), checks negative exclusion of unrelated nodes (`research/ALPHA_FOLD_2021`, `architecture/KUBERNETES`), and verifies explicit routing to `#2147`, `#2380-#2382`, `#2045`, `#2036`, `#2053`, `#880`, and `#2401`.
+
 ## Independent Deterministic Verification Lane, Provider Pilots, and Common Typed Evidence Bridges (#2380, #2381, #2382)
 
 - **Core verification lane & 6-class non-collapsing assurance taxonomy (`src/decapod/core/deterministic_verification.rs`, wired in `src/decapod/core/mod.rs`)**: Establishes `VERIFICATION_LANE_SCHEMA` (`"decapod.verification-lane.v1"`) as an explicitly invoked, local-first capability strictly orthogonal to `decapod validate`, `decapod init`, release readiness, and required proof profiles. Preserves six non-collapsing assurance classes in `VerificationAssuranceClass`: `MachineCheckedTheorem` (conditional on accepted specification and TCB audit; `is_universal_proof_unconditional: false`), `BoundedDeterministicExploration` (measured coverage with no counterexample within declared bounds; explicitly not a universal proof), `ObservedCounterexample` (minimized and deterministically replayable trace), `IncompleteOrUnsupported`, `InfrastructureOrCheckerFailure`, and `StaleOrInapplicable`.
@@ -2628,8 +2633,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e048d3d362c2962b7d0d5500e28e70901cec065d5554500c9b705e92585f73ae`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (309 files), `tests/` (323 files)
+- Repository signal fingerprint: `0b4edbfc8e4f364c2a8ec9a5ba6a4bb07a4655d302146daa10483f0fd6624676`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (309 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
