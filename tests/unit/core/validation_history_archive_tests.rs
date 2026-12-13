@@ -925,6 +925,7 @@ fn session_expiry_revocation_and_renewal_govern_validation_proof_archival() {
             blockers: vec![],
             evidence_path: Some(temp_ev.path().to_path_buf()),
             completed_evidence: Some(completed),
+            carrier: None,
         };
         (temp_ev, report)
     };

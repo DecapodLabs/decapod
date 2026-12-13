@@ -1425,6 +1425,11 @@
       "id": "cp-2358-6468cdab772b-bind-specs",
       "summary": "Bind reviewed specifications for #2358 against accepted master 6468cdab772b",
       "input_digest": "sha256:c4d64f1c8c854d9e38b5e5f13f5b5f574a1358e84ab9c9834301f328e859a943"
+    },
+    {
+      "id": "fix-carrier-2358-1797180095",
+      "summary": "Add carrier: None to ValidationReport literal in validation_history_archive_tests.rs for PR #2358",
+      "input_digest": "sha256:cc5bd3821274a279374d0197eab9494b01705101738a1b5dfe6a68da6856a2c4"
     }
   ],
   "intents": {
