@@ -1416,6 +1416,11 @@
       "id": "cp-2400-merge-d9035d4c2",
       "summary": "Reconcile #2400 branch onto accepted origin/master d9035d4c2 and refresh specs",
       "input_digest": "sha256:bcb1eb2864292406f8a1f43c94bedc6ec5aa786f560d510f1acfdb6130cbb8eb"
+    },
+    {
+      "id": "cp-2400-spec-reviews",
+      "summary": "Bind explicit living-spec reviews for #2400 against master d9035d4c2",
+      "input_digest": "sha256:b2a975517c1ceb9be6a2b49b71579aa6a15192857a60ff622616c2f010a37eba"
     }
   ],
   "intents": {
@@ -1443,18 +1448,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Execute Decapod #2400: falsifiable outcome-first engineering and compositional assurance constitution doctrine",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2400 constitution corpus updates, lookup bounds, and qualification suite tests/constitution_doctrine_2400.rs.",
+          "reviewed_code_fingerprint": "16123b5388deeff51d55200fbefef6fe23d385b0d77fd99f372c64441359726b",
+          "reviewed_diff_fingerprint": "7a0d953838f7f6c2832fb115c396f6d2a9bc652d6735571ecaf553eab9af67df",
+          "spec_material_hash": "d992fff790349fe9160cec134fcb1a67e74b4e0e596e98f156550c469fa61c71"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI, RPC, schema, or authority interfaces changed; assets/constitution.json stays v3.1.0 and preserves all binding classifications.",
+          "reviewed_code_fingerprint": "16123b5388deeff51d55200fbefef6fe23d385b0d77fd99f372c64441359726b",
+          "reviewed_diff_fingerprint": "7a0d953838f7f6c2832fb115c396f6d2a9bc652d6735571ecaf553eab9af67df",
+          "spec_material_hash": "fc4449910bc4aad5cb6034a434edba378ea8cd3420d8e304ca11d4f55aac36da"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational runbooks or deployment behavior changed.",
+          "reviewed_code_fingerprint": "16123b5388deeff51d55200fbefef6fe23d385b0d77fd99f372c64441359726b",
+          "reviewed_diff_fingerprint": "7a0d953838f7f6c2832fb115c396f6d2a9bc652d6735571ecaf553eab9af67df",
+          "spec_material_hash": "a927846e349e52c9888650d8f756e9aed6f025fd79b3e32fe82fc68c32d55cbc"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No security or authority boundaries changed; advisory doctrine nodes remain strictly non-binding without authority_review.",
+          "reviewed_code_fingerprint": "16123b5388deeff51d55200fbefef6fe23d385b0d77fd99f372c64441359726b",
+          "reviewed_diff_fingerprint": "7a0d953838f7f6c2832fb115c396f6d2a9bc652d6735571ecaf553eab9af67df",
+          "spec_material_hash": "4cdc73aa456fdfae78071f332ebca1614cb8dde355b40740058d20296549b849"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Execute Decapod #2400: falsifiable outcome-first engineering and compositional assurance constitution doctrine",
       "todo_ids": [
         "docs_01m9qfqynp7nmeta"
       ],
-      "updated_at": "1797158849Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797162521Z"
     },
     "trajectory": {
       "active_boundaries": [
