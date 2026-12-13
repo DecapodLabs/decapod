@@ -1323,7 +1323,6 @@ fn issue_1095_execution_telemetry_projection_is_deterministic_readonly_and_denie
     );
 }
 
-<<<<<<< HEAD
 fn make_signed_receipt(
     head_sha: &str,
     epoch_id: &str,
@@ -2087,8 +2086,8 @@ backend = "cloud"
     );
     assert_eq!(cloud_specs.snapshot.backend_profile, "cloud");
     assert!(!cloud_specs.snapshot.implicit_fallback_occurred);
-||||||| 8fd6a0de1
-=======
+}
+
 fn snapshot_non_git_files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     fn walk(base: &Path, dir: &Path, out: &mut BTreeMap<PathBuf, Vec<u8>>) {
         let mut entries: Vec<_> = fs::read_dir(dir)
@@ -2488,5 +2487,4 @@ fn issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_wri
             "unsupported backend refusal",
         );
     }
->>>>>>> origin/master
 }
