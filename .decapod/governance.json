@@ -1421,6 +1421,11 @@
       "id": "cp-2400-spec-reviews",
       "summary": "Bind explicit living-spec reviews for #2400 against master d9035d4c2",
       "input_digest": "sha256:b2a975517c1ceb9be6a2b49b71579aa6a15192857a60ff622616c2f010a37eba"
+    },
+    {
+      "id": "cp-2400-merge-e88cb2057",
+      "summary": "Reconcile #2400 branch onto accepted origin/master e88cb2057",
+      "input_digest": "sha256:b80ea8432560545e711f47708bfec078a2453ed831031e5bec2cabed63bafe0e"
     }
   ],
   "intents": {

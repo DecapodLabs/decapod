@@ -123,6 +123,15 @@
   - Publishes the supported operation/capability matrix, minimal versioned read-side consumer example, explicitly separated unsupported paths, and pinned released `v0.183.0` (`a4f44db8...6d0e01`) black-box measurements.
   - Appends `issue_2239_candidate_a_historical_proof_preserved_after_head_moves_to_b_and_retirement`, `issue_2239_adversarial_binding_mismatch_matrix_same_sha_and_auth_without_execution`, `issue_2239_version_negotiation_scoped_identities_relationship_paths_and_capability_matrix`, and `issue_2239_local_and_cloud_profiles_no_implicit_fallback_nonmutating_and_budget` to the cataloged `tests/observability_projections.rs` integration suite.
 
+## Bounded Proof-History Inspection & Coverage Contract (#2195)
+
+- **Additive `decapod.health.inspection.v1` JSON schema (`src/decapod/plugins/health.rs`)**:
+  - `ClaimInspection` preserves `claim_id`, `state`, `reason_code`, `reason`, `applicable_proof_at`, `freshness_until`, `applicable_proof_count`, and bounded `proof_event_ids` (top 8 lexicographically smallest IDs at `applicable_proof_at`), and adds `subject`, `claim_kind`, and `coverage: ProofHistoryCoverage` (`status`: `"exact_complete"` | `"partial_bounded_limit"` | `"unsupported"`, `authority_source`: `"canonical_proof_events"`, `cache_authoritative: false`, `history_complete`, `scanned_proof_events`, `event_scan_limit`, `historical_events_superseded`, `proof_event_ids_truncated`).
+  - `decapod govern health list` (`BoundedHealthPage`) adds page-level `coverage: BoundedHealthPageCoverage` (`status`, `complete`, `page_complete`, `is_global_total`, `page_claim_count`, `claim_limit`, `event_scan_limit_per_claim`, `partial_claim_count`, `authority_source`, `cache_authoritative: false`) so bounded pages and capped claim histories are never conflated with exact verdicts or global totals.
+  - Exceeding `event_scan_limit` (`INSPECTION_MAX_PROOFS = 4096`, or caller-configured `max_events_per_claim`) stops scanning early and returns `state = "ASSERTED"`, `reason_code = "PROOF_HISTORY_LIMIT"`, `coverage.status = "partial_bounded_limit"`, `history_complete = false`, `applicable_proof_count = 0`, and `proof_event_ids = []` — never conferring `VERIFIED` from partial history or derived `health_cache`.
+- **Public Rust APIs (`src/decapod/plugins/health.rs`)**: Exports `list_health_bounded(store, options, now_secs)`, `BoundedHealthListOptions`, `BoundedHealthPage`, `BoundedHealthPageCoverage`, `ClaimInspection`, `HealthEvaluation`, `ProofHistoryCoverage`, and `ProofCoverageStatus`; rejects out-of-range limits with `HEALTH_INSPECTION_INVALID_LIMIT` / `HEALTH_INSPECTION_INVALID_EVENT_LIMIT` and Cloud backends with `HEALTH_INSPECTION_CLOUD_UNSUPPORTED`.
+- **Verification (`tests/unit/plugins/health_tests.rs`, `tests/plugins/health.rs`, `tests/health_inspection_2194.rs`, `tests/datastore_contract.rs`)**: Covers `EXPLAIN QUERY PLAN` indexed lookup without temp B-tree, transactional/idempotent migration and wrong-key index refusal, 5,000-case randomized/adversarial reference-evaluator equivalence, non-N+1 `get_all_health` parity with orphan rows, bounded inspection coverage/subject bindings, >4096 fail-closed limit handling, poisoned `health_cache` non-authority, read-only byte-identity, and concurrent WAL writer snapshot consistency.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3237,7 +3246,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `16123b5388deeff51d55200fbefef6fe23d385b0d77fd99f372c64441359726b`
+- Repository signal fingerprint: `004deaed17d2f624d5e9f8e33c7f45be80797c0bbc12dad805698466211ee8a0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (310 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
