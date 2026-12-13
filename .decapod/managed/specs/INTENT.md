@@ -13,6 +13,13 @@ Upgrades Decapod's pinned storage transport to `dactyl-db = "=0.26.0"` (crates.i
 - **Typed portable `#166`/`#168` transport refusals**: Maps all 12 portable Cloud capability, cursor, snapshot, generation, and reference error codes (`capability_unsupported`, `stale_cursor`, `cursor_expired`, `cursor_version_mismatch`, `cursor_scope_mismatch`, `snapshot_changed`, `snapshot_stale`, `generation_mismatch`, `reference_not_found`, `reference_redacted`, `reference_expired`, `reference_digest_mismatch`) plus `receipt_cursor_mismatch` cleanly across `CloudAuthErrorCode`, `cloud_client::diagnostic_for_status_code`, `cloud_proof::map_dactyl_control_error`, `rpc::classify_failure`, and `lib.rs::classify_decapod_error_for_rpc` with zero raw SQL/HTTP workaround advice and zero silent fallback to local SQLite.
 - **Honest verification boundary**: Explicitly separates verified Local Decapod CLI/RPC consumer execution and deterministic transport refusal proofs (`tests/dactyl_consumer_qualification_166_168.rs`) from live hosted Decapod Cloud / Propodus remote `/batch`, cursor, snapshot, and reference round-trips, which remain pending live hosted deployment.
 
+## Cooperative Single-Candidate Wall-Clock Budgeting for Daemonless Workspace GC (#2281)
+
+Extends `#2034` and `#2168`'s bounded daemonless workspace garbage collector so a single expensive candidate (such as a standalone clone with hundreds of inherited tags, slow forge merge verification, or a large directory tree) cannot silently overrun `max_wall_clock` and report `budget_exhausted = false`:
+- **One shared planning deadline across all phases (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_storage.rs`, `src/decapod/core/workspace.rs`)**: Carries one `Instant` deadline from entry through forge lookup, Git ref/merge/uniqueness checks, legacy backfill scans, and recursive directory byte accounting (`measure_directory_bytes_until`, `find_ignored_nonreproducible_assets_until`). Any candidate whose planning crosses the deadline is deferred intact with zero partial byte totals, zero premature skips or ledger transitions, `budget_exhausted = true`, and truthful `remaining_candidates` (including with a single candidate).
+- **Batched canonical ref comparison without weakening uniqueness protection**: Loads canonical repository refs once per GC pass via `git --no-replace-objects for-each-ref` and checks exact `(refname, objectname)` matches before falling back to per-ref ancestry checks, preserving every unique branch, annotated tag, custom ref namespace, reflog-only commit, and ignored non-reproducible asset while eliminating redundant per-ref subprocess storms.
+- **Safe retry and honest boundary reporting**: Deferred candidates remain recoverable on subsequent passes without mutating disk or ledger state; cooperative traversal checks the deadline between entries while acknowledging that an individual blocking filesystem call or already-admitted cleanup effect may still run past the planning deadline and will still set `budget_exhausted = true`.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1732,7 +1739,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec1884716b4180574a9a719441136f6e10e7f571f338804c927dd1988258168a`
+- Repository signal fingerprint: `93c3532274c48d2659dccc3894a1e1430cbb68898148361244d96d1fe615c067`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (308 files), `tests/` (323 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
