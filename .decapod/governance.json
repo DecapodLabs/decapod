@@ -1453,6 +1453,11 @@
       "id": "cp-2368-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2368 against accepted master adb929b55562",
       "input_digest": "sha256:9c67ed8015f4990bf8244d4a6c756a9bec0f64c60a96b87019692c62aeeccf7b"
+    },
+    {
+      "id": "cp-2368-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2368 against accepted master adb929b55562",
+      "input_digest": "sha256:12440b977fc3f073f3f0e583d837e460fac9dba08a56b64b546171b767e83ebe"
     }
   ],
   "intents": {
@@ -1505,34 +1510,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving cooperative single-candidate workspace GC budgeting, lazy CheckoutEvaluationContext, batched canonical ref checks, and cooperative byte scans (#2281)",
-          "reviewed_code_fingerprint": "b84d559ec1d8190fbab1923afba256dc6e6c80486565b862d78eaf0b64914470",
-          "reviewed_diff_fingerprint": "3fe974568093cd7972076676665320d3a722dfc4373ee7a25c47db5e614aa0c6",
-          "spec_material_hash": "2039af957145c7c2f6f3f890d1d2a0b135ba77cd6486519cd5baa64d5096522a"
+          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b8432f474a89a67dee14cc5bee1e31e176cb70dd39b8a892497c04608e7e0b68",
+          "reviewed_diff_fingerprint": "e319f7a9777eb44af3dfd7329b2371a256b1c90856ec786a8f40a31010524c12",
+          "spec_material_hash": "53b33a29949fd9ef468274cc146f37c2874d9225503b0c6628b9f2e258f0a8d9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving cooperative deadline storage scan APIs, truthful single-candidate GcReport accounting, and #2281 regression contracts",
-          "reviewed_code_fingerprint": "b84d559ec1d8190fbab1923afba256dc6e6c80486565b862d78eaf0b64914470",
-          "reviewed_diff_fingerprint": "3fe974568093cd7972076676665320d3a722dfc4373ee7a25c47db5e614aa0c6",
-          "spec_material_hash": "099dd1749681a19b1359646a387016d0045e56b40727928d3ff91fa80526ed52"
+          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b8432f474a89a67dee14cc5bee1e31e176cb70dd39b8a892497c04608e7e0b68",
+          "reviewed_diff_fingerprint": "e319f7a9777eb44af3dfd7329b2371a256b1c90856ec786a8f40a31010524c12",
+          "spec_material_hash": "3bb311c9dce50927ddf6d2609594ab38bf6c4d7f44ea2d0bd35bb4184a371def"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled with origin/master 8fd6a0de1 (v0.185.0) preserving single-candidate workspace GC deferral and safe unbounded operator retry guidance (#2281)",
-          "reviewed_code_fingerprint": "b84d559ec1d8190fbab1923afba256dc6e6c80486565b862d78eaf0b64914470",
-          "reviewed_diff_fingerprint": "3fe974568093cd7972076676665320d3a722dfc4373ee7a25c47db5e614aa0c6",
-          "spec_material_hash": "2489c5d96e9a2105a5f5ed583a04a7843045c0ae282841dbe033b63b65a7072e"
+          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b8432f474a89a67dee14cc5bee1e31e176cb70dd39b8a892497c04608e7e0b68",
+          "reviewed_diff_fingerprint": "e319f7a9777eb44af3dfd7329b2371a256b1c90856ec786a8f40a31010524c12",
+          "spec_material_hash": "15335f84427199c4dfdc41a1e2c7ee6b9e0262fe418c51e41c6c17df05a4248c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Workspace ownership verification, directory identity checks, authenticated merge requirements, uniqueness preservation, Cloud fail-closed custody, and cleanup effect-receipt security boundaries remain unchanged after origin/master 8fd6a0de1 (v0.185.0) merge (#2281)",
-          "reviewed_code_fingerprint": "b84d559ec1d8190fbab1923afba256dc6e6c80486565b862d78eaf0b64914470",
-          "reviewed_diff_fingerprint": "3fe974568093cd7972076676665320d3a722dfc4373ee7a25c47db5e614aa0c6",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2368 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "b8432f474a89a67dee14cc5bee1e31e176cb70dd39b8a892497c04608e7e0b68",
+          "reviewed_diff_fingerprint": "e319f7a9777eb44af3dfd7329b2371a256b1c90856ec786a8f40a31010524c12",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
@@ -1543,7 +1548,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796998160Z"
+      "updated_at": "1797125306Z"
     },
     "trajectory": {
       "active_boundaries": [
