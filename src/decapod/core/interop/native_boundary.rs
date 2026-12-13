@@ -701,6 +701,7 @@ fn execute_begin_run(
         intent_tags: None,
         query: query.map(ToString::to_string),
         limit: None,
+        as_of: None,
         evidence_plan: None,
         tier: None,
         host_administered_duties: None,

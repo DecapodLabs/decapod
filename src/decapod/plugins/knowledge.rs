@@ -8,6 +8,134 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum TemporalPrecision {
+    Exact,
+    DateOnly,
+    Partial,
+    Ambiguous,
+    #[default]
+    Unknown,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ClaimEvolutionKind {
+    #[default]
+    Original,
+    RepeatedAllegation,
+    Correction,
+    DistinctRecurrence,
+}
+
+/// Distinct temporal facets preserved without collapsing source-authored event
+/// time, independent observation/recording time, immutable source revision, and
+/// authorized decision effective/revoked boundaries (#2051).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct TemporalFacets {
+    /// Source-authored time when the event allegedly/actually occurred.
+    /// Remains `None` when absent on legacy records; never synthesized from
+    /// observed/recorded or current wall-clock time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_time: Option<String>,
+    /// Explicit precision or uncertainty status of `event_time`.
+    #[serde(default)]
+    pub event_time_precision: TemporalPrecision,
+    /// Independently observed time when Decapod attested/observed the source or event.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at: Option<String>,
+    /// Immutable store recording time (`created_at` / canonical event `ts`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recorded_at: Option<String>,
+    /// Immutable commit/tree/artifact/blob revision the record describes, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_revision: Option<String>,
+    /// When an authorized decision became effective.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_effective_at: Option<String>,
+    /// When an authorized decision was revoked or superseded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_revoked_at: Option<String>,
+    /// Typed temporal uncertainty or revision-mismatch markers.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub uncertainty_flags: Vec<String>,
+}
+
+/// Evolution and temporal lineage identity bound to `(repository, stream,
+/// sequence)` + `event_id`, `source_revision`, `task_revision`, and
+/// `custody_generation` — never globally ordered SQL `rowid` (#2051).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Default)]
+pub struct TemporalLineageRef {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
+    pub stream: String,
+    pub sequence: u64,
+    pub event_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_revision: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custody_generation: Option<i64>,
+}
+
+/// Bounded historical, revoked, superseded, late-retelling, or subordinate
+/// dispute reference surfaced separately from active operative `records`
+/// without exposing unresolved conflict bodies or private records (#2051).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TemporalContextReference {
+    pub id: String,
+    pub title: String,
+    pub scope: String,
+    pub status: String,
+    pub relation: String,
+    pub provenance: Vec<String>,
+    pub provenance_class: String,
+    pub authority: String,
+    pub temporal: TemporalFacets,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lineage: Option<TemporalLineageRef>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_id: Option<String>,
+    #[serde(default)]
+    pub claim_evolution: ClaimEvolutionKind,
+    #[serde(default = "default_allegation_count")]
+    pub allegation_count: usize,
+}
+
+/// Optional separated temporal and lineage metadata recorded into the canonical
+/// `events` stream (`stream = 'knowledge'`) without schema migration (#2051).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct KnowledgeTemporalMetadata {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_time: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_effective_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_revoked_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_revision: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custody_generation: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim_evolution: Option<ClaimEvolutionKind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim_identity: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub actor_trust: Option<String>,
+}
+
+fn default_allegation_count() -> usize {
+    1
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct KnowledgeContext {
     pub schema_version: String,
@@ -18,6 +146,12 @@ pub struct KnowledgeContext {
     pub content_bytes: usize,
     pub source_hash: String,
     pub valid_until: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evaluation_mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub historical_references: Vec<TemporalContextReference>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cloud_observation: Option<crate::core::cloud_context::CloudContextObservation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -50,6 +184,128 @@ pub struct KnowledgeContextRecord {
     pub supersedes_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub feedback_summary: Option<KnowledgeFeedbackSummary>,
+    #[serde(default)]
+    pub temporal: TemporalFacets,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lineage: Option<TemporalLineageRef>,
+    #[serde(default)]
+    pub claim_evolution: ClaimEvolutionKind,
+    #[serde(default = "default_allegation_count")]
+    pub allegation_count: usize,
+}
+
+/// Parse an exact UTC timestamp in either canonical `<epoch>Z` or RFC3339
+/// (with explicit timezone offset) format. Rejects date-only, partial, or
+/// timezone-less strings rather than fabricating an exact instant (#2051).
+pub fn parse_exact_timestamp(ts: &str) -> Result<i64, error::DecapodError> {
+    let trimmed = ts.trim();
+    if let Ok(epoch) = parse_epoch_z(trimmed) {
+        return i64::try_from(epoch).map_err(|_| {
+            error::DecapodError::ValidationError(format!("Timestamp out of range: {ts}"))
+        });
+    }
+    if let Ok(dt) = crate::core::time::parse_rfc3339(trimmed) {
+        return Ok(dt.unix_timestamp());
+    }
+    Err(error::DecapodError::ValidationError(format!(
+        "Invalid exact timestamp '{ts}': expected <epoch>Z or RFC3339 with explicit offset"
+    )))
+}
+
+/// Classify a source-authored `event_time` string without synthesizing exact
+/// dates from partial, date-only, timezone-less, or missing inputs (#2051).
+pub fn classify_temporal_string(
+    raw: Option<&str>,
+) -> (
+    Option<String>,
+    TemporalPrecision,
+    Option<i64>,
+    Option<&'static str>,
+) {
+    let Some(value) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return (
+            None,
+            TemporalPrecision::Unknown,
+            None,
+            Some("event_time_unknown"),
+        );
+    };
+    if let Ok(epoch) = parse_exact_timestamp(value) {
+        return (
+            Some(value.to_string()),
+            TemporalPrecision::Exact,
+            Some(epoch),
+            None,
+        );
+    }
+    let bytes = value.as_bytes();
+    if bytes.len() == 10
+        && bytes[4] == b'-'
+        && bytes[7] == b'-'
+        && bytes[0..4].iter().all(u8::is_ascii_digit)
+        && bytes[5..7].iter().all(u8::is_ascii_digit)
+        && bytes[8..10].iter().all(u8::is_ascii_digit)
+    {
+        return (
+            Some(value.to_string()),
+            TemporalPrecision::DateOnly,
+            None,
+            Some("event_time_date_only_precision"),
+        );
+    }
+    if (bytes.len() == 7
+        && bytes[4] == b'-'
+        && bytes[0..4].iter().all(u8::is_ascii_digit)
+        && bytes[5..7].iter().all(u8::is_ascii_digit))
+        || (bytes.len() == 4 && bytes.iter().all(u8::is_ascii_digit))
+    {
+        return (
+            Some(value.to_string()),
+            TemporalPrecision::Partial,
+            None,
+            Some("event_time_partial_precision"),
+        );
+    }
+    if bytes.len() >= 16
+        && bytes[4] == b'-'
+        && bytes[7] == b'-'
+        && (bytes[10] == b'T' || bytes[10] == b' ')
+    {
+        return (
+            Some(value.to_string()),
+            TemporalPrecision::Ambiguous,
+            None,
+            Some("event_time_ambiguous_timezone"),
+        );
+    }
+    (
+        Some(value.to_string()),
+        TemporalPrecision::Ambiguous,
+        None,
+        Some("event_time_unparseable_ambiguous"),
+    )
+}
+
+fn extract_provenance_revision(provenance: &[String]) -> Option<String> {
+    provenance
+        .iter()
+        .find(|p| p.starts_with("commit:"))
+        .cloned()
+}
+
+fn push_unique(vec: &mut Vec<String>, item: impl Into<String>) {
+    let val = item.into();
+    if !vec.iter().any(|existing| existing == &val) {
+        vec.push(val);
+    }
+}
+
+fn include_context_deadline_epoch(valid_until: &mut Option<String>, deadline_epoch: i64) {
+    if deadline_epoch < 0 {
+        return;
+    }
+    let formatted = format!("{deadline_epoch}Z");
+    include_context_deadline(valid_until, &formatted);
 }
 
 fn context_json(value: &impl Serialize) -> Result<Vec<u8>, error::DecapodError> {
@@ -69,6 +325,70 @@ fn include_context_deadline(valid_until: &mut Option<String>, deadline: &str) {
     }
 }
 
+struct CandidateMeta {
+    record: KnowledgeContextRecord,
+    is_accepted_decision: bool,
+    is_low_trust_observation: bool,
+    event_epoch: Option<i64>,
+    decision_effective_epoch: Option<i64>,
+    claim_identity: Option<String>,
+    conflict_keys: Vec<String>,
+    topic_key: Option<String>,
+}
+
+fn is_safe_reference_record(record: &KnowledgeContextRecord) -> bool {
+    if record.id.len() > 256
+        || record.title.len() > 512
+        || record.provenance.is_empty()
+        || record.provenance.iter().map(String::len).sum::<usize>() > 1024
+        || record
+            .provenance
+            .iter()
+            .any(|src| !is_valid_provenance(src))
+    {
+        return false;
+    }
+    ![&record.id, &record.title, &record.excerpt]
+        .into_iter()
+        .chain(record.provenance.iter())
+        .any(|text| crate::core::gatekeeper::contains_secret_material(text))
+}
+
+fn to_historical_reference(
+    record: &KnowledgeContextRecord,
+    status_override: Option<&str>,
+    relation: &str,
+) -> TemporalContextReference {
+    TemporalContextReference {
+        id: record.id.clone(),
+        title: record.title.clone(),
+        scope: record.scope.clone(),
+        status: status_override
+            .map(str::to_string)
+            .unwrap_or_else(|| record.status.clone()),
+        relation: relation.to_string(),
+        provenance: record.provenance.clone(),
+        provenance_class: record.provenance_class.clone(),
+        authority: record.authority.clone(),
+        temporal: record.temporal.clone(),
+        lineage: record.lineage.clone(),
+        supersedes_id: record.supersedes_id.clone(),
+        claim_evolution: record.claim_evolution,
+        allegation_count: record.allegation_count,
+    }
+}
+
+fn parse_claim_evolution(raw: Option<&str>, has_supersedes: bool) -> ClaimEvolutionKind {
+    match raw {
+        Some("repeated_allegation") => ClaimEvolutionKind::RepeatedAllegation,
+        Some("correction") => ClaimEvolutionKind::Correction,
+        Some("distinct_recurrence" | "recurrence") => ClaimEvolutionKind::DistinctRecurrence,
+        Some("original") => ClaimEvolutionKind::Original,
+        _ if has_supersedes => ClaimEvolutionKind::Correction,
+        _ => ClaimEvolutionKind::Original,
+    }
+}
+
 /// Resolve advisory knowledge at the repository backend boundary.
 /// Current plan/policy authority remains in its canonical sibling surfaces.
 pub fn resolve_context(
@@ -82,6 +402,12 @@ pub fn resolve_context(
     let mut packet = KnowledgeContext {
         schema_version: "decapod.knowledge-context.v1".into(),
         status: "no_relevant_advisory_knowledge".into(),
+        evaluation_mode: Some(if as_of.is_some() {
+            "historical_as_of".into()
+        } else {
+            "current_operative".into()
+        }),
+        as_of: as_of.map(str::to_string),
         ..Default::default()
     };
     if store.kind != crate::core::store::StoreKind::Repo {
@@ -106,7 +432,11 @@ pub fn resolve_context(
         packet.status = "store_uninitialized".into();
         return Ok(packet);
     }
-    let reference = parse_epoch_z(&as_of.map(str::to_owned).unwrap_or_else(now_iso))?;
+    let reference_i64 = match as_of {
+        Some(ts) => parse_exact_timestamp(ts)?,
+        None => parse_exact_timestamp(&now_iso())?,
+    };
+    let reference = u64::try_from(reference_i64).unwrap_or(0);
     let mut scopes = BTreeSet::from(["root".to_string(), "repo".to_string()]);
     if let Some(task) = task_id {
         let scope = format!("task:{task}");
@@ -126,53 +456,78 @@ pub fn resolve_context(
             }
         }
     }
-    let (entries, typed_available, knowledge_available, write_attestations, feedback_by_entry) =
-        DbBroker::new(&store.root).with_conn(
-            &knowledge_db_path(&store.root),
-            "decapod",
-            None,
-            "knowledge.context",
-            |conn| {
-                let table_exists = |name: &str| {
-                    conn.query_row(
-                        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?1",
-                        [name],
-                        |row| row.get::<_, i64>(0),
-                    )
-                    .map(|count| count == 1)
-                };
-                let typed_available = table_exists("nodes")?;
-        let (attestations, feedback) = if table_exists("events")? {
-            read_attestations_and_feedback_on_conn(conn)?
-        } else {
-            (BTreeMap::new(), BTreeMap::new())
-        };
-                if !table_exists("knowledge")? {
-                    return Ok((Vec::new(), typed_available, false, attestations, feedback));
-                }
-                let placeholders = (1..=scopes.len())
-                    .map(|i| format!("?{i}"))
-                    .collect::<Vec<_>>()
-                    .join(",");
-                let sql = format!(
-                    "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
+    let (
+        entries,
+        historical_entries,
+        typed_available,
+        knowledge_available,
+        event_projections,
+    ) = DbBroker::new(&store.root).with_conn(
+        &knowledge_db_path(&store.root),
+        "decapod",
+        None,
+        "knowledge.context",
+        |conn| {
+            let table_exists = |name: &str| {
+                conn.query_row(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?1",
+                    [name],
+                    |row| row.get::<_, i64>(0),
+                )
+                .map(|count| count == 1)
+            };
+            let typed_available = table_exists("nodes")?;
+            let projections = if table_exists("events")? {
+                read_knowledge_event_projections_on_conn(conn)?
+            } else {
+                KnowledgeEventProjections::default()
+            };
+            if !table_exists("knowledge")? {
+                return Ok((
+                    Vec::new(),
+                    Vec::new(),
+                    typed_available,
+                    false,
+                    projections,
+                ));
+            }
+            let placeholders = (1..=scopes.len())
+                .map(|i| format!("?{i}"))
+                .collect::<Vec<_>>()
+                .join(",");
+            let sql = format!(
+                "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
             status, merge_key, ttl_policy, expires_ts, supersedes_id, scope FROM knowledge
             WHERE scope IN ({placeholders}) AND status IN ('active', 'disputed') ORDER BY id LIMIT 257"
-                );
-                let mut statement = conn.prepare(&sql)?;
-                let rows = statement.query_map(
-                    crate::core::db::params_from_iter(scopes.iter()),
-                    |row| Ok((entry_from_row(row)?, row.get::<_, String>(12)?)),
-                )?;
-                Ok((
-                    rows.collect::<crate::core::db::Result<Vec<_>>>()?,
-                    typed_available,
-                    true,
-                    attestations,
-                    feedback,
-                ))
-            },
-        )?;
+            );
+            let mut statement = conn.prepare(&sql)?;
+            let rows = statement.query_map(
+                crate::core::db::params_from_iter(scopes.iter()),
+                |row| Ok((entry_from_row(row)?, row.get::<_, String>(12)?)),
+            )?;
+            let active_entries = rows.collect::<crate::core::db::Result<Vec<_>>>()?;
+
+            let hist_sql = format!(
+                "SELECT id, title, content, provenance, claim_id, created_at, updated_at,
+            status, merge_key, ttl_policy, expires_ts, supersedes_id, scope FROM knowledge
+            WHERE scope IN ({placeholders}) AND status = 'deprecated' ORDER BY id LIMIT 128"
+            );
+            let mut hist_stmt = conn.prepare(&hist_sql)?;
+            let hist_rows = hist_stmt.query_map(
+                crate::core::db::params_from_iter(scopes.iter()),
+                |row| Ok((entry_from_row(row)?, row.get::<_, String>(12)?)),
+            )?;
+            let deprecated_entries = hist_rows.collect::<crate::core::db::Result<Vec<_>>>()?;
+
+            Ok((
+                active_entries,
+                deprecated_entries,
+                typed_available,
+                true,
+                projections,
+            ))
+        },
+    )?;
     if !knowledge_available {
         packet
             .excluded
@@ -182,10 +537,20 @@ pub fn resolve_context(
         packet.status = "candidate_budget_exceeded".into();
         return Ok(packet);
     }
-    let mut candidates = Vec::new();
-    let mut keys = BTreeMap::<String, Vec<(String, String)>>::new();
+
+    let KnowledgeEventProjections {
+        attestations: write_attestations,
+        attestation_meta,
+        temporal_assertions,
+        decision_revocations,
+        feedback: feedback_by_entry,
+    } = event_projections;
+
+    let mut candidates: Vec<CandidateMeta> = Vec::new();
+    let mut historical_refs_raw: Vec<(TemporalContextReference, String)> = Vec::new();
     let mut superseded_targets = BTreeSet::<String>::new();
-    for (entry, scope) in entries {
+
+    for (entry, scope) in entries.into_iter().chain(historical_entries) {
         if entry.id.len() > 256
             || entry.title.len() > 512
             || entry.content.len() > 65536
@@ -194,12 +559,156 @@ pub fn resolve_context(
                 .into_iter()
                 .any(|text| crate::core::gatekeeper::contains_secret_material(text))
         {
+            if entry.status != "deprecated" {
+                *packet
+                    .excluded
+                    .entry("unsafe_or_oversized_record".into())
+                    .or_default() += 1;
+            }
+            continue;
+        }
+        let assertion = temporal_assertions.get(&entry.id);
+        let revocation = decision_revocations.get(&entry.id);
+        let att_meta = attestation_meta.get(&entry.id);
+
+        let (event_time, event_time_precision, event_epoch, event_flag) =
+            classify_temporal_string(assertion.and_then(|a| a.event_time.as_deref()));
+        let observed_at = assertion
+            .and_then(|a| a.observed_at.clone())
+            .or_else(|| att_meta.map(|m| m.observed_at.clone()));
+        let recorded_at = Some(entry.created_at.clone());
+        let source_revision = assertion
+            .and_then(|a| a.source_revision.clone())
+            .or_else(|| att_meta.and_then(|m| m.observed_source_sha256.clone()))
+            .or_else(|| extract_provenance_revision(std::slice::from_ref(&entry.provenance)));
+        let decision_effective_at = assertion.and_then(|a| a.decision_effective_at.clone());
+        let decision_revoked_at = revocation
+            .map(|r| r.decision_revoked_at.clone())
+            .or_else(|| assertion.and_then(|a| a.decision_revoked_at.clone()));
+
+        let mut uncertainty_flags = Vec::new();
+        if let Some(flag) = event_flag {
+            push_unique(&mut uncertainty_flags, flag);
+        }
+        let temporal = TemporalFacets {
+            event_time,
+            event_time_precision,
+            observed_at,
+            recorded_at,
+            source_revision: source_revision.clone(),
+            decision_effective_at: decision_effective_at.clone(),
+            decision_revoked_at: decision_revoked_at.clone(),
+            uncertainty_flags,
+        };
+
+        let lineage = assertion
+            .map(|a| TemporalLineageRef {
+                repository: a.repository.clone(),
+                stream: events::KNOWLEDGE.to_string(),
+                sequence: a.seq,
+                event_id: a.event_id.clone(),
+                source_revision: source_revision.clone(),
+                task_revision: a.task_revision,
+                custody_generation: a.custody_generation,
+            })
+            .or_else(|| {
+                att_meta.map(|m| TemporalLineageRef {
+                    repository: None,
+                    stream: events::KNOWLEDGE.to_string(),
+                    sequence: m.seq,
+                    event_id: m.event_id.clone(),
+                    source_revision: source_revision.clone(),
+                    task_revision: None,
+                    custody_generation: None,
+                })
+            });
+
+        let eff_epoch = decision_effective_at
+            .as_deref()
+            .and_then(|ts| parse_exact_timestamp(ts).ok());
+        let rev_epoch = decision_revoked_at
+            .as_deref()
+            .and_then(|ts| parse_exact_timestamp(ts).ok());
+
+        let supersedes_id = entry.supersedes_id.clone().filter(|s| !s.is_empty());
+        let claim_evolution = assertion
+            .and_then(|a| a.claim_evolution)
+            .unwrap_or_else(|| parse_claim_evolution(None, supersedes_id.is_some()));
+
+        let source_hash = format!("{:x}", Sha256::digest(context_json(&entry)?));
+        let entry_feedback = feedback_by_entry.get(&entry.id).cloned();
+        let mut reasons = vec!["applicable_repository_scope".into()];
+        if entry_feedback.as_ref().is_some_and(|fb| fb.hurt > 0) {
+            reasons.push("prior_retrieval_outcome_hurt".into());
+        }
+        let actor_trust = assertion.and_then(|a| a.actor_trust.as_deref());
+        let provenance_class = match actor_trust {
+            Some("authorized_decision") => "recorded_authorized_decision".into(),
+            Some("untrusted_observation") => "declared_untrusted_observation".into(),
+            _ => "recorded_source_unverified".into(),
+        };
+
+        let record = KnowledgeContextRecord {
+            id: entry.id.clone(),
+            title: entry.title.clone(),
+            excerpt: entry.content.clone(),
+            scope: scope.clone(),
+            status: entry.status.clone(),
+            provenance: vec![entry.provenance.clone()],
+            provenance_class,
+            freshness: "not_captured_at_write".into(),
+            authority: "advisory_below_current_intent_and_policy".into(),
+            source_hash,
+            reasons,
+            source_observation: BTreeMap::new(),
+            supersedes_id: supersedes_id.clone(),
+            feedback_summary: entry_feedback,
+            temporal,
+            lineage,
+            claim_evolution,
+            allegation_count: 1,
+        };
+
+        // Evaluate revocation & decision effective boundaries.
+        let is_revoked_now = if let Some(rev) = rev_epoch {
+            reference_i64 >= rev
+        } else {
+            entry.status == "deprecated"
+        };
+        if is_revoked_now {
+            if revocation.is_some() || decision_revoked_at.is_some() {
+                *packet
+                    .excluded
+                    .entry("decision_revoked".into())
+                    .or_default() += 1;
+                if is_safe_reference_record(&record) {
+                    historical_refs_raw.push((
+                        to_historical_reference(&record, Some("revoked"), "revoked_decision"),
+                        format!("{} {}", entry.title, entry.content),
+                    ));
+                }
+            }
+            continue;
+        }
+        if entry.status == "deprecated" && as_of.is_none() {
+            continue;
+        }
+        if let Some(eff) = eff_epoch
+            && eff > reference_i64
+        {
+            include_context_deadline_epoch(&mut packet.valid_until, eff);
             *packet
                 .excluded
-                .entry("unsafe_or_oversized_record".into())
+                .entry("outside_effective_window".into())
                 .or_default() += 1;
             continue;
         }
+        if let Some(rev) = rev_epoch
+            && rev > reference_i64
+        {
+            include_context_deadline_epoch(&mut packet.valid_until, rev);
+        }
+
         if entry
             .expires_ts
             .as_deref()
@@ -214,80 +723,117 @@ pub fn resolve_context(
         if let Some(expiry) = &entry.expires_ts {
             include_context_deadline(&mut packet.valid_until, expiry);
         }
+
+        if let Some(ref target) = supersedes_id {
+            superseded_targets.insert(target.clone());
+        }
+
         let canon_scope = canonical_conflict_scope(&scope);
+        let mut conflict_keys = Vec::new();
         if let Some(key) = &entry.merge_key
             && !key.is_empty()
         {
-            keys.entry(format!("legacy:{canon_scope}:{key}"))
-                .or_default()
-                .push((entry.id.clone(), entry.content.clone()));
+            conflict_keys.push(format!("legacy:{canon_scope}:{key}"));
         } else if !entry.title.trim().is_empty() {
-            keys.entry(format!(
+            conflict_keys.push(format!(
                 "legacy_title:{canon_scope}:{}",
                 entry.title.trim().to_lowercase()
-            ))
-            .or_default()
-            .push((entry.id.clone(), entry.content.clone()));
+            ));
         }
         if let Some(claim) = entry
             .claim_id
             .as_deref()
             .map(str::trim)
             .filter(|c| !c.is_empty())
+            && claim_evolution != ClaimEvolutionKind::DistinctRecurrence
         {
-            keys.entry(format!(
+            conflict_keys.push(format!(
                 "legacy_claim:{canon_scope}:{}",
                 claim.to_lowercase()
-            ))
-            .or_default()
-            .push((entry.id.clone(), entry.content.clone()));
+            ));
         }
-        let supersedes_id = entry.supersedes_id.clone().filter(|s| !s.is_empty());
-        if let Some(ref target) = supersedes_id {
-            superseded_targets.insert(target.clone());
+        let topic_key = (!entry.title.trim().is_empty())
+            .then(|| format!("topic:{canon_scope}:{}", entry.title.trim().to_lowercase()));
+        let claim_identity = assertion
+            .and_then(|a| a.claim_identity.clone())
+            .or_else(|| {
+                if claim_evolution != ClaimEvolutionKind::DistinctRecurrence {
+                    entry
+                        .claim_id
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|c| !c.is_empty())
+                        .and_then(|claim| {
+                            record.temporal.event_time.as_deref().map(|ev_ts| {
+                                format!(
+                                    "claim:{canon_scope}:{}:{ev_ts}:{}",
+                                    claim.to_lowercase(),
+                                    record
+                                        .temporal
+                                        .source_revision
+                                        .as_deref()
+                                        .unwrap_or("unversioned")
+                                )
+                            })
+                        })
+                } else {
+                    None
+                }
+            });
+
+        let is_accepted_decision =
+            actor_trust == Some("authorized_decision") && entry.status != "disputed";
+        let is_low_trust_observation = matches!(
+            actor_trust,
+            Some("untrusted_observation" | "agent_reported")
+        );
+
+        let mut active_record = record;
+        if entry.status == "deprecated" && as_of.is_some() {
+            active_record.status = "active_at_as_of".into();
+            push_unique(
+                &mut active_record.reasons,
+                "historical_effective_before_revocation",
+            );
         }
-        let source_hash = format!("{:x}", Sha256::digest(context_json(&entry)?));
-        let entry_feedback = feedback_by_entry.get(&entry.id).cloned();
-        let mut reasons = vec!["applicable_repository_scope".into()];
-        if entry_feedback.as_ref().is_some_and(|fb| fb.hurt > 0) {
-            reasons.push("prior_retrieval_outcome_hurt".into());
-        }
-        candidates.push(KnowledgeContextRecord {
-            id: entry.id,
-            title: entry.title,
-            excerpt: entry.content,
-            scope,
-            status: entry.status,
-            provenance: vec![entry.provenance],
-            provenance_class: "recorded_source_unverified".into(),
-            freshness: "not_captured_at_write".into(),
-            authority: "advisory_below_current_intent_and_policy".into(),
-            source_hash,
-            reasons,
-            source_observation: BTreeMap::new(),
-            supersedes_id,
-            feedback_summary: entry_feedback,
+
+        candidates.push(CandidateMeta {
+            record: active_record,
+            is_accepted_decision,
+            is_low_trust_observation,
+            event_epoch,
+            decision_effective_epoch: eff_epoch,
+            claim_identity,
+            conflict_keys,
+            topic_key,
         });
     }
-    // Typed decisions/preferences/lessons remain owned by federation. A confidence
-    // label is declared provenance, not authenticated human policy.
-    let (typed, typed_supersedes) = if typed_available {
+
+    // Typed decisions/preferences/lessons/observations remain owned by federation.
+    // A confidence label is declared provenance, not authenticated human policy.
+    let (typed, typed_audit, typed_supersedes, fed_events) = if typed_available {
         (
             crate::plugins::federation_ext::context_nodes(&store.root, &scopes)?,
+            crate::plugins::federation_ext::context_temporal_audit_nodes(&store.root, &scopes)?,
             crate::plugins::federation_ext::context_supersedes_map(&store.root)?,
+            crate::plugins::federation_ext::context_federation_events(&store.root)?,
         )
     } else {
         packet
             .excluded
             .insert("typed_store_uninitialized".into(), 1);
-        (Vec::new(), BTreeMap::new())
+        (Vec::new(), Vec::new(), BTreeMap::new(), BTreeMap::new())
     };
     if typed.len() > 256 {
         packet.status = "candidate_budget_exceeded".into();
         return Ok(packet);
     }
-    let reference = i64::try_from(reference).unwrap_or(i64::MAX);
-    for node in typed {
+
+    let mut seen_fed_ids = BTreeSet::new();
+    for node in typed.into_iter().chain(typed_audit) {
+        if !seen_fed_ids.insert(node.id.clone()) {
+            continue;
+        }
         let sources = node.sources.as_deref().unwrap_or_default();
         if node.id.len() > 240
             || node.title.len() > 512
@@ -298,77 +844,495 @@ pub fn resolve_context(
                 .chain(sources.iter())
                 .any(|text| crate::core::gatekeeper::contains_secret_material(text))
         {
-            *packet
-                .excluded
-                .entry("unsafe_or_oversized_record".into())
-                .or_default() += 1;
+            if matches!(node.status.as_str(), "active" | "disputed")
+                && node.node_type != "observation"
+            {
+                *packet
+                    .excluded
+                    .entry("unsafe_or_oversized_record".into())
+                    .or_default() += 1;
+            }
             continue;
         }
         if !matches!(
             node.node_type.as_str(),
-            "decision" | "preference" | "lesson"
-        ) || !matches!(node.status.as_str(), "active" | "disputed")
-            || !scopes.contains(&node.scope)
+            "decision" | "preference" | "lesson" | "observation"
+        ) || !scopes.contains(&node.scope)
         {
             continue;
         }
-        // Nonempty effective bounds use the canonical federation time parser's
-        // RFC3339 contract; malformed or ended records never become operative.
-        let effective =
-            |value: &str| crate::core::time::parse_rfc3339(value).map(|date| date.unix_timestamp());
-        let start = node.effective_from.as_deref().map(effective).transpose();
-        let end = node.effective_to.as_deref().map(effective).transpose();
-        let future_window = start.ok().zip(end.ok()).filter(|(start, end)| {
-            end.is_none_or(|time| time > reference)
-                && start.zip(*end).is_none_or(|(start, end)| start < end)
-        });
-        let mut in_effect = false;
-        if let Some((start, end)) = future_window {
-            let future_start = start.filter(|time| *time > reference);
-            if let Some(change) = future_start.or(end) {
-                include_context_deadline(&mut packet.valid_until, &format!("{change}Z"));
+
+        let node_events = fed_events.get(&node.id).map(Vec::as_slice).unwrap_or(&[]);
+        let mut ev_time_raw: Option<String> = None;
+        let mut observed_at: Option<String> = None;
+        let mut source_rev: Option<String> = None;
+        let mut repository: Option<String> = None;
+        let mut task_revision: Option<i64> = None;
+        let mut custody_generation: Option<i64> = None;
+        let mut revoked_from_event: Option<String> = None;
+        let mut claim_evolution_raw: Option<String> = None;
+        let mut claim_identity: Option<String> = None;
+        let mut actor_trust_override: Option<String> = None;
+        let mut create_or_latest_ev: Option<&crate::plugins::federation_ext::FederationEventMeta> =
+            None;
+
+        for ev in node_events {
+            if create_or_latest_ev.is_none() || ev.event_type == "node.temporal_metadata" {
+                create_or_latest_ev = Some(ev);
             }
-            in_effect = future_start.is_none();
+            if let Some(s) = ev
+                .payload
+                .get("event_time")
+                .and_then(serde_json::Value::as_str)
+            {
+                ev_time_raw = Some(s.to_string());
+            }
+            if let Some(s) = ev
+                .payload
+                .get("observed_at")
+                .and_then(serde_json::Value::as_str)
+            {
+                observed_at = Some(s.to_string());
+            }
+            if let Some(s) = ev
+                .payload
+                .get("source_revision")
+                .and_then(serde_json::Value::as_str)
+            {
+                source_rev = Some(s.to_string());
+            }
+            if let Some(s) = ev
+                .payload
+                .get("repository")
+                .and_then(serde_json::Value::as_str)
+            {
+                repository = Some(s.to_string());
+            }
+            if let Some(v) = ev
+                .payload
+                .get("task_revision")
+                .and_then(serde_json::Value::as_i64)
+            {
+                task_revision = Some(v);
+            }
+            if let Some(v) = ev
+                .payload
+                .get("custody_generation")
+                .and_then(serde_json::Value::as_i64)
+            {
+                custody_generation = Some(v);
+            }
+            if let Some(s) = ev
+                .payload
+                .get("decision_revoked_at")
+                .and_then(serde_json::Value::as_str)
+            {
+                revoked_from_event = Some(s.to_string());
+            }
+            if let Some(s) = ev
+                .payload
+                .get("claim_evolution")
+                .and_then(serde_json::Value::as_str)
+            {
+                claim_evolution_raw = Some(s.to_string());
+            }
+            if let Some(s) = ev
+                .payload
+                .get("claim_identity")
+                .and_then(serde_json::Value::as_str)
+            {
+                claim_identity = Some(s.to_string());
+            }
+            if let Some(s) = ev
+                .payload
+                .get("actor_trust")
+                .and_then(serde_json::Value::as_str)
+            {
+                actor_trust_override = Some(s.to_string());
+            }
         }
-        if !in_effect {
-            *packet
-                .excluded
-                .entry("outside_effective_window".into())
-                .or_default() += 1;
-            continue;
+
+        let source_revision = source_rev.or_else(|| extract_provenance_revision(sources));
+        let (event_time, event_time_precision, event_epoch, event_flag) =
+            classify_temporal_string(ev_time_raw.as_deref());
+        let decision_effective_at = node.effective_from.clone();
+        let decision_revoked_at = revoked_from_event.or_else(|| node.effective_to.clone());
+        let mut uncertainty_flags = Vec::new();
+        if let Some(flag) = event_flag {
+            push_unique(&mut uncertainty_flags, flag);
         }
+        let temporal = TemporalFacets {
+            event_time,
+            event_time_precision,
+            observed_at,
+            recorded_at: Some(node.created_at.clone()),
+            source_revision: source_revision.clone(),
+            decision_effective_at: decision_effective_at.clone(),
+            decision_revoked_at: decision_revoked_at.clone(),
+            uncertainty_flags,
+        };
+        let lineage = create_or_latest_ev.map(|ev| TemporalLineageRef {
+            repository,
+            stream: events::FEDERATION.to_string(),
+            sequence: ev.seq,
+            event_id: ev.event_id.clone(),
+            source_revision: source_revision.clone(),
+            task_revision,
+            custody_generation,
+        });
+
         let id = format!("federation:{}", node.id);
         let typed_supersedes_id = typed_supersedes
             .get(&node.id)
             .map(|target| format!("federation:{target}"));
-        if let Some(ref target) = typed_supersedes_id {
-            superseded_targets.insert(target.clone());
-        }
-        keys.entry(format!(
-            "typed:{}:{}:{}",
-            canonical_conflict_scope(&node.scope),
-            node.node_type,
-            node.title.trim().to_lowercase()
-        ))
-        .or_default()
-        .push((id.clone(), node.body.clone()));
+        let claim_evolution = parse_claim_evolution(
+            claim_evolution_raw.as_deref(),
+            typed_supersedes_id.is_some(),
+        );
         let source_hash = format!("{:x}", Sha256::digest(context_json(&node)?));
-        candidates.push(KnowledgeContextRecord {
-            id,
-            title: node.title,
-            excerpt: node.body,
-            scope: node.scope,
-            status: node.status,
-            provenance: node.sources.unwrap_or_default(),
+        let mut record = KnowledgeContextRecord {
+            id: id.clone(),
+            title: node.title.clone(),
+            excerpt: node.body.clone(),
+            scope: node.scope.clone(),
+            status: node.status.clone(),
+            provenance: node.sources.clone().unwrap_or_default(),
             provenance_class: format!("declared_{}", node.confidence),
             freshness: "not_captured_at_write".into(),
             authority: "advisory_below_current_intent_and_policy".into(),
             source_hash,
             reasons: vec!["applicable_typed_knowledge".into()],
             source_observation: BTreeMap::new(),
-            supersedes_id: typed_supersedes_id,
+            supersedes_id: typed_supersedes_id.clone(),
             feedback_summary: None,
+            temporal,
+            lineage,
+            claim_evolution,
+            allegation_count: 1,
+        };
+
+        // Observation nodes are non-binding historical/dispute records, never
+        // operative decisions on their own.
+        if node.node_type == "observation" {
+            let obs_epoch = record
+                .temporal
+                .observed_at
+                .as_deref()
+                .and_then(|ts| parse_exact_timestamp(ts).ok())
+                .or(event_epoch);
+            let visible_at_ref = obs_epoch.is_none_or(|t| t <= reference_i64);
+            if visible_at_ref && is_safe_reference_record(&record) {
+                historical_refs_raw.push((
+                    to_historical_reference(
+                        &record,
+                        Some("observation_dispute"),
+                        "disputed_by_untrusted_observation",
+                    ),
+                    format!("{} {}", node.title, node.body),
+                ));
+            }
+            continue;
+        }
+
+        // Nonempty effective bounds accept canonical RFC3339 or <epoch>Z;
+        // malformed or ended records never become operative.
+        let start = decision_effective_at
+            .as_deref()
+            .map(parse_exact_timestamp)
+            .transpose();
+        let end = decision_revoked_at
+            .as_deref()
+            .map(parse_exact_timestamp)
+            .transpose();
+        let valid_window = start
+            .ok()
+            .zip(end.ok())
+            .filter(|(start, end)| start.zip(*end).is_none_or(|(start, end)| start < end));
+
+        let Some((start_opt, end_opt)) = valid_window else {
+            if matches!(node.status.as_str(), "active" | "disputed") {
+                *packet
+                    .excluded
+                    .entry("outside_effective_window".into())
+                    .or_default() += 1;
+            }
+            continue;
+        };
+
+        // Handle revoked/deprecated or superseded decisions.
+        if let Some(end_epoch) = end_opt
+            && reference_i64 >= end_epoch
+        {
+            if node.status == "deprecated" {
+                *packet
+                    .excluded
+                    .entry("decision_revoked".into())
+                    .or_default() += 1;
+                if is_safe_reference_record(&record) {
+                    historical_refs_raw.push((
+                        to_historical_reference(&record, Some("revoked"), "revoked_decision"),
+                        format!("{} {}", node.title, node.body),
+                    ));
+                }
+            } else if node.status == "superseded" {
+                if is_safe_reference_record(&record) {
+                    historical_refs_raw.push((
+                        to_historical_reference(&record, Some("superseded"), "superseded_decision"),
+                        format!("{} {}", node.title, node.body),
+                    ));
+                }
+            } else {
+                *packet
+                    .excluded
+                    .entry("outside_effective_window".into())
+                    .or_default() += 1;
+            }
+            continue;
+        }
+
+        if matches!(node.status.as_str(), "deprecated" | "superseded") && end_opt.is_none() {
+            if node.status == "deprecated" {
+                *packet
+                    .excluded
+                    .entry("decision_revoked".into())
+                    .or_default() += 1;
+                if is_safe_reference_record(&record) {
+                    historical_refs_raw.push((
+                        to_historical_reference(&record, Some("revoked"), "revoked_decision"),
+                        format!("{} {}", node.title, node.body),
+                    ));
+                }
+            }
+            continue;
+        }
+        if matches!(node.status.as_str(), "deprecated" | "superseded") && as_of.is_none() {
+            continue;
+        }
+
+        let future_start = start_opt.filter(|time| *time > reference_i64);
+        if let Some(change) = future_start.or(end_opt) {
+            include_context_deadline_epoch(&mut packet.valid_until, change);
+        }
+        if future_start.is_some() {
+            *packet
+                .excluded
+                .entry("outside_effective_window".into())
+                .or_default() += 1;
+            continue;
+        }
+
+        if matches!(node.status.as_str(), "deprecated" | "superseded") && as_of.is_some() {
+            record.status = "active_at_as_of".into();
+            push_unique(
+                &mut record.reasons,
+                "historical_effective_before_revocation",
+            );
+        }
+
+        if let Some(ref target) = typed_supersedes_id {
+            superseded_targets.insert(target.clone());
+        }
+        let canon_scope = canonical_conflict_scope(&node.scope);
+        let conflict_key = format!(
+            "typed:{}:{}:{}",
+            canon_scope,
+            node.node_type,
+            node.title.trim().to_lowercase()
+        );
+        let topic_key = (!node.title.trim().is_empty())
+            .then(|| format!("topic:{canon_scope}:{}", node.title.trim().to_lowercase()));
+        let is_accepted_decision = (node.node_type == "decision"
+            && node.confidence == "human_confirmed"
+            && node.status != "disputed")
+            || actor_trust_override.as_deref() == Some("authorized_decision");
+        let is_low_trust_observation = !is_accepted_decision
+            && (node.confidence != "human_confirmed"
+                || matches!(
+                    actor_trust_override.as_deref(),
+                    Some("untrusted_observation" | "agent_reported")
+                ));
+
+        candidates.push(CandidateMeta {
+            record,
+            is_accepted_decision,
+            is_low_trust_observation,
+            event_epoch,
+            decision_effective_epoch: start_opt,
+            claim_identity,
+            conflict_keys: vec![conflict_key],
+            topic_key,
         });
+    }
+
+    // Step A: Deduplicate repeated allegations sharing the same claim_identity
+    // without letting frequency upgrade trust or authority (#2051).
+    let mut claim_groups = BTreeMap::<String, Vec<usize>>::new();
+    for (idx, cand) in candidates.iter().enumerate() {
+        if let Some(ref cid) = cand.claim_identity
+            && cand.record.claim_evolution != ClaimEvolutionKind::DistinctRecurrence
+            && !superseded_targets.contains(&cand.record.id)
+        {
+            claim_groups.entry(cid.clone()).or_default().push(idx);
+        }
+    }
+    let mut dropped_indices = BTreeSet::<usize>::new();
+    for indices in claim_groups.values() {
+        if indices.len() <= 1 {
+            continue;
+        }
+        let mut sorted = indices.clone();
+        sorted.sort_by(|&a, &b| {
+            candidates[a]
+                .record
+                .temporal
+                .recorded_at
+                .cmp(&candidates[b].record.temporal.recorded_at)
+                .then_with(|| candidates[a].record.id.cmp(&candidates[b].record.id))
+        });
+        let count = sorted.len();
+        let canonical_idx = sorted[0];
+        candidates[canonical_idx].record.allegation_count = count;
+        for &dup_idx in &sorted[1..] {
+            dropped_indices.insert(dup_idx);
+            *packet
+                .excluded
+                .entry("repeated_allegation_deduplicated".into())
+                .or_default() += 1;
+            let dup = &mut candidates[dup_idx].record;
+            dup.claim_evolution = ClaimEvolutionKind::RepeatedAllegation;
+            dup.allegation_count = count;
+            if is_safe_reference_record(dup) {
+                historical_refs_raw.push((
+                    to_historical_reference(
+                        dup,
+                        Some("repeated_allegation"),
+                        "repeated_allegation_deduplicated",
+                    ),
+                    format!("{} {}", dup.title, dup.excerpt),
+                ));
+            }
+        }
+    }
+
+    // Step B: Contextual temporal precedence per topic/conflict group.
+    // - A late retelling of an older event_time cannot override or conflict-block
+    //   a newer accepted decision (#2051).
+    // - A low-trust observation/dispute cannot override or revoke an accepted
+    //   scoped decision; it is preserved as a bounded historical/dispute ref.
+    let mut accepted_by_topic = BTreeMap::<String, Vec<(usize, Option<i64>)>>::new();
+    for (idx, cand) in candidates.iter().enumerate() {
+        if dropped_indices.contains(&idx) || superseded_targets.contains(&cand.record.id) {
+            continue;
+        }
+        if cand.is_accepted_decision {
+            let anchor_epoch = cand
+                .decision_effective_epoch
+                .or(cand.event_epoch)
+                .or_else(|| {
+                    cand.record
+                        .temporal
+                        .observed_at
+                        .as_deref()
+                        .and_then(|ts| parse_exact_timestamp(ts).ok())
+                });
+            if let Some(ref topic) = cand.topic_key {
+                accepted_by_topic
+                    .entry(topic.clone())
+                    .or_default()
+                    .push((idx, anchor_epoch));
+            }
+            for ck in &cand.conflict_keys {
+                accepted_by_topic
+                    .entry(ck.clone())
+                    .or_default()
+                    .push((idx, anchor_epoch));
+            }
+        }
+    }
+
+    for (idx, cand) in candidates.iter_mut().enumerate() {
+        if dropped_indices.contains(&idx) || superseded_targets.contains(&cand.record.id) {
+            continue;
+        }
+        if cand.is_accepted_decision {
+            continue;
+        }
+        let mut competing_accepted: Vec<(usize, Option<i64>)> = Vec::new();
+        if let Some(ref topic) = cand.topic_key
+            && let Some(list) = accepted_by_topic.get(topic)
+        {
+            competing_accepted.extend(list.iter().copied());
+        }
+        for ck in &cand.conflict_keys {
+            if let Some(list) = accepted_by_topic.get(ck) {
+                competing_accepted.extend(list.iter().copied());
+            }
+        }
+        if competing_accepted.is_empty() {
+            continue;
+        }
+
+        let is_late_retelling = cand.event_epoch.is_some_and(|ev_ep| {
+            competing_accepted
+                .iter()
+                .filter_map(|(_, acc_ep)| *acc_ep)
+                .any(|acc_ep| ev_ep < acc_ep)
+        });
+        if is_late_retelling {
+            dropped_indices.insert(idx);
+            *packet
+                .excluded
+                .entry("historical_retelling_superseded".into())
+                .or_default() += 1;
+            let rec = &mut cand.record;
+            push_unique(
+                &mut rec.temporal.uncertainty_flags,
+                "late_retelling_of_older_event",
+            );
+            if is_safe_reference_record(rec) {
+                historical_refs_raw.push((
+                    to_historical_reference(
+                        rec,
+                        Some("historical_retelling"),
+                        "late_retelling_of_older_event",
+                    ),
+                    format!("{} {}", rec.title, rec.excerpt),
+                ));
+            }
+            continue;
+        }
+
+        if cand.is_low_trust_observation {
+            dropped_indices.insert(idx);
+            *packet
+                .excluded
+                .entry("low_trust_dispute_subordinate".into())
+                .or_default() += 1;
+            let rec = &cand.record;
+            if is_safe_reference_record(rec) {
+                historical_refs_raw.push((
+                    to_historical_reference(
+                        rec,
+                        Some("subordinate_dispute"),
+                        "disputed_by_untrusted_observation",
+                    ),
+                    format!("{} {}", rec.title, rec.excerpt),
+                ));
+            }
+        }
+    }
+
+    // Step C: Build conflict groups over remaining equally authoritative candidates.
+    let mut keys = BTreeMap::<String, Vec<(String, String)>>::new();
+    for (idx, cand) in candidates.iter().enumerate() {
+        if dropped_indices.contains(&idx) {
+            continue;
+        }
+        for ck in &cand.conflict_keys {
+            keys.entry(ck.clone())
+                .or_default()
+                .push((cand.record.id.clone(), cand.record.excerpt.clone()));
+        }
     }
     let mut conflict_ids = BTreeSet::new();
     for entries in keys.values() {
@@ -406,6 +1370,7 @@ pub fn resolve_context(
             }
         }
     }
+
     let bounded_query: String = query.unwrap_or("").chars().take(4096).collect();
     let terms: BTreeSet<_> = bounded_query
         .split(|c: char| !c.is_alphanumeric())
@@ -416,7 +1381,15 @@ pub fn resolve_context(
         .take(32)
         .collect();
     let has_no_searchable_terms = query.is_some() && terms.is_empty();
-    candidates.sort_by(|a, b| {
+
+    let mut remaining_records: Vec<KnowledgeContextRecord> = candidates
+        .into_iter()
+        .enumerate()
+        .filter(|(idx, _)| !dropped_indices.contains(idx))
+        .map(|(_, cand)| cand.record)
+        .collect();
+
+    remaining_records.sort_by(|a, b| {
         let a_hurt = a.feedback_summary.as_ref().is_some_and(|fb| fb.hurt > 0);
         let b_hurt = b.feedback_summary.as_ref().is_some_and(|fb| fb.hurt > 0);
         let a_net = a
@@ -432,7 +1405,7 @@ pub fn resolve_context(
             .then_with(|| b_net.cmp(&a_net))
             .then_with(|| a.id.cmp(&b.id))
     });
-    for mut record in candidates {
+    for mut record in remaining_records {
         let excluded = if record.status == "disputed" || conflict_ids.contains(&record.id) {
             Some("unresolved_conflict")
         } else if record
@@ -474,25 +1447,41 @@ pub fn resolve_context(
                 let observed = observe_source(repo_root, file);
                 if observed == "unavailable" {
                     record.freshness = "source_unavailable".into();
+                    push_unique(&mut record.temporal.uncertainty_flags, "source_unavailable");
                 } else if let Some(attested_sha) = attested_sources.and_then(|map| map.get(source))
                 {
                     record.provenance_class = "write_time_source_attested".into();
+                    if record.temporal.source_revision.is_none() {
+                        record.temporal.source_revision = Some(attested_sha.clone());
+                    }
                     if attested_sha == &observed {
                         if record.freshness == "not_captured_at_write" {
                             record.freshness = "source_attested_current".into();
                         }
                     } else {
                         record.freshness = "source_changed_since_write".into();
-                        if !record
-                            .reasons
-                            .iter()
-                            .any(|r| r == "source_file_modified_since_attestation")
-                        {
-                            record
-                                .reasons
-                                .push("source_file_modified_since_attestation".into());
-                        }
+                        push_unique(
+                            &mut record.reasons,
+                            "source_file_modified_since_attestation",
+                        );
+                        push_unique(
+                            &mut record.temporal.uncertainty_flags,
+                            "source_revision_mismatch",
+                        );
                     }
+                } else if let Some(ref pinned_rev) = record.temporal.source_revision
+                    && pinned_rev.starts_with("sha256:")
+                    && pinned_rev != &observed
+                {
+                    record.freshness = "source_changed_since_write".into();
+                    push_unique(
+                        &mut record.reasons,
+                        "source_file_modified_since_attestation",
+                    );
+                    push_unique(
+                        &mut record.temporal.uncertainty_flags,
+                        "source_revision_mismatch",
+                    );
                 }
                 record.source_observation.insert(source.clone(), observed);
             }
@@ -539,6 +1528,39 @@ pub fn resolve_context(
         packet.content_bytes += record.excerpt.len();
         packet.records.push(record);
     }
+
+    // Surface bounded historical/revoked/dispute references matching the query.
+    if !has_no_searchable_terms {
+        historical_refs_raw.sort_by(|(a, _), (b, _)| {
+            a.id.cmp(&b.id)
+                .then_with(|| a.relation.cmp(&b.relation))
+                .then_with(|| a.status.cmp(&b.status))
+        });
+        let mut seen_refs = BTreeSet::new();
+        for (href, searchable) in historical_refs_raw {
+            if !terms.is_empty() {
+                let words: BTreeSet<_> = searchable
+                    .split(|c: char| !c.is_alphanumeric())
+                    .map(str::to_lowercase)
+                    .collect();
+                if terms.is_disjoint(&words) {
+                    continue;
+                }
+            }
+            if !seen_refs.insert((href.id.clone(), href.relation.clone())) {
+                continue;
+            }
+            if packet.historical_references.len() >= 16 {
+                *packet
+                    .excluded
+                    .entry("historical_references_budget".into())
+                    .or_default() += 1;
+                break;
+            }
+            packet.historical_references.push(href);
+        }
+    }
+
     if !packet.conflicts.is_empty() {
         packet.status = "unresolved_conflict".into();
     } else if !packet.records.is_empty() {
@@ -574,11 +1596,49 @@ fn observe_source(repo_root: &Path, relative: &str) -> String {
 type WriteAttestationMap = BTreeMap<String, BTreeMap<String, String>>;
 type FeedbackSummaryMap = BTreeMap<String, KnowledgeFeedbackSummary>;
 
-fn read_attestations_and_feedback_on_conn(
+#[derive(Debug, Clone)]
+struct WriteAttestationMeta {
+    seq: u64,
+    event_id: String,
+    observed_at: String,
+    observed_source_sha256: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+struct TemporalAssertionMeta {
+    seq: u64,
+    event_id: String,
+    event_time: Option<String>,
+    observed_at: Option<String>,
+    source_revision: Option<String>,
+    decision_effective_at: Option<String>,
+    decision_revoked_at: Option<String>,
+    repository: Option<String>,
+    task_revision: Option<i64>,
+    custody_generation: Option<i64>,
+    claim_evolution: Option<ClaimEvolutionKind>,
+    claim_identity: Option<String>,
+    actor_trust: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+struct DecisionRevocationMeta {
+    decision_revoked_at: String,
+}
+
+#[derive(Debug, Default)]
+struct KnowledgeEventProjections {
+    attestations: WriteAttestationMap,
+    attestation_meta: BTreeMap<String, WriteAttestationMeta>,
+    temporal_assertions: BTreeMap<String, TemporalAssertionMeta>,
+    decision_revocations: BTreeMap<String, DecisionRevocationMeta>,
+    feedback: FeedbackSummaryMap,
+}
+
+fn read_knowledge_event_projections_on_conn(
     conn: &crate::core::db::Connection,
-) -> Result<(WriteAttestationMap, FeedbackSummaryMap), error::DecapodError> {
-    let mut attestations: WriteAttestationMap = BTreeMap::new();
-    let mut feedback: FeedbackSummaryMap = BTreeMap::new();
+) -> Result<KnowledgeEventProjections, error::DecapodError> {
+    let mut out = KnowledgeEventProjections::default();
     let mut last_seq = 0u64;
     let mut last_event_id = String::new();
     loop {
@@ -609,7 +1669,7 @@ fn read_attestations_and_feedback_on_conn(
         let last = batch.last().expect("non-empty batch");
         last_seq = last.0;
         last_event_id = last.1.clone();
-        for (_seq, event_id, ts, ev_type, actor, subject_kind, subject_id, raw) in batch {
+        for (seq, event_id, ts, ev_type, actor, subject_kind, subject_id, raw) in batch {
             let Ok(val) = events::reconstruct_stored_payload(
                 events::KNOWLEDGE,
                 &event_id,
@@ -635,12 +1695,92 @@ fn read_attestations_and_feedback_on_conn(
                     val.get("provenance").and_then(serde_json::Value::as_str),
                     val.get("observed_source_sha256")
                         .and_then(serde_json::Value::as_str),
-                ) && sha != "unavailable"
-                {
-                    attestations
-                        .entry(entry_id.to_string())
-                        .or_default()
-                        .insert(prov.to_string(), sha.to_string());
+                ) {
+                    if sha != "unavailable" {
+                        out.attestations
+                            .entry(entry_id.to_string())
+                            .or_default()
+                            .insert(prov.to_string(), sha.to_string());
+                    }
+                    out.attestation_meta.insert(
+                        entry_id.to_string(),
+                        WriteAttestationMeta {
+                            seq,
+                            event_id: event_id.clone(),
+                            observed_at: ts.clone(),
+                            observed_source_sha256: (sha != "unavailable").then(|| sha.to_string()),
+                        },
+                    );
+                }
+                continue;
+            }
+            if effective_type == "knowledge.temporal_assertion" {
+                if let Some(entry_id) = val.get("entry_id").and_then(serde_json::Value::as_str) {
+                    let claim_evolution = val
+                        .get("claim_evolution")
+                        .and_then(serde_json::Value::as_str)
+                        .map(|s| parse_claim_evolution(Some(s), false));
+                    out.temporal_assertions.insert(
+                        entry_id.to_string(),
+                        TemporalAssertionMeta {
+                            seq,
+                            event_id: event_id.clone(),
+                            event_time: val
+                                .get("event_time")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                            observed_at: val
+                                .get("observed_at")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                            source_revision: val
+                                .get("source_revision")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                            decision_effective_at: val
+                                .get("decision_effective_at")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                            decision_revoked_at: val
+                                .get("decision_revoked_at")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                            repository: val
+                                .get("repository")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                            task_revision: val
+                                .get("task_revision")
+                                .and_then(serde_json::Value::as_i64),
+                            custody_generation: val
+                                .get("custody_generation")
+                                .and_then(serde_json::Value::as_i64),
+                            claim_evolution,
+                            claim_identity: val
+                                .get("claim_identity")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                            actor_trust: val
+                                .get("actor_trust")
+                                .and_then(serde_json::Value::as_str)
+                                .map(str::to_string),
+                        },
+                    );
+                }
+                continue;
+            }
+            if effective_type == "knowledge.decision_revoked" {
+                if let (Some(entry_id), Some(revoked_at)) = (
+                    val.get("entry_id").and_then(serde_json::Value::as_str),
+                    val.get("decision_revoked_at")
+                        .and_then(serde_json::Value::as_str),
+                ) {
+                    out.decision_revocations.insert(
+                        entry_id.to_string(),
+                        DecisionRevocationMeta {
+                            decision_revoked_at: revoked_at.to_string(),
+                        },
+                    );
                 }
                 continue;
             }
@@ -656,7 +1796,7 @@ fn read_attestations_and_feedback_on_conn(
             ) {
                 for id_val in ids {
                     if let Some(id) = id_val.as_str() {
-                        let summary = feedback.entry(id.to_string()).or_default();
+                        let summary = out.feedback.entry(id.to_string()).or_default();
                         match outcome {
                             "helped" => summary.helped += 1,
                             "neutral" => summary.neutral += 1,
@@ -668,7 +1808,159 @@ fn read_attestations_and_feedback_on_conn(
             }
         }
     }
-    Ok((attestations, feedback))
+    Ok(out)
+}
+
+/// Record separated temporal facets and evolution lineage coordinates for an
+/// existing knowledge entry in the canonical `events` stream
+/// (`stream = 'knowledge'`) without schema migration (#2051).
+pub fn record_temporal_metadata(
+    store: &Store,
+    entry_id: &str,
+    metadata: &KnowledgeTemporalMetadata,
+    actor: &str,
+) -> Result<String, error::DecapodError> {
+    if actor.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "temporal metadata actor cannot be empty".into(),
+        ));
+    }
+    if let Some(ref ts) = metadata.observed_at {
+        parse_exact_timestamp(ts)?;
+    }
+    if let Some(ref ts) = metadata.decision_effective_at {
+        parse_exact_timestamp(ts)?;
+    }
+    if let Some(ref ts) = metadata.decision_revoked_at {
+        parse_exact_timestamp(ts)?;
+    }
+    let event_id = crate::core::ulid::new_ulid();
+    let now = now_iso();
+    let broker = DbBroker::new(&store.root);
+    let db_path = knowledge_db_path(&store.root);
+    broker.with_transaction(
+        &db_path,
+        actor,
+        None,
+        "knowledge.temporal_assertion",
+        |conn| {
+            if read_knowledge_on_conn(conn, entry_id)?.is_none() {
+                return Err(error::DecapodError::NotFound(format!(
+                    "knowledge entry '{entry_id}' not found"
+                )));
+            }
+            let mut payload = serde_json::json!({
+                "event_id": event_id,
+                "ts": now,
+                "event_type": "knowledge.temporal_assertion",
+                "actor": actor,
+                "entry_id": entry_id,
+            });
+            if let Some(obj) = payload.as_object_mut() {
+                if let Some(ref v) = metadata.event_time {
+                    obj.insert("event_time".into(), serde_json::json!(v));
+                }
+                if let Some(ref v) = metadata.observed_at {
+                    obj.insert("observed_at".into(), serde_json::json!(v));
+                }
+                if let Some(ref v) = metadata.source_revision {
+                    obj.insert("source_revision".into(), serde_json::json!(v));
+                }
+                if let Some(ref v) = metadata.decision_effective_at {
+                    obj.insert("decision_effective_at".into(), serde_json::json!(v));
+                }
+                if let Some(ref v) = metadata.decision_revoked_at {
+                    obj.insert("decision_revoked_at".into(), serde_json::json!(v));
+                }
+                if let Some(ref v) = metadata.repository {
+                    obj.insert("repository".into(), serde_json::json!(v));
+                }
+                if let Some(v) = metadata.task_revision {
+                    obj.insert("task_revision".into(), serde_json::json!(v));
+                }
+                if let Some(v) = metadata.custody_generation {
+                    obj.insert("custody_generation".into(), serde_json::json!(v));
+                }
+                if let Some(v) = metadata.claim_evolution {
+                    obj.insert("claim_evolution".into(), serde_json::json!(v));
+                }
+                if let Some(ref v) = metadata.claim_identity {
+                    obj.insert("claim_identity".into(), serde_json::json!(v));
+                }
+                if let Some(ref v) = metadata.actor_trust {
+                    obj.insert("actor_trust".into(), serde_json::json!(v));
+                }
+            }
+            events::append_on_conn(conn, events::KNOWLEDGE, &payload)?;
+            Ok(())
+        },
+    )?;
+    Ok(event_id)
+}
+
+/// Revoke an authorized knowledge decision at an explicit `decision_revoked_at`
+/// boundary while preserving the historical record for point-in-time `as_of`
+/// audit (#2051).
+pub fn revoke_knowledge_decision(
+    store: &Store,
+    entry_id: &str,
+    revoked_at: Option<&str>,
+    actor: &str,
+    reason: &str,
+) -> Result<String, error::DecapodError> {
+    if actor.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "revocation actor cannot be empty".into(),
+        ));
+    }
+    let now = now_iso();
+    let effective_revoked_at = match revoked_at {
+        Some(ts) => {
+            parse_exact_timestamp(ts)?;
+            ts.to_string()
+        }
+        None => now.clone(),
+    };
+    let event_id = crate::core::ulid::new_ulid();
+    let broker = DbBroker::new(&store.root);
+    let db_path = knowledge_db_path(&store.root);
+    broker.with_transaction(
+        &db_path,
+        actor,
+        None,
+        "knowledge.decision_revoked",
+        |conn| {
+            let existing = read_knowledge_on_conn(conn, entry_id)?.ok_or_else(|| {
+                error::DecapodError::NotFound(format!("knowledge entry '{entry_id}' not found"))
+            })?;
+            if !matches!(existing.status.as_str(), "active" | "disputed") {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "cannot revoke knowledge entry '{entry_id}' with status '{}'",
+                    existing.status
+                )));
+            }
+            conn.execute(
+                "UPDATE knowledge SET status = 'deprecated', updated_at = ?2 WHERE id = ?1",
+                params![entry_id, now],
+            )?;
+            events::append_on_conn(
+                conn,
+                events::KNOWLEDGE,
+                &serde_json::json!({
+                    "event_id": event_id,
+                    "ts": now,
+                    "event_type": "knowledge.decision_revoked",
+                    "actor": actor,
+                    "entry_id": entry_id,
+                    "decision_revoked_at": effective_revoked_at,
+                    "authorized_by": actor,
+                    "reason": reason,
+                }),
+            )?;
+            Ok(())
+        },
+    )?;
+    Ok(event_id)
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

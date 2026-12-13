@@ -942,6 +942,28 @@ selection. The RPC continues to return its mandatory context.
 For Local advisory knowledge, `valid_until` includes the earliest future
 effective start or end of an in-scope federation record as well as record
 expiry (#2051). The existing epoch-seconds value bounds temporal freshness.
+`ContextResolveParams` adds optional `as_of` (accepting `<epoch>Z` or RFC3339
+with explicit timezone offset) so `context.resolve` separates point-in-time
+historical queries (`evaluation_mode = "historical_as_of"`) from current
+operative resolution (`evaluation_mode = "current_operative"`). Every
+`KnowledgeContextRecord` preserves distinct `temporal` (`TemporalFacets`:
+`event_time` + `event_time_precision`, `observed_at`, `recorded_at`,
+`source_revision`, `decision_effective_at`, `decision_revoked_at`,
+`uncertainty_flags`), `lineage` (`TemporalLineageRef`: `repository`, `stream`,
+`sequence`, `event_id`, `source_revision`, `task_revision`,
+`custody_generation`), `claim_evolution` (`ClaimEvolutionKind`), and
+`allegation_count`, while `KnowledgeContext::historical_references` surfaces
+bounded (`<= 16`) revoked decisions, late retellings, repeated allegations,
+and subordinate disputes without leaking conflict bodies or cross-task scopes.
+`knowledge::record_temporal_metadata`, `knowledge::revoke_knowledge_decision`,
+`federation::record_node_temporal_metadata`, and `federation::revoke_node_at`
+persist these facets in canonical `events` streams without schema migration.
+`ActivityTimelineProjection` attaches optional `temporal` and `lineage` fields
+per `TimelineEntry` plus `TimelineHistoryMarkers` (`gap_detected`,
+`partial_history`, `compacted_history`, `current_snapshot_only`,
+`independent_coordinates`). Verified in `tests/unit/plugins/knowledge_tests.rs`,
+`tests/derived_replay_1936.rs`, `tests/observability_projections.rs`, and
+`tests/context_capsule_rpc.rs`.
 
 `infer boundary --input` accepts a bounded `decapod.native-boundary.v1` request with a host agent ID, including the single-shot `begin_run`, `record_evidence`, and `finalize` lifecycle composition variants (`#2273`). `trace flight-recorder compare --input` reads compact outcome observations and preserves missing metrics and incomplete runs. `trace flight-recorder acceptance --capture` continues to correlate the independently captured observer inputs.
 
@@ -3345,7 +3367,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `03680c62a6056226a9ae1b2fb6fac5cdc5bd2a6cf5e280ce8a08259552a3c30a`
+- Repository signal fingerprint: `3ad64d06bcd0277e9f05e512a7bb7e66883e12a2370ff4c8a51a67843abd4acf`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (314 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
