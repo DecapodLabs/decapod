@@ -50,6 +50,14 @@ Completes `#2194` beyond `#2242`'s initial Local CLI slice so agents and harness
 - **Discoverable CLI/RPC/schema parity (`src/decapod/plugins/health.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers read-only, session-free `health.inspect` and `health.list` in `RPC_OPS`, `builtin_manifest`, `generate_capabilities()`, `health_schema()` (`data schema`), and `schema.get` (`entity = "health_inspection"`), preserving human-readable `decapod govern health get` output and zero drift under `interop.drift.check`.
 - **Bounded filtering, single-clock snapshots, scope enforcement & epistemic separation**: Extends `decapod.health.inspection.v1` additively with explicit `inspection_status: "ok"`, `read_only: true`, `cache_refreshed: false`, `authoritative_readiness: false`, `snapshot_consistency: "single_read_transaction"`, `scope`, `matched_by`, `verified`, `evidence_present`, and `proof_event_ids_truncated`; adds `--state`, `--subject`, and `--scope` filtering with bounded forward-progress cursor pagination (`scan_limited`, `next_after`); and keeps missing/uninitialized/corrupted storage, ambiguous subjects, denied scopes, unknown evidence, and unsupported Cloud backends cleanly distinguishable without mutating `.decapod/data/decapod.db` or WAL files.
 
+## First-Class Headless Execution Mode & Typed Escalation Dispositions (#2271)
+
+Provides a deterministic, non-interactive execution contract so unattended hosts, CI workers, and external human-decision UIs (such as Amnion or Pincher) can separate detecting missing independent human authority from blocking an interactive TTY — while remaining daemonless, provider-independent, and strictly compliant with P0 `#1949/#2294` hygiene:
+
+- **Unified headless execution mode (`src/decapod/core/headless.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/propodus.rs`, `src/decapod/core/todo.rs`)**: Exposes a global `--headless` CLI flag equivalent to truthy `DECAPOD_HEADLESS`, suppressing interactive TTY prompts and browser opens and forcing structured JSON diagnostics across reflection and onboarding surfaces.
+- **Typed escalation envelopes & distinct exit code (`decapod.headless-escalation.v1`, exit code `42`)**: When bounded reflection (`govern plan reflect`, `infer orientation --reflection`, or `rpc --op mentor.obligations`) reaches a `human_decision` or `blocked` disposition under headless mode, Decapod emits a deterministic machine-readable JSON escalation envelope carrying immutable `decision_id`, `blocker_id`, `resume_handle`, `subject`, `required_authority` (`self_authorization_permitted: false`), `human_action_required`, `completion_proven: false`, and `contains_cli_admin_noise: false`, and exits with code `42` (distinct from generic error `1` and success `0`) while preserving non-headless exit codes and payloads unchanged.
+- **P0 `#1949/#2294` hygiene & durable cold resume**: Enforces `contains_cli_admin_noise` filtering so headless escalation payloads never emit human-facing Decapod CLI commands, raw env vars, operator impersonation instructions, or manual receipt-ID relay text; supports cold-process readback (`govern plan reflect --status`) and durable resumption to `proceed` once independent policy or plan authority arrives.
+
 ## Native Local WebAuthn Operator Authorization Workflow (#2294)
 
 Resolves the solo-maintainer and standalone local repository operator-authorization gap without human CLI execution, manual key generation, manual receipt JSON construction, or mandatory Cloud dependency:
@@ -1761,16 +1769,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 709 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (311), `tests/` (324)
-- Core modules: 171 | Workflows: 10 | Integration targets: 206
+- Tracked significant codebase files: 710 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (312), `tests/` (324)
+- Core modules: 172 | Workflows: 10 | Integration targets: 206
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (311 files), `tests/` (324 files)
+- Repository signal fingerprint: `5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

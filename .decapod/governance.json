@@ -1460,6 +1460,11 @@
       "id": "ckpt-2405-reviews-0190-final2",
       "summary": "Bind canonical spec reviews after v0.190.0 Dockerfile refresh (#2405)",
       "input_digest": "sha256:71f48c5eb90127e56805a2c9d28321fa62b7ccd96f3e4b467719de63af5fca46"
+    },
+    {
+      "id": "ckpt-2405-merge-2351",
+      "summary": "Merge origin/master (#2351) and refresh v0.190.0 spec attestations (#2405)",
+      "input_digest": "sha256:d17a28038422541512f560ce30c569091895a32afe5297c6746212ff6ea7298a"
     }
   ],
   "intents": {

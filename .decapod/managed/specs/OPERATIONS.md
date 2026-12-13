@@ -56,6 +56,12 @@
 - **Machine-native read-only inspection**: Run `decapod govern health inspect --id <id> [--scope <scope>]` / `decapod rpc --op health.inspect --params '{"id":"<id>"}'` or `decapod govern health list [--after <id>] [--kind <kind>] [--state <state>] [--subject <subject>] [--scope <scope>] [--limit <1..=64>]` / `decapod rpc --op health.list --params '{...}'` to evaluate current proof-derived claim health inside one read-only SQLite snapshot without touching `health_cache`, creating tables, or acquiring write custody.
 - **Interpreting inspection vs readiness**: A `STALE`, `CONTRADICTED`, or `ASSERTED` result exits `0` (RPC `success: true`, `inspection_status: "ok"`) with `verified: false` and `authoritative_readiness: false`; valid inspection data never substitutes for `decapod validate` or publication approval. Follow `next_after` when `truncated: true` (including `scan_limited: true` under `--state` filtering) to paginate deterministically without context flooding.
 
+## Running Unattended Headless Governance & Cold Escalation Resume (#2271)
+
+- **Headless invocation**: Pass global `--headless` (or `DECAPOD_HEADLESS=1`) with non-TTY stdio (`Stdio::null()` or piped `--stdin`) when running unattended workers, cron passes, or external orchestrators. Interactive TTY prompts and browser opens are disabled, and reflection/escalation outputs are forced to structured JSON.
+- **Handling exit code `42` (`decapod.headless-escalation.v1`)**: Treat exit code `42` from headless `decapod govern plan reflect`, `decapod infer orientation --reflection`, or `decapod rpc --op mentor.obligations` as a typed `human_decision` or `blocked` escalation (distinct from generic error `1` and success `0`). Surface only `subject`, `required_authority`, `human_action_required`, and immutable `decision_id` to the external human decision interface (guaranteed `contains_cli_admin_noise: false`, zero Decapod CLI commands or env var handoffs) and retain `resume_handle`.
+- **Cold-process status & resumption**: In a fresh worker process, run `decapod --headless govern plan reflect --status --task-id <id>` to verify `state` (`pending`, `resolved`, `blocked`, `stale`, `unavailable`) and `authority_arrived` / `resume_ready` without mutating repository state. Once independent authority arrives (`resume_ready: true`), submit the continuation request carrying `resume_handle.expected_token` and `resume_handle.plan_ref` evidence to transition cleanly to `proceed` (exit `0`).
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -683,8 +689,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (311 files), `tests/` (324 files)
+- Repository signal fingerprint: `5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

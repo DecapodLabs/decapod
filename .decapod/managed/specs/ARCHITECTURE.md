@@ -137,6 +137,18 @@
   - Dispatches `health.inspect` and `health.list` in `lib.rs::run()` before startup migrations, session/presence writes, and worktree maintenance (covering `--op`, `--stdin`, and HTTP RPC `http_rpc_handler_with_limits` uniformly) as well as inside `dispatch_rpc_request_internal`.
   - Registers both operations with `read_only: true, session_required: false` in `core::interop::OP_META`/`RPC_OPS`, `core::rpc::generate_capabilities()`, `core::rpc::is_read_only_rpc_op()`, and `lib.rs` session/worktree/mandate allowlists, keeping `interop.drift.check` and `advertised_rpc_sessions_match_the_actual_entry_guards` drift-free.
 
+## First-Class Headless Mode, Typed Escalation Envelopes & Durable Cold Resume (#2271)
+
+- **Process-wide headless coordination (`src/decapod/core/headless.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - Adds a thread-safe `AtomicBool` backing global `--headless` (`Cli.headless`) unified with truthy `DECAPOD_HEADLESS` via `core::headless::is_headless()`, replacing ad-hoc `std::env::var_os("DECAPOD_HEADLESS")` checks across `lib.rs`, `core/propodus.rs`, and `core/todo.rs` without unsafe `std::env::set_var` mutation in Rust 2024.
+- **Deterministic typed escalation & P0 `#1949/#2294` hygiene barrier (`src/decapod/core/headless.rs`, `src/decapod/core/mentor/reflection.rs`, `src/decapod/core/mentor/reflection/escalation.rs`)**:
+  - `build_headless_escalation` constructs `HeadlessEscalationEnvelope` (`schema = "decapod.headless-escalation.v1"`) with deterministic SHA-256 `decision_id` and `blocker_id`, durable `ResumeHandle` (`task_id`, `submission_id`, `expected_token`, `context_digest`, `custody_digest`, `round`, `remaining_rounds`, `plan_ref`), `EscalationSubject`, `RequiredAuthority` (`self_authorization_permitted = false`), and sanitized `human_action_required`.
+  - `contains_cli_admin_noise` and `sanitize_human_text` strip any forbidden human-facing Decapod CLI commands, env vars (`DECAPOD_AGENT_ID`, `DECAPOD_SESSION_PASSWORD`, `DECAPOD_HEADLESS`), operator impersonation, or receipt-ID relay text and attest `contains_cli_admin_noise = false` across the serialized envelope.
+  - `should_escalate_headless` triggers `DecapodError::DiagnosticExit(HEADLESS_ESCALATION_EXIT_CODE)` (`42`) across `govern plan reflect`, `infer orientation --reflection`, and `rpc --op mentor.obligations` only when headless mode is active and reflection reaches `Disposition::HumanDecision` or `Disposition::Blocked`.
+- **Cold-process readback & authority-arrival continuation (`src/decapod/core/headless.rs::inspect_persisted_escalation`, `src/decapod/core/mentor/reflection/escalation.rs`)**:
+  - Reads `.decapod/governance.json` without mutating state (`PlanCommand::Reflect { status: true, .. }` allowed read-only), checks live custody, governing context, live policy approval (`escalation::authority_snapshot`), and remaining plan human gates, and emits `HeadlessResumeStatus` (`decapod.headless-resume-status.v1`) classifying `pending`, `resolved`, `blocked`, `stale`, or `unavailable`.
+  - Extends `escalation::assess` so a previously permitted `ReasonCode::ExistingHumanDependency` cleanly transitions to `Disposition::Proceed` (`ReasonCode::AuthorityAvailable`) once the governing human question or spec review gate is independently resolved, matching live policy approval resumption without weakening `hard_authority` or routine-question gates.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Governed Lifecycle Assessment (#2146)
 
 - **Evidence-backed local vs structural defect dispositions (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/trajectory.rs`, `src/decapod/core/governance_document/merge_reconcile.rs`)**: Represents `DefectScopeDisposition` (`LocalImplementation`, `StructuralBoundary`, `AdvisoryObservation`) directly on existing governed obligations, `GovernedPlan.defect_dispositions`, and `TrajectoryArtifact.defect_dispositions` (with keyed 3-way merge via `merge_keyed_vec_3way` in `merge_reconcile.rs`) without introducing new agent roles, top-level CLI commands, or mandatory review stages. `evaluate_defect_reconciliation` keeps local implementation defects scoped inside existing custody without human escalation, routes structural boundary defects (`violated_requirement`, `affected_dependency`, `owning_boundary`, `authorized_owner`, `supporting_evidence`, `proposed_correction`, `unresolved_authority`, and `DefectImpactAssessment`) via self-contained `BoundaryHandoffPacket` records for independent owner continuation (`reconcile_owner_handoff`), and retains `AdvisoryObservation` records as non-blocking negative controls against unnecessary rewrites.
@@ -2663,7 +2675,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (171): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+155 more)
+- Core modules (172): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+156 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2672,8 +2684,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `498c5081578d187e8a1f26c62d7e9f9786cceff459d5aefed9e955b1d20256fb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (311 files), `tests/` (324 files)
+- Repository signal fingerprint: `5e8bb24cec0508d0bf211674dd4e925518ddbb09a7e0fb7d466ec6ca2f27d796`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (312 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
