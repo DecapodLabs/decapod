@@ -1445,6 +1445,11 @@
       "id": "ckpt-2405-manifest-0190",
       "summary": "Refresh managed specs manifest to Decapod v0.190.0 (#2405)",
       "input_digest": "sha256:f61ef42165dabd4efb00561da08e8d4c717c58609da0be7110dc8047b9a9a1f2"
+    },
+    {
+      "id": "ckpt-2405-reviews-0190-manifest",
+      "summary": "Bind canonical spec reviews after v0.190.0 manifest refresh (#2405)",
+      "input_digest": "sha256:6808dfce8079661339de1dd596fa46310141b34e5f4245c93e0f9738960fd9d9"
     }
   ],
   "intents": {
@@ -1526,7 +1531,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797170114Z"
+      "updated_at": "1797172196Z"
     },
     "trajectory": {
       "active_boundaries": [
