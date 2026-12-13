@@ -1435,6 +1435,11 @@
       "id": "cp-2350-adb929b55562-reconcile",
       "summary": "Reconcile accepted master for #2350 against accepted master adb929b55562",
       "input_digest": "sha256:f13e11cb5e68dfc659708ef8df083258607f3d237053c455f87c468f2e4ae7f9"
+    },
+    {
+      "id": "cp-2350-adb929b55562-bind-specs",
+      "summary": "Bind reviewed specifications for #2350 against accepted master adb929b55562",
+      "input_digest": "sha256:e648726cee472c0937753111d69c278e1d75a225be87fbb4f7929a0c714925f2"
     }
   ],
   "intents": {
@@ -1544,34 +1549,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified final v0.185.0 ARCHITECTURE.md documents strictly read-only evidence_ref.rs 7-step fail-closed admission pipeline, historical revision predecessor diffing, and logical_contract_v1.json reconciliation for #2127 alongside all origin/master v0.185.0 sections.",
-          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
-          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
-          "spec_material_hash": "8613778f9d2123288382783b899e947f12bbd575de81908d1d38e42990adb392"
+          "reason": "Compared the authored specification additions and removals for #2350 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba444e1ce2a273ecf041534d967ef9c5c406e74b45d47be750aea66c472b8c73",
+          "reviewed_diff_fingerprint": "e443815575d94cc65fbff347ce0213f81ca1a290634beafa0051d02f0235aa50",
+          "spec_material_hash": "621f7acf689722dc9e443418887fb295ff316553b8b1a022ad0e8dce678ed29b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified final v0.185.0 INTERFACES.md documents observe.evidence_ref RPC/HTTP/CLI contracts, EvidenceRefQuery/ResolvedEvidenceRef schemas, 7 typed outcomes, and verification suites for #2127 alongside all origin/master v0.185.0 sections.",
-          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
-          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
-          "spec_material_hash": "6a67770893bc711338a900f92fa52eafb5dd004d86d13fb19dcb6ce7ac963d82"
+          "reason": "Compared the authored specification additions and removals for #2350 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba444e1ce2a273ecf041534d967ef9c5c406e74b45d47be750aea66c472b8c73",
+          "reviewed_diff_fingerprint": "e443815575d94cc65fbff347ce0213f81ca1a290634beafa0051d02f0235aa50",
+          "spec_material_hash": "aa23537dd54d290c3cfdb35b445206a452a5725c63121c78e98bb5ea908e67fb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified final v0.185.0 OPERATIONS.md documents compact handle discovery, bounded readback, historical accepted-branch inspection, and honest local-vs-cloud boundary reporting for #2127 alongside all origin/master v0.185.0 sections.",
-          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
-          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
-          "spec_material_hash": "7e41f4c388fb65c8308cccd97a7069a198c8f373821b4181cd239487c9f04cf8"
+          "reason": "Compared the authored specification additions and removals for #2350 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba444e1ce2a273ecf041534d967ef9c5c406e74b45d47be750aea66c472b8c73",
+          "reviewed_diff_fingerprint": "e443815575d94cc65fbff347ce0213f81ca1a290634beafa0051d02f0235aa50",
+          "spec_material_hash": "ca42fea4c26c20df77b18965ce20a36adf5a5e49079fd3812a7815de7a5e4132"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified final v0.185.0 SECURITY.md against final tree: only generated Codebase Attestation refreshed; observe.evidence_ref is strictly read-only, non-authoritative, enforces secret-path/traversal/storage-key/cross-scope/revocation fail-closed boundaries, and introduces no new privilege escalation or security model change.",
-          "reviewed_code_fingerprint": "a3c3f9ecace1cf9e7e3213d2bd70c326fb2308c55346ce07dea6b3a8be022a27",
-          "reviewed_diff_fingerprint": "d406e3b44c08b68dda3f98f9b28d63118db822ce65b3e1711b21cd7963d765bc",
-          "spec_material_hash": "738c3be37416d340e56808dd52872cbbf5794b56bf64b7c90bab2771261a1b3f"
+          "reason": "Compared the authored specification additions and removals for #2350 before and after integration with adb929b55562. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "ba444e1ce2a273ecf041534d967ef9c5c406e74b45d47be750aea66c472b8c73",
+          "reviewed_diff_fingerprint": "e443815575d94cc65fbff347ce0213f81ca1a290634beafa0051d02f0235aa50",
+          "spec_material_hash": "3a85a524e9010852b6f8de7571832b2bdb7d3b018ea701dd94787755b9087df1"
         }
       ],
       "state": "APPROVED",
@@ -1582,7 +1587,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797025947Z"
+      "updated_at": "1797125432Z"
     },
     "trajectory": {
       "active_boundaries": [
