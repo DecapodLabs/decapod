@@ -197,6 +197,18 @@
 - **Verification suites (`src/decapod/core/proof_carrier.rs`, `src/decapod/validation_scope.rs`, `src/decapod/core/init_reconciliation/tests.rs`, `tests/headless_forge_interop_2216.rs`)**:
   - Covers config validation, candidate mutation refusal (`CARRIER_POLICY_NOT_ACCEPTED`), real SSH-signed commit verification + rogue-signer rejection, pinned container runtime measurement + in-checkout binary rejection, Ed25519 external `CarrierProofEnvelope` verification + negative controls, Forgejo/Gitea workflow discovery, and real-binary end-to-end `decapod validate --format json` readiness without `gh` or GitHub/Buildkite.
 
+## Tiered `context.resolve` RPC & Native Boundary Contract (#2274)
+
+- **Request parameters (`src/decapod/core/rpc.rs::ContextResolveParams`)**:
+  - Optional `tier: "minimal" | "standard" | "full"` (defaults to `"standard"`; unrecognized tier strings fail closed with `ValidationError`).
+  - Optional `host_administered_duties: string[]` (up to 32 bounded, non-empty, secret-free labels; invalid entries fail closed and never relax mandates or enforcement).
+- **Additive response fields (`src/decapod/core/rpc.rs::ContextResolveResult`)**:
+  - `tier`: active projection tier (`"minimal"`, `"standard"`, or `"full"`).
+  - `omitted_sections`: omitted bulky/duplicated sections for `"minimal"` tier (e.g., `"scoped_fragments"`, `"local_project_specs.prose"`, `"context_capsule.duplicated_prose"`, optional `"authority_chain"` when empty, and `"fragments"` when `limit: 0`).
+  - `drill_down_ops`: canonical `context.resolve` (`standard`/`full`) and `context.capsule.query` commands to expand omitted prose on demand.
+  - `runtime_administered_duties`: deduplicated host-administered lifecycle duties echoed back for model-facing prompt clarity.
+- **Verification suite (`tests/context_capsule_rpc.rs`)**: `rpc_context_resolve_tiered_minimal_projection_reduces_envelope_without_dropping_mandatory_facts` verifies `< 50%` serialized envelope size for `"minimal"` vs `"standard"`, identical `governed_plan`/`mandates`/`allowed_next_ops`/`resolved_authority`/`canonical_paths`/`knowledge`/`security`, `limit: 0` fragment omission, `"full"` parity, deduplicated `host_administered_duties`, and fail-closed rejection of unknown tiers and blank duties.
+
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
 - **Versioned schemas & Rust APIs (`src/decapod/core/obligation_ledger.rs`)**:
@@ -3311,7 +3323,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58`
+- Repository signal fingerprint: `9a4346c5577d65f9d31e88bffae02ab6188812c2e28477eb4fd111f0e4ae00f2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (313 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

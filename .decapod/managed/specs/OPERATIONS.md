@@ -72,6 +72,11 @@
 - **Self-hosted forge readiness (Forgejo, Gitea, GitLab, bare SSH Git)**: Declare `[proof.carrier]` (`schema = "decapod.proof-carrier.v1"`, `forge`, `executor`, and `[proof.carrier.git_acceptance]`) alongside `[proof.required_profile]` (`repo.pr-readiness.v1`) and `[proof.repository_contract]` on the accepted base branch. Running plain `decapod validate --format json` establishes `publication_ready = true` under honest `delivery_tier = "git_published"` (`forge_admitted = false`) without requiring `gh`, GitHub Actions, or Buildkite, and writes `git-acceptance.json` (plus `carrier-container.json` or `carrier-proof-verified.json`) into the private evidence directory.
 - **External runner proof supply**: For `forgejo_actions`, `gitea_actions`, `gitlab_ci`, or `custom_runner` carriers, supply the runner's Ed25519-signed `CarrierProofEnvelope` from a path strictly outside the repository checkout via `--carrier-proof <FILE>`, `DECAPOD_CARRIER_PROOF_PATH`, or an accepted external `attestation_file`. Inside Forgejo Actions (`FORGEJO_ACTIONS=true`), Gitea Actions (`GITEA_ACTIONS=true`), or GitLab CI (`GITLAB_CI=true`), `decapod validate` runs bounded `ci_local` checks (`publication_ready = false`) rather than self-certifying publication readiness.
 
+## Selecting Context Projection Tiers for Small-Window and Native Runtimes (#2274)
+
+- **Compact orientation (`tier: "minimal"`)**: Constrained-context models and native host runtimes call `decapod rpc --op context.resolve --params '{"tier":"minimal","task_id":"<id>","query":"<topic>","host_administered_duties":["session_lifecycle","workspace_isolation"]}'` (and optionally `"limit": 0`) to cut serialized JSON envelope size by more than 50% while retaining accepted intent, proof hooks, constraints, knowledge, authority, mandates, and security orientation.
+- **On-demand expansion**: When a turn needs full living spec prose or broader constitutional doctrine, follow the returned `drill_down_ops` (`context.resolve` with `"tier":"standard"` / `"tier":"full"`, or `context.capsule.query`).
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -699,7 +704,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cb4530a87f52e98aa64f76080192394cef61fdce451d0b404e54388a5bb08a58`
+- Repository signal fingerprint: `9a4346c5577d65f9d31e88bffae02ab6188812c2e28477eb4fd111f0e4ae00f2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (313 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
