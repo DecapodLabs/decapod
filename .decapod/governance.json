@@ -1415,6 +1415,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-2034-specs-refresh",
+      "summary": "Refresh managed specs projections after #2034 changes",
+      "input_digest": "sha256:c11ea66000e55a6ab78b6762c63c4990f1cdb5376e83211fbdb12482fbe99be3",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
