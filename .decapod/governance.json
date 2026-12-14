@@ -1543,6 +1543,14 @@
       "proof_refs": [
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "cp-2393-interfaces-spec",
+      "summary": "Document canonical Darkmatter browser destination contract and legacy compatibility in INTERFACES.md (#2393)",
+      "input_digest": "sha256:8a6a10db111faa07b22292d92f6869198816dd31dbaa2dfef1bf3bf0cc89a303",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
