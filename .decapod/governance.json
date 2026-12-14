@@ -1495,6 +1495,14 @@
       "proof_refs": [
         "docs/trust-and-egress-inventory.md"
       ]
+    },
+    {
+      "id": "cp-2393-test-cloud-admin-boundary",
+      "summary": "test(cloud): assert canonical Darkmatter enrollment and MFA URLs in cloud_admin_boundary (#2393)",
+      "input_digest": "sha256:0f1dbe49521ef445ba385aaf338a3defb3c72fcdcbc87f92cf0c8f82dab9175f",
+      "proof_refs": [
+        "tests/cloud_admin_boundary.rs"
+      ]
     }
   ],
   "intents": {
