@@ -1225,6 +1225,11 @@
       "id": "cp-merge-master-584888b5c-2046",
       "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2046",
       "input_digest": "sha256:763dba1ac5b6895cfb84c5d54c69790339d0052935dd7f6b31fdac10b90bfc18"
+    },
+    {
+      "id": "cp-bind-specs-584888b5c-2046",
+      "summary": "Bind canonical spec reviews for #2046 against 584888b5c",
+      "input_digest": "sha256:eeac8286b23a3cee69fe738a341541f9278ba77970ab2eb80b5a4b00b3cd6ddd"
     }
   ],
   "intents": {
@@ -1269,23 +1274,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Describe when an advisory worker runs and when independently verified proof is rechecked.",
-          "reviewed_code_fingerprint": "d54722535b3d547c04cfb3c9023ceb1bf4c4463577b9feaba2186714988ebd71",
-          "spec_material_hash": "00d7fa26f59c310fed32865626eed8fd05295a794bf356d3e12a882e40d56622"
+          "reason": "Updated ARCHITECTURE.md for advisory Laya mode receipts and non-blocking deterministic proof authority (#2046).",
+          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
+          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
+          "spec_material_hash": "34df93d693ccae80e9afee8b3b5c9f7eab985e7e641053b9396eea38034b6eab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the advisory configuration mode, typed decisions, and existing required and disabled controls.",
-          "reviewed_code_fingerprint": "d54722535b3d547c04cfb3c9023ceb1bf4c4463577b9feaba2186714988ebd71",
-          "spec_material_hash": "24cf360eda470265db44fe409cad369256623043e66809a46bfe66ded029a85c"
+          "reason": "Updated INTERFACES.md for [laya] mode = advisory dispositions and init --laya-decisions preservation (#2046).",
+          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
+          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
+          "spec_material_hash": "89618178e2a9b7c8ef2ff142df10bf98249e0a867f53d7bdb445adcbbecf0a1d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment or operational runbooks changed; advisory Laya remains opt-in and non-blocking.",
+          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
+          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The current proof authority, frozen inputs, verified runtime requirements, and accepted required-policy protection are preserved.",
-          "reviewed_code_fingerprint": "d54722535b3d547c04cfb3c9023ceb1bf4c4463577b9feaba2186714988ebd71",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Advisory model scores remain strictly non-authoritative and cannot weaken or substitute for deterministic proof.",
+          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
+          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1296,7 +1312,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796164664Z"
+      "updated_at": "1797243653Z"
     },
     "trajectory": {
       "active_boundaries": [
