@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/tear_pilot.rs"
       ]
+    },
+    {
+      "id": "cp-2382-v2-seam-test",
+      "summary": "test(verification): verify Tear composed-contract seam counterexample and exact replay token (#2382)",
+      "input_digest": "sha256:a3438cd15ca66a23edaaebabdb48588e9e07fee6efce9c5f812c00fd37f7d1c4",
+      "proof_refs": [
+        "tests/concurrency_state_machine_2174.rs"
+      ]
     }
   ],
   "intents": {
