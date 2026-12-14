@@ -1497,6 +1497,11 @@
       "id": "cp-2064-spec-reviews-v2",
       "summary": "Re-bind canonical spec reviews after #2064 Step-1 cleanup",
       "input_digest": "sha256:9ffc401a8ed1f9ef1c41ff966179c9f89c8a4e7064e1eccab152e61a7cb95137"
+    },
+    {
+      "id": "cp-2064-rustfmt-fix",
+      "summary": "Apply rustfmt single-line tuple formatting in readiness_profile.rs (#2064)",
+      "input_digest": "sha256:a1ce0de08b0aec984bb3ad00938f806dc186dab0f47b83b1be1ad4a0467a839f"
     }
   ],
   "intents": {
