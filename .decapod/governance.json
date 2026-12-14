@@ -1375,6 +1375,18 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-2064-2071-ci-digest-admission": {
+      "statement": "Readiness controller admits reviewed attempt-scoped and bounded-retry ci.yml digest sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403 strictly for .github/workflows/ci.yml while preserving ConsumerProof::Separate and the full independent check plan.",
+      "falsifier": "reviewed_attempt_scoped_ci_preserves_the_independent_check_plan fails or any other workflow path accepts the digest.",
+      "status": "open",
+      "proof_refs": [
+        "assets/tools/source_ci_profile.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2064-source-ci-profile",
@@ -1423,89 +1435,177 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2064-governance-final",
+      "summary": "Record trajectory, claim, and canonical spec reviews for #2064/#2071",
+      "input_digest": "sha256:eff6a44923ee1b48307f41efe776ac771dc89263770779506ae8100c52c4f62d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9TPVDWGD344HBY2GF5KSGC4": {
+    "intent:run-2064-2071-ci-admission": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated claimed worktree; Step-1 controller prerequisite only (no live .github/workflows/ci.yml mutation in this PR); zero root mutation."
       ],
       "constraints": [
-        "root"
+        "assets/tools/source_ci_profile.rs,src/decapod/core/readiness_profile.rs,src/decapod/core/readiness_profile/tests.rs,.decapod/managed/specs/OPERATIONS.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9TPVDWGD344HBY2GF5KSGC4",
+      "id": "intent:run-2064-2071-ci-admission",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Admit reviewed attempt-scoped and bounded-retry ci.yml workflow digest in readiness controller (#2064, #2071)",
-      "refined_intent": "Admit reviewed attempt-scoped and bounded-retry ci.yml workflow digest in readiness controller (#2064, #2071)",
+      "raw_intent": "Admit the reviewed next-hop ci.yml digest combining pinned dependency download retries (#2064) and 17 attempt-scoped integration artifact names (#2071) in the readiness controller.",
+      "refined_intent": "Add ATTEMPT_SCOPED_WORKFLOW_DIGEST (sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403) to source_ci_profile.rs, readiness_profile.rs, readiness_profile/tests.rs, and OPERATIONS.md.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Admit reviewed attempt-scoped and bounded-retry ci.yml workflow digest in readiness controller (#2064, #2071)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architectural boundary change; adds one path-bound next-hop ci.yml workflow digest (#2064, #2071).",
+          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
+          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI/RPC wire changes (#2064, #2071).",
+          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
+          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented Step-1 attempt-scoped and bounded-retry ci.yml digest admission (#2064, #2071).",
+          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
+          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
+          "spec_material_hash": "782c35db5917739d6254281089b15009b86f51f015207aaced3cd577f019cec0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves exact SHA-256 path-bound workflow verification and fail-closed rejection of unknown digests (#2064, #2071).",
+          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
+          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Admit reviewed attempt-scoped and bounded-retry ci.yml workflow digest in readiness controller (#2064, #2071)",
       "todo_ids": [
         "bugs_01m9tpnbmsw7q551"
       ],
-      "updated_at": "1797266454Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797266622Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated claimed worktree; Step-1 controller prerequisite only (no live .github/workflows/ci.yml mutation in this PR); zero root mutation."
       ],
-      "artifact_hash": "sha256:cd0fbfe6ff8fbe6419b9a6cf564eefbcd963255f7965332ab7dc4a44f6c5a26d",
+      "artifact_hash": "sha256:fddcaaef6da7a1a769c5993e574630d5cf6f2468e8c6349429a29bfeb4a707f5",
       "checks": [],
-      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9TPVDWGD344HBY2GF5KSGC4",
+            "intent_id": "intent:run-2064-2071-ci-admission",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9TPVDWGD344HBY2GF5KSGC4",
+            "intent_id": "intent:run-2064-2071-ci-admission",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run-2064-2071-ci-admission",
+            "event_id": "event:4",
+            "intent_id": "intent:run-2064-2071-ci-admission",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run-2064-2071-ci-admission": {
+            "evidence_only": true,
+            "id": "run-2064-2071-ci-admission",
+            "intent_id": "intent:run-2064-2071-ci-admission",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "assets/tools/source_ci_profile.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "assets/tools/source_ci_profile.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  ".decapod/managed/specs/OPERATIONS.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "assets/tools/source_ci_profile.rs,src/decapod/core/readiness_profile.rs,src/decapod/core/readiness_profile/tests.rs,.decapod/managed/specs/OPERATIONS.md"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9TPVDWGD344HBY2GF5KSGC4",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "inspected_files": [
+        "assets/tools/source_ci_profile.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
+      ],
+      "intent_id": "intent:run-2064-2071-ci-admission",
+      "modified_files": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        "assets/tools/source_ci_profile.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
       "repo_scope": [
-        "root"
+        "assets/tools/source_ci_profile.rs,src/decapod/core/readiness_profile.rs,src/decapod/core/readiness_profile/tests.rs,.decapod/managed/specs/OPERATIONS.md"
       ],
-      "run_id": "branch_01M9TPVE8FYXY3CSZ3G1KRG2TH",
+      "run_id": "run-2064-2071-ci-admission",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9tpnbmsw7q551",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
