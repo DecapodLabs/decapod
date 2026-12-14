@@ -1380,6 +1380,11 @@
       "id": "cp-task-journal-reclaim",
       "summary": "Allow same-owner expired-lease re-claim in historical validation replay and refresh 0.192.0 projections (#2390)",
       "input_digest": "sha256:f4527ee22c6d94c485615d52b6a4fc9703487277f53ecb2b9aaecf3d7482e109"
+    },
+    {
+      "id": "cp-validation-history-integrated-hint",
+      "summary": "Add offline latest_integrated_candidate_for_task helper for AUTHORING_CUSTODY_STALE remediation (#2390)",
+      "input_digest": "sha256:42f1a1070a1efb067b55f2f7f5a81513a0314fa9fb275d04601879de693386d3"
     }
   ],
   "intents": {
