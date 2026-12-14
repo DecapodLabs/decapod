@@ -1415,6 +1415,14 @@
       "proof_refs": [
         "src/decapod/onboarding.rs"
       ]
+    },
+    {
+      "id": "cp-2393-lib-rs",
+      "summary": "Direct Cloud setup prompts in lib.rs to decapodlabs.ai/darkmatter/ (#2393)",
+      "input_digest": "sha256:43c98298de49e02ff48fd6604278905672c8ce27ebdbfa3cbf71548b64a2b93c",
+      "proof_refs": [
+        "src/decapod/lib.rs"
+      ]
     }
   ],
   "intents": {
