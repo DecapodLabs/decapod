@@ -1375,6 +1375,16 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:bounded-source-micrographs-2040": {
+      "statement": "Bounded subsystem architectural micrographs on context_capsule.rs distinguish DirectPrimarySource, AuthorizedDecision, AgentDeclaredExplanation, and InferredRelationship, verify primary-source digests and redaction/revocation across cross-agent handoffs, surface stale/missing/truncated gaps explicitly, enforce hard node/edge/envelope budgets, and prevent repeated retelling from conferring authority (#2040).",
+      "falsifier": "A micrograph omits disclosure of a changed, missing, revoked, redacted, or truncated primary source; allows traversal/secret paths; elevates AgentDeclaredExplanation or InferredRelationship through retelling; or claims grants_execution_authority=true.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/context_capsule.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2040-bounded-micrographs",
@@ -1398,6 +1408,14 @@
       "input_digest": "sha256:3f364193743a53e96398a8386a80d3ac91b9cb8eeb941808f9787417b88c2154",
       "proof_refs": [
         ".decapod/managed/.manifest.json"
+      ]
+    },
+    {
+      "id": "cp-2040-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2040",
+      "input_digest": "sha256:5b3a72cf1ee2d7400c0483bb69c1f98480a74c6a9324a93092dedcd16c3be121",
+      "proof_refs": [
+        ".decapod/governance.json"
       ]
     }
   ],
@@ -1426,24 +1444,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add bounded source-bound architectural micrographs and cross-agent handoff lineage on context_capsule.rs (#2040)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2040 bounded source-bound architectural micrographs and handoff lineage.",
+          "reviewed_code_fingerprint": "b2a9cc7e9d2e9adb5b77ecdb49e4f2e454e367db8d6b1783c4cf9d7bfb09be81",
+          "reviewed_diff_fingerprint": "ed0e5cacd8c2915fcabde995a8ced23eadba835644a2b87e76e306865c488b61",
+          "spec_material_hash": "3757d7c152bddaabfa278b4ead8b65db68026c660dfd0ae67d3f568ff19c3630"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Additive Rust domain types on core/context_capsule.rs without breaking existing CLI/RPC interfaces (#2040).",
+          "reviewed_code_fingerprint": "b2a9cc7e9d2e9adb5b77ecdb49e4f2e454e367db8d6b1783c4cf9d7bfb09be81",
+          "reviewed_diff_fingerprint": "ed0e5cacd8c2915fcabde995a8ced23eadba835644a2b87e76e306865c488b61",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#2040).",
+          "reviewed_code_fingerprint": "b2a9cc7e9d2e9adb5b77ecdb49e4f2e454e367db8d6b1783c4cf9d7bfb09be81",
+          "reviewed_diff_fingerprint": "ed0e5cacd8c2915fcabde995a8ced23eadba835644a2b87e76e306865c488b61",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Enforces traversal rejection, secret-path redaction, non-authority invariants, and anti-laundering retelling rules (#2040).",
+          "reviewed_code_fingerprint": "b2a9cc7e9d2e9adb5b77ecdb49e4f2e454e367db8d6b1783c4cf9d7bfb09be81",
+          "reviewed_diff_fingerprint": "ed0e5cacd8c2915fcabde995a8ced23eadba835644a2b87e76e306865c488b61",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add bounded source-bound architectural micrographs and cross-agent handoff lineage on context_capsule.rs (#2040)",
       "todo_ids": [
         "feat_01m9t8nsjqjwk177"
       ],
-      "updated_at": "1797251765Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797251918Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:38a4094b324daf78ba1a49983f5296f8c21b825abca3293f428a91fca3439567",
+      "artifact_hash": "sha256:e08ebfe7b34c787139b426af293a27ce4b68190b7792b1636221464af4e8d546",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1459,19 +1520,54 @@
             "intent_id": "intent:change_01M9T8V4YKAZ98E5YD6H87E0HP",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9T8V53JAYYY1VTJYN2MD110",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9T8V4YKAZ98E5YD6H87E0HP",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9T8V53JAYYY1VTJYN2MD110": {
+            "evidence_only": true,
+            "id": "branch_01M9T8V53JAYYY1VTJYN2MD110",
+            "intent_id": "intent:change_01M9T8V4YKAZ98E5YD6H87E0HP",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/context_capsule.rs",
+                  "src/decapod/core/context_capsule.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/context_capsule.rs"
+      ],
       "intent_id": "intent:change_01M9T8V4YKAZ98E5YD6H87E0HP",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/core/context_capsule.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
