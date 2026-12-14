@@ -836,7 +836,8 @@ fn same_owner_reclaim_after_lease_expiry_completes_merged_task_2390() {
 
     // Historical completion succeeds for the merged validated candidate.
     let prepared = prepare(&fixture);
-    complete_historical_done_task(&fixture.store, &prepared).unwrap();
+    let result = todo::complete_prepared_task_for_test(&fixture.store, ID, &prepared).unwrap();
+    assert_eq!(result["status"], "ok", "{result}");
     let done = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
     assert_eq!(done.status, "done");
 }

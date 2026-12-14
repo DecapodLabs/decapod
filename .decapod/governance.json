@@ -1466,6 +1466,14 @@
       "id": "cp-bind-specs-2390-r2",
       "summary": "Re-bind canonical spec reviews for #2390 after test fix",
       "input_digest": "sha256:b8c350fa87cfa7c7bbcc483a5ac23140a10dd9041b2005237de210116f06d751"
+    },
+    {
+      "id": "cp-2390-test-complete-prepared",
+      "summary": "Use todo::complete_prepared_task_for_test for in-progress task completion in verify_historical_tests.rs (#2390)",
+      "input_digest": "sha256:4e3ba1908c32dbae66f0b6e37ee1b45e26518dd939ac43c327de69989f4073c9",
+      "proof_refs": [
+        "tests/unit/plugins/verify_historical_tests.rs"
+      ]
     }
   ],
   "intents": {
