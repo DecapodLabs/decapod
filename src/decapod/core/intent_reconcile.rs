@@ -468,11 +468,40 @@ fn inspect_change_impact(
             "Changed implementation paths have no verified code-to-requirement mapping",
         ));
         if material_spec_paths.is_empty() {
-            findings.push(finding(
-                "authored_spec_review_needed",
-                project_specs::LOCAL_PROJECT_SPECS_DIR,
-                "Implementation changed without any materially authored living-spec change",
-            ));
+            match project_specs::verify_spec_materiality_or_reviewed_attestation(
+                root,
+                &base_commit,
+                Some(&head_commit),
+            ) {
+                Ok(project_specs::SpecMaterialityVerdict {
+                    outcome:
+                        project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested {
+                            attested_paths,
+                            reviewed_diff_fingerprint,
+                        },
+                    ..
+                }) => {
+                    findings.push(finding(
+                        "authored_spec_review_attested",
+                        project_specs::LOCAL_PROJECT_SPECS_DIR,
+                        format!(
+                            "Implementation changed with fresh unchanged-with-reason spec reviews ({}; diff_fingerprint={}); semantic alignment remains unproven by review alone",
+                            attested_paths.join(", "),
+                            reviewed_diff_fingerprint
+                        ),
+                    ));
+                }
+                Ok(_) => {}
+                Err(err) => {
+                    findings.push(finding(
+                        "authored_spec_review_needed",
+                        project_specs::LOCAL_PROJECT_SPECS_DIR,
+                        format!(
+                            "Implementation changed without a materially authored living-spec change or fresh valid unchanged-with-reason review ({err})"
+                        ),
+                    ));
+                }
+            }
         }
     }
     if !complete {

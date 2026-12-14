@@ -333,7 +333,17 @@ impl DactylBridge {
                             // Discovery is public and never receives this bearer.
                             let mut connector =
                                 dactyl_db::CloudConnector::discover(uri).map_err(|error| {
-                                    crate::core::cloud_client::transport_error_for_repository(
+                                    crate::core::cloud_client::transport_error_for_read(
+                                        error,
+                                        Some(&repository.canonical_name),
+                                    )
+                                })?;
+                            connector = connector
+                                .with_http_budget(
+                                    crate::core::cloud_client::cloud_read_retry_budget(),
+                                )
+                                .map_err(|error| {
+                                    crate::core::cloud_client::transport_error_for_read(
                                         error,
                                         Some(&repository.canonical_name),
                                     )
@@ -386,13 +396,84 @@ impl DactylBridge {
                         DecapodError::Config(format!("failed to encode storage context: {error}"))
                     })?,
                 )?;
-                Self::open_route(route, access_mode, Some(wire_context), None)
+                let budget = match context.cloud_datastore() {
+                    CloudDatastore::Managed | CloudDatastore::Supabase => {
+                        Some(crate::core::cloud_client::cloud_read_retry_budget())
+                    }
+                    CloudDatastore::Neon => None,
+                };
+                Self::open_route_with_budget(route, access_mode, Some(wire_context), None, budget)
             }
         }
     }
 
+    /// Bind an already-authenticated `CloudConnector` (carrying the exact
+    /// checkout-scoped DPoP proof signer and device-gateway configuration) to a
+    /// validated Cloud `StorageContext`.
+    #[cfg(feature = "supabase-cloud")]
+    pub fn from_connector_and_context(
+        connector: &dactyl_db::CloudConnector,
+        context: &StorageContext,
+        access_mode: AccessMode,
+    ) -> Result<Self, DecapodError> {
+        context.validate()?;
+        if !context.is_remote() {
+            return Err(DecapodError::Config(
+                "local storage context must not open a cloud connector".to_string(),
+            ));
+        }
+        let bearer = context.bearer().ok_or_else(|| {
+            DecapodError::CloudAuth(CloudAuthDiagnostic::new(
+                CloudAuthStatus::Missing,
+                "cloud storage requires a machine-local session credential",
+                "acquire or refresh the cloud session, then retry the command",
+            ))
+        })?;
+        let route = connector.route(Some(bearer.to_owned()));
+        let wire_context = dactyl_db::StorageContext::new(
+            context.version(),
+            serde_json::to_value(context).map_err(|error| {
+                DecapodError::Config(format!("failed to encode storage context: {error}"))
+            })?,
+        )?;
+        let budget = Some(crate::core::cloud_client::cloud_read_retry_budget());
+        Self::open_route_with_budget(route, access_mode, Some(wire_context), None, budget)
+    }
+
     pub fn read(&self, sql: &str, params: &[Parameter]) -> Result<Rows, DecapodError> {
         Ok(self.connection.read(sql, params)?)
+    }
+
+    /// Stream a bounded, hash-chain-verified page of action receipts through Dactyl.
+    pub fn stream_action_receipts(
+        &self,
+        cursor: &dactyl_db::ReceiptCursor,
+    ) -> Result<dactyl_db::ActionReceiptPage, DecapodError> {
+        Ok(self.connection.stream_action_receipts(cursor)?)
+    }
+
+    /// Durably append an action receipt envelope through Dactyl.
+    pub fn append_action_receipt(
+        &self,
+        req: &dactyl_db::ActionReceiptAppendRequest,
+    ) -> Result<dactyl_db::ActionReceiptAppendOutcome, DecapodError> {
+        Ok(self.connection.append_action_receipt(req)?)
+    }
+
+    /// Independently read back and reconcile an action receipt through Dactyl.
+    pub fn reconcile_action_receipt(
+        &self,
+        stream_id: &str,
+        action_nonce: &str,
+        attempt_id: &str,
+        expected_request_digest: Option<&str>,
+    ) -> Result<dactyl_db::ActionReceiptReconciliation, DecapodError> {
+        Ok(self.connection.reconcile_action_receipt(
+            stream_id,
+            action_nonce,
+            attempt_id,
+            expected_request_digest,
+        )?)
     }
 
     pub fn inspect_snapshot(
@@ -533,14 +614,24 @@ impl DactylBridge {
         context: Option<dactyl_db::StorageContext>,
         storage_lock: Option<StorageLock>,
     ) -> Result<Self, DecapodError> {
-        let connection = Connection::open_with_options_and_context(
-            route,
-            OpenOptions {
-                access_mode,
-                lock_timeout: DEFAULT_LOCK_TIMEOUT,
-            },
-            context,
-        )?;
+        Self::open_route_with_budget(route, access_mode, context, storage_lock, None)
+    }
+
+    fn open_route_with_budget(
+        route: dactyl_db::DatastoreRoute,
+        access_mode: AccessMode,
+        context: Option<dactyl_db::StorageContext>,
+        storage_lock: Option<StorageLock>,
+        budget: Option<dactyl_db::ResourceBudget>,
+    ) -> Result<Self, DecapodError> {
+        let options = OpenOptions {
+            access_mode,
+            lock_timeout: DEFAULT_LOCK_TIMEOUT,
+        };
+        let connection = match budget {
+            Some(budget) => Connection::open_with_budget(route, options, context, budget)?,
+            None => Connection::open_with_options_and_context(route, options, context)?,
+        };
         Ok(Self {
             connection,
             _storage_lock: storage_lock,

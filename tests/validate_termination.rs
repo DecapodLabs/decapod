@@ -1375,12 +1375,29 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
             timeout_seconds: 60,
         },
     );
+    let discovered_workflows: Vec<decapod::core::repository_profile::SourceCoverage> =
+        discover_source_inventory(&dir)
+            .expect("discover initial inventory")
+            .files
+            .into_keys()
+            .filter(|path| {
+                path.starts_with(".github/workflows/")
+                    && (path.ends_with(".yml") || path.ends_with(".yaml"))
+            })
+            .map(|source| decapod::core::repository_profile::SourceCoverage {
+                source,
+                commands: vec!["shell-check".into()],
+                ci_only: false,
+                reason: None,
+            })
+            .collect();
     let mut contract = RepositoryContract {
         canonical_local_target: false,
         reviewed_commands_digest: String::new(),
-        source_coverage: vec![],
+        source_coverage: discovered_workflows,
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest =
         command_contract_digest(&commands, &contract).expect("command contract digest");
@@ -1561,15 +1578,119 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
         "expected Validation Rules Gate to execute in worktree; stderr:\n{ok_stderr}"
     );
 
-    // Modifying a proof script on the candidate branch must still fail closed.
-    fs::write(wt.join("scripts/check.sh"), "#!/bin/sh\necho tampered\n").unwrap();
+    // Modifying a proof script while keeping all accepted obligations intact passes
+    // Layer A project-check (Layer B dual-root local verification runs both base and
+    // candidate verifiers during `decapod validate`), while weakening an accepted
+    // command (`required = false` or altering args) fails closed unconditionally (#2294, #1949).
+    fs::write(
+        wt.join("scripts/check.sh"),
+        "#!/bin/sh\necho strengthened\n",
+    )
+    .unwrap();
     let mutated_digest = discover_source_inventory(&wt)
         .expect("discover mutated inventory")
         .digest()
         .expect("mutated digest");
     write_config(&wt, &mutated_digest);
-    git(&wt, &["add", "scripts/check.sh", ".decapod/config.toml"]);
-    git(&wt, &["commit", "-m", "candidate mutates proof script"]);
+    git(&wt, &["add", "-A"]);
+    git(&wt, &["commit", "-m", "candidate strengthens proof script"]);
+    let init_traj_2 = run_safe(
+        &wt,
+        &[
+            "govern",
+            "trajectory",
+            "init",
+            "--run-id",
+            "reconcile-dual-root",
+            "--task-id",
+            &task_id,
+            "--original-intent",
+            "Reconcile stale base and strengthen proof script",
+            "--derived-intent",
+            "Verify Layer A accepts non-weakening proof script update",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", agent),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+        ],
+    );
+    assert!(
+        init_traj_2.status.success(),
+        "trajectory init 2 failed: {}",
+        String::from_utf8_lossy(&init_traj_2.stderr)
+    );
+    git(&wt, &["add", ".decapod/governance.json"]);
+    git(&wt, &["commit", "-m", "bind dual-root trajectory"]);
+
+    let dual_root_ok = run_safe(
+        &wt,
+        &["govern", "project-check", "--format", "json"],
+        &[
+            ("DECAPOD_AGENT_ID", agent),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+        ],
+    );
+    assert!(
+        dual_root_ok.status.success(),
+        "non-weakening verifier update must pass Layer A project-check for Layer B dual-root verification; stdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&dual_root_ok.stdout),
+        String::from_utf8_lossy(&dual_root_ok.stderr),
+    );
+
+    // Weakening the accepted command (`required = false`), even with a recomputed
+    // reviewed_commands_digest, must fail closed at Layer A with ACCEPTED_REPOSITORY_CONTRACT_CHANGED!
+    let mut weakened_commands = commands.clone();
+    weakened_commands[0].required = false;
+    let mut weakened_contract = contract.clone();
+    weakened_contract.reviewed_commands_digest =
+        command_contract_digest(&weakened_commands, &weakened_contract)
+            .expect("weakened command contract digest");
+    let cfg_path = wt.join(".decapod/config.toml");
+    let mut weakened_root: toml::map::Map<String, toml::Value> =
+        toml::from_str(&fs::read_to_string(&cfg_path).unwrap()).unwrap();
+    let proof_table = weakened_root
+        .get_mut("proof")
+        .and_then(|v| v.as_table_mut())
+        .unwrap();
+    proof_table.insert(
+        "commands".into(),
+        toml::Value::try_from(&weakened_commands).unwrap(),
+    );
+    proof_table.insert(
+        "repository_contract".into(),
+        toml::Value::try_from(&weakened_contract).unwrap(),
+    );
+    fs::write(&cfg_path, toml::to_string_pretty(&weakened_root).unwrap()).unwrap();
+    git(&wt, &["add", "-A"]);
+    git(&wt, &["commit", "-m", "candidate weakens required command"]);
+    let init_traj_3 = run_safe(
+        &wt,
+        &[
+            "govern",
+            "trajectory",
+            "init",
+            "--run-id",
+            "reconcile-weaken-reject",
+            "--task-id",
+            &task_id,
+            "--original-intent",
+            "Attempt weakening required command",
+            "--derived-intent",
+            "Verify Layer A rejects required=false weakening fail-closed",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", agent),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+        ],
+    );
+    assert!(
+        init_traj_3.status.success(),
+        "trajectory init 3 failed: {}",
+        String::from_utf8_lossy(&init_traj_3.stderr)
+    );
+    git(&wt, &["add", ".decapod/governance.json"]);
+    git(&wt, &["commit", "-m", "bind weaken-reject trajectory"]);
 
     let fail_out = run_safe(
         &wt,
@@ -1582,14 +1703,250 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
     );
     assert!(
         !fail_out.status.success(),
-        "mutated proof script must fail closed"
+        "weakening required command must fail closed"
     );
     let fail_stdout = String::from_utf8_lossy(&fail_out.stdout);
     let fail_stderr = String::from_utf8_lossy(&fail_out.stderr);
     let combined = format!("{fail_stdout}\n{fail_stderr}");
     assert!(
-        combined.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
-            && combined.contains("scripts/check.sh"),
-        "expected ACCEPTED_REPOSITORY_CONTRACT_CHANGED mentioning scripts/check.sh; got:\n{combined}"
+        combined.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+        "expected ACCEPTED_REPOSITORY_CONTRACT_CHANGED for weakened required command; got:\n{combined}"
+    );
+}
+
+#[test]
+fn single_file_trailer_is_accepted_by_checkpoint_cli() {
+    use decapod::core::governance_document::{GOVERNANCE_PATH, checkpoint};
+
+    let (_tmp, root, _) = setup_repo();
+    let config_path = root.join(".decapod/config.toml");
+    let mut config: toml::Table =
+        toml::from_str(&fs::read_to_string(&config_path).unwrap()).unwrap();
+    for (section, key, value) in [
+        ("repo", "base_branch", "master"),
+        ("custody", "isolation", "worktree"),
+    ] {
+        config
+            .entry(section)
+            .or_insert_with(|| toml::Value::Table(toml::Table::new()))
+            .as_table_mut()
+            .unwrap()
+            .insert(key.into(), toml::Value::String(value.into()));
+    }
+    fs::write(&config_path, toml::to_string_pretty(&config).unwrap()).unwrap();
+    let git = |cwd: &Path, args: &[&str]| {
+        let output = Command::new("git")
+            .current_dir(cwd)
+            .args([
+                "-c",
+                "user.name=Validation Fixture",
+                "-c",
+                "user.email=validation@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .output()
+            .expect("run git");
+        assert!(
+            output.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).unwrap().trim().to_owned()
+    };
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-m", "Seed accepted fixture"]);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let agent = "checkpoint-test";
+    let session = run_decapod(
+        &root,
+        &["session", "acquire"],
+        &[("DECAPOD_AGENT_ID", agent)],
+    );
+    assert!(
+        session.status.success(),
+        "{}",
+        String::from_utf8_lossy(&session.stderr)
+    );
+    let session = String::from_utf8(session.stdout).unwrap();
+    let password = session
+        .lines()
+        .find_map(|line| line.strip_prefix("Password: ").map(str::trim))
+        .expect("session password");
+    let auth = [
+        ("DECAPOD_AGENT_ID", agent),
+        ("DECAPOD_SESSION_PASSWORD", password),
+        ("DECAPOD_CLAIM_AUTORUN", "0"),
+    ];
+    let workspace_json = |cwd: &Path, args: &[&str]| {
+        let output = run_decapod(cwd, args, &auth);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()
+    };
+    let task = workspace_json(
+        &root,
+        &["todo", "add", "--format", "json", "Prove one-file commits"],
+    );
+    let task = task["id"].as_str().unwrap();
+    let claim = workspace_json(&root, &["todo", "claim", "--id", task, "--format", "json"]);
+    assert_eq!(claim["status"], "ok");
+    let branch = format!("agent/{agent}/{task}-checkpoint-trailer");
+    let workspace = workspace_json(&root, &["workspace", "ensure", "--branch", &branch]);
+    let worktree = PathBuf::from(workspace["worktree_path"].as_str().unwrap());
+
+    git(&worktree, &["add", "-A"]);
+    checkpoint(&worktree, "seed", "Commit the workstream journal", vec![]).unwrap();
+    git(&worktree, &["add", GOVERNANCE_PATH]);
+    git(
+        &worktree,
+        &["commit", "-m", "Commit the workstream journal"],
+    );
+    let parent = git(&worktree, &["rev-parse", "HEAD"]);
+
+    fs::write(worktree.join("implementation.txt"), "one authored file\n").unwrap();
+    git(&worktree, &["add", "implementation.txt"]);
+    let subject = "Add the implementation file";
+    let trailer = run_decapod(
+        &worktree,
+        &[
+            "govern",
+            "artifacts",
+            "checkpoint",
+            "--id",
+            "implementation",
+            "--summary",
+            subject,
+            "--trailer",
+        ],
+        &auth,
+    );
+    assert!(
+        trailer.status.success(),
+        "{}",
+        String::from_utf8_lossy(&trailer.stderr)
+    );
+    let trailer = String::from_utf8(trailer.stdout).unwrap();
+    assert!(trailer.starts_with("Decapod-Checkpoint: "));
+    git(
+        &worktree,
+        &["commit", "-m", subject, "--trailer", trailer.trim()],
+    );
+    assert_eq!(
+        git(&worktree, &["diff", "--name-only", &parent, "HEAD"]),
+        "implementation.txt"
+    );
+    let verified = run_decapod(
+        &worktree,
+        &[
+            "govern",
+            "artifacts",
+            "verify-checkpoints",
+            "--base-branch",
+            &base,
+            "--target-base",
+            "master",
+            "--format",
+            "json",
+        ],
+        &auth,
+    );
+    assert!(
+        verified.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verified.stderr)
+    );
+    let report: Value = serde_json::from_slice(&verified.stdout).unwrap();
+    assert_eq!(report["history_proven"], true);
+    assert_eq!(report["verified_commits"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn project_check_json_timeout_preserves_self_heal_and_typed_blocker() {
+    let (_tmp, dir, password) = setup_repo();
+
+    // Mutate OVERRIDE.md so pre-worker self-heal records a real refresh action
+    // before the supervised worker hits VALIDATE_TIMEOUT_OR_LOCK under contention.
+    let override_path = dir.join(".decapod").join("OVERRIDE.md");
+    let mut override_body = fs::read_to_string(&override_path).expect("read OVERRIDE.md");
+    override_body.push_str("\n<!-- drift-for-2116-timeout-json-test -->\n");
+    fs::write(&override_path, override_body).expect("write drifted OVERRIDE.md");
+
+    let db_path = dir.join(".decapod").join("data").join("decapod.db");
+    assert!(db_path.exists(), "todo db should exist before lock test");
+    let conn = Connection::open(&db_path).expect("open todo db");
+    conn.execute_batch("BEGIN EXCLUSIVE;")
+        .expect("acquire exclusive lock");
+
+    let out = run_decapod(
+        &dir,
+        &[
+            "govern",
+            "project-check",
+            "--refresh-specs",
+            "--format",
+            "json",
+        ],
+        &[
+            ("DECAPOD_AGENT_ID", "unknown"),
+            ("DECAPOD_SESSION_PASSWORD", &password),
+            ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+            ("DECAPOD_VALIDATE_TIMEOUT_SECS", "2"),
+        ],
+    );
+
+    conn.execute_batch("ROLLBACK;").expect("release lock");
+
+    assert!(
+        !out.status.success(),
+        "project-check --format json must still exit nonzero on VALIDATE_TIMEOUT_OR_LOCK"
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("VALIDATE_TIMEOUT_OR_LOCK"),
+        "stderr must retain typed VALIDATE_TIMEOUT_OR_LOCK marker; got: {stderr}"
+    );
+
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        !stdout.trim().is_empty(),
+        "project-check --format json must emit structured JSON on timeout instead of empty stdout"
+    );
+    let payload: Value =
+        serde_json::from_str(&stdout).expect("stdout must be valid JSON on timeout");
+    assert_eq!(payload["status"], "fail");
+    assert_eq!(payload["scope"], "project_prerequisites");
+    assert_eq!(payload["publication_ready"], false);
+    assert_eq!(payload["error_code"], "VALIDATE_TIMEOUT_OR_LOCK");
+    assert_eq!(payload["timeout_secs"], 2);
+    assert!(
+        matches!(
+            payload["reason_code"].as_str(),
+            Some("timeout_acquiring_lock" | "timeout_running_validations")
+        ),
+        "unexpected reason_code in timeout JSON: {payload}"
+    );
+    assert!(
+        payload["error"]
+            .as_str()
+            .is_some_and(|msg| msg.contains("VALIDATE_TIMEOUT_OR_LOCK")),
+        "error field should preserve VALIDATE_TIMEOUT_OR_LOCK message: {payload}"
+    );
+    assert!(
+        payload["report"].is_null(),
+        "timeout JSON must not fabricate a passing report: {payload}"
+    );
+    let self_heal = payload["self_heal"]
+        .as_array()
+        .expect("self_heal must be a JSON array");
+    assert!(
+        self_heal
+            .iter()
+            .any(|item| item["action"] == "heal_override_checksum"),
+        "completed pre-worker refresh actions must be preserved on timeout; got: {payload}"
     );
 }

@@ -12,7 +12,9 @@ pub struct RepositoryHost<'a> {
     options: Options,
     repository: Option<snapshot_provider::Repository>,
     local_target_root: Option<PathBuf>,
+    git_remote_url: Option<String>,
     remote_url: String,
+    carrier_proof: Option<PathBuf>,
     project_check: PrerequisiteCallback<'a>,
     authorize: NativeAuthorizer<'a>,
     authorized_commands: BTreeMap<CheckKey, AuthorizedRepositoryProof>,
@@ -124,7 +126,44 @@ impl<'a> RepositoryHost<'a> {
             options,
             repository: Some(repository),
             local_target_root: None,
+            git_remote_url: None,
             remote_url,
+            carrier_proof: None,
+            project_check: Box::new(project_check),
+            authorize: Box::new(authorize),
+            authorized_commands: BTreeMap::new(),
+        })
+    }
+
+    /// Forge-independent pure-Git remote target (`DeliveryTier::GitPublished`)
+    /// under accepted `repo.pr-readiness.v1` local proof (#2216). Re-verifies
+    /// the resolved remote at construction and at every accepted-target read.
+    pub(crate) fn git_remote<P, A>(
+        options: Options,
+        remote_url: String,
+        project_check: P,
+        authorize: A,
+    ) -> io::Result<Self>
+    where
+        P: FnMut(&RuntimeBudget<'_>) -> io::Result<ProjectPrerequisites> + 'a,
+        A: FnMut(NativeAction<'_>) -> io::Result<()> + 'a,
+    {
+        let resolved = crate::core::workspace::resolve_readiness_repository(&options.root)
+            .map_err(io::Error::other)?;
+        if resolved.delivery_tier != crate::core::workspace::DeliveryTier::GitPublished
+            || resolved.local_target_root.is_some()
+            || resolved.canonical_name != options.repository
+            || resolved.remote_url != remote_url
+        {
+            return Err(invalid("GIT_REMOTE_TARGET_IDENTITY_CHANGED"));
+        }
+        Ok(Self {
+            options,
+            repository: None,
+            local_target_root: None,
+            git_remote_url: Some(remote_url.clone()),
+            remote_url,
+            carrier_proof: None,
             project_check: Box::new(project_check),
             authorize: Box::new(authorize),
             authorized_commands: BTreeMap::new(),
@@ -155,10 +194,17 @@ impl<'a> RepositoryHost<'a> {
             repository: None,
             remote_url: root.to_string_lossy().into_owned(),
             local_target_root: Some(root),
+            git_remote_url: None,
+            carrier_proof: None,
             project_check: Box::new(project_check),
             authorize: Box::new(authorize),
             authorized_commands: BTreeMap::new(),
         })
+    }
+
+    pub(crate) fn with_carrier_proof(mut self, path: Option<PathBuf>) -> Self {
+        self.carrier_proof = path;
+        self
     }
 
     fn query_target(
@@ -203,6 +249,33 @@ impl<'a> RepositoryHost<'a> {
             }
             return Ok(oid);
         }
+        if let Some(git_remote) = &self.git_remote_url {
+            let current = crate::core::workspace::resolve_readiness_repository(&self.options.root)
+                .map_err(io::Error::other)?;
+            if current.delivery_tier != crate::core::workspace::DeliveryTier::GitPublished
+                || current.local_target_root.is_some()
+                || current.canonical_name != repository
+                || current.remote_url != *git_remote
+            {
+                return Err(invalid("GIT_REMOTE_TARGET_IDENTITY_CHANGED"));
+            }
+            let allow_local_file =
+                crate::core::workspace::is_local_filesystem_remote_url(git_remote);
+            let line = crate::core::workspace::read_git_remote_ref_line(
+                &self.options.git,
+                git_remote,
+                &reference,
+                allow_local_file,
+            )
+            .map_err(io::Error::other)?;
+            budget.remaining()?;
+            let Some((oid, _)) = line.split_once('\t') else {
+                return Err(invalid(
+                    "GIT_REMOTE_TARGET_INVALID: expected exact commit identity",
+                ));
+            };
+            return Ok(oid.to_string());
+        }
         // The operation above authorizes this exact read. Reuse the existing
         // transport's configured authentication and URL-rewrite guard; do not
         // inspect credentials, change configuration or try an auth fallback.
@@ -227,6 +300,14 @@ impl<'a> RepositoryHost<'a> {
 }
 
 impl Host for RepositoryHost<'_> {
+    fn carrier_proof_path(&self) -> Option<&Path> {
+        self.carrier_proof.as_deref()
+    }
+
+    fn target_remote_url(&self) -> Option<&str> {
+        Some(self.remote_url.as_str())
+    }
+
     fn project_check(&mut self, budget: &RuntimeBudget<'_>) -> io::Result<ProjectPrerequisites> {
         (self.project_check)(budget)
     }
@@ -912,6 +993,7 @@ mod tests {
                 },
             )]),
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         contract.reviewed_commands_digest =
             repository_profile::command_contract_digest(&commands, &contract).unwrap();
@@ -946,6 +1028,7 @@ mod tests {
                 repository_contract: Some(contract),
                 ci_attested: None,
                 rust_workers: None,
+                carrier: None,
             },
             sources,
             executor: None,
@@ -953,6 +1036,7 @@ mod tests {
             release: None,
             catalog,
             target_scope: None,
+            dual_root_verification: None,
             identity_inputs: IdentityInputs {
                 root: source.clone(),
                 git_program: root.join("unused-git"),
@@ -1110,6 +1194,7 @@ mod tests {
                 },
             )]),
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         contract.reviewed_commands_digest =
             repository_profile::command_contract_digest(&commands, &contract).unwrap();
@@ -1144,6 +1229,7 @@ mod tests {
                 repository_contract: Some(contract),
                 ci_attested: None,
                 rust_workers: None,
+                carrier: None,
             },
             sources,
             executor: None,
@@ -1162,6 +1248,7 @@ mod tests {
                 candidate_inputs: BTreeSet::new(),
             },
             target_scope: None,
+            dual_root_verification: None,
         };
         let cancel = Cancellation::default();
         let budget = RuntimeBudget {

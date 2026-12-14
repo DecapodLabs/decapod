@@ -203,6 +203,7 @@ impl Fixture {
                 .map(|command| (command.name.clone(), execution.clone()))
                 .collect(),
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         contract.reviewed_commands_digest =
             repository_profile::command_contract_digest(&commands, &contract).unwrap();
@@ -220,6 +221,7 @@ impl Fixture {
             repository_contract: Some(contract),
             rust_workers: None,
             ci_attested: None,
+            carrier: None,
             commands,
         };
         let fixture = Self {

@@ -177,6 +177,24 @@ pub struct ProcessCapture {
     pub duration: Duration,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct StreamLimits {
+    pub timeout: Duration,
+    /// Total stdout bytes permitted across the entire stream (bounded by caller I/O budget).
+    pub max_stream_bytes: u64,
+    /// Per-stream stderr ceiling. Exceeding the limit fails closed.
+    pub max_stderr_bytes: usize,
+}
+
+#[derive(Debug)]
+pub struct StreamCapture {
+    pub status: ExitStatus,
+    pub stdout_bytes: u64,
+    pub stderr: Vec<u8>,
+    pub termination: Termination,
+    pub duration: Duration,
+}
+
 pub trait BoundedCommand {
     fn bounded_output(&mut self, timeout: Duration) -> io::Result<Output>;
     fn bounded_capture(
@@ -200,6 +218,15 @@ pub trait BoundedCommand {
         limits: ProcessLimits,
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture>;
+    /// Same bounded process-group execution as `bounded_capture`, streaming
+    /// stdout in fixed-size chunks to `on_stdout` bounded by `max_stream_bytes`
+    /// without buffering the entire stdout stream in memory.
+    fn bounded_stream_stdout(
+        &mut self,
+        limits: StreamLimits,
+        cancel: &Cancellation,
+        on_stdout: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+    ) -> io::Result<StreamCapture>;
 }
 
 struct OwnedChild {
@@ -295,6 +322,69 @@ fn drain_final(pipe: &mut impl Read, bytes: &mut Vec<u8>, limit: usize) -> io::R
     }
 }
 
+#[cfg(unix)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum StreamDrain {
+    Overflow,
+    Eof,
+    Pending,
+}
+
+#[cfg(unix)]
+fn drain_stream(
+    pipe: &mut impl Read,
+    streamed: &mut u64,
+    limit: u64,
+    reads: usize,
+    on_stdout: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+) -> io::Result<StreamDrain> {
+    let mut buffer = [0; 65536];
+    for _ in 0..reads {
+        match pipe.read(&mut buffer) {
+            Ok(0) => return Ok(StreamDrain::Eof),
+            Ok(n) => {
+                let next = streamed.saturating_add(n as u64);
+                if next > limit {
+                    return Ok(StreamDrain::Overflow);
+                }
+                *streamed = next;
+                on_stdout(&buffer[..n])?;
+            }
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                return Ok(StreamDrain::Pending);
+            }
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(StreamDrain::Pending)
+}
+
+#[cfg(unix)]
+fn drain_stream_final(
+    pipe: &mut impl Read,
+    streamed: &mut u64,
+    limit: u64,
+    on_stdout: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+) -> io::Result<bool> {
+    let deadline = Instant::now() + Duration::from_millis(200);
+    loop {
+        match drain_stream(pipe, streamed, limit, 8, on_stdout)? {
+            StreamDrain::Overflow => return Ok(true),
+            StreamDrain::Eof => return Ok(false),
+            StreamDrain::Pending => {
+                if Instant::now() >= deadline {
+                    return Err(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "bounded final output stream did not reach EOF",
+                    ));
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            }
+        }
+    }
+}
+
 impl BoundedCommand for Command {
     fn bounded_output(&mut self, timeout: Duration) -> io::Result<Output> {
         let capture = self.bounded_capture(
@@ -341,6 +431,153 @@ impl BoundedCommand for Command {
         cancel: &Cancellation,
     ) -> io::Result<ProcessCapture> {
         self.capture_with_ceiling(None, limits, cancel, 256 * 1024 * 1024 + 64 * 1024)
+    }
+    fn bounded_stream_stdout(
+        &mut self,
+        limits: StreamLimits,
+        cancel: &Cancellation,
+        on_stdout: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+    ) -> io::Result<StreamCapture> {
+        if limits.timeout.is_zero()
+            || limits.max_stream_bytes == 0
+            || limits.max_stderr_bytes == 0
+            || limits.max_stderr_bytes > MAX_OUTPUT_BYTES
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "invalid subprocess stream budget",
+            ));
+        }
+        if cancel.is_cancelled() {
+            return Err(io::Error::new(
+                io::ErrorKind::Interrupted,
+                "cancelled before spawn",
+            ));
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = on_stdout;
+            Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "bounded process-group streaming requires a Unix adapter",
+            ))
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            self.stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .process_group(0);
+            #[cfg(target_os = "linux")]
+            let parent_pid = std::process::id() as libc::pid_t;
+            unsafe {
+                self.pre_exec(move || {
+                    raise_nofile_soft_limit_in_child(RECOMMENDED_NOFILE_CEILING);
+                    #[cfg(target_os = "linux")]
+                    {
+                        if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL) != 0 {
+                            return Err(io::Error::last_os_error());
+                        }
+                        if libc::getppid() != parent_pid {
+                            return Err(io::Error::new(
+                                io::ErrorKind::Interrupted,
+                                "subprocess parent exited",
+                            ));
+                        }
+                    }
+                    Ok(())
+                });
+            }
+            let started = Instant::now();
+            let mut child = OwnedChild {
+                child: self.spawn()?,
+                reaped: false,
+            };
+            let mut stdout = child
+                .child
+                .stdout
+                .take()
+                .ok_or_else(|| io::Error::other("stdout unavailable"))?;
+            let mut stderr = child
+                .child
+                .stderr
+                .take()
+                .ok_or_else(|| io::Error::other("stderr unavailable"))?;
+            nonblocking(&stdout)?;
+            nonblocking(&stderr)?;
+            let mut stdout_bytes = 0u64;
+            let mut err = Vec::new();
+            let termination = loop {
+                if cancel.is_cancelled() {
+                    break Termination::Cancelled;
+                }
+                if started.elapsed() >= limits.timeout {
+                    break Termination::TimedOut;
+                }
+                let previous_progress = stdout_bytes.saturating_add(err.len() as u64);
+                let noisy_out = drain_stream(
+                    &mut stdout,
+                    &mut stdout_bytes,
+                    limits.max_stream_bytes,
+                    8,
+                    on_stdout,
+                )? == StreamDrain::Overflow;
+                let (noisy_err, _) = drain(&mut stderr, &mut err, limits.max_stderr_bytes, 8)?;
+                if noisy_out || noisy_err {
+                    break Termination::OutputLimit;
+                }
+                let mut info = std::mem::MaybeUninit::<libc::siginfo_t>::zeroed();
+                let result = unsafe {
+                    libc::waitid(
+                        libc::P_PID,
+                        child.child.id(),
+                        info.as_mut_ptr(),
+                        libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+                    )
+                };
+                if result != 0 {
+                    let error = io::Error::last_os_error();
+                    if error.kind() == io::ErrorKind::Interrupted {
+                        continue;
+                    }
+                    if error.raw_os_error() == Some(libc::ECHILD) {
+                        child.reaped = true;
+                    }
+                    return Err(error);
+                }
+                if unsafe { info.assume_init().si_pid() != 0 } {
+                    break Termination::Exited;
+                }
+                if stdout_bytes.saturating_add(err.len() as u64) == previous_progress {
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+            };
+            child.terminate();
+            let status = child.reap()?;
+            let mut noisy_out = false;
+            if termination == Termination::Exited {
+                noisy_out = drain_stream_final(
+                    &mut stdout,
+                    &mut stdout_bytes,
+                    limits.max_stream_bytes,
+                    on_stdout,
+                )?;
+            }
+            let noisy_err = drain_final(&mut stderr, &mut err, limits.max_stderr_bytes)?;
+            let termination = if termination == Termination::Exited && (noisy_out || noisy_err) {
+                Termination::OutputLimit
+            } else {
+                termination
+            };
+            Ok(StreamCapture {
+                status,
+                stdout_bytes,
+                stderr: err,
+                termination,
+                duration: started.elapsed(),
+            })
+        }
     }
 }
 trait CaptureWithCeiling {
@@ -578,6 +815,55 @@ mod artifact_budget_tests {
                 .kind(),
             io::ErrorKind::InvalidInput
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn bounded_stream_stdout_bounds_chunks_and_preserves_nonzero_failure() {
+        let cancel = Cancellation::default();
+        let limits = StreamLimits {
+            timeout: Duration::from_secs(5),
+            max_stream_bytes: 512 * 1024,
+            max_stderr_bytes: 16 * 1024,
+        };
+        let mut max_chunk = 0usize;
+        let mut total = 0u64;
+        let capture = Command::new("/bin/sh")
+            .args(["-c", "dd if=/dev/zero bs=4096 count=64 2>/dev/null"])
+            .bounded_stream_stdout(limits, &cancel, &mut |chunk| {
+                max_chunk = max_chunk.max(chunk.len());
+                total += chunk.len() as u64;
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(capture.termination, Termination::Exited);
+        assert!(capture.status.success());
+        assert_eq!(capture.stdout_bytes, 256 * 1024);
+        assert_eq!(total, 256 * 1024);
+        assert!(
+            max_chunk <= 65536,
+            "stream chunks must remain bounded at <= 64 KiB, saw {max_chunk}"
+        );
+
+        // Partial output followed by non-zero exit must surface non-zero status
+        let fail_capture = Command::new("/bin/sh")
+            .args(["-c", "printf 'partial-bytes'; exit 7"])
+            .bounded_stream_stdout(limits, &cancel, &mut |_chunk| Ok(()))
+            .unwrap();
+        assert_eq!(fail_capture.termination, Termination::Exited);
+        assert_eq!(fail_capture.status.code(), Some(7));
+        assert_eq!(fail_capture.stdout_bytes, 13);
+
+        // Stream exceeding max_stream_bytes fails closed with OutputLimit
+        let overflow_limits = StreamLimits {
+            max_stream_bytes: 32 * 1024,
+            ..limits
+        };
+        let overflow_capture = Command::new("/bin/sh")
+            .args(["-c", "dd if=/dev/zero bs=4096 count=32 2>/dev/null"])
+            .bounded_stream_stdout(overflow_limits, &cancel, &mut |_chunk| Ok(()))
+            .unwrap();
+        assert_eq!(overflow_capture.termination, Termination::OutputLimit);
     }
 }
 

@@ -3,7 +3,7 @@
 //! (#1714, #1720, #1727, #1728).
 
 use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
-use crate::core::db::{self, Connection};
+use crate::core::db::{self, ReadonlySnapshotConnection};
 use crate::core::error::DecapodError;
 use crate::core::events;
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
@@ -97,6 +97,16 @@ pub struct SnapshotConsistency {
     pub retry_recommended: bool,
 }
 
+fn default_local_backend() -> String {
+    "local".to_string()
+}
+
+pub(crate) fn is_cloud_backend(repo_root: &Path) -> bool {
+    crate::cli::DecapodProjectConfig::load(repo_root)
+        .ok()
+        .is_some_and(|c| c.repo.effective_backend().is_cloud())
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ObservationSnapshot {
     pub schema_version: String,
@@ -104,6 +114,10 @@ pub struct ObservationSnapshot {
     pub observed_at: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default = "default_local_backend")]
+    pub backend_profile: String,
+    #[serde(default)]
+    pub implicit_fallback_occurred: bool,
     pub repository: RepositoryIdentity,
     pub worktree: WorktreeIdentity,
     pub baseline: PinnedBaseline,
@@ -299,13 +313,14 @@ fn hash_file_bounded(path: &Path, max_bytes: u64) -> Option<String> {
     Some(sha256_hex(&bytes))
 }
 
-fn open_sqlite_readonly(data_root: &Path) -> Result<Option<Connection>, String> {
+pub(crate) fn open_sqlite_readonly(
+    data_root: &Path,
+) -> Result<Option<ReadonlySnapshotConnection>, String> {
     let db_path = events::canonical_db_path(data_root);
     if !db_path.exists() {
         return Ok(None);
     }
-    let db_str = db_path.to_string_lossy().to_string();
-    match db::db_connect_readonly_bounded(&db_str, READER_LOCK_TIMEOUT) {
+    match db::db_connect_readonly_snapshot_bounded(&db_path, READER_LOCK_TIMEOUT) {
         Ok(conn) => {
             // Explicitly assert SQLite query_only on this connection.
             let _ = conn.execute_batch("PRAGMA query_only = ON;");
@@ -378,7 +393,21 @@ pub(crate) fn capture_mark(repo_root: &Path, data_root: &Path) -> CaptureMark {
     } else {
         None
     };
-    let sqlite = capture_sqlite_revision(data_root);
+    let sqlite = if is_cloud_backend(repo_root) {
+        SqliteRevisionAnchor {
+            db_present: false,
+            data_version: None,
+            max_event_seq: None,
+            todo_count: None,
+            query_only_enforced: true,
+            read_error: Some(
+                "CLOUD_BACKEND_NO_LOCAL_SQLITE_FALLBACK: repository uses backend = \"cloud\"; local SQLite datastore is not consulted"
+                    .to_string(),
+            ),
+        }
+    } else {
+        capture_sqlite_revision(data_root)
+    };
     CaptureMark {
         worktree_present,
         head_commit,
@@ -491,6 +520,10 @@ pub(crate) fn finalize_snapshot(
         _ => false,
     };
 
+    let is_cloud = config
+        .as_ref()
+        .is_some_and(|c| c.repo.effective_backend().is_cloud());
+    let backend_profile = if is_cloud { "cloud" } else { "local" }.to_string();
     let git_head_moved = pre.head_commit != post.head_commit;
     let git_index_changed = pre.git_index_sha256 != post.git_index_sha256;
     let governance_doc_changed = pre.governance_doc_sha256 != post.governance_doc_sha256;
@@ -499,7 +532,8 @@ pub(crate) fn finalize_snapshot(
         || pre.sqlite.todo_count != post.sqlite.todo_count
         || pre.sqlite.data_version != post.sqlite.data_version;
     let worktree_missing = !pre.worktree_present || !post.worktree_present;
-    let partial_read = pre.sqlite.read_error.is_some() || post.sqlite.read_error.is_some();
+    let partial_read =
+        !is_cloud && (pre.sqlite.read_error.is_some() || post.sqlite.read_error.is_some());
 
     let mut inconsistent_reasons = Vec::new();
     if worktree_missing {
@@ -551,6 +585,8 @@ pub(crate) fn finalize_snapshot(
         observed_at: time::now_epoch_z(),
         read_only: true,
         authoritative: false,
+        backend_profile,
+        implicit_fallback_occurred: false,
         repository: RepositoryIdentity {
             repo_id,
             root_name,
@@ -608,6 +644,19 @@ where
     let post = capture_mark(repo_root, &data_root);
     let snapshot = finalize_snapshot(repo_root, &pre, &post);
     Ok((snapshot, value))
+}
+
+/// Read tasks from `.decapod/data/decapod.db` strictly read-only without
+/// blocking writers. Never consults local SQLite when `is_cloud == true`.
+pub fn read_tasks_readonly_for_backend(
+    data_root: &Path,
+    is_cloud: bool,
+    limit: usize,
+) -> Vec<TaskRecordView> {
+    if is_cloud {
+        return Vec::new();
+    }
+    read_tasks_readonly(data_root, limit)
 }
 
 /// Read tasks from `.decapod/data/decapod.db` strictly read-only without

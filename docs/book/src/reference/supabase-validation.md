@@ -9,12 +9,14 @@ flow, headless continuation, private custody, and explicit recovery.
 
 ## Package and implementation prerequisites
 
-The client consumes the public connector/session API in the published
-`dactyl-db 0.16.1` registry release. The release-policy test pins that exact
-version and its verified registry checksum and audits every locked
-`quinn-proto` entry against the patched 0.11.19 floor, including inactive
-entries. SDK Rust 1.85 is below Decapod's unchanged Rust 1.96.1 requirement;
-HTTP/3 is not enabled. Required dependency, compilation and product checks
+The client consumes the public connector and session APIs from the `dactyl-db`
+registry release pinned in the manifest. The release dependency test checks the
+exact version, registry source, and checksum in `Cargo.lock`. It also audits
+every locked `quinn-proto` entry against the 0.11.19 minimum, including inactive
+entries. [Release manifest](https://github.com/DecapodLabs/decapod/blob/master/Cargo.toml) · [Dependency policy tests](https://github.com/DecapodLabs/decapod/blob/master/tests/release_dependency_policy.rs)
+
+Use the Rust version declared in the Decapod manifest. HTTP/3 is disabled.
+Required dependency, compilation and product checks
 still have to pass on the exact candidate. No governed source-overlay recipe
 is configured for integration diagnostics before those checks pass; no such
 diagnostic result is claimed. The release handoff is tracked by
@@ -22,12 +24,10 @@ diagnostic result is claimed. The release handoff is tracked by
 Do not replace a missing registry artifact with a committed Git/path override
 or remove the release dependency checks.
 
-The 0.16 adoption is tracked in [#1667](https://github.com/DecapodLabs/decapod/issues/1667).
-It includes the SDK's enforced resource budgets introduced in 0.15. Oversized SQL,
-parameter/result cells, row sets or wire responses return bounded errors rather
-than granting unbounded execution. Decapod retains the SDK defaults and its
-existing managed connector/session interfaces; this dependency update does not
-activate new hosted authority or permit uncertain mutations to be replayed.
+The 0.16 adoption retained the SDK resource budgets introduced in 0.15.
+Oversized SQL, parameter/result cells, row sets or wire responses return
+bounded errors. The managed connector and session interfaces
+retain their existing authority and mutation recovery limits. [Dactyl 0.16 adoption](https://github.com/DecapodLabs/decapod/issues/1667)
 
 Standard builds enable `supabase-cloud`; a build without that capability
 fails closed when the managed cloud backend is selected. Local SQLite remains

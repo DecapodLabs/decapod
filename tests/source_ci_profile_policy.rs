@@ -3,7 +3,7 @@
 #[path = "../assets/tools/source_ci_profile.rs"]
 mod profile;
 
-use profile::{CHECKS, Platform, commands, find_check, inventory, selected};
+use profile::{CHECKS, ConsumerProof, Platform, commands, find_check, inventory, selected};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -503,6 +503,7 @@ fn any_new_workflow_requires_explicit_inventory_review() {
         "docs_sync.yml",
         "nix-flake.yml",
         "release.yml",
+        "release-images.yml",
         "security-audit.yml",
     ]
     .map(String::from)
@@ -516,9 +517,14 @@ fn any_new_workflow_requires_explicit_inventory_review() {
 
 #[test]
 fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() {
-    let full = inventory(&full_paths(), false);
-    assert_eq!(full.len(), 44);
-    assert_eq!(full.iter().filter(|j| j.workflow == "ci.yml").count(), 40);
+    let proof = workflow_consumer_proof();
+    let full = profile::inventory_with_consumer_proof(&full_paths(), false, proof);
+    let additional_jobs = usize::from(proof == ConsumerProof::Separate);
+    assert_eq!(full.len(), 44 + additional_jobs);
+    assert_eq!(
+        full.iter().filter(|j| j.workflow == "ci.yml").count(),
+        40 + additional_jobs
+    );
     assert!(full.iter().all(|j| j.applicable));
     let excluded: BTreeMap<&str, &[&str]> = BTreeMap::from([
         (
@@ -553,14 +559,38 @@ fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() 
             "github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'"
         )
     );
+    let images = include_str!("../.github/workflows/release-images.yml");
+    assert!(!jobs(release).contains(&"publish-decapod-image"));
     assert!(
-        job(release, "publish-decapod-image")
+        job(images, "publish-decapod-image")
             .contains("github.event_name == 'push' && github.ref != 'refs/heads/master'")
     );
+    let archive_events = release
+        .split_once("\non:\n")
+        .unwrap()
+        .1
+        .split("\njobs:\n")
+        .next()
+        .unwrap();
+    let image_events = images
+        .split_once("\non:\n")
+        .unwrap()
+        .1
+        .split("\njobs:\n")
+        .next()
+        .unwrap();
+    assert!(image_events.starts_with("  push:\n    tags:\n"));
+    assert!(!image_events.contains("branches:"));
+    let image_event_tag = image_events
+        .lines()
+        .find(|line| line.starts_with("      -"))
+        .unwrap();
+    assert!(archive_events.lines().any(|line| line == image_event_tag));
     for file in [
         include_str!("../.github/workflows/docs_autosync.yml"),
         include_str!("../.github/workflows/security-audit.yml"),
         include_str!("../.github/workflows/nix-flake.yml"),
+        images,
     ] {
         let events = file
             .split_once("\non:\n")
@@ -620,11 +650,17 @@ fn each_matrix_member_is_present_exactly_once() {
     assert_eq!(actual, expected);
 }
 
+fn workflow_consumer_proof() -> ConsumerProof {
+    let hash = profile::custody::integration_custody::sha256(CI.as_bytes()).unwrap();
+    ConsumerProof::for_workflow(Some(&format!("sha256:{hash}")))
+}
+
 #[test]
 fn every_shared_check_is_called_by_the_actual_workflow_job() {
     let ids: BTreeSet<_> = CHECKS.iter().map(|c| c.id).collect();
     assert_eq!(ids.len(), CHECKS.len());
-    for check in CHECKS {
+    let proof = workflow_consumer_proof();
+    for check in CHECKS.iter().filter(|check| proof.includes(check)) {
         let body = job(workflow(check.workflow), check.job);
         let reference = if check.job == "test" {
             "run-ci --check \"selective-${{ matrix.target }}\"".to_string()
@@ -675,7 +711,8 @@ fn every_shared_check_is_called_by_the_actual_workflow_job() {
 #[test]
 fn grouped_runtime_checks_keep_each_recipe_receipt_and_applicability() {
     let ids = ["rpc-suite", "chaos-replay", "daemonless-lifecycle"];
-    let full = inventory(&full_paths(), false);
+    let proof = workflow_consumer_proof();
+    let full = profile::inventory_with_consumer_proof(&full_paths(), false, proof);
     let grouped: Vec<_> = full.iter().filter(|j| j.job == "test-rpc-suite").collect();
     assert_eq!(grouped.len(), 1);
     assert_eq!(grouped[0].checks, ids);
@@ -688,7 +725,14 @@ fn grouped_runtime_checks_keep_each_recipe_receipt_and_applicability() {
             .applicable
     );
     let scheduled: BTreeSet<_> = full.iter().flat_map(|j| j.checks.iter().copied()).collect();
-    assert_eq!(scheduled, CHECKS.iter().map(|c| c.id).collect());
+    assert_eq!(
+        scheduled,
+        CHECKS
+            .iter()
+            .filter(|check| proof.includes(check))
+            .map(|c| c.id)
+            .collect()
+    );
     for (id, target) in ids.into_iter().zip([
         "//:agent_rpc_suite",
         "//:chaos_replay",
@@ -1000,6 +1044,84 @@ fn platform_and_actual_docker_requirements_cannot_disappear_from_the_plan() {
 }
 
 #[test]
+fn separate_consumer_and_library_recipes_preserve_the_reviewed_test_scope() {
+    let combined = find_check("supabase-consumer").unwrap();
+    let consumer = find_check("supabase-consumer-fixtures").unwrap();
+    let library = find_check("core-library").unwrap();
+    let legacy = commands(combined, &[]).unwrap();
+    let fixture = commands(consumer, &[]).unwrap();
+    let full_library = commands(library, &[]).unwrap();
+
+    assert_eq!(fixture[0].args, legacy[0].args);
+    assert_eq!(
+        fixture[0].args[5],
+        "core::fs_permissions::tests::recovery_fixture_selection_rejects_incompatible_candidates"
+    );
+    assert_eq!(fixture[0].args[6..], ["--", "--exact", "--nocapture"]);
+    assert_eq!(
+        fixture[1].args,
+        legacy[1]
+            .args
+            .iter()
+            .copied()
+            .filter(|arg| *arg != "--lib")
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        fixture[1].args[4..]
+            .chunks_exact(2)
+            .map(|pair| pair[1])
+            .collect::<Vec<_>>(),
+        [
+            "cloud_supabase_boundary",
+            "cloud_dactyl_boundary",
+            "release_dependency_policy",
+            "cloud_cli_boundary",
+            "cloud_command_path",
+            "cloud_todo_resume_wire",
+            "propodus_contract",
+            "supabase_service"
+        ]
+    );
+    assert_eq!(full_library.len(), 1);
+    assert_eq!(full_library[0].args, legacy[1].args[..5]);
+    assert_eq!(
+        full_library[0].args,
+        ["test", "--locked", "--features", "supabase-cloud", "--lib"]
+    );
+    for check in [consumer, library] {
+        assert!(profile::requires_private_umask(check));
+        assert!(selected(check, &[], true));
+        for command in commands(check, &[]).unwrap() {
+            assert_eq!(command.env, legacy[0].env);
+        }
+    }
+
+    for release_only in [false, true] {
+        let split = profile::inventory_with_consumer_proof(
+            &full_paths(),
+            release_only,
+            ConsumerProof::Separate,
+        );
+        for (job, id) in [
+            ("supabase-consumer", consumer.id),
+            ("test-core-library", library.id),
+        ] {
+            let row = split.iter().find(|row| row.job == job).unwrap();
+            assert!(row.applicable);
+            assert_eq!(row.checks, [id]);
+        }
+        assert!(!split.iter().any(|row| row.checks.contains(&combined.id)));
+    }
+    if workflow_consumer_proof() == ConsumerProof::Separate {
+        assert!(job(CI, "supabase-consumer").contains("run-ci --check supabase-consumer-fixtures"));
+        assert!(job(CI, "test-core-library").contains("run-ci --check core-library"));
+        assert!(job(CI, "test-core-status").contains("needs.test-core-library.result"));
+        assert!(job(CI, "test-core-status").contains("test \"$CORE_LIBRARY_RESULT\" = success"));
+    }
+}
+
+#[test]
 fn offline_fixture_git_isolation_and_private_creation_are_scoped_to_children() {
     let check = find_check("supabase-consumer").unwrap();
     assert!(profile::requires_private_umask(check));
@@ -1195,7 +1317,7 @@ exit "$SOURCE_CI_FIXTURE_EXIT"
         .unwrap()
 }
 
-#[cfg(unix)]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn actual_runner_emits_failed_exit_metadata_and_stops_before_second_command() {
     let temp = Temp::new();
@@ -1213,7 +1335,7 @@ fn actual_runner_emits_failed_exit_metadata_and_stops_before_second_command() {
     );
 }
 
-#[cfg(unix)]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn actual_runner_preserves_private_permissions_and_exact_fixture_git_environment() {
     use std::os::unix::fs::PermissionsExt;
@@ -1296,7 +1418,17 @@ fn actual_runner_rejects_absent_tools_without_emitting_success() {
         metadata.contains("\"status\":\"unavailable\""),
         "{metadata}"
     );
-    assert!(metadata.contains("missing required tool: cargo"));
+    let expected = if Platform::LinuxX86_64.matches(std::env::consts::OS, std::env::consts::ARCH) {
+        "missing required tool: cargo".to_owned()
+    } else {
+        format!(
+            "required platform linux-x86_64, actual {}-{}",
+            std::env::consts::OS,
+            std::env::consts::ARCH
+        )
+    };
+    assert!(metadata.contains(&expected), "{metadata}");
+    assert!(!temp.0.join("calls").exists());
 }
 
 #[test]
@@ -1923,13 +2055,23 @@ fn measured_dual_root_execution_binds_subject_and_never_runs_candidate_recipe() 
         evidence_dir: temp.0.join("preparation"),
         executor: Some(executor.clone()),
     };
-    assert!(custody::run(&subject, check, &paths, &base, &head, &context, true).unwrap());
+    let prepared = custody::run(&subject, check, &paths, &base, &head, &context, true).unwrap();
     let preparation: serde_json::Value =
         serde_json::from_slice(&fs::read(context.evidence_dir.join("preparation.json")).unwrap())
             .unwrap();
     assert_eq!(preparation["schema"], custody::DUAL_ROOT_PREPARATION_SCHEMA);
     assert_eq!(preparation["execution_context"]["subject_revision"], head);
     assert_eq!(preparation["execution_context"]["subject_tree"], tree);
+    if !check
+        .platform
+        .matches(std::env::consts::OS, std::env::consts::ARCH)
+    {
+        assert!(!prepared);
+        assert_eq!(preparation["preparation_complete"], false);
+        assert!(!temp.0.join("execution").exists());
+        return;
+    }
+    assert!(prepared);
     context.expected_toolchain = Some(format!(
         "sha256:{}",
         custody::integration_custody::file_sha256(&context.evidence_dir.join("toolchain.json"),)
@@ -2168,8 +2310,8 @@ fn provider_carrier_executes_immutable_r_and_wrapper_preserves_fixed_context_and
     let compiled = fs::read_to_string(fixture.scratch.join("compiles")).unwrap();
     let source = Path::new(compiled.trim());
     let executor = source.ancestors().nth(3).unwrap();
-    assert!(executor.starts_with(&fixture.scratch));
-    assert!(!executor.starts_with(&fixture.subject));
+    assert!(executor.starts_with(fixture.scratch.canonicalize().unwrap()));
+    assert!(!executor.starts_with(fixture.subject.canonicalize().unwrap()));
     assert_eq!(git(executor, &["rev-parse", "HEAD"]), fixture.base);
     let tree = git(executor, &["rev-parse", "HEAD^{tree}"]);
     assert_eq!(git(&fixture.subject, &["rev-parse", "HEAD"]), fixture.head);

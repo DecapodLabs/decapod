@@ -264,7 +264,29 @@ fn release_job(workflow: &str, id: &str) -> String {
 
 #[test]
 fn release_jobs_require_native_ownership_before_resolving_secrets() {
-    let workflow = include_str!("../.github/workflows/release.yml");
+    let archives = include_str!("../.github/workflows/release.yml");
+    let images = include_str!("../.github/workflows/release-images.yml");
+    assert_eq!(
+        release_job(archives, "release-owner"),
+        release_job(images, "release-owner"),
+        "both release workflows must use the same native ownership check"
+    );
+    assert_native_release_jobs(
+        archives,
+        &[
+            "release-owner",
+            "release-publish",
+            "plan",
+            "build-local-artifacts",
+            "build-global-artifacts",
+            "host",
+            "announce",
+        ],
+    );
+    assert_native_release_jobs(images, &["release-owner", "publish-decapod-image"]);
+}
+
+fn assert_native_release_jobs(workflow: &str, expected_jobs: &[&str]) {
     let owner = release_job(workflow, "release-owner");
     assert!(owner.contains("permissions: {}"));
     assert!(!owner.contains("secrets."));
@@ -283,17 +305,7 @@ fn release_jobs_require_native_ownership_before_resolving_secrets() {
         })
         .collect();
     assert_eq!(
-        jobs,
-        [
-            "release-owner",
-            "release-publish",
-            "plan",
-            "publish-decapod-image",
-            "build-local-artifacts",
-            "build-global-artifacts",
-            "host",
-            "announce",
-        ],
+        jobs, expected_jobs,
         "new release jobs need an explicit ownership review"
     );
 
@@ -737,12 +749,7 @@ fn release_workflow_keeps_manifests_in_artifacts_and_bounded_job_outputs() {
 fn release_plan_does_not_request_a_github_workflow_token() {
     let workflow_path = repository_root().join(".github/workflows/release.yml");
     let workflow = fs::read_to_string(workflow_path).expect("read release workflow");
-    let plan_start = workflow.find("\n  plan:\n").expect("find release plan job");
-    let plan_end = workflow[plan_start + 1..]
-        .find("\n  publish-decapod-image:\n")
-        .map(|offset| plan_start + 1 + offset)
-        .expect("find job after release plan");
-    let plan = &workflow[plan_start..plan_end];
+    let plan = release_job(&workflow, "plan");
 
     assert!(
         !plan.contains("GH_TOKEN: ${{") && !plan.contains("GITHUB_TOKEN: ${{"),
@@ -806,7 +813,7 @@ fn post_merge_and_pr_prerequisites_use_verified_immutable_context() {
 #[test]
 fn release_workflow_publishes_decapod_ghcr_image() {
     let root = repository_root();
-    let workflow = fs::read_to_string(root.join(".github/workflows/release.yml"))
+    let workflow = fs::read_to_string(root.join(".github/workflows/release-images.yml"))
         .expect("read release workflow");
     let dockerfile = fs::read_to_string(root.join("assets/Dockerfile.workspace"))
         .expect("read workspace Dockerfile");
@@ -874,7 +881,7 @@ fn release_workflow_publishes_decapod_ghcr_image() {
 #[test]
 fn release_workflow_verifies_anonymous_ghcr_pull() {
     let root = repository_root();
-    let workflow = fs::read_to_string(root.join(".github/workflows/release.yml"))
+    let workflow = fs::read_to_string(root.join(".github/workflows/release-images.yml"))
         .expect("read release workflow");
 
     assert!(

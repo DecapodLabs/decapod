@@ -1131,6 +1131,11 @@
       "id": "2033-mcp-schema-15",
       "summary": "Refresh the managed spec manifest",
       "input_digest": "sha256:fd5daa435a7f1b20e4dbc16a61236f8aeb2c4cfaa5b781d9a41503c7497aa59d"
+    },
+    {
+      "id": "cp-merge-master-584888b5c-2033",
+      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2033",
+      "input_digest": "sha256:d12780e6763ebd50192c37a74bb1c4aef2f0c786cd906cb7492a98fe8ed79a47"
     }
   ],
   "intents": {

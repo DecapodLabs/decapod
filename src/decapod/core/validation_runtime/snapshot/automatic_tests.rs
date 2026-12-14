@@ -20,6 +20,10 @@ enum GithubFault {
     CancelledJob,
     SkippedUploadStep,
     MismatchedHeadRun,
+    ArtifactReadFailure {
+        kind: io::ErrorKind,
+        remove_handoff: bool,
+    },
 }
 #[derive(Clone, Copy, Debug)]
 enum Scenario {
@@ -292,6 +296,23 @@ impl FixtureRunner {
                     return Ok(json!({"total_count": jobs.len(), "jobs": jobs}));
                 }
                 if rest.contains("/artifacts?") {
+                    if let GithubFault::ArtifactReadFailure {
+                        kind,
+                        remove_handoff,
+                    } = fault
+                    {
+                        if remove_handoff {
+                            let evidence_parent = self.root.parent().unwrap().join("external");
+                            let directory = fs::read_dir(evidence_parent)
+                                .unwrap()
+                                .next()
+                                .unwrap()
+                                .unwrap()
+                                .path();
+                            fs::remove_file(directory.join("snapshot-handoff.json")).unwrap();
+                        }
+                        return Err(io::Error::new(kind, "fixture GitHub artifact read stopped"));
+                    }
                     return Ok(json!({"total_count": 0, "artifacts": []}));
                 }
                 if let Ok(run_id) = rest.parse::<u64>() {
@@ -971,6 +992,22 @@ fn automatic_github_actions_rejects_missing_shard_skipped_cancelled_and_skipped_
         );
         assert!(host.verified_checks.is_empty(), "{fault:?}");
         let state = fixture.state.borrow();
+        let timing_path = host
+            .evidence_directory()
+            .unwrap()
+            .join(GITHUB_STAGE_TIMING_FILE);
+        let timing: Value = serde_json::from_slice(&fs::read(timing_path).unwrap()).unwrap();
+        assert_eq!(timing["schema"], "decapod.github-stage-timing.v1");
+        assert_eq!(timing["source_head"], state.source_head);
+        assert_eq!(timing["accepted_base"], state.base);
+        assert_eq!(timing["measurement_only"], true);
+        for key in [
+            "provider_terminal_wait_ms",
+            "custody_collection_ms",
+            "terminal_recheck_ms",
+        ] {
+            assert!(timing[key].as_u64().is_some(), "{key}: {timing}");
+        }
         assert_eq!(state.count("publish"), 1, "{fault:?}");
         assert!(
             !state
@@ -981,6 +1018,62 @@ fn automatic_github_actions_rejects_missing_shard_skipped_cancelled_and_skipped_
             state.events
         );
         drop(state);
+        fixture.assert_source_preserved();
+    }
+}
+
+#[test]
+fn automatic_github_actions_artifact_deadline_guides_exact_retained_handoff() {
+    use io::ErrorKind::{Interrupted, InvalidData, PermissionDenied, TimedOut};
+
+    for (kind, remove_handoff, should_resume) in [
+        (TimedOut, false, true),
+        (TimedOut, true, false),
+        (PermissionDenied, false, false),
+        (Interrupted, false, false),
+        (InvalidData, false, false),
+    ] {
+        let cancel = Cancellation::default();
+        let fixture = Fixture::new(
+            Scenario::GithubCarrier(GithubFault::ArtifactReadFailure {
+                kind,
+                remove_handoff,
+            }),
+            &cancel,
+        );
+        let mut host = fixture.host();
+        let blockers = host
+            .select(
+                &fixture.project,
+                &runtime_budget(&cancel, Duration::from_secs(30)),
+            )
+            .err()
+            .expect("a stopped artifact read must block selection");
+        assert_eq!(blockers[0].code, "SNAPSHOT_NOT_READY");
+        assert!(
+            blockers[0]
+                .detail
+                .contains("fixture GitHub artifact read stopped")
+        );
+        assert!(host.verified_checks.is_empty());
+
+        let guidance = host.selection_failure_guidance();
+        assert_eq!(guidance.is_some(), should_resume, "{kind:?}");
+        if let Some(guidance) = guidance {
+            assert_eq!(guidance.next_action, "resume_snapshot");
+            assert!(guidance.instruction.contains("--snapshot-resume"));
+            assert!(guidance.instruction.contains("--provider-artifacts"));
+            let record = read_handoff(
+                &host
+                    .evidence_directory()
+                    .unwrap()
+                    .join("snapshot-handoff.json"),
+            )
+            .unwrap();
+            let state = fixture.state.borrow();
+            assert_eq!(record["transport_head"], state.source_head);
+            assert_eq!(record["request"]["accepted_base"], state.base);
+        }
         fixture.assert_source_preserved();
     }
 }
@@ -1006,6 +1099,7 @@ fn automatic_github_actions_rejects_mismatched_head_run_and_never_uses_buildkite
             .contains("does not bind snapshot/workflow/repository")),
         "blockers={blockers:?}"
     );
+    assert!(host.selection_failure_guidance().is_none());
     let state = fixture.state.borrow();
     assert_eq!(state.count("publish"), 1, "blockers={blockers:?}");
     assert!(

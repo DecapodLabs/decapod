@@ -3,10 +3,12 @@
 
 use crate::core::cloud_client::{
     diagnostic_for_status_code, is_valid_repo_slug, pricing_enrollment_url,
-    transport_error_for_repository,
+    transport_error_for_operation_with_metadata,
 };
 use crate::core::cloud_session::SessionGuard;
-use crate::core::error::{CloudAuthDiagnostic, CloudAuthErrorCode, CloudAuthStatus, DecapodError};
+use crate::core::error::{
+    CloudAuthDiagnostic, CloudAuthErrorCode, CloudAuthStatus, CloudFailureClass, DecapodError,
+};
 use crate::core::repo_identity::RepositoryIdentity;
 use dactyl_db::{AccountOperation, CloudConnector};
 use serde::{Deserialize, Serialize};
@@ -245,9 +247,17 @@ fn request(
     body: Value,
     repo_slug: Option<&str>,
 ) -> Result<Response, DecapodError> {
+    let op_kind = if operation.is_safe_read_retry() {
+        dactyl_db::OperationKind::Read
+    } else {
+        dactyl_db::OperationKind::Write
+    };
+    let mut req_meta = dactyl_db::CloudResponseMetadata::default();
     let value = connector
-        .account_request(operation, &body, bearer, None)
-        .map_err(|error| transport_error_for_repository(error, repo_slug))?;
+        .account_request_with_metadata(operation, &body, bearer, None, None, &mut req_meta)
+        .map_err(|error| {
+            transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, Some(&req_meta))
+        })?;
     let mut result: Response = serde_json::from_value(value).map_err(|_| invalid())?;
     if result.version != 1
         || !uuid_valid(&result.account_id)
@@ -567,11 +577,19 @@ fn require_association(response: &Response, repo_slug: Option<&str>) -> Result<(
     Ok(())
 }
 
-fn pending_creation() -> DecapodError {
-    attention(
-        "A cloud project creation has an unresolved outcome. No new project or data operation was attempted.",
-        "Rerun `decapod cloud project create` with the original name, organization and managed account to reconcile its saved request.",
+fn pending_creation(request_id: Option<&str>) -> DecapodError {
+    let mut diag = CloudAuthDiagnostic::new(
+        CloudAuthStatus::OutcomeUnknown,
+        "A Cloud project creation has an unresolved outcome. No new project or data operation was attempted.",
+        "Rerun `decapod cloud project create` with the original name, organization, and managed account to reconcile its saved request identity.",
     )
+    .with_error_code(CloudAuthErrorCode::OutcomeUnknown)
+    .with_failure_class(CloudFailureClass::UnknownMutationOutcome)
+    .with_readback_required(true);
+    if let Some(id) = request_id {
+        diag = diag.with_request_id(id);
+    }
+    DecapodError::CloudAuth(diag)
 }
 
 pub(crate) fn execute(
@@ -598,12 +616,12 @@ pub(crate) fn execute(
     }
     let mut record = load(guard)?;
     let current = identity(connector, bearer, repo_slug)?;
-    if record
+    if let Some(pending) = record
         .creation
         .as_ref()
-        .is_some_and(|p| p.project_id.is_none() && p.account_id != current.account_id)
+        .filter(|p| p.project_id.is_none() && p.account_id != current.account_id)
     {
-        return Err(pending_creation());
+        return Err(pending_creation(Some(&pending.request_id)));
     }
     match operation {
         Operation::List => {
@@ -643,12 +661,8 @@ pub(crate) fn execute(
             choice,
             organization_id,
         } => {
-            if record
-                .creation
-                .as_ref()
-                .is_some_and(|p| p.project_id.is_none())
-            {
-                return Err(pending_creation());
+            if let Some(pending) = record.creation.as_ref().filter(|p| p.project_id.is_none()) {
+                return Err(pending_creation(Some(&pending.request_id)));
             }
             // Numeric choices refer to the exact previously printed directory,
             // never a fresh list whose ordering may have changed concurrently.
@@ -750,7 +764,9 @@ pub(crate) fn execute(
                 {
                     p.clone()
                 }
-                Some(p) if p.project_id.is_none() => return Err(pending_creation()),
+                Some(p) if p.project_id.is_none() => {
+                    return Err(pending_creation(Some(&p.request_id)));
+                }
                 _ => Creation {
                     account_id: current.account_id.clone(),
                     request_id: new_request_id()?,
@@ -783,10 +799,12 @@ pub(crate) fn execute(
                     Err(DecapodError::CloudAuth(diagnostic))
                         if matches!(
                             diagnostic.status,
-                            CloudAuthStatus::Offline | CloudAuthStatus::ProviderUnavailable
+                            CloudAuthStatus::Offline
+                                | CloudAuthStatus::ProviderUnavailable
+                                | CloudAuthStatus::OutcomeUnknown
                         ) =>
                     {
-                        return Err(pending_creation());
+                        return Err(pending_creation(Some(&creation.request_id)));
                     }
                     result => result?,
                 };
@@ -1054,12 +1072,8 @@ pub(crate) fn route(
     original: &RepositoryIdentity,
 ) -> Result<RepositoryIdentity, DecapodError> {
     let record = load(guard)?;
-    if record
-        .creation
-        .as_ref()
-        .is_some_and(|p| p.project_id.is_none())
-    {
-        return Err(pending_creation());
+    if let Some(pending) = record.creation.as_ref().filter(|p| p.project_id.is_none()) {
+        return Err(pending_creation(Some(&pending.request_id)));
     }
     let Some(selection) = record.selection else {
         if crate::core::cloud_dpop::is_dpop_access_token(bearer) {

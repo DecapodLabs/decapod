@@ -58,7 +58,7 @@ impl BoundedEpochInput {
     /// ancestors too, so a concurrent symlink swap cannot escape the snapshot
     /// reader or turn a config/spec read into an unbounded FIFO open.
     fn open(&self, path: &Path, directory: bool) -> Result<fs::File, DecapodError> {
-        self.open_inner(path, directory, 0)
+        self.open_inner(path, directory, Some(0))
     }
 
     /// Shared safe opener for other existing proof owners, which retain their
@@ -67,13 +67,18 @@ impl BoundedEpochInput {
         self.open(path, false)
     }
 
+    /// Authored provenance requires the named file itself inside the pinned root.
+    pub(crate) fn open_regular_without_links(&self, path: &Path) -> Result<fs::File, DecapodError> {
+        self.open_inner(path, false, None)
+    }
+
     fn open_inner(
         &self,
         path: &Path,
         directory: bool,
-        links: usize,
+        links: Option<usize>,
     ) -> Result<fs::File, DecapodError> {
-        if links > 16 {
+        if links.is_some_and(|count| count > 16) {
             return Err(invalid("file symlink resolution limit exceeded"));
         }
         #[cfg(unix)]
@@ -104,6 +109,7 @@ impl BoundedEpochInput {
                     if !directory
                         && index + 1 == components.len()
                         && error.raw_os_error() == Some(libc::ELOOP)
+                        && let Some(links) = links
                     {
                         let mut bytes = [0u8; 4096];
                         let size = unsafe {
@@ -141,7 +147,11 @@ impl BoundedEpochInput {
                         {
                             return Err(invalid("file symlink targets runtime bookkeeping"));
                         }
-                        return self.open_inner(&self.root.join(normalized), false, links + 1);
+                        return self.open_inner(
+                            &self.root.join(normalized),
+                            false,
+                            Some(links + 1),
+                        );
                     }
                     return Err(error.into());
                 }

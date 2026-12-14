@@ -223,6 +223,92 @@ fn per_commit_checkpoints_bind_material_and_keep_prior_records() {
 }
 
 #[test]
+fn single_file_trailer_binds_exact_history_and_rejects_stale_or_forged_checkpoints() {
+    let temp = repo();
+    let root = temp.path();
+    let base = git(root, &["rev-parse", "HEAD"]).unwrap();
+    begin_pr(root, "one-file", "master").unwrap();
+    checkpoint(root, "seed", "Seed the canonical workstream", vec![]).unwrap();
+    git(root, &["add", GOVERNANCE_PATH]).unwrap();
+    commit(root, "seed");
+    let parent = git(root, &["rev-parse", "HEAD"]).unwrap();
+
+    fs::write(root.join("source.rs"), "fn updated() {}\n").unwrap();
+    git(root, &["add", "source.rs"]).unwrap();
+    let subject = "Edit one source file";
+    let trailer = checkpoint_trailer(root, "one", subject, vec![]).unwrap();
+    let one_file_tree = git(root, &["write-tree"]).unwrap();
+    let commit_with = |tree: &str, actual_parent: &str, message: &str, footer: &str| {
+        git(
+            root,
+            &[
+                "-c",
+                "user.name=Governance Tests",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit-tree",
+                tree,
+                "-p",
+                actual_parent,
+                "-m",
+                message,
+                "-m",
+                footer,
+            ],
+        )
+        .unwrap()
+    };
+    let accepted = commit_with(&one_file_tree, &parent, subject, &trailer);
+    verify_pr_checkpoints(root, &base, &accepted).unwrap();
+    let unchanged_journal = git(root, &["diff", "--name-only", &parent, &accepted]).unwrap();
+    assert_eq!(unchanged_journal, "source.rs");
+
+    let wrong_subject = commit_with(&one_file_tree, &parent, "Rewritten subject", &trailer);
+    let wrong_parent = commit_with(&one_file_tree, &base, subject, &trailer);
+    let mut forged: Value = serde_json::from_str(trailer.split_once(": ").unwrap().1).unwrap();
+    forged["checkpoint"]["input_digest"] = json!(format!("sha256:{}", "0".repeat(64)));
+    let wrong_digest = commit_with(
+        &one_file_tree,
+        &parent,
+        subject,
+        &format!("Decapod-Checkpoint: {forged}"),
+    );
+
+    fs::write(root.join("extra.rs"), "fn extra() {}\n").unwrap();
+    git(root, &["add", "extra.rs"]).unwrap();
+    assert!(checkpoint_trailer(root, "two", "Edit two files", vec![]).is_err());
+    let two_file_tree = git(root, &["write-tree"]).unwrap();
+    let document = load(root).unwrap().unwrap();
+    forged["checkpoint"]["input_digest"] = json!(material_digest(root, &document, None).unwrap());
+    let extra_file = commit_with(
+        &two_file_tree,
+        &parent,
+        subject,
+        &format!("Decapod-Checkpoint: {forged}"),
+    );
+    let duplicate = commit_with(
+        &one_file_tree,
+        &parent,
+        subject,
+        &format!("{trailer}\n{trailer}"),
+    );
+    for bad in [
+        wrong_subject,
+        wrong_parent,
+        wrong_digest,
+        extra_file,
+        duplicate,
+    ] {
+        let report = inspect_checkpoint_history(root, &base, &bad, None).unwrap();
+        assert!(!report.history_proven);
+        assert_eq!(
+            report.findings.last().unwrap().code,
+            "GOVERNANCE_HISTORY_INVALID"
+        );
+    }
+}
+
+#[test]
 fn checkpoint_identical_retry_preserves_bytes_before_and_after_commit() {
     let root = repo();
     let base = git(root.path(), &["rev-parse", "HEAD"]).unwrap();
@@ -1035,6 +1121,7 @@ fn epoch_pruning_preserves_all_live_consumers_and_rejects_dangling_references() 
             falsifier: "Contrary observation".into(),
             status: "supported".into(),
             proof_refs: vec![format!("epoch:{id}")],
+            ..Default::default()
         },
     );
     prune_epochs(&mut document).unwrap();
@@ -2732,4 +2819,264 @@ fn reconcile_merge_retains_active_journal_on_accepted_target_and_refuses_conflic
         b"{bad json"
     );
     fs::write(root.path().join(GOVERNANCE_PATH), original).unwrap();
+}
+
+#[test]
+fn issue_2036_claim_accountability_revision_invalidation_and_challenge_correction_retest_loop() {
+    let root = repo();
+    begin_pr(root.path(), "pr-2036", "master").unwrap();
+
+    // 1. Legacy 4-field ActiveClaim JSON still deserializes cleanly (backward compatibility).
+    let legacy: ActiveClaim = serde_json::from_value(json!({
+        "statement": "Legacy terse claim",
+        "falsifier": "Legacy falsifier",
+        "status": "open"
+    }))
+    .expect("legacy claim must deserialize");
+    assert_eq!(legacy.statement, "Legacy terse claim");
+    assert!(!legacy.has_open_challenges());
+
+    // 2. Record accountable claim distinguishing accepted outcome, duties, interpretation,
+    //    criteria, admissible falsifiers, and evidence producer.
+    let doc = record_claim_accountable(
+        root.path(),
+        AccountableClaimInput {
+            id: "claim-auth".into(),
+            statement: "Admin routes reject unauthenticated tokens".into(),
+            falsifier: "Request without valid bearer token succeeds with 200".into(),
+            status: "supported".into(),
+            proof_refs: vec!["ci://run-100/auth-v1".into()],
+            accepted_user_outcome: Some("Strict admin route authentication".into()),
+            derived_duties: vec!["duty:authn-negative-control".into()],
+            candidate_interpretation: Some("Enforce middleware on /admin/*".into()),
+            acceptance_criteria: vec!["Missing or expired token returns 401".into()],
+            criterion_authority: Some("human_accepted".into()),
+            admissible_falsifiers: vec!["Independent HTTP negative control gets 200".into()],
+            evidence_producer: Some("author_written_check".into()),
+            candidate_revision: Some("rev-a1".into()),
+        },
+    )
+    .unwrap();
+    let c = &doc.claims["claim-auth"];
+    assert_eq!(c.criterion_version, Some(1));
+    assert_eq!(c.status, "supported");
+
+    // 3. Unauthorized post-result rewrite of human_accepted criteria fails closed!
+    let unauth = revise_claim_criteria(
+        root.path(),
+        "claim-auth",
+        vec!["Only check header presence".into()],
+        "agent_candidate",
+        "Relax criterion to match implementation",
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        unauth.contains("UNAUTHORIZED_CRITERION_REWRITE"),
+        "got: {unauth}"
+    );
+
+    // 4. Legitimate discovery-driven criterion revision bumps version, invalidates prior proof,
+    //    and downgrades supported -> open until fresh proof is recorded.
+    let revised = revise_claim_criteria(
+        root.path(),
+        "claim-auth",
+        vec!["Missing, expired, or revoked token returns 401".into()],
+        "human_accepted",
+        "Include revocation check discovered during security review",
+    )
+    .unwrap();
+    let c_rev = &revised.claims["claim-auth"];
+    assert_eq!(c_rev.criterion_version, Some(2));
+    assert_eq!(c_rev.status, "open");
+    assert!(c_rev.proof_refs.is_empty());
+    assert_eq!(
+        c_rev.criteria_revisions[0].invalidated_proof_refs,
+        vec!["ci://run-100/auth-v1".to_string()]
+    );
+
+    // Reusing invalidated v1 proof ref MUST fail closed!
+    let stale_rev_err = record_claim(
+        root.path(),
+        "claim-auth",
+        "Admin routes reject unauthenticated tokens",
+        "Request without valid bearer token succeeds with 200",
+        "supported",
+        vec!["ci://run-100/auth-v1".into()],
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        stale_rev_err.contains("STALE_INVALIDATED_PROOF_REF"),
+        "got: {stale_rev_err}"
+    );
+
+    // Fresh v2 proof restores supported status.
+    record_claim(
+        root.path(),
+        "claim-auth",
+        "Admin routes reject unauthenticated tokens",
+        "Request without valid bearer token succeeds with 200",
+        "supported",
+        vec!["ci://run-101/auth-v2".into()],
+    )
+    .unwrap();
+
+    // 5. Challenge -> Evidence -> Correction -> Retest convergence loop:
+    //    Independent reviewer opens counterexample challenge on rev-a1.
+    let challenged = challenge_claim(
+        root.path(),
+        "claim-auth",
+        "chal-revoked-token",
+        "independent-reviewer",
+        true,
+        "Revoked token still accepted on /admin/export",
+        Some("counterexample://revoked-export-200".into()),
+        "rev-a1",
+    )
+    .unwrap();
+    let c_ch = &challenged.claims["claim-auth"];
+    assert_eq!(c_ch.status, "blocked");
+    assert!(c_ch.has_open_challenges());
+    assert!(c_ch.proof_refs.is_empty());
+    assert_eq!(
+        c_ch.challenges[0].invalidated_proof_refs,
+        vec!["ci://run-101/auth-v2".to_string()]
+    );
+
+    // Re-calling record_claim(..., "supported", fresh_ref) CANNOT silently erase the open challenge!
+    let bypass_err = record_claim(
+        root.path(),
+        "claim-auth",
+        "Paraphrased claim to dodge challenge",
+        "Request without valid bearer token succeeds with 200",
+        "supported",
+        vec!["ci://run-102/unrelated".into()],
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        bypass_err.contains("CLAIM_CHALLENGE_UNRESOLVED"),
+        "got: {bypass_err}"
+    );
+
+    // Critique prose alone cannot resolve challenge.
+    let prose_err = resolve_claim_challenge_with_evidence(
+        root.path(),
+        "claim-auth",
+        "chal-revoked-token",
+        "notes://looks-fine",
+        "critique_prose",
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        prose_err.contains("UNSUPPORTED_EVIDENCE_PRODUCER"),
+        "got: {prose_err}"
+    );
+
+    // Stale pre-correction proof cannot clear a post-correction claim!
+    let stale_corr_err = correct_and_retest_claim(
+        root.path(),
+        "claim-auth",
+        "corr-1",
+        "chal-revoked-token",
+        "rev-a2",
+        "Apply revocation middleware to /admin/export",
+        vec!["ci://run-101/auth-v2".into()],
+        Some("independent_ci_or_harness".into()),
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        stale_corr_err.contains("STALE_PRE_CORRECTION_PROOF"),
+        "got: {stale_corr_err}"
+    );
+
+    // Correction without advancing candidate revision is rejected!
+    let same_rev_err = correct_and_retest_claim(
+        root.path(),
+        "claim-auth",
+        "corr-1",
+        "chal-revoked-token",
+        "rev-a1",
+        "Claimed fix without new revision",
+        vec!["ci://run-103/auth-retest".into()],
+        Some("independent_ci_or_harness".into()),
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        same_rev_err.contains("UNCHANGED_CANDIDATE_REVISION"),
+        "got: {same_rev_err}"
+    );
+
+    // Real correction on rev-a2 + fresh retest proof clears challenge with full provenance!
+    let corrected = correct_and_retest_claim(
+        root.path(),
+        "claim-auth",
+        "corr-1",
+        "chal-revoked-token",
+        "rev-a2",
+        "Apply revocation check middleware to /admin/export",
+        vec!["ci://run-103/auth-export-revoked-401".into()],
+        Some("independent_ci_or_harness".into()),
+    )
+    .unwrap();
+    let c_ok = &corrected.claims["claim-auth"];
+    assert_eq!(c_ok.status, "supported");
+    assert!(!c_ok.has_open_challenges());
+    assert_eq!(c_ok.candidate_revision.as_deref(), Some("rev-a2"));
+    assert_eq!(
+        c_ok.challenges[0].status,
+        ClaimChallengeStatus::SupersededByCorrectionAndRetest
+    );
+    assert_eq!(
+        c_ok.challenges[0].resolved_by_correction_id.as_deref(),
+        Some("corr-1")
+    );
+    assert_eq!(c_ok.corrections.len(), 1);
+    assert_eq!(
+        c_ok.proof_refs,
+        vec!["ci://run-103/auth-export-revoked-401".to_string()]
+    );
+
+    // 6. Independent evidence resolution path works when fresh independent evidence resolves a challenge,
+    //    and a material unresolved missing fact keeps the claim honestly blocked.
+    challenge_claim(
+        root.path(),
+        "claim-auth",
+        "chal-audit-retention",
+        "compliance-reviewer",
+        true,
+        "Are revoked token audit logs required for 90 or 365 days?",
+        None,
+        "rev-a2",
+    )
+    .unwrap();
+    let unresolved = mark_claim_challenge_unresolved(
+        root.path(),
+        "claim-auth",
+        "chal-audit-retention",
+        "Human compliance decision required on 90d vs 365d retention policy",
+    )
+    .unwrap();
+    assert_eq!(unresolved.claims["claim-auth"].status, "blocked");
+    assert!(unresolved.claims["claim-auth"].has_open_challenges());
+    assert_eq!(
+        unresolved.claims["claim-auth"].challenges[1].status,
+        ClaimChallengeStatus::UnresolvedMissingFact
+    );
+
+    // Resolving with fresh independent evidence clears it cleanly.
+    let resolved_ev = resolve_claim_challenge_with_evidence(
+        root.path(),
+        "claim-auth",
+        "chal-audit-retention",
+        "policy://accepted-compliance-365d-check",
+        "independent_ci_or_harness",
+    )
+    .unwrap();
+    assert_eq!(resolved_ev.claims["claim-auth"].status, "supported");
+    assert!(!resolved_ev.claims["claim-auth"].has_open_challenges());
 }

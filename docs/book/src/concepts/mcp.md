@@ -10,7 +10,7 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 
 ### Protocol, framing, and size bounds
 
-- **Supported MCP `protocolVersion` values:** `2025-03-26` and `2024-11-05`. Any other requested revision is rejected fail-closed with JSON-RPC error `-32602` listing the supported revisions.
+- **Supported MCP `protocolVersion` values.** `initialize` echoes a request for `2025-03-26` or `2024-11-05`. Otherwise it offers `2025-03-26`. Clients that lack support for the offered version can disconnect.
 - **Stdio framing:** `auto` (default), `jsonl`, or `content-length`. Incoming request frames default to a `262144`-byte (`256 KiB`) limit (`DEFAULT_MAX_FRAME_BYTES`) and responses default to a `131072`-byte (`128 KiB`) cap (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
 
@@ -55,7 +55,7 @@ grok mcp doctor decapod
 
 Grok Build enforces **opt-in project trust** for repo-local MCP definitions in `.grok/config.toml`. Running `grok mcp doctor decapod` in an untrusted repository intentionally refuses to launch the project-scoped server (`folder untrusted`) until the operator explicitly trusts the folder (for example, `grok --trust mcp doctor decapod`).
 
-**Observed protocol revision boundary on `grok 1.0.77`:** When invoked with `grok --trust mcp doctor decapod --json` against `decapod mcp serve`, `grok 1.0.77` starts the stdio server and requests `protocolVersion: "2025-11-25"`, which `decapod mcp serve` currently rejects fail-closed (`-32602`, supported: `["2025-03-26", "2024-11-05"]`). Until protocol revision alignment ships or the host negotiates `2025-03-26`, Decapod's conflict-safe host package for Grok Build (`decapod integration harness install --harness grok-build`) wires `.grok/decapod-rpc.json` to `decapod rpc --stdin` instead.
+**Observed Grok Build handshake.** With an explicit project-scoped registration and trust, `grok 1.0.77` offers MCP `2025-11-25`. Decapod v0.171.2 returned JSON-RPC error `-32602`. With version negotiation, `grok --trust mcp doctor decapod --json` accepted `2025-03-26` and discovered six tools. The conflict-safe harness package still provides the structured RPC fallback through `.grok/decapod-rpc.json`.
 
 ### Disable, enable, remove, and rollback
 

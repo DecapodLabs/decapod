@@ -54,7 +54,13 @@ pub fn default_capsule_policy_contract() -> CapsulePolicyContract {
     tiers.insert(
         "medium".to_string(),
         CapsuleRiskTierRule {
-            allowed_scopes: vec!["core".to_string(), "interfaces".to_string()],
+            allowed_scopes: vec![
+                "core".to_string(),
+                "interfaces".to_string(),
+                "specs".to_string(),
+                "operations".to_string(),
+                "runbooks".to_string(),
+            ],
             max_limit: 6,
             allow_write: true,
         },
@@ -66,6 +72,9 @@ pub fn default_capsule_policy_contract() -> CapsulePolicyContract {
                 "core".to_string(),
                 "interfaces".to_string(),
                 "plugins".to_string(),
+                "specs".to_string(),
+                "operations".to_string(),
+                "runbooks".to_string(),
             ],
             max_limit: 12,
             allow_write: true,
@@ -78,6 +87,9 @@ pub fn default_capsule_policy_contract() -> CapsulePolicyContract {
                 "core".to_string(),
                 "interfaces".to_string(),
                 "plugins".to_string(),
+                "specs".to_string(),
+                "operations".to_string(),
+                "runbooks".to_string(),
             ],
             max_limit: 20,
             allow_write: true,
@@ -211,9 +223,12 @@ pub fn resolve_capsule_policy(
     requested_limit: usize,
     write: bool,
 ) -> Result<ResolvedCapsulePolicy, error::DecapodError> {
-    if !matches!(requested_scope, "core" | "interfaces" | "plugins") {
+    if !matches!(
+        requested_scope,
+        "core" | "interfaces" | "plugins" | "specs" | "operations" | "runbooks"
+    ) {
         return Err(error::DecapodError::ValidationError(format!(
-            "invalid scope '{requested_scope}': expected one of core|interfaces|plugins"
+            "invalid scope '{requested_scope}': expected one of core|interfaces|plugins|specs|operations|runbooks"
         )));
     }
     let (contract, policy_path) = load_policy_contract(project_root)?;
@@ -224,7 +239,12 @@ pub fn resolve_capsule_policy(
     let rule = contract.tiers.get(&risk_tier).ok_or_else(|| {
         error::DecapodError::ValidationError(format!("CAPSULE_RISK_TIER_UNKNOWN: {risk_tier}"))
     })?;
-    if !rule.allowed_scopes.iter().any(|s| s == requested_scope) {
+    let is_override_policy = policy_path.ends_with(OVERRIDE_POLICY_REL_PATH);
+    let legacy_generated_spec_scope = !is_override_policy
+        && matches!(requested_scope, "specs" | "operations" | "runbooks")
+        && rule.allowed_scopes.iter().any(|s| s == "core")
+        && rule.allowed_scopes.iter().any(|s| s == "interfaces");
+    if !rule.allowed_scopes.iter().any(|s| s == requested_scope) && !legacy_generated_spec_scope {
         return Err(error::DecapodError::ValidationError(format!(
             "CAPSULE_SCOPE_DENIED: scope={requested_scope} risk_tier={risk_tier}"
         )));

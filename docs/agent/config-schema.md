@@ -39,8 +39,37 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::laya_readiness::Configuration::is_default"
     )]
     pub laya: crate::core::laya_readiness::Configuration,
+    /// Repository-accepted security enforcement profile and mediation policy (#2031, #2032, #2145).
+    #[serde(default, skip_serializing_if = "SecurityConfig::is_default")]
+    pub security: SecurityConfig,
 }
 ```
+
+## Minimum disk space and capacity budgets for managed workspaces (#2035)
+
+Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
+that holds the managed worktree or container clone directory. Decapod reads the
+value from the exact committed base selected for the new workspace. An absent or
+zero value leaves the check disabled. A configured floor denies new allocation
+when the available bytes fall below it or the filesystem measurement is
+unavailable. Reusing an existing registered worktree does not allocate another
+checkout. The measurement is a point-in-time check. It does not reserve
+filesystem space.
+
+Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
+budgets and N-agent admission:
+- `workspace.soft_free_bytes`: soft free-space threshold that triggers bounded automatic GC before admission.
+- `workspace.repo_budget_bytes`: physical byte budget across the repository and managed workspaces.
+- `workspace.workstream_budget_bytes`: physical byte budget per workstream.
+- `workspace.max_concurrent_workspaces`: concurrent active workspace cap.
+- `workspace.isolation_mode`: `auto | linked_worktree | standalone_clone | reflink_clone | trusted_alternates | sparse_worktree`.
+- `workspace.gc_debounce_seconds`: minimum interval between opportunistic bounded GC passes (bypassed under capacity pressure).
+- `workspace.override_authority`: explicit authority label required to override soft/budget capacity denials.
+
+When pressure exceeds a configured budget or floor, admission runs bounded #2034
+GC once before denying with `WORKSPACE_CAPACITY_EXCEEDED` or
+`WORKSPACE_DISK_SPACE_LOW` diagnostics carrying `reclaimable_bytes`, `live_bytes`,
+and `uncertain_bytes`.
 
 ## Invalid configuration and repair (#1771)
 
@@ -379,110 +408,33 @@ rejects before broker handoff. An unknown write outcome still requires inspectio
 never replay it merely because an override was removed. Direct unrestricted Git
 and filesystem access remain outside this local operation boundary.
 
-### Updating an accepted local verification-source inventory or proof policy (#1738)
+### Machine-Adjudicated Repository Contract Transitions (#1738, #2294, #1949)
 
-For an already accepted `repo.pr-readiness.v1` contract, candidate review cannot
-self-authorize a changed `reviewed_sources_digest` or replacement
-`commands`/`executions`/`source_coverage` declarations. Without independent
-acceptance, `decapod validate` fails closed before execution selection with
-`ACCEPTED_REPOSITORY_CONTRACT_CHANGED`, reporting the old-to-new digests and the
-exact deterministic transition command:
+**Foundational Authority Model:** Session establishes operational authority. Intent establishes purpose. Custody establishes ownership of execution. Trajectory establishes continuity. Proof establishes admissibility. Kernel enforces invariants. Zero mandatory human authorization ceremonies (no WebAuthn, Touch ID, passkeys, approval links, hand-signed receipts, manual CLI ceremonies, or Decapod-imposed maintainer PR-review ceremonies) exist in the governed engineering lifecycle.
 
-```console
-decapod govern policy approve --id <transition-id> --scope repo.pr-readiness.v1
-```
+For an already accepted `repo.pr-readiness.v1` contract, Decapod adjudicates every transition **deterministically and non-circularly in two layers**:
 
-`<transition-id>` (`repository_profile::repo_policy_transition_id`) is a
-64-hex-character SHA-256 digest bound to the exact
-`(accepted_base_sha, candidate_head_sha, accepted_sources_digest,
-candidate_sources_digest, accepted_commands_digest, candidate_commands_digest)`
-tuple under scope `repo.pr-readiness.v1`.
+1. **Layer A — Deterministic Monotonic Non-Weakening Adjudication:**
+   - **Strict candidate self-consistency:** `reviewed_sources_digest` MUST match the current Git tree source inventory (`PROOF_PROFILE_RECONCILIATION_REQUIRED` if stale), `reviewed_commands_digest` MUST match `command_contract_digest` (`STALE_COMMAND_CONTRACT` if stale), and `validate_contract` MUST pass completely.
+   - **Immutable authority boundaries (ALWAYS fail-closed, NO human override):**
+     - Downgrading `decapod.pr-readiness.v1` to `repo.pr-readiness.v1` (`REQUIRED_PROFILE_DOWNGRADE`) or replacing `repo.pr-readiness.v1` with another profile is rejected.
+     - Mutating `canonical_local_target` or mutating/widening `non_verification_paths` is rejected.
+     - Weakening `targets` (removing an accepted target, command, `depends_on`, `shared_inputs`, or compatible platform) is rejected; additive targets, commands, dependencies, shared inputs, and platforms are allowed.
+   - **Command & execution monotonicity:** Every accepted command MUST remain present with `required = true`, identical `command`, `args`, `directory`, `environment`, `timeout_seconds >= accepted`, and identical `program` and `toolchain_files` for every accepted platform (or single-platform declaration). Adding new `required = true` commands or new canonical platform keys is strictly additive and allowed. Legacy bases without `proof.repository_contract` (`accepted_contract == None`) bootstrap autonomously once `preserve_legacy_accepted_commands` and `validate_contract` pass.
+   - **Source coverage monotonicity:** For every accepted `source_coverage` row whose workflow still exists in the candidate tree:
+     - Locally mapped workflows (`ci_only = false`) MUST remain `ci_only = false` and retain every accepted command (supersets allowed); downgrading `!ci_only` to `ci_only = true` fails closed.
+     - `ci_only = true` workflows may remain `ci_only = true` (with a nonempty reason) or upgrade to `ci_only = false` with required local commands.
+     - Newly discovered workflows may be mapped to required local commands or declared `ci_only = true` with a nonempty reason (reported as an explicit limitation, never counted as passed).
+   - Weakening any accepted obligation fails closed with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`. Because `autonomous_remediation_permitted = true` and `human_authorization_required = false`, the agent repairs the contract or reconciles stale digests autonomously and reruns `decapod validate`.
 
-1. **Structural self-consistency first:** Update the candidate's reviewed
-   digests (`reviewed_sources_digest` via `rpc --op agent.init` and
-   `reviewed_commands_digest` via `command_contract_digest`), stage and commit
-   the candidate, then run `decapod validate`. Unreconciled source inventories or
-   stale command digests still fail with `PROOF_PROFILE_RECONCILIATION_REQUIRED`
-   or `STALE_COMMAND_CONTRACT`.
-2. **Privilege-gated local maintainer approval:** `decapod govern policy approve` is
-   gated on `"policy.control"` (core trust) in the canonical main `.decapod/data`
-   policy ledger (`decapod.db`). Ordinary agents and `"unknown"` callers are
-   rejected fail-closed, and candidate `.decapod/config.toml` or `governance.json`
-   plan prose can never authorize a transition.
-3. **Bounded, exact-subject validity:** Approvals carry a bounded lifetime
-   (`--expires-in-seconds`, default 900) and can be revoked at any time via
-   `decapod govern policy revoke --id <approval-id>`. Any change to the accepted
-   base SHA, candidate head SHA, `reviewed_sources_digest`, or
-   `reviewed_commands_digest`, as well as wrong scope, expiration, or revocation,
-   invalidates the approval and fails closed with
-   `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`.
-4. **Full execution through the standard gate:** When a valid active approval
-   matches the exact transition, validation admits the candidate's reviewed
-   `repo.pr-readiness.v1` contract into the normal validation engine so all
-   transitioned required checks run against the exact candidate before
-   `workspace publish`. First adoption remains supported; additive commands under
-   the existing inventory remain possible without transition approval; and
-   downgrading an accepted `decapod.pr-readiness.v1` strict profile to
-   `repo.pr-readiness.v1` remains unconditionally blocked with
-   `REQUIRED_PROFILE_DOWNGRADE`.
+2. **Layer B — Non-Circular Dual-Root Local Verification:**
+   - Decapod computes the **accepted command verifier closure** starting strictly from files directly named in `accepted_commands` (`command`, `args`, `executions[*].environment`, plus invoked `package.json` `scripts` entries) and non-`ci_only` workflows in `accepted.source_coverage`, tracing direct static imports/sources only within `scripts/` and `assets/{scripts,tools,build}/` (never `package.json`, never `ci_only = true` workflows, never unreferenced scripts).
+   - **Mode 1 (`BaseVerifierIntact`):** When every path in the accepted command verifier closure (and every invoked `package.json` script entry) is byte-for-byte identical between `accepted_base_sha` and `candidate_head_sha`, Decapod executes the non-weakened candidate contract directly against the frozen candidate snapshot with zero extra overhead.
+   - **Mode 2 (`DualRootRequired`):** When one or more verifier entrypoints, static verifier helpers, or invoked `package.json` script entries changed, Decapod executes **two sealed frozen-snapshot passes**:
+     1. **Pass 1 (Accepted-Base Verifier Overlay):** Materializes a frozen snapshot of `candidate_head_sha`, overlays exact `accepted_base_sha` blob bytes and modes for every changed verifier path (and accepted-base `package.json` `scripts` when an invoked script changed), and runs every accepted proof command. Failure rejects fail-closed with `ACCEPTED_BASE_VERIFIER_FAILED` — preventing circular self-validation by weakening a verifier script against broken code.
+     2. **Pass 2 (Pure Candidate Contract):** Executes every candidate command against a fresh, un-overlaid frozen candidate snapshot. Both Pass 1 and Pass 2 MUST pass.
 
-#### Approvals in fresh CI checkouts and Decapod Cloud
-
-CI uses a signing key accepted on the protected target. On that target, maintain
-`.decapod/repository-policy-signers.json` with this shape. Each value holds
-the raw 32-byte Ed25519 public key encoded as 64 hexadecimal characters.
-
-```json
-{
-  "schema": "decapod.repository-policy-signers.v1",
-  "keys": {"maintainer": "<raw-public-key-hex>"}
-}
-```
-
-For a reviewed transition, sign the compact UTF-8 JSON array
-`["decapod.repository-policy-approval.v1",key_id,transition_id,issued_at,expires_at]`
-with the corresponding Ed25519 private key. Both times are integer Unix
-seconds and the interval must be at most 24 hours. For example, OpenSSL 3
-`pkeyutl -sign -rawin -inkey signer.pem -in message.json` emits the raw
-64-byte signature. Serialize it as 128 hexadecimal characters and supply the
-following JSON as `DECAPOD_REPO_TRANSITION_APPROVAL` in the validation job.
-Keep the private key in the maintainer's signing environment.
-[OpenSSL Ed25519 signing documentation](https://docs.openssl.org/3.0/man1/openssl-pkeyutl/#ed25519-and-ed448-algorithms).
-
-```json
-{
-  "schema": "decapod.repository-policy-approval.v1",
-  "key_id": "maintainer",
-  "transition_id": "<exact-transition-id>",
-  "issued_at": 1800000000,
-  "expires_at": 1800000900,
-  "signature": "<raw-signature-hex>"
-}
-```
-
-Run CI with an independently configured checkout of the candidate commit and
-the protected target available as a remote-tracking ref under `origin`. For
-pull requests, the verifier uses the provider's base branch metadata. A job
-without a PR base uses `origin/HEAD` or an unambiguous `origin/main` or
-`origin/master`. An approval expires at its deadline or when any bound Git
-revision or digest changes. Updating the accepted signer list also changes the
-protected base, so it invalidates earlier approvals.
-
-In Cloud mode, a repository maintainer can run the same `govern policy approve`
-command in a checkout with the exact candidate and a current `origin` base ref.
-The authenticated Dactyl client records an exact pre-execution policy decision
-in the Cloud governance service. Pass the printed
-`DECAPOD_REPO_TRANSITION_DECISION_ID` to a Cloud validator with authenticated
-repository access. The validator reads the decision from the service and checks
-the routed project, authority generation, expiration, both commits, candidate
-tree and full transition ID. Cloud validators can also use an accepted signed
-approval. CI uses the signed carrier, so a CI job needs only public verifier data.
-
-A release that changes how the source inventory is measured can require a
-reviewed digest update even if the inventoried files are unchanged. Refresh the
-reviewed digest with the current toolchain and approve the resulting exact
-transition. Approval admits the changed policy to the normal required checks.
-The `ci_local` result remains bounded to CI-local verification.
+Run CI with an independently configured checkout of the candidate commit and the protected target available as a remote-tracking ref under `origin`. Independent accepted reference authority (`#2043`), exact-scope session custody, `#1776` kernel security invariants, and externally imposed OS/infrastructure/resource-access boundaries remain fail-closed. The `ci_local` result remains bounded to CI-local verification.
 
 ## Offline canonical local Git targets
 
@@ -590,3 +542,17 @@ The versioned physical recovery command supports empty input/exact canonical
 copies only, requires an active local session for apply, and never establishes
 task completion or publication readiness. Actor labels and policy files remain
 in the local host's trust domain; protect them independently when needed.
+
+## Accepted Security Enforcement Policy (`[security]`)
+
+`[security]` in `.decapod/config.toml` configures repository-level mediation requirements:
+
+- `enforcement_profile`: `"cooperative"` (default backwards-compatible mode; never promoted to kernel-enforced), `"host_mediated"` (requires `observed_host_mediated` or stronger causal witnesses for authored candidate changes), or `"oci_confined"` (requires `observed_oci_isolation` rootless OCI execution with `--network=none`, `--cap-drop=ALL`, `--read-only`, and live runtime inspection).
+- `required_action_classes`: explicit list of governed action classes (`workspace_write`, `process_exec`, `network_egress`, `vcs_mutation`, `remote_publication`, `credential_access`).
+- `allowed_write_subpaths`: optional repository-relative subpath allowlist enforced by kernel admission.
+- `allowed_egress_hosts`: exact non-wildcard host allowlist for mediated network egress (default empty = deny all).
+- `require_causal_witness`: always `true` under `host_mediated` and `oci_confined` (cannot be disabled).
+- `require_forge_protection`: requires independently verified forge protection for governed remote publication.
+- `oci_image`: optional default OCI image for `oci_confined`.
+
+Accepted base policy is authoritative: candidate branches cannot weaken `security.enforcement_profile`, disable `require_causal_witness` or `require_forge_protection`, remove required action classes, widen `allowed_egress_hosts` or `allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` / `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.

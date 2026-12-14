@@ -341,15 +341,20 @@ pub(super) fn execute(
     let mut invocation_map = BTreeMap::new();
     let mut checks = Vec::new();
     let mut proof_files = Vec::new();
+    let mut scratch = Vec::new();
+    let target_parent = tools
+        .storage
+        .path()
+        .parent()
+        .ok_or_else(|| invalid("Rust worker storage requires a parent directory"))?;
     for (worker_number, worker) in configuration.workers.iter().enumerate() {
-        // Build products/cache are owned scratch, not permanent failure logs.
-        let target = tools.storage.path().join(format!("target-{worker_number}"));
-        private_directory(&target)?;
+        let target = RustWorkerScratch::allocate(&options.root, target_parent)?;
         let mut environment = tools.tools.environment.clone();
         environment.insert(
             "CARGO_TARGET_DIR".into(),
-            Value::Literal(target.to_string_lossy().into_owned()),
+            Value::Literal(target.path.to_string_lossy().into_owned()),
         );
+        scratch.push(target);
         environment.insert(
             "RUSTC".into(),
             Value::Literal(tools.tools.programs["rustc"].to_string_lossy().into_owned()),
@@ -552,7 +557,158 @@ pub(super) fn execute(
         &directory.join("proof-output-digests.json"),
         &serde_json::to_vec_pretty(&proof_digests).map_err(io::Error::other)?,
     )?;
+    for target in &mut scratch {
+        target.finish()?;
+    }
     Ok(())
+}
+
+struct RustWorkerScratch {
+    path: PathBuf,
+    _temporary: Option<tempfile::TempDir>,
+    registration: Option<(
+        PathBuf,
+        crate::core::workspace_ledger::ManagedResourceRecord,
+    )>,
+}
+
+impl RustWorkerScratch {
+    fn allocate(repo: &Path, target_parent: &Path) -> io::Result<Self> {
+        use crate::core::{workspace, workspace_ledger, workspace_lifecycle};
+
+        let root = workspace::get_main_repo_root(repo).map_err(io::Error::other)?;
+        let ledger_ready = if workspace_lifecycle::is_cloud_workspace_root(&root) {
+            true
+        } else {
+            let path = crate::core::events::canonical_db_path(&root.join(".decapod/data"));
+            match fs::symlink_metadata(path) {
+                Ok(metadata) if metadata.is_file() => true,
+                Ok(_) => return Err(invalid("WORKSPACE_LEDGER_UNAVAILABLE: invalid Local store")),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => false,
+                Err(error) => return Err(error),
+            }
+        };
+        let temporary = tempfile::Builder::new()
+            .prefix("decapod-rust-target-")
+            .tempdir_in(target_parent)?;
+        if !ledger_ready {
+            return Ok(Self {
+                path: temporary.path().to_path_buf(),
+                _temporary: Some(temporary),
+                registration: None,
+            });
+        }
+
+        let record = workspace_ledger::register_build_scratch_resource(
+            &root,
+            temporary.path(),
+            workspace_ledger::ToolKind::Cargo,
+            None,
+            None,
+        )
+        .map_err(io::Error::other)?;
+        // Release the temporary-directory destructor after registration. The
+        // generation-fenced workspace collector owns subsequent retirement.
+        let _ = temporary.keep();
+        Ok(Self {
+            path: record.canonical_path.clone(),
+            _temporary: None,
+            registration: Some((root, record)),
+        })
+    }
+
+    fn finish(&mut self) -> io::Result<()> {
+        use crate::core::workspace_ledger::{self, ManagedResourceState, TransitionPayload};
+
+        if let Some((repo, record)) = self.registration.as_ref() {
+            workspace_ledger::transition_state(
+                repo,
+                &record.resource_id,
+                record.generation,
+                ManagedResourceState::ReclaimEligible,
+                TransitionPayload::default(),
+            )
+            .map_err(io::Error::other)?;
+            self.registration = None;
+        }
+        Ok(())
+    }
+}
+
+impl Drop for RustWorkerScratch {
+    fn drop(&mut self) {
+        // A failed transition leaves its generation and bytes available to
+        // later reconciliation when the producer process has gone away.
+        let _ = self.finish();
+    }
+}
+
+#[cfg(test)]
+mod scratch_lifecycle_tests {
+    use super::*;
+    use crate::core::workspace_gc;
+    use crate::core::workspace_ledger::{self, ManagedResourceState};
+
+    #[test]
+    fn rust_worker_leaves_registered_scratch_for_daemonless_reconciliation() {
+        let fixture = tempfile::tempdir().unwrap();
+        let root = fixture.path().join("repo");
+        let target_parent = fixture.path().join("compilation");
+        fs::create_dir(&root).unwrap();
+        fs::create_dir(&target_parent).unwrap();
+        assert!(
+            std::process::Command::new("git")
+                .current_dir(&root)
+                .args(["init", "-q", "-b", "master"])
+                .status()
+                .unwrap()
+                .success()
+        );
+
+        let temporary = RustWorkerScratch::allocate(&root, &target_parent).unwrap();
+        let temporary_path = temporary.path.clone();
+        assert!(temporary_path.is_dir());
+        drop(temporary);
+        assert!(!temporary_path.exists());
+        assert!(!root.join(".decapod/data/decapod.db").exists());
+
+        crate::core::todo::initialize_todo_db(&root.join(".decapod/data")).unwrap();
+        let mut owned = RustWorkerScratch::allocate(&root, &target_parent).unwrap();
+        let target = owned.path.clone();
+        let shared = target_parent.join("shared-cache");
+        fs::create_dir(&shared).unwrap();
+        fs::write(shared.join("keep"), b"shared data").unwrap();
+        fs::write(target.join("worker-output"), b"owned data").unwrap();
+
+        let active =
+            workspace_gc::reconcile_bounded(&root, "fixture.scratch_active", true).unwrap();
+        assert!(active.reclaimed.is_empty());
+        assert!(target.exists());
+        owned.finish().unwrap();
+        drop(owned);
+        assert!(
+            target.exists(),
+            "registered scratch stays until reconciliation"
+        );
+        let reclaimed =
+            workspace_gc::reconcile_bounded(&root, "fixture.scratch_finished", true).unwrap();
+        assert_eq!(reclaimed.reclaimed.len(), 1, "{reclaimed:?}");
+        assert!(!target.exists());
+        assert_eq!(fs::read(shared.join("keep")).unwrap(), b"shared data");
+        assert!(
+            workspace_ledger::list_resources(&root)
+                .unwrap()
+                .iter()
+                .any(|record| {
+                    record.canonical_path == target
+                        && record.state == ManagedResourceState::Reclaimed
+                        && record
+                            .reclaim_receipt
+                            .as_ref()
+                            .is_some_and(|receipt| receipt.cleanup_effect_receipt.is_some())
+                })
+        );
+    }
 }
 
 fn proof_digest(path: &Path, budget: &RuntimeBudget<'_>) -> io::Result<String> {
