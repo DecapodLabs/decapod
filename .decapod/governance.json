@@ -1390,6 +1390,11 @@
       "id": "cp-workspace-stale-hint",
       "summary": "Prefer historical completion in AUTHORING_CUSTODY_STALE resolve_hint for integrated validated candidates (#2390)",
       "input_digest": "sha256:132234f7ac688a9d012722ab9e58268731c63b4ed15dd9b077c14a223fbd129b"
+    },
+    {
+      "id": "cp-todo-reclaim-intent-and-ttl-hint",
+      "summary": "Preserve intent_anchor on same-owner re-claim and clarify VALIDATION_LEASE_TTL_LOW advisory (#2390)",
+      "input_digest": "sha256:291a3d8cd61a40e6ca602cb3322931da54e84bbb8f12f1b69c07e0bf25560f72"
     }
   ],
   "intents": {
