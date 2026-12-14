@@ -3387,7 +3387,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05`
+- Repository signal fingerprint: `42262b466204ee8fe6709fd6adc5707123557b4dda735cbdbcb3912772bdf247`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3619,3 +3619,9 @@ CLI validation report.
 - **Rust library surface (`decapod::core::reflexive_assurance`)**: Exposes schema `decapod.reflexive-assurance.v1` with typed inputs and verdicts: `IndependentPreChangeReference` (`is_complete`, `provenance_digest`), `ReflexiveSurfaceClass`, `ReflexiveTouchedSurface`, `classify_reflexive_surfaces`, `CriterionProvenanceSource`, `VerifierOrigin`, `ProofOrigin`, `ReflexiveAdjudicationStatus` (`admissible`, `rejected`, `unresolved_blocked`), `ReflexiveAdjudicationInput`, `ReflexiveAdjudicationVerdict`, `adjudicate_reflexive_change`, `IndependentAcceptanceWitness`, `AtomicPromotionRecord`, `AtomicPromotionState` (`new`, `current_reference`, `current_epoch`, `history`, `promote_accepted_candidate`), and `evaluate_reflexive_four_question_audit`.
 - **Typed blocker codes (`ValidationReport::blockers` & `src/decapod/plugins/verify.rs`)**: `REFLEXIVE_REFERENCE_MISSING`, `REFLEXIVE_SELF_AUTHORED_PROOF_SUBSTITUTION`, `REFLEXIVE_WEAKENED_CRITERIA`, `REFLEXIVE_PROVENANCE_MISMATCH`, `REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED`, `REFLEXIVE_STALE_OR_REPLAYED_EVIDENCE`, `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`, and `REFLEXIVE_IN_FLIGHT_SELF_PROMOTION`. Missing independent pre-change references surface as `REFLEXIVE_REFERENCE_MISSING` (`UnresolvedBlocked`, exit code `1`) rather than generic `READINESS_BLOCKED` or silent pass.
 - **Qualification suites**: Executable positive and adversarial negative controls live in existing cataloged test files `tests/consumer_readiness.rs` (`reflexive_2043_*`) and `tests/policy_self_authorization_1776.rs` (`reflexive_2043_*`) plus unit tests in `src/decapod/core/reflexive_assurance.rs`.
+
+## Evaluation verdict, aggregate, and required gate schema contracts (#2415)
+
+- **`EvalVerdict` (`schema_version = "2.0.0"`, `src/decapod/plugins/eval.rs`)**: Persists `judge_outcome` (`judged` | `judge_timeout` | `malformed_input` | `pending_judgment` | `unavailable_evidence`), `plan_id`, `variant`, `task_ref`, `attempt_index`, `judge_attempt`, `supersedes_verdict_id`, `timeout_ms`, `observed_delay_ms`, `failure_code`, and `failure_reason`, archiving immutable history entries under `.decapod/data/eval/verdicts/history/{run_id}__attempt_{judge_attempt}.json`.
+- **`EvalAggregate` & `VariantEvalSummary` (`schema_version = "2.0.0"`)**: Exposes complete per-variant coverage (`baseline_summary`, `candidate_summary`), `coverage_complete`, `judge_timeout_failures`, `unresolved_runs`, `prior_timeout_history_runs`, `complete_baseline_success_rate`, `complete_candidate_success_rate`, `complete_delta_success_rate`, and `complete_delta_ci95` alongside existing judged-only fields.
+- **Typed fail-closed error codes**: `EVAL_RUN_IDENTITY_CONFLICT`, `EVAL_AGGREGATE_NO_JUDGED_RUNS`, `EVAL_AGGREGATE_COVERAGE_UNVERIFIABLE`, `EVAL_AGGREGATE_STALE_EVIDENCE`, `EVAL_AGGREGATE_STALE_PLAN`, `EVAL_AGGREGATE_HASH_MISMATCH`, `EVAL_JUDGE_TIMEOUT_PRESENT`, `EVAL_UNRESOLVED_RUNS_PRESENT`, `EVAL_COVERAGE_INCOMPLETE`, and `EVAL_GATE_REQUIRED_FAILED`.

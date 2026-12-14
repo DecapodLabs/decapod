@@ -2759,7 +2759,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05`
+- Repository signal fingerprint: `42262b466204ee8fe6709fd6adc5707123557b4dda735cbdbcb3912772bdf247`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2981,6 +2981,12 @@ until the authoritative inventory can be read.
 ## Native snapshot references under concurrent work (#2325)
 
 Native bundle preparation captures the reviewed HEAD, accepted target and tag inventory. The source and prepared snapshot prove the reviewed material and complete staged index. An unrelated worktree can advance a branch outside the bundle during preparation.
+
+## Evaluation timeout persistence, complete denominators, and linked-worktree gate enforcement (#2415)
+
+- **Durable failure verdicts & immutable retry history (`src/decapod/plugins/eval.rs`):** `JudgeOutcome` separates `Judged`, `JudgeTimeout`, `MalformedInput`, `PendingJudgment`, and `UnavailableEvidence`. `EvalCommand::Judge` persists a typed `EvalVerdict` (`schema_version = "2.0.0"`, bound to `plan_id`, `variant`, `run_id`, `task_ref`, `attempt_index`, `judge_attempt`, and `supersedes_verdict_id`), archives every attempt under `eval/verdicts/history/{run_id}__attempt_{judge_attempt}.json`, and updates `EvalRun.verdict_history` *before* returning `EVAL_JUDGE_TIMEOUT` or `EVAL_JUDGE_JSON_CONTRACT_ERROR`. Duplicate `ingest-run` deliveries are idempotent while preserving prior verdict history, whereas identity reassignment fails closed with `EVAL_RUN_IDENTITY_CONFLICT`; exact duplicate `judge` deliveries replay idempotently without double counting.
+- **Complete cohort denominators (`src/decapod/plugins/eval.rs::summarize_variant_eval`):** `EvalCommand::Aggregate` computes per-variant `VariantEvalSummary` scoped strictly to `(plan_id, baseline_variant)` and `(plan_id, candidate_variant)` so unrelated third variants cannot contaminate comparison metrics. Each summary preserves `expected_runs`, `observed_runs`, `missing_runs`, `judged_runs`, `judged_pass`, `judged_fail`, `timed_out_runs`, `pending_runs`, `malformed_input_runs`, `unavailable_evidence_runs`, `unresolved_runs`, `prior_timeout_history_runs`, `denominator_runs`, `judged_success_rate`, and `complete_success_rate`. When either variant has zero judged runs, `aggregate` still writes an inspectable partial aggregate artifact before exiting with `EVAL_AGGREGATE_NO_JUDGED_RUNS`. `EvalCommand::BucketFailures` resolves verdicts via `resolve_run_judgment` so timed-out, malformed, and unavailable judge outcomes are retained alongside failed runs.
+- **Unified fail-closed gate & linked-worktree enforcement (`src/decapod/plugins/eval.rs::recheck_stored_eval_gate`, `src/decapod/core/workspace.rs::verify_eval_gate_for_workspace`):** `EvalCommand::Gate`, `validate_eval_gate_if_required`, and `verify_eval_gate_for_publish` share `evaluate_gate_decision_with_store`, verifying aggregate integrity (`aggregate_hash`), refusing legacy aggregates lacking complete coverage (`EVAL_AGGREGATE_COVERAGE_UNVERIFIABLE`), rejecting any unresolved/timed-out/incomplete cohorts, and re-verifying live store runs/verdicts against the stored aggregate (`EVAL_AGGREGATE_STALE_EVIDENCE` / `EVAL_AGGREGATE_STALE_PLAN`). `workspace.rs::verify_eval_gate_for_workspace` checks both `repo_root/.decapod/data` and `find_governance_root(repo_root)/.decapod/data` so linked Git worktrees cannot silently skip a required eval gate stored in the governance root.
 
 ## Reflexive self-modification assurance & pre-change reference adjudication (#2043)
 
