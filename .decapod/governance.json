@@ -1402,6 +1402,11 @@
       "id": "cp-2159-core-mod",
       "summary": "Export core::gnu_libc_floor module (#2159)",
       "input_digest": "sha256:b490447d94781ed55a7a61557bcf4d9605e3ddb146ac58fd1720b9d45eb523f5"
+    },
+    {
+      "id": "cp-2159-readiness-profile",
+      "summary": "Admit Step-1 glibc-floor release.yml digest (#2159) in readiness_profile.rs",
+      "input_digest": "sha256:5e370b29521b76286af5d8eb2dca32472e70cb42c55afbe6b88e9da7477b10a8"
     }
   ],
   "intents": {
