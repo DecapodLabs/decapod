@@ -1383,6 +1383,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2401-lessons-core",
+      "summary": "Add evidence-backed reusable engineering lessons, declarative verification recipes, bounded capsule retrieval, conflict/omission/freshness reporting, and guarded promotion on top of plugins/knowledge.rs (#2401)",
+      "input_digest": "sha256:670b0cce8e2b5e9cf10055c4637bac139eeb0228d8626e301d94ab0270b48981",
+      "proof_refs": [
+        "src/decapod/plugins/knowledge.rs"
+      ]
     }
   ],
   "intents": {
