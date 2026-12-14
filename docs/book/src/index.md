@@ -69,12 +69,11 @@
       <p>Hosted team task coordination, repository-bound sessions, and organization seat management for repositories running <code>backend = "cloud"</code>.</p>
       <ul class="decapod-offering-points">
         <li>Shared repository custody (<code>backend = "cloud"</code>)</li>
-        <li>Manage seats, repo enrollment, and access policies in <a href="https://decapodlabs.ai/admin">Organization Admin</a></li>
+        <li>Manage seats, repo enrollment, billing, and access policies in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a></li>
       </ul>
       <div class="decapod-offering-actions">
         <a class="decapod-offering-action" href="reference/cloud-projects.html">Cloud project docs <span aria-hidden="true">→</span></a>
-        <a class="decapod-offering-action secondary" href="https://decapodlabs.ai/signup">Sign up <span aria-hidden="true">↗</span></a>
-        <a class="decapod-offering-action secondary" href="https://decapodlabs.ai/admin">Organization Admin <span aria-hidden="true">↗</span></a>
+        <a class="decapod-offering-action secondary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">↗</span></a>
       </div>
     </article>
   </div>
