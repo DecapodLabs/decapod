@@ -1375,6 +1375,18 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:canonical-darkmatter-urls-2393": {
+      "statement": "All active CLI/onboarding/book customer-facing Cloud enrollment, account, billing, and MFA handoff URL producers emit https://decapodlabs.ai/darkmatter/ with validated RFC 3986 repository/step query parameters, no active producer emits retired /pricing, /signup, or /admin URLs, first-party API/OAuth endpoints and legacy /signup/ validation inputs remain supported, and unauthorized teammates never receive purchase/enrollment URLs.",
+      "falsifier": "Any unit, integration, or doc_alignment test where an active producer emits /pricing, /signup, or /admin, rejects valid legacy /signup/ MFA handoff URLs, breaks repository slug encoding, or leaks enrollment URLs to unauthorized non-admin teammates.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_mfa.rs",
+        "tests/doc_alignment.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2393-init",
@@ -1550,6 +1562,14 @@
       "input_digest": "sha256:8a6a10db111faa07b22292d92f6869198816dd31dbaa2dfef1bf3bf0cc89a303",
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
+      ]
+    },
+    {
+      "id": "cp-2393-specs-refresh",
+      "summary": "Refresh v0.192.0 managed specs projections and manifest after #2393 Darkmatter URL updates",
+      "input_digest": "sha256:7fb94cc71882ac453aebd6b360c61e9aa6813b21917fcc142448bde8891db320",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
       ]
     }
   ],
