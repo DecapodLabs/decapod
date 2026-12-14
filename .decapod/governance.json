@@ -1436,6 +1436,11 @@
       "id": "cp-merge-master-584888b5c",
       "summary": "Reconcile accepted master 584888b5c for #2400",
       "input_digest": "sha256:1cb0f718cd4825dfa436e01dd68a896721f1d75c1b4de739a78bafb0667acc26"
+    },
+    {
+      "id": "cp-bind-specs-584888b5c",
+      "summary": "Bind reviewed specifications for #2400 against 584888b5c",
+      "input_digest": "sha256:d8f782120445ec71e9636509bda0da31b9ab462f34ee331b4747e45acc6bdeaa"
     }
   ],
   "intents": {
@@ -1479,34 +1484,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2400 constitution corpus updates, lookup bounds, and qualification suite tests/constitution_doctrine_2400.rs.",
-          "reviewed_code_fingerprint": "004deaed17d2f624d5e9f8e33c7f45be80797c0bbc12dad805698466211ee8a0",
-          "reviewed_diff_fingerprint": "dd739c652bcafede5e1cb7c5784f11aa46cc952c0e6008b0d7eb59f138152762",
-          "spec_material_hash": "0396795c3e929ae510a364ca67fba5fe47b344d9cd343f2533ba68055b9431e7"
+          "reason": "Updated ARCHITECTURE.md with #2400 embedded constitution lookup routing and qualification suite.",
+          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
+          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "spec_material_hash": "2876663714b295559b7e92f2738016599b9eca2765fc64b3aa029c62d83433c2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, schema, or authority interfaces changed; assets/constitution.json stays v3.1.0 and preserves all binding classifications.",
-          "reviewed_code_fingerprint": "004deaed17d2f624d5e9f8e33c7f45be80797c0bbc12dad805698466211ee8a0",
-          "reviewed_diff_fingerprint": "dd739c652bcafede5e1cb7c5784f11aa46cc952c0e6008b0d7eb59f138152762",
-          "spec_material_hash": "a0c22047e3ed298713419cf72c370b81a8a13125a2fae9948b5310d8388fa476"
+          "reason": "No CLI, RPC, or schema interface contracts changed; lookup keys stay within existing constitution schema bounds.",
+          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
+          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational runbooks or deployment behavior changed.",
-          "reviewed_code_fingerprint": "004deaed17d2f624d5e9f8e33c7f45be80797c0bbc12dad805698466211ee8a0",
-          "reviewed_diff_fingerprint": "dd739c652bcafede5e1cb7c5784f11aa46cc952c0e6008b0d7eb59f138152762",
-          "spec_material_hash": "a61430640262263b31075c0f5b3336016e0ddc3477ec72ad6146288393053d1c"
+          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
+          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security or authority boundaries changed; advisory doctrine nodes remain strictly non-binding without authority_review.",
-          "reviewed_code_fingerprint": "004deaed17d2f624d5e9f8e33c7f45be80797c0bbc12dad805698466211ee8a0",
-          "reviewed_diff_fingerprint": "dd739c652bcafede5e1cb7c5784f11aa46cc952c0e6008b0d7eb59f138152762",
-          "spec_material_hash": "4cdc73aa456fdfae78071f332ebca1614cb8dde355b40740058d20296549b849"
+          "reason": "No security or authority boundaries changed; advisory doctrine nodes remain strictly non-binding.",
+          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
+          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "DRAFT",
@@ -1517,7 +1522,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797163190Z"
+      "updated_at": "1797242974Z"
     },
     "trajectory": {
       "active_boundaries": [
