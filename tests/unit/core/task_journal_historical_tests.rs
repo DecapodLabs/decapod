@@ -458,3 +458,70 @@ fn corrupt_or_missing_original_checkpoints_fail_closed_without_writing() {
     .unwrap();
     assert_stale(&conn, &binding);
 }
+
+#[test]
+fn same_owner_expired_reclaim_preserves_historical_binding_for_completion_2390() {
+    let (_temp, conn, binding) = fixture_with_lease("1Z");
+    // Same owner re-claims after the lease expires, with intact contract and
+    // unchanged lease generation and no intervening release or claimant.
+    mutate(&conn, "todo.claim", || {
+        conn.execute(
+            "UPDATE tasks SET assigned_to=?1, assigned_at=?2, updated_at=?2,
+                lease_expires_at='9999999999Z', lease_lifecycle='claimed',
+                revision=revision+1 WHERE id=?3",
+            params![ACTOR, UPDATED, TASK],
+        )?;
+        Ok(())
+    });
+    // Live validation archival (allow_lifecycle_progress = false) must still reject.
+    assert!(check_validation_binding(&conn, &binding, false).is_err());
+    // Historical completion replay (allow_lifecycle_progress = true) succeeds.
+    check_validation_binding(&conn, &binding, true).unwrap();
+    complete(&conn);
+    check_validation_binding(&conn, &binding, true).unwrap();
+}
+
+#[test]
+fn same_owner_active_reclaim_before_expiry_cannot_reuse_old_validation_2390() {
+    let (_temp, conn, binding) = fixture();
+    mutate(&conn, "todo.claim", || {
+        conn.execute(
+            "UPDATE tasks SET assigned_to=?1, assigned_at=?2, updated_at=?2,
+                lease_expires_at='10000000000Z', lease_lifecycle='claimed',
+                revision=revision+1 WHERE id=?3",
+            params![ACTOR, UPDATED, TASK],
+        )?;
+        Ok(())
+    });
+    assert_stale(&conn, &binding);
+}
+
+#[test]
+fn different_owner_reclaim_after_expiry_cannot_reuse_old_validation_2390() {
+    let (_temp, conn, binding) = fixture_with_lease("1Z");
+    mutate(&conn, "todo.claim", || {
+        conn.execute(
+            "UPDATE tasks SET assigned_to='another-agent', assigned_at=?1, updated_at=?1,
+                lease_expires_at='9999999999Z', lease_generation=lease_generation+1,
+                lease_lifecycle='reclaimed', revision=revision+1 WHERE id=?2",
+            params![UPDATED, TASK],
+        )?;
+        Ok(())
+    });
+    assert_stale(&conn, &binding);
+}
+
+#[test]
+fn same_owner_expired_reclaim_with_contract_change_cannot_reuse_old_validation_2390() {
+    let (_temp, conn, binding) = fixture_with_lease("1Z");
+    mutate(&conn, "todo.claim", || {
+        conn.execute(
+            "UPDATE tasks SET assigned_to=?1, assigned_at=?2, updated_at=?2,
+                lease_expires_at='9999999999Z', lease_lifecycle='claimed',
+                intent_anchor='intent:mutated-scope', revision=revision+1 WHERE id=?3",
+            params![ACTOR, UPDATED, TASK],
+        )?;
+        Ok(())
+    });
+    assert_stale(&conn, &binding);
+}
