@@ -1487,6 +1487,14 @@
       "proof_refs": [
         "docs/book/theme/index.hbs"
       ]
+    },
+    {
+      "id": "cp-2393-docs-egress",
+      "summary": "docs(security): update trust-and-egress-inventory display URL to darkmatter (#2393)",
+      "input_digest": "sha256:5ceafebf4e59ff82f45ed1833078fd637c917d2123abfb1885d9d2119d35591a",
+      "proof_refs": [
+        "docs/trust-and-egress-inventory.md"
+      ]
     }
   ],
   "intents": {
