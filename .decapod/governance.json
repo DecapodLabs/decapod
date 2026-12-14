@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:source-led-provenance-tracing-2394": {
+      "statement": "Strictly read-only source-led provenance tracing via observe.evidence_ref (source_trace) resolves immutable (commit, path) targets without disclosing file contents, walks --no-renames history with distinct author/committer/executor/custody roles, separates explicit from candidate links and historical proof from current applicability, and enforces fail-closed path/secret/cursor/repo-scope guards (#2394).",
+      "falsifier": "Source tracing discloses raw file contents, follows renames or mutates Git/SQLite, accepts partial SHAs or secret/traversal paths, conflates candidate links or historical validity with current readiness, or breaks ALLOWLISTED_OBSERVE_RPC_OPS conformance.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2394-v2-f1",
@@ -1463,6 +1474,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2394-v2-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2394",
+      "input_digest": "sha256:431d6b49f78508599c822917b4d2b26d28ada7913a8180679a9477e018fc9b22",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1490,24 +1509,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add read-only source-led provenance tracing (source_trace) to observe.evidence_ref (#2394)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented source-led provenance tracing in ARCHITECTURE.md (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "spec_material_hash": "33f9b601e40b32c98d2d6292ea5eeac9c23a8ae5b20f8bfded9345b944b2f06f"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented observe.evidence_ref source_trace parameters and projection schema in INTERFACES.md (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "spec_material_hash": "74886d8484d63197e44497dad666c690042a6071217335682da9ac9a8c09cf3c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Enforces read-only non-disclosure, secret-path denial, and fail-closed redaction (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add read-only source-led provenance tracing (source_trace) to observe.evidence_ref (#2394)",
       "todo_ids": [
         "feat_01m9td6mjssz3gan"
       ],
-      "updated_at": "1797256640Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797256818Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:93a3417c4e16f41e0ff3f99b1fc0c96e40d58da97617b9b4ebd90fe54096fdfa",
+      "artifact_hash": "sha256:2f7918d4038248f230ba5023bd30ef691842d1c7c5168a1e090783f8a7d9accf",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1523,19 +1585,58 @@
             "intent_id": "intent:change_01M9TDFX98BSYHJ1JYMBHV4ANR",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9TDFXM8YJ7S9352J5JRYR9S",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9TDFX98BSYHJ1JYMBHV4ANR",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9TDFXM8YJ7S9352J5JRYR9S": {
+            "evidence_only": true,
+            "id": "branch_01M9TDFXM8YJ7S9352J5JRYR9S",
+            "intent_id": "intent:change_01M9TDFX98BSYHJ1JYMBHV4ANR",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "tests/observability_projections.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/observability_projections/source_provenance.rs"
+      ],
       "intent_id": "intent:change_01M9TDFX98BSYHJ1JYMBHV4ANR",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
