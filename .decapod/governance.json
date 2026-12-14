@@ -1407,6 +1407,14 @@
       "proof_refs": [
         "src/decapod/core/cloud_admin.rs"
       ]
+    },
+    {
+      "id": "cp-2393-onboarding",
+      "summary": "Direct Cloud onboarding instructions to decapodlabs.ai/darkmatter/ in onboarding.rs (#2393)",
+      "input_digest": "sha256:6763ce44bff0cec5aea17cbe767ef11c973141f8c83ba122af922428e868db96",
+      "proof_refs": [
+        "src/decapod/onboarding.rs"
+      ]
     }
   ],
   "intents": {
