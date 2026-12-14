@@ -1490,6 +1490,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections/source_provenance.rs"
       ]
+    },
+    {
+      "id": "cp-2394-specs-refresh-2",
+      "summary": "Refresh managed specs projections after redact_provenance_text fix (#2394)",
+      "input_digest": "sha256:d14b3665be13b2eb6b1f70ea55cab133dacfb7862bd25aae9e19133468c2cd46",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
