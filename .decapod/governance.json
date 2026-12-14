@@ -1415,6 +1415,14 @@
       "proof_refs": [
         "src/decapod/cli.rs"
       ]
+    },
+    {
+      "id": "cp-2394-v2-f6",
+      "summary": "Apply reviewed #2394 source-led provenance change to src/decapod/lib.rs",
+      "input_digest": "sha256:eb727e3a2c7245ee0cf6c72940bfbd014fb2cec5cc4a15f577ce84d1d3853d0c",
+      "proof_refs": [
+        "src/decapod/lib.rs"
+      ]
     }
   ],
   "intents": {

@@ -16401,6 +16401,13 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
             include_relations,
             list_available,
             limit,
+            source_commit,
+            source_path,
+            source_content_sha256,
+            source_line_start,
+            source_line_end,
+            cursor,
+            max_commits_scanned,
             format,
         } => {
             let root = resolve_observe_root(dir)?;
@@ -16422,6 +16429,21 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                 }),
                 _ => None,
             };
+            let source_trace = if source_commit.is_some() || source_path.is_some() {
+                Some(obs::SourceProvenanceQuery {
+                    commit: source_commit.unwrap_or_default(),
+                    path: source_path.unwrap_or_default(),
+                    content_sha256: source_content_sha256,
+                    line_start: source_line_start,
+                    line_end: source_line_end,
+                    expected_repo_id: repo_id.clone(),
+                    limit,
+                    cursor,
+                    max_commits_scanned,
+                })
+            } else {
+                None
+            };
             let proj = obs::project_evidence_ref(
                 &root,
                 &obs::EvidenceRefQuery {
@@ -16430,6 +16452,7 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
                     list_available,
                     kind_filter: if list_available { kind } else { None },
                     limit,
+                    source_trace,
                     ..obs::EvidenceRefQuery::default()
                 },
             )?;
