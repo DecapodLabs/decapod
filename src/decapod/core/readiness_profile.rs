@@ -31,6 +31,14 @@ const SPLIT_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:084586333f1bc3b49b0151ac124ab6a74004dcce9ab92813f7115431238d311f";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
     "sha256:0b8d2cc7ace0c6e9edf8e65337eeab66b0335af517242c6e156c8762fbf06dd7";
+// Reviewed successor `.github/workflows/release-images.yml` for issue #2258:
+// builds `linux/amd64` natively on `ubuntu-latest` and `linux/arm64` natively on
+// `ubuntu-24.04-arm`, pushes each platform image by digest without QEMU, assembles
+// the existing `-debian` (glibc) and `-alpine` (musl) OCI indexes via
+// `docker buildx imagetools create`, and verifies anonymous GHCR pull + dual-arch
+// manifest exposure.
+const NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
+    "sha256:b131a41bc7fe9a7a7526001686f3e6567175d08b48e8f02c30819c008cb5fc4d";
 
 pub fn catalog_source_paths() -> &'static [&'static str] {
     &[
@@ -317,7 +325,11 @@ impl SourceInventory {
             .get(RELEASE_IMAGES_WORKFLOW_PATH)
             .map(String::as_str);
         match (split_release, release_images) {
-            (false, None) | (true, Some(RELEASE_IMAGES_WORKFLOW_DIGEST)) => Ok(()),
+            (false, None)
+            | (
+                true,
+                Some(RELEASE_IMAGES_WORKFLOW_DIGEST | NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST),
+            ) => Ok(()),
             (true, None) => Err(PlanningFailure::MissingSource(
                 RELEASE_IMAGES_WORKFLOW_PATH.into(),
             )),
