@@ -1441,6 +1441,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2045-governance-final-2",
+      "summary": "Re-bind canonical spec reviews after clippy fix (#2045)",
+      "input_digest": "sha256:371c3a5c5b0a2c858163134d8613a1577c0eb20ad8a3bf79b8306caf956b9296",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1484,33 +1492,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2045 correction-derived team conventions, authority tiers, and host-parity guidance.",
-          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
-          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "reason": "Re-bound ARCHITECTURE.md after clippy::for_kv_map fix (#2045).",
+          "reviewed_code_fingerprint": "f9047659d6f28bd5fc6e829c08b5d24dc504ce816dd07f76cddab84409d31226",
+          "reviewed_diff_fingerprint": "1a493e4128e8c3c995ed92539cc170121796e4cbd389a77aa52d026180564331",
           "spec_material_hash": "d278c368b3c12978edc54776b1465062dd4aa59371d4ce168ea9dff42d0e609f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Domain-layer Rust API on plugins/aptitude.rs without breaking CLI/RPC wire interfaces (#2045).",
-          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
-          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "reason": "No CLI/RPC interface changes (#2045).",
+          "reviewed_code_fingerprint": "f9047659d6f28bd5fc6e829c08b5d24dc504ce816dd07f76cddab84409d31226",
+          "reviewed_diff_fingerprint": "1a493e4128e8c3c995ed92539cc170121796e4cbd389a77aa52d026180564331",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational workflow or CI gate changes (#2045).",
-          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
-          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "reason": "No operational workflow changes (#2045).",
+          "reviewed_code_fingerprint": "f9047659d6f28bd5fc6e829c08b5d24dc504ce816dd07f76cddab84409d31226",
+          "reviewed_diff_fingerprint": "1a493e4128e8c3c995ed92539cc170121796e4cbd389a77aa52d026180564331",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Enforces non-promotion by agent agreement, verifier_ref custody (#2043), org boundaries, and grants_execution_permission=false (#2045).",
-          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
-          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "reason": "All authority-tier and verifier_ref invariants preserved (#2045).",
+          "reviewed_code_fingerprint": "f9047659d6f28bd5fc6e829c08b5d24dc504ce816dd07f76cddab84409d31226",
+          "reviewed_diff_fingerprint": "1a493e4128e8c3c995ed92539cc170121796e4cbd389a77aa52d026180564331",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1522,7 +1530,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797251550Z"
+      "updated_at": "1797255817Z"
     },
     "trajectory": {
       "active_boundaries": [
