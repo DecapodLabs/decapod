@@ -1465,6 +1465,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2053-governance-final-3",
+      "summary": "Re-bind canonical spec reviews after #2053 supersession fix",
+      "input_digest": "sha256:f81c1b552201a661462d61251806bbe42161b5d1497bb535608942abbd6a6c6e",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1508,33 +1516,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md after #2053 test actor fix.",
-          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
-          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
+          "reason": "Re-bound ARCHITECTURE.md after explicit same-question supersession fix (#2053).",
+          "reviewed_code_fingerprint": "ffaef34bafaa4e72c31027f4c17dbbaa86ff9038cc435efe396360e5e43d7ca5",
+          "reviewed_diff_fingerprint": "7fd8d29f94aa25ae256f262b83c0cce8e489b6fcffca4810cb8a17fd5af3ee2f",
           "spec_material_hash": "fd8c70652ac8b7f08f04011a5d1620d3585841803cc29a50c121a8dec79af844"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI/RPC wire changes (#2053).",
-          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
-          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
+          "reviewed_code_fingerprint": "ffaef34bafaa4e72c31027f4c17dbbaa86ff9038cc435efe396360e5e43d7ca5",
+          "reviewed_diff_fingerprint": "7fd8d29f94aa25ae256f262b83c0cce8e489b6fcffca4810cb8a17fd5af3ee2f",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational workflow changes (#2053).",
-          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
-          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
+          "reviewed_code_fingerprint": "ffaef34bafaa4e72c31027f4c17dbbaa86ff9038cc435efe396360e5e43d7ca5",
+          "reviewed_diff_fingerprint": "7fd8d29f94aa25ae256f262b83c0cce8e489b6fcffca4810cb8a17fd5af3ee2f",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves federation.mutate verified trust gate (#2053).",
-          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
-          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
+          "reason": "Preserves non-superseding duplicate rejection and cross-session/question mismatch guards (#2053).",
+          "reviewed_code_fingerprint": "ffaef34bafaa4e72c31027f4c17dbbaa86ff9038cc435efe396360e5e43d7ca5",
+          "reviewed_diff_fingerprint": "7fd8d29f94aa25ae256f262b83c0cce8e489b6fcffca4810cb8a17fd5af3ee2f",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1546,7 +1554,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797256100Z"
+      "updated_at": "1797258952Z"
     },
     "trajectory": {
       "active_boundaries": [
