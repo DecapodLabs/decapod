@@ -1399,6 +1399,14 @@
       "proof_refs": [
         "src/decapod/core/validation_history.rs"
       ]
+    },
+    {
+      "id": "cp-2390-v2-workspace",
+      "summary": "fix(workspace): preserve same-owner authoring continuity after reclaim (#2390)",
+      "input_digest": "sha256:3305bc2e75492256e8859a8476b325a98bf19c13607057093927f345b293ace5",
+      "proof_refs": [
+        "src/decapod/core/workspace.rs"
+      ]
     }
   ],
   "intents": {
