@@ -1431,6 +1431,14 @@
       "proof_refs": [
         "docs/book/src/index.md"
       ]
+    },
+    {
+      "id": "cp-2393-docs-quickstart",
+      "summary": "docs(book): link Darkmatter canonical destination in quickstart (#2393)",
+      "input_digest": "sha256:a8abeeb0bc359a2e7dda5b5a8719869b6179165d291f81783828a2e797f61766",
+      "proof_refs": [
+        "docs/book/src/quickstart.md"
+      ]
     }
   ],
   "intents": {
