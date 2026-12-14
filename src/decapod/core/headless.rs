@@ -622,6 +622,9 @@ mod tests {
             delivery_endpoint: None,
             delivery_phase: None,
             defect_dispositions: vec![],
+            accepted_user_outcome: None,
+            candidate_interpretation: None,
+            acceptance_criteria: vec![],
             updated_at: "2026-01-01T00:00:00Z".into(),
         }
     }

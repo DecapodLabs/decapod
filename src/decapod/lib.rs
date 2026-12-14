@@ -13310,6 +13310,7 @@ fn run_trajectory_command(
                     tool_calls,
                     loops,
                     checks,
+                    check_disclosures: Vec::new(),
                     evidence,
                     shortcut_risk_signals,
                     unresolved_assumptions,
