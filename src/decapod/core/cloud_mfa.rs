@@ -19,8 +19,8 @@ use serde_json::Value;
 use std::fmt;
 use std::io::{self, Read, Write};
 
-/// First-party Decapod Cloud browser enrollment entrypoint for authenticator setup.
-pub const CLOUD_MFA_SETUP_URL: &str = "https://decapodlabs.ai/signup/";
+/// First-party Darkmatter browser destination for authenticator setup.
+pub const CLOUD_MFA_SETUP_URL: &str = crate::core::cloud_client::CLOUD_DARKMATTER_URL;
 
 const FORBIDDEN_HANDOFF_QUERY_KEYS: &[&str] = &[
     "secret",
@@ -55,30 +55,11 @@ const FORBIDDEN_HANDOFF_QUERY_KEYS: &[&str] = &[
     "backup_code",
 ];
 
-fn encode_rfc3986(value: &str) -> String {
-    let mut encoded = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
-            encoded.push(byte as char);
-        } else {
-            use std::fmt::Write as _;
-            let _ = write!(&mut encoded, "%{byte:02X}");
-        }
-    }
-    encoded
-}
-
 /// Build the clean first-party browser handoff URL for MFA authenticator setup or step-up.
 ///
 /// Never embeds setup keys, QR payloads, one-time codes, or session tokens.
 pub fn mfa_handoff_url(repo_slug: Option<&str>) -> String {
-    let Some(slug) = repo_slug.filter(|s| crate::core::cloud_client::is_valid_repo_slug(s)) else {
-        return format!("{CLOUD_MFA_SETUP_URL}?step=mfa");
-    };
-    format!(
-        "{CLOUD_MFA_SETUP_URL}?step=mfa&repo={}",
-        encode_rfc3986(slug)
-    )
+    crate::core::cloud_client::darkmatter_destination_url(repo_slug, Some("mfa"))
 }
 
 /// Validate that a browser handoff URL is safe to emit to terminal output or agents.
@@ -1099,23 +1080,28 @@ mod tests {
         let url = mfa_handoff_url(Some("DecapodLabs/decapod"));
         assert_eq!(
             url,
-            "https://decapodlabs.ai/signup/?step=mfa&repo=DecapodLabs%2Fdecapod"
+            "https://decapodlabs.ai/darkmatter/?step=mfa&repo=DecapodLabs%2Fdecapod"
         );
         assert_eq!(validate_mfa_handoff_url(&url).unwrap(), url);
+        // Preserve released-client compatibility for legacy signup handoff links.
+        let legacy_url = "https://decapodlabs.ai/signup/?step=mfa&repo=DecapodLabs%2Fdecapod";
+        assert_eq!(validate_mfa_handoff_url(legacy_url).unwrap(), legacy_url);
         assert!(validate_mfa_handoff_url(SYNTHETIC_OTPAUTH).is_err());
         assert!(validate_mfa_handoff_url(SYNTHETIC_QR_DATA).is_err());
         assert!(
-            validate_mfa_handoff_url("https://decapodlabs.ai/signup/#access_token=abc").is_err()
+            validate_mfa_handoff_url("https://decapodlabs.ai/darkmatter/#access_token=abc")
+                .is_err()
         );
-        assert!(validate_mfa_handoff_url("https://user:pass@decapodlabs.ai/signup/").is_err());
+        assert!(validate_mfa_handoff_url("https://user:pass@decapodlabs.ai/darkmatter/").is_err());
         assert!(
             validate_mfa_handoff_url(&format!(
-                "https://decapodlabs.ai/signup/?step=mfa&secret={SYNTHETIC_BASE32}"
+                "https://decapodlabs.ai/darkmatter/?step=mfa&secret={SYNTHETIC_BASE32}"
             ))
             .is_err()
         );
         assert!(
-            validate_mfa_handoff_url("https://decapodlabs.ai/signup/?step=mfa&otp=123456").is_err()
+            validate_mfa_handoff_url("https://decapodlabs.ai/darkmatter/?step=mfa&otp=123456")
+                .is_err()
         );
     }
 
