@@ -1425,6 +1425,11 @@
       "id": "cp-spec-arch-2390",
       "summary": "Document #2390 architecture and regression tests in ARCHITECTURE.md",
       "input_digest": "sha256:f3176e48096257a8859494362502268c6ea84b0464085bd48c7cd4fc110c6ff9"
+    },
+    {
+      "id": "cp-specs-refresh-2390",
+      "summary": "Refresh managed spec attestations and manifest for #2390",
+      "input_digest": "sha256:0bb942d5402e68383747f5b108ff1de14a49e9dcf736b7087d4cb21353332bfe"
     }
   ],
   "intents": {
