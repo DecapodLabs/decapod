@@ -1399,6 +1399,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    {
+      "id": "cp-2064-ops-spec",
+      "summary": "Document Step-1 attempt-scoped and bounded-retry ci.yml digest admission in OPERATIONS.md (#2064, #2071)",
+      "input_digest": "sha256:6b6f1e6d16f111fbe094f382041e2139629a7d18fa297cb165660324f5c757a2",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
