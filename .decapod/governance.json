@@ -1415,6 +1415,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-2382-v2-specs-refresh",
+      "summary": "Refresh managed specs projections for #2382",
+      "input_digest": "sha256:ebf3d2a4e9f07c9aedbe3fa89621de5104c45a625560a0f3915cdfd3b9095d7a",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
