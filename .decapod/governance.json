@@ -1399,6 +1399,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections/source_provenance.rs"
       ]
+    },
+    {
+      "id": "cp-2394-export-module",
+      "summary": "Export source_provenance module and public types from observability_projections.rs (#2394)",
+      "input_digest": "sha256:766cbeb412e0741d706a51098b5898e3d20f8b893429462cadad7787a78ad777",
+      "proof_refs": [
+        "src/decapod/core/observability_projections.rs"
+      ]
     }
   ],
   "intents": {
