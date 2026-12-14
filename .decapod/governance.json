@@ -1442,6 +1442,14 @@
       "proof_refs": [
         "tests/unit/plugins/knowledge_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2401-specs-refresh-2",
+      "summary": "Refresh managed specs projections after knowledge_tests.rs path fix (#2401)",
+      "input_digest": "sha256:788789acf4213c925807aa24829c53458acd821e1040d28fc4af14d3e18e50f8",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
