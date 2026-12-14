@@ -1399,6 +1399,14 @@
       "proof_refs": [
         "tests/concurrency_state_machine_2174.rs"
       ]
+    },
+    {
+      "id": "cp-2382-validation-spec",
+      "summary": "Document Tear composed-contract seam verification, buggy synthetic fixture, minimal counterexample replay, and assurance method taxonomy in VALIDATION.md (#2382)",
+      "input_digest": "sha256:968d3d7e7b4825bbc583499bd86a926254f52d7f097311bd4c57f6a3f4732f24",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
