@@ -1430,6 +1430,11 @@
       "id": "cp-specs-refresh-2390",
       "summary": "Refresh managed spec attestations and manifest for #2390",
       "input_digest": "sha256:0bb942d5402e68383747f5b108ff1de14a49e9dcf736b7087d4cb21353332bfe"
+    },
+    {
+      "id": "cp-bind-specs-2390",
+      "summary": "Bind canonical spec reviews for #2390",
+      "input_digest": "sha256:d606bdf5d55c01c465d34ae12478306c92c5b071119ce2edfa45579fd3d8ef3d"
     }
   ],
   "intents": {
@@ -1457,18 +1462,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Fix same-owner re-claim blocking historical completion (#2390)\n\nAllow same-owner re-claim after lease expiry without breaking historical completion of merged validated task, improve recovery hints and lease TTL guidance (#2390)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2390 same-owner expired-lease re-claim continuity, intent_anchor preservation, and offline integrated-candidate remediation in ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "f1d52d7af1b1f73cfeb0202eee296190bc1b4d96ff38665cfbde7bed8e502db3",
+          "reviewed_diff_fingerprint": "84110864ed58a6ce15d05ca4d7864616a17eaf45ae5c91457c0e1b8624d8e8b9",
+          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI flags, RPC schemas, or wire protocols changed; existing todo done --validated --commit and workspace status surfaces remain backwards-compatible.",
+          "reviewed_code_fingerprint": "f1d52d7af1b1f73cfeb0202eee296190bc1b4d96ff38665cfbde7bed8e502db3",
+          "reviewed_diff_fingerprint": "84110864ed58a6ce15d05ca4d7864616a17eaf45ae5c91457c0e1b8624d8e8b9",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, migration, or operational runbook procedures changed.",
+          "reviewed_code_fingerprint": "f1d52d7af1b1f73cfeb0202eee296190bc1b4d96ff38665cfbde7bed8e502db3",
+          "reviewed_diff_fingerprint": "84110864ed58a6ce15d05ca4d7864616a17eaf45ae5c91457c0e1b8624d8e8b9",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Custody invariants remain fail-closed: different assignees, explicit release/yield reacquisition, active-lease re-claims, explicit generation renewals, contract mutations, and live-validation archival still reject.",
+          "reviewed_code_fingerprint": "f1d52d7af1b1f73cfeb0202eee296190bc1b4d96ff38665cfbde7bed8e502db3",
+          "reviewed_diff_fingerprint": "84110864ed58a6ce15d05ca4d7864616a17eaf45ae5c91457c0e1b8624d8e8b9",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Fix same-owner re-claim blocking historical completion (#2390)",
       "todo_ids": [
         "bugs_01m9szsd7wwmpact"
       ],
-      "updated_at": "1797242827Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797243461Z"
     },
     "trajectory": {
       "active_boundaries": [
