@@ -1441,6 +1441,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "cp-2136-v2-specs-refresh-2",
+      "summary": "Refresh managed specs projections after authored ARCHITECTURE.md and VALIDATION.md updates (#2136, #1400)",
+      "input_digest": "sha256:5c1e5189837839c1976a5ebcf6c9dd0017d31012321d2353f5048626e6b168b0",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
