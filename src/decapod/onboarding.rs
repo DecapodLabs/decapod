@@ -249,7 +249,7 @@ pub(super) fn ready(
                 );
             } else {
                 note(
-                    "Decapod Cloud is configured. Finish browser sign-in (or enroll at decapodlabs.ai/signup/ if prompted) and run `decapod cloud login` to connect.",
+                    "Decapod Cloud is configured. Finish browser sign-in (or enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted) and run `decapod cloud login` to connect.",
                 );
             }
         }
