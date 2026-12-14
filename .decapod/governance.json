@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/cloud_client.rs"
       ]
+    },
+    {
+      "id": "cp-2393-cloud-mfa",
+      "summary": "Route MFA browser handoff URL through canonical Darkmatter destination while preserving legacy signup validation compatibility in cloud_mfa.rs (#2393)",
+      "input_digest": "sha256:0f1b87888dade2310d72d984f39164e2e3cf63aa5a16c8f0262f001225847a9d",
+      "proof_refs": [
+        "src/decapod/core/cloud_mfa.rs"
+      ]
     }
   ],
   "intents": {
