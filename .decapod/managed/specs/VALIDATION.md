@@ -3285,3 +3285,8 @@ second clone and its unique bytes.
 ## Native snapshot references under concurrent work (#2325)
 
 The native execution integration fixture advances an unrelated remote-tracking ref during real bundle preparation, then separately advances a tag and the accepted target. All existing bounded snapshot, material-identity and fail-closed checks continue to run.
+
+## Single-Resolution Cloud Backend Classification in `validate_all` (#2136, #1400)
+
+- **Root cause of prerequisite smoke latency (`src/decapod/core/validate.rs`)**: `validate_all` already computes `is_cloud_backend` once at entry via `DbBroker::new(&store.root).is_cloud() || cloud_workspace::is_cloud_project(working_root)`, yet 13 per-gate functions (`validate_database_schema_versions`, `validate_health_cache_integrity`, `validate_policy_integrity`, `validate_knowledge_integrity`, `validate_lineage_hard_gate`, `validate_watcher_audit`, `validate_archive_integrity`, `validate_control_plane_contract`, `validate_federation_gates`, `validate_markdown_primitives_roundtrip_gate`, `validate_obligations`, `validate_lcm_immutability`, and `validate_lcm_rebuild_gate`) previously re-evaluated `DbBroker::new(&store.root).is_cloud()` whenever `is_cloud_backend == false`, spawning redundant `resolve_accepted_project_config` Git subprocesses per gate (~80 ms each on Local repositories).
+- **Preserved proof & timeout bounds**: Reusing the already-computed `is_cloud_backend` parameter eliminates all 13 redundant per-gate Git subprocess chains on Local runs without altering any validation gate semantics, Cloud zero-SQLite isolation, production 10-second worker timeout, or `tests/validate_termination.rs::validate_smoke_runtime_is_bounded_without_contention` assertions.

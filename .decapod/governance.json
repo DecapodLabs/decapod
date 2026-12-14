@@ -1433,6 +1433,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "cp-2136-v2-val-authored",
+      "summary": "Document #2136/#1400 local validation latency reduction in VALIDATION.md",
+      "input_digest": "sha256:350282adc0b5bbc800a9e0f19fef7504490aa4993681b8cd7ddaaca6bdd0250f",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
