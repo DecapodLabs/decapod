@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:source-led-provenance-2394": {
+      "statement": "Starting from an immutable commit OID and exact repo-relative path via observe.evidence_ref source_trace (CLI, RPC, HTTP, and Rust API), Decapod traces recorded contributions, checkpoints, intents, claims, decisions, tasks, distinct actor roles, and historical proof receipts strictly anchored to that revision without task ID inputs, without inheriting attribution across copied bytes or reused paths, without conflating historical passes with current readiness, with deterministic watermarked pagination and zero mutation of local files or SQLite state.",
+      "falsifier": "Any test in source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_actors_policy_and_paging where commit A inherits attribution from reused path or copied bytes, author/executor/custody_holder are conflated, historical proof grants current readiness, invalid selectors are admitted, stale cursor fails to trigger RestartRequired, or any non-Git file byte changes during read probes.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "tests/observability_projections.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2394-init",
@@ -1462,6 +1473,14 @@
       "input_digest": "sha256:f041076f860013729e48d1ce296d0ee6d54e4f71ff5e4cb887a2e4903ad6681f",
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "cp-2394-specs-refresh",
+      "summary": "Refresh v0.192.0 managed specs projections and manifest after #2394 source-led provenance implementation",
+      "input_digest": "sha256:365225e1341c788d5b0d5cd0418ce9c7a201f148fda1ea2cb8b964072f7169d2",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
       ]
     }
   ],
