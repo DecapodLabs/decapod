@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "tests/daemonless_lifecycle.rs"
       ]
+    },
+    {
+      "id": "cp-2130-2121-spec-arch",
+      "summary": "Document provider-independent daemonless lifecycle (#2130) and independent client CLI/RPC parity & cold handoff (#2121) in ARCHITECTURE.md",
+      "input_digest": "sha256:8b872de13315f4afe2fcc561ae2ac53a1dca6af93884c6254afeab2b0a0204e5",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {

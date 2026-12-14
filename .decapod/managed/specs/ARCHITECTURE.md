@@ -396,6 +396,11 @@ source catalog. The catalog supplies applicable obligations and proven exclusion
 The importer authenticates the uniquely named job and its custody upload for
 each applicable job.
 
+## Provider-Independent Daemonless & Independent-Client Interop Conformance (#2130, #2121)
+
+- **Provider-independent offline daemonless lifecycle (`tests/daemonless_lifecycle.rs::provider_independent_daemonless_full_lifecycle_without_keys_or_cloud_2130`)**: Strips all model-provider, forge, proxy, and Cloud environment variables and isolates `HOME`/`XDG_*` to an empty temporary directory, verifying that `decapod init`, `docs ingest`, `session acquire`, `rpc --op agent.init`, `todo add`, and `todo claim` complete offline against repository-local `.decapod/data/decapod.db` with zero resident background `decapod` processes.
+- **Unregistered independent-client parity & cold handoff (`tests/daemonless_lifecycle.rs::independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121`)**: Exercises previously unregistered clients (`unregistered-independent-alpha` and `unregistered-independent-beta`), verifies CLI `workspace status` and RPC `workspace.status` agree on canonical `branch` and `is_protected`, proves spoofed basic-trust caller labels (`admin-super-spoof`) fail closed on `govern policy approve`, and verifies cold release/re-claim handoff preserves canonical task identity across clients without prior chat history.
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.
