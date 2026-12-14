@@ -1456,6 +1456,11 @@
       "id": "cp-test-actor-guard-2390",
       "summary": "Pin non-unknown actor via test_current_agent_id_guard in #2390 test",
       "input_digest": "sha256:3fe6b58930ee2b0d5ef2f9467361454d4def67eb00ffe4ccf48cb1d3ff5e67f0"
+    },
+    {
+      "id": "cp-specs-refresh-2390-r2",
+      "summary": "Refresh managed spec attestations after #2390 test actor guard fix",
+      "input_digest": "sha256:2e71df9c49587c5fb38ec3b22bcc2cbaed348fb9904b22ae08b7212a3b96708d"
     }
   ],
   "intents": {
