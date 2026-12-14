@@ -1417,6 +1417,11 @@
       "id": "cp-2258-spec-reviews",
       "summary": "Bind canonical spec reviews for #2258",
       "input_digest": "sha256:201bee8f41e8766e450bf90c91d9a04a99b8ff33388366d1c74989ee202e1800"
+    },
+    {
+      "id": "cp-2258-rustfmt-fix",
+      "summary": "Wrap assert_eq! in readiness_profile/tests.rs per rustfmt (#2258)",
+      "input_digest": "sha256:9ddfa00be828fb8745112885832ab94c6f3df97147803e0a55883d5b8051f87e"
     }
   ],
   "intents": {

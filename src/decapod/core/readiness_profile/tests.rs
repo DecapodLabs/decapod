@@ -1690,7 +1690,10 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
         NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
     );
     let native_images = build_catalog(&mut declaration, &split).unwrap();
-    assert_eq!(original.obligations().len(), native_images.obligations().len());
+    assert_eq!(
+        original.obligations().len(),
+        native_images.obligations().len()
+    );
     assert!(
         original
             .obligations()
