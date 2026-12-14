@@ -1455,6 +1455,14 @@
       "proof_refs": [
         "docs/book/src/reference/cloud-projects.md"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f11",
+      "summary": "Update docs/book/src/reference/propodus.md to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:0b2c6f911e6735e9a7e9f3f5625368bb4384774131395214c96c3fced6371ed2",
+      "proof_refs": [
+        "docs/book/src/reference/propodus.md"
+      ]
     }
   ],
   "intents": {
