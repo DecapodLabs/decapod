@@ -1136,6 +1136,11 @@
       "id": "cp-merge-master-584888b5c-2033",
       "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2033",
       "input_digest": "sha256:d12780e6763ebd50192c37a74bb1c4aef2f0c786cd906cb7492a98fe8ed79a47"
+    },
+    {
+      "id": "cp-bind-specs-584888b5c-2033",
+      "summary": "Bind canonical spec reviews for #2033 against 584888b5c",
+      "input_digest": "sha256:efc50e697e1397b80fcc6df50061ebf2414a50944ce9f7d861569943ab14d76a"
     }
   ],
   "intents": {
@@ -1179,23 +1184,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Byte-bounded discovery supports exact schema selection, a registry digest, and session-scoped cursors.",
-          "reviewed_code_fingerprint": "8ca1647fd27683a7070c0c70565a3ff5b8bc13e4175b1e608852bb9e89f19899",
-          "spec_material_hash": "fc3528b2369041544327a496fb733ab4b64e93fbb7d3a1954229cd9a1f599b1e"
+          "reason": "Documented MCP exact-name tool schema selection, versioned registry digest, and per-initialization HMAC cursor authentication in ARCHITECTURE.md (#2033).",
+          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
+          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
+          "spec_material_hash": "84b4265f61efe80746bb83a8ed18bb85884267c5ec12e34f0b677639571b0feb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The optional toolNames metadata selects exactly named schemas and the filtered result carries a registry version and digest.",
-          "reviewed_code_fingerprint": "8ca1647fd27683a7070c0c70565a3ff5b8bc13e4175b1e608852bb9e89f19899",
-          "spec_material_hash": "c35e3fd7105f4aeddd1dc9d42d59ba7fbd68dd387ede1cd61d202b8302b2e437"
+          "reason": "Documented mcp serve --tool-list-bytes and _meta toolNames exact-name retrieval contract in INTERFACES.md (#2033).",
+          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
+          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No deployment, migration, or operational runbooks changed.",
+          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
+          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Discovery does not change tools/call admission or worktree custody. A fresh session key authenticates pagination scope and stays inside the server.",
-          "reviewed_code_fingerprint": "8ca1647fd27683a7070c0c70565a3ff5b8bc13e4175b1e608852bb9e89f19899",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "Tool discovery remains strictly read-only and never expands session or custody execution authority; tampered or stale cursors fail closed with -32602.",
+          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
+          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1206,7 +1222,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796199261Z"
+      "updated_at": "1797244114Z"
     },
     "trajectory": {
       "active_boundaries": [
