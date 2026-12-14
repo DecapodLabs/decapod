@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:host-lifecycle-discovery-2144": {
+      "statement": "Read-only project lifecycle discovery classifies untrusted, uninitialized, managed compatible local, stale/incompatible, read-only, and Cloud-authorized repositories without mutating files or creating databases, and evaluate_host_governance_entry fails closed whenever trust, init permission, release compatibility, writability, or Cloud authorization is absent (#2144).",
+      "falsifier": "Discovery creates files/directories/databases or grants mutation permission, an untrusted or read-only or incompatible or uninitialized project enters without explicit authorization, or a Cloud repository silently falls back to local SQLite.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/unit/core/native_boundary_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2144-host-lifecycle-discovery",
@@ -1407,6 +1418,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2144-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2144",
+      "input_digest": "sha256:7f4b21577a5f89aeadbc400b519f9ee658a6a6760fcd4383f24b9b2be3abc3af",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1434,24 +1453,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add read-only project lifecycle discovery and fail-closed host governance entry primitive on interop/native_boundary.rs (#2144)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2144 read-only six-state project lifecycle discovery and fail-closed host governance entry.",
+          "reviewed_code_fingerprint": "c15e4a79e763a5bfda84b2b5b3ac944fbba78a69c817c213c3701227a82ea3b3",
+          "reviewed_diff_fingerprint": "978b4fe5572e27171e0dbea8be7cd0adef50c0a1151083391155d2b35a5309e6",
+          "spec_material_hash": "cb5abb8a759bffed7609341cc5704854147560c7103f46e1b19067faeaf98020"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Additive Rust library seam on core/interop/native_boundary.rs without altering existing CLI/RPC wire schemas (#2144).",
+          "reviewed_code_fingerprint": "c15e4a79e763a5bfda84b2b5b3ac944fbba78a69c817c213c3701227a82ea3b3",
+          "reviewed_diff_fingerprint": "978b4fe5572e27171e0dbea8be7cd0adef50c0a1151083391155d2b35a5309e6",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#2144).",
+          "reviewed_code_fingerprint": "c15e4a79e763a5bfda84b2b5b3ac944fbba78a69c817c213c3701227a82ea3b3",
+          "reviewed_diff_fingerprint": "978b4fe5572e27171e0dbea8be7cd0adef50c0a1151083391155d2b35a5309e6",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Enforces fail-closed trust, read-only zero-mutation discovery, explicit init permission, and strict Cloud isolation (#2144).",
+          "reviewed_code_fingerprint": "c15e4a79e763a5bfda84b2b5b3ac944fbba78a69c817c213c3701227a82ea3b3",
+          "reviewed_diff_fingerprint": "978b4fe5572e27171e0dbea8be7cd0adef50c0a1151083391155d2b35a5309e6",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add read-only project lifecycle discovery and fail-closed host governance entry primitive on interop/native_boundary.rs (#2144)",
       "todo_ids": [
         "feat_01m9ta7a1mk418n3"
       ],
-      "updated_at": "1797253513Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797253663Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ad8786e24fc7045bad2edafea6c83ce7d1ab06b09ab52d39fd0d5ba6110094de",
+      "artifact_hash": "sha256:274129ba79db81548128aed949411f4261dea96c299ff8de55de8b8861b01acf",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1467,19 +1529,58 @@
             "intent_id": "intent:change_01M9TAGG6JSYTMKYGXJQW667GG",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9TAGGE18GQ0ZXTB3XNAZ1NX",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9TAGG6JSYTMKYGXJQW667GG",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9TAGGE18GQ0ZXTB3XNAZ1NX": {
+            "evidence_only": true,
+            "id": "branch_01M9TAGGE18GQ0ZXTB3XNAZ1NX",
+            "intent_id": "intent:change_01M9TAGG6JSYTMKYGXJQW667GG",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "tests/unit/core/native_boundary_tests.rs",
+                  "src/decapod/core/interop/native_boundary.rs",
+                  "tests/unit/core/native_boundary_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/unit/core/native_boundary_tests.rs"
+      ],
       "intent_id": "intent:change_01M9TAGG6JSYTMKYGXJQW667GG",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/core/interop/native_boundary.rs",
+        "tests/unit/core/native_boundary_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
