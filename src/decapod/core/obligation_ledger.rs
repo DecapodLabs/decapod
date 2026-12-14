@@ -691,6 +691,51 @@ pub struct CompletionReportInput {
     pub pr_admission_gate_passed: bool,
 }
 
+/// Explicit per-check coverage, non-coverage, and environmental assumption disclosure (#2036).
+/// Distinguishes what an executed check supports from material obligations it does not establish
+/// and properties explicitly out of scope (which neither fail nor prove completion).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CheckCoverageDisclosure {
+    pub check_id: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supports_obligations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub does_not_establish: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unverified_environmental_assumptions: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub out_of_scope_properties: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command_ref: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_ref: Option<String>,
+}
+
+/// Convergence accountability inputs composed onto the 4D completion report (#2036).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ClaimConvergenceReportInput {
+    #[serde(default)]
+    pub check_coverage_disclosures: Vec<CheckCoverageDisclosure>,
+    /// Mandatory obligations that must be covered by at least one executed check disclosure.
+    #[serde(default)]
+    pub mandatory_obligations: Vec<String>,
+    /// Open or unresolved claim challenge IDs blocking completion.
+    #[serde(default)]
+    pub open_challenge_ids: Vec<String>,
+    /// Criterion IDs whose proof was invalidated by a revision and lacks fresh proof.
+    #[serde(default)]
+    pub stale_criterion_ids: Vec<String>,
+    /// True when an independent behavioral control / negative control refuted the candidate
+    /// despite passing author-written tests ("green-but-wrong").
+    #[serde(default)]
+    pub independent_control_failed: bool,
+    /// Material unresolved human/product questions that cannot be tested away.
+    #[serde(default)]
+    pub material_unresolved_questions: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CompletionReport4D {
     pub schema: String,
@@ -704,6 +749,21 @@ pub struct CompletionReport4D {
     /// Dimension 4: PR / publication admission readiness.
     pub pr_admission: DimensionVerdict,
     pub overall_admissible: bool,
+    /// Per-check coverage, non-coverage, and environmental assumption disclosures (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub check_coverage_disclosures: Vec<CheckCoverageDisclosure>,
+    /// Mandatory obligations uncovered by executed checks (blocks completion).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mandatory_uncovered_obligations: Vec<String>,
+    /// Explicitly out-of-scope / unmeasured properties (neither failure nor proof).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub out_of_scope_properties: Vec<String>,
+    /// Environmental assumptions not established by executed checks.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unverified_environmental_assumptions: Vec<String>,
+    /// Open challenges, stale criterion revisions, or unresolved questions blocking completion.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub open_challenge_blockers: Vec<String>,
 }
 
 pub fn build_completion_report_4d(input: &CompletionReportInput) -> CompletionReport4D {
@@ -811,7 +871,136 @@ pub fn build_completion_report_4d(input: &CompletionReportInput) -> CompletionRe
             && path_status == DimensionStatus::Passed
             && observer_status == DimensionStatus::Passed
             && pr_status == DimensionStatus::Passed,
+        check_coverage_disclosures: Vec::new(),
+        mandatory_uncovered_obligations: Vec::new(),
+        out_of_scope_properties: Vec::new(),
+        unverified_environmental_assumptions: vec![
+            "unstated_human_semantic_preferences".to_string(),
+        ],
+        open_challenge_blockers: Vec::new(),
     }
+}
+
+/// Build a 4-dimension completion report enriched with check non-coverage disclosures,
+/// environmental assumption limits, and claim challenge/criterion-revision accountability (#2036).
+///
+/// Mandatory uncovered obligations, open challenges, stale revised criteria, independent
+/// negative-control failures ("green-but-wrong"), and material unresolved questions block
+/// `overall_admissible`. Explicitly out-of-scope properties are surfaced truthfully without
+/// blocking or claiming proof.
+pub fn build_completion_report_4d_with_convergence(
+    input: &CompletionReportInput,
+    convergence: &ClaimConvergenceReportInput,
+) -> CompletionReport4D {
+    let mut report = build_completion_report_4d(input);
+
+    let mut supported_obligations: BTreeSet<String> = BTreeSet::new();
+    let mut out_of_scope: BTreeSet<String> = BTreeSet::new();
+    let mut env_assumptions: BTreeSet<String> = BTreeSet::new();
+    env_assumptions.insert("unstated_human_semantic_preferences".to_string());
+
+    for disc in &convergence.check_coverage_disclosures {
+        for obl in &disc.supports_obligations {
+            if !obl.trim().is_empty() {
+                supported_obligations.insert(obl.clone());
+            }
+        }
+        for prop in &disc.out_of_scope_properties {
+            if !prop.trim().is_empty() {
+                out_of_scope.insert(prop.clone());
+            }
+        }
+        for assumption in &disc.unverified_environmental_assumptions {
+            if !assumption.trim().is_empty() {
+                env_assumptions.insert(assumption.clone());
+            }
+        }
+    }
+
+    let mut mandatory_uncovered: Vec<String> = convergence
+        .mandatory_obligations
+        .iter()
+        .filter(|obl| !obl.trim().is_empty() && !supported_obligations.contains(*obl))
+        .cloned()
+        .collect();
+    mandatory_uncovered.sort();
+    mandatory_uncovered.dedup();
+
+    let mut challenge_blockers = Vec::new();
+    for ch in &convergence.open_challenge_ids {
+        if !ch.trim().is_empty() {
+            challenge_blockers.push(format!("OPEN_CLAIM_CHALLENGE:{ch}"));
+        }
+    }
+    for crit in &convergence.stale_criterion_ids {
+        if !crit.trim().is_empty() {
+            challenge_blockers.push(format!("CRITERION_REVISED_PROOF_STALE:{crit}"));
+        }
+    }
+    if convergence.independent_control_failed {
+        challenge_blockers.push(
+            "INDEPENDENT_CONTROL_FAILED: green author-written check refuted by independent behavioral control".to_string(),
+        );
+    }
+    for q in &convergence.material_unresolved_questions {
+        if !q.trim().is_empty() {
+            challenge_blockers.push(format!("UNRESOLVED_MATERIAL_QUESTION:{q}"));
+        }
+    }
+    challenge_blockers.sort();
+    challenge_blockers.dedup();
+
+    for obl in &mandatory_uncovered {
+        report.outcome_proof.reasons.push(format!(
+            "MANDATORY_OBLIGATION_UNCOVERED:{obl}: executed checks do not establish this required obligation"
+        ));
+    }
+    for blocker in &challenge_blockers {
+        report.outcome_proof.reasons.push(blocker.clone());
+        report.pr_admission.reasons.push(blocker.clone());
+    }
+
+    if convergence.independent_control_failed || !convergence.open_challenge_ids.is_empty() {
+        report.outcome_proof.status = DimensionStatus::Failed;
+    } else if !convergence.stale_criterion_ids.is_empty()
+        && report.outcome_proof.status == DimensionStatus::Passed
+    {
+        report.outcome_proof.status = DimensionStatus::Stale;
+    } else if (!mandatory_uncovered.is_empty()
+        || !convergence.material_unresolved_questions.is_empty())
+        && report.outcome_proof.status == DimensionStatus::Passed
+    {
+        report.outcome_proof.status = DimensionStatus::NotProven;
+    }
+
+    if report.outcome_proof.status != DimensionStatus::Passed
+        && !report
+            .pr_admission
+            .reasons
+            .iter()
+            .any(|r| r == "OUTCOME_PROOF_NOT_PASSED")
+    {
+        report
+            .pr_admission
+            .reasons
+            .push("OUTCOME_PROOF_NOT_PASSED".to_string());
+    }
+    if !report.pr_admission.reasons.is_empty() {
+        report.pr_admission.status = DimensionStatus::Failed;
+    }
+
+    report.check_coverage_disclosures = convergence.check_coverage_disclosures.clone();
+    report.mandatory_uncovered_obligations = mandatory_uncovered;
+    report.out_of_scope_properties = out_of_scope.into_iter().collect();
+    report.unverified_environmental_assumptions = env_assumptions.into_iter().collect();
+    report.open_challenge_blockers = challenge_blockers;
+    report.overall_admissible = report.outcome_proof.status == DimensionStatus::Passed
+        && report.path_integrity.status == DimensionStatus::Passed
+        && report.observer_completeness.status == DimensionStatus::Passed
+        && report.pr_admission.status == DimensionStatus::Passed
+        && report.mandatory_uncovered_obligations.is_empty()
+        && report.open_challenge_blockers.is_empty();
+    report
 }
 
 // ============================================================================
@@ -2611,6 +2800,38 @@ pub fn record_governed_plan_defect_disposition(
 ) -> Result<BoundaryReconciliationVerdict, crate::core::error::DecapodError> {
     crate::plan_governance::record_plan_defect_disposition(project_root, req)
         .map(|(_, verdict)| verdict)
+}
+
+pub use crate::plan_governance::{
+    AcceptanceCriterion, CriterionAuthority, CriterionProofRecordInput, CriterionRevision,
+    DeclareAcceptanceCriterionInput, EvidenceProducerClass, ReviseAcceptanceCriterionInput,
+};
+
+/// Predeclare a versioned acceptance criterion on the persisted governed plan (#2036).
+pub fn declare_governed_plan_criterion(
+    project_root: &Path,
+    input: DeclareAcceptanceCriterionInput,
+) -> Result<Vec<AcceptanceCriterion>, crate::core::error::DecapodError> {
+    crate::plan_governance::declare_acceptance_criterion(project_root, input)
+        .map(|plan| plan.acceptance_criteria)
+}
+
+/// Record executed proof for an exact version of a governed plan acceptance criterion (#2036).
+pub fn record_governed_plan_criterion_proof(
+    project_root: &Path,
+    input: CriterionProofRecordInput,
+) -> Result<Vec<AcceptanceCriterion>, crate::core::error::DecapodError> {
+    crate::plan_governance::record_criterion_proof(project_root, input)
+        .map(|plan| plan.acceptance_criteria)
+}
+
+/// Apply a versioned discovery-driven revision to a governed plan acceptance criterion (#2036).
+pub fn revise_governed_plan_criterion(
+    project_root: &Path,
+    input: ReviseAcceptanceCriterionInput,
+) -> Result<Vec<AcceptanceCriterion>, crate::core::error::DecapodError> {
+    crate::plan_governance::revise_acceptance_criterion(project_root, input)
+        .map(|plan| plan.acceptance_criteria)
 }
 
 /// Assess independent lifecycle flags on the persisted `.decapod/governance.json` plan section (#2146).

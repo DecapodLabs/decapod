@@ -132,6 +132,126 @@ pub struct GovernedPlan {
     /// Never grants authority or replaces independent proof.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub defect_dispositions: Vec<crate::core::obligation_ledger::DefectDispositionRecord>,
+    /// Human-sourced accepted outcome kept distinct from agent candidate interpretation (#2036).
+    /// Terse requests fall back cleanly to `original_request` / `intent` without extra ceremony.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_user_outcome: Option<String>,
+    /// Agent's candidate interpretation of how to fulfill the accepted outcome (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_interpretation: Option<String>,
+    /// Predeclared, versioned acceptance criteria with admissible falsifiers and producer provenance (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub acceptance_criteria: Vec<AcceptanceCriterion>,
+}
+
+/// Authority class governing who established or revised an acceptance criterion (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum CriterionAuthority {
+    HumanAccepted,
+    AcceptedBasePolicy,
+    DerivedProfessionalDuty,
+    AgentCandidate,
+}
+
+impl CriterionAuthority {
+    /// Returns true if this authority is human/policy-bound and cannot be silently
+    /// weakened by an unbacked agent-only rewrite.
+    pub fn is_protected_external_authority(&self) -> bool {
+        matches!(self, Self::HumanAccepted | Self::AcceptedBasePolicy)
+    }
+}
+
+/// Provenance class of the evidence producer exercising a criterion (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EvidenceProducerClass {
+    IndependentCiOrHarness,
+    ExternalBehavioralCheck,
+    IndependentReviewer,
+    AuthorWrittenCheck,
+    Unassigned,
+}
+
+/// Immutable history record of a discovery-driven criterion revision (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CriterionRevision {
+    pub version: u32,
+    pub previous_statement: String,
+    pub updated_statement: String,
+    pub previous_falsifier: String,
+    pub updated_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub impact: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rationale: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorized_by: Option<String>,
+    pub revised_at: String,
+    /// Prior proof refs invalidated when this criterion changed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invalidated_proof_refs: Vec<String>,
+}
+
+/// Versioned predeclared acceptance criterion bound to an admissible falsifier
+/// and explicit evidence producer (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AcceptanceCriterion {
+    pub criterion_id: String,
+    pub version: u32,
+    pub statement: String,
+    pub admissible_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub evidence_producer: EvidenceProducerClass,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub linked_duty_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared_at_revision: Option<String>,
+    /// Proof refs tied to the exact current version (cleared on revision).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub current_proof_refs: Vec<String>,
+    /// Criterion version that `current_proof_refs` actually established.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proven_version: Option<u32>,
+    /// Preserved history of discovery-driven revisions and invalidated prior proofs.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub revision_history: Vec<CriterionRevision>,
+}
+
+/// Input for predeclaring an acceptance criterion on a governed plan (#2036).
+#[derive(Clone, Debug)]
+pub struct DeclareAcceptanceCriterionInput {
+    pub criterion_id: String,
+    pub statement: String,
+    pub admissible_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub evidence_producer: EvidenceProducerClass,
+    pub linked_duty_ids: Vec<String>,
+    pub declared_at_revision: Option<String>,
+    pub accepted_user_outcome: Option<String>,
+    pub candidate_interpretation: Option<String>,
+}
+
+/// Input for a versioned discovery-driven criterion revision (#2036).
+#[derive(Clone, Debug)]
+pub struct ReviseAcceptanceCriterionInput {
+    pub criterion_id: String,
+    pub updated_statement: String,
+    pub updated_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub impact: String,
+    pub rationale: Option<String>,
+    pub authorized_by: Option<String>,
+    pub evidence_producer: Option<EvidenceProducerClass>,
+}
+
+/// Input for recording executed proof against an exact acceptance criterion version (#2036).
+#[derive(Clone, Debug)]
+pub struct CriterionProofRecordInput {
+    pub criterion_id: String,
+    pub criterion_version: u32,
+    pub proof_refs: Vec<String>,
+    pub evidence_producer: Option<EvidenceProducerClass>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, clap::ValueEnum)]
@@ -387,6 +507,9 @@ pub fn init_plan(
             delivery_endpoint: None,
             delivery_phase: None,
             defect_dispositions: Vec::new(),
+            accepted_user_outcome: None,
+            candidate_interpretation: None,
+            acceptance_criteria: Vec::new(),
             updated_at: crate::core::time::now_epoch_z(),
         };
         save_plan(project_root, &plan)?;
@@ -1292,6 +1415,7 @@ pub(crate) fn validate_plan_progress_at(
         ));
     }
     validate_duty_coverage_if_applicable(None, plan)?;
+    validate_acceptance_criteria_if_applicable(plan)?;
     Ok(())
 }
 
@@ -1343,6 +1467,76 @@ pub(crate) fn validate_plan_progress_at_root(
         ));
     }
     validate_duty_coverage_if_applicable(Some(root), plan)?;
+    validate_acceptance_criteria_if_applicable(plan)?;
+    Ok(())
+}
+
+/// Enforce predeclared acceptance criteria accountability before completion (#2036).
+/// Terse plans with no declared `acceptance_criteria` pass without extra ceremony;
+/// once criteria are declared, every criterion must have fresh proof for its exact
+/// current version and must never reuse proof invalidated by a criterion revision.
+pub(crate) fn validate_acceptance_criteria_if_applicable(
+    plan: &GovernedPlan,
+) -> Result<(), error::DecapodError> {
+    if plan.acceptance_criteria.is_empty() {
+        return Ok(());
+    }
+    let mut seen_ids = std::collections::BTreeSet::new();
+    for criterion in &plan.acceptance_criteria {
+        if criterion.criterion_id.trim().is_empty()
+            || criterion.statement.trim().is_empty()
+            || criterion.admissible_falsifier.trim().is_empty()
+            || criterion.version == 0
+        {
+            return Err(marker_error(
+                "INVALID_ACCEPTANCE_CRITERION",
+                "Acceptance criteria require non-empty id, statement, admissible_falsifier, and version >= 1.",
+                None,
+            ));
+        }
+        if !seen_ids.insert(criterion.criterion_id.as_str()) {
+            return Err(marker_error(
+                "DUPLICATE_ACCEPTANCE_CRITERION",
+                &format!(
+                    "Duplicate acceptance criterion id '{}'",
+                    criterion.criterion_id
+                ),
+                None,
+            ));
+        }
+        let invalidated: std::collections::BTreeSet<&str> = criterion
+            .revision_history
+            .iter()
+            .flat_map(|rev| rev.invalidated_proof_refs.iter().map(String::as_str))
+            .collect();
+        if criterion
+            .current_proof_refs
+            .iter()
+            .any(|r| r.trim().is_empty() || invalidated.contains(r.as_str()))
+        {
+            return Err(marker_error(
+                "STALE_POST_REVISION_PROOF",
+                &format!(
+                    "Criterion '{}' reuses proof invalidated by a criterion revision; execute fresh proof on version {}.",
+                    criterion.criterion_id, criterion.version
+                ),
+                None,
+            ));
+        }
+        if plan.state == PlanState::Done
+            && (criterion.proven_version != Some(criterion.version)
+                || criterion.current_proof_refs.is_empty())
+        {
+            return Err(marker_error(
+                "UNPROVEN_ACCEPTANCE_CRITERION",
+                &format!(
+                    "Plan cannot reach DONE while acceptance criterion '{}' (v{}) lacks fresh proof for its current version.",
+                    criterion.criterion_id, criterion.version
+                ),
+                None,
+            ));
+        }
+    }
     Ok(())
 }
 
@@ -2288,7 +2482,10 @@ pub fn derive_plan_duties(
                 delivery_policy,
             },
         );
-        plan.original_request = Some(eff_original);
+        plan.original_request = Some(eff_original.clone());
+        if plan.accepted_user_outcome.is_none() {
+            plan.accepted_user_outcome = Some(eff_original);
+        }
         plan.clarifications = merged_clarifications;
         plan.derived_duties = derived.duties;
         plan.delivery_endpoint = Some(derived.delivery_endpoint);
@@ -2488,6 +2685,240 @@ pub fn build_plan_delivery_handoff(
             resumes_after: options.resumes_after,
         },
     ))
+}
+
+/// Predeclare a versioned acceptance criterion with admissible falsifier and
+/// explicit evidence producer on the governed plan (#2036).
+pub fn declare_acceptance_criterion(
+    project_root: &Path,
+    input: DeclareAcceptanceCriterionInput,
+) -> Result<GovernedPlan, error::DecapodError> {
+    if input.criterion_id.trim().is_empty()
+        || input.statement.trim().is_empty()
+        || input.admissible_falsifier.trim().is_empty()
+    {
+        return Err(marker_error(
+            "INVALID_ACCEPTANCE_CRITERION",
+            "Predeclared acceptance criterion requires non-empty criterion_id, statement, and admissible_falsifier.",
+            None,
+        ));
+    }
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        if plan
+            .acceptance_criteria
+            .iter()
+            .any(|c| c.criterion_id == input.criterion_id)
+        {
+            return Err(marker_error(
+                "DUPLICATE_ACCEPTANCE_CRITERION",
+                &format!(
+                    "Acceptance criterion '{}' already exists; use revise_acceptance_criterion for discovery-driven updates.",
+                    input.criterion_id
+                ),
+                None,
+            ));
+        }
+        if let Some(outcome) = input
+            .accepted_user_outcome
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+        {
+            plan.accepted_user_outcome = Some(outcome);
+        }
+        if let Some(interp) = input
+            .candidate_interpretation
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+        {
+            plan.candidate_interpretation = Some(interp);
+        }
+        let mut linked_duty_ids = input.linked_duty_ids;
+        linked_duty_ids.sort();
+        linked_duty_ids.dedup();
+        plan.acceptance_criteria.push(AcceptanceCriterion {
+            criterion_id: input.criterion_id,
+            version: 1,
+            statement: input.statement,
+            admissible_falsifier: input.admissible_falsifier,
+            authority: input.authority,
+            evidence_producer: input.evidence_producer,
+            linked_duty_ids,
+            declared_at_revision: input.declared_at_revision,
+            current_proof_refs: Vec::new(),
+            proven_version: None,
+            revision_history: Vec::new(),
+        });
+        invalidate_plan_acceptance(&mut plan);
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok(plan)
+    })
+}
+
+/// Record executed proof references for the exact current version of an acceptance
+/// criterion (#2036). Rejects stale versions and any proof ref previously invalidated
+/// by a criterion revision.
+pub fn record_criterion_proof(
+    project_root: &Path,
+    input: CriterionProofRecordInput,
+) -> Result<GovernedPlan, error::DecapodError> {
+    if input.proof_refs.is_empty() || input.proof_refs.iter().any(|r| r.trim().is_empty()) {
+        return Err(marker_error(
+            "MISSING_CRITERION_PROOF",
+            "Recording criterion proof requires at least one non-empty executed proof reference.",
+            None,
+        ));
+    }
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        let criterion = plan
+            .acceptance_criteria
+            .iter_mut()
+            .find(|c| c.criterion_id == input.criterion_id)
+            .ok_or_else(|| {
+                marker_error(
+                    "UNKNOWN_ACCEPTANCE_CRITERION",
+                    &format!("Unknown acceptance criterion '{}'", input.criterion_id),
+                    None,
+                )
+            })?;
+        if input.criterion_version != criterion.version {
+            return Err(marker_error(
+                "STALE_CRITERION_VERSION",
+                &format!(
+                    "Proof targets criterion '{}' v{} but current version is v{}; execute fresh proof against v{}.",
+                    criterion.criterion_id,
+                    input.criterion_version,
+                    criterion.version,
+                    criterion.version
+                ),
+                None,
+            ));
+        }
+        let invalidated: std::collections::BTreeSet<&str> = criterion
+            .revision_history
+            .iter()
+            .flat_map(|rev| rev.invalidated_proof_refs.iter().map(String::as_str))
+            .collect();
+        if input
+            .proof_refs
+            .iter()
+            .any(|r| invalidated.contains(r.as_str()))
+        {
+            return Err(marker_error(
+                "STALE_POST_REVISION_PROOF",
+                &format!(
+                    "Proof reference for criterion '{}' was invalidated by an earlier revision and cannot satisfy v{}.",
+                    criterion.criterion_id, criterion.version
+                ),
+                None,
+            ));
+        }
+        let mut refs = input.proof_refs;
+        refs.sort();
+        refs.dedup();
+        criterion.current_proof_refs = refs;
+        criterion.proven_version = Some(criterion.version);
+        if let Some(producer) = input.evidence_producer {
+            criterion.evidence_producer = producer;
+        }
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok(plan)
+    })
+}
+
+/// Apply a versioned discovery-driven revision to an acceptance criterion (#2036).
+/// Never silently rewrites criteria post-result: records explicit `authority` and
+/// `impact`, rejects unauthorized agent-only rewrites of human/policy criteria,
+/// increments `version`, and invalidates all prior proof references.
+pub fn revise_acceptance_criterion(
+    project_root: &Path,
+    input: ReviseAcceptanceCriterionInput,
+) -> Result<GovernedPlan, error::DecapodError> {
+    if input.updated_statement.trim().is_empty()
+        || input.updated_falsifier.trim().is_empty()
+        || input.impact.trim().is_empty()
+    {
+        return Err(marker_error(
+            "INVALID_CRITERION_REVISION",
+            "Criterion revision requires non-empty updated_statement, updated_falsifier, and impact.",
+            None,
+        ));
+    }
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        let criterion = plan
+            .acceptance_criteria
+            .iter_mut()
+            .find(|c| c.criterion_id == input.criterion_id)
+            .ok_or_else(|| {
+                marker_error(
+                    "UNKNOWN_ACCEPTANCE_CRITERION",
+                    &format!("Unknown acceptance criterion '{}'", input.criterion_id),
+                    None,
+                )
+            })?;
+        if criterion.authority.is_protected_external_authority()
+            && !input.authority.is_protected_external_authority()
+        {
+            return Err(marker_error(
+                "UNAUTHORIZED_CRITERION_REWRITE",
+                &format!(
+                    "Criterion '{}' has {:?} authority and cannot be rewritten under {:?} authority.",
+                    criterion.criterion_id, criterion.authority, input.authority
+                ),
+                None,
+            ));
+        }
+        let next_version = criterion.version.saturating_add(1);
+        let invalidated_proof_refs = std::mem::take(&mut criterion.current_proof_refs);
+        let revision = CriterionRevision {
+            version: next_version,
+            previous_statement: criterion.statement.clone(),
+            updated_statement: input.updated_statement.clone(),
+            previous_falsifier: criterion.admissible_falsifier.clone(),
+            updated_falsifier: input.updated_falsifier.clone(),
+            authority: input.authority.clone(),
+            impact: input.impact,
+            rationale: input.rationale,
+            authorized_by: input.authorized_by,
+            revised_at: crate::core::time::now_epoch_z(),
+            invalidated_proof_refs,
+        };
+        criterion.version = next_version;
+        criterion.statement = input.updated_statement;
+        criterion.admissible_falsifier = input.updated_falsifier;
+        criterion.authority = input.authority;
+        if let Some(producer) = input.evidence_producer {
+            criterion.evidence_producer = producer;
+        }
+        criterion.proven_version = None;
+        criterion.revision_history.push(revision);
+        invalidate_plan_acceptance(&mut plan);
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok(plan)
+    })
 }
 
 /// Evaluate and record an evidence-backed local, structural, or advisory defect disposition
