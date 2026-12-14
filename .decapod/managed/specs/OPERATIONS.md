@@ -13,6 +13,75 @@
 
 - **Safe inspection on cold, warm, and active-WAL Local checkouts**: Running `decapod observe <subcommand>`, `decapod rpc --op observe.*`, `decapod rpc --stdin` (or loopback HTTP observation RPCs), or `execute_library_rpc("observe.*")` never creates `.decapod/data/`, runs repository migrations, mutates `decapod.db-shm` reader-mark bytes, creates `decapod.db.lock`, prunes worktree config, updates agent presence, or appends `.decapod/data/traces.jsonl`. Live uncheckpointed WAL commits are read from an ephemeral private temp snapshot copy (`TempDir`) that is removed automatically when the query completes.
 
+## Recovering Managed Spec Projection Conflicts After an Accepted Merge (#2108)
+
+- **Preview before mutating**: Inside a claimed isolated worktree, run `decapod workspace reconcile --dry-run --json` (or RPC `workspace.reconcile` with `{"dry_run": true}`) after fetching the updated accepted base. Preview leaves Git objects, the index, and the working tree untouched and classifies every conflicting path by family (`managed_spec_projection`, `authored_spec_review`, `managed_spec_manifest`, `governance_lineage`, `reviewed_configuration`, `source_conflict`).
+- **Deterministic projection-only recovery**: When preview reports `status = "recoverable_projection_only"`, run `decapod workspace reconcile --apply --commit --json` (or omit `--commit` to inspect staged changes with `MERGE_HEAD` active before recording a checkpoint and committing). Recovery replays `governance_document::reconcile_merge` and `project_specs::refresh_specs_from_codebase`, retains both branches' authored prose and signed parent commits, reports each step in `completed_steps` (and failed-step context if interrupted by contention), and surfaces any post-merge `STALE_SPEC_REVIEW` / `SPEC_REVIEW_REQUIRED` obligation.
+- **Post-reconciliation completion**: Re-review affected canonical specs against the current merged bytes via `decapod govern plan review-spec`, record a checkpoint and commit `.decapod/governance.json`, and run `decapod validate` against the exact new candidate head and accepted base before publication. When preview reports `manual_resolution_required` or `RECONCILE_BASE_ADVANCED`, resolve overlapping authored text, reviewed configuration drift, or source conflicts explicitly and re-preview.
+
+## Renewing Hosted Leases Safely Without Unbound Cloud Calls (#2336)
+
+- **Bind workspace custody before renewing or heartbeating**: In `[repo].backend = "cloud"` repositories, run `decapod workspace ensure` to establish a machine-scoped local custody record before calling `decapod todo renew [--heartbeat]`. Renewing or heartbeating without a matching local custody binding immediately fails closed with `CLOUD_CUSTODY_UNBOUND` before contacting Cloud, constructing a hosted task store, or creating `.decapod/data/decapod.db`.
+- **Reproducing the boundary check**: Run `cargo test --locked --test cloud_cli_boundary -- --test-threads=1` to verify deterministic `CLOUD_CUSTODY_UNBOUND` rejection for unbound and mismatched renewals/heartbeats alongside live Cloud authentication enforcement when a compatible binding is present.
+
+## Completing Cloud Authenticator Setup and Resuming Operations (#2042)
+
+- **Interactive setup (`decapod init` / `decapod cloud login`)**: When a first-time GitHub-signed-in Cloud user hits `mfa_step_up_required` after OAuth on an authorized repository, `bootstrap_cloud_session_interactive` displays and opens the clean first-party browser handoff URL (`https://decapodlabs.ai/signup/?step=mfa&repo=<org>%2F<repo>`) without printing setup keys or QR codes, then polls within the same setup flow until the refreshed AAL2 session enrolls a DPoP device key and confirms repository read access with zero local SQLite files.
+- **Agent-triggered config-first and admin-first flows**: When `decapod todo add` or `decapod cloud <admin>` receives `mfa_step_up_required`, agents share only the validated `authorization_url` with the human, wait for browser MFA completion, run `decapod cloud login --format json` to refresh the saved session to AAL2, and repeat the exact original operation (`--operation-id <id>` for `todo add`, or the original admin command).
+- **Interactive masked 6-digit verification**: Where a terminal accepts a 6-digit MFA code (`cloud_mfa::run_interactive_mfa_step_up`), typed digits echo only as `*`, rejected or expired codes keep the prompt open, expired or unapplied challenges require explicit `'r'` retry to allocate a fresh challenge, and uncertain verification outcomes reconcile live state before any replay.
+
+## Bounded Single-Candidate Workspace GC Deferral and Safe Retry (#2281)
+
+- **Truthful overrun reporting & deferral**: When bounded `workspace_gc::reconcile_bounded` (default `1,500 ms` wall-clock budget) or `decapod workspace gc` with `max_wall_clock` runs out of planning budget on a slow candidate (including a single standalone clone or scratch directory), the controller preserves the candidate on disk and in the ledger, reports `budget_exhausted: true` with `remaining_candidates >= 1` and zero partial reclaimed bytes, and leaves the candidate recoverable on the next pass without advancing past it.
+- **Retry & unbounded operator reclamation**: Operators encountering repeated bounded deferral on a very large repository or slow forge response can run an explicit unbounded `decapod workspace gc --dry-run --json` followed by `decapod workspace gc --apply` (which retains full identity, merge authentication, custody, uniqueness, and cleanup effect-receipt verification). Note that cooperative byte traversal checks the deadline between directory entries, so an individual blocking filesystem call or already-admitted cleanup removal may still complete past the planning deadline while reporting `budget_exhausted: true`.
+
+## Recovering Unrecorded Proof Observations Without Rerunning Commands (#2196)
+
+- **Distinguish persistence failure from test failure**: When `decapod govern proof run` exits with `PROOF_OBSERVATION_UNRECORDED`, inspect the emitted `execution_verdict`, `operation_id`, `journal_event_id`, and `persistence_failure_kind` before taking action. Stale prior `proof_events` passes are automatically blocked from satisfying `govern health inspect|get` or `obligation verify` while an unreconciled execution remains in the canonical `verification` journal.
+- **Reconcile durably after clearing storage/policy faults**: Resolve the underlying SQLite lock, IO, or policy condition and run `decapod govern proof reconcile` (optionally scoped with `--operation-id <ID>`). Reconciliation replays the exact original execution observation, timestamp, actor, candidate commit, and proof definition digest into `proof_events` + `events(assurance)` with independent readback and zero command re-execution. Re-running `reconcile` is idempotent (`already_recorded`), while conflicting payloads fail closed (`PROOF_OBSERVATION_CONFLICT`).
+- **Cloud & ancillary projection boundaries**: Under `[repo].backend = "cloud"`, local `govern proof run|reconcile` refuse with `CLOUD_BACKEND_UNAVAILABLE` without touching local SQLite; hosted Cloud `CLOUD_OUTCOME_UNKNOWN` captures reconcile via read-only `get_operation` rather than blind write replay. If `govern health get` emits a `HEALTH_CACHE_PROJECTION_DEGRADED` warning, authoritative `proof_events` and obligation readiness remain unaffected.
+
+## Inspecting Bounded Evidence References and Historical Revisions (#2127)
+
+- **Compact handle discovery & bounded readback**: Agents and verifiers run `decapod observe evidence-ref --format json` (or `decapod rpc --op observe.evidence_ref --params '{}'`) to list compact logical handles (`EvidenceRefHandle`) before resolving individual evidence IDs with `--kind <kind> --subject-id <id> [--max-bytes <n>] [--include-excerpt]`. Responses stay strictly read-only (`PRAGMA query_only = ON`, `GIT_OPTIONAL_LOCKS=0`), preserve byte-identity on `.decapod/data/decapod.db` / `-wal` / `-shm`, redact tokens/paths, and never treat a reference, listing, or `response_digest` as authority or proof.
+- **Historical accepted-branch inspection**: Run `decapod observe evidence-ref --kind historical_revision --subject-id <commit-or-branch> [--expected-ref master] [--revision <pinned-sha>]` without requiring an active task or worktree to inspect immutable commit/tree identity, predecessor governance diffs (`governance_unchanged_from_predecessor`), ref advancement (`REF_ADVANCED_SUPERSEDED`), and rewritten refs (`REWRITTEN_REF_DETECTED`). Cloud/remote URIs and hosted transports report explicit `unsupported` (`cloud_support = "specified_pending_hosted_parity"`) rather than fabricating hosted parity.
+
+## Upgrading and Operating Indexed Canonical Proof-History Evaluation (#2195)
+
+- **Upgrading retained Local stores**: Migration `health.proof_events.claim_index.v001` (`sequence = 1400`) creates `idx_proof_events_claim_id ON proof_events(claim_id)` transactionally and idempotently during standard `decapod` startup migration without rewriting or dropping retained `proof_events`. If a pre-existing index named `idx_proof_events_claim_id` has the wrong key, uniqueness, or partial predicate, migration fails closed with `HEALTH_PROOF_INDEX_INVALID` and rolls back cleanly; drop the custom conflicting index and rerun migration.
+- **Interpreting bounded read-only health inspection**: `decapod govern health inspect --id <id>` and `decapod govern health list [--after <id>] [--kind <kind>] [--limit <1..64>]` run strictly read-only (`AccessMode::ReadOnly`) in one SQLite snapshot using `idx_proof_events_claim_id` without temp B-tree sorts or `health_cache` writes. Always inspect `coverage.status` (`exact_complete` vs `partial_bounded_limit`), `coverage.history_complete`, and page-level `coverage.is_global_total`: claims exceeding `4096` proof events report `ASSERTED` (`PROOF_HISTORY_LIMIT`) instead of evaluating partial history. Hosted Postgres/Dactyl index parity is coordinated separately outside Local SQLite.
+
+## Inspecting Claim Health Read-Only via CLI and RPC (#2194)
+
+- **Machine-native read-only inspection**: Run `decapod govern health inspect --id <id> [--scope <scope>]` / `decapod rpc --op health.inspect --params '{"id":"<id>"}'` or `decapod govern health list [--after <id>] [--kind <kind>] [--state <state>] [--subject <subject>] [--scope <scope>] [--limit <1..=64>]` / `decapod rpc --op health.list --params '{...}'` to evaluate current proof-derived claim health inside one read-only SQLite snapshot without touching `health_cache`, creating tables, or acquiring write custody.
+- **Interpreting inspection vs readiness**: A `STALE`, `CONTRADICTED`, or `ASSERTED` result exits `0` (RPC `success: true`, `inspection_status: "ok"`) with `verified: false` and `authoritative_readiness: false`; valid inspection data never substitutes for `decapod validate` or publication approval. Follow `next_after` when `truncated: true` (including `scan_limited: true` under `--state` filtering) to paginate deterministically without context flooding.
+
+## Running Unattended Headless Governance & Cold Escalation Resume (#2271)
+
+- **Headless invocation**: Pass global `--headless` (or `DECAPOD_HEADLESS=1`) with non-TTY stdio (`Stdio::null()` or piped `--stdin`) when running unattended workers, cron passes, or external orchestrators. Interactive TTY prompts and browser opens are disabled, and reflection/escalation outputs are forced to structured JSON.
+- **Handling exit code `42` (`decapod.headless-escalation.v1`)**: Treat exit code `42` from headless `decapod govern plan reflect`, `decapod infer orientation --reflection`, or `decapod rpc --op mentor.obligations` as a typed `human_decision` or `blocked` escalation (distinct from generic error `1` and success `0`). Surface only `subject`, `required_authority`, `human_action_required`, and immutable `decision_id` to the external human decision interface (guaranteed `contains_cli_admin_noise: false`, zero Decapod CLI commands or env var handoffs) and retain `resume_handle`.
+- **Cold-process status & resumption**: In a fresh worker process, run `decapod --headless govern plan reflect --status --task-id <id>` to verify `state` (`pending`, `resolved`, `blocked`, `stale`, `unavailable`) and `authority_arrived` / `resume_ready` without mutating repository state. Once independent authority arrives (`resume_ready: true`), submit the continuation request carrying `resume_handle.expected_token` and `resume_handle.plan_ref` evidence to transition cleanly to `proceed` (exit `0`).
+
+## Attaching & Detaching Externally Provisioned Worktrees via RPC and Native Boundary (#2270)
+
+- **RPC / Interop negotiation**: External orchestrators discover `rpc:workspace.attach` and `rpc:workspace.detach` via `decapod rpc --op interop.manifest`, verify zero guard drift via `interop.drift.check`, and bind/release custody via `decapod rpc --op workspace.attach --params '{"task_id":"<id>","external_ref":"<ref>"}'` and `decapod rpc --op workspace.detach --params '{}'`.
+- **Cooperative native boundary**: Hosts using `decapod.native-boundary.v1` invoke `decapod infer boundary --input <json>` with `boundary.kind = "workspace_attach"` or `"workspace_detach"`. Detach releases custody without deleting or mutating external worktree files and fails closed on Decapod-managed worktrees.
+
+## Operating Forge-Agnostic Validation and Self-Hosted Proof Carriers (#2272)
+
+- **Self-hosted forge readiness (Forgejo, Gitea, GitLab, bare SSH Git)**: Declare `[proof.carrier]` (`schema = "decapod.proof-carrier.v1"`, `forge`, `executor`, and `[proof.carrier.git_acceptance]`) alongside `[proof.required_profile]` (`repo.pr-readiness.v1`) and `[proof.repository_contract]` on the accepted base branch. Running plain `decapod validate --format json` establishes `publication_ready = true` under honest `delivery_tier = "git_published"` (`forge_admitted = false`) without requiring `gh`, GitHub Actions, or Buildkite, and writes `git-acceptance.json` (plus `carrier-container.json` or `carrier-proof-verified.json`) into the private evidence directory.
+- **External runner proof supply**: For `forgejo_actions`, `gitea_actions`, `gitlab_ci`, or `custom_runner` carriers, supply the runner's Ed25519-signed `CarrierProofEnvelope` from a path strictly outside the repository checkout via `--carrier-proof <FILE>`, `DECAPOD_CARRIER_PROOF_PATH`, or an accepted external `attestation_file`. Inside Forgejo Actions (`FORGEJO_ACTIONS=true`), Gitea Actions (`GITEA_ACTIONS=true`), or GitLab CI (`GITLAB_CI=true`), `decapod validate` runs bounded `ci_local` checks (`publication_ready = false`) rather than self-certifying publication readiness.
+
+## Selecting Context Projection Tiers for Small-Window and Native Runtimes (#2274)
+
+- **Compact orientation (`tier: "minimal"`)**: Constrained-context models and native host runtimes call `decapod rpc --op context.resolve --params '{"tier":"minimal","task_id":"<id>","query":"<topic>","host_administered_duties":["session_lifecycle","workspace_isolation"]}'` (and optionally `"limit": 0`) to cut serialized JSON envelope size by more than 50% while retaining accepted intent, proof hooks, constraints, knowledge, authority, mandates, and security orientation.
+- **On-demand expansion**: When a turn needs full living spec prose or broader constitutional doctrine, follow the returned `drill_down_ops` (`context.resolve` with `"tier":"standard"` / `"tier":"full"`, or `context.capsule.query`).
+
+## Recovering From Conditional Revision Conflicts (`REVISION_CONFLICT`, #2126)
+
+- **Observation-bound writes & safe reconciliation**: Pass `--expected-revision <N>` on `decapod todo {edit,comment,done,archive}` (or `expected_revision` on RPC `todo.done`) and `--expected-supersedes-id <ID>` on `decapod data knowledge add` (or `store.upsert`) whenever an operation depends on previously read state. On `REVISION_CONFLICT` (`resource_id`, `expected_revision`, `observed_revision`), zero state is mutated and no conflicting event is appended; re-read authoritative state (`decapod todo get --id <id>` / `todo.list` or `decapod data knowledge search|show` / `store.query`), verify the change still applies, and retry against the newly observed revision.
+- **Lost acknowledgements & Cloud boundary**: Pair conditional CLI writes with a stable `DECAPOD_GROUP_BROKER_REQUEST_ID` so lost-ack retries with the exact same payload return the original committed outcome idempotently without re-applying the mutation, while changed payloads fail closed (`BROKER_DEDUPE_PAYLOAD_MISMATCH`). Unvalidated Cloud `todo done --expected-revision` is explicitly refused (`CLOUD_CONDITIONAL_REVISION_UNSUPPORTED`); use `--validated` for remote custody-fenced revision binding.
+
 ## Handling Local Datastore Contention on Execution Checks, Grants & Post-CI Claim Readback (#2340)
 
 - **Diagnose and retry safely**: When concurrent Local agents hold an exclusive SQLite transaction beyond `2000ms`, `decapod govern plan check-execute`, `decapod govern plan approve`, `decapod govern policy grant`, `decapod todo work-claim`, and `decapod workspace publish` refuse without mutating state and return typed `LOCAL_STORE_READ_CONTENTION`, `AUTHORING_READ_CONTENTION`, or `local_store_contention` (`decision: "unproven"`). Wait for the concurrent transaction to clear and replay the exact readback (`decapod todo work-claim --id <id> --format json`, `decapod govern policy grant ...`, or `decapod govern plan check-execute --todo-id <id> --format json`).
@@ -27,6 +96,15 @@
 - **Inspect physical storage & amplification**: Run `decapod workspace storage --json` (or RPC `workspace.storage`) to inspect allocated physical bytes (`blocks * 512`), apparent vs shared/COW bytes, hardlink deduplication, and all nine #2035 categories without modifying repository state.
 - **Inspect and apply post-merge reclamation**: Run `decapod workspace gc --dry-run --json --legacy-plan` to preview eligible merged workspaces, finished `BuildScratch` directories, preserved safety-gated workspaces, and pre-receipt `LegacyUnverified` directories with operator review steps (no receipts are forged). Run `decapod workspace gc --apply --include-scratch [--before YYYY-MM-DD]` to execute verified reclamation with digest-bound Dactyl `0.24.0` `CleanupEffectReceipt` records and Propodus `#299` Cloud custody reconciliation.
 - **Bounded daemonless maintenance & capacity refusal triage (`#2319`)**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode. When `admit_new_workspace` refuses admission after bounded GC, inspect `gc_outcome` and `retry_disposition` in the refusal error or `diagnostics=` JSON: `retry_after_gc_budget_exhausted`, `retry_after_gc_error`, `retry_after_gc_debounced`, and `retry_after_partial_reclamation` indicate recoverable admission via retry or `decapod workspace prune`, whereas `manual_action_required` with `gc_outcome=no_eligible_work` and `gc_skipped_reasons` indicates genuinely live/protected workspaces that require merging, completion, or policy adjustment.
+
+## Linked workspace capacity
+
+Local linked checkout admission uses the task resolved from the assigned
+authoring scope as its workstream key. Newly registered checkouts carry that
+same key, so subsequent allocations for the task account for existing physical
+checkout bytes. Existing resources with no authenticated workstream association
+have no task attribution. Cloud and standalone container allocation use their
+existing custody entry points.
 
 ## Building and Auditing Documentation (`#1977`, `#1978`, `#1995`)
 
@@ -250,6 +328,13 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
+Checkout retirement preserves populated or unreadable checkout-local governance
+stores, any database sidecars, and nested managed workspaces. The collector
+checks again immediately before removal. An empty state directory, a zero-byte
+placeholder, and a verified pristine SQLite shell remain eligible when the
+checkout passes the existing ownership, integration and quiescence checks.
+Cloud retirement preserves any checkout-local database file without opening it.
+
 ## Validation and publication
 
 When source and required governance material are ready, the agent enters the
@@ -329,6 +414,18 @@ candidate commit SHA (`head_revision`), canonical tracked `tree_digest`,
   spawn. `system doctor check` warns when the shell soft limit is below `4096`, and
   `validate_open_file_limits` emits a non-blocking `RLIMIT_NOFILE_LOW` advisory when
   hard caps keep the worker below `4096`.
+- **Bounded `project-check` timeout observability and refresh preservation (#2116):**
+  The supervised `__project-check-worker` updates its ephemeral private progress
+  file via atomic temp-file rename without per-gate temp-directory `fsync`
+  (`write_ephemeral_progress_file`), keeping no-op gates near `0ms` while
+  capturing the active gate (`validate_repo_store_dogfood`,
+  `validate_project_specs_docs`, etc.) and any completed in-worker
+  `--refresh-specs` actions. When `decapod govern project-check --format json`
+  or local `decapod validate --format json` hits `VALIDATE_TIMEOUT_OR_LOCK`,
+  stdout preserves the completed `self_heal` refresh actions and exact active
+  gate with `publication_ready=false` and `report=null` while exiting nonzero
+  with the typed stderr diagnostic so automation never observes empty JSON or
+  loses track of refreshed pins/manifests.
 - **Partial and local scopes:** `GITHUB_ACTIONS=true` / `BUILDKITE=true` runs
   (`scope=ci_local`, `publication_ready=false`, `readiness=null`), `govern
   project-check` (`publication_ready=false`), and `validate --snapshot-prepare`
@@ -612,8 +709,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `90895369acedfe9f125e00a409993c5bad9e124e2a400dbd8cff8067b38e85a6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (306 files), `tests/` (321 files)
+- Repository signal fingerprint: `bf17fcf0c76ced81ba8675873728ecfaa92539691e9a8f76f56a63197b3437d1`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -707,3 +804,9 @@ checkout remains available for recovery.
 Reclamation depends on Git reading the selected checkout's own repository
 and index. Inherited Git overrides preserve all resources until collection
 can inspect the checkout directly.
+
+### Long-validation session renewal and post-expiry recovery (#2083)
+
+- Operators and agents running long validations or concurrent Local worktrees inspect `usable_horizon` (`decapod workspace diagnose --json`, `decapod todo claim`, `decapod todo renew --heartbeat`) and run `decapod session renew` before expiry to extend checkout session TTL without rotating task `lease_generation` or `revision`.
+- `src/decapod/lib.rs::verify_local_session_before_archive` rechecks checkout session authority and triggers scoped `cleanup_expired_sessions` before `core::validation_history::finish_archive` can persist a completion record. If a checkout session expires or is revoked mid-validation, archival refuses with `VALIDATION_HISTORY_PERSIST_FAILED` / `TASK_LEASE_EXPIRED_OR_RELEASED` while preserving `proof_ready`, worktree commits, and active peer-worktree claims.
+- Recovery after session expiry follows the documented path in `docs/agent/error-recovery.md`: re-establish the session (`decapod session acquire`), reclaim task custody (`decapod todo claim --id <task-id>`), and revalidate the exact candidate commit and accepted base under current custody before publication.

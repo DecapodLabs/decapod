@@ -1128,6 +1128,11 @@
       "id": "account-copy",
       "summary": "Align Darkmatter setup messages, fixtures and generated CLI contracts",
       "input_digest": "sha256:376c34912e0a2ef8b369ec3a8330da38789e0fef186d9c1cfbf1af42d3275ff3"
+    },
+    {
+      "id": "cp-merge-master-584888b5c-2397",
+      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2397",
+      "input_digest": "sha256:70251e5d3f386e48c5ad96a87d679fc19d9eb057c5f04066dc72549dc78b9768"
     }
   ],
   "intents": {

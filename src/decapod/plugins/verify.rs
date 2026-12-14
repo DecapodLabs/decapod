@@ -9,6 +9,7 @@ use crate::core::store::Store;
 use crate::core::todo;
 use crate::core::validation_epoch::{ValidationEpochMetadata, active_validation_epoch};
 use crate::core::validation_history::{self, HistoricalValidationProof, IntegrationWitness};
+use crate::core::validation_runtime::ReadinessGate;
 use crate::core::workspace;
 use crate::plugins::federation;
 use clap::{Parser, Subcommand};
@@ -546,6 +547,14 @@ const SAFE_BLOCKER_LABELS: &[&str] = &[
     "PARTIAL_NATIVE_PROOF",
     "SOURCE_CHANGED_DURING_NATIVE_SLICE",
     "ACCEPTED_BASE_NOT_ANCESTOR",
+    "REFLEXIVE_REFERENCE_MISSING",
+    "REFLEXIVE_SELF_AUTHORED_PROOF_SUBSTITUTION",
+    "REFLEXIVE_WEAKENED_CRITERIA",
+    "REFLEXIVE_PROVENANCE_MISMATCH",
+    "REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED",
+    "REFLEXIVE_STALE_OR_REPLAYED_EVIDENCE",
+    "REFLEXIVE_VERIFIER_SELECTION_MANIPULATION",
+    "REFLEXIVE_IN_FLIGHT_SELF_PROMOTION",
     "STALE_ACCEPTED_BASE",
     "MISSING_PROOF_SOURCE",
     "BUILDKITE_SOURCE_CUSTODY_BLOCKED",
@@ -858,6 +867,27 @@ const SAFE_BLOCKER_LABELS: &[&str] = &[
     "READINESS_BLOCKED",
 ];
 
+// These identify a structured blocker in the same readiness report. Free-form
+// child messages and subprocess output cannot supply one of these gate labels.
+const SAFE_READINESS_GATE_LABELS: &[&str] = &[
+    ReadinessGate::Invocation.code(),
+    ReadinessGate::ProjectConfiguration.code(),
+    ReadinessGate::PublicationPrerequisites.code(),
+    ReadinessGate::RepositoryIdentity.code(),
+    ReadinessGate::TaskHistory.code(),
+    ReadinessGate::ProjectPrerequisites.code(),
+    ReadinessGate::SourceIdentity.code(),
+    ReadinessGate::AcceptedTarget.code(),
+    ReadinessGate::PublicationPrivacy.code(),
+    ReadinessGate::AdapterSelection.code(),
+    ReadinessGate::ProofPlanning.code(),
+    ReadinessGate::EvidenceStorage.code(),
+    ReadinessGate::ProofExecution.code(),
+    ReadinessGate::ProofRecheck.code(),
+    ReadinessGate::ReadinessAssessment.code(),
+    ReadinessGate::Finalization.code(),
+];
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct SafeValidationDiagnostic {
     stage: Option<&'static str>,
@@ -1088,9 +1118,12 @@ fn strip_error_wrappers(mut current: &str) -> &str {
 }
 
 /// Return true for non-fatal advisory notices emitted to stderr so advisory
-/// prose (such as `VALIDATION_LEASE_TTL_LOW`) is never mistaken for a failure.
+/// prose (such as `VALIDATION_LEASE_TTL_LOW` or `VALIDATION_SESSION_TTL_LOW`)
+/// is never mistaken for a failure.
 fn is_non_blocking_advisory_line(line: &str) -> bool {
-    line.trim_start().starts_with("VALIDATION_LEASE_TTL_LOW:")
+    let trimmed = line.trim_start();
+    trimmed.starts_with("VALIDATION_LEASE_TTL_LOW:")
+        || trimmed.starts_with("VALIDATION_SESSION_TTL_LOW:")
 }
 
 /// Extract canonical labels from bounded structured stderr lines while ignoring
@@ -1379,6 +1412,15 @@ fn extract_from_validation_json(
                     && let Some(label) = canonical_safe_label(code)
                 {
                     push_unique_label(&mut labels, label);
+                    if label == "READINESS_BLOCKED"
+                        && let Some(gate) = blocker_obj.get("failure_gate").and_then(|v| v.as_str())
+                        && let Some(gate_label) = SAFE_READINESS_GATE_LABELS
+                            .iter()
+                            .copied()
+                            .find(|candidate| *candidate == gate)
+                    {
+                        push_unique_label(&mut labels, gate_label);
+                    }
                 }
             }
         }
@@ -1428,6 +1470,14 @@ fn build_safe_validation_diagnostic(
     scope: Option<&'static str>,
     mut labels: Vec<&'static str>,
 ) -> SafeValidationDiagnostic {
+    // The gate labels are fallback context. Existing precise child labels
+    // remain the primary report when the failing prerequisite emits one.
+    if labels
+        .iter()
+        .any(|label| !SAFE_READINESS_GATE_LABELS.contains(label) && label_priority(label) == 0)
+    {
+        labels.retain(|label| !SAFE_READINESS_GATE_LABELS.contains(label));
+    }
     labels.sort_by_key(|label| label_priority(label));
 
     let header = format_diagnostic_header(stage, scope);
@@ -2870,7 +2920,7 @@ fn missing_artifacts_remediation(store_root: &Path, todo_id: &str, prefix: &str)
         )
     } else {
         format!(
-            "{prefix} Remediation: capture proof with `decapod qa verify regen {todo_id}` or `decapod qa verify recover --artifact {todo_id}=<current-file>` (or `decapod todo done {todo_id} --validated --commit <sha>` if a historical validation commit exists)."
+            "{prefix} Remediation: capture proof with `decapod qa verify regen {todo_id}` or `decapod qa verify recover --artifact {todo_id}=<current-file>`."
         )
     }
 }

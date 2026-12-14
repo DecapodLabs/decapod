@@ -43,6 +43,25 @@ pub struct TrajectoryCheck {
     pub status: TrajectoryCheckStatus,
 }
 
+/// Explicit coverage and non-coverage disclosure for an executed trajectory check (#2036).
+/// Prevents narrow/partial green checks from masquerading as full completion proof by
+/// separating what a check supports, what material obligations or environmental assumptions
+/// it does not establish, and what properties are explicitly out-of-scope.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct TrajectoryCheckDisclosure {
+    pub check_name: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supports: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub does_not_establish: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub environmental_assumptions: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub out_of_scope: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_producer: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum TrajectoryProofStatus {
@@ -217,6 +236,9 @@ pub struct TrajectoryArtifact {
     /// Dependency-bound proof records tracked for invalidation across revisions/observations (#2146).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dependent_proofs: Vec<crate::core::obligation_ledger::DependentProofRecord>,
+    /// Per-check coverage, non-coverage, and environmental-assumption disclosures (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub check_disclosures: Vec<TrajectoryCheckDisclosure>,
 }
 
 #[derive(Debug, Default)]
@@ -235,6 +257,7 @@ pub struct TrajectoryUpdate {
     pub tool_calls: Vec<String>,
     pub loops: Vec<TrajectoryLoop>,
     pub checks: Vec<TrajectoryCheck>,
+    pub check_disclosures: Vec<TrajectoryCheckDisclosure>,
     pub evidence: Vec<String>,
     pub shortcut_risk_signals: Vec<String>,
     pub unresolved_assumptions: Vec<String>,
@@ -262,6 +285,21 @@ impl TrajectoryArtifact {
         }
         out.checks.sort();
         out.checks.dedup_by(|left, right| left.name == right.name);
+        for disclosure in &mut out.check_disclosures {
+            for list in [
+                &mut disclosure.supports,
+                &mut disclosure.does_not_establish,
+                &mut disclosure.environmental_assumptions,
+                &mut disclosure.out_of_scope,
+            ] {
+                list.sort();
+                list.dedup();
+            }
+        }
+        out.check_disclosures
+            .sort_by(|left, right| left.check_name.cmp(&right.check_name));
+        out.check_disclosures
+            .dedup_by(|left, right| left.check_name == right.check_name);
         for loop_record in &mut out.loops {
             loop_record.tool_calls.sort();
             loop_record.tool_calls.dedup();
@@ -537,6 +575,7 @@ pub(crate) fn fresh_trajectory(
         execution_checkpoints: Vec::new(),
         defect_dispositions: Vec::new(),
         dependent_proofs: Vec::new(),
+        check_disclosures: Vec::new(),
     };
     let written = artifact
         .with_recomputed_hash()
@@ -837,6 +876,12 @@ pub fn record_trajectory(
                 .retain(|existing| existing.name != check.name);
         }
         artifact.checks.extend(update.checks);
+        for disclosure in &update.check_disclosures {
+            artifact
+                .check_disclosures
+                .retain(|existing| existing.check_name != disclosure.check_name);
+        }
+        artifact.check_disclosures.extend(update.check_disclosures);
         artifact.evidence.extend(update.evidence);
         artifact
             .shortcut_risk_signals

@@ -8,8 +8,10 @@
 //! `read_only = true` and `authoritative = false`, never mutates repository or
 //! SQLite state, and preserves unknown/stale/not_proven uncertainty explicitly.
 
+pub mod evidence_ref;
 pub mod pr_manifest;
 pub mod provenance;
+pub mod qualification;
 pub mod server;
 pub mod snapshot;
 pub mod specs;
@@ -19,6 +21,13 @@ pub mod timeline;
 pub mod validation_plan;
 pub mod workspace;
 
+pub use evidence_ref::{
+    ByteAccounting, DEFAULT_CATALOG_LIMIT, DEFAULT_MAX_REF_BYTES, EVIDENCE_REF_SCHEMA_VERSION,
+    EvidenceApplicability, EvidenceRefAuthorityContext, EvidenceRefHandle, EvidenceRefKind,
+    EvidenceRefProjection, EvidenceRefQuery, EvidenceRefRequest, EvidenceResolutionStatus,
+    HARD_CATALOG_LIMIT, HARD_MAX_BATCH_REFS, HARD_MAX_REF_BYTES, HistoricalRevisionDetails,
+    ResolvedEvidenceRef, project_evidence_ref, render_evidence_ref_human,
+};
 pub use pr_manifest::{
     PrCorrespondenceReport, PrCorrespondenceState, PrDriftFlag, PrManifestProjection,
     PrManifestQuery, ProspectivePrManifest, PublishedPrInput, PublishedPrRecord,
@@ -28,6 +37,16 @@ pub use provenance::{
     ConsultationResponseMetadata, ContextProvenanceProjection, ContextProvenanceQuery,
     IntentProvenanceSummary, ProvenancePagination, RedactedConsultationRecord,
     project_context_provenance, redact_provenance_text,
+};
+pub use qualification::{
+    ApprovalDisposition, AuthorityEvidenceClass, BoundedCoverage, CompletionDisposition,
+    CurrentApplicability, DiagnosticCategory, EndpointSemantics, EvidenceDispositions,
+    ExactReceiptBinding, HistoricalValidity, OBSERVE_QUALIFICATION_SCHEMA_VERSION,
+    ObservationCapabilityEntry, ObservationCapabilityMatrix, PassResultDisposition,
+    ProofDisposition, PublicationDisposition, SUPPORTED_OBSERVE_SCHEMA_VERSIONS, ScopedEntityRef,
+    TotalsSemantics, TypedObservationDiagnostic, TypedRelationshipEdge,
+    build_observation_capability_matrix, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
 };
 pub use server::{
     ALLOWLISTED_OBSERVE_RPC_OPS, ObserveServeOptions, ReadProjectionAccessPolicy,
@@ -71,10 +90,11 @@ pub use timeline::{
 };
 pub use validation_plan::{
     ApplicableRuleProjection, CandidateIdentity, ConstraintConsistencyReport,
-    ConstraintContradiction, ConstraintRelation, ConstraintRelationKind, EvidenceFreshness,
+    ConstraintContradiction, ConstraintRelation, ConstraintRelationKind,
+    DetectorCoverageProjection, EvidenceFreshness, ExecutedCheckCoverageDisclosure,
     JointCheckProjection, JointCheckSpec, OverallReadinessVerdict, PlannedCheckProjection,
     RequirementCoverageEntry, ValidationPlanProjection, ValidationPlanQuery,
-    evaluate_constraint_relations, project_validation_plan,
+    evaluate_constraint_relations, project_validation_plan, project_validation_plan_with_detectors,
 };
 pub use workspace::{
     ClaimedEffectRecord, FleetObservabilitySummary, StatusAuthorityClass, WorkspaceEvolutionRecord,
@@ -132,7 +152,7 @@ pub fn render_timeline_human(proj: &ActivityTimelineProjection) -> String {
 
 pub fn render_validation_plan_human(proj: &ValidationPlanProjection) -> String {
     format!(
-        "Decapod Validation Plan ({})\n  snapshot_id: {} (consistent={})\n  overall_readiness: {:?} | semantic_assurance: {} | dirty={}\n  rules: {} | requirements: {} | local_checks: {} | joint_checks: {} | relation_consistency: {}\n  blockers: {}\n",
+        "Decapod Validation Plan ({})\n  snapshot_id: {} (consistent={})\n  overall_readiness: {:?} | semantic_assurance: {} | dirty={}\n  rules: {} | requirements: {} | local_checks: {} | joint_checks: {} | relation_consistency: {}\n  open_challenges: {} | mandatory_uncovered: {} | out_of_scope: {} | env_assumptions_unverified: {}\n  blockers: {}\n",
         proj.schema_version,
         proj.snapshot.snapshot_id,
         proj.snapshot.consistency.consistent,
@@ -144,6 +164,10 @@ pub fn render_validation_plan_human(proj: &ValidationPlanProjection) -> String {
         proj.local_checks.len(),
         proj.joint_integration_checks.len(),
         proj.relation_consistency.status,
+        proj.open_claim_challenges.len(),
+        proj.mandatory_uncovered_obligations.len(),
+        proj.explicitly_out_of_scope_properties.len(),
+        proj.environmental_assumptions_unverified.len(),
         if proj.blockers.is_empty() {
             "none".to_string()
         } else {
