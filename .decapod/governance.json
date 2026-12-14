@@ -1404,6 +1404,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2035-reserve-reviews-584888b5c",
+      "summary": "Bind canonical spec reviews against 584888b5c for #2035-reserve",
+      "input_digest": "sha256:d8cb0839ed79728033e57e67bff53b3cc70fddbda0b5ab0cfaadb830ce6fc0ff",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1490,36 +1498,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The reserve check uses the existing synchronous native process owner. Public CLI, RPC, proof types, custody and workspace isolation contracts remain unchanged.",
-          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
-          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+          "reason": "Re-bound ARCHITECTURE.md against 584888b5c for #2035-reserve.",
+          "reviewed_code_fingerprint": "d4de53decd668d0c7d1289e234b261097572f038a392249295faf16752007ee1",
+          "reviewed_diff_fingerprint": "aaddf75653d3d5bfa0648eda3c3cf89c0c20e2d57e77533694c9d257e4a63234",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The reserve check uses the existing synchronous native process owner. Public CLI, RPC, proof types, custody and workspace isolation contracts remain unchanged.",
-          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
-          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "Re-bound INTERFACES.md against 584888b5c for #2035-reserve.",
+          "reviewed_code_fingerprint": "d4de53decd668d0c7d1289e234b261097572f038a392249295faf16752007ee1",
+          "reviewed_diff_fingerprint": "aaddf75653d3d5bfa0648eda3c3cf89c0c20e2d57e77533694c9d257e4a63234",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document accepted authority, the default reserve, and the owned worker termination behavior.",
-          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
-          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
-          "spec_material_hash": "dffb00962087ebd7164e320c400f94320b60b89a42accfc2e036d980a2df061c"
+          "reason": "Re-bound OPERATIONS.md against 584888b5c for #2035-reserve.",
+          "reviewed_code_fingerprint": "d4de53decd668d0c7d1289e234b261097572f038a392249295faf16752007ee1",
+          "reviewed_diff_fingerprint": "aaddf75653d3d5bfa0648eda3c3cf89c0c20e2d57e77533694c9d257e4a63234",
+          "spec_material_hash": "f2cf502fa733db3afe797939fca3bf1f613ea3d2b96a87a6c0aa9d72f0850a7f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The reserve check uses the existing synchronous native process owner. Public CLI, RPC, proof types, custody and workspace isolation contracts remain unchanged.",
-          "reviewed_code_fingerprint": "b225ea9a472c39396a8a52edb0139cf19c83bedfc21ece79da559020b6f75ee9",
-          "reviewed_diff_fingerprint": "01f445053178801ce4ac2cbdb7f15f66bd6be222f5bad59d4ecb3dd901e2a4b9",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Re-bound SECURITY.md against 584888b5c for #2035-reserve.",
+          "reviewed_code_fingerprint": "d4de53decd668d0c7d1289e234b261097572f038a392249295faf16752007ee1",
+          "reviewed_diff_fingerprint": "aaddf75653d3d5bfa0648eda3c3cf89c0c20e2d57e77533694c9d257e4a63234",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1530,7 +1538,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796819326Z"
+      "updated_at": "1797254432Z"
     },
     "trajectory": {
       "active_boundaries": [
