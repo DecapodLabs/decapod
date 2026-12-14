@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:validate-single-cloud-classification-2136": {
+      "statement": "Reusing validate_all's precomputed is_cloud_backend across all 13 local validation gates eliminates redundant per-gate DbBroker::is_cloud() git subprocess spawns while preserving identical Local/Cloud gate execution, Cloud zero-SQLite isolation, and all production timeout and validate_termination assertions.",
+      "falsifier": "Any failure in Tests (core), Tests (cli), Tests (Rust library), validate_termination, or Cloud zero-SQLite isolation tests, or any regression in Cloud backend skipping of Local SQLite gates.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/validate.rs",
+        "tests/validate_termination.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2136-init",
@@ -1398,6 +1409,14 @@
       "input_digest": "sha256:acff997e410fc3dcf4588d60daec7b4f9d68e804653734cf6e6da663c88a342c",
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
+      ]
+    },
+    {
+      "id": "cp-2136-specs-refresh",
+      "summary": "Refresh v0.192.0 managed specs projections and manifest after #2136/#1400 validate.rs latency fix",
+      "input_digest": "sha256:8fb155bb546f154580d289acff577f625bd1c36597919099121d9f96b0de8aa5",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
       ]
     }
   ],
