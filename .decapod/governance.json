@@ -1463,6 +1463,14 @@
       "proof_refs": [
         "docs/book/src/reference/cloud-projects.md"
       ]
+    },
+    {
+      "id": "cp-2393-docs-propodus",
+      "summary": "docs(book): link Darkmatter canonical destination in propodus reference (#2393)",
+      "input_digest": "sha256:a6f989afd89f531accc372472a4d967148475a968edf56d8b513e55f507bc0b8",
+      "proof_refs": [
+        "docs/book/src/reference/propodus.md"
+      ]
     }
   ],
   "intents": {
