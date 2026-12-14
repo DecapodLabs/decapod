@@ -1395,6 +1395,11 @@
       "id": "cp-todo-reclaim-intent-and-ttl-hint",
       "summary": "Preserve intent_anchor on same-owner re-claim and clarify VALIDATION_LEASE_TTL_LOW advisory (#2390)",
       "input_digest": "sha256:291a3d8cd61a40e6ca602cb3322931da54e84bbb8f12f1b69c07e0bf25560f72"
+    },
+    {
+      "id": "cp-test-task-journal-2390",
+      "summary": "Add task journal historical binding tests for same-owner expired re-claim and negative controls (#2390)",
+      "input_digest": "sha256:e8fad2a1cc57c420956c2c098f35607f1377f21212a8ce144a37847cfa76e453"
     }
   ],
   "intents": {
