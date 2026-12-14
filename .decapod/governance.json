@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile.rs"
       ]
+    },
+    {
+      "id": "cp-2064-readiness-profile-tests",
+      "summary": "Add unit test verifying path-bound admission and check-plan preservation for ATTEMPT_SCOPED_WORKFLOW_DIGEST (#2064, #2071)",
+      "input_digest": "sha256:2724498928409245b793e359a521f1d61868e2c4e920adda0eb9549ddead340e",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {
