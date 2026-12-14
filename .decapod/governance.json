@@ -1535,6 +1535,14 @@
       "proof_refs": [
         "tests/unit/core/propodus_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2393-test-doc-alignment",
+      "summary": "test(docs): enforce canonical Darkmatter links and forbid retired pricing/signup/admin routes in doc_alignment (#2393)",
+      "input_digest": "sha256:e92863a5437f8f814839e9f93af3af2d85f4b6f7a42e91116d862ee0201d0c0b",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
