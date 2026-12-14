@@ -1403,6 +1403,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2168-reviews-584888b5c",
+      "summary": "Bind canonical spec reviews against 584888b5c for #2168",
+      "input_digest": "sha256:bd2718696dc6726050f937fa6c37846135e2b2e234e2b1ebe95d3aca80d134c0",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1611,36 +1619,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing collector reads the same v1 service contract and requires exact custody evidence before deleting a checkout. The source interfaces and runtime isolation contract remain stable.",
-          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
-          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+          "reason": "Re-bound ARCHITECTURE.md against 584888b5c for #2168.",
+          "reviewed_code_fingerprint": "2715ce27faa39a8cf5118f015ea366673a47e5316009218854cd11b6a765e431",
+          "reviewed_diff_fingerprint": "9ce6d2cd7e7968f6ff10d6aab6129c3b027aed7a0d2f5d71d20686ecc70ef67a",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing collector reads the same v1 service contract and requires exact custody evidence before deleting a checkout. The source interfaces and runtime isolation contract remain stable.",
-          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
-          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "Re-bound INTERFACES.md against 584888b5c for #2168.",
+          "reviewed_code_fingerprint": "2715ce27faa39a8cf5118f015ea366673a47e5316009218854cd11b6a765e431",
+          "reviewed_diff_fingerprint": "9ce6d2cd7e7968f6ff10d6aab6129c3b027aed7a0d2f5d71d20686ecc70ef67a",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document generation-specific hosted retirement and preservation when custody is unreadable.",
-          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
-          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
-          "spec_material_hash": "a946d9a52c55d47990eb89d5b7aca37b2facada240ecbcd8813138f414ea7530"
+          "reason": "Re-bound OPERATIONS.md against 584888b5c for #2168.",
+          "reviewed_code_fingerprint": "2715ce27faa39a8cf5118f015ea366673a47e5316009218854cd11b6a765e431",
+          "reviewed_diff_fingerprint": "9ce6d2cd7e7968f6ff10d6aab6129c3b027aed7a0d2f5d71d20686ecc70ef67a",
+          "spec_material_hash": "384c415c6f1050d53d49cb5ff49788e39b85b00723ec66a89edbaddf6e8cc240"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing collector reads the same v1 service contract and requires exact custody evidence before deleting a checkout. The source interfaces and runtime isolation contract remain stable.",
-          "reviewed_code_fingerprint": "d3eb794e0f5c2911d11b6965e348dc761e66d91476c412b74e0c0ca149117893",
-          "reviewed_diff_fingerprint": "0f077c12204f3bbb17433b8f03427be4e17a34beabe0a3ac5f170bed7f630228",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Re-bound SECURITY.md against 584888b5c for #2168.",
+          "reviewed_code_fingerprint": "2715ce27faa39a8cf5118f015ea366673a47e5316009218854cd11b6a765e431",
+          "reviewed_diff_fingerprint": "9ce6d2cd7e7968f6ff10d6aab6129c3b027aed7a0d2f5d71d20686ecc70ef67a",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1651,7 +1659,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796822131Z"
+      "updated_at": "1797254490Z"
     },
     "trajectory": {
       "active_boundaries": [
