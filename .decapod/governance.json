@@ -1455,6 +1455,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "cp-2394-arch-spec",
+      "summary": "Document source-led provenance read-only architecture in ARCHITECTURE.md (#2394)",
+      "input_digest": "sha256:f041076f860013729e48d1ce296d0ee6d54e4f71ff5e4cb887a2e4903ad6681f",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
