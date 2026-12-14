@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/plugins/aptitude.rs"
       ]
+    },
+    {
+      "id": "cp-2045-spec-arch",
+      "summary": "Document correction-derived team conventions, authority tiers, and host-parity guidance in ARCHITECTURE.md (#2045)",
+      "input_digest": "sha256:98033b47d49b3d77cc3c5a322cad01a8f33c89318e72e5e1325b962fd0eb099c",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
