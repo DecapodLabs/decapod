@@ -1442,6 +1442,11 @@
       "id": "cp-2159-specs-refresh-v2",
       "summary": "Refresh managed spec projections after rustfmt fixes (#2159)",
       "input_digest": "sha256:0ab42311d7e8d29b186a357fbd639fc1a835e91866deaa6441ac0769e1342a5b"
+    },
+    {
+      "id": "cp-2159-spec-reviews-v2",
+      "summary": "Re-bind canonical spec reviews after rustfmt fixes (#2159)",
+      "input_digest": "sha256:2ce6672a9b62d077e969ef98e3dba1823dbdab9eff93f171ee4cee061a0cdb40"
     }
   ],
   "intents": {
@@ -1485,33 +1490,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary change; core::gnu_libc_floor is a self-contained release metadata verifier.",
-          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
-          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "reason": "Formatting-only fixes in gnu_libc_floor.rs and readiness_profile/tests.rs.",
+          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
+          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
           "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI/RPC command surface change for #2159.",
-          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
-          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "reason": "Formatting-only fixes.",
+          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
+          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented Debian 12 GLIBC_2.36 compatibility floor, older-distro fallback, and Step-1 release.yml digest admission for #2159.",
-          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
-          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "reason": "OPERATIONS.md reflects Debian 12 GLIBC_2.36 floor and Step-1 release.yml admission for #2159.",
+          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
+          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
           "spec_material_hash": "3194226f538ef9c1e25b23522174f874d13a705def6168bb00dd910613e4b8f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fail-closed floor verification and pinned workflow digest coupling preserved.",
-          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
-          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "reason": "Formatting-only fixes; security boundary unchanged.",
+          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
+          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1523,7 +1528,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797276352Z"
+      "updated_at": "1797291430Z"
     },
     "trajectory": {
       "active_boundaries": [
