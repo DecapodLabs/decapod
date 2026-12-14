@@ -1647,3 +1647,499 @@ pub fn run_decide_cli(store: &Store, cli: DecideCli) -> Result<(), error::Decapo
 
     Ok(())
 }
+
+// ============================================================================
+// Material Delegated Decision Accounting & Supersession Lineage (#2053)
+//
+// Built directly on top of the existing `sessions` and `decisions` SQLite
+// tables via `record_decision` and `list_decisions` (zero new tables or stores).
+// Routine edits remain in Git; consequential delegated choices preserve
+// alternatives, concise rationale, explicit provenance class
+// (`observed | inferred | unknown`), falsifier/evidence, disposition,
+// bounded reversible scope checks, proposal-only predicted follow-ups, and
+// immutable supersession lineage across agent handoffs.
+// ============================================================================
+
+pub const MATERIAL_DECISION_SCHEMA_VERSION: &str = "decapod.material-decision.v1";
+pub const MATERIAL_DECISION_MARKER: &str = "<!-- decapod:material-decision:v1 -->\n";
+pub const MAX_MATERIAL_DECISION_BYTES: usize = 3_584;
+
+/// Explicit epistemic provenance for a delegated decision or assumption (#2053).
+/// Never collapses `inferred` or `unknown` into `observed`.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum DecisionProvenanceClass {
+    Observed,
+    Inferred,
+    Unknown,
+}
+
+/// Actual disposition of a material delegated choice (#2053).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MaterialDecisionDisposition {
+    /// Accepted choice aligned with current intent and scope.
+    Accepted,
+    /// Bounded, reversible alternative allowed ONLY within accepted scope.
+    BoundedReversibleAlternative,
+    /// Explicitly superseded by a successor decision in the same lineage.
+    Superseded,
+    /// Explicitly abandoned (preserved as history; never confers proof or authority).
+    Abandoned,
+    /// Deferred proposal only; not yet enacted.
+    DeferredProposal,
+}
+
+/// Explicit assumption carried across agent handoffs until verified or refuted.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionAssumption {
+    pub statement: String,
+    pub provenance_class: DecisionProvenanceClass,
+    pub verified: bool,
+    pub falsifier: String,
+}
+
+/// Structured material decision payload persisted inside the existing `decisions.rationale`
+/// column via `record_decision`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MaterialDecisionAccount {
+    pub schema_version: String,
+    pub concise_rationale: String,
+    pub alternatives_considered: Vec<String>,
+    pub provenance_class: DecisionProvenanceClass,
+    pub falsifier_or_evidence: String,
+    pub disposition: MaterialDecisionDisposition,
+    pub within_accepted_scope: bool,
+    pub reversible_within_accepted_scope: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_decision_id: Option<String>,
+    #[serde(default)]
+    pub assumptions: Vec<DecisionAssumption>,
+    #[serde(default)]
+    pub predicted_followups: Vec<String>,
+    /// Always `true`: predicted follow-ups are proposals only and never auto-authorized.
+    pub followups_are_proposals_only: bool,
+}
+
+/// One materialized decision record paired with its parsed structured accounting.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MaterialDecisionRecord {
+    pub decision_id: String,
+    pub session_id: String,
+    pub question_id: String,
+    pub chosen_value: String,
+    pub actor: String,
+    pub created_at: String,
+    pub superseded_by: Option<String>,
+    pub effective_disposition: MaterialDecisionDisposition,
+    pub account: MaterialDecisionAccount,
+}
+
+/// Reconstructed material decision lineage for cold-resume / agent handoff (#2053).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct MaterialDecisionHandoffLineage {
+    pub schema_version: String,
+    pub session_id: String,
+    pub active_decisions: Vec<MaterialDecisionRecord>,
+    pub historical_superseded_or_abandoned: Vec<MaterialDecisionRecord>,
+    pub unresolved_assumptions: Vec<DecisionAssumption>,
+    pub proposal_only_followups: Vec<String>,
+    /// Always `false`: predicted follow-ups are never automatically authorized.
+    pub followups_auto_authorized: bool,
+}
+
+fn validate_material_decision_account(
+    account: &MaterialDecisionAccount,
+) -> Result<String, error::DecapodError> {
+    if account.schema_version != MATERIAL_DECISION_SCHEMA_VERSION {
+        return Err(error::DecapodError::ValidationError(format!(
+            "MATERIAL_DECISION_SCHEMA_UNSUPPORTED: expected '{MATERIAL_DECISION_SCHEMA_VERSION}', got '{}'",
+            account.schema_version
+        )));
+    }
+    if account.concise_rationale.trim().is_empty()
+        || account.falsifier_or_evidence.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "MATERIAL_DECISION_FIELDS_REQUIRED: concise_rationale and falsifier_or_evidence are required"
+                .into(),
+        ));
+    }
+    if account.alternatives_considered.is_empty()
+        || account
+            .alternatives_considered
+            .iter()
+            .any(|a| a.trim().is_empty())
+    {
+        return Err(error::DecapodError::ValidationError(
+            "MATERIAL_DECISION_ALTERNATIVES_REQUIRED: consequential decisions must record at least one considered alternative"
+                .into(),
+        ));
+    }
+    if !account.followups_are_proposals_only {
+        return Err(error::DecapodError::ValidationError(
+            "MATERIAL_DECISION_AUTO_FOLLOWUP_DENIED: predicted follow-ups must remain proposals only (followups_are_proposals_only=true)"
+                .into(),
+        ));
+    }
+    if account.disposition == MaterialDecisionDisposition::BoundedReversibleAlternative
+        && (!account.within_accepted_scope || !account.reversible_within_accepted_scope)
+    {
+        return Err(error::DecapodError::ValidationError(
+            "MATERIAL_DECISION_OUT_OF_SCOPE_OR_IRREVERSIBLE: a bounded reversible alternative is allowed only when within_accepted_scope=true and reversible_within_accepted_scope=true"
+                .into(),
+        ));
+    }
+    if !account.within_accepted_scope
+        && matches!(
+            account.disposition,
+            MaterialDecisionDisposition::Accepted
+                | MaterialDecisionDisposition::BoundedReversibleAlternative
+        )
+    {
+        return Err(error::DecapodError::ValidationError(
+            "MATERIAL_DECISION_SCOPE_DEVIATION_DENIED: out-of-scope decisions cannot be enacted autonomously; record as deferred_proposal or escalate"
+                .into(),
+        ));
+    }
+    for assumption in &account.assumptions {
+        if assumption.statement.trim().is_empty() || assumption.falsifier.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError(
+                "MATERIAL_DECISION_ASSUMPTION_INCOMPLETE: every assumption requires statement and falsifier"
+                    .into(),
+            ));
+        }
+        if assumption.verified && assumption.provenance_class == DecisionProvenanceClass::Unknown {
+            return Err(error::DecapodError::ValidationError(
+                "MATERIAL_DECISION_PROVENANCE_CONTRADICTION: an assumption with provenance_class=unknown cannot be marked verified=true"
+                    .into(),
+            ));
+        }
+    }
+
+    let serialized = serde_json::to_string(account).map_err(|e| {
+        error::DecapodError::ValidationError(format!("failed to serialize material decision: {e}"))
+    })?;
+    if serialized.len() > MAX_MATERIAL_DECISION_BYTES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "MATERIAL_DECISION_BUDGET_EXCEEDED: serialized payload ({} bytes) exceeds {} byte concise limit",
+            serialized.len(),
+            MAX_MATERIAL_DECISION_BYTES
+        )));
+    }
+    Ok(format!("{MATERIAL_DECISION_MARKER}{serialized}"))
+}
+
+/// Parse a [`MaterialDecisionAccount`] from an existing [`Decision`].
+pub fn parse_material_decision(decision: &Decision) -> Option<MaterialDecisionAccount> {
+    let raw = decision.rationale.strip_prefix(MATERIAL_DECISION_MARKER)?;
+    serde_json::from_str::<MaterialDecisionAccount>(raw).ok()
+}
+
+/// Record a consequential delegated decision with explicit provenance, alternatives,
+/// falsifier/evidence, scope reversibility checks, and optional supersession link (#2053).
+pub fn record_material_decision(
+    store: &Store,
+    session_id: &str,
+    question_id: &str,
+    value: &str,
+    actor: &str,
+    account: &MaterialDecisionAccount,
+) -> Result<Decision, error::DecapodError> {
+    let encoded_rationale = validate_material_decision_account(account)?;
+    if let Some(ref prev_id) = account.supersedes_decision_id {
+        let prev = get_decision(store, prev_id)?;
+        if prev.session_id != session_id {
+            return Err(error::DecapodError::ValidationError(format!(
+                "MATERIAL_DECISION_CROSS_SESSION_SUPERSESSION_DENIED: decision '{prev_id}' belongs to session '{}', not '{session_id}'",
+                prev.session_id
+            )));
+        }
+    }
+    record_decision(
+        store,
+        session_id,
+        question_id,
+        value,
+        &encoded_rationale,
+        actor,
+    )
+}
+
+/// Reconstruct active material decisions, immutable superseded/abandoned history,
+/// unresolved assumptions, and proposal-only follow-ups across agent handoffs (#2053).
+pub fn reconstruct_material_decision_lineage(
+    store: &Store,
+    session_id: &str,
+) -> Result<MaterialDecisionHandoffLineage, error::DecapodError> {
+    let decisions = list_decisions(store, Some(session_id), None)?;
+    let mut parsed: Vec<(Decision, MaterialDecisionAccount)> = Vec::new();
+    let mut superseded_by_map: std::collections::BTreeMap<String, String> =
+        std::collections::BTreeMap::new();
+
+    for d in decisions {
+        if let Some(acc) = parse_material_decision(&d) {
+            if let Some(ref prev_id) = acc.supersedes_decision_id {
+                superseded_by_map.insert(prev_id.clone(), d.id.clone());
+            }
+            parsed.push((d, acc));
+        }
+    }
+
+    let mut active_decisions = Vec::new();
+    let mut historical_superseded_or_abandoned = Vec::new();
+    let mut unresolved_assumptions = Vec::new();
+    let mut proposal_only_followups = Vec::new();
+
+    for (d, acc) in parsed {
+        let superseded_by = superseded_by_map.get(&d.id).cloned();
+        let effective_disposition = if superseded_by.is_some() {
+            MaterialDecisionDisposition::Superseded
+        } else {
+            acc.disposition
+        };
+        let rec = MaterialDecisionRecord {
+            decision_id: d.id,
+            session_id: d.session_id,
+            question_id: d.question_id,
+            chosen_value: d.chosen_value,
+            actor: d.actor,
+            created_at: d.created_at,
+            superseded_by: superseded_by.clone(),
+            effective_disposition,
+            account: acc,
+        };
+        if matches!(
+            effective_disposition,
+            MaterialDecisionDisposition::Superseded | MaterialDecisionDisposition::Abandoned
+        ) {
+            historical_superseded_or_abandoned.push(rec);
+        } else {
+            for assumption in &rec.account.assumptions {
+                if !assumption.verified {
+                    unresolved_assumptions.push(assumption.clone());
+                }
+            }
+            for followup in &rec.account.predicted_followups {
+                if !followup.trim().is_empty() && !proposal_only_followups.contains(followup) {
+                    proposal_only_followups.push(followup.clone());
+                }
+            }
+            active_decisions.push(rec);
+        }
+    }
+
+    Ok(MaterialDecisionHandoffLineage {
+        schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
+        session_id: session_id.to_string(),
+        active_decisions,
+        historical_superseded_or_abandoned,
+        unresolved_assumptions,
+        proposal_only_followups,
+        followups_auto_authorized: false,
+    })
+}
+
+#[cfg(test)]
+mod material_decision_tests {
+    use super::*;
+    use crate::core::store::StoreKind;
+
+    #[test]
+    fn material_decision_2053_lineage_provenance_reversibility_and_handoff() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = Store {
+            kind: StoreKind::Repo,
+            root: tmp.path().to_path_buf(),
+        };
+        initialize_decide_db(&store.root).unwrap();
+        federation::initialize_federation_db(&store.root).unwrap();
+
+        let session = start_session(
+            &store,
+            "web-app",
+            "Select runtime for bounded handoff",
+            "Material delegated decision test (#2053)",
+            "agent-handoff-1",
+        )
+        .unwrap();
+
+        // 1. Out-of-scope or irreversible bounded alternative fails closed.
+        let bad_scope = MaterialDecisionAccount {
+            schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
+            concise_rationale: "Switch to unrequested backend".to_string(),
+            alternatives_considered: vec!["Keep existing runtime".to_string()],
+            provenance_class: DecisionProvenanceClass::Inferred,
+            falsifier_or_evidence: "tests/runtime_check.rs".to_string(),
+            disposition: MaterialDecisionDisposition::BoundedReversibleAlternative,
+            within_accepted_scope: false,
+            reversible_within_accepted_scope: false,
+            supersedes_decision_id: None,
+            assumptions: vec![],
+            predicted_followups: vec![],
+            followups_are_proposals_only: true,
+        };
+        assert!(
+            record_material_decision(
+                &store,
+                &session.id,
+                "runtime",
+                "wasm",
+                "agent-handoff-1",
+                &bad_scope
+            )
+            .is_err()
+        );
+
+        // 2. Auto-authorized followups and unknown+verified provenance contradiction fail closed.
+        let mut bad_followup = bad_scope.clone();
+        bad_followup.within_accepted_scope = true;
+        bad_followup.reversible_within_accepted_scope = true;
+        bad_followup.followups_are_proposals_only = false;
+        assert!(
+            record_material_decision(
+                &store,
+                &session.id,
+                "runtime",
+                "wasm",
+                "agent-handoff-1",
+                &bad_followup
+            )
+            .is_err()
+        );
+
+        let bad_assumption = MaterialDecisionAccount {
+            schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
+            concise_rationale: "Try TS first".to_string(),
+            alternatives_considered: vec!["wasm".to_string()],
+            provenance_class: DecisionProvenanceClass::Observed,
+            falsifier_or_evidence: "bench".to_string(),
+            disposition: MaterialDecisionDisposition::Accepted,
+            within_accepted_scope: true,
+            reversible_within_accepted_scope: true,
+            supersedes_decision_id: None,
+            assumptions: vec![DecisionAssumption {
+                statement: "Latency under 10ms".to_string(),
+                provenance_class: DecisionProvenanceClass::Unknown,
+                verified: true,
+                falsifier: "benchmark > 10ms".to_string(),
+            }],
+            predicted_followups: vec![],
+            followups_are_proposals_only: true,
+        };
+        assert!(
+            record_material_decision(
+                &store,
+                &session.id,
+                "runtime",
+                "typescript",
+                "agent-handoff-1",
+                &bad_assumption
+            )
+            .is_err()
+        );
+
+        // 3. Agent 1 records an initial bounded reversible alternative with unresolved assumption.
+        let initial = MaterialDecisionAccount {
+            schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
+            concise_rationale:
+                "Start with TypeScript shell while WASM SIMD compatibility is unverified"
+                    .to_string(),
+            alternatives_considered: vec!["Pure WASM".to_string(), "Hybrid TS+WASM".to_string()],
+            provenance_class: DecisionProvenanceClass::Inferred,
+            falsifier_or_evidence: "Re-evaluate if client compute loop exceeds 50ms p95"
+                .to_string(),
+            disposition: MaterialDecisionDisposition::BoundedReversibleAlternative,
+            within_accepted_scope: true,
+            reversible_within_accepted_scope: true,
+            supersedes_decision_id: None,
+            assumptions: vec![DecisionAssumption {
+                statement: "TS compute latency stays under 50ms p95".to_string(),
+                provenance_class: DecisionProvenanceClass::Unknown,
+                verified: false,
+                falsifier: "Measured p95 > 50ms in benchmark fixture".to_string(),
+            }],
+            predicted_followups: vec!["Benchmark compute hot loop before adding WASM".to_string()],
+            followups_are_proposals_only: true,
+        };
+        let d1 = record_material_decision(
+            &store,
+            &session.id,
+            "runtime",
+            "typescript",
+            "agent-handoff-1",
+            &initial,
+        )
+        .unwrap();
+
+        // 4. Agent 2 takes over handoff, observes benchmark failure, and supersedes d1 cleanly.
+        let successor = MaterialDecisionAccount {
+            schema_version: MATERIAL_DECISION_SCHEMA_VERSION.to_string(),
+            concise_rationale:
+                "Measured 120ms p95 in TS loop; adopt hybrid TS+WASM for compute kernel".to_string(),
+            alternatives_considered: vec![
+                "Keep pure TypeScript (falsified: 120ms p95 > 50ms)".to_string(),
+                "Pure WASM rewrite".to_string(),
+            ],
+            provenance_class: DecisionProvenanceClass::Observed,
+            falsifier_or_evidence: "Measured benchmark p95=120ms in TS vs 8ms in WASM kernel"
+                .to_string(),
+            disposition: MaterialDecisionDisposition::Accepted,
+            within_accepted_scope: true,
+            reversible_within_accepted_scope: true,
+            supersedes_decision_id: Some(d1.id.clone()),
+            assumptions: vec![DecisionAssumption {
+                statement: "Browser target supports WASM MVP".to_string(),
+                provenance_class: DecisionProvenanceClass::Observed,
+                verified: true,
+                falsifier: "Target runtime lacks WebAssembly global".to_string(),
+            }],
+            predicted_followups: vec![
+                "Add WASM bundle size check in next sprint (proposal only)".to_string(),
+            ],
+            followups_are_proposals_only: true,
+        };
+        let d2 = record_material_decision(
+            &store,
+            &session.id,
+            "runtime",
+            "both",
+            "agent-handoff-2",
+            &successor,
+        )
+        .unwrap();
+
+        // 5. Reconstruct handoff lineage: d2 is active (Observed), d1 is preserved as immutable
+        //    Superseded history (Inferred), unresolved assumptions from superseded d1 do not
+        //    masquerade as active, and predicted follow-ups stay proposal-only.
+        let lineage = reconstruct_material_decision_lineage(&store, &session.id).unwrap();
+        assert_eq!(lineage.schema_version, MATERIAL_DECISION_SCHEMA_VERSION);
+        assert!(!lineage.followups_auto_authorized);
+        assert_eq!(lineage.active_decisions.len(), 1);
+        assert_eq!(lineage.active_decisions[0].decision_id, d2.id);
+        assert_eq!(
+            lineage.active_decisions[0].account.provenance_class,
+            DecisionProvenanceClass::Observed
+        );
+        assert_eq!(lineage.historical_superseded_or_abandoned.len(), 1);
+        assert_eq!(
+            lineage.historical_superseded_or_abandoned[0].decision_id,
+            d1.id
+        );
+        assert_eq!(
+            lineage.historical_superseded_or_abandoned[0].effective_disposition,
+            MaterialDecisionDisposition::Superseded
+        );
+        assert_eq!(
+            lineage.historical_superseded_or_abandoned[0]
+                .superseded_by
+                .as_deref(),
+            Some(d2.id.as_str())
+        );
+        assert!(lineage.unresolved_assumptions.is_empty());
+        assert_eq!(
+            lineage.proposal_only_followups,
+            vec!["Add WASM bundle size check in next sprint (proposal only)".to_string()]
+        );
+    }
+}

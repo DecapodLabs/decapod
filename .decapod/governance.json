@@ -1383,6 +1383,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2053-material-decisions",
+      "summary": "Add material delegated decision accounting with provenance classes, alternatives, falsifiers, bounded reversible scope checks, proposal-only followups, and supersession lineage in plugins/decide.rs (#2053)",
+      "input_digest": "sha256:1882c98434605e845e375f86ba41b1a786520f3b524b702e80cd0805f88aca9c",
+      "proof_refs": [
+        "src/decapod/plugins/decide.rs"
+      ]
     }
   ],
   "intents": {
