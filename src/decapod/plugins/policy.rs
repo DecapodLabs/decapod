@@ -69,6 +69,78 @@ pub enum PolicyCommand {
         #[clap(long)]
         id: String,
     },
+    /// Initiate a sender-bound DPoP Cloud consent request for an exact policy transition (carries no grant; Decapod Cloud repositories only; #2322). Executable by basic-trust agents.
+    Request {
+        /// Exact 64-hex-character transition ID (inferred from current base/HEAD for repo.pr-readiness.v1 when omitted).
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Policy scope (defaults to repo.pr-readiness.v1).
+        #[clap(long, default_value = "repo.pr-readiness.v1")]
+        scope: String,
+        /// Stable operation identifier UUID for idempotent lost-response reconciliation on Cloud repositories (auto-generated when omitted).
+        #[clap(long, visible_alias = "operation-id")]
+        request_id: Option<String>,
+        /// Bounded rationale (1..=512 bytes for Cloud) describing why human authorization is requested.
+        #[clap(
+            long,
+            default_value = "Agent-initiated consent request for the exact repository policy transition; carries no grant."
+        )]
+        rationale: String,
+        /// Bounded consequences (1..=1024 bytes for Cloud) explaining the transition impact; required proof still executes.
+        #[clap(
+            long,
+            default_value = "Admits the exact base/head/tree policy transition if an authorized human maintainer approves out of band; required proof checks still run."
+        )]
+        consequences: String,
+        /// Consent / approval lifetime in seconds (60..=86400; defaults to 3600).
+        #[clap(long, default_value_t = 3600)]
+        expires_in_seconds: u64,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+    /// Poll a sender-bound Cloud consent request through the authenticated requesting scope (#2322).
+    Poll {
+        /// Stable operation/request UUID returned by `decapod govern policy request`.
+        #[clap(long, visible_alias = "operation-id")]
+        request_id: String,
+        /// Exact 64-hex-character transition ID (inferred from current base/HEAD for repo.pr-readiness.v1 when omitted).
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Policy scope (defaults to repo.pr-readiness.v1).
+        #[clap(long, default_value = "repo.pr-readiness.v1")]
+        scope: String,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
+    /// Consume an independently authenticated human decision receipt (executable by basic-trust agents).
+    Consume {
+        /// Exact 64-hex-character transition ID (inferred from current base/HEAD for repo.pr-readiness.v1 when omitted).
+        #[clap(long)]
+        transition_id: Option<String>,
+        /// Policy scope (defaults to repo.pr-readiness.v1).
+        #[clap(long, default_value = "repo.pr-readiness.v1")]
+        scope: String,
+        /// Maintainer-signed Ed25519 receipt: path to a regular JSON file or inline JSON envelope.
+        #[clap(long)]
+        receipt: Option<String>,
+        /// GitHub PR number carrying a live maintainer APPROVED review bound to exact base/head/transition_id.
+        #[clap(long)]
+        github_pr: Option<u64>,
+        /// Query Decapod Cloud governance service (`propodus_governance_agent_v1` / `propodus_governance_v1`) to resolve a live exact-subject decision.
+        #[clap(long, default_value_t = false)]
+        cloud_lookup: bool,
+        /// Explicit Decapod Cloud governance decision UUID to verify and consume.
+        #[clap(long)]
+        cloud_decision_id: Option<String>,
+        /// Sender-bound Decapod Cloud consent request/operation UUID to poll, independently validate, and consume (#2322).
+        #[clap(long, visible_alias = "operation-id")]
+        cloud_request_id: Option<String>,
+        /// Output format (text or json).
+        #[clap(long, value_enum, default_value = "text")]
+        format: GrantOutputFormat,
+    },
     /// Manage the risk map (blast-radius zones).
     Riskmap {
         #[clap(subcommand)]
@@ -101,6 +173,197 @@ pub(crate) fn run_policy_cli_in_workspace(
     workspace: &Path,
     cli: PolicyCli,
 ) -> Result<(), error::DecapodError> {
+    let caller = crate::current_agent_id();
+    if let PolicyCommand::Request {
+        transition_id,
+        scope,
+        request_id,
+        rationale,
+        consequences,
+        expires_in_seconds,
+        format,
+    } = cli.command
+    {
+        let is_cloud = DbBroker::new(&store.root).is_cloud()
+            || crate::cli::DecapodProjectConfig::load(workspace)
+                .map(|cfg| cfg.repo.effective_backend().is_cloud())
+                .unwrap_or(false);
+        if !is_cloud {
+            return Err(error::DecapodError::ValidationError(
+                "CLOUD_CONSENT_BACKEND_REQUIRED: `decapod govern policy request` is only valid for Decapod Cloud repositories; local WebAuthn approval ceremonies were removed (#2294, #1949)".into(),
+            ));
+        }
+        let subject =
+            crate::core::repository_profile::transition_approval::resolve_current_transition_subject(
+                workspace,
+                &scope,
+                transition_id.as_deref(),
+            )?;
+        let requested =
+            crate::core::repository_profile::transition_approval::request_cloud_consent(
+                workspace,
+                &subject,
+                &scope,
+                request_id.as_deref(),
+                &rationale,
+                &consequences,
+                expires_in_seconds,
+            )?;
+        match format {
+            GrantOutputFormat::Json => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&requested).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "failed serializing cloud consent request: {e}"
+                        ))
+                    })?
+                );
+            }
+            GrantOutputFormat::Text => {
+                println!(
+                    "Cloud Consent Request (status: {}, request_id: {}, operation_id: {})",
+                    requested.status.as_str(),
+                    requested.request_id,
+                    requested.operation_id
+                );
+                println!("Project: {}", requested.project_id);
+                println!(
+                    "Subject: scope={} obligation={} base={} head={} tree={}",
+                    requested.scope,
+                    requested.obligation_id,
+                    requested.base_commit,
+                    requested.candidate_commit,
+                    requested.tree_oid
+                );
+                println!("Grant Carried: {}", requested.grant_carried);
+                if let Some(url) = &requested.consent_url {
+                    println!("Confirmation Link: {url}");
+                }
+                if let Some(exp) = &requested.expires_at {
+                    println!("ExpiresAt: {exp}");
+                }
+                if let Some(detail) = &requested.detail {
+                    println!("Detail: {detail}");
+                }
+                println!("Next: {}", requested.next_action);
+            }
+        }
+        return Ok(());
+    }
+    if let PolicyCommand::Poll {
+        request_id,
+        transition_id,
+        scope,
+        format,
+    } = cli.command
+    {
+        let subject = crate::core::repository_profile::transition_approval::resolve_current_transition_subject(
+            workspace,
+            &scope,
+            transition_id.as_deref(),
+        )?;
+        let polled = crate::core::repository_profile::transition_approval::poll_cloud_consent(
+            workspace,
+            &subject,
+            &scope,
+            &request_id,
+        )?;
+        match format {
+            GrantOutputFormat::Json => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&polled).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "failed serializing cloud consent poll result: {e}"
+                        ))
+                    })?
+                );
+            }
+            GrantOutputFormat::Text => {
+                println!(
+                    "Cloud Consent Status (status: {}, live_valid: {}, request_id: {})",
+                    polled.status.as_str(),
+                    polled.live_valid,
+                    polled.request_id
+                );
+                println!("Project: {}", polled.project_id);
+                println!("Grant Carried: {}", polled.grant_carried);
+                if let Some(dec) = &polled.decision_id {
+                    println!("Decision ID: {dec}");
+                }
+                if let Some(maker) = &polled.human_decision_maker {
+                    println!("Human Decision Maker: {maker}");
+                }
+                if let Some(url) = &polled.consent_url {
+                    println!("Confirmation Link: {url}");
+                }
+                if let Some(reason) = &polled.denial_reason {
+                    println!("Denial Reason: {reason}");
+                }
+                if let Some(detail) = &polled.detail {
+                    println!("Detail: {detail}");
+                }
+                println!("Next: {}", polled.next_action);
+            }
+        }
+        return Ok(());
+    }
+    if let PolicyCommand::Consume {
+        transition_id,
+        scope,
+        receipt,
+        github_pr,
+        cloud_lookup,
+        cloud_decision_id,
+        cloud_request_id,
+        format,
+    } = cli.command
+    {
+        let consumed = consume_transition_receipt_in_workspace(
+            store,
+            workspace,
+            &caller,
+            transition_id.as_deref(),
+            &scope,
+            receipt.as_deref(),
+            github_pr,
+            cloud_lookup,
+            cloud_decision_id.as_deref(),
+            cloud_request_id.as_deref(),
+        )?;
+        match format {
+            GrantOutputFormat::Json => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&consumed).map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "failed serializing consumed transition receipt: {e}"
+                        ))
+                    })?
+                );
+            }
+            GrantOutputFormat::Text => {
+                println!("Transition Receipt Consumed (ID: {})", consumed.approval_id);
+                println!("Requesting Agent: {}", consumed.requesting_agent);
+                println!("Executing Principal: {}", consumed.executing_principal);
+                println!("Human Decision Maker: {}", consumed.human_decision_maker);
+                println!("Authority Basis: {}", consumed.authority_basis);
+                println!(
+                    "Decision Subject: scope={} repo={} base={} head={} tree={} transition_id={}",
+                    consumed.decision_subject.scope,
+                    consumed.decision_subject.repo,
+                    consumed.decision_subject.base_sha,
+                    consumed.decision_subject.head_sha,
+                    consumed.decision_subject.tree_oid,
+                    consumed.decision_subject.transition_id
+                );
+                println!("Resulting Effect: {}", consumed.resulting_effect);
+                println!("ExpiresAt: {}", consumed.expires_at);
+            }
+        }
+        return Ok(());
+    }
     if let PolicyCommand::Approve {
         id,
         scope,
@@ -119,7 +382,7 @@ pub(crate) fn run_policy_cli_in_workspace(
             *expires_in_seconds,
         )?;
         println!(
-            "Cloud policy transition approved. Set DECAPOD_REPO_TRANSITION_DECISION_ID={approval} during validation."
+            "Cloud policy transition approved (decision_id: {approval}, transition_id: {id}, scope: {scope}). The requesting agent can now rerun `decapod validate` or run `decapod govern policy consume --cloud-decision-id {approval}`."
         );
         return Ok(());
     }
@@ -135,8 +398,6 @@ pub fn run_policy_cli_as(
     if DbBroker::new(&store.root).is_cloud() {
         return Err(error::DecapodError::NotImplemented("LOCAL_POLICY_PROFILE_UNSUPPORTED: local trust/approvals do not authorize Supabase repository operations".into()));
     }
-    crate::core::todo::initialize_todo_db(&store.root)?;
-    initialize_policy_db(&store.root)?;
     let observing = matches!(
         &cli.command,
         PolicyCommand::Eval { .. }
@@ -146,6 +407,8 @@ pub fn run_policy_cli_as(
             }
     );
     if !observing {
+        crate::core::todo::initialize_todo_db(&store.root)?;
+        initialize_policy_db(&store.root)?;
         // --actor records the approving decision, never the executing identity.
         // In particular its default 'operator' must not promote a basic caller.
         enforce_broker_mutation_policy(&store.root, caller, "policy.control")?;
@@ -164,8 +427,9 @@ pub fn run_policy_cli_as(
             let fingerprint = derive_fingerprint(&command, path.as_deref(), "global");
             println!("Risk Level: {level:?}");
             println!("Fingerprint: {fingerprint}");
+            println!("Decision Subject: fingerprint={fingerprint} scope=global");
             println!(
-                "Approval Command: DECAPOD_AGENT_ID=operator decapod govern policy approve --id {fingerprint} --scope global --actor <maintainer>"
+                "Required Authority: independently authenticated maintainer decision receipt (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision); consume via `decapod govern policy consume`"
             );
             println!("Requirements: {requirements:?}");
             println!("Human-in-the-loop Required: {hitl_required}");
@@ -258,6 +522,16 @@ pub fn run_policy_cli_as(
                 )));
             }
         }
+        PolicyCommand::Request { .. } | PolicyCommand::Poll { .. } => {
+            return Err(error::DecapodError::ValidationError(
+                "POLICY_CONSENT_WORKSPACE_REQUIRED: run `decapod govern policy request|poll` inside a governed Git repository workspace".into(),
+            ));
+        }
+        PolicyCommand::Consume { .. } => {
+            return Err(error::DecapodError::ValidationError(
+                "POLICY_CONSUME_WORKSPACE_REQUIRED: run `decapod govern policy consume` inside a governed Git repository workspace".into(),
+            ));
+        }
         PolicyCommand::Riskmap { command } => {
             let risk_map_path = store.root.join("RISKMAP.json");
             match command {
@@ -317,6 +591,45 @@ struct HitlRule {
     min_risk: Option<RiskLevel>,
     max_risk: Option<RiskLevel>,
 }
+
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct TransitionDecisionSubject {
+    pub scope: String,
+    pub repo: String,
+    pub base_sha: String,
+    pub head_sha: String,
+    pub tree_oid: String,
+    pub transition_id: String,
+}
+
+/// Strictly 5-way separated policy transition receipt persisted after fail-closed
+/// verification of an independently authenticated human decision (#2294).
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ConsumedTransitionReceipt {
+    pub schema: String,
+    pub approval_id: String,
+    pub requesting_agent: String,
+    pub executing_principal: String,
+    pub human_decision_maker: String,
+    pub authority_basis: String,
+    pub decision_subject: TransitionDecisionSubject,
+    pub resulting_effect: String,
+    pub issued_at: String,
+    pub expires_at: String,
+    pub receipt_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signed_envelope_json: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cloud_decision_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_pr_number: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub github_review_id: Option<u64>,
+}
+
+pub const CONSUMED_RECEIPT_SCHEMA: &str = "decapod.transition-approval-receipt.v1";
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Approval {
@@ -803,6 +1116,9 @@ fn risk_zone_for_operation(op_name: &str) -> &'static str {
     if op_name.starts_with("decide.") {
         return "decisioning.mutate";
     }
+    if op_name == "policy.transition.consume_receipt" {
+        return "control.mutate";
+    }
     if op_name.starts_with("policy.") {
         return "policy.control";
     }
@@ -992,7 +1308,9 @@ pub(crate) fn configured_approval_required(categories: &[String], op_name: &str)
                     || op_name.contains("dispute")
                     || op_name.contains("deprecate"))
         }
-        "policy_changes" => op_name.starts_with("policy."),
+        "policy_changes" => {
+            op_name.starts_with("policy.") && op_name != "policy.transition.consume_receipt"
+        }
         _ => false,
     })
 }
@@ -1118,7 +1436,7 @@ pub fn enforce_broker_mutation_policy_for_target(
     if trust_level_to_int(&actor_trust) < trust_level_to_int(required_trust) {
         if op_name == "policy.control" {
             return Err(error::DecapodError::PolicyDenied(format!(
-                "Policy gate denied for '{op_name}': zone 'policy.control' requires trust '{required_trust}' (actor '{actor}' trust '{actor_trust}' < required '{required_trust}'). Execute with an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`) and supply human attribution via `--actor <maintainer>`."
+                "Policy gate denied for '{op_name}': zone 'policy.control' requires trust '{required_trust}' (actor '{actor}' trust '{actor_trust}' < required '{required_trust}'). Agents cannot self-authorize policy transitions; present the bounded decision subject to a human maintainer and consume the resulting independently authenticated receipt via `decapod govern policy consume`."
             )));
         }
         return Err(error::DecapodError::PolicyDenied(format!(
@@ -1147,7 +1465,7 @@ pub fn enforce_broker_mutation_policy_for_target(
         if trust_level_to_int(&actor_trust) < trust_level_to_int(&zone_trust) {
             if zone_name == "policy.control" {
                 return Err(error::DecapodError::PolicyDenied(format!(
-                    "Policy gate denied for '{op_name}': zone '{zone_name}' requires trust '{zone_trust}' (actor '{actor}' trust '{actor_trust}' < required '{zone_trust}'). Execute with an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`) and supply human attribution via `--actor <maintainer>`."
+                    "Policy gate denied for '{op_name}': zone '{zone_name}' requires trust '{zone_trust}' (actor '{actor}' trust '{actor_trust}' < required '{zone_trust}'). Agents cannot self-authorize policy transitions; present the bounded decision subject to a human maintainer and consume the resulting independently authenticated receipt via `decapod govern policy consume`."
                 )));
             }
             return Err(error::DecapodError::PolicyDenied(format!(
@@ -1231,7 +1549,7 @@ pub fn approve_action_as_with_expiry(
     let executing_principal = executing_principal.trim();
     if executing_principal.is_empty() {
         return Err(error::DecapodError::PolicyDenied(
-            "Policy gate denied for 'policy.approve': authenticated executing principal is empty. Execute with an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`) and supply human attribution via `--actor <maintainer>`.".to_string(),
+            "Policy gate denied for 'policy.approve': authenticated executing principal is empty. Present the bounded decision subject to a human maintainer and consume the resulting independently authenticated receipt via `decapod govern policy consume`.".to_string(),
         ));
     }
     let approved_by = approved_by.trim();
@@ -1554,15 +1872,263 @@ fn approval_matches(
     Ok(false)
 }
 
-/// Check on a caller-owned read-only connection whether `approvals` contains an
-/// active, non-expired, non-revoked, bounded-lifetime grant matching exact
-/// 64-hex-character `fingerprint` and `scope`, recorded by a valid non-`"unknown"` actor.
-/// Never initializes or mutates database state.
-pub fn has_live_scoped_approval_on_conn(
+/// Verify an independently authenticated human decision receipt fail-closed BEFORE
+/// persisting, then record the 5-way separated approval receipt in `.decapod/data/decapod.db`.
+///
+/// Executable by any `basic`-trust agent because authority comes exclusively from
+/// cryptographic / GitHub PR / Decapod Cloud verification of the human decision,
+/// never from the requesting or executing agent identity (#2294).
+#[allow(clippy::too_many_arguments)]
+pub fn consume_transition_receipt_in_workspace(
+    store: &Store,
+    workspace: &Path,
+    requesting_agent: &str,
+    explicit_transition_id: Option<&str>,
+    scope: &str,
+    receipt: Option<&str>,
+    github_pr: Option<u64>,
+    cloud_lookup: bool,
+    cloud_decision_id: Option<&str>,
+    cloud_request_id: Option<&str>,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    use crate::core::repository_profile::transition_approval;
+
+    let caller = requesting_agent.trim();
+    if caller.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_CONSUME_CALLER_INVALID: requesting agent identity must not be empty".into(),
+        ));
+    }
+    let carrier_count = usize::from(receipt.is_some())
+        + usize::from(github_pr.is_some())
+        + usize::from(cloud_lookup)
+        + usize::from(cloud_decision_id.is_some())
+        + usize::from(cloud_request_id.is_some());
+    if carrier_count != 1 {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_CONSUME_CARRIER_REQUIRED: specify exactly one receipt carrier: --receipt <path-or-json>, --github-pr <number>, --cloud-lookup, --cloud-decision-id <uuid>, or --cloud-request-id <uuid>".into(),
+        ));
+    }
+
+    let subject = transition_approval::resolve_current_transition_subject(
+        workspace,
+        scope,
+        explicit_transition_id,
+    )?;
+
+    // Fail-closed verification BEFORE opening or mutating canonical DB state.
+    let verified = if let Some(receipt_arg) = receipt {
+        transition_approval::verify_signed_receipt_input(
+            workspace,
+            &subject,
+            scope,
+            receipt_arg,
+            false,
+        )?
+    } else if let Some(pr_number) = github_pr {
+        transition_approval::verify_github_pr_review(workspace, &subject, scope, pr_number, None)?
+    } else if let Some(request_id) = cloud_request_id {
+        transition_approval::verify_cloud_consent_request_receipt(
+            workspace, &subject, scope, request_id,
+        )?
+    } else if let Some(decision_id) = cloud_decision_id {
+        transition_approval::verify_cloud_receipt(workspace, &subject, scope, Some(decision_id))?
+    } else {
+        transition_approval::verify_cloud_receipt(workspace, &subject, scope, None)?
+    };
+
+    // Cloud-backend repositories verify Cloud governance decisions directly against
+    // the remote control plane on every validation run and must not create or rely
+    // on local SQLite state for Cloud decisions (#2322).
+    if DbBroker::new(&store.root).is_cloud()
+        && verified.authority_basis == "cloud_governance_decision"
+    {
+        return build_cloud_consumed_receipt(caller, caller, &verified);
+    }
+
+    persist_verified_transition_receipt(store, caller, caller, &verified)
+}
+
+fn build_cloud_consumed_receipt(
+    requesting_agent: &str,
+    executing_principal: &str,
+    verified: &crate::core::repository_profile::transition_approval::VerifiedReceiptDetails,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    let now_secs = time::OffsetDateTime::now_utc().unix_timestamp();
+    if verified.expires_at_epoch <= now_secs {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_RECEIPT_EXPIRED: verified decision receipt has already expired".into(),
+        ));
+    }
+    if verified.human_decision_maker.trim().is_empty()
+        || verified
+            .human_decision_maker
+            .trim()
+            .eq_ignore_ascii_case("unknown")
+    {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_HUMAN_MAKER_INVALID: receipt lacks an authenticated human decision maker".into(),
+        ));
+    }
+    let approval_id = verified
+        .cloud_decision_id
+        .as_deref()
+        .map(|id| format!("cloud:{id}"))
+        .unwrap_or_else(crate::core::ulid::new_ulid);
+    Ok(ConsumedTransitionReceipt {
+        schema: CONSUMED_RECEIPT_SCHEMA.to_string(),
+        approval_id,
+        requesting_agent: requesting_agent.to_string(),
+        executing_principal: executing_principal.to_string(),
+        human_decision_maker: verified.human_decision_maker.clone(),
+        authority_basis: verified.authority_basis.clone(),
+        decision_subject: TransitionDecisionSubject {
+            scope: verified.scope.clone(),
+            repo: verified.repo.clone(),
+            base_sha: verified.base_sha.clone(),
+            head_sha: verified.head_sha.clone(),
+            tree_oid: verified.tree_oid.clone(),
+            transition_id: verified.transition_id.trim().to_ascii_lowercase(),
+        },
+        resulting_effect: "policy_transition_admitted".to_string(),
+        issued_at: format!("{}Z", verified.issued_at_epoch),
+        expires_at: format!("{}Z", verified.expires_at_epoch),
+        receipt_digest: verified.receipt_digest.clone(),
+        signed_envelope_json: None,
+        cloud_decision_id: verified.cloud_decision_id.clone(),
+        github_pr_number: None,
+        github_review_id: None,
+    })
+}
+/// Persist an already-verified transition decision receipt into `.decapod/data/decapod.db`
+/// with strict 5-way separation (`requesting_agent`, `executing_principal`,
+/// `human_decision_maker`, `decision_subject`, `resulting_effect`), rejecting
+/// replay of previously revoked receipts fail-closed.
+fn persist_verified_transition_receipt(
+    store: &Store,
+    requesting_agent: &str,
+    executing_principal: &str,
+    verified: &crate::core::repository_profile::transition_approval::VerifiedReceiptDetails,
+) -> Result<ConsumedTransitionReceipt, error::DecapodError> {
+    let now_secs = time::OffsetDateTime::now_utc().unix_timestamp();
+    if verified.expires_at_epoch <= now_secs {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_RECEIPT_EXPIRED: verified decision receipt has already expired".into(),
+        ));
+    }
+    if verified.human_decision_maker.trim().is_empty()
+        || verified
+            .human_decision_maker
+            .trim()
+            .eq_ignore_ascii_case("unknown")
+    {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_HUMAN_MAKER_INVALID: receipt lacks an authenticated human decision maker".into(),
+        ));
+    }
+
+    crate::core::todo::initialize_todo_db(&store.root)?;
+    initialize_policy_db(&store.root)?;
+
+    let broker = DbBroker::new(&store.root);
+    let db_path = policy_db_path(&store.root);
+    let now = now_iso();
+    let issued_at = format!("{}Z", verified.issued_at_epoch);
+    let expires_at = format!("{}Z", verified.expires_at_epoch);
+    let normalized_tid = verified.transition_id.trim().to_ascii_lowercase();
+
+    broker.with_conn(
+        &db_path,
+        executing_principal,
+        None,
+        "policy.transition.consume_receipt",
+        |conn| {
+            // Check prior consumption of this exact receipt digest:
+            // - If previously consumed and still present in `approvals`, return idempotently.
+            // - If previously consumed and deleted from `approvals` (revoked), reject replay fail-closed!
+            let prior = consumed_transition_receipts_on_conn(conn, &normalized_tid)?;
+            for existing in prior {
+                if existing.receipt_digest == verified.receipt_digest {
+                    let still_active: bool = conn
+                        .query_row(
+                            "SELECT EXISTS(SELECT 1 FROM approvals WHERE approval_id = ?1)",
+                            params![existing.approval_id],
+                            |row| row.get(0),
+                        )
+                        .unwrap_or(false);
+                    if !still_active {
+                        return Err(error::DecapodError::ValidationError(format!(
+                            "POLICY_APPROVAL_RECEIPT_REVOKED: decision receipt '{}' was previously revoked and cannot be replayed",
+                            verified.receipt_digest
+                        )));
+                    }
+                    return Ok(existing);
+                }
+            }
+
+            let approval_id = crate::core::ulid::new_ulid();
+            let consumed = ConsumedTransitionReceipt {
+                schema: CONSUMED_RECEIPT_SCHEMA.to_string(),
+                approval_id: approval_id.clone(),
+                requesting_agent: requesting_agent.to_string(),
+                executing_principal: executing_principal.to_string(),
+                human_decision_maker: verified.human_decision_maker.clone(),
+                authority_basis: verified.authority_basis.clone(),
+                decision_subject: TransitionDecisionSubject {
+                    scope: verified.scope.clone(),
+                    repo: verified.repo.clone(),
+                    base_sha: verified.base_sha.clone(),
+                    head_sha: verified.head_sha.clone(),
+                    tree_oid: verified.tree_oid.clone(),
+                    transition_id: normalized_tid.clone(),
+                },
+                resulting_effect: "policy_transition_admitted".to_string(),
+                issued_at,
+                expires_at: expires_at.clone(),
+                receipt_digest: verified.receipt_digest.clone(),
+                signed_envelope_json: verified.signed_envelope_json.clone(),
+                cloud_decision_id: verified.cloud_decision_id.clone(),
+                github_pr_number: verified.github_pr_number,
+                github_review_id: verified.github_review_id,
+            };
+
+            conn.execute(
+                "INSERT INTO approvals(approval_id, action_fingerprint, actor, ts, scope, expires_at) VALUES(?1, ?2, ?3, ?4, ?5, ?6)",
+                params![
+                    approval_id,
+                    normalized_tid,
+                    consumed.human_decision_maker,
+                    now,
+                    verified.scope,
+                    expires_at
+                ],
+            )?;
+
+            let event_val = serde_json::json!({
+                "event_type": "policy.transition.receipt_consumed",
+                "actor": executing_principal,
+                "ts": now,
+                "transition_id": normalized_tid,
+                "receipt": &consumed,
+            });
+            crate::core::events::append_on_conn(
+                conn,
+                crate::core::events::ASSURANCE,
+                &event_val,
+            )?;
+
+            Ok(consumed)
+        },
+    )
+}
+
+/// Return active, non-expired, non-revoked approval IDs matching exact
+/// 64-hex-character `fingerprint` and `scope` on a caller-owned read-only connection.
+pub fn live_scoped_approval_ids_on_conn(
     conn: &Connection,
     fingerprint: &str,
     scope: &str,
-) -> Result<bool, error::DecapodError> {
+) -> Result<Vec<String>, error::DecapodError> {
     let table_exists = conn
         .query_row(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'approvals'",
@@ -1572,18 +2138,22 @@ pub fn has_live_scoped_approval_on_conn(
         .optional()?
         .is_some();
     if !table_exists {
-        return Ok(false);
+        return Ok(Vec::new());
     }
     let normalized = fingerprint.trim().to_ascii_lowercase();
     if normalized.len() != 64 || !normalized.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Ok(false);
+        return Ok(Vec::new());
     }
     let mut stmt = conn.prepare(
-        "SELECT actor, expires_at FROM approvals WHERE scope = ?1 AND action_fingerprint = ?2 ORDER BY ts DESC, approval_id DESC LIMIT 65",
+        "SELECT approval_id, actor, expires_at FROM approvals WHERE scope = ?1 AND action_fingerprint = ?2 ORDER BY ts DESC, approval_id DESC LIMIT 65",
     )?;
     let rows = stmt
         .query_map(params![scope, normalized], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, Option<String>>(2)?,
+            ))
         })?
         .collect::<Result<Vec<_>, _>>()?;
     if rows.len() > 64 {
@@ -1591,14 +2161,62 @@ pub fn has_live_scoped_approval_on_conn(
             "POLICY_APPROVAL_LIMIT: scoped approval inventory exceeds bound".into(),
         ));
     }
-    Ok(rows.into_iter().any(|(actor, expires_at)| {
-        let actor = actor.trim();
-        !actor.is_empty()
-            && !actor.eq_ignore_ascii_case("unknown")
-            && expires_at
-                .as_deref()
-                .is_some_and(|exp| approval_expiry_is_live(Some(exp)))
-    }))
+    Ok(rows
+        .into_iter()
+        .filter(|(_, actor, expires_at)| {
+            let actor = actor.trim();
+            !actor.is_empty()
+                && !actor.eq_ignore_ascii_case("unknown")
+                && expires_at
+                    .as_deref()
+                    .is_some_and(|exp| approval_expiry_is_live(Some(exp)))
+        })
+        .map(|(id, _, _)| id)
+        .collect())
+}
+
+/// Read consumed 5-way separated transition approval receipts for `transition_id`
+/// from the canonical `events` table on a caller-owned connection.
+pub fn consumed_transition_receipts_on_conn(
+    conn: &Connection,
+    transition_id: &str,
+) -> Result<Vec<ConsumedTransitionReceipt>, error::DecapodError> {
+    let normalized = transition_id.trim().to_ascii_lowercase();
+    if normalized.is_empty() {
+        return Ok(Vec::new());
+    }
+    let stored = crate::core::events::query_subject_on_conn(
+        conn,
+        crate::core::events::ASSURANCE,
+        "policy_transition",
+        &normalized,
+        64,
+    )?;
+    let mut receipts = Vec::new();
+    for ev in stored.into_iter().rev() {
+        if ev.event_type != "policy.transition.receipt_consumed" {
+            continue;
+        }
+        if let Some(raw_receipt) = ev.payload.get("receipt")
+            && let Ok(receipt) =
+                serde_json::from_value::<ConsumedTransitionReceipt>(raw_receipt.clone())
+        {
+            receipts.push(receipt);
+        }
+    }
+    Ok(receipts)
+}
+
+/// Check on a caller-owned read-only connection whether `approvals` contains an
+/// active, non-expired, non-revoked, bounded-lifetime grant matching exact
+/// 64-hex-character `fingerprint` and `scope`, recorded by a valid non-`"unknown"` actor.
+/// Never initializes or mutates database state.
+pub fn has_live_scoped_approval_on_conn(
+    conn: &Connection,
+    fingerprint: &str,
+    scope: &str,
+) -> Result<bool, error::DecapodError> {
+    Ok(!live_scoped_approval_ids_on_conn(conn, fingerprint, scope)?.is_empty())
 }
 
 pub fn list_approvals(store: &Store) -> Result<Vec<Approval>, error::DecapodError> {

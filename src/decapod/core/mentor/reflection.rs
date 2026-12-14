@@ -15,7 +15,7 @@ const MAX_PATHS: usize = 32;
 const MAX_SOURCE_BYTES: u64 = 256 * 1024;
 const MAX_ADRS: usize = 32;
 const MAX_JOURNAL_BYTES: usize = 64 * 1024;
-const PLAN_REF: &str = ".decapod/governance.json#/sections/plan";
+pub(crate) const PLAN_REF: &str = ".decapod/governance.json#/sections/plan";
 
 pub mod escalation;
 
@@ -244,7 +244,7 @@ fn adr_candidates(root: &Path) -> Result<Vec<CandidateSource>, DecapodError> {
     Ok(candidates)
 }
 
-fn context(
+pub(crate) fn context(
     root: &Path,
     plan: &GovernedPlan,
     evidence: &[SourceRef],
@@ -445,7 +445,7 @@ fn resolve_reflection_actor() -> Result<String, DecapodError> {
     Ok(actor)
 }
 
-fn custody(root: &Path, task_id: &str) -> Result<String, DecapodError> {
+pub(crate) fn custody(root: &Path, task_id: &str) -> Result<String, DecapodError> {
     let store = find_governance_root(root).join(".decapod/data");
     let actor = resolve_reflection_actor()?;
     digest(&todo::capture_execution_custody_binding(

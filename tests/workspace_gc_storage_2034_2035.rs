@@ -778,6 +778,198 @@ fn test_uniqueness_preservation_and_force_safety_refusal() {
     );
 }
 
+#[cfg(unix)]
+#[test]
+fn integrated_workspace_governance_state_controls_reclamation() {
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("repo");
+    init_fixture_repo(&main_repo);
+    let ignore = main_repo.join(".gitignore");
+    let mut rules = fs::read_to_string(&ignore).unwrap();
+    rules.push_str("/.decapod/data/\n/.decapod/workspaces/\n");
+    fs::write(ignore, rules).unwrap();
+    git(&main_repo, &["add", ".gitignore"]);
+    git(
+        &main_repo,
+        &["commit", "-qm", "ignore worktree-local state"],
+    );
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let merged = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &merged],
+    );
+    let repo = workspace_ledger::canonical_repo_id(&main_repo);
+
+    let names = [
+        "populated",
+        "zero",
+        "pristine",
+        "corrupt",
+        "sidecar",
+        "nested",
+        "symlink",
+        "cloud-cutover",
+    ];
+    let clones: HashMap<_, _> = names
+        .into_iter()
+        .map(|name| {
+            (
+                name,
+                create_registered_clone(&main_repo, name, &format!("agent/gc-store-{name}")),
+            )
+        })
+        .collect();
+    let linked = create_registered_worktree(&main_repo, "linked-state", "agent/gc-linked-state");
+    let data = |name: &str| clones[name].join(".decapod/data");
+    for parent in [data("populated"), linked.join(".decapod/data")] {
+        decapod::core::fs_permissions::ensure_private_dir(&parent).unwrap();
+        let db = decapod::core::db::Connection::open_with_options(
+            parent.join("decapod.db"),
+            dactyl_db::AccessMode::ReadWrite,
+            Duration::from_secs(1),
+        )
+        .unwrap();
+        db.execute_batch("CREATE TABLE retained_evidence(body TEXT); INSERT INTO retained_evidence VALUES ('unique task evidence');").unwrap();
+    }
+
+    let write_state = |name: &str, file: &str, bytes: &[u8]| {
+        let parent = data(name);
+        decapod::core::fs_permissions::ensure_private_dir(&parent).unwrap();
+        decapod::core::fs_permissions::write_private(parent.join(file), bytes).unwrap();
+    };
+    write_state("zero", "decapod.db", b"");
+    write_state("cloud-cutover", "decapod.db", b"");
+    let cutover_config = clones["cloud-cutover"].join(".decapod/config.toml");
+    let local = fs::read_to_string(&cutover_config).unwrap();
+    fs::write(
+        cutover_config,
+        local.replace("backend = \"local\"", "backend = \"cloud\""),
+    )
+    .unwrap();
+    write_state(
+        "corrupt",
+        "decapod.db",
+        b"corrupt, possibly recoverable content",
+    );
+    write_state("sidecar", "decapod.db", b"");
+    write_state("sidecar", "decapod.db-wal", b"unreconciled WAL bytes");
+
+    let pristine_path = tmp.path().join("pristine.db");
+    let sqlite = decapod::core::db::Connection::open_with_options(
+        &pristine_path,
+        dactyl_db::AccessMode::ReadWrite,
+        Duration::from_secs(1),
+    )
+    .unwrap();
+    sqlite.execute_batch("VACUUM").unwrap();
+    drop(sqlite);
+    let pristine_bytes = fs::read(pristine_path).unwrap();
+    assert!(!pristine_bytes.is_empty());
+    write_state("pristine", "decapod.db", &pristine_bytes);
+
+    let nested = clones["nested"].join(".decapod/workspaces/current");
+    fs::create_dir_all(&nested).unwrap();
+    fs::write(nested.join("current-task.txt"), b"work in progress").unwrap();
+    let outside = tmp.path().join("external-state");
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join("keep"), b"unrelated state").unwrap();
+    std::os::unix::fs::symlink(&outside, data("symlink")).unwrap();
+
+    let provider = StubPrProvider {
+        by_branch: names
+            .into_iter()
+            .enumerate()
+            .map(|(index, name)| {
+                (
+                    format!("agent/gc-store-{name}"),
+                    Ok(Some(PrMetadata {
+                        repo: repo.clone(),
+                        number: 301 + index as u64,
+                        state: "MERGED".into(),
+                        merged: true,
+                        is_draft: false,
+                        head_oid: merged.clone(),
+                        head_repo: Some(repo.clone()),
+                        base_ref: "master".into(),
+                        merge_commit_oid: Some(merged.clone()),
+                        merged_at: Some("2026-12-04T00:00:00Z".into()),
+                        observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                    })),
+                )
+            })
+            .collect(),
+    };
+    let expected_reclamation: u64 = ["zero", "pristine"]
+        .iter()
+        .map(|name| workspace_storage::measure_directory_bytes(&clones[name]).physical_bytes)
+        .sum();
+    let report = workspace_gc::run_gc_with_providers(
+        &main_repo,
+        &GcOptions {
+            dry_run: false,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert!(
+        data("populated").join("decapod.db").is_file(),
+        "populated checkout governance was lost"
+    );
+    assert!(
+        linked.join(".decapod/data/decapod.db").is_file(),
+        "linked checkout governance was lost"
+    );
+    assert!(main_repo.join(".decapod/data/decapod.db").is_file());
+    assert!(data("corrupt").join("decapod.db").is_file());
+    assert!(data("sidecar").join("decapod.db-wal").is_file());
+    assert!(nested.join("current-task.txt").is_file());
+    assert!(
+        fs::symlink_metadata(data("symlink"))
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
+    assert!(outside.join("keep").is_file());
+    assert!(data("cloud-cutover").join("decapod.db").is_file());
+    assert!(report.skipped.iter().any(|row| {
+        row.path.ends_with("cloud-cutover") && row.reason == "workspace_governance_state"
+    }));
+    assert!(
+        !clones["zero"].exists(),
+        "zero-byte store is disposable: {report:?}"
+    );
+    assert!(
+        !clones["pristine"].exists(),
+        "pristine SQLite store is disposable: {report:?}"
+    );
+    assert_eq!(report.reclaimed.len(), 2);
+    assert_eq!(report.physical_bytes_reclaimed, expected_reclamation);
+    assert!(
+        report
+            .reclaimed
+            .iter()
+            .all(|row| row.cleanup_effect_digest.is_some())
+    );
+    assert!(
+        report.skipped.iter().any(
+            |row| row.path.ends_with("populated") && row.reason == "workspace_governance_state"
+        )
+    );
+    assert!(
+        report
+            .skipped
+            .iter()
+            .any(|row| row.path.ends_with("nested") && row.reason == "nested_managed_workspaces")
+    );
+    eprintln!("empty_governance_shells_reclaimed_physical_bytes={expected_reclamation}");
+}
+
 #[test]
 fn test_early_build_scratch_reclamation_and_live_process_protection() {
     let tmp = tempdir().unwrap();
@@ -860,6 +1052,7 @@ fn test_cloud_custody_fail_closed_and_zero_shadow_sqlite() {
         "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"cloud\"\nbase_branch = \"master\"\n",
     )
     .unwrap();
+    fs::write(main_repo.join(".gitignore"), "/.decapod/data/\n").unwrap();
     git(&main_repo, &["add", "."]);
     git(&main_repo, &["commit", "-qm", "cloud init"]);
 
@@ -966,6 +1159,31 @@ fn test_cloud_custody_fail_closed_and_zero_shadow_sqlite() {
     let released = StubCloudResolver {
         status: CloudCustodyStatus::Released,
     };
+    let shadow = wt_cloud.join(".decapod/data/decapod.db");
+    fs::create_dir_all(shadow.parent().unwrap()).unwrap();
+    fs::write(&shadow, b"").unwrap();
+    let shadow_report = workspace_gc::run_gc_with_providers(
+        &main_repo,
+        &GcOptions {
+            dry_run: false,
+            cloud_custody_store: Some(custody_store.clone()),
+            ..Default::default()
+        },
+        None,
+        Some(&released),
+    )
+    .unwrap();
+    assert!(
+        shadow.is_file(),
+        "retirement must preserve even a blank Cloud shadow database"
+    );
+    assert!(
+        shadow_report
+            .skipped
+            .iter()
+            .any(|row| row.reason == "workspace_governance_state")
+    );
+    fs::remove_file(shadow).unwrap();
     let released_report = workspace_gc::run_gc_with_providers(
         &main_repo,
         &GcOptions {
@@ -1120,6 +1338,8 @@ fn test_capacity_budgets_auto_gc_before_denial_and_n_agent_waves_convergence() {
     assert!(msg.contains("reclaimable_bytes"), "{msg}");
     assert!(msg.contains("live_bytes"), "{msg}");
     assert!(msg.contains("uncertain_bytes"), "{msg}");
+    assert!(msg.contains("gc_outcome="), "{msg}");
+    assert!(msg.contains("retry_disposition="), "{msg}");
 }
 
 #[test]
@@ -1690,4 +1910,1245 @@ fn standalone_dry_run_requires_authenticated_merge_and_preserves_dirty_force() {
         fs::read_to_string(clone.join("uncommitted.txt")).unwrap(),
         "keep this fixture file"
     );
+}
+
+#[test]
+fn mixed_workspace_reconciliation_rotates_past_live_resources() {
+    let temp = tempdir().unwrap();
+    let repo = temp.path().join("workspace-convergence");
+    init_fixture_repo(&repo);
+    let config = repo.join(".decapod/config.toml");
+    let mut config_text = fs::read_to_string(&config).unwrap();
+    config_text.push_str("\n[workspace]\ngc_debounce_seconds = 0\n");
+    fs::write(config, config_text).unwrap();
+    git(&repo, &["add", ".decapod/config.toml"]);
+    git(
+        &repo,
+        &[
+            "commit",
+            "-qm",
+            "disable debounce in the disposable fixture",
+        ],
+    );
+
+    let mut blocked = Vec::new();
+    let oldest = std::time::UNIX_EPOCH + Duration::from_secs(60);
+    for idx in 0..32 {
+        let workspace = create_registered_worktree(
+            &repo,
+            &format!("blocked-{idx:03}"),
+            &format!("agent/fixture/blocked-{idx:03}"),
+        );
+        fs::write(workspace.join("unique"), b"unpublished workspace data").unwrap();
+        fs::File::open(&workspace)
+            .unwrap()
+            .set_times(fs::FileTimes::new().set_modified(oldest))
+            .unwrap();
+        blocked.push(workspace);
+    }
+    let eligible = create_registered_worktree(&repo, "eligible", "agent/fixture/eligible");
+    let eligible_location = eligible.canonicalize().unwrap();
+    let storage_before = workspace_storage::measure_directory_bytes(&eligible).physical_bytes;
+    assert!(storage_before > 0);
+    let mut legacy = Vec::new();
+    for idx in 0..80 {
+        let workspace = repo.join(format!(".decapod/workspaces/legacy-{idx:03}"));
+        fs::create_dir(&workspace).unwrap();
+        fs::write(workspace.join("keep"), b"unverified legacy data").unwrap();
+        legacy.push(workspace);
+    }
+    let mut live_scratch = Vec::new();
+    for idx in 0..32 {
+        let scratch = temp.path().join(format!("build-{idx:03}/compat-target"));
+        fs::create_dir_all(&scratch).unwrap();
+        fs::write(scratch.join("keep"), b"live compile output").unwrap();
+        workspace_ledger::register_build_scratch_resource(
+            &repo,
+            &scratch,
+            ToolKind::Cargo,
+            Some(format!("live-build-{idx:03}")),
+            None,
+        )
+        .unwrap();
+        live_scratch.push(scratch);
+    }
+
+    let dry_run = workspace_gc::run_gc(
+        &repo,
+        &GcOptions {
+            dry_run: true,
+            include_scratch: false,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        dry_run
+            .would_reclaim
+            .iter()
+            .any(|resource| resource.path.ends_with("/eligible"))
+    );
+
+    let first = workspace_gc::reconcile_bounded(&repo, "fixture.initial", false).unwrap();
+    assert_eq!(first.evaluated_candidates, 32);
+    assert!(first.budget_exhausted);
+    assert!(first.remaining_candidates >= 113);
+    assert!(first.reclaimed.is_empty());
+    assert!(eligible.exists());
+
+    let collector = workspace_lifecycle::acquire_named_lease(&repo, "workspace-gc-collector")
+        .expect("hold an independent collector lease");
+    assert!(
+        workspace_gc::reconcile_bounded(&repo, "fixture.concurrent", false).is_err(),
+        "another collector must preserve the current continuation"
+    );
+    assert!(eligible.exists());
+    drop(collector);
+
+    let mut passes = 0;
+    while eligible.exists() && passes < 12 {
+        let run = Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .current_dir(&repo)
+            .env("XDG_CONFIG_HOME", temp.path().join("machine"))
+            .env("DECAPOD_AGENT_ID", "fixture-workspace-convergence")
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .env_remove("DECAPOD_SESSION_PASSWORD")
+            .args(["rpc", "--op", "agent.init", "--params", "{}"])
+            .output()
+            .unwrap();
+        let response: serde_json::Value =
+            serde_json::from_slice(&run.stdout).unwrap_or_else(|error| {
+                panic!(
+                    "agent.init returned invalid JSON: {error}; {}",
+                    String::from_utf8_lossy(&run.stderr)
+                )
+            });
+        assert!(run.status.success(), "{response}");
+        assert_eq!(response["success"], true, "{response}");
+        passes += 1;
+    }
+
+    assert!(
+        !eligible.exists(),
+        "ordinary client calls must reach the eligible later checkout"
+    );
+    assert_eq!(
+        workspace_storage::measure_directory_bytes(&eligible).physical_bytes,
+        0
+    );
+    assert!(
+        blocked
+            .iter()
+            .all(|directory| directory.join("unique").is_file())
+    );
+    assert!(
+        legacy
+            .iter()
+            .all(|directory| directory.join("keep").is_file())
+    );
+    assert!(
+        live_scratch
+            .iter()
+            .all(|directory| directory.join("keep").is_file())
+    );
+    let record = workspace_ledger::list_resources(&repo)
+        .unwrap()
+        .into_iter()
+        .find(|record| record.canonical_path == eligible_location)
+        .expect("the reclaim receipt must outlive the checkout");
+    assert_eq!(record.state, ManagedResourceState::Reclaimed);
+    let receipt = record
+        .reclaim_receipt
+        .expect("persist the workspace reclaim receipt");
+    assert!(receipt.physical_bytes_reclaimed > 0);
+    assert!(receipt.cleanup_effect_receipt.is_some());
+    eprintln!(
+        "ordinary_passes={passes} checkout_bytes_before={storage_before} reclaimed_physical_bytes={} protected_linked={} protected_legacy={} protected_scratch={}",
+        receipt.physical_bytes_reclaimed,
+        blocked.len(),
+        legacy.len(),
+        live_scratch.len()
+    );
+}
+
+#[test]
+fn workspace_gc_reports_corrupt_cloud_inventory_before_evaluation() {
+    use sha2::{Digest, Sha256};
+
+    let temp = tempdir().unwrap();
+    let repo = temp.path().join("cloud-inventory");
+    fs::create_dir_all(repo.join(".decapod")).unwrap();
+    git(&repo, &["init", "-q", "-b", "master"]);
+    git(&repo, &["config", "user.email", "fixture@example.invalid"]);
+    git(
+        &repo,
+        &["config", "user.name", "Disposable Workspace Fixture"],
+    );
+    fs::write(
+        repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"cloud\"\nbase_branch = \"master\"\n",
+    )
+    .unwrap();
+    git(&repo, &["add", ".decapod/config.toml"]);
+    git(
+        &repo,
+        &[
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "create disposable Cloud fixture",
+        ],
+    );
+    let workspace = repo.join(".decapod/workspaces/legacy");
+    fs::create_dir_all(&workspace).unwrap();
+    fs::write(workspace.join("keep"), b"unverified workspace").unwrap();
+
+    let machine = temp.path().join("machine");
+    let hash = format!(
+        "{:x}",
+        Sha256::digest(repo.canonicalize().unwrap().as_os_str().as_encoded_bytes())
+    );
+    let ledger = machine
+        .join("decapod/cloud-workspaces")
+        .join(&hash[..24])
+        .join("ledger");
+    fs::create_dir_all(&ledger).unwrap();
+    fs::write(ledger.join("incomplete.json"), b"{ incomplete").unwrap();
+
+    let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .current_dir(&repo)
+        .env("XDG_CONFIG_HOME", &machine)
+        .env("DECAPOD_AGENT_ID", "fixture-corrupt-inventory")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .env_remove("DECAPOD_SESSION_PASSWORD")
+        .args(["workspace", "gc", "--dry-run", "--json"])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success(), "{stderr}");
+    assert!(stderr.contains("WORKSPACE_LEDGER_UNAVAILABLE"), "{stderr}");
+    assert!(workspace.join("keep").is_file());
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+}
+
+#[test]
+fn standalone_retirement_preserves_custom_refs_tag_objects_and_other_reflogs() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let accepted = git(&root, &["rev-parse", "HEAD"]);
+    let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/master", &accepted],
+    );
+    let annotated_branch = "agent/fixture/unpublished-annotation";
+    git(&root, &["tag", "-am", "retain annotation", "local-review"]);
+    let annotated = create_registered_clone(&root, "unpublished-annotation", annotated_branch);
+    git(&root, &["tag", "-d", "local-review"]);
+    let reflog_branch = "agent/fixture/reflog-only";
+    let reflog = create_registered_clone(&root, "reflog-only", reflog_branch);
+    let custom_branch = "agent/fixture/custom-ref";
+    let custom = create_registered_clone(&root, "custom-ref", custom_branch);
+    let clean_branch = "agent/fixture/clean";
+    let clean = create_registered_clone(&root, "clean", clean_branch);
+
+    let external = git(
+        &custom,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &accepted,
+            "-m",
+            "private custom ref",
+        ],
+    );
+    git(&custom, &["update-ref", "refs/review/keep", &external]);
+
+    let orphan = git(
+        &reflog,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &accepted,
+            "-m",
+            "private branch history",
+        ],
+    );
+    git(
+        &reflog,
+        &[
+            "update-ref",
+            "--create-reflog",
+            "refs/heads/review-history",
+            &orphan,
+        ],
+    );
+    git(
+        &reflog,
+        &["update-ref", "refs/heads/review-history", &accepted],
+    );
+    assert_eq!(git(&reflog, &["rev-parse", "HEAD"]), accepted);
+    assert_eq!(
+        git(&reflog, &["rev-parse", "refs/heads/review-history@{1}"]),
+        orphan
+    );
+
+    let repo = workspace_ledger::canonical_repo_id(&root);
+    let provider = StubPrProvider {
+        by_branch: [annotated_branch, reflog_branch, custom_branch, clean_branch]
+            .into_iter()
+            .map(|branch| {
+                (
+                    branch.to_string(),
+                    Ok(Some(PrMetadata {
+                        repo: repo.clone(),
+                        number: 42,
+                        state: "MERGED".into(),
+                        merged: true,
+                        is_draft: false,
+                        head_oid: accepted.clone(),
+                        head_repo: Some(repo.clone()),
+                        base_ref: "master".into(),
+                        merge_commit_oid: Some(accepted.clone()),
+                        merged_at: Some("2026-12-03T00:00:00Z".into()),
+                        observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                    })),
+                )
+            })
+            .collect(),
+    };
+    let dry = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: true,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(dry.would_reclaim.len(), 1, "{dry:?}");
+    assert!(dry.would_reclaim[0].path.ends_with("/clean"));
+    let applied = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
+    assert!(!clean.exists());
+    assert_eq!(git(&custom, &["rev-parse", "refs/review/keep"]), external);
+    assert_eq!(
+        git(&reflog, &["rev-parse", "refs/heads/review-history@{1}"]),
+        orphan
+    );
+    assert_eq!(
+        git(&annotated, &["cat-file", "-t", "refs/tags/local-review"]),
+        "tag"
+    );
+}
+
+struct DelayedPrProvider {
+    delay: Duration,
+    by_branch: HashMap<String, Result<Option<PrMetadata>, String>>,
+}
+
+impl PrMergeProvider for DelayedPrProvider {
+    fn lookup_pr(
+        &self,
+        _repo_slug: &str,
+        branch: &str,
+        _head_oid: &str,
+    ) -> Result<Option<PrMetadata>, DecapodError> {
+        if !self.delay.is_zero() {
+            std::thread::sleep(self.delay);
+        }
+        match self.by_branch.get(branch) {
+            Some(Ok(pr)) => Ok(pr.clone()),
+            Some(Err(msg)) => Err(DecapodError::ValidationError(msg.clone())),
+            None => Ok(None),
+        }
+    }
+}
+
+#[test]
+fn final_slow_clone_is_preserved_and_can_retry_after_budget_expiry() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let accepted = git(&root, &["rev-parse", "master"]);
+    let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/master", &accepted],
+    );
+    // Seed inherited lightweight and annotated tags so the clone mirrors a real
+    // repository ref inventory during batched canonical ref comparison.
+    for idx in 0..25 {
+        git(
+            &root,
+            &["update-ref", &format!("refs/tags/v0.180.{idx}"), &accepted],
+        );
+    }
+    git(
+        &root,
+        &[
+            "-c",
+            "tag.gpgsign=false",
+            "tag",
+            "-am",
+            "annotated release tag",
+            "v0.181.0",
+        ],
+    );
+
+    let branch = "agent/fixture/slow-final";
+    let clone = create_registered_clone(&root, "clone-slow-final", branch);
+    let clone_canonical = clone.canonicalize().unwrap();
+    let repo = workspace_ledger::canonical_repo_id(&root);
+    let pr = PrMetadata {
+        repo: repo.clone(),
+        number: 2281,
+        state: "MERGED".into(),
+        merged: true,
+        is_draft: false,
+        head_oid: accepted.clone(),
+        head_repo: Some(repo),
+        base_ref: "master".into(),
+        merge_commit_oid: Some(accepted.clone()),
+        merged_at: Some("2026-12-08T00:00:00Z".into()),
+        observation_digest: Some(format!("sha256:{}", "a".repeat(64))),
+    };
+
+    let slow_provider = DelayedPrProvider {
+        delay: Duration::from_millis(120),
+        by_branch: HashMap::from([(branch.to_string(), Ok(Some(pr.clone())))]),
+    };
+
+    // 1. Bounded dry-run exceeding max_wall_clock on the single final candidate
+    //    must report budget_exhausted=true, remaining_candidates=1, and zero partial results.
+    let dry = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: true,
+            max_wall_clock: Some(Duration::from_millis(40)),
+            ..Default::default()
+        },
+        Some(&slow_provider),
+        None,
+    )
+    .unwrap();
+    assert!(
+        dry.budget_exhausted,
+        "single slow candidate must report budget_exhausted=true: {dry:?}"
+    );
+    assert_eq!(dry.remaining_candidates, 1, "{dry:?}");
+    assert_eq!(dry.evaluated_candidates, 0, "{dry:?}");
+    assert!(dry.would_reclaim.is_empty(), "{dry:?}");
+    assert!(dry.reclaimed.is_empty(), "{dry:?}");
+    assert!(dry.skipped.is_empty(), "{dry:?}");
+    assert_eq!(dry.physical_bytes_reclaimed, 0);
+    assert_eq!(dry.apparent_bytes_reclaimed, 0);
+    assert!(clone.exists());
+
+    // 2. Bounded apply exceeding max_wall_clock must defer cleanup, preserve the clone,
+    //    and leave its ledger state unmutated for safe retry.
+    let deferred = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            max_wall_clock: Some(Duration::from_millis(40)),
+            ..Default::default()
+        },
+        Some(&slow_provider),
+        None,
+    )
+    .unwrap();
+    assert!(
+        deferred.budget_exhausted,
+        "apply pass on single slow candidate must report budget_exhausted=true: {deferred:?}"
+    );
+    assert_eq!(deferred.remaining_candidates, 1, "{deferred:?}");
+    assert_eq!(deferred.evaluated_candidates, 0, "{deferred:?}");
+    assert!(deferred.reclaimed.is_empty(), "{deferred:?}");
+    assert!(deferred.skipped.is_empty(), "{deferred:?}");
+    assert_eq!(deferred.physical_bytes_reclaimed, 0);
+    assert_eq!(deferred.apparent_bytes_reclaimed, 0);
+    assert!(
+        clone.exists(),
+        "timed-out clone must remain preserved on disk"
+    );
+    let preserved_rec = workspace_ledger::list_resources(&root)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.canonical_path == clone_canonical)
+        .expect("ledger record must remain present");
+    assert_eq!(preserved_rec.state, ManagedResourceState::Active);
+    assert!(preserved_rec.reclaim_receipt.is_none());
+
+    // 3. Adding a unique local branch blocks reclamation on retry (preserving uniqueness checks).
+    let unique_commit = git(
+        &clone,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &accepted,
+            "-m",
+            "unique local branch work",
+        ],
+    );
+    git(
+        &clone,
+        &[
+            "update-ref",
+            "refs/heads/unique-retry-guard",
+            &unique_commit,
+        ],
+    );
+
+    let fast_provider = DelayedPrProvider {
+        delay: Duration::ZERO,
+        by_branch: HashMap::from([(branch.to_string(), Ok(Some(pr)))]),
+    };
+    let blocked = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            max_wall_clock: Some(Duration::from_secs(10)),
+            ..Default::default()
+        },
+        Some(&fast_provider),
+        None,
+    )
+    .unwrap();
+    assert!(!blocked.budget_exhausted, "{blocked:?}");
+    assert_eq!(blocked.remaining_candidates, 0, "{blocked:?}");
+    assert_eq!(blocked.evaluated_candidates, 1, "{blocked:?}");
+    assert!(blocked.reclaimed.is_empty(), "{blocked:?}");
+    assert!(
+        blocked
+            .skipped
+            .iter()
+            .any(|s| s.reason == "extra_local_refs"),
+        "unique local ref must block reclamation on retry: {blocked:?}"
+    );
+    assert!(clone.exists());
+
+    // 4. Removing the unique ref lets the retry reclaim the exact clone with a receipt,
+    //    while preserving the canonical checkout.
+    git(
+        &clone,
+        &["update-ref", "-d", "refs/heads/unique-retry-guard"],
+    );
+    let reclaimed = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            max_wall_clock: Some(Duration::from_secs(10)),
+            ..Default::default()
+        },
+        Some(&fast_provider),
+        None,
+    )
+    .unwrap();
+    assert!(!reclaimed.budget_exhausted, "{reclaimed:?}");
+    assert_eq!(reclaimed.remaining_candidates, 0, "{reclaimed:?}");
+    assert_eq!(reclaimed.evaluated_candidates, 1, "{reclaimed:?}");
+    assert_eq!(reclaimed.reclaimed.len(), 1, "{reclaimed:?}");
+    assert!(reclaimed.reclaimed[0].receipt_id.is_some());
+    assert!(reclaimed.reclaimed[0].cleanup_effect_digest.is_some());
+    assert!(reclaimed.physical_bytes_reclaimed > 0);
+    assert!(
+        !clone.exists(),
+        "eligible retry must reclaim the exact clone"
+    );
+    assert!(
+        root.join("README.md").is_file(),
+        "canonical checkout must be preserved"
+    );
+    assert!(
+        root.join(".decapod/data/decapod.db").is_file(),
+        "canonical ledger must be preserved"
+    );
+
+    let final_rec = workspace_ledger::list_resources(&root)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.canonical_path == clone_canonical)
+        .expect("reclaimed ledger record must remain queryable");
+    assert_eq!(final_rec.state, ManagedResourceState::Reclaimed);
+    let receipt = final_rec
+        .reclaim_receipt
+        .expect("reclaim receipt must be persisted");
+    assert!(receipt.physical_bytes_reclaimed > 0);
+    receipt
+        .cleanup_effect_receipt
+        .expect("cleanup effect receipt must be sealed")
+        .validate()
+        .expect("cleanup effect receipt must validate");
+}
+
+#[test]
+fn expired_budget_defers_single_scratch_candidate_and_recovers_on_retry() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+
+    let scratch = temp.path().join("scratch-budget-2281");
+    fs::create_dir_all(&scratch).unwrap();
+    fs::write(scratch.join("artifact.rlib"), vec![0x55u8; 64 * 1024]).unwrap();
+    let mut rec = workspace_ledger::register_build_scratch_resource(
+        &root,
+        &scratch,
+        ToolKind::Cargo,
+        Some("bugs_2281_scratch".to_string()),
+        None,
+    )
+    .unwrap();
+    rec.owner.owner_pid = Some(999_999);
+    workspace_ledger::register_resource(&root, rec).unwrap();
+
+    // Zero wall-clock budget defers the single scratch candidate with no partial totals or deletion.
+    let deferred = workspace_gc::run_gc(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            include_scratch: true,
+            max_wall_clock: Some(Duration::ZERO),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(deferred.budget_exhausted, "{deferred:?}");
+    assert_eq!(deferred.remaining_candidates, 1, "{deferred:?}");
+    assert_eq!(deferred.evaluated_candidates, 0, "{deferred:?}");
+    assert!(deferred.reclaimed.is_empty(), "{deferred:?}");
+    assert_eq!(deferred.physical_bytes_reclaimed, 0);
+    assert!(scratch.exists(), "deferred scratch must remain intact");
+
+    // Subsequent pass with budget reclaims cleanly.
+    let reclaimed = workspace_gc::run_gc(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            include_scratch: true,
+            max_wall_clock: Some(Duration::from_secs(10)),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(!reclaimed.budget_exhausted, "{reclaimed:?}");
+    assert_eq!(reclaimed.remaining_candidates, 0, "{reclaimed:?}");
+    assert_eq!(reclaimed.reclaimed.len(), 1, "{reclaimed:?}");
+    assert!(!scratch.exists(), "eligible retry must reclaim scratch");
+}
+
+fn parse_admission_diagnostics(
+    err: &decapod::core::error::DecapodError,
+) -> workspace_capacity::AdmissionDiagnostics {
+    let msg = err.to_string();
+    let (_, payload) = msg
+        .split_once(" | diagnostics=")
+        .unwrap_or_else(|| panic!("expected structured diagnostics in error: {msg}"));
+    serde_json::from_str(payload)
+        .unwrap_or_else(|e| panic!("failed to parse AdmissionDiagnostics JSON ({e}): {payload}"))
+}
+
+fn setup_two_workspace_capacity_fixture(main_repo: &Path) -> (String, PathBuf) {
+    init_fixture_repo(main_repo);
+    fs::write(
+        main_repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"local\"\nbase_branch = \"master\"\n\n[workspace]\nmax_concurrent_workspaces = 2\nmin_free_bytes = 1\n",
+    )
+    .unwrap();
+    git(main_repo, &["add", ".decapod/config.toml"]);
+    git(
+        main_repo,
+        &["commit", "-qm", "set max_concurrent_workspaces=2"],
+    );
+    let base_oid = git(main_repo, &["rev-parse", "master"]);
+    let workspaces_dir = main_repo.join(".decapod/workspaces");
+    (base_oid, workspaces_dir)
+}
+
+#[test]
+fn capacity_admission_reports_gc_budget_exhaustion_and_admits_on_retry_2319() {
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("cap-budget-2319");
+    let (base_oid, workspaces_dir) = setup_two_workspace_capacity_fixture(&main_repo);
+
+    let _w1 = create_registered_worktree(&main_repo, "cap-2319-m1", "agent/cap2319/m1");
+    let _w2 = create_registered_worktree(&main_repo, "cap-2319-m2", "agent/cap2319/m2");
+
+    // Exhaust the bounded GC wall-clock deadline while leaving both reclaimable worktrees intact.
+    let err = workspace_capacity::admit_new_workspace_with_gc(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+        |repo| {
+            workspace_gc::run_gc(
+                repo,
+                &GcOptions {
+                    dry_run: false,
+                    max_wall_clock: Some(Duration::from_nanos(1)),
+                    max_candidates: Some(32),
+                    trigger: "capacity.admission".to_string(),
+                    ..Default::default()
+                },
+            )
+        },
+    )
+    .expect_err("exhausted bounded GC must still enforce committed max_concurrent_workspaces=2");
+
+    let msg = err.to_string();
+    assert!(msg.contains("WORKSPACE_CAPACITY_EXCEEDED"), "{msg}");
+    assert!(msg.contains("gc_outcome=budget_exhausted"), "{msg}");
+    assert!(msg.contains("gc_budget_exhausted=true"), "{msg}");
+    assert!(
+        msg.contains("retry_disposition=retry_after_gc_budget_exhausted"),
+        "{msg}"
+    );
+
+    let diag = parse_admission_diagnostics(&err);
+    assert!(diag.gc_invoked);
+    assert_eq!(diag.gc_reclaimed_bytes, 0);
+    assert_eq!(
+        diag.gc_outcome,
+        workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+    );
+    assert!(diag.gc_budget_exhausted);
+    assert!(diag.gc_remaining_candidates >= 2, "{diag:?}");
+    assert!(diag.gc_error.is_none());
+    assert_eq!(
+        diag.retry_disposition,
+        workspace_capacity::AdmissionRetryDisposition::RetryAfterGcBudgetExhausted
+    );
+    assert!(diag.retry_disposition.is_retryable());
+    assert!(
+        diag.retry_guidance.contains("decapod workspace prune"),
+        "{}",
+        diag.retry_guidance
+    );
+
+    // Retrying with the default bounded GC deadline reclaims both merged worktrees and admits.
+    let admitted = workspace_capacity::admit_new_workspace(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+    )
+    .expect("retry after budget exhaustion must reclaim merged worktrees and admit");
+    assert!(admitted.gc_invoked);
+    assert!(admitted.gc_reclaimed_bytes > 0);
+    assert!(
+        matches!(
+            admitted.gc_outcome,
+            workspace_capacity::AdmissionGcOutcome::Reclaimed
+                | workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+        ),
+        "unexpected admitted gc_outcome: {:?}",
+        admitted.gc_outcome
+    );
+}
+
+#[test]
+fn capacity_admission_reports_gc_error_without_swallowing_and_recovers_on_retry_2319() {
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("cap-error-2319");
+    let (base_oid, workspaces_dir) = setup_two_workspace_capacity_fixture(&main_repo);
+
+    let _w1 = create_registered_worktree(&main_repo, "cap-err-m1", "agent/caperr/m1");
+    let _w2 = create_registered_worktree(&main_repo, "cap-err-m2", "agent/caperr/m2");
+
+    let err = workspace_capacity::admit_new_workspace_with_gc(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+        |_repo| {
+            Err(decapod::core::error::DecapodError::ValidationError(
+                "WORKSPACE_GC_PROGRESS_UNAVAILABLE: simulated transient lock contention".into(),
+            ))
+        },
+    )
+    .expect_err("GC failure must fail closed against committed max_concurrent_workspaces=2");
+
+    let msg = err.to_string();
+    assert!(msg.contains("WORKSPACE_CAPACITY_EXCEEDED"), "{msg}");
+    assert!(msg.contains("gc_outcome=error"), "{msg}");
+    assert!(
+        msg.contains("retry_disposition=retry_after_gc_error"),
+        "{msg}"
+    );
+
+    let diag = parse_admission_diagnostics(&err);
+    assert!(diag.gc_invoked);
+    assert_eq!(diag.gc_reclaimed_bytes, 0);
+    assert_eq!(
+        diag.gc_outcome,
+        workspace_capacity::AdmissionGcOutcome::Error
+    );
+    assert!(!diag.gc_budget_exhausted);
+    assert!(
+        diag.gc_error
+            .as_deref()
+            .is_some_and(|e| e.contains("simulated transient lock contention")),
+        "{diag:?}"
+    );
+    assert_eq!(
+        diag.retry_disposition,
+        workspace_capacity::AdmissionRetryDisposition::RetryAfterGcError
+    );
+    assert!(diag.retry_disposition.is_retryable());
+
+    // Once the transient GC failure clears, normal admission reclaims and succeeds.
+    let admitted = workspace_capacity::admit_new_workspace(
+        &main_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+    )
+    .expect("retry after GC error clears must reclaim and admit");
+    assert!(admitted.gc_invoked);
+    assert!(admitted.gc_reclaimed_bytes > 0);
+    assert!(
+        matches!(
+            admitted.gc_outcome,
+            workspace_capacity::AdmissionGcOutcome::Reclaimed
+                | workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+        ),
+        "unexpected admitted gc_outcome: {:?}",
+        admitted.gc_outcome
+    );
+}
+
+#[test]
+fn capacity_admission_distinguishes_no_eligible_work_and_parallel_recovery_2319() {
+    // 1. Safe refusal when active live worktrees are genuinely non-reclaimable.
+    let tmp_live = tempdir().unwrap();
+    let live_repo = tmp_live.path().join("cap-live-2319");
+    let (base_oid, workspaces_dir) = setup_two_workspace_capacity_fixture(&live_repo);
+
+    let live1 = create_registered_worktree(&live_repo, "cap-live-1", "agent/caplive/l1");
+    fs::write(live1.join("a.txt"), "live1\n").unwrap();
+    git(&live1, &["add", "a.txt"]);
+    git(&live1, &["commit", "-qm", "live1"]);
+    let live2 = create_registered_worktree(&live_repo, "cap-live-2", "agent/caplive/l2");
+    fs::write(live2.join("b.txt"), "live2\n").unwrap();
+    git(&live2, &["add", "b.txt"]);
+    git(&live2, &["commit", "-qm", "live2"]);
+
+    // 1. Safe refusal when active live worktrees are genuinely non-reclaimable.
+    // Use an explicit generous wall-clock budget so parallel test host contention
+    // cannot turn the no-eligible-work control into a budget-exhausted pass.
+    let err = workspace_capacity::admit_new_workspace_with_gc(
+        &live_repo,
+        &workspaces_dir,
+        &base_oid,
+        false,
+        None,
+        |repo| {
+            workspace_gc::run_gc(
+                repo,
+                &GcOptions {
+                    dry_run: false,
+                    max_wall_clock: Some(Duration::from_secs(30)),
+                    max_candidates: Some(32),
+                    trigger: "capacity.admission".to_string(),
+                    ..Default::default()
+                },
+            )
+        },
+    )
+    .expect_err("unmerged live workspaces must never be reclaimed");
+    let diag = parse_admission_diagnostics(&err);
+    assert!(diag.gc_invoked);
+    assert_eq!(diag.gc_reclaimed_bytes, 0);
+    assert_eq!(
+        diag.gc_outcome,
+        workspace_capacity::AdmissionGcOutcome::NoEligibleWork
+    );
+    assert!(!diag.gc_budget_exhausted);
+    assert_eq!(diag.gc_evaluated_candidates, 2, "{diag:?}");
+    assert_eq!(diag.gc_remaining_candidates, 0, "{diag:?}");
+    assert!(diag.gc_error.is_none());
+    assert_eq!(
+        diag.retry_disposition,
+        workspace_capacity::AdmissionRetryDisposition::ManualActionRequired
+    );
+    assert!(!diag.retry_disposition.is_retryable());
+
+    // 2. Parallel instrumentation across 4 concurrent fixtures verifying truthful diagnostics
+    //    on budget expiry and eventual admission on retry.
+    let mut handles = Vec::new();
+    for worker in 0..4usize {
+        handles.push(std::thread::spawn(move || {
+            let tmp = tempdir().unwrap();
+            let repo = tmp.path().join(format!("parallel-cap-{worker}"));
+            let (oid, ws_dir) = setup_two_workspace_capacity_fixture(&repo);
+            let _m1 = create_registered_worktree(
+                &repo,
+                &format!("p-{worker}-m1"),
+                &format!("agent/p{worker}/m1"),
+            );
+            let _m2 = create_registered_worktree(
+                &repo,
+                &format!("p-{worker}-m2"),
+                &format!("agent/p{worker}/m2"),
+            );
+
+            if worker % 2 == 0 {
+                let first_err = workspace_capacity::admit_new_workspace_with_gc(
+                    &repo,
+                    &ws_dir,
+                    &oid,
+                    false,
+                    None,
+                    |r| {
+                        workspace_gc::run_gc(
+                            r,
+                            &GcOptions {
+                                dry_run: false,
+                                max_wall_clock: Some(Duration::from_nanos(1)),
+                                max_candidates: Some(32),
+                                trigger: "capacity.admission".to_string(),
+                                ..Default::default()
+                            },
+                        )
+                    },
+                )
+                .unwrap_err();
+                let d = parse_admission_diagnostics(&first_err);
+                assert_eq!(
+                    d.gc_outcome,
+                    workspace_capacity::AdmissionGcOutcome::BudgetExhausted
+                );
+                assert!(d.retry_disposition.is_retryable());
+            }
+
+            // Bounded retry loop using the production admission entrypoint.
+            let mut admitted = None;
+            for _attempt in 0..3 {
+                match workspace_capacity::admit_new_workspace(&repo, &ws_dir, &oid, false, None) {
+                    Ok(decision) => {
+                        admitted = Some(decision);
+                        break;
+                    }
+                    Err(retry_err) => {
+                        let d = parse_admission_diagnostics(&retry_err);
+                        assert!(
+                            d.retry_disposition.is_retryable(),
+                            "parallel reclaimable fixture produced non-retryable refusal: {d:?}"
+                        );
+                    }
+                }
+            }
+            let decision = admitted.expect("parallel reclaimable fixture must eventually admit");
+            assert!(decision.gc_invoked);
+            assert!(decision.gc_reclaimed_bytes > 0);
+        }));
+    }
+    for handle in handles {
+        handle.join().expect("parallel capacity worker panicked");
+    }
+}
+
+#[test]
+fn standalone_rebase_requires_exact_integrated_tree_entries() {
+    for equivalent in [true, false] {
+        let fixture = tempdir().unwrap();
+        let root = fixture.path().join("repo");
+        init_fixture_repo(&root);
+        git(
+            &root,
+            &["remote", "add", "origin", "https://github.com/example/repo"],
+        );
+        let fork = git(&root, &["rev-parse", "HEAD"]);
+        let branch = "agent/historical/rebased";
+        let clone = create_registered_clone(&root, "historical-rebased", branch);
+        let clone_git = clone.join(".git");
+        assert!(clone_git.is_dir() && !clone_git.join("objects/info/alternates").exists());
+
+        fs::write(clone.join("script.txt"), "one  two\n").unwrap();
+        git(&clone, &["add", "script.txt"]);
+        git(&clone, &["commit", "-qm", "first review commit"]);
+        fs::write(clone.join("second.txt"), [0, 1, 2, 3]).unwrap();
+        git(&clone, &["add", "second.txt"]);
+        git(&clone, &["commit", "-qm", "second review commit"]);
+        let head = git(&clone, &["rev-parse", "HEAD"]);
+
+        fs::write(root.join("unrelated.txt"), "accepted base work\n").unwrap();
+        git(&root, &["add", "unrelated.txt"]);
+        git(&root, &["commit", "-qm", "independent accepted change"]);
+        if equivalent {
+            fs::write(root.join("script.txt"), "one  two\n").unwrap();
+            git(&root, &["add", "script.txt"]);
+            git(&root, &["commit", "-qm", "rebased first review commit"]);
+            fs::write(root.join("second.txt"), [0, 1, 2, 3]).unwrap();
+            git(&root, &["add", "second.txt"]);
+            git(&root, &["commit", "-qm", "rebased second review commit"]);
+        } else {
+            // Stable patch-id ignores whitespace. Preserve a checkout whose
+            // byte-for-byte reviewed result was changed by a squash.
+            git(&clone, &["update-ref", "refs/decapod/base", &fork]);
+            fs::write(root.join("script.txt"), "one two\n").unwrap();
+            fs::write(root.join("second.txt"), [0, 1, 2, 3]).unwrap();
+            git(&root, &["add", "script.txt", "second.txt"]);
+            git(
+                &root,
+                &["commit", "-qm", "squash with different file bytes"],
+            );
+        }
+        let integrated = git(&root, &["rev-parse", "HEAD"]);
+        git(
+            &root,
+            &["update-ref", "refs/remotes/origin/master", &integrated],
+        );
+
+        let repo = workspace_ledger::canonical_repo_id(&root);
+        let provider = StubPrProvider {
+            by_branch: HashMap::from([(
+                branch.to_string(),
+                Ok(Some(PrMetadata {
+                    repo: repo.clone(),
+                    number: 42,
+                    state: "MERGED".into(),
+                    merged: true,
+                    is_draft: false,
+                    head_oid: head,
+                    head_repo: Some(repo),
+                    base_ref: "master".into(),
+                    merge_commit_oid: Some(integrated),
+                    merged_at: Some("2026-12-03T00:00:00Z".into()),
+                    observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                })),
+            )]),
+        };
+        let path = clone.canonicalize().unwrap();
+        let original_bytes = workspace_storage::measure_directory_bytes(&clone).physical_bytes;
+        let report = workspace_gc::run_gc_with_providers(
+            &root,
+            &GcOptions {
+                dry_run: false,
+                force: true,
+                ..Default::default()
+            },
+            Some(&provider),
+            None,
+        )
+        .unwrap();
+        if equivalent {
+            assert_eq!(report.reclaimed.len(), 1, "{report:?}");
+            assert_eq!(report.physical_bytes_reclaimed, original_bytes);
+            assert!(
+                !clone.exists(),
+                "the entire clone and its Git database remain"
+            );
+            assert!(
+                workspace_ledger::list_resources(&root)
+                    .unwrap()
+                    .iter()
+                    .any(|resource| {
+                        resource.canonical_path == path
+                            && resource.state == ManagedResourceState::Reclaimed
+                            && resource.reclaim_receipt.is_some()
+                    })
+            );
+        } else {
+            assert!(report.reclaimed.is_empty(), "{report:?}");
+            assert_eq!(fs::read(clone.join("script.txt")).unwrap(), b"one  two\n");
+            assert!(clone_git.is_dir());
+        }
+    }
+}
+
+#[test]
+fn workspace_gc_preserves_staged_changes_with_an_inherited_index_override() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    let clone = create_registered_clone(&root, "alternate-index", "agent/fixture/alternate-index");
+    let readme = clone.join("README.md");
+    let committed = fs::read(&readme).unwrap();
+    fs::write(&readme, b"unpublished staged contents\n").unwrap();
+    git(&clone, &["add", "README.md"]);
+    fs::write(&readme, committed).unwrap();
+
+    let index_path = clone.join(".git/index");
+    let original_index = fs::read(&index_path).unwrap();
+    let alternate_index = temp.path().join("alternate-index");
+    fs::copy(root.join(".git/index"), &alternate_index).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .current_dir(&root)
+        .env("XDG_CONFIG_HOME", temp.path().join("machine"))
+        .env("DECAPOD_AGENT_ID", "fixture-ambient-git")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .env_remove("DECAPOD_SESSION_PASSWORD")
+        .env("GIT_INDEX_FILE", alternate_index)
+        .args(["workspace", "gc", "--apply", "--json"])
+        .output()
+        .expect("run the workspace collector with an inherited alternate index");
+    assert!(!result.status.success());
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    assert!(stderr.contains("WORKSPACE_GIT_CONTEXT_UNSAFE"), "{stderr}");
+    assert_eq!(fs::read(index_path).unwrap(), original_index);
+    assert_eq!(
+        git(&clone, &["show", ":README.md"]),
+        "unpublished staged contents"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn standalone_retirement_preserves_proof_for_exact_index_overlap() {
+    let temp = tempdir().unwrap();
+    let root = temp.path().join("repo");
+    init_fixture_repo(&root);
+    git(
+        &root,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+
+    fs::create_dir(root.join("index-fixture")).unwrap();
+    for number in 0..1016 {
+        fs::write(
+            root.join(format!("index-fixture/{number:04}.txt")),
+            format!("accepted payload {number}\n"),
+        )
+        .unwrap();
+    }
+    git(&root, &["add", "index-fixture"]);
+    git(
+        &root,
+        &["commit", "-qm", "accept fixture checkout contents"],
+    );
+    let accepted = git(&root, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/master", &accepted],
+    );
+
+    let first_branch = "agent/fixture/reconstructable";
+    let second_branch = "agent/fixture/different-bytes";
+    let good = create_registered_clone(&root, "reconstructable", first_branch);
+    let different = create_registered_clone(&root, "different-bytes", second_branch);
+    for clone in [&good, &different] {
+        git(clone, &["rm", "-qr", "--cached", "--", "index-fixture"]);
+        let status = git(clone, &["status", "--short", "--untracked-files=all"]);
+        assert_eq!(
+            status
+                .lines()
+                .filter(|line| line.starts_with("D  "))
+                .count(),
+            1016
+        );
+        assert_eq!(
+            status
+                .lines()
+                .filter(|line| line.starts_with("?? "))
+                .count(),
+            1016
+        );
+    }
+    let index_before = fs::read(good.join(".git/index")).unwrap();
+    let different_payload = different.join("index-fixture/1015.txt");
+    fs::write(&different_payload, b"unique file bytes\n").unwrap();
+
+    let exact_path = good.canonicalize().unwrap();
+    let repo = workspace_ledger::canonical_repo_id(&root);
+    let provider = StubPrProvider {
+        by_branch: [first_branch, second_branch]
+            .into_iter()
+            .map(|branch| {
+                (
+                    branch.to_string(),
+                    Ok(Some(PrMetadata {
+                        repo: repo.clone(),
+                        number: 42,
+                        state: "MERGED".into(),
+                        merged: true,
+                        is_draft: false,
+                        head_oid: accepted.clone(),
+                        head_repo: Some(repo.clone()),
+                        base_ref: "master".into(),
+                        merge_commit_oid: Some(accepted.clone()),
+                        merged_at: Some("2026-12-03T00:00:00Z".into()),
+                        observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                    })),
+                )
+            })
+            .collect(),
+    };
+    let proof_dir = root.join(".decapod/data/workspace-index-proof");
+    let preview = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: true,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(preview.would_reclaim.len(), 1, "{preview:?}");
+    assert_eq!(fs::read(good.join(".git/index")).unwrap(), index_before);
+    assert!(!proof_dir.exists());
+
+    let applied = workspace_gc::run_gc_with_providers(
+        &root,
+        &GcOptions {
+            dry_run: false,
+            ..Default::default()
+        },
+        Some(&provider),
+        None,
+    )
+    .unwrap();
+    assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
+    assert!(!good.exists());
+    assert_eq!(
+        fs::read(&different_payload).unwrap(),
+        b"unique file bytes\n"
+    );
+    assert!(
+        workspace_ledger::list_resources(&root)
+            .unwrap()
+            .iter()
+            .any(|record| {
+                record.canonical_path == exact_path
+                    && record.state == ManagedResourceState::Reclaimed
+                    && record
+                        .reclaim_receipt
+                        .as_ref()
+                        .is_some_and(|receipt| receipt.reason.contains("index_proof="))
+            })
+    );
+    let records: Vec<_> = fs::read_dir(proof_dir)
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(records.len(), 1);
+    assert_eq!(fs::read(records[0].path()).unwrap(), index_before);
 }

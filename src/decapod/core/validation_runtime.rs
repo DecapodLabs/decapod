@@ -72,6 +72,8 @@ pub struct ProofConfiguration {
     pub repository_contract: Option<super::repository_profile::RepositoryContract>,
     #[serde(default)]
     pub rust_workers: Option<rust_worker::Configuration>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<super::proof_carrier::ProofCarrierConfig>,
 }
 impl ProofConfiguration {
     pub(crate) fn uses_remote_preflight(&self) -> bool {
@@ -152,6 +154,8 @@ pub struct Blocker {
     pub code: String,
     pub detail: String,
     pub check: Option<CheckKey>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure_gate: Option<String>,
 }
 impl Blocker {
     pub fn new(code: &str, detail: impl Into<String>) -> Self {
@@ -159,6 +163,7 @@ impl Blocker {
             code: code.into(),
             detail: detail.into(),
             check: None,
+            failure_gate: None,
         }
     }
     pub fn missing(key: CheckKey, detail: impl Into<String>) -> Self {
@@ -166,9 +171,60 @@ impl Blocker {
             code: "MISSING_REQUIRED_PROOF_ADAPTER".into(),
             detail: detail.into(),
             check: Some(key),
+            failure_gate: None,
+        }
+    }
+
+    pub(crate) fn at_gate(mut self, gate: ReadinessGate) -> Self {
+        self.failure_gate = Some(gate.code().into());
+        self
+    }
+}
+/// Coarse failure boundaries emitted alongside opaque readiness errors.
+/// These identify the failed prerequisite without exposing its diagnostic text.
+#[derive(Clone, Copy)]
+pub(crate) enum ReadinessGate {
+    Invocation,
+    ProjectConfiguration,
+    PublicationPrerequisites,
+    RepositoryIdentity,
+    TaskHistory,
+    ProjectPrerequisites,
+    SourceIdentity,
+    AcceptedTarget,
+    PublicationPrivacy,
+    AdapterSelection,
+    ProofPlanning,
+    EvidenceStorage,
+    ProofExecution,
+    ProofRecheck,
+    ReadinessAssessment,
+    Finalization,
+}
+
+impl ReadinessGate {
+    pub(crate) const fn code(self) -> &'static str {
+        match self {
+            Self::Invocation => "READINESS_GATE_INVOCATION",
+            Self::ProjectConfiguration => "READINESS_GATE_PROJECT_CONFIGURATION",
+            Self::PublicationPrerequisites => "READINESS_GATE_PUBLICATION_PREREQUISITES",
+            Self::RepositoryIdentity => "READINESS_GATE_REPOSITORY_IDENTITY",
+            Self::TaskHistory => "READINESS_GATE_TASK_HISTORY",
+            Self::ProjectPrerequisites => "READINESS_GATE_PROJECT_PREREQUISITES",
+            Self::SourceIdentity => "READINESS_GATE_SOURCE_IDENTITY",
+            Self::AcceptedTarget => "READINESS_GATE_ACCEPTED_TARGET",
+            Self::PublicationPrivacy => "READINESS_GATE_PUBLICATION_PRIVACY",
+            Self::AdapterSelection => "READINESS_GATE_ADAPTER_SELECTION",
+            Self::ProofPlanning => "READINESS_GATE_PROOF_PLANNING",
+            Self::EvidenceStorage => "READINESS_GATE_EVIDENCE_STORAGE",
+            Self::ProofExecution => "READINESS_GATE_PROOF_EXECUTION",
+            Self::ProofRecheck => "READINESS_GATE_PROOF_RECHECK",
+            Self::ReadinessAssessment => "READINESS_GATE_READINESS_ASSESSMENT",
+            Self::Finalization => "READINESS_GATE_FINALIZATION",
         }
     }
 }
+
 /// Agent-facing phase guidance; it never changes execution authority or proof.
 /// The configured project tools stay inside the selected validation route.
 #[derive(Debug, Serialize)]
@@ -255,10 +311,20 @@ impl ValidationGuidance {
 
     pub fn for_human_authorization_required() -> Self {
         Self {
-            owner: "human",
-            next_action: "request_human_authorization",
-            instruction: "Human authorization is required for this blocked transition. Preserve the exact blocker, transition ID, digests, and changed paths for maintainer review/authorization rather than bypassing validation or repeating unchanged commands.",
-            human_input_when: "Stop and request maintainer review/merge or exact transition authorization for the reported transition ID and changed paths.",
+            owner: "agent",
+            next_action: "resolve_external_authority_boundary",
+            instruction: "An externally enforced access, repository, controller, or protected-path authority boundary blocked this operation. Report the exact blocker and required external access or decision without weakening invariants or bypassing controls.",
+            human_input_when: "Stop only when an externally enforced access/permission boundary, protected-path rule, or irreducible intent conflict requires external input.",
+            ..Self::for_outcome(false)
+        }
+    }
+
+    pub fn for_repository_contract_repair() -> Self {
+        Self {
+            owner: "agent",
+            next_action: "repair_repository_contract_and_revalidate",
+            instruction: "Repository contract transition or dual-root base verifier failed. Agent: reconcile reviewed_sources_digest / reviewed_commands_digest, restore any weakened or removed accepted commands, executions, coverage, targets, or immutable boundaries, or repair candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`.",
+            human_input_when: "Resolve contract regressions and verifier failures autonomously; stop only for an externally imposed access denial or irreducible requirement conflict.",
             ..Self::for_outcome(false)
         }
     }
@@ -279,7 +345,11 @@ pub struct ValidationReport {
     /// Governs execution intent; mocked dispositions claim no successful run.
     pub stage_dispositions: Vec<profile::StageDisposition>,
     pub blockers: Vec<Blocker>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub detector_evidence: Vec<super::detector_qualification::DetectorEvidenceRecord>,
     pub evidence_path: Option<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carrier: Option<super::proof_carrier::CarrierReadinessSummary>,
     /// Owned completion from this invocation; excluded from the stable public
     /// report. A path on disk alone can never mint durable validation history.
     #[serde(skip)]
@@ -336,7 +406,74 @@ impl ValidationReport {
             sarif: super::counterexample::to_sarif_log(evaluations, env!("CARGO_PKG_VERSION")),
         }
     }
-    fn finish(mut self, result: io::Result<()>) -> Self {
+    /// Apply candidate-bound required-detector qualification and observed-coverage
+    /// evidence to this validation report (`#2147`).
+    ///
+    /// A required detector that failed positive/clean control qualification,
+    /// inspected zero units unexpectedly, skipped material scope, was interrupted,
+    /// detected violations, or became stale against `current_binding` blocks
+    /// readiness and publication (`ready = false`, `proof_ready = false`).
+    pub fn apply_detector_evidence(
+        &mut self,
+        records: &[super::detector_qualification::DetectorEvidenceRecord],
+        current_binding: Option<&super::detector_qualification::CandidateBinding>,
+    ) -> bool {
+        let mut blocked = false;
+        for record in records {
+            if !self.detector_evidence.contains(record) {
+                self.detector_evidence.push(record.clone());
+            }
+            if !record.required {
+                continue;
+            }
+            if record.evidence_class
+                != super::detector_qualification::EvidenceClass::DeterministicDetector
+            {
+                blocked = true;
+                self.blockers.push(Blocker::new(
+                    "DETECTOR_EVIDENCE_NOT_DETERMINISTIC",
+                    format!(
+                        "required detector '{}' supplied non-deterministic evidence class",
+                        record.detector_id
+                    ),
+                ));
+                continue;
+            }
+            if let Some(expected) = current_binding
+                && let Err(stale) = record.verify_applicability(
+                    expected,
+                    &record.detector_version,
+                    &record.ruleset_digest,
+                )
+                && matches!(
+                    stale,
+                    super::detector_qualification::DetectorStalenessReason::CandidateChanged { .. }
+                        | super::detector_qualification::DetectorStalenessReason::DetectorVersionChanged { .. }
+                        | super::detector_qualification::DetectorStalenessReason::RulesetChanged { .. }
+                )
+            {
+                blocked = true;
+                self.blockers.push(Blocker::new(
+                    "DETECTOR_STALE_EVIDENCE",
+                    format!(
+                        "required detector '{}' evidence is stale for current candidate: {stale:?}",
+                        record.detector_id
+                    ),
+                ));
+            }
+            if !record.permits_clean_readiness {
+                blocked = true;
+                self.blockers.extend(record.to_blockers());
+            }
+        }
+        if blocked {
+            self.ready = false;
+            self.proof_ready = false;
+            self.agent_guidance = ValidationGuidance::for_outcome(false);
+        }
+        blocked
+    }
+    fn finish(mut self, result: io::Result<()>, failure_gate: ReadinessGate) -> Self {
         if let Err(error) = result {
             // A late evidence write/sync failure must revoke an earlier verdict
             // and its delivery instructions, even after proof and Laya passed.
@@ -354,21 +491,35 @@ impl ValidationReport {
                     cause.downcast_ref::<native_proof::IncompatibleNativeExecutableError>()
                 })
                 .is_some();
+            let error_text = error.to_string();
             let code = if unsupported_controller {
                 self.agent_guidance = ValidationGuidance::for_controller_contract_unsupported();
                 "CONTROLLER_CONTRACT_UNSUPPORTED"
             } else if incompatible_executable {
                 "INCOMPATIBLE_NATIVE_EXECUTABLE"
+            } else if let Some(reflexive_code) =
+                super::reflexive_assurance::ReflexiveBlockerCode::from_error_message(&error_text)
+            {
+                reflexive_code
             } else {
-                if error
-                    .to_string()
-                    .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                if error_text.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                    || error_text.contains("CARRIER_POLICY_NOT_ACCEPTED")
+                    || error_text.contains("ACCEPTED_BASE_VERIFIER_FAILED")
                 {
-                    self.agent_guidance = ValidationGuidance::for_human_authorization_required();
+                    self.agent_guidance = ValidationGuidance::for_repository_contract_repair();
                 }
-                "READINESS_BLOCKED"
+                if error_text.contains("ACCEPTED_BASE_VERIFIER_FAILED") {
+                    "ACCEPTED_BASE_VERIFIER_FAILED"
+                } else {
+                    "READINESS_BLOCKED"
+                }
             };
-            self.blockers.push(Blocker::new(code, error.to_string()));
+            let blocker = Blocker::new(code, error_text);
+            self.blockers.push(if code == "READINESS_BLOCKED" {
+                blocker.at_gate(failure_gate)
+            } else {
+                blocker
+            });
         }
         self
     }
@@ -433,6 +584,18 @@ impl RuntimeBudget<'_> {
     }
 }
 
+/// Sealed specification for Layer B dual-root local verification when one or
+/// more files in the accepted command verifier closure changed between
+/// `accepted_base_sha` and `candidate_head_sha` (#2294, #1949).
+#[derive(Debug, Clone)]
+pub struct DualRootBaseVerification {
+    pub accepted_base_sha: String,
+    pub accepted_commands: Vec<super::proof::ProofDef>,
+    pub accepted_contract: Option<super::repository_profile::RepositoryContract>,
+    pub base_verifier_paths: BTreeSet<String>,
+    pub overlay_package_json_scripts: bool,
+}
+
 /// Independently loaded before execution. Construction remains runtime-owned.
 pub struct CurrentProject {
     pub configuration: ProofConfiguration,
@@ -446,6 +609,10 @@ pub struct CurrentProject {
     pub catalog: RequiredCatalog,
     pub target_scope: Option<super::repository_profile::ResolvedTargetScope>,
     pub identity_inputs: IdentityInputs,
+    /// Non-empty when Layer B detected modified verifier scripts or invoked
+    /// `package.json` scripts and requires Pass 1 accepted-base verifier overlay
+    /// execution before Pass 2 pure candidate execution.
+    pub dual_root_verification: Option<DualRootBaseVerification>,
 }
 
 /// Trusted adapter bindings selected before execution, never from green rows.
@@ -497,6 +664,16 @@ pub trait Host {
     ) -> Result<ExecutionSelection, Vec<Blocker>>;
     /// Execute/poll the immutable whole plan under the shared deadline. Runtime
     /// must wire only trusted compiled adapters; this is not an evidence importer.
+    /// Optional external carrier proof envelope path outside the checkout (#2272).
+    fn carrier_proof_path(&self) -> Option<&Path> {
+        None
+    }
+
+    /// Resolved target remote URL when available to validate carrier compatibility.
+    fn target_remote_url(&self) -> Option<&str> {
+        None
+    }
+
     /// Logs/artifacts go in the fresh external evidence directory. No source writes.
     fn execute(
         &mut self,
@@ -722,15 +899,42 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         budget,
         &["rev-parse", "--verify", "HEAD^{commit}"],
     )?)?;
-    let base = text(git(
-        options,
-        budget,
-        &[
-            "rev-parse",
-            "--verify",
-            &format!("{}^{{commit}}", options.accepted_base_ref),
-        ],
-    )?)?;
+    let head_tree = text(
+        git(options, budget, &["rev-parse", "--verify", "HEAD^{tree}"]).map_err(|err| {
+            invalid(format!(
+                "REFLEXIVE_REFERENCE_MISSING: candidate tree SHA could not be resolved ({err})"
+            ))
+        })?,
+    )?;
+    let base = text(
+        git(
+            options,
+            budget,
+            &[
+                "rev-parse",
+                "--verify",
+                &format!("{}^{{commit}}", options.accepted_base_ref),
+            ],
+        )
+        .map_err(|err| {
+            invalid(format!(
+                "REFLEXIVE_REFERENCE_MISSING: independent pre-change accepted base '{}' could not be resolved ({err}); missing independent reference is a typed unresolved blocker and cannot be silently approved or downgraded",
+                options.accepted_base_ref
+            ))
+        })?,
+    )?;
+    let base_tree = text(
+        git(
+            options,
+            budget,
+            &["rev-parse", "--verify", &format!("{base}^{{tree}}")],
+        )
+        .map_err(|err| {
+            invalid(format!(
+                "REFLEXIVE_REFERENCE_MISSING: independent pre-change accepted base tree for '{base}' could not be resolved ({err})"
+            ))
+        })?,
+    )?;
     git(
         options,
         budget,
@@ -809,7 +1013,58 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
             &["show", &format!("{base}:{CONFIG}")],
         )?)?
     };
+    super::reflexive_assurance::verify_workbranch_reflexive_reference(
+        &base,
+        &base_tree,
+        &head,
+        &head_tree,
+        &configuration,
+        &accepted,
+    )?;
     configuration.verify_source_ci_authority(&accepted)?;
+    if configuration.carrier.is_some() || accepted.carrier.is_some() {
+        let strict_decapod_profile = configuration
+            .required_profile
+            .as_ref()
+            .is_some_and(|p| p.id == profile::REQUIRED_PROFILE);
+        let canonical_local = configuration
+            .repository_contract
+            .as_ref()
+            .is_some_and(|c| c.canonical_local_target);
+        // Remote URL compatibility is enforced with the resolved remote in
+        // workspace::resolve_readiness_repository and runtime::run(); here we
+        // enforce candidate-cannot-authorize-itself policy equality, schema
+        // validity, strict-profile non-override, and preflight exclusivity.
+        if configuration.carrier != accepted.carrier {
+            return Err(invalid(
+                "CARRIER_POLICY_NOT_ACCEPTED: candidate cannot introduce, remove, or modify [proof.carrier]; the exact forge, executor, git_acceptance, container, and external_runner policy must already be accepted on the target base commit",
+            ));
+        }
+        if let Some(carrier) = &configuration.carrier {
+            carrier.validate().map_err(invalid)?;
+            if strict_decapod_profile {
+                return Err(invalid(
+                    "CARRIER_PROFILE_CONFLICT: [proof.carrier] cannot override or replace decapod.pr-readiness.v1 strict source-CI profile",
+                ));
+            }
+            if configuration.uses_remote_preflight() {
+                return Err(invalid(
+                    "CARRIER_POLICY_CONFLICT: [proof.carrier] is mutually exclusive with validation_buildkite_preflights and validation_github_actions_preflights",
+                ));
+            }
+            if carrier.forge == super::proof_carrier::ForgeKind::LocalGit && !canonical_local {
+                return Err(invalid(
+                    "CARRIER_FORGE_REMOTE_MISMATCH: forge='local_git' requires accepted proof.repository_contract.canonical_local_target = true",
+                ));
+            }
+            if carrier.forge != super::proof_carrier::ForgeKind::LocalGit && canonical_local {
+                return Err(invalid(format!(
+                    "CARRIER_FORGE_REMOTE_MISMATCH: forge='{}' cannot be combined with canonical_local_target = true",
+                    carrier.forge.as_str()
+                )));
+            }
+        }
+    }
     rust_worker::preserve_accepted(
         configuration.rust_workers.as_ref(),
         accepted.rust_workers.as_ref(),
@@ -834,11 +1089,6 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         ));
     }
     if let Some(policy) = &configuration.ci_attested {
-        let accepted = proof_configuration(&git(
-            options,
-            budget,
-            &["show", &format!("{base}:{CONFIG}")],
-        )?)?;
         snapshot::ci_attested::verify_policy_acceptance(
             policy,
             accepted.ci_attested.as_ref(),
@@ -850,6 +1100,7 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         .required_profile
         .as_ref()
         .is_some_and(|p| p.id == super::repository_profile::REQUIRED_PROFILE);
+    let mut dual_root_verification = None;
     if accepted
         .required_profile
         .as_ref()
@@ -864,7 +1115,7 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
                 profile::PlanningFailure::SourceContractChanged,
             ));
         }
-        super::repository_profile::verify_accepted_transition(
+        let transition_mode = super::repository_profile::verify_accepted_transition_mode(
             &options.root,
             &base,
             &head,
@@ -877,6 +1128,19 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
             super::repository_profile::transition_approval::ApprovalInput::from_environment(false),
         )
         .map_err(io::Error::other)?;
+        if let super::repository_profile::TransitionExecutionMode::DualRootRequired {
+            base_verifier_paths,
+            overlay_package_json_scripts,
+        } = transition_mode
+        {
+            dual_root_verification = Some(DualRootBaseVerification {
+                accepted_base_sha: base.clone(),
+                accepted_commands: accepted.commands.clone(),
+                accepted_contract: accepted.repository_contract.clone(),
+                base_verifier_paths,
+                overlay_package_json_scripts,
+            });
+        }
     }
     let (executor, catalog, target_scope) = if repository_local {
         if configuration.uses_remote_preflight() {
@@ -1013,6 +1277,7 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         catalog,
         target_scope,
         identity_inputs,
+        dual_root_verification,
     })
 }
 
@@ -1386,16 +1651,20 @@ pub fn validate(options: &Options, host: &mut dyn Host, cancel: &Cancellation) -
         agent_guidance: ValidationGuidance::for_outcome(false),
         stage_dispositions: Vec::new(),
         blockers: Vec::new(),
+        detector_evidence: Vec::new(),
         evidence_path: None,
+        carrier: None,
     };
-    let result = run(options, host, cancel, &mut report);
-    report.finish(result)
+    let mut failure_gate = ReadinessGate::Invocation;
+    let result = run(options, host, cancel, &mut report, &mut failure_gate);
+    report.finish(result, failure_gate)
 }
 fn run(
     options: &Options,
     host: &mut dyn Host,
     cancel: &Cancellation,
     report: &mut ValidationReport,
+    failure_gate: &mut ReadinessGate,
 ) -> io::Result<()> {
     require_full_readiness_environment()?;
     if options.timeout.is_zero()
@@ -1414,10 +1683,12 @@ fn run(
         bytes_left: options.max_input_bytes,
     };
     validate_options(options, &budget)?;
+    *failure_gate = ReadinessGate::ProjectPrerequisites;
     let prerequisites = host.project_check(&budget)?;
     if prerequisites == ProjectPrerequisites::Failed {
         return Err(invalid("PROJECT_PREREQUISITES_FAILED"));
     }
+    *failure_gate = ReadinessGate::ProjectConfiguration;
     let project = load_project(options, &mut budget)?;
     report.observed_path = super::trajectory::path::Judgment::unavailable(
         project
@@ -1471,6 +1742,7 @@ fn run(
     // Freeze source/governance/accepted target before any remote preparation or
     // useful partial native execution performed by adapter selection. Execution
     // tooling is frozen separately after its independently measured preparation.
+    *failure_gate = ReadinessGate::SourceIdentity;
     let initial_identity = native_proof::capture_current_identity(
         &project.identity_inputs,
         &BTreeMap::new(),
@@ -1484,6 +1756,7 @@ fn run(
                 .map_err(io::Error::other)?;
         evidence::digest(&governance["sections"]["trajectory"]).map_err(io::Error::other)?
     };
+    *failure_gate = ReadinessGate::AcceptedTarget;
     let initial_target =
         host.accepted_target(&options.repository, &options.base_branch, &budget)?;
     if initial_target != initial_identity.accepted_base_revision {
@@ -1491,15 +1764,22 @@ fn run(
             "STALE_ACCEPTED_BASE: current remote target differs before adapter preparation",
         ));
     }
-    publication_privacy::check(options, &budget, &initial_identity)?;
+    *failure_gate = ReadinessGate::PublicationPrivacy;
+    let (privacy_evidence, privacy_result) =
+        publication_privacy::check(options, &budget, &initial_identity);
+    if let Some(record) = privacy_evidence {
+        report.detector_evidence.push(record);
+    }
+    privacy_result?;
+    *failure_gate = ReadinessGate::AdapterSelection;
     let selection = match host.select(&project, &budget) {
         Ok(selection) => selection,
         Err(blockers) if !blockers.is_empty() => {
-            if blockers
-                .iter()
-                .any(|b| b.detail.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"))
-            {
-                report.agent_guidance = ValidationGuidance::for_human_authorization_required();
+            if blockers.iter().any(|b| {
+                b.detail.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+                    || b.detail.contains("ACCEPTED_BASE_VERIFIER_FAILED")
+            }) {
+                report.agent_guidance = ValidationGuidance::for_repository_contract_repair();
             } else if let Some(guidance) = host.selection_failure_guidance() {
                 report.agent_guidance = guidance;
             }
@@ -1514,6 +1794,7 @@ fn run(
             "execution route differs from the accepted preflight policy",
         ));
     }
+    *failure_gate = ReadinessGate::ProofPlanning;
     let state = publication_state(options, &project, &selection, &mut budget)?;
     let mut source_before = initial_identity;
     source_before.toolchain_digest = state.identity.toolchain_digest.clone();
@@ -1530,6 +1811,7 @@ fn run(
         &state.governance_policy_digest,
     )
     .map_err(|e| invalid(e.to_string()))?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     let directory = private_tempdir(&options.evidence_parent, "decapod-readiness-")?;
     // Keep incomplete evidence on errors as well. Nothing is written to Git.
     let directory = directory.keep();
@@ -1557,14 +1839,17 @@ fn run(
         .unwrap()
         .to_string_lossy()
         .into_owned();
+    *failure_gate = ReadinessGate::AcceptedTarget;
     let target = TargetObservation {
         invocation_id: invocation.clone(),
         repository: options.repository.clone(),
         branch: options.base_branch.clone(),
         revision: host.accepted_target(&options.repository, &options.base_branch, &budget)?,
     };
+    *failure_gate = ReadinessGate::ProofPlanning;
     let frozen = profile::freeze(&invocation, prerequisites, &compiled, &state, &target)
         .map_err(|e| invalid(format!("FREEZE_FAILED: {e:?}")))?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     write_new(
         &directory.join("required-catalog.json"),
         &serde_json::to_vec_pretty(&project.catalog).map_err(io::Error::other)?,
@@ -1573,6 +1858,45 @@ fn run(
         &directory.join("expected-plan.json"),
         &serde_json::to_vec_pretty(compiled.plan()).map_err(io::Error::other)?,
     )?;
+    *failure_gate = ReadinessGate::ProofExecution;
+    let carrier_before = if let Some(carrier) = &project.configuration.carrier {
+        let canonical_local = project
+            .configuration
+            .repository_contract
+            .as_ref()
+            .is_some_and(|contract| contract.canonical_local_target);
+        if let Some(remote_url) = host.target_remote_url() {
+            carrier
+                .forge
+                .validate_remote_compatibility(remote_url, canonical_local)
+                .map_err(invalid)?;
+        }
+        let default_target_ref = format!("refs/heads/{}", options.base_branch);
+        let git_acceptance = super::proof_carrier::verify_git_acceptance(
+            &options.root,
+            &options.git,
+            &state.identity.accepted_base_revision,
+            &state.identity.head_revision,
+            &default_target_ref,
+            &carrier.git_acceptance,
+        )
+        .map_err(invalid)?;
+        write_new(
+            &directory.join("git-acceptance.json"),
+            &serde_json::to_vec_pretty(&git_acceptance).map_err(io::Error::other)?,
+        )?;
+        let container_measurement = if let Some(container) = &carrier.container {
+            Some(
+                super::proof_carrier::measure_pinned_container_runtime(&options.root, container)
+                    .map_err(invalid)?,
+            )
+        } else {
+            None
+        };
+        Some((git_acceptance, container_measurement))
+    } else {
+        None
+    };
     let result = host.execute(
         &project,
         &selection,
@@ -1581,10 +1905,17 @@ fn run(
         &directory,
         &budget,
     )?;
+    *failure_gate = ReadinessGate::EvidenceStorage;
     write_new(
         &directory.join("observations.json"),
         &serde_json::to_vec_pretty(&result.evidence).map_err(io::Error::other)?,
     )?;
+    if !report.detector_evidence.is_empty() {
+        write_new(
+            &directory.join("detector-qualification.json"),
+            &serde_json::to_vec_pretty(&report.detector_evidence).map_err(io::Error::other)?,
+        )?;
+    }
     let required_path = project
         .configuration
         .observed_path
@@ -1623,6 +1954,7 @@ fn run(
         &directory.join("observed-path.json"),
         &serde_json::to_vec_pretty(&report.observed_path).map_err(io::Error::other)?,
     )?;
+    *failure_gate = ReadinessGate::ProofRecheck;
     if !report.observed_path.permits() {
         report.proof_ready = evidence::verify(
             compiled.plan(),
@@ -1657,6 +1989,104 @@ fn run(
         branch: options.base_branch.clone(),
         revision: host.accepted_target(&options.repository, &options.base_branch, &budget)?,
     };
+    if let (Some(carrier), Some((git_before, container_before))) =
+        (&project.configuration.carrier, carrier_before)
+    {
+        let default_target_ref = format!("refs/heads/{}", options.base_branch);
+        let git_after = super::proof_carrier::verify_git_acceptance(
+            &options.root,
+            &options.git,
+            &current.identity.accepted_base_revision,
+            &current.identity.head_revision,
+            &default_target_ref,
+            &carrier.git_acceptance,
+        )
+        .map_err(invalid)?;
+        if git_after != git_before {
+            return Err(invalid(
+                "GIT_ACCEPTANCE_DRIFT: source-of-truth Git acceptance changed during validation",
+            ));
+        }
+        let container_measurement = if let (Some(spec), Some(before)) =
+            (&carrier.container, container_before)
+        {
+            let after = super::proof_carrier::measure_pinned_container_runtime(&options.root, spec)
+                .map_err(invalid)?;
+            if after != before {
+                return Err(invalid(
+                    "CARRIER_CONTAINER_TOOLCHAIN_CHANGED: pinned container runtime or toolchain changed during validation",
+                ));
+            }
+            write_new(
+                &directory.join("carrier-container.json"),
+                &serde_json::to_vec_pretty(&after).map_err(io::Error::other)?,
+            )?;
+            Some(after)
+        } else {
+            None
+        };
+        let external_proof = if carrier.executor.is_external_attestation_executor() {
+            let envelope_path = host
+                .carrier_proof_path()
+                .map(Path::to_path_buf)
+                .or_else(|| {
+                    std::env::var_os(super::proof_carrier::CARRIER_PROOF_PATH_ENV)
+                        .filter(|v| !v.is_empty())
+                        .map(PathBuf::from)
+                })
+                .or_else(|| {
+                    carrier
+                        .external_runner
+                        .as_ref()
+                        .and_then(|r| r.attestation_file.as_deref())
+                        .map(PathBuf::from)
+                })
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "CARRIER_PROOF_MISSING: external carrier '{}' requires an independently signed CarrierProofEnvelope outside the repository checkout (supply --carrier-proof <path> or {})",
+                        carrier.executor.as_str(),
+                        super::proof_carrier::CARRIER_PROOF_PATH_ENV
+                    ))
+                })?;
+            let git_dir = PathBuf::from(text(git(
+                options,
+                &budget,
+                &["rev-parse", "--path-format=absolute", "--git-dir"],
+            )?)?);
+            let plan_digest = compiled.plan().digest().map_err(io::Error::other)?;
+            let verified = super::proof_carrier::verify_external_carrier_proof(
+                &envelope_path,
+                &options.root,
+                &git_dir,
+                carrier,
+                &super::proof_carrier::ExternalProofExpectation {
+                    repository: &current.identity.repository,
+                    work_branch: &current.identity.work_branch,
+                    accepted_base_revision: &current.identity.accepted_base_revision,
+                    head_revision: &current.identity.head_revision,
+                    tree_digest: &git_after.tree_digest,
+                    expected_plan_digest: &plan_digest,
+                },
+            )
+            .map_err(invalid)?;
+            write_new(
+                &directory.join("carrier-proof-verified.json"),
+                &serde_json::to_vec_pretty(&verified).map_err(io::Error::other)?,
+            )?;
+            Some(verified)
+        } else {
+            None
+        };
+        report.carrier = Some(super::proof_carrier::CarrierReadinessSummary {
+            schema: super::proof_carrier::CARRIER_POLICY_SCHEMA.to_string(),
+            forge: carrier.forge,
+            executor: carrier.executor,
+            policy_digest: carrier.policy_digest().map_err(invalid)?,
+            git_acceptance: git_after,
+            container_measurement,
+            external_proof,
+        });
+    }
     report
         .observed_path
         .recheck_current(&current.identity, &current_target.revision);
@@ -1715,6 +2145,7 @@ fn run(
     report.proof_ready = verdict == Verdict::Ready;
     // The only Laya invocation: deterministic proof and custody already passed.
     // The assessment cannot create proof readiness or waive any required check.
+    *failure_gate = ReadinessGate::ReadinessAssessment;
     let config = &laya_config;
     if super::laya_readiness::configuration(&options.root)? != *config {
         return Err(invalid("LAYA_POLICY_CHANGED_DURING_VALIDATION"));
@@ -1810,6 +2241,7 @@ fn run(
         // independently completed deterministic proof disposition distinct.
         decision.stale();
     }
+    *failure_gate = ReadinessGate::Finalization;
     write_new(
         &directory.join("laya-readiness.json"),
         &serde_json::to_vec_pretty(&decision).map_err(io::Error::other)?,
@@ -1858,6 +2290,14 @@ fn run(
             ));
         }
         Ok(_) => {}
+    }
+    if !report.detector_evidence.is_empty() {
+        let current_binding =
+            super::detector_qualification::CandidateBinding::from_material_identity(
+                &current.identity,
+            );
+        let existing = report.detector_evidence.clone();
+        report.apply_detector_evidence(&existing, Some(&current_binding));
     }
     report.agent_guidance = ValidationGuidance::for_readiness_outcome(
         report.proof_ready,
@@ -2053,6 +2493,134 @@ pub fn verify_native_receipt_scope(
     Ok(())
 }
 
+/// Execute Pass 1 (accepted-base verifier overlay against frozen candidate tree)
+/// whenever Layer B detected changes in the accepted command verifier closure
+/// (#2294, #1949). Fails closed with `ACCEPTED_BASE_VERIFIER_FAILED` if any
+/// accepted command fails against the candidate tree.
+fn execute_dual_root_base_verifiers(
+    project: &CurrentProject,
+    selection: &ExecutionSelection,
+    identity: &evidence::MaterialIdentity,
+    evidence_directory: &Path,
+    budget: &RuntimeBudget<'_>,
+    dual_root: &DualRootBaseVerification,
+) -> io::Result<()> {
+    let limits = native_proof::snapshot::SnapshotLimits {
+        timeout: budget.remaining()?,
+        max_snapshot_bytes: 4 * 1024 * 1024 * 1024,
+        max_files: 200_000,
+        max_io_bytes: 32 * 1024 * 1024 * 1024,
+        git_output_limit: budget.max_output_bytes,
+    };
+    let pass1_snapshot = native_proof::snapshot::prepare_snapshot(
+        &project.identity_inputs,
+        &native_proof::snapshot::SnapshotReview::frozen(identity, BTreeSet::new()),
+        limits,
+        evidence_directory,
+        budget.cancel,
+    )?;
+    native_proof::snapshot::overlay_accepted_base_verifiers(
+        &pass1_snapshot,
+        &project.identity_inputs,
+        &dual_root.accepted_base_sha,
+        &dual_root.base_verifier_paths,
+        dual_root.overlay_package_json_scripts,
+        limits,
+        budget.cancel,
+    )?;
+
+    for (number, accepted_cmd) in dual_root.accepted_commands.iter().enumerate() {
+        budget.remaining()?;
+        let found = selection
+            .native_invocations
+            .iter()
+            .find(|(key, _)| key.job == accepted_cmd.name);
+        let Some((key, base_invocation)) = found else {
+            if project.target_scope.is_some() {
+                continue;
+            }
+            return Err(invalid(format!(
+                "ACCEPTED_BASE_VERIFIER_FAILED: accepted command '{}' is missing from execution selection",
+                accepted_cmd.name
+            )));
+        };
+        let mut invocation = base_invocation.clone();
+        if let Some(acc_timeout_ms) = dual_root
+            .accepted_contract
+            .as_ref()
+            .and_then(|c| c.executions.get(&accepted_cmd.name))
+            .map(|e| e.timeout_seconds.saturating_mul(1000))
+        {
+            invocation.timeout_ms = invocation.timeout_ms.min(acc_timeout_ms);
+        }
+        let scratch = private_tempdir(evidence_directory, "dual-root-base-scratch-")?;
+        if invocation.capabilities
+            == native_proof::ReviewedCapabilities::RepositoryDeclaredLocalCheck
+        {
+            fs::create_dir(scratch.path().join("home"))?;
+        }
+        let diag = native_proof::capture_diagnostic(
+            &invocation,
+            &project.identity_inputs,
+            &pass1_snapshot,
+            &scratch,
+            SuiteLimits {
+                timeout: budget.remaining()?,
+                max_checks: 1024,
+                max_hashed_bytes: 32 * 1024 * 1024 * 1024,
+                max_output_bytes: budget.max_output_bytes,
+                git_output_limit: budget.max_output_bytes,
+            },
+            budget.cancel,
+        )?;
+        write_new(
+            &evidence_directory.join(format!("dual-root-base-{number}.stdout")),
+            &diag.capture.output.stdout,
+        )?;
+        write_new(
+            &evidence_directory.join(format!("dual-root-base-{number}.stderr")),
+            &diag.capture.output.stderr,
+        )?;
+        let termination = match diag.capture.termination {
+            Termination::Exited => "exited",
+            Termination::TimedOut => "timed_out",
+            Termination::Cancelled => "cancelled",
+            Termination::OutputLimit => "output_limit",
+        };
+        let metadata = serde_json::json!({
+            "schema_version": "1.0.0",
+            "pass": "accepted_base_verifier_overlay",
+            "check": key,
+            "accepted_base_sha": dual_root.accepted_base_sha,
+            "overlaid_paths": dual_root.base_verifier_paths,
+            "overlay_package_json_scripts": dual_root.overlay_package_json_scripts,
+            "exit_code": diag.capture.output.status.code(),
+            "termination": termination,
+            "error": diag.error,
+            "stdout": format!("dual-root-base-{number}.stdout"),
+            "stderr": format!("dual-root-base-{number}.stderr"),
+        });
+        write_new(
+            &evidence_directory.join(format!("dual-root-base-{number}.diagnostic.json")),
+            &serde_json::to_vec_pretty(&metadata).map_err(io::Error::other)?,
+        )?;
+        let passed = diag.capture.termination == Termination::Exited
+            && diag.capture.output.status.success()
+            && diag.error.is_none();
+        if !passed {
+            return Err(invalid(format!(
+                "ACCEPTED_BASE_VERIFIER_FAILED: accepted base verifier '{}' failed against candidate tree (exit={:?}, termination={:?}, overlaid_paths={:?}, overlay_package_json_scripts={})",
+                accepted_cmd.name,
+                diag.capture.output.status.code(),
+                diag.capture.termination,
+                dual_root.base_verifier_paths,
+                dual_root.overlay_package_json_scripts,
+            )));
+        }
+    }
+    Ok(())
+}
+
 /// Concrete execution for a complete reviewed native selection. Missing adapters
 /// fail during selection before this runs; one Linux process cannot supply Mac
 /// evidence. The snapshots and scratch are owned, source refs remain untouched.
@@ -2066,6 +2634,19 @@ pub fn execute_native(
 ) -> io::Result<ExecutedSuite> {
     if selection.policy.uses_remote_preflight() {
         return Err(invalid("remote policy cannot use native-only execution"));
+    }
+    // Layer B Pass 1: when verifier scripts or invoked package.json scripts changed,
+    // verify the candidate tree against the accepted base verifier overlay first so
+    // circular verifier weakening cannot pass broken code.
+    if let Some(dual_root) = &project.dual_root_verification {
+        execute_dual_root_base_verifiers(
+            project,
+            selection,
+            identity,
+            evidence_directory,
+            budget,
+            dual_root,
+        )?;
     }
     let limits = native_proof::snapshot::SnapshotLimits {
         timeout: budget.remaining()?,

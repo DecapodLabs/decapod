@@ -1,3 +1,32 @@
+## Sender-Bound Cloud Consent Request and Readback Verification (#2322)
+
+- **Unit tests (`src/decapod/core/repository_policy_approval.rs`, `cargo test --lib transition_approval`, `7/7` passed)**: Covers `validate_consent_url` rejection of HTTP, userinfo, fragments, oversized URLs, credential/grant query parameters, and mismatched `request_id`; `extract_live_decision` attribution (`actor_account_id` and `approved_by`) and fail-closed checks on expiry, generation mismatch, and candidate commit mismatch; and `evaluate_poll_response` across `pending`, client-detected `expired`, `denied`, `superseded`, `authorized` (requiring independent live resolution), revoked authority (`live_valid = false`), and `uncertain`.
+- **Adversarial end-to-end CLI integration suite (`tests/cloud_consent_request_2322.rs`, `cargo test --test cloud_consent_request_2322`, `3/3` passed)**: Exercises the compiled `decapod` CLI binary against a loopback Propodus `#570`-faithful authorized service fixture enforcing real Ed25519 DPoP verification (`verify_dpop_proof`), distinct requesting agent sessions (`agent-a` vs `agent-b`), and a separate human maintainer decision-making session (`POST /functions/v1/decapod-onboarding/governance-decisions` with `MAINTAINER_HUMAN_JWT`, rejecting DPoP with `403 mfa_step_up_required`) with zero human CLI commands:
+  - `agent_consent_request_lost_response_reconciliation_and_sender_bound_consumption`: verifies lost-response `uncertain` outcome preserving `operation_id`, idempotent `--request-id` reconciliation (`reused_existing: true`, bounded confirmation link, `grant_carried: false`, single server row), `pending` refusal (`CLOUD_CONSENT_PENDING`), distinct maintainer authorization, cross-account sender isolation (`agent-b` rejected), `poll` + `consume --cloud-request-id` + `consume --cloud-lookup` without creating `.decapod/data/decapod.db`, and fail-closed rejection after provider-authority revocation (`CLOUD_CONSENT_AUTHORITY_INVALID`).
+  - `adversarial_outcomes_denied_expired_superseded_uncertain_and_tampering`: verifies `denied` (`CLOUD_CONSENT_DENIED`), `expired` (`CLOUD_CONSENT_EXPIRED`), `superseded` + authority-generation rotation (`CLOUD_CONSENT_SUPERSEDED`), `uncertain` poll/consume (`CLOUD_CONSENT_UNCERTAIN`), tampered candidate commit (`CLOUD_CONSENT_BINDING_MISMATCH`), and credential-bearing `consent_url` (`CLOUD_CONSENT_LINK_INVALID`).
+  - `preserves_local_approval_and_historical_receipt_behavior`: verifies historical `--cloud-decision-id` (`verify_decision` over `propodus_governance_agent_v1`) and Local-backend Ed25519 signed receipt consumption (`--receipt`) remain intact.
+
+## Dactyl v0.26.0 Consumer Qualification Verification (`DecapodLabs/dactyl#166`, `#168`, `DecapodLabs/decapod#2277` Phase 3)
+
+- `tests/dactyl_consumer_qualification_166_168.rs` (`5/5` passed):
+  - `bounded_graph_neighborhood_mutation_and_supervisory_read_through_cli_rpc`: exercises real `decapod` CLI/RPC dispatch (`todo add`, `data federation --format json add/link/graph`, `rpc --op observe.supervisory`, `observe supervisory --format json`, and `dispatch_observe_rpc_op`) verifying bounded depth-1/depth-2 graph neighborhoods, atomic mutation+event durability, paginated read-only projections, and SHA-256 byte-identity of `decapod.db` and `.decapod/governance.json`.
+  - `read_only_atomic_snapshot_coherence_under_concurrent_decapod_mutations`: verifies `DactylBridge::open_local(..., AccessMode::ReadOnly)::atomic()` (`dactyl-db 0.26.0` `BEGIN DEFERRED` + `ReadSnapshotGuard`) observes zero torn reads across 120 concurrent read batches during 35 paired atomic `tasks`+`nodes` writes and fails closed on read-only mutation attempts.
+  - `distinct_stream_sequences_bounded_pagination_and_missing_ref_refusals`: confirms independent overlapping sequence numbers (`1, 2, 3, ...`) across `todo` and `federation` streams in canonical `events`, bounded `observe.timeline` pagination, and typed missing/unknown ref refusals (`federation get/graph`, `todo get`, `rpc --op store.query`) with zero raw DB/HTTP advice.
+  - `typed_refusal_covers_all_twelve_portable_166_168_transport_error_codes`: verifies Dactyl `0.26.0` `ServiceOutcomeClass`, `transport_error_for_operation`, and `rpc::error_response` for all 12 portable `#166`/`#168` error codes plus `receipt_cursor_mismatch` with `retry_safe == false` and zero forbidden workaround terms.
+  - `honest_separation_between_local_consumer_verification_and_pending_hosted_cloud_roundtrips`: records explicit separation between verified Local consumer qualification and pending live hosted Cloud `/batch`/cursor/snapshot/reference round-trips.
+- Regression suites verified alongside `dactyl-db = "=0.26.0"`: `tests/release_dependency_policy.rs` (`5/5`, verifying `=0.26.0` and crates.io SHA-256 `bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`), `tests/cloud_resilience_2163.rs` (`11/11`), and `tests/supervisory_reentry_2053_2054.rs` (`6/6`).
+
+## `project-check` JSON Timeout Diagnostics and Static Regex Cache Verification (#2116)
+
+- `tests/unit/core/workspace_tests.rs::extract_task_ids_from_branch_reuses_compiled_regex_across_repeated_calls` and the full `core::workspace::tests` suite (`43 passed; 0 failed`) verify deterministic branch task-ID extraction across 300 repeated managed/legacy branch evaluations (`0.00s`) using `OnceLock<Regex>`.
+- `tests/unit/lib_worker_isolation_2236_tests.rs::validation_progress_snapshot_preserves_active_gate_and_completed_actions` (`5/5` worker isolation tests) verifies legacy and rich `ValidationTimeoutSnapshot` parsing (`gate`, `state`, `elapsed_ms`, `completed_actions`), exact `Active gate:` hint formatting, and fail-safe handling of corrupt or missing progress files.
+- `tests/validate_termination.rs` (`16 passed; 0 failed`), including `project_check_json_timeout_preserves_self_heal_and_typed_blocker` and `validate_smoke_runtime_is_bounded_without_contention` (no-op gate timings reduced to `0ms` after replacing double-`fsync` ephemeral progress writes with atomic non-fsync private renames), verifies nonzero exit, `VALIDATE_TIMEOUT_OR_LOCK` stderr marker, structured JSON stdout (`status = "fail"`, `scope = "project_prerequisites"`, `publication_ready = false`, `error_code = "VALIDATE_TIMEOUT_OR_LOCK"`, `timeout_secs`, `reason_code`, `report = null`), and preserved `self_heal` entries (`heal_override_checksum`).
+- `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` passed with zero warnings.
+
+## Pull-Request CI Fixture Isolation for Machine-Adjudicated Transitions (#2294, #1949)
+
+- `core::validation_rules::tests::accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony` (`src/decapod/core/validation_rules.rs`) explicitly binds `ApprovalInput.ci_target = Some("main")` when evaluating its `fresh-ci` `main`-branched fixture under `context.is_ci = true`, preventing ambient pull-request runner `GITHUB_BASE_REF=master` environment variables from leaking into unit test evaluation while preserving production `ApprovalInput::from_environment(context.is_ci)` resolution.
+
 ## Legacy `repo.pr-readiness.v1` bootstrap & Cloud routed-identity DPoP verification (#2231, #2037)
 
 - `tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle` exercises disposable Git repositories reproducing the exact accepted `DecapodLabs/pincher` (`cargo-clippy`, `cargo-fmt`, `cargo-test`) and `DecapodLabs/amnion` (`cargo-clippy --all-targets --all-features`, `cargo-fmt`, `cargo-test`) legacy configurations (no `proof.repository_contract`, omitted `required` defaulting to `false`), confirming rejection of unauthorized bootstrap, dropped/weakened commands, `required = false`, `canonical_local_target = true`, stale digests, untrusted signers, expired approvals, and head-commit replay, alongside acceptance of exact maintainer-signed Ed25519 receipts and clean post-bootstrap ordinary PR transitions (`39/39` `core::repository_profile::tests` passed, `17/17` `core::validation_rules::tests` passed).
@@ -75,6 +104,13 @@ The release host stages its verified local archives, checksums and final manifes
 directly, and the Actions artifact retains independent evidence of the manifest.
 The preparation research fixture mirrors the reviewed artifact jobs and remains
 excluded from executor admission.
+
+For the archive and image split in #2306, the readiness evaluator admits the
+reviewed pair only at `.github/workflows/release.yml` and
+`.github/workflows/release-images.yml`, with both file digests matching the
+controller's registered values. A missing, altered, or relocated definition fails
+closed. The evaluator still requires the complete source proof catalog. The
+tag workflow retains its own publisher authority and artifact checks.
 
 ## Broker child liveness fixture
 
@@ -1994,6 +2030,11 @@ executed Rust tests. Actual loader fallback, native worker compilation, Metal
 probe/model inference, independent backbone parity and readiness holdout proof
 remain outstanding and must run through the accepted released controller.
 
+The checkout retirement fixture uses real linked and standalone Git checkouts.
+It preserves populated and corrupt databases, sidecars, nested checkouts and
+symlinked state. A zero-byte placeholder and a pristine SQLite shell allow
+retirement, with measured allocated bytes and durable cleanup receipts.
+
 ## Supplemental Rust worker verification
 
 Generic configured Rust prerequisites must execute through the bounded physical
@@ -2951,6 +2992,7 @@ Standalone validation passed on `59526e792` before the v0.158.0 cut at `1bdb1e6e
 - **Stage/scope accuracy and wrapper peeling**: When `project_gates` pass and `src/decapod/lib.rs` mirrors readiness blockers as `"publication_readiness: ..."` lines in `report.failures`, `extract_from_validation_json` preserves `stage = "readiness"` (or `"post_validation_readiness"`) and the readiness scope rather than misclassifying the failure as `project_gates`, while `strip_error_wrappers` peels nested `DecapodError` Display wrappers and up to 6 `<ALLOWLISTED_CODE>:` layers.
 - **Concrete precondition discrimination**: `src/decapod/core/trajectory/execution.rs::verify_execution_binding`, `src/decapod/core/task_journal.rs`, `src/decapod/core/todo.rs`, and `src/decapod/plugins/verify.rs` expose canonical subcodes for `EXECUTION_STATE_CHANGED` (`EXECUTION_POLICY_CHANGED`, `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`, `EXECUTION_PLAN_OR_INTENT_CHANGED`, `EXECUTION_GOVERNANCE_OR_TRAJECTORY_CHANGED`), all `VALIDATION_HISTORY_TASK_STALE` (`TASK_*`), all `VALIDATION_HISTORY_TASK_UNBOUND` (`TASK_*`), and `TASK_JOURNAL_INCOMPLETE_HISTORY` without weakening single-task custody fences or altering historical completion timestamps.
 - **Regressions**: `tests/unit/plugins/verify_tests.rs` (`scoped_validation_diagnostics_ignore_ttl_low_advisory_and_expose_execution_state_change`, `scoped_validation_diagnostics_distinguish_all_task_history_and_unbound_preconditions`) and `tests/unit/core/workunit_journal_tests.rs` (`lease_renewal_exposes_custody_subcode_and_workunit_checkpoint_refreshes_without_changing_head`).
+- **Coarse readiness-gate attribution for opaque `READINESS_BLOCKED` (#2128)**: `src/decapod/core/validation_runtime.rs` (`ReadinessGate`, `Blocker::failure_gate`, `ValidationReport::finish`) and `src/decapod/lib.rs` (`run_current_workbranch_readiness_with`) track the active readiness phase boundary (`Invocation`, `ProjectConfiguration`, `PublicationPrerequisites`, `RepositoryIdentity`, `TaskHistory`, `ProjectPrerequisites`, `SourceIdentity`, `AcceptedTarget`, `PublicationPrivacy`, `AdapterSelection`, `ProofPlanning`, `EvidenceStorage`, `ProofExecution`, `ProofRecheck`, `ReadinessAssessment`, `Finalization`) and emit `failure_gate` on opaque `READINESS_BLOCKED` blockers. `src/decapod/plugins/verify.rs` surfaces `SAFE_READINESS_GATE_LABELS` solely from structured blocker JSON as fallback context while preserving child output redaction and existing leaf blocker precedence. Regressions: `src/decapod/core/validation_runtime/tests.rs` (`late_verdict_write_failure_revokes_readiness_and_pr_instructions`), `tests/unit/plugins/verify_tests.rs` (`scoped_recovery_gate_comes_from_structured_blockers`), and `tests/recovery_workflows_1956_1957.rs` (`scoped_recovery_reports_the_exact_readiness_gate`, comparing ordinary `PROOF_HOOK_FAILED` against scoped recovery's distinct prerequisite failure).
 
 ## Release-only inventory qualification, privacy preflight, stale-target exit, and headless Podman regressions (#1838, #1417, #1023)
 
@@ -3027,16 +3069,16 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (201): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+185 more)
+- CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
+- Integration test targets (206): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+190 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (319 files)
+- Repository signal fingerprint: `946083343acaba3a1053430e43f941bbf7daf4439aef545647cad75e34b87184`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3168,6 +3210,12 @@ Deploy Docs checks the pinned Linux mdBook archive before exposing its executabl
 
 Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.
 
+## Release-bound semantic inventory & adversarial conformance verification (#2277 Phase 1)
+
+- **Live SQLite runtime catalog conformance (`tests/datastore_contract.rs`, `tests/single_datastore.rs`)**: Initializes all 13 active local subsystems plus `storage_scope`, `storage_compaction`, `events::ensure_tables` (`legacy_event_imports`), `migration::check_and_migrate`, and lazy `request_dedupe` (via `action_admission::execute_mediated_workspace_write`), removes hardcoded table-count assertions, and asserts exact catalog equality against `docs/datastore-v2/logical_contract_v1.json` across all 36 tables (column names, SQLite types, `not_null`, `pk_ordinal`, `default_sql`, primary keys, foreign keys, explicit indexes, partial `WHERE` predicates, `UNIQUE` constraint sets, live SQLite write-boundary triggers, canonical `inventory_digest`, semantic entity descriptors, multigraph relationships, non-DB artifacts/exclusions, canonical paths, and `core::cloud_parity_matrix` operation coverage with zero stale `.decapod/data/todo.db` carriers).
+- **Adversarial `#2277` conformance suite (`tests/semantic_inventory_conformance_2277.rs`, 10 tests)**: Verifies cross-repo and cross-entity-kind ID overlap non-auto-linking, unresolved `tasks.depends_on` vs FK-enforced `task_dependencies`, secondary `task_owners` non-custody (`reason = "not_assignee"`), mismatched `tasks.revision` (`stale_task_revision`) / `lease_generation` / candidate / policy binding drift, identical `seq` across streams with equal/out-of-order wall clocks and gapped rowids, cycles in `obligation_edges` and `node_edges` without advisory elevation, revoked/expired `approvals` and abandoned `decisions` never conferring proof, lossless read of legacy records missing `provenance`, stale poisoned `health_cache` ignored by `health::get_health`, and strictly read-only byte-preserving `storage_inventory::inspect` / CLI `data database inspect` + `todo list` reconstruction parity.
+- **Explicit scope boundary**: Local SQLite runtime catalog conformance is verified against `v0.181.6` (`fd602825c`); hosted PostgreSQL catalog verification remains explicitly pending (`local_runtime_catalog_verified_remote_postgres_catalog_pending`). Remote CI (`decapod validate`) executes on the committed candidate before any PR creation.
+
 ## Portable source-CI policy fixtures
 
 The carrier fixture compares canonical paths when checking the executor location. Linux x86-64 execution cases stay on that architecture. The policy asserts unsupported-platform refusal on ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.
@@ -3175,3 +3223,65 @@ The carrier fixture compares canonical paths when checking the executor location
 ## Synthetic Git and GitHub CLI fixture writes
 
 The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
+
+## GitHub workflow and run metadata recovery
+
+An authenticated validation read for GitHub workflow or run metadata can retry a classified temporary response once within the original request budget. The retry checks authorization again and retains the existing immutable source, workflow, run, and attempt validation. Access denials, cancellation, and output limits terminate the read. Foreign or superseded runs remain ineligible as proof.
+
+### Incomplete GitHub custody upload observations
+
+For a required job already reported successful in the authenticated GitHub
+attempt, source custody may recheck the same attempt's jobs once if its upload
+step is absent or still pending. The recheck preserves the existing deadline,
+job identity, other job evidence, and original archive inventory. It accepts
+only one completed, successful upload step. The archive and its inner
+producer evidence still require independent verification.
+
+### Datastore inventory qualification and package versions
+
+The logical datastore inventory names the release and accepted source that
+qualified it. The conformance test pins that pair and independently checks
+the live SQLite schema, format versions, and canonical inventory digest.
+A package-only version bump preserves the reviewed inventory identity.
+
+### Paired release workflow fixtures
+
+The accepted-executor fixture copies both released workflow definitions
+into its repository. The Bazel release policy test declares the image
+workflow as a compile input and runfile. These tests cover the same tag
+ownership and publication graph through Cargo and sandboxed integration.
+
+### Mixed workspace reclamation
+
+The convergence fixture gives the collector 32 live build outputs and
+more than 100 workspaces, including 32 dirty linked worktrees that
+precede an eligible checkout. It holds a competing collector lease and
+then makes ordinary agent initialization calls in separate processes.
+The regression checks that the eligible checkout is removed, its
+physical reclamation receipt survives, and the protected files remain.
+A separate fixture exercises a corrupt lifecycle record with Cloud
+configuration and checks that GC exits before evaluating candidates.
+
+### Standalone Git uniqueness regression
+
+The fixture compares a clean integrated standalone clone with clones
+holding a private reference, an annotated tag absent from the canonical
+ref inventory, and a commit visible only in another branch's reflog.
+Only the clean clone is retired.
+
+### Historical standalone integration regression
+
+The fixture rebases a two-commit change from a no-local clone while retaining
+separate object stores. It checks removal of the whole eligible clone and
+persistence of its reclamation receipt. A second case changes whitespace
+in an otherwise similar squash and verifies that the unique checkout remains.
+### Recoverable standalone Git index regression
+
+The disposable clone fixture stages 1,016 deletions and leaves the same
+paths on disk. Reclamation removes the exact clone and retains its
+original index. The same overlap with one different file preserves the
+second clone and its unique bytes.
+
+## Native snapshot references under concurrent work (#2325)
+
+The native execution integration fixture advances an unrelated remote-tracking ref during real bundle preparation, then separately advances a tag and the accepted target. All existing bounded snapshot, material-identity and fail-closed checks continue to run.

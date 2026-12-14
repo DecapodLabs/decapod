@@ -86,9 +86,19 @@ fn preparation_research_preserves_release_boundaries_without_self_authorization(
     let proposed_text = std::str::from_utf8(proposed).unwrap();
     let accepted = include_str!("../../../../.github/workflows/release.yml");
     let artifact_jobs = "\n  # Run 'cargo dist plan'";
+    let proposal = proposed_text.split_once(artifact_jobs).unwrap().1;
+    let image_job = "  publish-decapod-image:\n";
+    let local_archives = "  # Build and packages all the platform-specific things";
+    let (before_images, proposal_with_images) = proposal.split_once(image_job).unwrap();
+    let (proposal_images, after_images) = proposal_with_images.split_once(local_archives).unwrap();
     assert_eq!(
         accepted.split_once(artifact_jobs).unwrap().1,
-        proposed_text.split_once(artifact_jobs).unwrap().1
+        format!("{before_images}{local_archives}{after_images}")
+    );
+    let accepted_images = include_str!("../../../../.github/workflows/release-images.yml");
+    assert_eq!(
+        accepted_images.split_once(image_job).unwrap().1.trim_end(),
+        proposal_images.trim_end()
     );
     let owner = |text: &str| {
         text.split_once("\n  release-owner:")
@@ -1600,5 +1610,76 @@ fn github_source_ci_keeps_all_reviewed_obligations_and_requires_its_own_bindings
     assert!(matches!(
         compile_plan(github, &policy, &bindings, &identity(), &d("policy")),
         Err(PlanningFailure::InvalidPlan(_))
+    ));
+}
+
+#[test]
+fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_partial_activation() {
+    let executor = accepted_executor();
+    let (mut declaration, original_sources, facts) = accepted_executor_inputs();
+    let original = required_source_catalog_with_executor(
+        Some(&declaration),
+        &original_sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    let build_catalog = |declaration: &mut ProfileDeclaration, sources: &SourceInventory| {
+        declaration.reviewed_sources_digest = sources.digest().unwrap();
+        required_source_catalog_with_executor(Some(declaration), sources, &facts, Some(&executor))
+    };
+
+    let mut split = original_sources.clone();
+    split.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        SPLIT_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &split),
+        Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+    split.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let updated = build_catalog(&mut declaration, &split).unwrap();
+    assert_eq!(original.obligations().len(), updated.obligations().len());
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(updated.obligations())
+            .all(|(before, after)| {
+                before.key == after.key && before.kind == after.kind && before.role == after.role
+            })
+    );
+    assert_eq!(original.exclusions(), updated.exclusions());
+
+    let mut duplicate = original_sources;
+    duplicate.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &duplicate),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+
+    let unexpected = ".github/workflows/release-images-copy.yml";
+    split
+        .files
+        .insert(unexpected.into(), RELEASE_IMAGES_WORKFLOW_DIGEST.into());
+    assert!(matches!(
+        build_catalog(&mut declaration, &split),
+        Err(PlanningFailure::UnsupportedSource(path)) if path == unexpected
+    ));
+    split.files.remove(unexpected);
+    split.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        d("different image workflow"),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &split),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
     ));
 }

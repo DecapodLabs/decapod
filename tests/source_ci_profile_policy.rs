@@ -503,6 +503,7 @@ fn any_new_workflow_requires_explicit_inventory_review() {
         "docs_sync.yml",
         "nix-flake.yml",
         "release.yml",
+        "release-images.yml",
         "security-audit.yml",
     ]
     .map(String::from)
@@ -558,14 +559,38 @@ fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() 
             "github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'"
         )
     );
+    let images = include_str!("../.github/workflows/release-images.yml");
+    assert!(!jobs(release).contains(&"publish-decapod-image"));
     assert!(
-        job(release, "publish-decapod-image")
+        job(images, "publish-decapod-image")
             .contains("github.event_name == 'push' && github.ref != 'refs/heads/master'")
     );
+    let archive_events = release
+        .split_once("\non:\n")
+        .unwrap()
+        .1
+        .split("\njobs:\n")
+        .next()
+        .unwrap();
+    let image_events = images
+        .split_once("\non:\n")
+        .unwrap()
+        .1
+        .split("\njobs:\n")
+        .next()
+        .unwrap();
+    assert!(image_events.starts_with("  push:\n    tags:\n"));
+    assert!(!image_events.contains("branches:"));
+    let image_event_tag = image_events
+        .lines()
+        .find(|line| line.starts_with("      -"))
+        .unwrap();
+    assert!(archive_events.lines().any(|line| line == image_event_tag));
     for file in [
         include_str!("../.github/workflows/docs_autosync.yml"),
         include_str!("../.github/workflows/security-audit.yml"),
         include_str!("../.github/workflows/nix-flake.yml"),
+        images,
     ] {
         let events = file
             .split_once("\non:\n")
