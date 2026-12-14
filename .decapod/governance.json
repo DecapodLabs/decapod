@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/validate.rs"
       ]
+    },
+    {
+      "id": "cp-2136-v2-spec-arch",
+      "summary": "Document validate_all is_cloud_backend reuse and prerequisite latency fix in ARCHITECTURE.md (#2136, #1400)",
+      "input_digest": "sha256:35cbcc55530067f72a87626c389226aeb82df9e804fd14ce4591e706c4b575ce",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
