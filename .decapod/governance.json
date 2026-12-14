@@ -1458,6 +1458,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-issue-2034-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into issue-2034",
+      "input_digest": "sha256:ee769998ef8b56ff84a740a00ae138c514f2ad776cdbc94111e998890b5bef33",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1502,32 +1510,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No architectural boundary changes; extends existing PrMergeProvider and workspace GC controller (#2034).",
-          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
-          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
-          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
+          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
+          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI/RPC wire schema changes; reuses existing decapod workspace gc --json surface (#2034).",
-          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
-          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
+          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
+          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented exact-head standalone PR association recovery, head_not_integrated skip reason, and ledger-owned active-claim preservation (#2034).",
-          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
-          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
+          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
+          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
           "spec_material_hash": "262007e18472ea21798ac8c7647bcb1db9b698adac2ca60327dd62b9dbfdf971"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves fail-closed canonical repo, ambiguity, fork, page-truncation, and exact-ancestry invariants (#2034).",
-          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
-          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
+          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
+          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1539,7 +1547,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797258348Z"
+      "updated_at": "1797270000Z"
     },
     "trajectory": {
       "active_boundaries": [
