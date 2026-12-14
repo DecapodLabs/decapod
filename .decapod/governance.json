@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/task_journal.rs"
       ]
+    },
+    {
+      "id": "cp-2390-v2-todo",
+      "summary": "fix(todo): preserve same-owner historical reclaim metadata across lease expiry (#2390)",
+      "input_digest": "sha256:c010802e5f83f1138da31312e23a34086f14e4e37ce72c169e55f4212cc22eb2",
+      "proof_refs": [
+        "src/decapod/core/todo.rs"
+      ]
     }
   ],
   "intents": {
