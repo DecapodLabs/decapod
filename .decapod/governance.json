@@ -1407,6 +1407,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "cp-2034-dockerfile-pin",
+      "summary": "Pin managed Dockerfile.decapod to Decapod 0.192.0 (#2034)",
+      "input_digest": "sha256:4e22645e905a70e523dc28842196a51ee64f1788396d6ead042c2b88d9c8310c",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
