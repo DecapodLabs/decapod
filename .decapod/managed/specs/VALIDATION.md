@@ -3285,3 +3285,7 @@ second clone and its unique bytes.
 ## Native snapshot references under concurrent work (#2325)
 
 The native execution integration fixture advances an unrelated remote-tracking ref during real bundle preparation, then separately advances a tag and the accepted target. All existing bounded snapshot, material-identity and fail-closed checks continue to run.
+
+### Exact-head workspace association fixture (#2034)
+
+`tests/workspace_gc_storage_2034_2035.rs::owned_standalone_reclamation_recovers_exact_head_after_branch_rename` drives `decapod workspace gc --json` through a local GitHub CLI fixture covering a missing branch association (`pr list -> []`), an exact-head association via `commits/{head}/pulls?per_page=100`, ambiguity rejection (two matching PRs), foreign fork-repo rejection, and ledger-owned active-task preservation when the claimed task ID appears in neither the checkout path nor the branch name.
