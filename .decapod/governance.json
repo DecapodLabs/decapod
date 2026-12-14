@@ -1492,6 +1492,11 @@
       "id": "cp-2064-specs-refresh-v2",
       "summary": "Refresh managed spec projections after moving digest constant to readiness_profile.rs",
       "input_digest": "sha256:96c2ae113787698ed8d5aa7d0bf73764b8725ce17156a3a509ea90a9ebbb0e18"
+    },
+    {
+      "id": "cp-2064-spec-reviews-v2",
+      "summary": "Re-bind canonical spec reviews after #2064 Step-1 cleanup",
+      "input_digest": "sha256:9ffc401a8ed1f9ef1c41ff966179c9f89c8a4e7064e1eccab152e61a7cb95137"
     }
   ],
   "intents": {
@@ -1535,33 +1540,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary change; adds one path-bound next-hop ci.yml workflow digest (#2064, #2071).",
-          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
-          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
+          "reason": "No architectural boundary change; constant moved from pinned source_ci_profile.rs to readiness_profile.rs.",
+          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
+          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
           "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI/RPC wire changes (#2064, #2071).",
-          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
-          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
+          "reason": "No public CLI/RPC interface change.",
+          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
+          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented Step-1 attempt-scoped and bounded-retry ci.yml digest admission (#2064, #2071).",
-          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
-          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
+          "reason": "OPERATIONS.md documents Step-1 attempt-scoped ci.yml admission for #2064/#2071.",
+          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
+          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
           "spec_material_hash": "782c35db5917739d6254281089b15009b86f51f015207aaced3cd577f019cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves exact SHA-256 path-bound workflow verification and fail-closed rejection of unknown digests (#2064, #2071).",
-          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
-          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
+          "reason": "Preserves exact pinned source_ci_profile.rs digest while admitting reviewed next-hop ci.yml.",
+          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
+          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1573,7 +1578,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797270182Z"
+      "updated_at": "1797287109Z"
     },
     "trajectory": {
       "active_boundaries": [
