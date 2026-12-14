@@ -1507,6 +1507,11 @@
       "id": "cp-2064-specs-refresh-v3",
       "summary": "Refresh managed spec projections after rustfmt fix",
       "input_digest": "sha256:ad5c8d45db95e1dc5a25bacf8de1239eee2edac4c3b487983bdb3b62b2f1961f"
+    },
+    {
+      "id": "cp-2064-spec-reviews-v3",
+      "summary": "Re-bind canonical spec reviews after rustfmt fix",
+      "input_digest": "sha256:d4cbf874dcb309c94ba93babf8992d7da0fc30a6c0362656ac20a7f05ebdac80"
     }
   ],
   "intents": {
@@ -1550,33 +1555,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary change; constant moved from pinned source_ci_profile.rs to readiness_profile.rs.",
-          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
-          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
+          "reason": "Formatting-only fix in readiness_profile.rs.",
+          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
+          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
           "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI/RPC interface change.",
-          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
-          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
+          "reason": "Formatting-only fix.",
+          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
+          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "OPERATIONS.md documents Step-1 attempt-scoped ci.yml admission for #2064/#2071.",
-          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
-          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
+          "reason": "OPERATIONS.md reflects Step-1 attempt-scoped ci.yml admission for #2064/#2071.",
+          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
+          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
           "spec_material_hash": "782c35db5917739d6254281089b15009b86f51f015207aaced3cd577f019cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves exact pinned source_ci_profile.rs digest while admitting reviewed next-hop ci.yml.",
-          "reviewed_code_fingerprint": "df22737c69178e55674dd1f27e637b01cc1dd15bc4ad6b3ccdc8aa47128dce13",
-          "reviewed_diff_fingerprint": "7f8043c704e7e5efc47874dc486f0864d10def8c71bbae01ac56d960b2db1db2",
+          "reason": "Formatting-only fix; security boundary unchanged.",
+          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
+          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1588,7 +1593,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797287109Z"
+      "updated_at": "1797289737Z"
     },
     "trajectory": {
       "active_boundaries": [
