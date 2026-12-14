@@ -1451,6 +1451,14 @@
       "id": "cp-bind-specs-01920-dockerfile",
       "summary": "Bind reviewed specifications for #2400 after Dockerfile pin refresh",
       "input_digest": "sha256:6238074461f920bcd014cef1f8021d0033ae4cae425269ab89bb1e7a8521b003"
+    },
+    {
+      "id": "cp-reconcile-pr2409-2400-a4cc20a35",
+      "summary": "Reconcile origin/master (a4cc20a35) into pr2409-2400",
+      "input_digest": "sha256:eeae0959855a26b3346419d5d469b55810574a572c895a4f4703c263a584d972",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
