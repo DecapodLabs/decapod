@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/tear_pilot.rs"
       ]
+    },
+    {
+      "id": "cp-2382-tear-seam-test",
+      "summary": "Add integration test verifying composed-contract seam positive control, deliberately buggy synthetic seam failure with passing component checks, minimal counterexample replay, and adverse fail-closed controls (#2382)",
+      "input_digest": "sha256:6d5be6e2780689383267e67e5a1b72e6c38ef7e265c29083289f06c60bf17d4a",
+      "proof_refs": [
+        "tests/concurrency_state_machine_2174.rs"
+      ]
     }
   ],
   "intents": {
