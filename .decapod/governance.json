@@ -1482,6 +1482,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2394-v2-fix-test-helpers",
+      "summary": "Use existing git()/CARGO_BIN_EXE_decapod helpers and initialize decide sessions/decisions schema in observability_projections.rs (#2394)",
+      "input_digest": "sha256:1b03af4566ad8a2b9bf85ff41fd003a7ee2d96a66b51e86f11bf76e5392ae3b6",
+      "proof_refs": [
+        "tests/observability_projections.rs"
+      ]
     }
   ],
   "intents": {

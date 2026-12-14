@@ -3436,7 +3436,7 @@ fn issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_wri
 fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_actors_policy_and_paging()
  {
     let (_tmp, root, _base) = init_fixture_repo();
-    let bin = decapod_bin();
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
 
     // Ensure src/ exists and create commit A with explicit checkpoint, claim, validation receipt,
     // distinct author/executor/custody_holder roles, and a SQLite decision bound to checkpoint A.
@@ -3488,7 +3488,7 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         serde_json::to_string_pretty(&gov_a).unwrap(),
     )
     .unwrap();
-    run_git(&root, &["add", "src/target.rs", ".decapod/governance.json"]);
+    git(&root, &["add", "src/target.rs", ".decapod/governance.json"]);
     let commit_a_out = Command::new("git")
         .current_dir(&root)
         .env("GIT_AUTHOR_NAME", "Alice Author")
@@ -3505,15 +3505,21 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         .output()
         .expect("git commit A");
     assert!(commit_a_out.status.success());
-    let commit_a = run_git(&root, &["rev-parse", "HEAD"]);
+    let commit_a = git(&root, &["rev-parse", "HEAD"]);
 
     // Seed a SQLite decision explicitly referencing checkpoint cp-2394-rev-a and a second
     // decision mentioning only the path string without commit/task/checkpoint binding.
     {
         let db_path = root.join(".decapod/data/decapod.db");
-        let conn = decapod::core::db::db_connect(&db_path).expect("connect decapod.db");
+        let conn =
+            decapod::core::db::db_connect(&db_path.to_string_lossy()).expect("connect decapod.db");
+        conn.execute_batch(schemas::DECIDE_DB_SCHEMA_SESSIONS)
+            .unwrap();
+        conn.execute_batch(schemas::DECIDE_DB_SCHEMA_DECISIONS)
+            .unwrap();
         conn.execute(
-            "INSERT OR IGNORE INTO sessions(id, agent_id, created_at) VALUES('sess-2394', 'decider-a', '2026-12-14T00:00:00Z')",
+            "INSERT OR IGNORE INTO sessions(id, tree_id, title, status, created_at, updated_at, dir_path, scope, actor) \
+             VALUES('sess-2394', 't1', 'Source provenance session', 'active', '2026-12-14T00:00:00Z', '2026-12-14T00:00:00Z', 'src', 'repo', 'decider-a')",
             [],
         )
         .unwrap();
@@ -3561,7 +3567,7 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         serde_json::to_string_pretty(&gov_b).unwrap(),
     )
     .unwrap();
-    run_git(
+    git(
         &root,
         &[
             "add",
@@ -3587,7 +3593,7 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         .output()
         .expect("git commit B");
     assert!(commit_b_out.status.success());
-    let commit_b = run_git(&root, &["rev-parse", "HEAD"]);
+    let commit_b = git(&root, &["rev-parse", "HEAD"]);
 
     // Commit C: revert-marked commit on src/target.rs + change .decapod/config.toml policy.
     fs::write(
@@ -3598,7 +3604,7 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
     let mut cfg = fs::read_to_string(root.join(".decapod/config.toml")).unwrap();
     cfg.push_str("\n# Policy updated at C\n");
     fs::write(root.join(".decapod/config.toml"), cfg).unwrap();
-    run_git(&root, &["add", "src/target.rs", ".decapod/config.toml"]);
+    git(&root, &["add", "src/target.rs", ".decapod/config.toml"]);
     let commit_c_out = Command::new("git")
         .current_dir(&root)
         .env("GIT_AUTHOR_NAME", "Carol Reverter")
@@ -3615,7 +3621,7 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
         .output()
         .expect("git commit C");
     assert!(commit_c_out.status.success());
-    let commit_c = run_git(&root, &["rev-parse", "HEAD"]);
+    let commit_c = git(&root, &["rev-parse", "HEAD"]);
 
     // Snapshot all non-Git files before read-only probes (must remain byte-identical!).
     let lock_file = root.join(".decapod/data/decapod.db.lock");
@@ -3944,8 +3950,8 @@ fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_ac
 
     // 6. Advance HEAD and confirm stale pagination cursor requires explicit restart.
     fs::write(root.join("README_UNRELATED.md"), "advance head\n").unwrap();
-    run_git(&root, &["add", "README_UNRELATED.md"]);
-    run_git(&root, &["commit", "-m", "chore: unrelated head advance"]);
+    git(&root, &["add", "README_UNRELATED.md"]);
+    git(&root, &["commit", "-m", "chore: unrelated head advance"]);
     let stale_page = obs::project_evidence_ref(
         &root,
         &obs::EvidenceRefQuery {
