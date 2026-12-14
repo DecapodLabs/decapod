@@ -1422,6 +1422,11 @@
       "id": "cp-2258-rustfmt-fix",
       "summary": "Wrap assert_eq! in readiness_profile/tests.rs per rustfmt (#2258)",
       "input_digest": "sha256:9ddfa00be828fb8745112885832ab94c6f3df97147803e0a55883d5b8051f87e"
+    },
+    {
+      "id": "cp-2258-specs-refresh-v2",
+      "summary": "Refresh managed spec projections after rustfmt fix (#2258)",
+      "input_digest": "sha256:f7bfa4c45c3bb6eb68187c0aa4a76970261e4e955ecfa423e25e17d80531650c"
     }
   ],
   "intents": {
