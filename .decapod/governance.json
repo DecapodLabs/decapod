@@ -1490,6 +1490,14 @@
       "proof_refs": [
         "tests/observability_projections.rs"
       ]
+    },
+    {
+      "id": "cp-2394-v2-specs-refresh-2",
+      "summary": "Refresh managed specs projections after #2394 test helper fix",
+      "input_digest": "sha256:0ee889fe63f57bb2149545c4bd1889790c082d4d38b7bf1e4ec5bbea0690b877",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
