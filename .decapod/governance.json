@@ -1445,18 +1445,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Eliminate redundant per-gate DbBroker::is_cloud() git subprocess spawns in validate.rs causing prerequisite smoke latency and timeouts (#2136, #1400)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reuses existing is_cloud_backend parameter already passed from validate_all into all 13 gates; architecture unchanged (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Internal validate.rs optimization only; no CLI, RPC, or wire contract changes (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Preserves all production timeouts, gates, and validate_termination smoke bounds (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves Cloud zero-SQLite isolation via validate_all's authoritative DbBroker::is_cloud() || is_cloud_project() check (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Eliminate redundant per-gate DbBroker::is_cloud() git subprocess spawns in validate.rs causing prerequisite smoke latency and timeouts (#2136, #1400)",
       "todo_ids": [
         "fend_01m9t7j1543h65cg"
       ],
-      "updated_at": "1797250586Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797250700Z"
     },
     "trajectory": {
       "active_boundaries": [
