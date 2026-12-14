@@ -32,11 +32,6 @@ pub const SCHEMA: &str = "decapod.source-ci.v1";
 /// recipe until their own exact bytes are independently reviewed.
 pub const SEPARATE_CONSUMER_WORKFLOW_DIGEST: &str =
     "sha256:2e17cec180a85dfb24dbbb571851eba5e450bf1a9a4c9e6054c73c9403f522cd";
-/// Reviewed next-hop `.github/workflows/ci.yml` combining bounded retries for
-/// pinned dependency downloads (#2064) and attempt-scoped integration artifact
-/// names across all 17 producer/consumer references (#2071).
-pub const ATTEMPT_SCOPED_WORKFLOW_DIGEST: &str =
-    "sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConsumerProof {
@@ -46,10 +41,7 @@ pub enum ConsumerProof {
 
 impl ConsumerProof {
     pub fn for_workflow(digest: Option<&str>) -> Self {
-        if matches!(
-            digest,
-            Some(SEPARATE_CONSUMER_WORKFLOW_DIGEST | ATTEMPT_SCOPED_WORKFLOW_DIGEST)
-        ) {
+        if digest == Some(SEPARATE_CONSUMER_WORKFLOW_DIGEST) {
             Self::Separate
         } else {
             Self::Combined

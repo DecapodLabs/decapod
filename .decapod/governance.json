@@ -1472,6 +1472,11 @@
       "id": "cp-2064-bind-trajectory-task",
       "summary": "Bind run-2064-2071-ci-admission trajectory to claimed task bugs_01m9tpnbmsw7q551 (#2064/#2071)",
       "input_digest": "sha256:fe570641dad53fcd86c88c19f31d7d88ba89ed048d2150bb4ba5fb99ed6a38ff"
+    },
+    {
+      "id": "cp-2064-keep-pinned-source-ci-profile",
+      "summary": "Keep assets/tools/source_ci_profile.rs byte-identical to accepted origin/master so reviewed_sources_digest remains valid",
+      "input_digest": "sha256:a1c6e62e6ff5a1b5e45a97d91eb72ba973c99f960b2cf7412d6aba3b6c2cc3d5"
     }
   ],
   "intents": {
