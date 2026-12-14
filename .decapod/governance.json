@@ -1511,6 +1511,14 @@
       "proof_refs": [
         "tests/common/cloud_managed_scenarios.rs"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f18",
+      "summary": "Update tests/doc_alignment.rs to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:3a3498ba0f8fd19bcb08bc004fa9adf6d400320668a300cf895f4f6fdf220e28",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
