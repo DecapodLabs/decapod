@@ -395,12 +395,10 @@ pub fn get_workspace_status_for_actor(
                             kind: crate::core::store::StoreKind::Repo,
                             root: data_root.clone(),
                         };
-                        let bound_task = crate::core::authoring::lookup_authoring_binding(
-                            &data_root, repo_root,
-                        )
-                        .ok()
-                        .flatten()
-                        .map(|binding| binding.task_id);
+                        let bound_task = todo::lookup_authoring_binding(&data_root, repo_root)
+                            .ok()
+                            .flatten()
+                            .map(|binding| binding.task_id);
                         if let Some(task_id) = bound_task.as_deref()
                             && let Some(sha) =
                                 crate::core::validation_history::latest_integrated_candidate_for_task(

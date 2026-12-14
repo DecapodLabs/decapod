@@ -1405,6 +1405,11 @@
       "id": "cp-test-verify-historical-2390",
       "summary": "Add end-to-end historical completion and integrated hint test for same-owner expired re-claim (#2390)",
       "input_digest": "sha256:7f30e1ccc51623c9d4f3887c2d79c26d8cb61ee5e24cb77757597a8503d205bf"
+    },
+    {
+      "id": "cp-workspace-lookup-path",
+      "summary": "Use todo::lookup_authoring_binding in workspace AUTHORING_CUSTODY_STALE hint (#2390)",
+      "input_digest": "sha256:b74e5a2ad503639e2599b61c40506db783c7bf7e267f9bae56d017c0884866e1"
     }
   ],
   "intents": {
