@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/validate.rs"
       ]
+    },
+    {
+      "id": "cp-2136-validation-spec",
+      "summary": "Document single-resolution is_cloud_backend fix for prerequisite smoke latency in VALIDATION.md (#2136, #1400)",
+      "input_digest": "sha256:acff997e410fc3dcf4588d60daec7b4f9d68e804653734cf6e6da663c88a342c",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
