@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/todo.rs"
       ]
+    },
+    {
+      "id": "cp-2390-v2-val-history",
+      "summary": "fix(validation): carry same-owner reclaim continuity in validation history (#2390)",
+      "input_digest": "sha256:e4f43eb6ec788584cdec045d608f610257454548a19cff43325915ac60aa44c5",
+      "proof_refs": [
+        "src/decapod/core/validation_history.rs"
+      ]
     }
   ],
   "intents": {
