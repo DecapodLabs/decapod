@@ -1449,6 +1449,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2422-2054-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2422-2054",
+      "input_digest": "sha256:bb68d807b6675b8d87e2107d0cd76e7a9397143f492db63af53c6d9ad9b90205",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1493,32 +1501,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Re-bound ARCHITECTURE.md after 0.192.0 Dockerfile pin (#2054).",
-          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
-          "spec_material_hash": "94c994302f016cb6b086ab5948a11acc33c984578db8cb5899887692a44df3be"
+          "reviewed_code_fingerprint": "6cb7529b75246166bd0383dc3c5bef366ea38eeb65e8c4e5806a3e36d21058b0",
+          "reviewed_diff_fingerprint": "a312a1a8024962062fb9d427e671a97924133cd7a3002661b18116f162713135",
+          "spec_material_hash": "cde2c0f449aa251d04072348ab293e7de51974730224578eb5b1ca52fa132679"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Re-bound INTERFACES.md after 0.192.0 Dockerfile pin (#2054).",
-          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
+          "reviewed_code_fingerprint": "6cb7529b75246166bd0383dc3c5bef366ea38eeb65e8c4e5806a3e36d21058b0",
+          "reviewed_diff_fingerprint": "a312a1a8024962062fb9d427e671a97924133cd7a3002661b18116f162713135",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Re-bound OPERATIONS.md after 0.192.0 Dockerfile pin (#2054).",
-          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
+          "reviewed_code_fingerprint": "6cb7529b75246166bd0383dc3c5bef366ea38eeb65e8c4e5806a3e36d21058b0",
+          "reviewed_diff_fingerprint": "a312a1a8024962062fb9d427e671a97924133cd7a3002661b18116f162713135",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Re-bound SECURITY.md after 0.192.0 Dockerfile pin (#2054).",
-          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
+          "reviewed_code_fingerprint": "6cb7529b75246166bd0383dc3c5bef366ea38eeb65e8c4e5806a3e36d21058b0",
+          "reviewed_diff_fingerprint": "a312a1a8024962062fb9d427e671a97924133cd7a3002661b18116f162713135",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1530,7 +1538,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797256703Z"
+      "updated_at": "1797268276Z"
     },
     "trajectory": {
       "active_boundaries": [
