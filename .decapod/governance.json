@@ -1383,6 +1383,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2394-source-provenance-core",
+      "summary": "Add bounded read-only source_provenance module tracing immutable commit+path to contributions, checkpoints, intents, decisions, and historical proof (#2394)",
+      "input_digest": "sha256:13c2aafca762c6270e959d21cbb45e111af895a4c0480a5b10eeead63323cd64",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs"
+      ]
     }
   ],
   "intents": {
