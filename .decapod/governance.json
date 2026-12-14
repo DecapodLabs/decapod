@@ -1466,6 +1466,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2034-bind-trajectory-task",
+      "summary": "Bind run-2034-exact-head trajectory to claimed task bugs_01m9tenw3r18fnrt (#2034)",
+      "input_digest": "sha256:15ad738b0b008c9e119a77dfcb25eacb4b49bf55dd04aad42b75f9289be6dcff"
     }
   ],
   "intents": {
@@ -1553,7 +1558,7 @@
       "active_boundaries": [
         "Isolated claimed worktree; fail-closed ambiguity, fork, page-truncation, and exact-ancestry checks; zero root mutation."
       ],
-      "artifact_hash": "sha256:34736e04ce198ed543d117e42c822438d95e1264b7a517125e7f7d8bdc63923d",
+      "artifact_hash": "sha256:0149d8c5fb6f7b30fc7e1e533cc7838a37466f872ba391ff0da893bdc394405f",
       "checks": [],
       "custody": {
         "events": [
@@ -1627,6 +1632,7 @@
       "run_id": "run-2034-exact-head",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
+      "task_id": "bugs_01m9tenw3r18fnrt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
