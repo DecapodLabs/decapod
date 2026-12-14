@@ -1216,6 +1216,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2413-2073-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2413-2073",
+      "input_digest": "sha256:eb0e10688c557157f1ec2d90a99883004f210fbe265b569f8fadf565684ecf00",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1260,32 +1268,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented controller prerequisite digest admission for scheduled docs auto-sync recovery in ARCHITECTURE.md (#2073).",
-          "reviewed_code_fingerprint": "ce5f7d45f67b3b9b790a31cb9bebf3339091a0b9cd99f9434599bd7a477242cd",
-          "reviewed_diff_fingerprint": "5fc121875b1a47ac8ef783510826c9d97d3a111ad1e28e92fbd053ddf337b402",
-          "spec_material_hash": "a21b778b654672c6f6e1ff5eddfc0a6675929b0da6769810ecd43bf806430cf2"
+          "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
+          "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
+          "spec_material_hash": "1ae74176271517c76a85af0d33aa6e4c5e4fdffadc112d176c437cf08366668e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented scheduled documentation drift report contract (no_drift, recovery_required, verified_pr) in INTERFACES.md (#2073).",
-          "reviewed_code_fingerprint": "ce5f7d45f67b3b9b790a31cb9bebf3339091a0b9cd99f9434599bd7a477242cd",
-          "reviewed_diff_fingerprint": "5fc121875b1a47ac8ef783510826c9d97d3a111ad1e28e92fbd053ddf337b402",
+          "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
+          "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
           "spec_material_hash": "c66239d7f1f0e042c188e31a8ce81493383727c594f686509353916e27452460"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Workflow activation remains gated on releasing this controller prerequisite first.",
-          "reviewed_code_fingerprint": "ce5f7d45f67b3b9b790a31cb9bebf3339091a0b9cd99f9434599bd7a477242cd",
-          "reviewed_diff_fingerprint": "5fc121875b1a47ac8ef783510826c9d97d3a111ad1e28e92fbd053ddf337b402",
+          "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
+          "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Prospective workflow uses read-only GitHub access and preserves remote branch history without widening permissions.",
-          "reviewed_code_fingerprint": "ce5f7d45f67b3b9b790a31cb9bebf3339091a0b9cd99f9434599bd7a477242cd",
-          "reviewed_diff_fingerprint": "5fc121875b1a47ac8ef783510826c9d97d3a111ad1e28e92fbd053ddf337b402",
+          "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
+          "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1297,7 +1305,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797245248Z"
+      "updated_at": "1797268939Z"
     },
     "trajectory": {
       "active_boundaries": [
