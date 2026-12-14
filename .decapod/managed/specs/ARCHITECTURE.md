@@ -396,6 +396,11 @@ source catalog. The catalog supplies applicable obligations and proven exclusion
 The importer authenticates the uniquely named job and its custody upload for
 each applicable job.
 
+## Session-Native Cold-Replacement Continuation Recovery (#1367)
+
+- **Canonical cold-continuation snapshot (`src/decapod/plan_governance.rs`, `tests/unit/plan_governance_tests.rs`)**: Introduces `ColdContinuationRequest`, `ContinuationProofApplicability` (`CurrentProven`, `StaleHeadMoved`, `InvalidatedByOpenDefect`, `Unproven`), `ContinuationDisposition` (`SessionRequired`, `ExternalAuthorityBlocked`, `AutonomousRecoveryRequired`, `EligibleForValidation`), `ColdContinuationSnapshot` (`decapod.cold-continuation.v1`), and `reconstruct_cold_continuation_snapshot`.
+- **Session-native continuity & stale-proof invariants (`#2294`/`#1949`/`#2043`)**: Reconstructs immutable original request, refined intent, active todo IDs, protected external acceptance criteria, unproven criteria, open structural defects, unresolved contradictions, and incomplete phases strictly from `.decapod/governance.json` without originating chat history; keeps `predecessor_narrative_is_non_authoritative = true` and `no_mandatory_intermediate_human_approval = true`; flags stale proof commits when `HEAD` moves (`StaleHeadMoved`); requires a valid session fail-closed (`SessionRequired`); and preserves genuine external authority failures as typed `ExternalAuthorityBlocked` records without lowering criteria or fabricating synthetic approval.
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.

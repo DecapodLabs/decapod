@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "tests/unit/plan_governance_tests.rs"
       ]
+    },
+    {
+      "id": "cp-1367-spec-arch",
+      "summary": "Document session-native cold-replacement continuation recovery in ARCHITECTURE.md (#1367)",
+      "input_digest": "sha256:4f3491ae6e239c37cf50dc82f0c49897de5ad1f6f7eb2540aac07c400f846c10",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
