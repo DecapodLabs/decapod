@@ -3431,3 +3431,547 @@ fn issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_wri
         );
     }
 }
+
+#[test]
+fn source_provenance_2394_traces_immutable_revisions_across_rename_path_reuse_actors_policy_and_paging()
+ {
+    let (_tmp, root, _base) = init_fixture_repo();
+    let bin = decapod_bin();
+
+    // Ensure src/ exists and create commit A with explicit checkpoint, claim, validation receipt,
+    // distinct author/executor/custody_holder roles, and a SQLite decision bound to checkpoint A.
+    fs::create_dir_all(root.join("src")).unwrap();
+    let original_bytes = b"pub fn invariant_v1() -> u32 { 42 }\n";
+    fs::write(root.join("src/target.rs"), original_bytes).unwrap();
+    let gov_a = serde_json::json!({
+        "schema_version": "1.0.0",
+        "change": {
+            "task_id": "code_01m92394taskaaaa",
+            "title": "Implement target invariant at revision A",
+            "agent_id": "executor-agent-a",
+            "custody_holder": "custody-owner-a"
+        },
+        "checkpoints": [
+            {
+                "id": "cp-2394-rev-a",
+                "summary": "Author src/target.rs at revision A",
+                "proof_refs": ["src/target.rs"]
+            }
+        ],
+        "intents": [
+            {
+                "id": "intent-2394-a",
+                "statement": "Establish immutable baseline for src/target.rs"
+            },
+            {
+                "id": "intent-2394-branch",
+                "statement": "General branch scope without naming specific files"
+            }
+        ],
+        "sections": {
+            "claims": {
+                "items": [
+                    {
+                        "id": "claim-2394-a",
+                        "statement": "src/target.rs returns 42",
+                        "proof_refs": ["src/target.rs"]
+                    }
+                ]
+            },
+            "validation": {
+                "status": "passed"
+            }
+        }
+    });
+    fs::write(
+        root.join(".decapod/governance.json"),
+        serde_json::to_string_pretty(&gov_a).unwrap(),
+    )
+    .unwrap();
+    run_git(&root, &["add", "src/target.rs", ".decapod/governance.json"]);
+    let commit_a_out = Command::new("git")
+        .current_dir(&root)
+        .env("GIT_AUTHOR_NAME", "Alice Author")
+        .env("GIT_AUTHOR_EMAIL", "alice@example.com")
+        .env("GIT_COMMITTER_NAME", "Alice Committer")
+        .env("GIT_COMMITTER_EMAIL", "alice@example.com")
+        .args([
+            "commit",
+            "-m",
+            "feat(target): add src/target.rs at A",
+            "-m",
+            "Decapod-Checkpoint: cp-2394-rev-a",
+        ])
+        .output()
+        .expect("git commit A");
+    assert!(commit_a_out.status.success());
+    let commit_a = run_git(&root, &["rev-parse", "HEAD"]);
+
+    // Seed a SQLite decision explicitly referencing checkpoint cp-2394-rev-a and a second
+    // decision mentioning only the path string without commit/task/checkpoint binding.
+    {
+        let db_path = root.join(".decapod/data/decapod.db");
+        let conn = decapod::core::db::db_connect(&db_path).expect("connect decapod.db");
+        conn.execute(
+            "INSERT OR IGNORE INTO sessions(id, agent_id, created_at) VALUES('sess-2394', 'decider-a', '2026-12-14T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO decisions(id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label, rationale, user_note, created_at, actor) \
+             VALUES('dec-2394-explicit', 'sess-2394', 'q1', 't1', 'How to anchor target invariant?', 'v1', 'Return 42', 'Bound to cp-2394-rev-a for src/target.rs', '', '2026-12-14T00:01:00Z', 'decider-a')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO decisions(id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label, rationale, user_note, created_at, actor) \
+             VALUES('dec-2394-candidate', 'sess-2394', 'q2', 't1', 'Unbound mention of src/target.rs', 'v2', 'Candidate note', 'Mentions path without commit or checkpoint', '', '2026-12-14T00:02:00Z', 'decider-b')",
+            [],
+        )
+        .unwrap();
+    }
+
+    // Commit B: rename src/target.rs -> src/moved.rs, copy identical bytes to src/copied.rs,
+    // and reuse src/target.rs for completely unrelated content by Bob Author (different actor).
+    fs::write(root.join("src/moved.rs"), original_bytes).unwrap();
+    fs::write(root.join("src/copied.rs"), original_bytes).unwrap();
+    fs::write(
+        root.join("src/target.rs"),
+        b"pub fn unrelated_reused_path() -> &'static str { \"reused\" }\n",
+    )
+    .unwrap();
+    let gov_b = serde_json::json!({
+        "schema_version": "1.0.0",
+        "change": {
+            "task_id": "code_01m92394taskbbbb",
+            "title": "Rename, copy, and reuse path at B",
+            "agent_id": "executor-agent-b",
+            "custody_holder": "custody-owner-b"
+        },
+        "checkpoints": [
+            {
+                "id": "cp-2394-rev-b",
+                "summary": "Unrelated reuse of src/target.rs at B",
+                "proof_refs": ["src/target.rs"]
+            }
+        ]
+    });
+    fs::write(
+        root.join(".decapod/governance.json"),
+        serde_json::to_string_pretty(&gov_b).unwrap(),
+    )
+    .unwrap();
+    run_git(
+        &root,
+        &[
+            "add",
+            "src/moved.rs",
+            "src/copied.rs",
+            "src/target.rs",
+            ".decapod/governance.json",
+        ],
+    );
+    let commit_b_out = Command::new("git")
+        .current_dir(&root)
+        .env("GIT_AUTHOR_NAME", "Bob Author")
+        .env("GIT_AUTHOR_EMAIL", "bob@example.com")
+        .env("GIT_COMMITTER_NAME", "Bob Committer")
+        .env("GIT_COMMITTER_EMAIL", "bob@example.com")
+        .args([
+            "commit",
+            "-m",
+            "refactor: rename, copy identical bytes, and reuse src/target.rs at B",
+            "-m",
+            "Decapod-Checkpoint: cp-2394-rev-b",
+        ])
+        .output()
+        .expect("git commit B");
+    assert!(commit_b_out.status.success());
+    let commit_b = run_git(&root, &["rev-parse", "HEAD"]);
+
+    // Commit C: revert-marked commit on src/target.rs + change .decapod/config.toml policy.
+    fs::write(
+        root.join("src/target.rs"),
+        b"pub fn reverted_reused_path() -> u32 { 0 }\n",
+    )
+    .unwrap();
+    let mut cfg = fs::read_to_string(root.join(".decapod/config.toml")).unwrap();
+    cfg.push_str("\n# Policy updated at C\n");
+    fs::write(root.join(".decapod/config.toml"), cfg).unwrap();
+    run_git(&root, &["add", "src/target.rs", ".decapod/config.toml"]);
+    let commit_c_out = Command::new("git")
+        .current_dir(&root)
+        .env("GIT_AUTHOR_NAME", "Carol Reverter")
+        .env("GIT_AUTHOR_EMAIL", "carol@example.com")
+        .env("GIT_COMMITTER_NAME", "Carol Reverter")
+        .env("GIT_COMMITTER_EMAIL", "carol@example.com")
+        .args([
+            "commit",
+            "-m",
+            "Revert \"refactor: rename, copy identical bytes, and reuse src/target.rs at B\"",
+            "-m",
+            &format!("This reverts commit {commit_b}."),
+        ])
+        .output()
+        .expect("git commit C");
+    assert!(commit_c_out.status.success());
+    let commit_c = run_git(&root, &["rev-parse", "HEAD"]);
+
+    // Snapshot all non-Git files before read-only probes (must remain byte-identical!).
+    let lock_file = root.join(".decapod/data/decapod.db.lock");
+    if lock_file.exists() {
+        let _ = fs::remove_file(&lock_file);
+    }
+    let before_files = snapshot_non_git_files(&root);
+
+    // 1. From checkout C, read A (with requested line range 1..=1): resolves strictly to A,
+    //    separates file-level from line-level, separates historical pass from current policy drift,
+    //    keeps author/executor/custody_holder distinct, and distinguishes explicit vs candidate links.
+    let proj_a = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            source_trace: Some(obs::SourceProvenanceQuery {
+                commit: commit_a.clone(),
+                path: "src/target.rs".to_string(),
+                content_sha256: None,
+                line_start: Some(1),
+                line_end: Some(1),
+                expected_repo_id: None,
+                limit: 32,
+                cursor: None,
+                max_commits_scanned: 64,
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("project source_provenance for A");
+    let sp_a = proj_a
+        .source_provenance
+        .as_ref()
+        .expect("source_provenance present");
+    assert!(sp_a.read_only);
+    assert!(!sp_a.authoritative);
+    assert!(sp_a.reference_is_not_authority);
+    assert!(sp_a.reference_is_not_proof);
+    assert!(!sp_a.discloses_file_contents);
+    assert_eq!(sp_a.target.commit_sha, commit_a);
+    assert_eq!(sp_a.target.path, "src/target.rs");
+    assert_eq!(sp_a.target.content_byte_length, Some(original_bytes.len()));
+    assert_eq!(sp_a.target.granularity, "file_level_only");
+    assert!(!sp_a.target.line_granularity_supported);
+    assert!(!sp_a.target.is_current_head);
+    assert!(sp_a.applicability.historical_governance_present);
+    assert_eq!(sp_a.applicability.historical_proof_passed, Some(true));
+    assert!(sp_a.applicability.superseded_by_current_head);
+    assert!(sp_a.applicability.policy_changed_since_revision);
+    assert!(!sp_a.applicability.grants_current_readiness);
+
+    // Verify explicit links vs candidates and distinct actor roles.
+    let contrib_a = sp_a
+        .links
+        .iter()
+        .find(|l| l.relationship_kind == "contribution" && l.target_id == commit_a)
+        .expect("contribution A");
+    assert_eq!(
+        contrib_a.roles.author.as_deref(),
+        Some("Alice Author <alice@example.com>")
+    );
+    assert_eq!(
+        contrib_a.roles.executor.as_deref(),
+        Some("executor-agent-a")
+    );
+    assert_eq!(
+        contrib_a.roles.custody_holder.as_deref(),
+        Some("custody-owner-a")
+    );
+    assert!(
+        sp_a.links.iter().any(|l| {
+            l.relationship_kind == "checkpoint"
+                && l.target_id == "cp-2394-rev-a"
+                && l.link_class == obs::ProvenanceLinkClass::Explicit
+        }),
+        "A must carry explicit checkpoint cp-2394-rev-a"
+    );
+    assert!(
+        !sp_a.links.iter().any(|l| l.target_id == "cp-2394-rev-b"),
+        "A must never inherit B's later checkpoint on reused path"
+    );
+    assert!(
+        sp_a.links.iter().any(|l| {
+            l.relationship_kind == "decision"
+                && l.target_id == "dec-2394-explicit"
+                && l.link_class == obs::ProvenanceLinkClass::Explicit
+        }),
+        "Explicit decision bound to cp-2394-rev-a must be classified Explicit"
+    );
+    assert!(
+        sp_a.links.iter().any(|l| {
+            l.relationship_kind == "decision"
+                && l.target_id == "dec-2394-candidate"
+                && l.link_class == obs::ProvenanceLinkClass::Candidate
+        }),
+        "Path-only decision must remain Candidate (never promoted to Explicit)"
+    );
+
+    // 2. Identical bytes copied to src/copied.rs at B MUST NOT inherit A's checkpoint or attribution!
+    let proj_copied = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            source_trace: Some(obs::SourceProvenanceQuery {
+                commit: commit_b.clone(),
+                path: "src/copied.rs".to_string(),
+                content_sha256: sp_a.target.content_sha256.clone(),
+                line_start: None,
+                line_end: None,
+                expected_repo_id: None,
+                limit: 32,
+                cursor: None,
+                max_commits_scanned: 64,
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("project copied file at B");
+    let sp_copied = proj_copied.source_provenance.as_ref().unwrap();
+    assert_eq!(sp_copied.target.content_sha256, sp_a.target.content_sha256);
+    assert!(
+        !sp_copied
+            .links
+            .iter()
+            .any(|l| l.target_id == "cp-2394-rev-a"),
+        "Identical bytes at src/copied.rs must NOT inherit A's checkpoint attribution"
+    );
+    assert!(
+        !sp_copied.links.iter().any(|l| l.target_id == commit_a),
+        "Identical bytes at src/copied.rs must NOT inherit A's commit contribution"
+    );
+
+    // 3. Multi-actor + revert observation at C for src/target.rs.
+    let proj_c = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            source_trace: Some(obs::SourceProvenanceQuery {
+                commit: commit_c.clone(),
+                path: "src/target.rs".to_string(),
+                content_sha256: None,
+                line_start: None,
+                line_end: None,
+                expected_repo_id: None,
+                limit: 64,
+                cursor: None,
+                max_commits_scanned: 64,
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("project C");
+    let sp_c = proj_c.source_provenance.as_ref().unwrap();
+    assert!(sp_c.coverage.multi_actor_file);
+    assert!(sp_c.coverage.distinct_authors.len() >= 3);
+    assert_eq!(sp_c.coverage.revert_commits_observed, 1);
+    assert!(
+        sp_c.links
+            .iter()
+            .any(|l| l.relationship_kind == "revert" && l.is_revert && l.target_id == commit_c)
+    );
+
+    // 4. Deterministic pagination + repeat read stability + CLI & RPC parity.
+    let page1 = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            source_trace: Some(obs::SourceProvenanceQuery {
+                commit: commit_a.clone(),
+                path: "src/target.rs".to_string(),
+                content_sha256: None,
+                line_start: None,
+                line_end: None,
+                expected_repo_id: None,
+                limit: 2,
+                cursor: None,
+                max_commits_scanned: 64,
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("page 1");
+    let page1_repeat = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            source_trace: Some(obs::SourceProvenanceQuery {
+                commit: commit_a.clone(),
+                path: "src/target.rs".to_string(),
+                content_sha256: None,
+                line_start: None,
+                line_end: None,
+                expected_repo_id: None,
+                limit: 2,
+                cursor: None,
+                max_commits_scanned: 64,
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("page 1 repeat");
+    let sp1 = page1.source_provenance.as_ref().unwrap();
+    let sp1_rep = page1_repeat.source_provenance.as_ref().unwrap();
+    assert_eq!(sp1.response_digest, sp1_rep.response_digest);
+    assert_eq!(sp1.links, sp1_rep.links);
+    assert!(sp1.pagination.has_more);
+    let cursor1 = sp1
+        .pagination
+        .next_cursor
+        .clone()
+        .expect("next_cursor for page 2");
+    let page2 = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            source_trace: Some(obs::SourceProvenanceQuery {
+                commit: commit_a.clone(),
+                path: "src/target.rs".to_string(),
+                content_sha256: None,
+                line_start: None,
+                line_end: None,
+                expected_repo_id: None,
+                limit: 2,
+                cursor: Some(cursor1.clone()),
+                max_commits_scanned: 64,
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("page 2");
+    let sp2 = page2.source_provenance.as_ref().unwrap();
+    assert_eq!(sp2.pagination.offset, 2);
+    assert!(!sp2.links.is_empty());
+    assert_ne!(sp1.links[0].link_id, sp2.links[0].link_id);
+
+    // Real CLI `decapod observe evidence-ref --source-commit ... --source-path ...` parity.
+    let cli_out = Command::new(&bin)
+        .current_dir(&root)
+        .args([
+            "observe",
+            "evidence-ref",
+            "--source-commit",
+            &commit_a,
+            "--source-path",
+            "src/target.rs",
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run decapod observe evidence-ref --source-commit");
+    assert!(
+        cli_out.status.success(),
+        "CLI observe evidence-ref failed: {}",
+        String::from_utf8_lossy(&cli_out.stderr)
+    );
+    let cli_json: serde_json::Value = serde_json::from_slice(&cli_out.stdout).unwrap();
+    assert_eq!(
+        cli_json["source_provenance"]["target"]["commit_sha"],
+        commit_a
+    );
+    assert_eq!(
+        cli_json["source_provenance"]["discloses_file_contents"],
+        false
+    );
+
+    // 5. Fail-closed selector refusals: partial SHA, branch ref, traversal, pathspec magic,
+    //    secret path, content digest mismatch, and unavailable 40-char commit.
+    for (bad_commit, bad_path, expected_code) in [
+        (
+            &commit_a[..8],
+            "src/target.rs",
+            "SOURCE_PROVENANCE_IMMUTABLE_COMMIT_REQUIRED",
+        ),
+        (
+            "HEAD",
+            "src/target.rs",
+            "SOURCE_PROVENANCE_IMMUTABLE_COMMIT_REQUIRED",
+        ),
+        (
+            commit_a.as_str(),
+            "../escape.rs",
+            "SOURCE_PROVENANCE_INVALID_PATH",
+        ),
+        (
+            commit_a.as_str(),
+            ":(top)src/target.rs",
+            "SOURCE_PROVENANCE_INVALID_PATH",
+        ),
+        (
+            commit_a.as_str(),
+            ".env",
+            "SOURCE_PROVENANCE_SECRET_PATH_DENIED",
+        ),
+        (
+            "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+            "src/target.rs",
+            "SOURCE_PROVENANCE_REVISION_UNAVAILABLE",
+        ),
+    ] {
+        let bad = obs::project_evidence_ref(
+            &root,
+            &obs::EvidenceRefQuery {
+                source_trace: Some(obs::SourceProvenanceQuery {
+                    commit: bad_commit.to_string(),
+                    path: bad_path.to_string(),
+                    content_sha256: None,
+                    line_start: None,
+                    line_end: None,
+                    expected_repo_id: None,
+                    limit: 16,
+                    cursor: None,
+                    max_commits_scanned: 64,
+                }),
+                ..Default::default()
+            },
+        )
+        .expect("fail-closed projection returns typed status");
+        let sp_bad = bad.source_provenance.as_ref().unwrap();
+        assert_eq!(
+            sp_bad.reason_code, expected_code,
+            "wrong code for ({bad_commit}, {bad_path})"
+        );
+    }
+
+    // Verify all non-Git files remained 100% byte-identical across ALL read-only probes.
+    let after_files = snapshot_non_git_files(&root);
+    assert_file_snapshots_byte_identical(
+        &before_files,
+        &after_files,
+        "source_provenance_2394 read-only probes",
+    );
+
+    // 6. Advance HEAD and confirm stale pagination cursor requires explicit restart.
+    fs::write(root.join("README_UNRELATED.md"), "advance head\n").unwrap();
+    run_git(&root, &["add", "README_UNRELATED.md"]);
+    run_git(&root, &["commit", "-m", "chore: unrelated head advance"]);
+    let stale_page = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            source_trace: Some(obs::SourceProvenanceQuery {
+                commit: commit_a,
+                path: "src/target.rs".to_string(),
+                content_sha256: None,
+                line_start: None,
+                line_end: None,
+                expected_repo_id: None,
+                limit: 2,
+                cursor: Some(cursor1),
+                max_commits_scanned: 64,
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("stale cursor returns restart_required");
+    let sp_stale = stale_page.source_provenance.as_ref().unwrap();
+    assert_eq!(
+        sp_stale.status,
+        obs::SourceProvenanceStatus::RestartRequired
+    );
+    assert_eq!(
+        sp_stale.reason_code,
+        "SOURCE_PROVENANCE_OBSERVATION_CHANGED"
+    );
+    assert!(sp_stale.pagination.restart_required);
+}
