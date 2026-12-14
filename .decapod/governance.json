@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    {
+      "id": "cp-2314-ops-spec",
+      "summary": "Document Step-1 Bash 3.2 source-ci-profile/action.yml carrier digest admission in OPERATIONS.md (#2314)",
+      "input_digest": "sha256:783984e56ae9e46834a250096b05f2837df8acd4fae91ea3f3f8724e2c9673ae",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
