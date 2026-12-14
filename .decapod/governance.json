@@ -1403,6 +1403,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2214-reviews-584888b5c",
+      "summary": "Bind canonical spec reviews against 584888b5c for #2214",
+      "input_digest": "sha256:136bb51aa13942b88df1b228d54b61a60daa58916181a5394742ba88f08e01c6",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1529,34 +1537,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The public guide describes the independently verified example and retains the established host and repository authority boundary.",
-          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
-          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
-          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
+          "reason": "Documentation-only rollout guidance for #2214; architecture unchanged.",
+          "reviewed_code_fingerprint": "946083343acaba3a1053430e43f941bbf7daf4439aef545647cad75e34b87184",
+          "reviewed_diff_fingerprint": "b323fa57459572cc785f84f0cc0e0f078cadfff300120685c893b34283370cfc",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document host compatibility and storage-safe rollback guidance for the linked Rust SDK.",
-          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
-          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
-          "spec_material_hash": "dc710e089f9411328b3a1715377082280b04932f0c0bf91061f1acc9de46425c"
+          "reason": "Re-bound INTERFACES.md against 584888b5c for #2214.",
+          "reviewed_code_fingerprint": "946083343acaba3a1053430e43f941bbf7daf4439aef545647cad75e34b87184",
+          "reviewed_diff_fingerprint": "b323fa57459572cc785f84f0cc0e0f078cadfff300120685c893b34283370cfc",
+          "spec_material_hash": "9ef4eaa1128a6014607eedab70ed2f28d5e7b5f48b6b9060bf4cb21364b38a79"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The public guide describes the independently verified example and retains the established host and repository authority boundary.",
-          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
-          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
-          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+          "reason": "No operational gate changes for #2214.",
+          "reviewed_code_fingerprint": "946083343acaba3a1053430e43f941bbf7daf4439aef545647cad75e34b87184",
+          "reviewed_diff_fingerprint": "b323fa57459572cc785f84f0cc0e0f078cadfff300120685c893b34283370cfc",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The public guide describes the independently verified example and retains the established host and repository authority boundary.",
-          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
-          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
-          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+          "reason": "No security boundary changes for #2214.",
+          "reviewed_code_fingerprint": "946083343acaba3a1053430e43f941bbf7daf4439aef545647cad75e34b87184",
+          "reviewed_diff_fingerprint": "b323fa57459572cc785f84f0cc0e0f078cadfff300120685c893b34283370cfc",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1567,7 +1575,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796738580Z"
+      "updated_at": "1797254353Z"
     },
     "trajectory": {
       "active_boundaries": [
