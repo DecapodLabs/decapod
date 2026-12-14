@@ -1479,6 +1479,14 @@
       "proof_refs": [
         "docs/book/theme/index.hbs"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f14",
+      "summary": "Update docs/trust-and-egress-inventory.md to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:ef821acd68b33f73350cf39b7c018cfed2954dbfb30c51e4b3fb93bc714d06f4",
+      "proof_refs": [
+        "docs/trust-and-egress-inventory.md"
+      ]
     }
   ],
   "intents": {
