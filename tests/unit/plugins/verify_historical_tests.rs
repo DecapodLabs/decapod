@@ -778,3 +778,46 @@ fn post_completion_release_keeps_historical_repair_scoped_to_verified_task() {
         "unrelated task must remain unaffected by repairing {ID}: {after_unverified:?}"
     );
 }
+
+#[test]
+fn same_owner_reclaim_after_lease_expiry_completes_merged_task_2390() {
+    // Capture validation at 2Z while lease 10Z is active; at real wall-clock time
+    // the lease has expired while the candidate is already integrated on master.
+    let fixture = fixture_with_scope("", "10Z");
+    let actor = crate::current_agent_id();
+
+    // Offline integrated candidate hint recognizes the merged validated commit.
+    assert_eq!(
+        validation_history::latest_integrated_candidate_for_task(
+            &fixture.repo,
+            &fixture.store,
+            ID,
+        )
+        .as_deref(),
+        Some(fixture.proof.candidate_sha())
+    );
+
+    // Same owner re-claims after expiry without specifying --intent-anchor;
+    // existing intent_anchor and lease_generation stay intact while revision bumps.
+    let before = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
+    let claim = todo::claim_task_with_options(
+        &fixture.store.root,
+        ID,
+        &actor,
+        todo::ClaimMode::Exclusive,
+        Some(3600),
+        None,
+    )
+    .unwrap();
+    assert_eq!(claim["status"], "ok", "{claim}");
+    let after_claim = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
+    assert_eq!(after_claim.revision, before.revision + 1);
+    assert_eq!(after_claim.lease_generation, before.lease_generation);
+    assert_eq!(after_claim.intent_anchor, before.intent_anchor);
+
+    // Historical completion succeeds for the merged validated candidate.
+    let prepared = prepare(&fixture);
+    complete_historical_done_task(&fixture.store, &prepared).unwrap();
+    let done = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
+    assert_eq!(done.status, "done");
+}

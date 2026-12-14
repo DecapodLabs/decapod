@@ -1400,6 +1400,11 @@
       "id": "cp-test-task-journal-2390",
       "summary": "Add task journal historical binding tests for same-owner expired re-claim and negative controls (#2390)",
       "input_digest": "sha256:e8fad2a1cc57c420956c2c098f35607f1377f21212a8ce144a37847cfa76e453"
+    },
+    {
+      "id": "cp-test-verify-historical-2390",
+      "summary": "Add end-to-end historical completion and integrated hint test for same-owner expired re-claim (#2390)",
+      "input_digest": "sha256:7f30e1ccc51623c9d4f3887c2d79c26d8cb61ee5e24cb77757597a8503d205bf"
     }
   ],
   "intents": {
