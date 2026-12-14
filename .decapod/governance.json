@@ -1399,6 +1399,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections/server.rs"
       ]
+    },
+    {
+      "id": "cp-2394-v2-f4",
+      "summary": "Apply reviewed #2394 source-led provenance change to src/decapod/core/observability_projections.rs",
+      "input_digest": "sha256:f47034d0bbf1c659b28e6a56b58e5382a44c6fa90a7242364cd6eba1b6e10c53",
+      "proof_refs": [
+        "src/decapod/core/observability_projections.rs"
+      ]
     }
   ],
   "intents": {
