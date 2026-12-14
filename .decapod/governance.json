@@ -1404,6 +1404,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2035-admission-reviews-584888b5c",
+      "summary": "Bind canonical spec reviews against 584888b5c for #2035-admission",
+      "input_digest": "sha256:b6ec46d1779f7d60ec7887a8cc4db05a698af22c865310f6c0c3bd62096fa00e",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1614,36 +1622,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The repository lease covers allocation only. Existing checkout reuse, committed policy authority, ownership and no-local clone isolation retain their existing contract.",
-          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
-          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
-          "spec_material_hash": "7dd32f9b0467103e1c521d28e2550f8efb620b37f15dc15a8906e617f6ba771f"
+          "reason": "Re-bound ARCHITECTURE.md against 584888b5c for #2035-admission.",
+          "reviewed_code_fingerprint": "04dbbc2fb51a2e3b6ae3a87c2a118d02bcce5194142cba9c9da9b7da5d412e11",
+          "reviewed_diff_fingerprint": "c540c66cad165d7bde0643d8765d29c35ae4f1e94b868e439e94f56c1cc81a5c",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The repository lease covers allocation only. Existing checkout reuse, committed policy authority, ownership and no-local clone isolation retain their existing contract.",
-          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
-          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
-          "spec_material_hash": "2993b75eafe8e517e4bcd9682d8fd248704c9da21d73fc04774f3cc252f573e1"
+          "reason": "Re-bound INTERFACES.md against 584888b5c for #2035-admission.",
+          "reviewed_code_fingerprint": "04dbbc2fb51a2e3b6ae3a87c2a118d02bcce5194142cba9c9da9b7da5d412e11",
+          "reviewed_diff_fingerprint": "c540c66cad165d7bde0643d8765d29c35ae4f1e94b868e439e94f56c1cc81a5c",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document the allocation lease, typed contention response, and retry behavior.",
-          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
-          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
-          "spec_material_hash": "2d4b28356ba618e82fab085d271fd8109f292a79b0ed133dfd5043f7e4a2f794"
+          "reason": "Re-bound OPERATIONS.md against 584888b5c for #2035-admission.",
+          "reviewed_code_fingerprint": "04dbbc2fb51a2e3b6ae3a87c2a118d02bcce5194142cba9c9da9b7da5d412e11",
+          "reviewed_diff_fingerprint": "c540c66cad165d7bde0643d8765d29c35ae4f1e94b868e439e94f56c1cc81a5c",
+          "spec_material_hash": "416bc7f997fe830f8bc6bf9a850e71ee4562dae06ef21b5c6f16beb382aa3ab0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The repository lease covers allocation only. Existing checkout reuse, committed policy authority, ownership and no-local clone isolation retain their existing contract.",
-          "reviewed_code_fingerprint": "a8efe9b692174c5c6ce597f8ef19045fe8831b35334f016b18ca37de49e72544",
-          "reviewed_diff_fingerprint": "03ffab81e2e13af1090ec3d2f5adc9207d43c3ec39c52eda6924ff77eab28b7b",
-          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
+          "reason": "Re-bound SECURITY.md against 584888b5c for #2035-admission.",
+          "reviewed_code_fingerprint": "04dbbc2fb51a2e3b6ae3a87c2a118d02bcce5194142cba9c9da9b7da5d412e11",
+          "reviewed_diff_fingerprint": "c540c66cad165d7bde0643d8765d29c35ae4f1e94b868e439e94f56c1cc81a5c",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1654,7 +1662,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796817709Z"
+      "updated_at": "1797254593Z"
     },
     "trajectory": {
       "active_boundaries": [
