@@ -1509,18 +1509,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add bounded read-only observe.source_provenance RPC and CLI command tracing accepted source revisions to decisions, contributions, and proof (#2394)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented read-only source_provenance module reusing existing Git/SQLite observability primitives in ARCHITECTURE.md (#2394).",
+          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
+          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "spec_material_hash": "33f9b601e40b32c98d2d6292ea5eeac9c23a8ae5b20f8bfded9345b944b2f06f"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented additive source_trace / source_provenance extension on observe.evidence_ref across CLI, RPC, and HTTP in INTERFACES.md (#2394).",
+          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
+          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "spec_material_hash": "74886d8484d63197e44497dad666c690042a6071217335682da9ac9a8c09cf3c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Read-only observability extension only; no daemon, workflow, or validation gate changes (#2394).",
+          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
+          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Enforces full commit OID, exact path validation, secret path refusal, zero content disclosure, and read-only SQLite isolation (#2394).",
+          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
+          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add bounded read-only observe.source_provenance RPC and CLI command tracing accepted source revisions to decisions, contributions, and proof (#2394)",
       "todo_ids": [
         "feat_01m9t67ega8z9z7e"
       ],
-      "updated_at": "1797249193Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797249733Z"
     },
     "trajectory": {
       "active_boundaries": [
