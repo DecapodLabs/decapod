@@ -102,6 +102,10 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
 /// Reviewed next-hop transition digests admitted alongside `reviewed_workflow_digests()`
 /// so a controller cut before a workflow rollout can still validate that single
 /// reviewed transition without breaking concurrent PRs or lowering policy checks.
+// Attempt-scoped custody artifacts (#2071) and bounded retries for pinned dependency downloads (#2064).
+pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST: &str =
+    "sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403";
+
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
@@ -115,7 +119,7 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         // Attempt-scoped custody artifacts (#2071) and bounded retries for pinned dependency downloads (#2064).
         (
             ".github/workflows/ci.yml",
-            source::ATTEMPT_SCOPED_WORKFLOW_DIGEST,
+            ATTEMPT_SCOPED_WORKFLOW_DIGEST,
         ),
         (
             ".github/workflows/docs.yml",
@@ -306,11 +310,15 @@ pub struct SourceInventory {
 }
 impl SourceInventory {
     pub(crate) fn consumer_proof(&self) -> source::ConsumerProof {
-        source::ConsumerProof::for_workflow(
-            self.files
-                .get(".github/workflows/ci.yml")
-                .map(String::as_str),
-        )
+        let digest = self
+            .files
+            .get(".github/workflows/ci.yml")
+            .map(String::as_str);
+        if digest == Some(ATTEMPT_SCOPED_WORKFLOW_DIGEST) {
+            source::ConsumerProof::Separate
+        } else {
+            source::ConsumerProof::for_workflow(digest)
+        }
     }
 
     // The tag-only image workflow is supported only with the matching archive definition.

@@ -1477,6 +1477,11 @@
       "id": "cp-2064-keep-pinned-source-ci-profile",
       "summary": "Keep assets/tools/source_ci_profile.rs byte-identical to accepted origin/master so reviewed_sources_digest remains valid",
       "input_digest": "sha256:a1c6e62e6ff5a1b5e45a97d91eb72ba973c99f960b2cf7412d6aba3b6c2cc3d5"
+    },
+    {
+      "id": "cp-2064-move-digest-to-readiness-profile",
+      "summary": "Host ATTEMPT_SCOPED_WORKFLOW_DIGEST in readiness_profile.rs and handle Separate consumer proof",
+      "input_digest": "sha256:867854983b0f9aaaf79eba689203509571ae896b743f5e03a7b388e95d6d87d2"
     }
   ],
   "intents": {
