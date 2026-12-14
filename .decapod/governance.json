@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:canonical-darkmatter-urls-2393": {
+      "statement": "User-facing Cloud enrollment, onboarding, account, and billing destinations route to canonical https://decapodlabs.ai/darkmatter/ across CLI, docs, and alignment tests while preserving first-party API/OAuth routes and legacy /signup/ compatibility (#2393).",
+      "falsifier": "Any user-facing CLI message or book page points to stale /signup/ instead of https://decapodlabs.ai/darkmatter/, or first-party API/OAuth routes break.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs",
+        "tests/doc_alignment.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2393-v2-f1",
@@ -1559,6 +1570,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2393-v2-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2393",
+      "input_digest": "sha256:48dc370400c3ca885c8973e8471d2fb1800ee58c42f884e588e442d57294c94c",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1586,24 +1605,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Use canonical https://decapodlabs.ai/darkmatter/ destination URLs across CLI, onboarding, docs, and alignment tests (#2393)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "URL destination normalization only; architecture unchanged (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented canonical CLOUD_DARKMATTER_URL and darkmatter_destination_url in INTERFACES.md (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "3f0c349d6870c1e117f4c1f5b1fd92c6e2bf8405e987bd097fc6d9333f8364b2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational gate changes (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves exact first-party API/OAuth host/path allowlists (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Use canonical https://decapodlabs.ai/darkmatter/ destination URLs across CLI, onboarding, docs, and alignment tests (#2393)",
       "todo_ids": [
         "docs_01m9tcajmrxr9x3x"
       ],
-      "updated_at": "1797255878Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797256034Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0a1608474a547a0b9a23719c89ba4d9fdbd71031b967148a69f0d041b726b9ee",
+      "artifact_hash": "sha256:9575288d123cb899c2bb11a9f7f7178d51f046ad8c3b054fde2f845a5690f5d4",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1619,19 +1681,56 @@
             "intent_id": "intent:change_01M9TCRN29VQJB6A1FNJXJJ459",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9TCRNC0BQB8PF09DM8GQVX6",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9TCRN29VQJB6A1FNJXJJ459",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9TCRNC0BQB8PF09DM8GQVX6": {
+            "evidence_only": true,
+            "id": "branch_01M9TCRNC0BQB8PF09DM8GQVX6",
+            "intent_id": "intent:change_01M9TCRN29VQJB6A1FNJXJJ459",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "tests/doc_alignment.rs",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/cloud_client.rs"
+      ],
       "intent_id": "intent:change_01M9TCRN29VQJB6A1FNJXJJ459",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/cloud_client.rs",
+        "tests/doc_alignment.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
