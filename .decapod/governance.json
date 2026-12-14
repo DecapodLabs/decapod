@@ -1399,6 +1399,14 @@
       "proof_refs": [
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "cp-2314-dockerfile-pin",
+      "summary": "Pin managed Dockerfile.decapod to Decapod 0.192.0 (#2314)",
+      "input_digest": "sha256:76012d62f8e1227ec0df073c6b2893215ac4a37c184de84e3c7ec96d1da4061b",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
