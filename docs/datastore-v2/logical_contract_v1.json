@@ -16,7 +16,7 @@
     "storage_scope": 1
   },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
-  "inventory_digest": "sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a",
+  "inventory_digest": "sha256:ea0d1b2a488e2fd819da976166970f462ed34bd8b76cbab16ef37c1d0c8199e6",
   "qualification_boundary": {
     "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_9",
     "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
@@ -2562,7 +2562,15 @@
           "on_delete": "no_action"
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "idx_proof_events_claim_id",
+          "columns": [
+            "claim_id"
+          ],
+          "unique": false
+        }
+      ],
       "without_rowid": false,
       "bootstrap": "active",
       "semantic": {
@@ -2586,7 +2594,10 @@
           "health.get",
           "observe.timeline",
           "observe.supervisory",
-          "data.database.inspect"
+          "data.database.inspect",
+          "health.inspect",
+          "health.list",
+          "health.autonomy"
         ]
       }
     },
