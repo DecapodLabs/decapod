@@ -1133,6 +1133,11 @@
       "id": "cp-merge-master-584888b5c-2397",
       "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2397",
       "input_digest": "sha256:70251e5d3f386e48c5ad96a87d679fc19d9eb057c5f04066dc72549dc78b9768"
+    },
+    {
+      "id": "cp-bind-specs-584888b5c-2397",
+      "summary": "Bind canonical spec reviews for #2397 against 584888b5c",
+      "input_digest": "sha256:90f43cc9a86e77da3a1750e18a7ac624dd351e6153925312506afa219d49148a"
     }
   ],
   "intents": {
@@ -1176,34 +1181,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented single shared selector and compatibility.",
-          "reviewed_code_fingerprint": "90895369acedfe9f125e00a409993c5bad9e124e2a400dbd8cff8067b38e85a6",
-          "reviewed_diff_fingerprint": "204924fccf48c6fa066fd5f3b0bbd1c98f64186e5c41b0905281735ea5ea53ae",
-          "spec_material_hash": "1e8638d744bfaa56a8907229d01ee31241b522bc8044a8d8c83c7c6f19223f99"
+          "reason": "Documented canonical darkmatter hosted backend selector parser and backwards-compatible cloud alias in ARCHITECTURE.md (#2397).",
+          "reviewed_code_fingerprint": "bf17fcf0c76ced81ba8675873728ecfaa92539691e9a8f76f56a63197b3437d1",
+          "reviewed_diff_fingerprint": "846a609568fbbe3a334d1eec27324136a83bc8d0cb5ccf9ed8ef34ad8fe3aa6c",
+          "spec_material_hash": "2d2426f07fa346b60cb0396e2fbfc96486cec78c3eb3f99c09810d682168e6db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Defined canonical serialization, command-line options and legacy behavior.",
-          "reviewed_code_fingerprint": "90895369acedfe9f125e00a409993c5bad9e124e2a400dbd8cff8067b38e85a6",
-          "reviewed_diff_fingerprint": "204924fccf48c6fa066fd5f3b0bbd1c98f64186e5c41b0905281735ea5ea53ae",
-          "spec_material_hash": "c14192ed34452197c8bed8db482a78991c046d147e5fc3432a7c4b27c0277c75"
+          "reason": "Documented [repo].backend = darkmatter serialization, CLI alias, and DECAPOD_INIT_BACKEND spelling rules in INTERFACES.md (#2397).",
+          "reviewed_code_fingerprint": "bf17fcf0c76ced81ba8675873728ecfaa92539691e9a8f76f56a63197b3437d1",
+          "reviewed_diff_fingerprint": "846a609568fbbe3a334d1eec27324136a83bc8d0cb5ccf9ed8ef34ad8fe3aa6c",
+          "spec_material_hash": "fe98b2d7883aa303ee359cf0ac3e7075024e647b08da41a7a3cea5768e46dfd6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No existing checkout or storage is migrated. Older readers require client upgrade before configuration changes.",
-          "reviewed_code_fingerprint": "90895369acedfe9f125e00a409993c5bad9e124e2a400dbd8cff8067b38e85a6",
-          "reviewed_diff_fingerprint": "204924fccf48c6fa066fd5f3b0bbd1c98f64186e5c41b0905281735ea5ea53ae",
-          "spec_material_hash": "b166b4df6ee6d2f1cbf291fc0a4580ff50f68a1f18118188e8e9352c7ba1126c"
+          "reason": "No deployment, migration, or wire-protocol operations changed; hosted routing and stored grants remain identical.",
+          "reviewed_code_fingerprint": "bf17fcf0c76ced81ba8675873728ecfaa92539691e9a8f76f56a63197b3437d1",
+          "reviewed_diff_fingerprint": "846a609568fbbe3a334d1eec27324136a83bc8d0cb5ccf9ed8ef34ad8fe3aa6c",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing hosted authentication and session contracts are unchanged.",
-          "reviewed_code_fingerprint": "90895369acedfe9f125e00a409993c5bad9e124e2a400dbd8cff8067b38e85a6",
-          "reviewed_diff_fingerprint": "204924fccf48c6fa066fd5f3b0bbd1c98f64186e5c41b0905281735ea5ea53ae",
-          "spec_material_hash": "380f52afab49c4ca9034c992bbd0004144998f3a11a688d6f1ba47d27efcdcb7"
+          "reason": "No authentication, authorization, or zero-SQLite-fallback boundaries changed; unknown selectors remain rejected.",
+          "reviewed_code_fingerprint": "bf17fcf0c76ced81ba8675873728ecfaa92539691e9a8f76f56a63197b3437d1",
+          "reviewed_diff_fingerprint": "846a609568fbbe3a334d1eec27324136a83bc8d0cb5ccf9ed8ef34ad8fe3aa6c",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1214,7 +1219,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797086644Z"
+      "updated_at": "1797243891Z"
     },
     "trajectory": {
       "active_boundaries": [
