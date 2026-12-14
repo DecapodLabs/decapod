@@ -3,7 +3,9 @@ use crate::cli::KnowledgeCommand;
 use crate::core::backend::StorageContext;
 use crate::core::dactyl::DactylBridge;
 use crate::core::error::DecapodError;
-use crate::plugins::knowledge::{KnowledgeContext, KnowledgeContextRecord};
+use crate::plugins::knowledge::{
+    ClaimEvolutionKind, KnowledgeContext, KnowledgeContextRecord, TemporalFacets, TemporalPrecision,
+};
 use dactyl_db::{AccessMode, MutationOutcome, Operation, OperationResult};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -171,6 +173,7 @@ fn compose_context(snapshot: Snapshot) -> KnowledgeContext {
         }
         let excerpt: String = request.content.chars().take(320).collect();
         packet.content_bytes += excerpt.len();
+        let recorded_at = record.recorded_at;
         packet.records.push(KnowledgeContextRecord {
             id: request.id,
             title: request.title,
@@ -185,11 +188,24 @@ fn compose_context(snapshot: Snapshot) -> KnowledgeContext {
             reasons: vec!["authorized_repository_context".into()],
             source_observation: BTreeMap::from([
                 ("recorded_by".into(), record.principal),
-                ("recorded_at".into(), record.recorded_at),
+                ("recorded_at".into(), recorded_at.clone()),
                 ("revision".into(), record.revision.to_string()),
             ]),
             supersedes_id: request.supersedes_id,
             feedback_summary: None,
+            temporal: TemporalFacets {
+                event_time: None,
+                event_time_precision: TemporalPrecision::Unknown,
+                observed_at: None,
+                recorded_at: Some(recorded_at),
+                source_revision: Some(format!("cloud_revision:{}", record.revision)),
+                decision_effective_at: None,
+                decision_revoked_at: None,
+                uncertainty_flags: vec!["event_time_unknown".into()],
+            },
+            lineage: None,
+            claim_evolution: ClaimEvolutionKind::Original,
+            allegation_count: 1,
         });
     }
     packet
@@ -252,9 +268,17 @@ pub(crate) fn run_command(
 ) -> Result<(), DecapodError> {
     let context = connect(repo_root)?;
     let output = match command {
-        KnowledgeCommand::Add { id, kind, title, text, provenance, claim_id, merge_key, on_conflict, supersedes, scope } => {
+        KnowledgeCommand::Add { id, kind, title, text, provenance, claim_id, merge_key, on_conflict, supersedes, expected_supersedes_id, scope } => {
+            if let (Some(target), Some(expected)) = (supersedes.as_deref(), expected_supersedes_id.as_deref())
+                && target != expected
+            {
+                return Err(DecapodError::ValidationError(format!(
+                    "CONFLICTING_SUPERSEDES_TARGET: supersedes '{target}' does not match expected_supersedes_id '{expected}'"
+                )));
+            }
+            let effective_supersedes = supersedes.clone().or_else(|| expected_supersedes_id.clone());
             if claim_id.is_some() || merge_key.is_some()
-                || (on_conflict != "merge" && !(on_conflict == "supersede" && supersedes.is_some())) {
+                || (on_conflict != "merge" && !(on_conflict == "supersede" && effective_supersedes.is_some())) {
                 return Err(DecapodError::ValidationError(
                     "CLOUD_CONTEXT_PROFILE_UNSUPPORTED: hosted records use immutable IDs and explicit --supersedes".into(),
                 ));
@@ -266,7 +290,7 @@ pub(crate) fn run_command(
                 title: title.clone(),
                 content: text.clone(),
                 source: provenance.clone(),
-                supersedes_id: supersedes.clone(),
+                supersedes_id: effective_supersedes,
             })?;
             serde_json::to_value(record)
         }

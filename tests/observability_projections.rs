@@ -9,11 +9,14 @@ use decapod::core::governance_document::{
 };
 use decapod::core::http_transport::{self, HttpTransportConfig};
 use decapod::core::observability_projections::{
-    self as obs, ConstraintRelation, ConstraintRelationKind, ContextProvenanceQuery,
-    JointCheckSpec, ObserveServeOptions, OverallReadinessVerdict, PrCorrespondenceState,
-    PrDriftFlag, PrManifestQuery, ProofApplicability, PublishedPrInput, SpecsProjectionQuery,
-    StatusAuthorityClass, TimelineProjectionQuery, TrustClass, ValidationPlanQuery,
-    WorkspaceProjectionQuery, WorkunitActivityCategory, WorkunitClassificationInput,
+    self as obs, ApprovalDisposition, AuthorityEvidenceClass, CompletionDisposition,
+    ConstraintRelation, ConstraintRelationKind, ContextProvenanceQuery, CurrentApplicability,
+    HistoricalValidity, JointCheckSpec, ObserveServeOptions, OverallReadinessVerdict,
+    PassResultDisposition, PrCorrespondenceState, PrDriftFlag, PrManifestQuery, ProofApplicability,
+    ProofDisposition, PublishedPrInput, ScopedEntityRef, SpecsProjectionQuery,
+    StatusAuthorityClass, TimelineProjectionQuery, TotalsSemantics, TrustClass,
+    ValidationPlanQuery, WorkspaceProjectionQuery, WorkunitActivityCategory,
+    WorkunitClassificationInput,
 };
 use decapod::core::project_specs::{LOCAL_PROJECT_SPECS, LOCAL_PROJECT_SPECS_MANIFEST};
 use decapod::core::schemas;
@@ -164,6 +167,7 @@ base_branch = "master"
             falsifier: "Missing specs in output".to_string(),
             status: "supported".to_string(),
             proof_refs: vec!["tests/observability_projections.rs::specs_test".to_string()],
+            ..Default::default()
         },
     );
     doc.claims.insert(
@@ -173,6 +177,7 @@ base_branch = "master"
             falsifier: "Verify proof refs".to_string(),
             status: "open".to_string(),
             proof_refs: vec![],
+            ..Default::default()
         },
     );
     let plan = json!({
@@ -261,6 +266,9 @@ base_branch = "master"
         },
         custody,
         execution_checkpoints: vec![],
+        defect_dispositions: vec![],
+        dependent_proofs: vec![],
+        check_disclosures: vec![],
         artifact_hash: String::new(),
     };
     traj.artifact_hash = traj.computed_hash_hex().unwrap();
@@ -385,6 +393,7 @@ fn issue_1712_and_1720_specs_governance_traversal_security_and_adversarial_paths
             anchor_path: Some("src/lib.rs".to_string()),
             start_line: 1,
             end_line: 3,
+            ..Default::default()
         },
     )
     .unwrap();
@@ -727,6 +736,7 @@ fn issue_1730_validation_plan_requirement_drop_joint_checks_and_cyclic_constrain
                 },
             ],
             observed_assertion_count: Some(0),
+            ..Default::default()
         },
     )
     .unwrap();
@@ -787,6 +797,7 @@ fn issue_1731_pr_manifest_correspondence_and_drift_states() {
         &PrManifestQuery {
             observed_published_pr: None,
             planned_scope_files: vec!["src/lib.rs".to_string()],
+            ..Default::default()
         },
     )
     .unwrap();
@@ -819,6 +830,7 @@ fn issue_1731_pr_manifest_correspondence_and_drift_states() {
                 ),
             }),
             planned_scope_files: vec!["src/lib.rs".to_string()],
+            ..Default::default()
         },
     )
     .unwrap();
@@ -1192,6 +1204,7 @@ fn cli_observe_subcommands_and_rpc_ops_end_to_end() {
         "pr-manifest",
         "context-provenance",
         "telemetry",
+        "evidence-ref",
     ] {
         let json_out = Command::new(&bin)
             .current_dir(&root)
@@ -1312,4 +1325,2109 @@ fn issue_1095_execution_telemetry_projection_is_deterministic_readonly_and_denie
         status_before.stdout, status_after.stdout,
         "telemetry projection must never mutate repository state"
     );
+}
+
+#[test]
+fn issue_2036_validation_plan_projects_challenge_blockers_non_coverage_and_retest_convergence() {
+    let (_tmp, root, _base) = init_fixture_repo();
+
+    // Record an accountable claim with predeclared criteria and admissible falsifiers.
+    decapod::core::governance_document::record_claim_accountable(
+        &root,
+        decapod::core::governance_document::AccountableClaimInput {
+            id: "R-conv-2036".to_string(),
+            statement: "API rejects malformed bearer tokens".to_string(),
+            falsifier: "Malformed token receives 200 OK".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["ci://run-1/unit-auth".to_string()],
+            accepted_user_outcome: Some("Strict bearer token validation".to_string()),
+            derived_duties: vec!["duty:negative-control-auth".to_string()],
+            candidate_interpretation: Some("Parse JWT header and verify signature".to_string()),
+            acceptance_criteria: vec!["Malformed JWT returns 401".to_string()],
+            criterion_authority: Some("human_accepted".to_string()),
+            admissible_falsifiers: vec![
+                "Independent fuzz/negative control returns 200".to_string(),
+            ],
+            evidence_producer: Some("author_written_check".to_string()),
+            candidate_revision: Some("rev-1".to_string()),
+        },
+    )
+    .unwrap();
+
+    // Open an independent challenge on R-conv-2036: readiness MUST become Blocked!
+    decapod::core::governance_document::challenge_claim(
+        &root,
+        "R-conv-2036",
+        "chal-alg-none",
+        "independent-security-reviewer",
+        true,
+        "alg=none unsigned token bypassed author-written unit test",
+        Some("counterexample://alg-none-200".to_string()),
+        "rev-1",
+    )
+    .unwrap();
+
+    let blocked_proj = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R-conv-2036".to_string()],
+            executed_check_disclosures: vec![obs::ExecutedCheckCoverageDisclosure {
+                check_id: "cargo test --test observability_projections".to_string(),
+                supports_obligations: vec!["R1".to_string()],
+                does_not_establish: vec![
+                    "R-conv-2036".to_string(),
+                    "live_jwks_rotation_behavior".to_string(),
+                ],
+                unverified_environmental_assumptions: vec![
+                    "static_fixture_clock".to_string(),
+                    "offline_key_material".to_string(),
+                ],
+                out_of_scope_properties: vec!["browser_cors_preflight".to_string()],
+                evidence_producer: Some("author_written_check".to_string()),
+                command_ref: Some("cargo test --test observability_projections".to_string()),
+                artifact_ref: Some("ci://run-1/obs.json".to_string()),
+            }],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    assert_eq!(
+        blocked_proj.overall_readiness,
+        OverallReadinessVerdict::Blocked
+    );
+    assert!(
+        blocked_proj
+            .open_claim_challenges
+            .iter()
+            .any(|c| c == "OPEN_CLAIM_CHALLENGE:R-conv-2036:chal-alg-none")
+    );
+    let r_entry = blocked_proj
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R-conv-2036")
+        .unwrap();
+    assert_eq!(r_entry.status, "challenged_blocked");
+    assert_eq!(
+        r_entry.accepted_user_outcome.as_deref(),
+        Some("Strict bearer token validation")
+    );
+    assert_eq!(
+        r_entry.candidate_interpretation.as_deref(),
+        Some("Parse JWT header and verify signature")
+    );
+    assert_eq!(
+        r_entry.open_challenge_ids,
+        vec!["chal-alg-none".to_string()]
+    );
+    // Check non-coverage and environmental assumptions are explicitly surfaced,
+    // while out-of-scope properties stay distinct from mandatory uncovered blockers!
+    let check = &blocked_proj.local_checks[0];
+    assert!(check.supports_obligations.contains(&"R1".to_string()));
+    assert!(
+        check
+            .does_not_establish
+            .contains(&"R-conv-2036".to_string())
+    );
+    assert!(
+        check
+            .unverified_environmental_assumptions
+            .contains(&"static_fixture_clock".to_string())
+    );
+    assert_eq!(
+        blocked_proj.explicitly_out_of_scope_properties,
+        vec!["browser_cors_preflight".to_string()]
+    );
+    assert!(
+        !blocked_proj
+            .blockers
+            .iter()
+            .any(|b| b.contains("browser_cors_preflight"))
+    );
+    assert!(
+        blocked_proj
+            .mandatory_uncovered_obligations
+            .contains(&"R-conv-2036".to_string())
+    );
+
+    // Apply correction on updated candidate revision + fresh retest proof -> challenge clears!
+    decapod::core::governance_document::correct_and_retest_claim(
+        &root,
+        "R-conv-2036",
+        "corr-alg-none-fix",
+        "chal-alg-none",
+        "rev-2",
+        "Reject unsigned alg=none tokens before claim parsing",
+        vec!["ci://run-2/independent-alg-none-401".to_string()],
+        Some("independent_ci_or_harness".to_string()),
+    )
+    .unwrap();
+
+    let after_retest =
+        obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    assert!(after_retest.open_claim_challenges.is_empty());
+    let r_after = after_retest
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R-conv-2036")
+        .unwrap();
+    assert!(r_after.open_challenge_ids.is_empty());
+    assert_eq!(
+        r_after.correction_ids,
+        vec!["corr-alg-none-fix".to_string()]
+    );
+    assert_eq!(
+        r_after.evidence_producer.as_deref(),
+        Some("independent_ci_or_harness")
+    );
+
+    // Revising criteria post-result records assumption_changes and invalidates old proof!
+    decapod::core::governance_document::revise_claim_criteria(
+        &root,
+        "R-conv-2036",
+        vec!["Malformed, unsigned, or clock-skewed JWT returns 401".to_string()],
+        "human_accepted",
+        "Tightened clock skew boundary after incident review",
+    )
+    .unwrap();
+    let after_rev = obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    assert!(
+        after_rev
+            .assumption_changes
+            .iter()
+            .any(|a| a.contains("claim:R-conv-2036@v2"))
+    );
+    assert!(
+        after_rev
+            .blockers
+            .iter()
+            .any(|b| b == "CRITERION_REVISED_PROOF_STALE:R-conv-2036")
+    );
+    let r_stale = after_rev
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R-conv-2036")
+        .unwrap();
+    assert_eq!(r_stale.status, "stale");
+}
+
+#[test]
+fn issue_2051_timeline_preserves_temporal_facets_evolution_lineage_and_history_markers() {
+    use decapod::plugins::knowledge::TemporalPrecision;
+
+    let (_tmp, root, _base) = init_fixture_repo();
+    let timeline =
+        obs::project_activity_timeline(&root, &TimelineProjectionQuery::default()).unwrap();
+    let markers = timeline
+        .history_markers
+        .as_ref()
+        .expect("timeline must emit explicit history_markers");
+    assert!(markers.current_snapshot_only);
+    assert!(markers.independent_coordinates.contains(&"git".to_string()));
+    assert!(
+        markers
+            .independent_coordinates
+            .contains(&"live_workspace".to_string())
+    );
+    assert!(
+        markers
+            .independent_coordinates
+            .contains(&"event_stream:todo".to_string())
+    );
+
+    // Git commits preserve authored event_time separately from committer recorded_at
+    // and never fabricate observed_at.
+    let git_entry = timeline
+        .entries
+        .iter()
+        .find(|e| e.event_id.starts_with("git:"))
+        .expect("git commit entry present");
+    let git_temp = git_entry.temporal.as_ref().expect("git temporal facets");
+    assert_eq!(git_temp.event_time_precision, TemporalPrecision::Exact);
+    assert!(git_temp.event_time.is_some());
+    assert!(git_temp.recorded_at.is_some());
+    assert_eq!(git_temp.observed_at, None);
+    assert!(
+        git_temp
+            .source_revision
+            .as_deref()
+            .is_some_and(|rev| rev.starts_with("git:commit:"))
+    );
+    let git_lin = git_entry.lineage.as_ref().expect("git lineage");
+    assert_eq!(git_lin.stream, "git");
+    assert_eq!(
+        git_lin.repository.as_deref(),
+        Some(timeline.snapshot.repository.repo_id.as_str())
+    );
+
+    // SQLite DB events bind `(repository, stream, seq, event_id)` and leave absent
+    // event_time explicitly Unknown rather than backfilling with current time.
+    let db_entry = timeline
+        .entries
+        .iter()
+        .find(|e| e.event_id.starts_with("db:todo:"))
+        .expect("db todo event entry present");
+    let db_temp = db_entry.temporal.as_ref().expect("db temporal facets");
+    assert_eq!(db_temp.event_time, None);
+    assert_eq!(db_temp.event_time_precision, TemporalPrecision::Unknown);
+    assert!(db_temp.recorded_at.is_some());
+    let db_lin = db_entry.lineage.as_ref().expect("db lineage");
+    assert_eq!(db_lin.stream, "todo");
+    assert!(db_lin.sequence >= 1);
+    assert!(!db_lin.event_id.is_empty());
+    assert_eq!(
+        db_lin.repository.as_deref(),
+        Some(timeline.snapshot.repository.repo_id.as_str())
+    );
+}
+
+fn make_signed_receipt(
+    head_sha: &str,
+    epoch_id: &str,
+    profile: &str,
+    status: &str,
+    pass: u32,
+    fail: u32,
+) -> ValidationReceipt {
+    let mut receipt = ValidationReceipt {
+        schema_version: "1.0.0".to_string(),
+        kind: "validation_receipt".to_string(),
+        decapod_release: "0.183.0".to_string(),
+        git_revision: head_sha.to_string(),
+        repo_signal_fingerprint: "sha256:fixture".to_string(),
+        trajectory_run_id: Some("run_2239".to_string()),
+        trajectory_artifact_hash: None,
+        validation_epoch: ValidationEpochMetadata {
+            schema_version: "1.0.0".to_string(),
+            epoch_id: epoch_id.to_string(),
+            evaluator_identity: "decapod-validate@0.183.0".to_string(),
+            evaluator_set_hash: "sha256:eval".to_string(),
+            constitution_version: "0.183.0".to_string(),
+            constitution_hash: "sha256:const".to_string(),
+            validation_profile: profile.to_string(),
+            validation_profile_hash: "sha256:prof".to_string(),
+            proof_rubric: "decapod-validate/current-proof-v1".to_string(),
+            proof_rubric_hash: "sha256:rubric".to_string(),
+            generated_specs_manifest_hash: "sha256:manifest".to_string(),
+            generated_specs_fingerprint: "sha256:fp".to_string(),
+            material_hashes: BTreeMap::new(),
+        },
+        status: status.to_string(),
+        pass_count: pass,
+        fail_count: fail,
+        warn_count: 0,
+        elapsed_ms: 42,
+        drift_findings: Vec::new(),
+        temporary_artifacts_cleaned: 0,
+        failures: if fail > 0 {
+            Some(vec!["required_gate_failed".to_string()])
+        } else {
+            None
+        },
+        warnings: None,
+        gate_timings: None,
+        parallelism: Some(1),
+        ci_prediction: None,
+        receipt_hash: String::new(),
+    };
+    receipt = receipt.with_recomputed_hash().unwrap();
+    receipt
+}
+
+fn init_verified_candidate_a_fixture() -> (TempDir, PathBuf, String, String) {
+    let (tmp, root, base_sha) = init_fixture_repo();
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+    doc.claims.clear();
+    doc.claims.insert(
+        "R1".to_string(),
+        ActiveClaim {
+            statement: "Exact candidate A proof verified".to_string(),
+            falsifier: "Candidate A receipt fails or mismatches HEAD".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            ..Default::default()
+        },
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    git(&root, &["add", GOVERNANCE_PATH]);
+    git(&root, &["commit", "-m", "candidate A governance"]);
+    let sha_a = git(&root, &["rev-parse", "HEAD"]);
+
+    let receipt_a = make_signed_receipt(&sha_a, "epoch-2239-v1", "default", "ok", 5, 0);
+    doc.sections.insert(
+        "validation".to_string(),
+        serde_json::to_value(&receipt_a).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+    conn.execute_batch(schemas::POLICY_DB_SCHEMA_APPROVALS)
+        .unwrap();
+    conn.execute_batch(schemas::HEALTH_DB_SCHEMA_CLAIMS)
+        .unwrap();
+    conn.execute_batch(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS)
+        .unwrap();
+    conn.execute_batch(schemas::HEALTH_DB_SCHEMA_HEALTH_CACHE)
+        .unwrap();
+    conn.execute_batch(schemas::GOVERNANCE_DB_SCHEMA_OBLIGATIONS)
+        .unwrap();
+    let ver_payload = json!({
+        "candidate_sha": sha_a,
+        "record_id": receipt_a.receipt_hash,
+        "status": "pass",
+        "base_commit": base_sha,
+        "policy_revision": "epoch-2239-v1",
+        "validation_profile": "default",
+        "task_id": "task_01",
+        "recorded_at": "2026-12-10T10:00:00Z"
+    });
+    conn.execute(
+        "INSERT INTO events (stream, event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id)
+         VALUES ('verification', 'ver_a_01', '2026-12-10T10:00:00Z', 10, 'validation.completed', ?1, 'decapod_validate', 'commit', ?2)",
+        decapod::params![ver_payload.to_string(), sha_a],
+    )
+    .unwrap();
+
+    git(&root, &["add", GOVERNANCE_PATH]);
+    git(&root, &["commit", "-m", "record candidate A receipt"]);
+    let sha_a_clean = git(&root, &["rev-parse", "HEAD"]);
+    let receipt_a_clean = make_signed_receipt(&sha_a_clean, "epoch-2239-v1", "default", "ok", 5, 0);
+    doc.sections.insert(
+        "validation".to_string(),
+        serde_json::to_value(&receipt_a_clean).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    let ver_payload_clean = json!({
+        "candidate_sha": sha_a_clean,
+        "record_id": receipt_a_clean.receipt_hash,
+        "status": "pass",
+        "base_commit": base_sha,
+        "policy_revision": "epoch-2239-v1",
+        "validation_profile": "default",
+        "task_id": "task_01",
+        "recorded_at": "2026-12-10T10:01:00Z"
+    });
+    conn.execute(
+        "INSERT INTO events (stream, event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id)
+         VALUES ('verification', 'ver_a_02', '2026-12-10T10:01:00Z', 11, 'validation.completed', ?1, 'decapod_validate', 'commit', ?2)",
+        decapod::params![ver_payload_clean.to_string(), sha_a_clean],
+    )
+    .unwrap();
+    (tmp, root, base_sha, sha_a_clean)
+}
+
+#[test]
+fn issue_2239_candidate_a_historical_proof_preserved_after_head_moves_to_b_and_retirement() {
+    let (_tmp, root, _base_sha, sha_a) = init_verified_candidate_a_fixture();
+    let tree_a = git(&root, &["rev-parse", &format!("{sha_a}^{{tree}}")]);
+
+    // 1. Move HEAD from candidate A to candidate B with an ordinary source commit.
+    fs::write(
+        root.join("src/lib.rs"),
+        "pub fn alpha() -> u32 {\n    43\n}\n",
+    )
+    .unwrap();
+    git(&root, &["add", "src/lib.rs", GOVERNANCE_PATH]);
+    git(&root, &["commit", "-m", "candidate B advances HEAD"]);
+    let sha_b = git(&root, &["rev-parse", "HEAD"]);
+    assert_ne!(sha_a, sha_b);
+
+    // 2. Retire task_01 (completed + custody released) to prove historical preservation after retirement.
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+    conn.execute(
+        "UPDATE tasks SET status = 'done', assigned_to = '', lease_lifecycle = 'released', completed_at = '2026-12-10T10:05:00Z' WHERE id = 'task_01'",
+        [],
+    )
+    .unwrap();
+
+    // 3. Query validation-plan at HEAD B with explicit historical subject A.
+    let proj = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            subject_sha: Some(sha_a.clone()),
+            ..Default::default()
+        },
+    )
+    .expect("validation_plan at B");
+
+    assert_eq!(proj.schema_version, "decapod.observe.v1");
+    assert!(proj.read_only);
+    assert!(!proj.authoritative);
+    assert!(proj.dispositions.view_is_not_current_applicability);
+
+    // Current candidate B MUST NOT be Ready or CurrentlyApplicableProof!
+    assert_eq!(proj.overall_readiness, OverallReadinessVerdict::Stale);
+    assert_eq!(proj.dispositions.readiness, OverallReadinessVerdict::Stale);
+    assert_eq!(
+        proj.applicable_receipt.historical_validity,
+        HistoricalValidity::ValidOnImmutableSubject
+    );
+    assert_eq!(
+        proj.applicable_receipt.current_applicability,
+        CurrentApplicability::HistoricalValidNotCurrentlyApplicable
+    );
+    assert_eq!(
+        proj.dispositions.proof,
+        ProofDisposition::HistoricalProofOnly
+    );
+    assert_eq!(
+        proj.dispositions.verified_completion,
+        CompletionDisposition::HistoricallyVerifiedOnImmutableSubject
+    );
+    assert_eq!(proj.dispositions.pass_result, PassResultDisposition::Passed);
+
+    // Exact receipt binding on historical subject A is preserved intact (never defaulted to HEAD B!).
+    let hist_a = proj
+        .historical_receipts
+        .iter()
+        .find(|h| h.candidate_head_sha.as_deref() == Some(sha_a.as_str()))
+        .expect("historical receipt for candidate A preserved");
+    assert_eq!(hist_a.candidate_head_sha.as_deref(), Some(sha_a.as_str()));
+    assert_eq!(hist_a.candidate_tree_sha.as_deref(), Some(tree_a.as_str()));
+    assert_eq!(
+        hist_a.historical_validity,
+        HistoricalValidity::ValidOnImmutableSubject
+    );
+    assert_eq!(
+        hist_a.current_applicability,
+        CurrentApplicability::HistoricalValidNotCurrentlyApplicable
+    );
+    assert_eq!(hist_a.policy_revision.as_deref(), Some("epoch-2239-v1"));
+    assert_eq!(hist_a.policy_profile.as_deref(), Some("default"));
+    assert!(hist_a.observed_at.is_some());
+    assert!(hist_a.recorded_at.is_some());
+}
+
+#[test]
+fn issue_2239_adversarial_binding_mismatch_matrix_same_sha_and_auth_without_execution() {
+    let (_tmp, root, _base_sha, sha_a) = init_verified_candidate_a_fixture();
+    let repo_id = obs::compute_repo_id(&root);
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+
+    // 1. Same SHA, wrong policy revision -> PolicyMismatch, never Ready!
+    let wrong_policy = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            expected_policy_revision: Some("epoch-other-policy-v99".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_ne!(
+        wrong_policy.overall_readiness,
+        OverallReadinessVerdict::Ready
+    );
+    assert!(
+        wrong_policy
+            .blockers
+            .iter()
+            .any(|b| b.starts_with("POLICY_REVISION_MISMATCH"))
+    );
+
+    // 2. Wrong repo, wrong task, wrong grant -> ScopeMismatch / GrantMismatch (Blocked!)
+    let wrong_scope = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            expected_repo_id: Some("repo_other_12345678".to_string()),
+            expected_task_id: Some("task_other_99".to_string()),
+            expected_grant_ref: Some("grant_missing_99".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        wrong_scope.overall_readiness,
+        OverallReadinessVerdict::Blocked
+    );
+    assert!(
+        wrong_scope
+            .blockers
+            .iter()
+            .any(|b| b.starts_with("WRONG_REPOSITORY_SCOPE"))
+    );
+    assert!(
+        wrong_scope
+            .blockers
+            .iter()
+            .any(|b| b.starts_with("WRONG_TASK_SCOPE"))
+    );
+    assert!(
+        wrong_scope
+            .blockers
+            .iter()
+            .any(|b| b.starts_with("WRONG_GRANT_SCOPE"))
+    );
+    assert_eq!(
+        wrong_scope.applicable_receipt.current_applicability,
+        CurrentApplicability::ScopeMismatch
+    );
+
+    // 3. Same SHA, wrong/unmet obligation -> OBLIGATION_UNMET
+    conn.execute(
+        "INSERT INTO obligations (id, intent_ref, risk_tier, required_proofs, status, created_at, updated_at)
+         VALUES ('obl_required_1', 'intent:1', 'high', '[\"R1\"]', 'open', '2026-12-10T00:00:00Z', '2026-12-10T00:00:00Z')",
+        [],
+    )
+    .unwrap();
+    let wrong_obl = obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    assert!(
+        wrong_obl
+            .blockers
+            .iter()
+            .any(|b| b.starts_with("OBLIGATION_UNMET:obl_required_1"))
+    );
+    conn.execute(
+        "UPDATE obligations SET status = 'met' WHERE id = 'obl_required_1'",
+        [],
+    )
+    .unwrap();
+
+    // 4. Changed custody (holder & lease_generation mismatch)
+    let changed_custody = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            expected_repo_id: Some(repo_id.clone()),
+            expected_custody_holder: Some("agent-different".to_string()),
+            expected_lease_generation: Some(99),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        changed_custody
+            .blockers
+            .iter()
+            .any(|b| b.starts_with("CUSTODY_CHANGED"))
+    );
+
+    // 5. Expired health claim -> EXPIRED_HEALTH_CLAIM
+    conn.execute(
+        "INSERT INTO claims (id, subject, kind, provenance, created_at)
+         VALUES ('health_claim_1', 'build_surface', 'assertion', 'test', '2026-12-01T00:00:00Z')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO proof_events (event_id, claim_id, ts, surface, result, sla_seconds)
+         VALUES ('pe_1', 'health_claim_1', '2026-12-01T00:00:00Z', 'ci', 'pass', 60)",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO health_cache (claim_id, computed_state, reason, updated_at)
+         VALUES ('health_claim_1', 'STALE', 'sla_expired', '2026-12-10T00:00:00Z')",
+        [],
+    )
+    .unwrap();
+    let expired_health = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            evaluation_time_epoch_s: Some(1_800_000_000),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        expired_health
+            .blockers
+            .iter()
+            .any(|b| b == "EXPIRED_HEALTH_CLAIM:health_claim_1")
+    );
+    conn.execute("DELETE FROM health_cache", []).unwrap();
+    conn.execute("DELETE FROM proof_events", []).unwrap();
+    conn.execute("DELETE FROM claims", []).unwrap();
+
+    // 6. Stale/missing evidence ref + forged/success-string-only receipt (NEVER inferred as verified!)
+    let mut doc = decapod::core::governance_document::load(&root)
+        .unwrap()
+        .unwrap();
+    doc.claims.get_mut("R1").unwrap().proof_refs =
+        vec!["src/does_not_exist.rs::missing".to_string()];
+    let bad_receipt = make_signed_receipt("", "epoch-2239-v1", "default", "pass", 0, 0);
+    doc.sections.insert(
+        "validation".to_string(),
+        serde_json::to_value(&bad_receipt).unwrap(),
+    );
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    let forged = obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    assert_eq!(forged.overall_readiness, OverallReadinessVerdict::Blocked);
+    assert!(
+        forged
+            .blockers
+            .iter()
+            .any(|b| b == "UNVERIFIED_SUCCESS_STRING_REJECTED")
+    );
+    assert!(
+        forged
+            .blockers
+            .iter()
+            .any(|b| b.starts_with("MISSING_EVIDENCE_REFERENCE:R1"))
+    );
+    assert_eq!(forged.applicable_receipt.candidate_head_sha, None);
+    assert!(
+        forged
+            .applicable_receipt
+            .missing_binding_fields
+            .contains(&"candidate_head_sha".to_string())
+    );
+    assert_ne!(forged.applicable_receipt.candidate_head_sha, Some(sha_a));
+
+    // 7. Authorization without execution: authenticated human approval in approvals table, NO validation receipt or verification history!
+    doc.sections.remove("validation");
+    doc.claims.get_mut("R1").unwrap().proof_refs = vec!["src/lib.rs::alpha".to_string()];
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&doc).unwrap(),
+    )
+    .unwrap();
+    conn.execute("DELETE FROM events WHERE stream = 'verification'", [])
+        .unwrap();
+    conn.execute(
+        "INSERT INTO approvals (approval_id, action_fingerprint, actor, ts, scope, expires_at)
+         VALUES ('apr_human_1', 'fp_publish', 'human:reviewer', '2026-12-10T09:00:00Z', 'repo', NULL)",
+        [],
+    )
+    .unwrap();
+    let auth_only = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            expected_grant_ref: Some("apr_human_1".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        auth_only.dispositions.approval,
+        ApprovalDisposition::HumanAuthenticated
+    );
+    assert_eq!(
+        auth_only.dispositions.pass_result,
+        PassResultDisposition::Unrun
+    );
+    assert_eq!(auth_only.dispositions.proof, ProofDisposition::NotProven);
+    assert_eq!(
+        auth_only.applicable_receipt.current_applicability,
+        CurrentApplicability::AuthorizationWithoutExecution
+    );
+    assert!(
+        auth_only
+            .blockers
+            .iter()
+            .any(|b| b == "AUTHORIZATION_WITHOUT_EXECUTION")
+    );
+    assert_ne!(auth_only.overall_readiness, OverallReadinessVerdict::Ready);
+}
+
+#[test]
+fn issue_2239_version_negotiation_scoped_identities_relationship_paths_and_capability_matrix() {
+    let (_tmp_a, root_a, _base_a) = init_fixture_repo();
+    let (_tmp_b, root_b, _base_b) = init_fixture_repo();
+    let repo_a = obs::compute_repo_id(&root_a);
+    let repo_b = obs::compute_repo_id(&root_b);
+    assert_ne!(repo_a, repo_b);
+
+    // 1. Same-ID / different-kind AND same-ID / different-repo never collide.
+    let a_task = ScopedEntityRef::new(&repo_a, "task", "shared_01");
+    let a_obl = ScopedEntityRef::new(&repo_a, "obligation", "shared_01");
+    let b_task = ScopedEntityRef::new(&repo_b, "task", "shared_01");
+    assert_ne!(a_task.scoped_id, a_obl.scoped_id);
+    assert_ne!(a_task.scoped_id, b_task.scoped_id);
+
+    // 2. Unsupported schema version fails closed across library, RPC, and HTTP!
+    let bad_lib = obs::project_validation_plan(
+        &root_a,
+        &ValidationPlanQuery {
+            expected_schema_version: Some("decapod.observe.v99".to_string()),
+            ..Default::default()
+        },
+    );
+    assert!(
+        bad_lib
+            .unwrap_err()
+            .to_string()
+            .contains("UNSUPPORTED_SCHEMA_VERSION")
+    );
+
+    let bad_rpc = obs::dispatch_observe_rpc_op(
+        &root_a,
+        "observe.specs",
+        &json!({ "expected_schema_version": "decapod.observe.v99" }),
+    );
+    assert!(
+        bad_rpc
+            .unwrap_err()
+            .to_string()
+            .contains("UNSUPPORTED_SCHEMA_VERSION")
+    );
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let mut opts = ObserveServeOptions::loopback_default("ver-token");
+    opts.max_requests = Some(1);
+    let root_srv = root_a.clone();
+    let handle = thread::spawn(move || {
+        obs::serve_observe_on_listener(&root_srv, listener, opts).unwrap();
+    });
+    let (status, _, body) = send_http(
+        addr,
+        &format!(
+            "GET /observe/v1/validation-plan?schema_version=decapod.observe.v99 HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nAuthorization: Bearer ver-token\r\n\r\n",
+            addr.port()
+        ),
+    );
+    handle.join().unwrap();
+    assert_eq!(status, 400);
+    assert!(body.contains("UNSUPPORTED_SCHEMA_VERSION"));
+
+    // 3. Partial paged response declares exact bounded coverage + totals semantics.
+    let partial_specs = obs::project_specs_and_governance(
+        &root_a,
+        &SpecsProjectionQuery {
+            offset: 0,
+            limit: 2,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        partial_specs.endpoint_semantics.operation_id,
+        "observe.specs"
+    );
+    assert_eq!(partial_specs.coverage.returned, 2);
+    assert!(partial_specs.coverage.has_more);
+    assert!(partial_specs.coverage.partial_response);
+    assert_eq!(
+        partial_specs.coverage.totals_semantics,
+        TotalsSemantics::Exact
+    );
+
+    // 4. Typed relationship paths span intent -> obligation -> task -> custody -> effect -> proof + advisory_context
+    //    and NEVER treat a join as authority!
+    assert!(!partial_specs.relationship_paths.is_empty());
+    let relations: std::collections::BTreeSet<&str> = partial_specs
+        .relationship_paths
+        .iter()
+        .map(|e| e.relation.as_str())
+        .collect();
+    for required_rel in [
+        "intent_to_obligation",
+        "obligation_to_task",
+        "task_to_custody",
+        "custody_to_effect",
+        "effect_to_proof",
+        "advisory_context_ref",
+    ] {
+        assert!(
+            relations.contains(required_rel),
+            "missing typed relationship path '{required_rel}' in {relations:?}"
+        );
+    }
+    for edge in &partial_specs.relationship_paths {
+        assert!(
+            edge.join_is_not_authority,
+            "every relationship edge must declare join_is_not_authority=true"
+        );
+        assert!(edge.from_ref.scoped_id.starts_with(&repo_a));
+        assert!(edge.to_ref.scoped_id.starts_with(&repo_a));
+        if edge.relation == "advisory_context_ref" {
+            assert_eq!(edge.edge_authority, AuthorityEvidenceClass::AdvisoryContext);
+        }
+    }
+
+    // 5. Capability matrix matches ALLOWLISTED_OBSERVE_RPC_OPS 1-to-1 and lists unsupported paths.
+    let matrix = obs::build_observation_capability_matrix();
+    let matrix_ops: std::collections::BTreeSet<&str> = matrix
+        .operations
+        .iter()
+        .map(|o| o.operation_id.as_str())
+        .collect();
+    let runtime_ops: std::collections::BTreeSet<&str> =
+        obs::ALLOWLISTED_OBSERVE_RPC_OPS.iter().copied().collect();
+    assert_eq!(matrix_ops, runtime_ops);
+    assert!(!matrix.unsupported_paths.is_empty());
+}
+
+#[test]
+fn issue_2239_local_and_cloud_profiles_no_implicit_fallback_nonmutating_and_budget() {
+    let (_tmp, root, _base_sha, sha_a) = init_verified_candidate_a_fixture();
+
+    // 1. Local profile: CLI observe & library leave repo files and SQLite DB byte-identical.
+    let db_path = root.join(".decapod/data/decapod.db");
+    let db_bytes_before = fs::read(&db_path).unwrap();
+    let gov_bytes_before = fs::read(root.join(GOVERNANCE_PATH)).unwrap();
+
+    let start = std::time::Instant::now();
+    let local_proj = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            backend_profile: Some("local".to_string()),
+            subject_sha: Some(sha_a.clone()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let elapsed_ms = start.elapsed().as_millis();
+    let payload_bytes = serde_json::to_vec(&local_proj).unwrap().len();
+    assert_eq!(local_proj.snapshot.backend_profile, "local");
+    assert!(!local_proj.snapshot.implicit_fallback_occurred);
+    assert!(
+        payload_bytes < 512 * 1024,
+        "representative validation-plan payload should remain bounded (<512 KiB), got {payload_bytes} bytes"
+    );
+    assert!(
+        elapsed_ms < 10_000,
+        "representative observation latency should stay bounded, took {elapsed_ms} ms"
+    );
+
+    // Requesting Cloud backend on a Local repo MUST fail closed (no implicit fallback).
+    let wrong_backend = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            backend_profile: Some("cloud".to_string()),
+            ..Default::default()
+        },
+    );
+    assert!(
+        wrong_backend
+            .unwrap_err()
+            .to_string()
+            .contains("BACKEND_PROFILE_MISMATCH")
+    );
+
+    // Real candidate binary CLI check: observe validation-plan --subject-sha
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
+    let cli_out = Command::new(&bin)
+        .current_dir(&root)
+        .args([
+            "observe",
+            "validation-plan",
+            "--subject-sha",
+            &sha_a,
+            "--backend-profile",
+            "local",
+            "--schema-version",
+            "decapod.observe.v1",
+            "--format",
+            "json",
+        ])
+        .output()
+        .expect("run candidate observe validation-plan");
+    assert!(
+        cli_out.status.success(),
+        "cli observe validation-plan failed: {}",
+        String::from_utf8_lossy(&cli_out.stderr)
+    );
+    let cli_json: serde_json::Value = serde_json::from_slice(&cli_out.stdout).unwrap();
+    assert_eq!(cli_json["schema_version"], "decapod.observe.v1");
+    assert_eq!(cli_json["endpoint_semantics"]["backend_profile"], "local");
+    assert_eq!(
+        cli_json["endpoint_semantics"]["implicit_fallback_occurred"],
+        false
+    );
+    assert_eq!(
+        cli_json["dispositions"]["view_is_not_current_applicability"],
+        true
+    );
+
+    // Confirm zero mutation of SQLite DB and governance.json by observation CLI & library!
+    assert_eq!(
+        fs::read(&db_path).unwrap(),
+        db_bytes_before,
+        "read-only observation must not mutate decapod.db bytes"
+    );
+    assert_eq!(
+        fs::read(root.join(GOVERNANCE_PATH)).unwrap(),
+        gov_bytes_before,
+        "read-only observation must not mutate governance.json bytes"
+    );
+
+    // 2. Cloud profile (`backend = "cloud"`): MUST NEVER fall back to local decapod.db
+    //    even though decapod.db exists on disk!
+    fs::write(
+        root.join(".decapod/config.toml"),
+        r#"schema_version = "1.0.0"
+[init]
+specs = true
+ci = false
+diagram_style = "ascii"
+entrypoints = []
+
+[repo]
+product_name = "obs-fixture"
+base_branch = "master"
+backend = "cloud"
+"#,
+    )
+    .unwrap();
+    git(&root, &["add", ".decapod/config.toml"]);
+    git(&root, &["commit", "-m", "switch fixture to cloud backend"]);
+
+    let cloud_proj = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            backend_profile: Some("cloud".to_string()),
+            subject_sha: Some(sha_a.clone()),
+            ..Default::default()
+        },
+    )
+    .expect("cloud observation succeeds read-only for Git + governance");
+    assert_eq!(cloud_proj.snapshot.backend_profile, "cloud");
+    assert!(!cloud_proj.snapshot.implicit_fallback_occurred);
+    assert!(!cloud_proj.snapshot.sqlite_revision.db_present);
+    assert!(
+        cloud_proj
+            .coverage
+            .denial_reasons
+            .iter()
+            .any(|d| d.code == "CLOUD_DATASTORE_READBACK_UNAVAILABLE")
+    );
+    assert_eq!(
+        cloud_proj.coverage.totals_semantics,
+        TotalsSemantics::Unknown
+    );
+    // Historical Git/governance evidence for candidate A is STILL readable in Cloud mode without SQLite!
+    assert!(
+        cloud_proj.historical_receipts.iter().any(|h| {
+            h.candidate_head_sha.as_deref() == Some(sha_a.as_str())
+                && h.historical_validity == HistoricalValidity::ValidOnImmutableSubject
+        }),
+        "cloud profile must still read exact committed historical evidence without local SQLite fallback"
+    );
+    assert_ne!(cloud_proj.overall_readiness, OverallReadinessVerdict::Ready);
+
+    // Requesting local backend on a cloud repo fails closed!
+    let cloud_local_mismatch = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            backend_profile: Some("local".to_string()),
+            ..Default::default()
+        },
+    );
+    assert!(
+        cloud_local_mismatch
+            .unwrap_err()
+            .to_string()
+            .contains("BACKEND_PROFILE_MISMATCH")
+    );
+
+    // Cloud `observe.specs` must NOT load local SQLite tasks (zero implicit fallback!).
+    let cloud_specs = obs::project_specs_and_governance(
+        &root,
+        &SpecsProjectionQuery {
+            backend_profile: Some("cloud".to_string()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        cloud_specs.objectives.is_empty(),
+        "cloud mode must never silently read tasks from local decapod.db"
+    );
+    assert_eq!(cloud_specs.snapshot.backend_profile, "cloud");
+    assert!(!cloud_specs.snapshot.implicit_fallback_occurred);
+}
+
+#[test]
+fn issue_2127_bounded_evidence_ref_resolution_fail_closed_and_historical_audit() {
+    use sha2::{Digest, Sha256};
+
+    let (_tmp, root, base_sha) = init_fixture_repo();
+    let db_path = root.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+
+    // Seed claims, proof_events, decisions, knowledge, nodes, and node_edges.
+    conn.execute_batch(schemas::HEALTH_DB_SCHEMA_CLAIMS)
+        .unwrap();
+    conn.execute_batch(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS)
+        .unwrap();
+    conn.execute_batch(schemas::FEDERATION_DB_SCHEMA_NODES)
+        .unwrap();
+    conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODE_EDGES)
+        .unwrap();
+    conn.execute_batch(schemas::DECIDE_DB_SCHEMA_SESSIONS)
+        .unwrap();
+    conn.execute_batch(schemas::DECIDE_DB_SCHEMA_DECISIONS)
+        .unwrap();
+    conn.execute_batch(schemas::KNOWLEDGE_DB_SCHEMA).unwrap();
+
+    // Insert equal ID "shared-id-2127" into claims AND decisions (never knowledge) to prove
+    // zero cross-kind ID collision.
+    conn.execute(
+        "INSERT INTO claims (id, subject, kind, provenance, created_at)
+         VALUES ('shared-id-2127', 'claim subject with token ghp_1234567890abcdefghij1234567890abcdef', 'verification', 'ci:unit', '2026-12-01T00:00:00Z')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO proof_events (event_id, claim_id, ts, surface, result, sla_seconds)
+         VALUES ('pe_2127', 'shared-id-2127', '2026-12-01T00:01:00Z', 'cargo_test', 'pass', 3600)",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO nodes (id, node_type, status, priority, confidence, title, body, scope, tags, created_at, updated_at, dir_path, actor)
+         VALUES ('node_active', 'lesson', 'active', 'notable', 'verified', 'Active node', 'Active node body', 'repo', 'evidence', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z', 'src', 'agent-a')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO nodes (id, node_type, status, priority, confidence, title, body, scope, tags, created_at, updated_at, dir_path, actor)
+         VALUES ('node_old', 'lesson', 'superseded', 'notable', 'verified', 'Superseded node', 'Old body', 'repo', 'evidence', '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z', 'src', 'agent-a')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO node_edges (id, source_id, target_id, edge_type, metadata, created_at, actor)
+         VALUES ('edge_1', 'node_active', 'node_old', 'supersedes', '{}', '2026-12-01T00:00:00Z', 'agent-a')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO sessions (id, tree_id, title, created_at, updated_at, dir_path, actor)
+         VALUES ('sess_1', 'tree_1', 'Evidence design', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z', 'src', 'agent-a')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO decisions (id, session_id, question_id, tree_id, question_text, chosen_value, chosen_label, rationale, user_note, federation_node_id, created_at, actor)
+         VALUES ('shared-id-2127', 'sess_1', 'q_ref', 'tree_1', 'Use typed refs?', 'typed_refs', 'Typed Logical Refs', 'Never expose storage keys', '', 'node_active', '2026-12-01T00:02:00Z', 'agent-a')",
+        [],
+    )
+    .unwrap();
+
+    // Large knowledge payload (~12 KiB) to verify compact reference vs full payload savings & truncation.
+    let large_body = format!(
+        "authoritative bounded evidence design note: {}",
+        "EVIDENCE_PAYLOAD_LINE_".repeat(520)
+    );
+    conn.execute(
+        "INSERT INTO knowledge (id, title, content, provenance, claim_id, tags, created_at, updated_at, dir_path, scope, status, merge_key, supersedes_id, ttl_policy, expires_ts)
+         VALUES ('know_old', 'Legacy knowledge', ?1, 'audit:v1', 'shared-id-2127', 'ev', '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z', 'src', 'repo', 'active', '', NULL, 'persistent', NULL)",
+        [&large_body],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO knowledge (id, title, content, provenance, claim_id, tags, created_at, updated_at, dir_path, scope, status, merge_key, supersedes_id, ttl_policy, expires_ts)
+         VALUES ('know_new', 'Current knowledge', ?1, 'audit:v2', 'shared-id-2127', 'ev', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z', 'src', 'repo', 'active', '', 'know_old', 'persistent', NULL)",
+        [&large_body],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO knowledge (id, title, content, provenance, claim_id, tags, created_at, updated_at, dir_path, scope, status, merge_key, supersedes_id, ttl_policy, expires_ts)
+         VALUES ('know_expired', 'Expired knowledge', 'old cached note', 'audit:v0', NULL, 'ev', '2025-01-01T00:00:00Z', '2025-01-01T00:00:00Z', 'src', 'repo', 'active', '', NULL, 'ephemeral', '2025-02-01T00:00:00Z')",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+
+    // Create a secret-sensitive file in workspace to prove SECRET_PATH_DENIED.
+    fs::write(root.join(".env"), "API_KEY=super_secret_do_not_expose\n").unwrap();
+
+    // Hash SQLite DB + WAL + SHM + git status BEFORE read-only resolution.
+    let hash_opt = |p: &Path| -> Option<String> {
+        fs::read(p)
+            .ok()
+            .map(|b| format!("sha256:{:x}", Sha256::digest(&b)))
+    };
+    let db_before = hash_opt(&db_path);
+    let wal_before = hash_opt(&root.join(".decapod/data/decapod.db-wal"));
+    let shm_before = hash_opt(&root.join(".decapod/data/decapod.db-shm"));
+    let git_before = git(&root, &["status", "--porcelain"]);
+
+    // 1. Catalog listing (empty query) returns compact handles without full payload bloat.
+    let catalog = obs::project_evidence_ref(&root, &obs::EvidenceRefQuery::default())
+        .expect("catalog evidence_ref");
+    assert_eq!(catalog.schema_version, "decapod.observe.v1");
+    assert_eq!(
+        catalog.projection_schema_version,
+        obs::EVIDENCE_REF_SCHEMA_VERSION
+    );
+    assert!(catalog.read_only);
+    assert!(!catalog.authoritative);
+    assert!(catalog.reference_is_not_authority);
+    assert!(catalog.reference_is_not_proof);
+    assert!(catalog.response_digest_is_not_proof);
+    assert!(catalog.response_digest.starts_with("sha256:"));
+    assert_eq!(catalog.local_support, "implemented_operational");
+    assert_eq!(catalog.cloud_support, "specified_pending_hosted_parity");
+    assert!(!catalog.available_handles.is_empty());
+    let repo_id = catalog.snapshot.repository.repo_id.clone();
+
+    // 2. Resolve batch covering cross-kind isolation, relations, redaction, superseded, stale,
+    // partial truncation, unavailable, unsupported, and fail-closed denials.
+    let batch_query = obs::EvidenceRefQuery {
+        references: vec![
+            // [0] Claim with equal ID "shared-id-2127" + secret redaction + proof_event relation
+            obs::EvidenceRefRequest {
+                kind: "claim".to_string(),
+                subject_id: "shared-id-2127".to_string(),
+                repo_id: Some(repo_id.clone()),
+                purpose: Some("audit".to_string()),
+                ..Default::default()
+            },
+            // [1] Decision with SAME ID "shared-id-2127" -> distinct table, links node_active
+            obs::EvidenceRefRequest {
+                kind: "decision".to_string(),
+                subject_id: "shared-id-2127".to_string(),
+                repo_id: Some(repo_id.clone()),
+                purpose: Some("verification_readback".to_string()),
+                ..Default::default()
+            },
+            // [2] Knowledge with SAME ID "shared-id-2127" -> Unavailable (zero cross-kind leak)
+            obs::EvidenceRefRequest {
+                kind: "knowledge".to_string(),
+                subject_id: "shared-id-2127".to_string(),
+                ..Default::default()
+            },
+            // [3] Proof event -> Resolved with observed_verification proof_basis & parent claim link
+            obs::EvidenceRefRequest {
+                kind: "proof_event".to_string(),
+                subject_id: "pe_2127".to_string(),
+                ..Default::default()
+            },
+            // [4] Knowledge compact (no excerpt) -> returned_bytes << full_source_bytes (~12 KiB)
+            obs::EvidenceRefRequest {
+                kind: "knowledge".to_string(),
+                subject_id: "know_new".to_string(),
+                include_excerpt: false,
+                ..Default::default()
+            },
+            // [5] Knowledge with tight max_bytes excerpt -> Partial (truncated)
+            obs::EvidenceRefRequest {
+                kind: "knowledge".to_string(),
+                subject_id: "know_new".to_string(),
+                include_excerpt: true,
+                max_bytes: Some(256),
+                ..Default::default()
+            },
+            // [6] Superseded knowledge record -> Superseded + related_refs points to know_new
+            obs::EvidenceRefRequest {
+                kind: "knowledge".to_string(),
+                subject_id: "know_old".to_string(),
+                ..Default::default()
+            },
+            // [7] Expired knowledge TTL -> Stale
+            obs::EvidenceRefRequest {
+                kind: "knowledge".to_string(),
+                subject_id: "know_expired".to_string(),
+                ..Default::default()
+            },
+            // [8] Superseded federation node -> Superseded + edge relation
+            obs::EvidenceRefRequest {
+                kind: "federation_node".to_string(),
+                subject_id: "node_old".to_string(),
+                ..Default::default()
+            },
+            // [9] Wrong repo_id -> Denied CROSS_SCOPE_DENIED
+            obs::EvidenceRefRequest {
+                kind: "task".to_string(),
+                subject_id: "task_01".to_string(),
+                repo_id: Some("repo_foreign_tenant".to_string()),
+                ..Default::default()
+            },
+            // [10] Wrong tenant_id -> Denied CROSS_TENANT_DENIED
+            obs::EvidenceRefRequest {
+                kind: "task".to_string(),
+                subject_id: "task_01".to_string(),
+                tenant_id: Some("tenant_b".to_string()),
+                ..Default::default()
+            },
+            // [11] Wrong scope on task -> Denied SCOPE_MISMATCH
+            obs::EvidenceRefRequest {
+                kind: "task".to_string(),
+                subject_id: "task_01".to_string(),
+                scope: Some("other_scope".to_string()),
+                ..Default::default()
+            },
+            // [12] Forbidden mutating purpose -> Denied PURPOSE_DENIED
+            obs::EvidenceRefRequest {
+                kind: "task".to_string(),
+                subject_id: "task_01".to_string(),
+                purpose: Some("grant_authority".to_string()),
+                ..Default::default()
+            },
+            // [13] Secret-sensitive path -> Denied SECRET_PATH_DENIED
+            obs::EvidenceRefRequest {
+                kind: "source_anchor".to_string(),
+                subject_id: ".env".to_string(),
+                ..Default::default()
+            },
+            // [14] Direct SQLite storage path -> Denied STORAGE_KEY_OR_PATH_DENIED
+            obs::EvidenceRefRequest {
+                kind: "source_anchor".to_string(),
+                subject_id: ".decapod/data/decapod.db".to_string(),
+                ..Default::default()
+            },
+            // [15] Path traversal -> Denied STORAGE_KEY_OR_PATH_DENIED
+            obs::EvidenceRefRequest {
+                kind: "source_anchor".to_string(),
+                subject_id: "../etc/passwd".to_string(),
+                ..Default::default()
+            },
+            // [16] Unknown kind -> Unsupported UNSUPPORTED_KIND
+            obs::EvidenceRefRequest {
+                kind: "raw_sqlite_table".to_string(),
+                subject_id: "tasks".to_string(),
+                ..Default::default()
+            },
+            // [17] Cloud transport -> Unsupported UNSUPPORTED_TRANSPORT
+            obs::EvidenceRefRequest {
+                kind: "task".to_string(),
+                subject_id: "task_01".to_string(),
+                transport: Some("cloud".to_string()),
+                ..Default::default()
+            },
+            // [18] Remote URI -> Unsupported UNSUPPORTED_REMOTE_URI
+            obs::EvidenceRefRequest {
+                kind: "source_anchor".to_string(),
+                subject_id: "https://example.com/secret.json".to_string(),
+                ..Default::default()
+            },
+            // [19] Mismatched content digest -> Stale CONTENT_DIGEST_MISMATCH
+            obs::EvidenceRefRequest {
+                kind: "source_anchor".to_string(),
+                subject_id: "src/lib.rs".to_string(),
+                content_digest: Some(format!("sha256:{}", "0".repeat(64))),
+                ..Default::default()
+            },
+            // [20] Governance claim -> Resolved with recorded_claim_only proof_basis
+            obs::EvidenceRefRequest {
+                kind: "governance_claim".to_string(),
+                subject_id: "R1".to_string(),
+                ..Default::default()
+            },
+            // [21] Historical accepted default-branch revision -> Resolved, distinguished from candidate
+            obs::EvidenceRefRequest {
+                kind: "historical_revision".to_string(),
+                subject_id: base_sha.clone(),
+                ..Default::default()
+            },
+            // [22] Malformed embedded NUL subject -> Denied INVALID_REFERENCE
+            obs::EvidenceRefRequest {
+                kind: "task".to_string(),
+                subject_id: "task\0bad".to_string(),
+                ..Default::default()
+            },
+        ],
+        authority: obs::EvidenceRefAuthorityContext {
+            actor: Some("verifier-agent".to_string()),
+            expected_tenant_id: Some("tenant_a".to_string()),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+
+    let res = obs::project_evidence_ref(&root, &batch_query).expect("batch evidence_ref");
+    assert_eq!(res.resolutions.len(), 23);
+    for item in &res.resolutions {
+        assert!(item.reference_is_not_authority);
+        assert!(item.reference_is_not_proof);
+        assert!(item.applicability.reference_is_not_authority);
+        assert!(item.applicability.reference_is_not_proof);
+        assert!(!item.applicability.independently_applicable_proof);
+    }
+
+    // [0] Claim resolved, secret redacted, proof_event linked
+    assert_eq!(
+        res.resolutions[0].status,
+        obs::EvidenceResolutionStatus::Resolved
+    );
+    assert!(
+        !res.resolutions[0]
+            .compact_summary
+            .contains("ghp_1234567890")
+    );
+    assert!(
+        res.resolutions[0]
+            .related_refs
+            .iter()
+            .any(|h| h.kind == "proof_event" && h.subject_id == "pe_2127")
+    );
+
+    // [1] Decision resolved separately from claim despite equal ID
+    assert_eq!(
+        res.resolutions[1].status,
+        obs::EvidenceResolutionStatus::Resolved
+    );
+    assert_eq!(res.resolutions[1].metadata["chosen_value"], "typed_refs");
+    assert!(
+        res.resolutions[1]
+            .related_refs
+            .iter()
+            .any(|h| h.kind == "federation_node" && h.subject_id == "node_active")
+    );
+
+    // [2] Knowledge with same ID must NOT collide with claim/decision
+    assert_eq!(
+        res.resolutions[2].status,
+        obs::EvidenceResolutionStatus::Unavailable
+    );
+    assert_eq!(res.resolutions[2].reason_code, "KNOWLEDGE_NOT_FOUND");
+
+    // [3] Proof event
+    assert_eq!(
+        res.resolutions[3].status,
+        obs::EvidenceResolutionStatus::Resolved
+    );
+    assert_eq!(
+        res.resolutions[3].applicability.proof_basis,
+        "observed_verification"
+    );
+
+    // [4] Compact reference vs full payload savings (~12 KiB full vs <1 KiB compact)
+    assert_eq!(
+        res.resolutions[4].status,
+        obs::EvidenceResolutionStatus::Resolved
+    );
+    assert!(res.resolutions[4].byte_accounting.full_source_bytes > 10_000);
+    assert!(
+        res.resolutions[4].byte_accounting.returned_bytes * 8
+            < res.resolutions[4].byte_accounting.full_source_bytes,
+        "compact evidence reference must dramatically shrink payload bytes vs full payload"
+    );
+
+    // [5] Tight max_bytes excerpt -> Partial
+    assert_eq!(
+        res.resolutions[5].status,
+        obs::EvidenceResolutionStatus::Partial
+    );
+    assert!(res.resolutions[5].byte_accounting.truncated);
+    assert!(res.resolutions[5].excerpt.as_ref().unwrap().len() <= 256);
+
+    // [6] Superseded knowledge
+    assert_eq!(
+        res.resolutions[6].status,
+        obs::EvidenceResolutionStatus::Superseded
+    );
+    assert_eq!(res.resolutions[6].reason_code, "RECORD_SUPERSEDED");
+    assert!(
+        res.resolutions[6]
+            .related_refs
+            .iter()
+            .any(|h| h.kind == "knowledge" && h.subject_id == "know_new")
+    );
+
+    // [7] Expired TTL knowledge -> Stale
+    assert_eq!(
+        res.resolutions[7].status,
+        obs::EvidenceResolutionStatus::Stale
+    );
+    assert_eq!(res.resolutions[7].reason_code, "KNOWLEDGE_TTL_EXPIRED");
+
+    // [8] Superseded federation node
+    assert_eq!(
+        res.resolutions[8].status,
+        obs::EvidenceResolutionStatus::Superseded
+    );
+    assert!(
+        res.resolutions[8]
+            .related_refs
+            .iter()
+            .any(|h| h.kind == "federation_node" && h.subject_id == "node_active")
+    );
+
+    // [9..15] Denials
+    assert_eq!(
+        res.resolutions[9].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(res.resolutions[9].reason_code, "CROSS_SCOPE_DENIED");
+    assert_eq!(
+        res.resolutions[10].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(res.resolutions[10].reason_code, "CROSS_TENANT_DENIED");
+    assert_eq!(
+        res.resolutions[11].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(res.resolutions[11].reason_code, "SCOPE_MISMATCH");
+    assert_eq!(
+        res.resolutions[12].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(res.resolutions[12].reason_code, "PURPOSE_DENIED");
+    assert_eq!(
+        res.resolutions[13].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(res.resolutions[13].reason_code, "SECRET_PATH_DENIED");
+    assert_eq!(
+        res.resolutions[14].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(
+        res.resolutions[14].reason_code,
+        "STORAGE_KEY_OR_PATH_DENIED"
+    );
+    assert_eq!(
+        res.resolutions[15].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(
+        res.resolutions[15].reason_code,
+        "STORAGE_KEY_OR_PATH_DENIED"
+    );
+
+    // [16..18] Unsupported
+    assert_eq!(
+        res.resolutions[16].status,
+        obs::EvidenceResolutionStatus::Unsupported
+    );
+    assert_eq!(
+        res.resolutions[17].status,
+        obs::EvidenceResolutionStatus::Unsupported
+    );
+    assert_eq!(
+        res.resolutions[18].status,
+        obs::EvidenceResolutionStatus::Unsupported
+    );
+
+    // [19] Digest mismatch -> Stale
+    assert_eq!(
+        res.resolutions[19].status,
+        obs::EvidenceResolutionStatus::Stale
+    );
+    assert_eq!(res.resolutions[19].reason_code, "CONTENT_DIGEST_MISMATCH");
+
+    // [20] Governance claim -> recorded_claim_only
+    assert_eq!(
+        res.resolutions[20].status,
+        obs::EvidenceResolutionStatus::Resolved
+    );
+    assert_eq!(
+        res.resolutions[20].applicability.proof_basis,
+        "recorded_claim_only"
+    );
+
+    // [21] Historical accepted default-branch revision
+    assert_eq!(
+        res.resolutions[21].status,
+        obs::EvidenceResolutionStatus::Resolved
+    );
+    assert_eq!(
+        res.resolutions[21].applicability.subject_class,
+        "historical_accepted_integration"
+    );
+    assert_eq!(
+        res.resolutions[21].applicability.proof_basis,
+        "historical_not_applicable_to_candidate"
+    );
+    assert!(
+        !res.resolutions[21]
+            .applicability
+            .applicable_to_current_candidate
+    );
+    let hist = res.resolutions[21]
+        .historical
+        .as_ref()
+        .expect("historical details");
+    assert_eq!(hist.commit_sha, base_sha);
+    assert!(hist.on_accepted_default_branch);
+    assert!(!hist.is_current_head);
+
+    // [22] Malformed embedded NUL -> Denied
+    assert_eq!(
+        res.resolutions[22].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(res.resolutions[22].reason_code, "INVALID_REFERENCE");
+
+    // 3. Revoked authority must fail closed on both resolution and handle catalog.
+    let revoked = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            reference: Some(obs::EvidenceRefRequest {
+                kind: "task".to_string(),
+                subject_id: "task_01".to_string(),
+                ..Default::default()
+            }),
+            authority: obs::EvidenceRefAuthorityContext {
+                actor: Some("revoked-agent".to_string()),
+                revoked_actors: vec!["revoked-agent".to_string()],
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .expect("revoked query returns typed denial");
+    assert_eq!(
+        revoked.resolutions[0].status,
+        obs::EvidenceResolutionStatus::Denied
+    );
+    assert_eq!(revoked.resolutions[0].reason_code, "AUTHORITY_REVOKED");
+
+    // 4. Verify strict read-only byte-identity on SQLite/WAL/SHM and Git working tree.
+    assert_eq!(
+        db_before,
+        hash_opt(&db_path),
+        "decapod.db bytes mutated by read-only observe.evidence_ref"
+    );
+    assert_eq!(
+        wal_before,
+        hash_opt(&root.join(".decapod/data/decapod.db-wal")),
+        "decapod.db-wal bytes mutated by read-only observe.evidence_ref"
+    );
+    assert_eq!(
+        shm_before,
+        hash_opt(&root.join(".decapod/data/decapod.db-shm")),
+        "decapod.db-shm bytes mutated by read-only observe.evidence_ref"
+    );
+    assert_eq!(git_before, git(&root, &["status", "--porcelain"]));
+
+    // 5. Historical accepted-branch audit: distinguish unchanged inherited governance vs new claim,
+    // ref advancement (Superseded), and rewritten ref detection (Stale).
+    git(&root, &["checkout", "master"]);
+    fs::write(
+        root.join(GOVERNANCE_PATH),
+        serde_json::to_string_pretty(&json!({
+            "schema_version": SCHEMA_VERSION,
+            "claims": { "H1": { "statement": "accepted claim", "falsifier": "check", "status": "supported", "proof_refs": [] } },
+            "sections": {}
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    git(&root, &["add", GOVERNANCE_PATH]);
+    git(&root, &["commit", "-m", "accepted governance commit"]);
+    let gov_commit_sha = git(&root, &["rev-parse", "HEAD"]);
+
+    // Subsequent accepted commit touching ONLY src/lib.rs -> governance.json unchanged from predecessor.
+    fs::write(root.join("src/lib.rs"), "pub fn alpha() -> u32 { 43 }\n").unwrap();
+    git(&root, &["add", "src/lib.rs"]);
+    git(&root, &["commit", "-m", "code-only accepted commit"]);
+    let code_only_sha = git(&root, &["rev-parse", "HEAD"]);
+
+    // Inspect code_only_sha vs gov_commit_sha: governance_unchanged_from_predecessor == Some(true)
+    let hist_code = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            reference: Some(obs::EvidenceRefRequest {
+                kind: "historical_revision".to_string(),
+                subject_id: code_only_sha.clone(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("historical code-only commit");
+    let h_det = hist_code.resolutions[0].historical.as_ref().unwrap();
+    assert_eq!(h_det.governance_unchanged_from_predecessor, Some(true));
+    assert_eq!(h_det.predecessor_commits, vec![gov_commit_sha.clone()]);
+
+    // Inspect master pinned to older gov_commit_sha -> Superseded (REF_ADVANCED_SUPERSEDED)
+    let hist_advanced = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            reference: Some(obs::EvidenceRefRequest {
+                kind: "historical_revision".to_string(),
+                subject_id: "master".to_string(),
+                revision: Some(gov_commit_sha.clone()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("advanced ref");
+    assert_eq!(
+        hist_advanced.resolutions[0].status,
+        obs::EvidenceResolutionStatus::Superseded
+    );
+    assert_eq!(
+        hist_advanced.resolutions[0].reason_code,
+        "REF_ADVANCED_SUPERSEDED"
+    );
+
+    // Create a divergent commit on another branch and assert expected_ref="master" -> REWRITTEN_REF_DETECTED
+    git(&root, &["checkout", "-b", "divergent", &base_sha]);
+    fs::write(root.join("src/lib.rs"), "pub fn alpha() -> u32 { 999 }\n").unwrap();
+    git(&root, &["add", "src/lib.rs"]);
+    git(&root, &["commit", "-m", "divergent commit"]);
+    let divergent_sha = git(&root, &["rev-parse", "HEAD"]);
+    let hist_rewritten = obs::project_evidence_ref(
+        &root,
+        &obs::EvidenceRefQuery {
+            reference: Some(obs::EvidenceRefRequest {
+                kind: "historical_revision".to_string(),
+                subject_id: divergent_sha,
+                expected_ref: Some("master".to_string()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+    )
+    .expect("rewritten ref check");
+    assert_eq!(
+        hist_rewritten.resolutions[0].status,
+        obs::EvidenceResolutionStatus::Stale
+    );
+    assert!(
+        hist_rewritten.resolutions[0]
+            .applicability
+            .rewritten_ref_detected
+    );
+    assert_eq!(
+        hist_rewritten.resolutions[0].reason_code,
+        "REWRITTEN_REF_DETECTED"
+    );
+
+    // 6. Loopback HTTP GET /observe/v1/evidence-ref & POST /rpc/v1 observe.evidence_ref parity
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+    let addr = listener.local_addr().unwrap();
+    let token = "test-evidence-ref-token-2127";
+    let mut opts = ObserveServeOptions::loopback_default(token);
+    opts.max_requests = Some(2);
+    let root_srv = root.clone();
+    let handle = thread::spawn(move || {
+        obs::serve_observe_on_listener(&root_srv, listener, opts).expect("serve observe");
+    });
+    let (s1, _h1, b1) = send_http(
+        addr,
+        &format!(
+            "GET /observe/v1/evidence-ref?kind=claim&subject_id=shared-id-2127 HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"
+        ),
+    );
+    assert_eq!(s1, 200, "GET /observe/v1/evidence-ref failed: {b1}");
+    assert!(b1.contains("decapod.observe-evidence-ref.v1"));
+    assert!(b1.contains("CLAIM_RESOLVED"));
+
+    let rpc_body = serde_json::to_string(&json!({
+        "op": "observe.evidence_ref",
+        "params": {
+            "reference": { "kind": "proof_event", "subject_id": "pe_2127" }
+        }
+    }))
+    .unwrap();
+    let (s2, _h2, b2) = send_http(
+        addr,
+        &format!(
+            "POST /rpc/v1 HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nIdempotency-Key: req-2127-1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+            rpc_body.len(),
+            rpc_body
+        ),
+    );
+    assert_eq!(s2, 200, "POST /rpc/v1 observe.evidence_ref failed: {b2}");
+    assert!(b2.contains("PROOF_EVENT_RESOLVED"));
+    handle.join().unwrap();
+}
+
+fn snapshot_non_git_files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    fn walk(base: &Path, dir: &Path, out: &mut BTreeMap<PathBuf, Vec<u8>>) {
+        let mut entries: Vec<_> = fs::read_dir(dir)
+            .expect("read_dir")
+            .map(|e| e.expect("dir entry"))
+            .collect();
+        entries.sort_by_key(|e| e.file_name());
+        for entry in entries {
+            let path = entry.path();
+            let rel = path
+                .strip_prefix(base)
+                .expect("relative path")
+                .to_path_buf();
+            if rel
+                .components()
+                .next()
+                .is_some_and(|c| c.as_os_str() == ".git")
+            {
+                continue;
+            }
+            let meta = fs::symlink_metadata(&path).expect("symlink_metadata");
+            if meta.is_dir() {
+                walk(base, &path, out);
+            } else if meta.is_file() {
+                out.insert(rel, fs::read(&path).expect("read file bytes"));
+            }
+        }
+    }
+    let mut map = BTreeMap::new();
+    walk(root, root, &mut map);
+    map
+}
+
+fn assert_file_snapshots_byte_identical(
+    before: &BTreeMap<PathBuf, Vec<u8>>,
+    after: &BTreeMap<PathBuf, Vec<u8>>,
+    context: &str,
+) {
+    let created: Vec<_> = after.keys().filter(|k| !before.contains_key(*k)).collect();
+    let deleted: Vec<_> = before.keys().filter(|k| !after.contains_key(*k)).collect();
+    let modified: Vec<_> = before
+        .iter()
+        .filter_map(|(k, v)| {
+            after.get(k).and_then(|v2| {
+                if v != v2 {
+                    let first_diff = v
+                        .iter()
+                        .zip(v2.iter())
+                        .position(|(a, b)| a != b)
+                        .unwrap_or_else(|| v.len().min(v2.len()));
+                    Some(format!(
+                        "{} (len {} -> {}, first diff offset {})",
+                        k.display(),
+                        v.len(),
+                        v2.len(),
+                        first_diff
+                    ))
+                } else {
+                    None
+                }
+            })
+        })
+        .collect();
+    assert!(
+        created.is_empty() && deleted.is_empty() && modified.is_empty(),
+        "{context}: repository state mutated! created={created:?} deleted={deleted:?} modified={modified:?}"
+    );
+}
+
+#[test]
+fn issue_2247_readonly_observe_rpc_cold_warm_active_wal_and_fail_closed_zero_writes() {
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
+
+    // 1. Cold empty checkout (no `.decapod/data` at all): all allowlisted observe.* RPCs
+    //    via both `--op` and `--stdin` succeed and create ZERO files or directories.
+    {
+        let tmp = TempDir::new().expect("cold tempdir");
+        let cold_root = tmp.path().to_path_buf();
+        git(&cold_root, &["init", "-b", "master"]);
+        git(&cold_root, &["config", "user.email", "test@decapod.local"]);
+        git(&cold_root, &["config", "user.name", "Decapod Test"]);
+        fs::create_dir_all(cold_root.join(".decapod/managed/specs")).unwrap();
+        fs::write(
+            cold_root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n[init]\nspecs = true\nci = false\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nproduct_name = \"cold-2247\"\nbase_branch = \"master\"\n",
+        )
+        .unwrap();
+        git(&cold_root, &["add", "."]);
+        git(&cold_root, &["commit", "-m", "cold baseline"]);
+        assert!(
+            !cold_root.join(".decapod/data").exists(),
+            "cold fixture must start without .decapod/data"
+        );
+
+        let before = snapshot_non_git_files(&cold_root);
+        for op in obs::ALLOWLISTED_OBSERVE_RPC_OPS {
+            let out = Command::new(&bin)
+                .current_dir(&cold_root)
+                .args(["rpc", "--op", op, "--params", "{}"])
+                .output()
+                .expect("run cold decapod rpc --op");
+            assert!(
+                out.status.success(),
+                "cold decapod rpc --op {op} failed: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let val: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+            assert_eq!(val["success"], true, "cold --op {op} envelope");
+            assert_eq!(val["result"]["read_only"], true);
+
+            let req_body = serde_json::to_vec(&json!({
+                "op": op,
+                "params": {}
+            }))
+            .unwrap();
+            let stdin_out = Command::new(&bin)
+                .current_dir(&cold_root)
+                .args(["rpc", "--stdin"])
+                .stdin(std::process::Stdio::piped())
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
+                .spawn()
+                .and_then(|mut child| {
+                    child.stdin.take().unwrap().write_all(&req_body).unwrap();
+                    child.wait_with_output()
+                })
+                .expect("run cold decapod rpc --stdin");
+            assert!(
+                stdin_out.status.success(),
+                "cold decapod rpc --stdin {op} failed: {}",
+                String::from_utf8_lossy(&stdin_out.stderr)
+            );
+            let stdin_val: serde_json::Value = serde_json::from_slice(&stdin_out.stdout).unwrap();
+            assert_eq!(stdin_val["success"], true, "cold --stdin {op} envelope");
+        }
+        assert!(
+            !cold_root.join(".decapod/data").exists(),
+            "cold observe.* RPCs must never create .decapod/data"
+        );
+        let after = snapshot_non_git_files(&cold_root);
+        assert_file_snapshots_byte_identical(&before, &after, "cold checkout observe.* RPCs");
+    }
+
+    // 2. Warm initialized Local checkout: verify every non-Git file (including
+    //    decapod.db, migrations catalog, version_counter, no .lock, no traces.jsonl)
+    //    remains 100% byte-identical across all allowlisted observe.* RPCs (`--op`,
+    //    `--stdin`, and in-process `execute_library_rpc`), and matches `decapod observe`.
+    {
+        let (_tmp, root, _base) = init_fixture_repo();
+        // Seed migration catalog & version_counter files like a real Local repo.
+        fs::create_dir_all(root.join(".decapod/managed/migrations")).unwrap();
+        fs::write(
+            root.join(".decapod/managed/migrations/catalog.json"),
+            r#"{"schema_version":"1.0.0","applied":[]}"#,
+        )
+        .unwrap();
+        fs::write(
+            root.join(".decapod/managed/version_counter.json"),
+            r#"{"counter":1}"#,
+        )
+        .unwrap();
+        // Remove any .lock file created by init_fixture_repo's db_connect so we also
+        // verify observe.* never creates decapod.db.lock.
+        let lock_file = root.join(".decapod/data/decapod.db.lock");
+        if lock_file.exists() {
+            fs::remove_file(&lock_file).unwrap();
+        }
+
+        let before = snapshot_non_git_files(&root);
+
+        for (op, cli_sub) in [
+            ("observe.specs", "specs"),
+            ("observe.timeline", "timeline"),
+            ("observe.workspace", "workspace"),
+            ("observe.validation_plan", "validation-plan"),
+            ("observe.pr_manifest", "pr-manifest"),
+            ("observe.context_provenance", "context-provenance"),
+            ("observe.telemetry", "telemetry"),
+            ("observe.supervisory", "supervisory"),
+        ] {
+            let cli_out = Command::new(&bin)
+                .current_dir(&root)
+                .args(["observe", cli_sub, "--format", "json"])
+                .output()
+                .expect("run warm decapod observe");
+            assert!(
+                cli_out.status.success(),
+                "warm decapod observe {cli_sub} failed: {}",
+                String::from_utf8_lossy(&cli_out.stderr)
+            );
+            let cli_val: serde_json::Value = serde_json::from_slice(&cli_out.stdout).unwrap();
+
+            let rpc_out = Command::new(&bin)
+                .current_dir(&root)
+                .args(["rpc", "--op", op, "--params", "{}"])
+                .output()
+                .expect("run warm decapod rpc --op");
+            assert!(
+                rpc_out.status.success(),
+                "warm decapod rpc --op {op} failed: {}",
+                String::from_utf8_lossy(&rpc_out.stderr)
+            );
+            let rpc_val: serde_json::Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
+            assert_eq!(rpc_val["success"], true);
+            assert_eq!(
+                rpc_val["result"]["read_only"], cli_val["read_only"],
+                "CLI vs RPC read_only parity for {op}"
+            );
+            assert_eq!(
+                rpc_val["result"]["authoritative"], cli_val["authoritative"],
+                "CLI vs RPC authoritative parity for {op}"
+            );
+            assert_eq!(
+                rpc_val["result"]["schema_version"], cli_val["schema_version"],
+                "CLI vs RPC schema_version parity for {op}"
+            );
+            assert_eq!(
+                rpc_val["result"]["snapshot"]["head_commit"], cli_val["snapshot"]["head_commit"],
+                "CLI vs RPC head_commit parity for {op}"
+            );
+        }
+
+        // Also check stdin request form on warm repo.
+        let stdin_body = serde_json::to_vec(&json!({
+            "op": "observe.validation_plan",
+            "params": {}
+        }))
+        .unwrap();
+        let stdin_out = Command::new(&bin)
+            .current_dir(&root)
+            .args(["rpc", "--stdin"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .and_then(|mut child| {
+                child.stdin.take().unwrap().write_all(&stdin_body).unwrap();
+                child.wait_with_output()
+            })
+            .expect("run warm decapod rpc --stdin");
+        assert!(stdin_out.status.success());
+
+        // Also verify in-process library RPC leaves all files byte-identical (no traces.jsonl!).
+        let lib_resp = decapod::execute_library_rpc(
+            decapod::LibraryRpcRequest {
+                cwd: root.clone(),
+                agent_id: "test-reader".to_string(),
+                session_password: None,
+                op: "observe.timeline".to_string(),
+                params: json!({}),
+                request_id: Some("req-2247-lib".to_string()),
+            },
+            None,
+        )
+        .expect("library observe.timeline");
+        assert!(lib_resp.success);
+
+        let after = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(&before, &after, "warm checkout observe.* RPCs");
+    }
+
+    // 3. Active-WAL fixture (#2247 newest comment): hold an open WAL writer that commits
+    //    a new event WITHOUT checkpointing (active decapod.db-wal + decapod.db-shm),
+    //    then run `decapod rpc --op observe.timeline` and `decapod observe timeline`.
+    //    Assert: (a) the newly committed WAL event IS visible in the returned timeline, AND
+    //    (b) `decapod.db`, `decapod.db-wal`, `decapod.db-shm` (including offset 104!), and
+    //    all other project files remain 100% byte-identical.
+    {
+        let (_tmp, root, _base) = init_fixture_repo();
+        let db_path = root.join(".decapod/data/decapod.db");
+        let writer = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        writer
+            .execute_batch(
+                "PRAGMA journal_mode = WAL;
+                 PRAGMA wal_autocheckpoint = 0;",
+            )
+            .unwrap();
+        writer
+            .execute(
+                "INSERT INTO events (stream, event_id, ts, seq, event_type, payload, actor, subject_kind, subject_id)
+                 VALUES ('todo', 'ev_wal_live_2247', '2026-12-10T01:00:00Z', 2, 'task.updated', '{\"wal\":true}', 'agent-wal', 'task', 'task_01')",
+                [],
+            )
+            .unwrap();
+
+        let wal_path = root.join(".decapod/data/decapod.db-wal");
+        let shm_path = root.join(".decapod/data/decapod.db-shm");
+        assert!(
+            wal_path.exists() && fs::metadata(&wal_path).unwrap().len() > 0,
+            "active-WAL fixture must have non-empty decapod.db-wal"
+        );
+        assert!(
+            shm_path.exists() && fs::metadata(&shm_path).unwrap().len() > 104,
+            "active-WAL fixture must have live decapod.db-shm covering reader-mark offset 104"
+        );
+
+        let before = snapshot_non_git_files(&root);
+
+        for op in [
+            "observe.timeline",
+            "observe.workspace",
+            "observe.supervisory",
+        ] {
+            let rpc_out = Command::new(&bin)
+                .current_dir(&root)
+                .args(["rpc", "--op", op, "--params", "{}"])
+                .output()
+                .expect("run active-WAL decapod rpc");
+            assert!(
+                rpc_out.status.success(),
+                "active-WAL decapod rpc --op {op} failed: {}",
+                String::from_utf8_lossy(&rpc_out.stderr)
+            );
+            let val: serde_json::Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
+            assert_eq!(val["success"], true);
+            if op == "observe.timeline" {
+                let text = serde_json::to_string(&val).unwrap();
+                assert!(
+                    text.contains("ev_wal_live_2247"),
+                    "active-WAL observe.timeline RPC must return newly committed WAL event; got: {text}"
+                );
+            }
+        }
+
+        let cli_out = Command::new(&bin)
+            .current_dir(&root)
+            .args(["observe", "timeline", "--format", "json"])
+            .output()
+            .expect("run active-WAL decapod observe timeline");
+        assert!(cli_out.status.success());
+        assert!(
+            String::from_utf8_lossy(&cli_out.stdout).contains("ev_wal_live_2247"),
+            "active-WAL observe timeline CLI must return newly committed WAL event"
+        );
+
+        let after = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(
+            &before,
+            &after,
+            "active-WAL fixture (decapod.db, decapod.db-wal, decapod.db-shm offset 104)",
+        );
+        drop(writer);
+    }
+
+    // 4. Stale / minimal schema without optional tables + fail-closed unsupported backend
+    //    and cross-scope policy rejection: must fail closed or report truthfully with ZERO writes.
+    {
+        let (_tmp, root, _base) = init_fixture_repo();
+        // Cross-scope rejection on observe.telemetry must fail closed without creating traces.jsonl.
+        let lock_file = root.join(".decapod/data/decapod.db.lock");
+        if lock_file.exists() {
+            fs::remove_file(&lock_file).unwrap();
+        }
+        let before = snapshot_non_git_files(&root);
+        let cross_scope_out = Command::new(&bin)
+            .current_dir(&root)
+            .args([
+                "rpc",
+                "--op",
+                "observe.telemetry",
+                "--params",
+                r#"{"expected_repo_id":"repo:wrong-tenant-id"}"#,
+            ])
+            .output()
+            .expect("run cross-scope observe.telemetry");
+        let val: serde_json::Value = serde_json::from_slice(&cross_scope_out.stdout).unwrap();
+        assert_eq!(val["success"], false, "cross-scope must fail closed");
+        assert!(
+            val["error"]["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("CROSS_SCOPE_DENIED")
+        );
+        let after = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(&before, &after, "cross-scope refusal");
+
+        // Unsupported backend in config.toml must fail closed without creating/mutating any file.
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n[repo]\nbackend = \"unsupported_backend_2247\"\n",
+        )
+        .unwrap();
+        let before_bad_cfg = snapshot_non_git_files(&root);
+        let bad_backend_out = Command::new(&bin)
+            .current_dir(&root)
+            .args(["rpc", "--op", "observe.validation_plan", "--params", "{}"])
+            .output()
+            .expect("run unsupported backend observe.validation_plan");
+        assert!(
+            !bad_backend_out.status.success(),
+            "unsupported backend must fail closed"
+        );
+        let after_bad_cfg = snapshot_non_git_files(&root);
+        assert_file_snapshots_byte_identical(
+            &before_bad_cfg,
+            &after_bad_cfg,
+            "unsupported backend refusal",
+        );
+    }
 }
