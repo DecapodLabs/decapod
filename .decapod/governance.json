@@ -1487,6 +1487,11 @@
       "id": "cp-2064-update-tests-const",
       "summary": "Reference readiness_profile::ATTEMPT_SCOPED_WORKFLOW_DIGEST in unit tests",
       "input_digest": "sha256:132850b48ea0a2c1af428447c5fef213a0ac0b242414fb5741a08e09c0beb2fa"
+    },
+    {
+      "id": "cp-2064-specs-refresh-v2",
+      "summary": "Refresh managed spec projections after moving digest constant to readiness_profile.rs",
+      "input_digest": "sha256:96c2ae113787698ed8d5aa7d0bf73764b8725ce17156a3a509ea90a9ebbb0e18"
     }
   ],
   "intents": {
