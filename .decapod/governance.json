@@ -1502,6 +1502,11 @@
       "id": "cp-2064-rustfmt-fix",
       "summary": "Apply rustfmt single-line tuple formatting in readiness_profile.rs (#2064)",
       "input_digest": "sha256:a1ce0de08b0aec984bb3ad00938f806dc186dab0f47b83b1be1ad4a0467a839f"
+    },
+    {
+      "id": "cp-2064-specs-refresh-v3",
+      "summary": "Refresh managed spec projections after rustfmt fix",
+      "input_digest": "sha256:ad5c8d45db95e1dc5a25bacf8de1239eee2edac4c3b487983bdb3b62b2f1961f"
     }
   ],
   "intents": {
