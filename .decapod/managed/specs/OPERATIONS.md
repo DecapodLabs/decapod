@@ -1,5 +1,11 @@
 # Operations
 
+## GNU Linux libc Compatibility Floor Declaration & Verification (#2159)
+
+- **Declared GNU Linux compatibility floor**: `src/decapod/core/gnu_libc_floor.rs` declares `DEBIAN_12_GLIBC_FLOOR` (`GLIBC_2.36`, concrete runtime image `debian:bookworm-slim` / Debian 12 `bookworm`) for both released GNU Linux targets (`x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`). `extract_glibc_symbol_versions` and `verify_glibc_floor` / `verify_symbol_table_output` fail closed on unknown targets, missing dynamic `GLIBC_*` symbols, malformed version tokens, or any symbol exceeding `GLIBC_2.36` (preventing host-libc drift such as Ubuntu 24.04 `GLIBC_2.39` archives from breaking Debian 12 native proof environments).
+- **Older-distribution supported alternative**: Hosts carrying a glibc older than `2.36` use the checksum-verified musl container image (`ghcr.io/decapodlabs/decapod:<version>-alpine`) or build natively from the checksum-verified published crates.io release crate on the target host (`GnuLinuxTargetFloor::older_distribution_fallback`).
+- **Step-1 release workflow admission**: `src/decapod/core/readiness_profile.rs` admits the reviewed successor `.github/workflows/release.yml` digest `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST` (`sha256:af89876056c5c528668d21d5db0f60cabd270aeb0a60c928f2ea3200e2eed5e0`) — which pins GNU Linux artifact builds to `ubuntu-22.04` (glibc 2.35), enforces `readelf -Ws` max `GLIBC_* <= GLIBC_2.36`, and boots the extracted archive inside `debian:bookworm-slim` prior to upload — while preserving split `release-images.yml` coupling and PR readiness obligations.
+
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
 
 - **Zero-impact local-first default**: Repositories without explicit verification-lane configuration experience zero change to `decapod init`, `decapod validate`, CI discovery, or release readiness. `decapod qa verify lane capabilities --json` (and RPC `verify.lane.capabilities`) executes completely offline with live adapter probes (`anneal_pilot::discover_anneal_capability`, `tear_pilot::discover_tear_capability`), performs no tool installation, creates no database on unconfigured repos, and reports `ordinary_validate_impact = "none"` and `grants_validation_or_release_readiness = false`.

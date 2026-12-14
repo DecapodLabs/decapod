@@ -1412,6 +1412,11 @@
       "id": "cp-2159-readiness-profile-tests",
       "summary": "Cover Step-1 glibc-floor release.yml digest admission (#2159) in readiness_profile tests",
       "input_digest": "sha256:273013956be02e267e8844db6f4ed18cefd47c2523e109b22eb9d3216a328a7b"
+    },
+    {
+      "id": "cp-2159-operations-spec",
+      "summary": "Document GNU Linux GLIBC_2.36 compatibility floor, fallback, and Step-1 release.yml admission (#2159)",
+      "input_digest": "sha256:e38b808563b0df0be873dbedb59cd8ed309c050873bf93185a1a726aa7e34dd2"
     }
   ],
   "intents": {
