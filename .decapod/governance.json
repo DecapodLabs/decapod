@@ -1415,6 +1415,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "cp-2382-specs-refresh",
+      "summary": "Refresh v0.192.0 managed specs projections and manifest after #2382 Tear composed-seam edits",
+      "input_digest": "sha256:9208a58fc27b46e77901d9eb0e1de5eac4826f7c95d2094bc6ec6f825f0c4f63",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
@@ -1459,7 +1467,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8e51c454f97cc4d376a8d3bfe00c4e5485833b55ad1f577e741fe3f3f566f4aa",
+      "artifact_hash": "sha256:9625f1f5067a7a7e92ee8e133645711d13a6c7041145de4a226fdd531e1f81f3",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1475,19 +1483,60 @@
             "intent_id": "intent:change_01M9T5BF8ZCPKZ48Q5GN183BXM",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9T5BFEFTSQBPJZCGGV6GZ6G",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9T5BF8ZCPKZ48Q5GN183BXM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9T5BFEFTSQBPJZCGGV6GZ6G": {
+            "evidence_only": true,
+            "id": "branch_01M9T5BFEFTSQBPJZCGGV6GZ6G",
+            "intent_id": "intent:change_01M9T5BF8ZCPKZ48Q5GN183BXM",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/tear_pilot.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  "src/decapod/core/tear_pilot.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs"
+      ],
       "intent_id": "intent:change_01M9T5BF8ZCPKZ48Q5GN183BXM",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
