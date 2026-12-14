@@ -1157,6 +1157,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2412-2033-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2412-2033",
+      "input_digest": "sha256:5ff187d61435cb76e2c2e4309287582f453c96d41ee0f9e77d521e3867d037a5",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1201,32 +1209,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented MCP exact-name tool schema selection, versioned registry digest, and per-initialization HMAC cursor authentication in ARCHITECTURE.md (#2033).",
-          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
-          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
-          "spec_material_hash": "84b4265f61efe80746bb83a8ed18bb85884267c5ec12e34f0b677639571b0feb"
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented mcp serve --tool-list-bytes and _meta toolNames exact-name retrieval contract in INTERFACES.md (#2033).",
-          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
-          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No deployment, migration, or operational runbooks changed.",
-          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
-          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Tool discovery remains strictly read-only and never expands session or custody execution authority; tampered or stale cursors fail closed with -32602.",
-          "reviewed_code_fingerprint": "7994213560e43d4a236fce217d0dc830cdc54b4ce2d511ffc7ce83efd70b4824",
-          "reviewed_diff_fingerprint": "204101c1f40dff7f77bcf01e70ad5bbda9d1977c6286b9a6607aa81baad9d211",
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1238,7 +1246,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797244114Z"
+      "updated_at": "1797268828Z"
     },
     "trajectory": {
       "active_boundaries": [
