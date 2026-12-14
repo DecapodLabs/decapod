@@ -1319,3 +1319,1156 @@ pub fn run_aptitude_cli(store: &Store, cli: AptitudeCli) -> Result<(), error::De
 
     Ok(())
 }
+
+// ============================================================================
+// CORRECTION-DERIVED TEAM CONVENTIONS & HOST-PARITY GUIDANCE (#2045)
+// ============================================================================
+
+const CORRECTION_CONVENTION_KEY_PREFIX: &str = "correction_convention:";
+
+/// Authority tier separating taste/preferences from governed team conventions (#2045).
+///
+/// Ordered from highest to lowest authority for deterministic ranking.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum CorrectionAuthorityTier {
+    /// Highest tier: explicitly authorized AND enforceable (may bind a verifier/hook/criterion).
+    EnforceablePolicy,
+    /// Explicitly approved team/org convention; discoverable across hosts and fresh sessions.
+    AuthorizedConvention,
+    /// Recorded candidate from a rejection/correction; NOT an authorized rule.
+    CandidateLesson,
+    /// Task/project-specific preference; NEVER automatically generalized across tasks or repos.
+    OneOffTaskPreference,
+}
+
+/// Lifecycle state of a recorded correction/convention.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum CorrectionLifecycleState {
+    Active,
+    Superseded {
+        superseded_by_id: String,
+        reason: String,
+    },
+    Revoked {
+        revoked_by: String,
+        reason: String,
+    },
+}
+
+/// Audit entry recording disputes, overrides, or outcome feedback on a convention.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CorrectionDisputeEntry {
+    pub actor: String,
+    pub kind: String,
+    pub note: String,
+    pub recorded_at: String,
+}
+
+/// Governed correction-derived team convention stored in aptitude's shared `meta` table (#2045).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CorrectionConventionRecord {
+    pub id: String,
+    /// Specific property or behavior that was rejected.
+    pub rejected_property: String,
+    /// Proposed or approved reusable correction/guidance.
+    pub proposed_correction: String,
+    /// Stated rationale for why the rejected property failed expectations.
+    pub stated_reason: String,
+    pub authority_tier: CorrectionAuthorityTier,
+    pub lifecycle: CorrectionLifecycleState,
+    /// Optional organization boundary for explicit cross-repo inheritance (no implicit cross-org sharing).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub org_id: Option<String>,
+    /// Canonical repository scope where the correction originated or applies.
+    pub repo_id: String,
+    /// Optional repository-relative path prefixes limiting applicability.
+    #[serde(default)]
+    pub path_prefixes: Vec<String>,
+    /// Optional task/domain tags limiting applicability.
+    #[serde(default)]
+    pub task_tags: Vec<String>,
+    /// Task identifier (required for `OneOffTaskPreference`; preserved for provenance otherwise).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// Whether an explicitly authorized convention may be inherited by eligible repos in the same org.
+    pub cross_repo_inheritable: bool,
+    /// Authenticated provenance of the actor who recorded the correction.
+    pub recorded_by: String,
+    /// Origin agent host (e.g. "claude-code", "codex", "antigravity"); metadata only, never gates visibility.
+    pub origin_host: String,
+    /// Primary-source paths/commits/revisions cited when recording this correction.
+    #[serde(default)]
+    pub cited_sources: Vec<String>,
+    /// Prior record superseded by this correction, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_id: Option<String>,
+    /// Existing objectively testable hook/test/criterion bound to an authorized/enforceable rule.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verifier_ref: Option<String>,
+    /// Separate approval receipt identifier required for `AuthorizedConvention` / `EnforceablePolicy`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approval_receipt_id: Option<String>,
+    /// Authorized approver actor (distinct from ordinary agent endorsement).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approver_actor: Option<String>,
+    /// Telemetry count of agent agreements; NEVER promotes authority tier.
+    pub agent_endorsement_count: u32,
+    /// Measured recurring defect avoidances linked to this rule.
+    pub avoided_recurrence_count: u32,
+    /// Measured false-applicability outcomes retained to prevent self-reinforcing bad guidance.
+    pub false_applicability_count: u32,
+    #[serde(default)]
+    pub dispute_history: Vec<CorrectionDisputeEntry>,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+/// Input payload for recording a rejection-derived correction or preference (#2045).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CorrectionConventionInput {
+    pub rejected_property: String,
+    pub proposed_correction: String,
+    pub stated_reason: String,
+    pub authority_tier: CorrectionAuthorityTier,
+    pub org_id: Option<String>,
+    pub repo_id: String,
+    pub path_prefixes: Vec<String>,
+    pub task_tags: Vec<String>,
+    pub task_id: Option<String>,
+    pub cross_repo_inheritable: bool,
+    pub recorded_by: String,
+    pub origin_host: String,
+    pub cited_sources: Vec<String>,
+    pub supersedes_id: Option<String>,
+    pub verifier_ref: Option<String>,
+    pub approval_receipt_id: Option<String>,
+    pub approver_actor: Option<String>,
+}
+
+/// Deterministic host-parity query for task-relevant guidance (#2045).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TaskConventionQuery {
+    /// Requesting host name (e.g. "claude-code", "codex"); recorded in telemetry only, NEVER alters results.
+    pub host_name: String,
+    pub org_id: Option<String>,
+    pub repo_id: String,
+    pub task_id: Option<String>,
+    pub target_paths: Vec<String>,
+    pub task_tags: Vec<String>,
+    /// Include `CandidateLesson` records explicitly labeled as non-authoritative candidates.
+    pub include_candidates: bool,
+    /// Maximum non-mandatory items returned (`EnforceablePolicy` items are never silently omitted).
+    pub budget_limit: usize,
+}
+
+/// One resolved guidance item carrying explicit authority, provenance, and non-permission invariant.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ResolvedConventionItem {
+    pub id: String,
+    pub authority_tier: CorrectionAuthorityTier,
+    pub inherited_from_org: bool,
+    pub rejected_property: String,
+    pub proposed_correction: String,
+    pub stated_reason: String,
+    pub recorded_by: String,
+    pub origin_host: String,
+    pub approval_receipt_id: Option<String>,
+    pub verifier_ref: Option<String>,
+    pub cited_sources: Vec<String>,
+    pub avoided_recurrence_count: u32,
+    pub false_applicability_count: u32,
+    /// Always `false`: guidance retrieval NEVER grants execution or policy-mutation permission.
+    pub grants_execution_permission: bool,
+}
+
+/// Explicit conflict disclosure when two active conventions give contradictory instructions for the same property.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ConventionConflict {
+    pub rejected_property: String,
+    pub conflicting_ids: Vec<String>,
+    pub resolution_required_reason: String,
+}
+
+/// Host-parity task convention resolution output (#2045).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TaskConventionResolution {
+    pub host_parity_invariant: bool,
+    pub grants_execution_permission: bool,
+    pub repo_id: String,
+    pub items: Vec<ResolvedConventionItem>,
+    pub omitted_due_to_budget: usize,
+    /// True if mandatory `EnforceablePolicy` items exceeded `budget_limit` (never silently omitted).
+    pub mandatory_overflow: bool,
+    pub conflict_resolution_required: bool,
+    pub conflicts: Vec<ConventionConflict>,
+}
+
+fn correction_meta_key(id: &str) -> String {
+    format!("{CORRECTION_CONVENTION_KEY_PREFIX}{id}")
+}
+
+fn normalize_non_empty_list(items: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = items
+        .iter()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+fn load_all_correction_records(
+    store: &Store,
+) -> Result<Vec<CorrectionConventionRecord>, error::DecapodError> {
+    let broker = DbBroker::new(&store.root);
+    let db_path = aptitude_db_path(&store.root);
+    let like_pat = format!("{CORRECTION_CONVENTION_KEY_PREFIX}%");
+
+    broker.with_conn(
+        &db_path,
+        "decapod",
+        None,
+        "aptitude.correction.list",
+        |conn| {
+            let mut stmt = conn.prepare(
+                "SELECT value FROM meta WHERE namespace = ?1 AND key LIKE ?2 ORDER BY key ASC",
+            )?;
+            let rows = stmt.query_map(params![APTITUDE_META_NS, like_pat], |row| {
+                let raw: String = row.get(0)?;
+                serde_json::from_str::<CorrectionConventionRecord>(&raw).map_err(|e| {
+                    crate::core::db::Error::FromSqlConversionFailure(
+                        0,
+                        crate::core::db::types::Type::Text,
+                        Box::new(e),
+                    )
+                })
+            })?;
+            let mut out = Vec::new();
+            for row in rows {
+                out.push(row?);
+            }
+            Ok(out)
+        },
+    )
+}
+
+fn save_correction_record(
+    store: &Store,
+    record: &CorrectionConventionRecord,
+    op_name: &str,
+) -> Result<(), error::DecapodError> {
+    let broker = DbBroker::new(&store.root);
+    let db_path = aptitude_db_path(&store.root);
+    let key = correction_meta_key(&record.id);
+    let encoded = serde_json::to_string(record).map_err(|e| {
+        error::DecapodError::ValidationError(format!("serialize correction convention: {e}"))
+    })?;
+
+    broker.with_conn(&db_path, "decapod", None, op_name, |conn| {
+        conn.execute(
+            "INSERT OR REPLACE INTO meta(namespace, key, value) VALUES(?1, ?2, ?3)",
+            params![APTITUDE_META_NS, key, encoded],
+        )?;
+        Ok(())
+    })
+}
+
+/// Record a rejection-derived correction with explicit authority tier and provenance (#2045).
+pub fn record_correction_convention(
+    store: &Store,
+    input: CorrectionConventionInput,
+) -> Result<CorrectionConventionRecord, error::DecapodError> {
+    let rejected_property = input.rejected_property.trim().to_string();
+    let proposed_correction = input.proposed_correction.trim().to_string();
+    let stated_reason = input.stated_reason.trim().to_string();
+    let repo_id = input.repo_id.trim().to_string();
+    let recorded_by = input.recorded_by.trim().to_string();
+    let origin_host = input.origin_host.trim().to_string();
+
+    if rejected_property.is_empty()
+        || proposed_correction.is_empty()
+        || stated_reason.is_empty()
+        || repo_id.is_empty()
+        || recorded_by.is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "Correction convention requires non-empty rejected_property, proposed_correction, stated_reason, repo_id, and recorded_by."
+                .into(),
+        ));
+    }
+
+    // Fail-closed authority checks:
+    // - One-off preferences stay bound to a specific task and can never inherit across repos.
+    // - AuthorizedConvention / EnforceablePolicy require explicit approval receipt + approver.
+    if input.authority_tier == CorrectionAuthorityTier::OneOffTaskPreference {
+        if input
+            .task_id
+            .as_deref()
+            .map(str::trim)
+            .unwrap_or("")
+            .is_empty()
+        {
+            return Err(error::DecapodError::ValidationError(
+                "OneOffTaskPreference must be scoped to a concrete task_id so taste cannot generalize automatically."
+                    .into(),
+            ));
+        }
+        if input.cross_repo_inheritable {
+            return Err(error::DecapodError::ValidationError(
+                "OneOffTaskPreference cannot be marked cross_repo_inheritable.".into(),
+            ));
+        }
+    }
+
+    if matches!(
+        input.authority_tier,
+        CorrectionAuthorityTier::AuthorizedConvention | CorrectionAuthorityTier::EnforceablePolicy
+    ) {
+        let has_receipt = input
+            .approval_receipt_id
+            .as_deref()
+            .map(|s| !s.trim().is_empty())
+            .unwrap_or(false);
+        let has_approver = input
+            .approver_actor
+            .as_deref()
+            .map(|s| !s.trim().is_empty())
+            .unwrap_or(false);
+        if !has_receipt || !has_approver {
+            return Err(error::DecapodError::ValidationError(
+                "AuthorizedConvention and EnforceablePolicy require an explicit approval_receipt_id and approver_actor."
+                    .into(),
+            ));
+        }
+    }
+
+    if input.cross_repo_inheritable
+        && input
+            .org_id
+            .as_deref()
+            .map(str::trim)
+            .unwrap_or("")
+            .is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "cross_repo_inheritable conventions require an explicit org_id (no implicit cross-organization sharing)."
+                .into(),
+        ));
+    }
+
+    let now = now_iso();
+    let id = format!(
+        "corr_{}",
+        crate::core::ulid::new_ulid().to_ascii_lowercase()
+    );
+
+    // If superseding a prior record, preserve it historically as `Superseded`.
+    if let Some(prev_id) = input
+        .supersedes_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        && let Some(mut prev) = get_correction_convention(store, prev_id)?
+    {
+        prev.lifecycle = CorrectionLifecycleState::Superseded {
+            superseded_by_id: id.clone(),
+            reason: format!("Superseded by {id}: {stated_reason}"),
+        };
+        prev.updated_at = now.clone();
+        save_correction_record(store, &prev, "aptitude.correction.supersede")?;
+    }
+
+    let record = CorrectionConventionRecord {
+        id,
+        rejected_property,
+        proposed_correction,
+        stated_reason,
+        authority_tier: input.authority_tier,
+        lifecycle: CorrectionLifecycleState::Active,
+        org_id: input
+            .org_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        repo_id,
+        path_prefixes: normalize_non_empty_list(&input.path_prefixes),
+        task_tags: normalize_non_empty_list(&input.task_tags),
+        task_id: input
+            .task_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        cross_repo_inheritable: input.cross_repo_inheritable,
+        recorded_by,
+        origin_host: if origin_host.is_empty() {
+            "unknown-host".to_string()
+        } else {
+            origin_host
+        },
+        cited_sources: normalize_non_empty_list(&input.cited_sources),
+        supersedes_id: input
+            .supersedes_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        verifier_ref: input
+            .verifier_ref
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        approval_receipt_id: input
+            .approval_receipt_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        approver_actor: input
+            .approver_actor
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        agent_endorsement_count: 0,
+        avoided_recurrence_count: 0,
+        false_applicability_count: 0,
+        dispute_history: Vec::new(),
+        created_at: now.clone(),
+        updated_at: now,
+    };
+
+    save_correction_record(store, &record, "aptitude.correction.add")?;
+    Ok(record)
+}
+
+/// Fetch a single correction/convention record by ID (including superseded/revoked history).
+pub fn get_correction_convention(
+    store: &Store,
+    id: &str,
+) -> Result<Option<CorrectionConventionRecord>, error::DecapodError> {
+    let broker = DbBroker::new(&store.root);
+    let db_path = aptitude_db_path(&store.root);
+    let key = correction_meta_key(id);
+
+    broker.with_conn(
+        &db_path,
+        "decapod",
+        None,
+        "aptitude.correction.get",
+        |conn| {
+            let mut stmt =
+                conn.prepare("SELECT value FROM meta WHERE namespace = ?1 AND key = ?2")?;
+            let res = stmt.query_row(params![APTITUDE_META_NS, key], |row| {
+                row.get::<_, String>(0)
+            });
+            match res {
+                Ok(raw) => serde_json::from_str::<CorrectionConventionRecord>(&raw)
+                    .map(Some)
+                    .map_err(|e| {
+                        error::DecapodError::ValidationError(format!(
+                            "deserialize correction convention: {e}"
+                        ))
+                    }),
+                Err(crate::core::db::Error::QueryReturnedNoRows) => Ok(None),
+                Err(e) => Err(error::DecapodError::StorageError(e)),
+            }
+        },
+    )
+}
+
+/// Record agent agreement telemetry on a correction candidate.
+///
+/// Invariant (#2045): Repeated agent agreement NEVER promotes `authority_tier`.
+pub fn record_agent_agreement(
+    store: &Store,
+    id: &str,
+    agent_actor: &str,
+) -> Result<CorrectionConventionRecord, error::DecapodError> {
+    let mut record = get_correction_convention(store, id)?.ok_or_else(|| {
+        error::DecapodError::ValidationError(format!("Correction convention '{id}' not found."))
+    })?;
+    record.agent_endorsement_count = record.agent_endorsement_count.saturating_add(1);
+    record.dispute_history.push(CorrectionDisputeEntry {
+        actor: agent_actor.trim().to_string(),
+        kind: "agent_agreement_non_authoritative".to_string(),
+        note: "Recorded agent endorsement telemetry only; authority tier unchanged.".to_string(),
+        recorded_at: now_iso(),
+    });
+    record.updated_at = now_iso();
+    save_correction_record(store, &record, "aptitude.correction.endorse")?;
+    Ok(record)
+}
+
+/// Explicitly promote a correction's authority tier with fail-closed authorization checks (#2045).
+///
+/// Rejects:
+/// - Promotion to `AuthorizedConvention` or `EnforceablePolicy` by unauthorized/agent callers.
+/// - Missing `approval_receipt_id`.
+/// - Agent attempts to mutate an already-bound `verifier_ref` (#2043 invariant).
+pub fn promote_correction_authority(
+    store: &Store,
+    id: &str,
+    target_tier: CorrectionAuthorityTier,
+    actor: &str,
+    is_authorized_human_or_policy: bool,
+    approval_receipt_id: Option<&str>,
+    verifier_ref: Option<&str>,
+) -> Result<CorrectionConventionRecord, error::DecapodError> {
+    let mut record = get_correction_convention(store, id)?.ok_or_else(|| {
+        error::DecapodError::ValidationError(format!("Correction convention '{id}' not found."))
+    })?;
+
+    if !matches!(record.lifecycle, CorrectionLifecycleState::Active) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "Cannot promote non-active correction '{id}'."
+        )));
+    }
+
+    if matches!(
+        target_tier,
+        CorrectionAuthorityTier::AuthorizedConvention | CorrectionAuthorityTier::EnforceablePolicy
+    ) {
+        if !is_authorized_human_or_policy {
+            return Err(error::DecapodError::ValidationError(
+                "Unauthorized authority promotion denied: agents and repeated endorsements cannot promote candidates to authorized conventions or enforceable policy."
+                    .into(),
+            ));
+        }
+        let receipt = approval_receipt_id.map(str::trim).unwrap_or("");
+        if receipt.is_empty() {
+            return Err(error::DecapodError::ValidationError(
+                "Authority promotion requires a non-empty approval_receipt_id.".into(),
+            ));
+        }
+        record.approval_receipt_id = Some(receipt.to_string());
+        record.approver_actor = Some(actor.trim().to_string());
+    }
+
+    if let Some(new_verifier) = verifier_ref.map(str::trim).filter(|s| !s.is_empty()) {
+        if !is_authorized_human_or_policy {
+            return Err(error::DecapodError::ValidationError(
+                "Agents must not bind or modify a governing verifier_ref (#2043/#2045).".into(),
+            ));
+        }
+        record.verifier_ref = Some(new_verifier.to_string());
+    }
+
+    record.authority_tier = target_tier;
+    record.dispute_history.push(CorrectionDisputeEntry {
+        actor: actor.trim().to_string(),
+        kind: "authority_promotion".to_string(),
+        note: format!("Promoted to {target_tier:?}."),
+        recorded_at: now_iso(),
+    });
+    record.updated_at = now_iso();
+    save_correction_record(store, &record, "aptitude.correction.promote")?;
+    Ok(record)
+}
+
+/// Revoke a correction/convention while preserving its full historical audit record.
+pub fn revoke_correction_convention(
+    store: &Store,
+    id: &str,
+    actor: &str,
+    reason: &str,
+) -> Result<CorrectionConventionRecord, error::DecapodError> {
+    let mut record = get_correction_convention(store, id)?.ok_or_else(|| {
+        error::DecapodError::ValidationError(format!("Correction convention '{id}' not found."))
+    })?;
+    let now = now_iso();
+    record.lifecycle = CorrectionLifecycleState::Revoked {
+        revoked_by: actor.trim().to_string(),
+        reason: reason.trim().to_string(),
+    };
+    record.dispute_history.push(CorrectionDisputeEntry {
+        actor: actor.trim().to_string(),
+        kind: "revocation".to_string(),
+        note: reason.trim().to_string(),
+        recorded_at: now.clone(),
+    });
+    record.updated_at = now;
+    save_correction_record(store, &record, "aptitude.correction.revoke")?;
+    Ok(record)
+}
+
+/// Retain positive and negative operational outcomes (defect avoidance vs false applicability).
+pub fn record_correction_outcome(
+    store: &Store,
+    id: &str,
+    avoided_recurrence: bool,
+    false_applicability: bool,
+    actor: &str,
+    note: Option<&str>,
+) -> Result<CorrectionConventionRecord, error::DecapodError> {
+    let mut record = get_correction_convention(store, id)?.ok_or_else(|| {
+        error::DecapodError::ValidationError(format!("Correction convention '{id}' not found."))
+    })?;
+    if avoided_recurrence {
+        record.avoided_recurrence_count = record.avoided_recurrence_count.saturating_add(1);
+    }
+    if false_applicability {
+        record.false_applicability_count = record.false_applicability_count.saturating_add(1);
+    }
+    record.dispute_history.push(CorrectionDisputeEntry {
+        actor: actor.trim().to_string(),
+        kind: if false_applicability {
+            "false_applicability".to_string()
+        } else {
+            "recurrence_avoided".to_string()
+        },
+        note: note
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("Outcome recorded.")
+            .to_string(),
+        recorded_at: now_iso(),
+    });
+    record.updated_at = now_iso();
+    save_correction_record(store, &record, "aptitude.correction.outcome")?;
+    Ok(record)
+}
+
+fn scope_matches(record: &CorrectionConventionRecord, query: &TaskConventionQuery) -> bool {
+    // 1. One-off task preference applies ONLY to its exact task_id in its own repo.
+    if record.authority_tier == CorrectionAuthorityTier::OneOffTaskPreference {
+        return record.repo_id == query.repo_id
+            && query.task_id.is_some()
+            && record.task_id == query.task_id;
+    }
+
+    // 2. Repository / org boundary:
+    //    - Same repo matches directly.
+    //    - Cross-repo inheritance requires: cross_repo_inheritable && Authorized/Enforceable && same org_id.
+    let repo_or_org_ok = if record.repo_id == query.repo_id {
+        true
+    } else {
+        record.cross_repo_inheritable
+            && matches!(
+                record.authority_tier,
+                CorrectionAuthorityTier::AuthorizedConvention
+                    | CorrectionAuthorityTier::EnforceablePolicy
+            )
+            && record.org_id.is_some()
+            && record.org_id == query.org_id
+    };
+    if !repo_or_org_ok {
+        return false;
+    }
+
+    // 3. Path-prefix scope (if declared, at least one target path must match a prefix).
+    if !record.path_prefixes.is_empty() {
+        let path_hit = query.target_paths.iter().any(|tp| {
+            let norm = tp.trim();
+            record.path_prefixes.iter().any(|prefix| {
+                norm == prefix
+                    || norm.starts_with(&format!("{prefix}/"))
+                    || norm.starts_with(prefix)
+            })
+        });
+        if !path_hit {
+            return false;
+        }
+    }
+
+    // 4. Task-tag scope (if declared, at least one query tag must match).
+    if !record.task_tags.is_empty() {
+        let tag_hit = query.task_tags.iter().any(|t| {
+            record
+                .task_tags
+                .iter()
+                .any(|rt| rt.eq_ignore_ascii_case(t.trim()))
+        });
+        if !tag_hit {
+            return false;
+        }
+    }
+
+    true
+}
+
+/// Resolve deterministic, host-parity task guidance with authority ranking,
+/// cross-repo org inheritance, repo-local override/revocation precedence, and conflict surfacing (#2045).
+pub fn resolve_task_conventions_for_host(
+    store: &Store,
+    query: &TaskConventionQuery,
+) -> Result<TaskConventionResolution, error::DecapodError> {
+    // Intentionally never branch on `query.host_name`: host parity guarantees Claude Code,
+    // Codex, and other supported hosts observe identical governed guidance for the same repo/task.
+    let _host_audit_label = query.host_name.trim();
+
+    let all_records = load_all_correction_records(store)?;
+
+    // Track repo-local active/revoked properties so repo-local revocations or overrides
+    // explicitly suppress inherited org-wide conventions on the same rejected_property.
+    let repo_local_overridden_props: std::collections::BTreeSet<String> = all_records
+        .iter()
+        .filter(|r| r.repo_id == query.repo_id)
+        .filter(|r| {
+            matches!(r.lifecycle, CorrectionLifecycleState::Revoked { .. })
+                || (matches!(r.lifecycle, CorrectionLifecycleState::Active)
+                    && matches!(
+                        r.authority_tier,
+                        CorrectionAuthorityTier::AuthorizedConvention
+                            | CorrectionAuthorityTier::EnforceablePolicy
+                    ))
+        })
+        .map(|r| r.rejected_property.to_ascii_lowercase())
+        .collect();
+
+    let mut matched: Vec<&CorrectionConventionRecord> = all_records
+        .iter()
+        .filter(|r| matches!(r.lifecycle, CorrectionLifecycleState::Active))
+        .filter(|r| {
+            query.include_candidates || r.authority_tier != CorrectionAuthorityTier::CandidateLesson
+        })
+        .filter(|r| scope_matches(r, query))
+        .filter(|r| {
+            // Repo-local override or revocation takes precedence over inherited org conventions.
+            if r.repo_id != query.repo_id
+                && repo_local_overridden_props.contains(&r.rejected_property.to_ascii_lowercase())
+            {
+                return false;
+            }
+            true
+        })
+        .collect();
+
+    // Deterministic ranking:
+    // 1. Authority tier (EnforceablePolicy -> AuthorizedConvention -> CandidateLesson -> OneOffTaskPreference)
+    // 2. Repo-local before org-inherited
+    // 3. Higher net effectiveness (avoided_recurrence_count - false_applicability_count)
+    // 4. Stable ID tiebreaker
+    matched.sort_by(|a, b| {
+        a.authority_tier
+            .cmp(&b.authority_tier)
+            .then_with(|| {
+                let a_local = a.repo_id != query.repo_id;
+                let b_local = b.repo_id != query.repo_id;
+                a_local.cmp(&b_local)
+            })
+            .then_with(|| {
+                let a_score =
+                    a.avoided_recurrence_count as i64 - a.false_applicability_count as i64;
+                let b_score =
+                    b.avoided_recurrence_count as i64 - b.false_applicability_count as i64;
+                b_score.cmp(&a_score)
+            })
+            .then_with(|| a.id.cmp(&b.id))
+    });
+
+    // Detect contradictory active guidance on the same rejected_property.
+    let mut by_prop: std::collections::BTreeMap<String, Vec<&CorrectionConventionRecord>> =
+        std::collections::BTreeMap::new();
+    for rec in &matched {
+        by_prop
+            .entry(rec.rejected_property.to_ascii_lowercase())
+            .or_default()
+            .push(*rec);
+    }
+    let mut conflicts = Vec::new();
+    for (_prop_key, group) in &by_prop {
+        if group.len() > 1 {
+            let distinct_instructions: std::collections::BTreeSet<String> = group
+                .iter()
+                .map(|r| r.proposed_correction.trim().to_ascii_lowercase())
+                .collect();
+            if distinct_instructions.len() > 1 {
+                conflicts.push(ConventionConflict {
+                    rejected_property: group[0].rejected_property.clone(),
+                    conflicting_ids: group.iter().map(|r| r.id.clone()).collect(),
+                    resolution_required_reason:
+                        "Multiple active conventions specify contradictory corrections for the same property; explicit authorized supersession or revocation is required."
+                            .to_string(),
+                });
+            }
+        }
+    }
+
+    // Strict context budget that NEVER silently omits mandatory `EnforceablePolicy` items.
+    let budget = query.budget_limit.max(1);
+    let mut selected = Vec::new();
+    let mut omitted_due_to_budget = 0usize;
+    let mut mandatory_overflow = false;
+
+    for rec in matched {
+        let is_mandatory = rec.authority_tier == CorrectionAuthorityTier::EnforceablePolicy;
+        if selected.len() < budget || is_mandatory {
+            if selected.len() >= budget && is_mandatory {
+                mandatory_overflow = true;
+            }
+            selected.push(ResolvedConventionItem {
+                id: rec.id.clone(),
+                authority_tier: rec.authority_tier,
+                inherited_from_org: rec.repo_id != query.repo_id,
+                rejected_property: rec.rejected_property.clone(),
+                proposed_correction: rec.proposed_correction.clone(),
+                stated_reason: rec.stated_reason.clone(),
+                recorded_by: rec.recorded_by.clone(),
+                origin_host: rec.origin_host.clone(),
+                approval_receipt_id: rec.approval_receipt_id.clone(),
+                verifier_ref: rec.verifier_ref.clone(),
+                cited_sources: rec.cited_sources.clone(),
+                avoided_recurrence_count: rec.avoided_recurrence_count,
+                false_applicability_count: rec.false_applicability_count,
+                grants_execution_permission: false,
+            });
+        } else {
+            omitted_due_to_budget += 1;
+        }
+    }
+
+    Ok(TaskConventionResolution {
+        host_parity_invariant: true,
+        grants_execution_permission: false,
+        repo_id: query.repo_id.clone(),
+        items: selected,
+        omitted_due_to_budget,
+        mandatory_overflow,
+        conflict_resolution_required: !conflicts.is_empty(),
+        conflicts,
+    })
+}
+
+#[cfg(test)]
+mod correction_convention_tests {
+    use super::*;
+    use crate::core::store::StoreKind;
+
+    fn test_store() -> (tempfile::TempDir, Store) {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let root = tmp.path().to_path_buf();
+        initialize_aptitude_db(&root).expect("init aptitude db");
+        (
+            tmp,
+            Store {
+                kind: StoreKind::Repo,
+                root,
+            },
+        )
+    }
+
+    #[test]
+    fn cold_session_second_host_parity_and_non_promotion_of_agent_agreement_2045() {
+        let (_tmp, store) = test_store();
+
+        // 1. Record a candidate correction from a Claude Code rejection.
+        let cand = record_correction_convention(
+            &store,
+            CorrectionConventionInput {
+                rejected_property: "unbounded_sql_query".into(),
+                proposed_correction: "Always bind LIMIT on read-only projection queries".into(),
+                stated_reason: "Unbounded scans caused timeout regressions".into(),
+                authority_tier: CorrectionAuthorityTier::CandidateLesson,
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-decapod".into(),
+                path_prefixes: vec!["src/decapod/core".into()],
+                task_tags: vec!["observability".into()],
+                task_id: Some("task-1".into()),
+                cross_repo_inheritable: false,
+                recorded_by: "eng-alice".into(),
+                origin_host: "claude-code".into(),
+                cited_sources: vec!["src/decapod/core/observability_projections".into()],
+                supersedes_id: None,
+                verifier_ref: None,
+                approval_receipt_id: None,
+                approver_actor: None,
+            },
+        )
+        .expect("record candidate");
+
+        // 2. Repeated agent agreement MUST NOT promote the candidate!
+        for i in 0..5 {
+            let after = record_agent_agreement(&store, &cand.id, &format!("agent-{i}"))
+                .expect("record endorsement");
+            assert_eq!(
+                after.authority_tier,
+                CorrectionAuthorityTier::CandidateLesson
+            );
+            assert_eq!(after.agent_endorsement_count, i + 1);
+        }
+
+        // Unauthorized agent promotion fails closed.
+        assert!(
+            promote_correction_authority(
+                &store,
+                &cand.id,
+                CorrectionAuthorityTier::AuthorizedConvention,
+                "agent-0",
+                false,
+                Some("fake-receipt"),
+                Some("tests/observability_projections.rs"),
+            )
+            .is_err()
+        );
+
+        // Authorized human/policy promotion binds approval receipt + existing verifier ref.
+        let promoted = promote_correction_authority(
+            &store,
+            &cand.id,
+            CorrectionAuthorityTier::EnforceablePolicy,
+            "eng-alice",
+            true,
+            Some("receipt-2045-01"),
+            Some("tests/observability_projections.rs"),
+        )
+        .expect("authorized promotion");
+        assert_eq!(
+            promoted.authority_tier,
+            CorrectionAuthorityTier::EnforceablePolicy
+        );
+        assert_eq!(
+            promoted.verifier_ref.as_deref(),
+            Some("tests/observability_projections.rs")
+        );
+
+        // Agent cannot alter the bound verifier_ref (#2043).
+        assert!(
+            promote_correction_authority(
+                &store,
+                &cand.id,
+                CorrectionAuthorityTier::EnforceablePolicy,
+                "agent-rogue",
+                false,
+                Some("receipt-2045-01"),
+                Some("noop_verifier"),
+            )
+            .is_err()
+        );
+
+        // Cold-session second host ("codex") gets exact parity with "claude-code".
+        let q_claude = TaskConventionQuery {
+            host_name: "claude-code".into(),
+            org_id: Some("org-decapod".into()),
+            repo_id: "repo-decapod".into(),
+            task_id: Some("task-later".into()),
+            target_paths: vec!["src/decapod/core/observability_projections/snapshot.rs".into()],
+            task_tags: vec!["observability".into()],
+            include_candidates: false,
+            budget_limit: 4,
+        };
+        let mut q_codex = q_claude.clone();
+        q_codex.host_name = "codex".into();
+
+        let res_claude =
+            resolve_task_conventions_for_host(&store, &q_claude).expect("claude resolve");
+        let res_codex = resolve_task_conventions_for_host(&store, &q_codex).expect("codex resolve");
+        assert_eq!(res_claude, res_codex);
+        assert_eq!(res_codex.items.len(), 1);
+        assert!(!res_codex.grants_execution_permission);
+        assert!(!res_codex.items[0].grants_execution_permission);
+
+        // Unrelated task path/tag is completely unaffected.
+        let q_unrelated = TaskConventionQuery {
+            host_name: "codex".into(),
+            org_id: Some("org-decapod".into()),
+            repo_id: "repo-decapod".into(),
+            task_id: Some("task-unrelated".into()),
+            target_paths: vec!["docs/book/README.md".into()],
+            task_tags: vec!["docs".into()],
+            include_candidates: true,
+            budget_limit: 4,
+        };
+        let res_unrelated =
+            resolve_task_conventions_for_host(&store, &q_unrelated).expect("unrelated resolve");
+        assert!(res_unrelated.items.is_empty());
+    }
+
+    #[test]
+    fn supersession_one_off_isolation_cross_repo_org_and_conflict_resolution_2045() {
+        let (_tmp, store) = test_store();
+
+        // One-off task preference stays isolated to its task.
+        let _one_off = record_correction_convention(
+            &store,
+            CorrectionConventionInput {
+                rejected_property: "verbose_log_level".into(),
+                proposed_correction: "Use trace logs for this debugging task only".into(),
+                stated_reason: "Local debugging preference".into(),
+                authority_tier: CorrectionAuthorityTier::OneOffTaskPreference,
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-a".into(),
+                path_prefixes: vec![],
+                task_tags: vec![],
+                task_id: Some("task-only-a".into()),
+                cross_repo_inheritable: false,
+                recorded_by: "eng-bob".into(),
+                origin_host: "claude-code".into(),
+                cited_sources: vec![],
+                supersedes_id: None,
+                verifier_ref: None,
+                approval_receipt_id: None,
+                approver_actor: None,
+            },
+        )
+        .expect("record one-off");
+
+        let other_task = resolve_task_conventions_for_host(
+            &store,
+            &TaskConventionQuery {
+                host_name: "codex".into(),
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-a".into(),
+                task_id: Some("task-other".into()),
+                target_paths: vec![],
+                task_tags: vec![],
+                include_candidates: true,
+                budget_limit: 8,
+            },
+        )
+        .expect("resolve other task");
+        assert!(other_task.items.is_empty());
+
+        // Authorized org convention inherited by same-org repo-b, NOT by other-org repo-c.
+        let org_rule = record_correction_convention(
+            &store,
+            CorrectionConventionInput {
+                rejected_property: "force_push".into(),
+                proposed_correction: "Never force-push shared release branches".into(),
+                stated_reason: "Protects audit history".into(),
+                authority_tier: CorrectionAuthorityTier::AuthorizedConvention,
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-a".into(),
+                path_prefixes: vec![],
+                task_tags: vec!["release".into()],
+                task_id: None,
+                cross_repo_inheritable: true,
+                recorded_by: "eng-alice".into(),
+                origin_host: "claude-code".into(),
+                cited_sources: vec!["AGENTS.md".into()],
+                supersedes_id: None,
+                verifier_ref: None,
+                approval_receipt_id: Some("receipt-org-1".into()),
+                approver_actor: Some("eng-alice".into()),
+            },
+        )
+        .expect("record org rule");
+
+        let same_org = resolve_task_conventions_for_host(
+            &store,
+            &TaskConventionQuery {
+                host_name: "codex".into(),
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-b".into(),
+                task_id: None,
+                target_paths: vec![],
+                task_tags: vec!["release".into()],
+                include_candidates: false,
+                budget_limit: 4,
+            },
+        )
+        .expect("same org");
+        assert_eq!(same_org.items.len(), 1);
+        assert!(same_org.items[0].inherited_from_org);
+
+        let cross_org = resolve_task_conventions_for_host(
+            &store,
+            &TaskConventionQuery {
+                host_name: "codex".into(),
+                org_id: Some("org-external".into()),
+                repo_id: "repo-c".into(),
+                task_id: None,
+                target_paths: vec![],
+                task_tags: vec!["release".into()],
+                include_candidates: false,
+                budget_limit: 4,
+            },
+        )
+        .expect("cross org");
+        assert!(cross_org.items.is_empty());
+
+        // Supersession keeps old rule historical and serves only the replacement.
+        let replacement = record_correction_convention(
+            &store,
+            CorrectionConventionInput {
+                rejected_property: "force_push".into(),
+                proposed_correction: "Reconcile fast-forward only; never force-push any branch"
+                    .into(),
+                stated_reason: "Tightened across all branches".into(),
+                authority_tier: CorrectionAuthorityTier::AuthorizedConvention,
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-a".into(),
+                path_prefixes: vec![],
+                task_tags: vec!["release".into()],
+                task_id: None,
+                cross_repo_inheritable: true,
+                recorded_by: "eng-alice".into(),
+                origin_host: "codex".into(),
+                cited_sources: vec!["AGENTS.md".into()],
+                supersedes_id: Some(org_rule.id.clone()),
+                verifier_ref: None,
+                approval_receipt_id: Some("receipt-org-2".into()),
+                approver_actor: Some("eng-alice".into()),
+            },
+        )
+        .expect("supersede rule");
+        let old_hist = get_correction_convention(&store, &org_rule.id)
+            .expect("load hist")
+            .expect("exists");
+        assert!(matches!(
+            old_hist.lifecycle,
+            CorrectionLifecycleState::Superseded { .. }
+        ));
+
+        // Contradictory active rule triggers explicit conflict flag rather than silent drop.
+        let _conflict_rule = record_correction_convention(
+            &store,
+            CorrectionConventionInput {
+                rejected_property: "force_push".into(),
+                proposed_correction: "Allow force-push on scratch branches".into(),
+                stated_reason: "Conflicting team proposal".into(),
+                authority_tier: CorrectionAuthorityTier::AuthorizedConvention,
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-a".into(),
+                path_prefixes: vec![],
+                task_tags: vec!["release".into()],
+                task_id: None,
+                cross_repo_inheritable: true,
+                recorded_by: "eng-bob".into(),
+                origin_host: "claude-code".into(),
+                cited_sources: vec![],
+                supersedes_id: None,
+                verifier_ref: None,
+                approval_receipt_id: Some("receipt-org-3".into()),
+                approver_actor: Some("eng-bob".into()),
+            },
+        )
+        .expect("conflict rule");
+
+        let res_conflict = resolve_task_conventions_for_host(
+            &store,
+            &TaskConventionQuery {
+                host_name: "codex".into(),
+                org_id: Some("org-decapod".into()),
+                repo_id: "repo-a".into(),
+                task_id: None,
+                target_paths: vec![],
+                task_tags: vec!["release".into()],
+                include_candidates: false,
+                budget_limit: 8,
+            },
+        )
+        .expect("resolve conflict");
+        assert!(res_conflict.conflict_resolution_required);
+        assert_eq!(res_conflict.conflicts.len(), 1);
+
+        // Retain negative outcome (false applicability) alongside positive avoidance.
+        let tracked = record_correction_outcome(
+            &store,
+            &replacement.id,
+            true,
+            true,
+            "eng-alice",
+            Some("Avoided 1 bad push, 1 false trigger on local squash"),
+        )
+        .expect("record outcomes");
+        assert_eq!(tracked.avoided_recurrence_count, 1);
+        assert_eq!(tracked.false_applicability_count, 1);
+
+        // Revocation removes rule from active resolution while retaining history.
+        let revoked = revoke_correction_convention(
+            &store,
+            &replacement.id,
+            "eng-alice",
+            "Superseded by repository ruleset",
+        )
+        .expect("revoke");
+        assert!(matches!(
+            revoked.lifecycle,
+            CorrectionLifecycleState::Revoked { .. }
+        ));
+    }
+}
