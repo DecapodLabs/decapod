@@ -1475,6 +1475,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-pr2409-gov-final-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (#2400)",
+      "input_digest": "sha256:1db10152944d277f6d3eaf16445ea4acc90f22f437bd0a3f779565c80e49932a",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1518,33 +1526,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2400 embedded constitution lookup routing and qualification suite.",
-          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
-          "spec_material_hash": "2876663714b295559b7e92f2738016599b9eca2765fc64b3aa029c62d83433c2"
+          "reason": "Updated ARCHITECTURE.md with #2400 embedded constitution lookup and doctrine fixtures alongside reconciled origin/master.",
+          "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
+          "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
+          "spec_material_hash": "57a07411e6baccba701b3e3497ff2731ce46433a4910a4d9f5926d3babea9932"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or schema interface contracts changed; lookup keys stay within existing constitution schema bounds.",
-          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
+          "reason": "No CLI, RPC, or schema interface contracts changed (#2400).",
+          "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
+          "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational runbooks or deployment behavior changed.",
-          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
+          "reason": "No operational runbooks or deployment behavior changed (#2400).",
+          "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
+          "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security or authority boundaries changed; advisory doctrine nodes remain strictly non-binding.",
-          "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
+          "reason": "No security or authority boundaries changed (#2400).",
+          "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
+          "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1556,7 +1564,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797243212Z"
+      "updated_at": "1797268524Z"
     },
     "trajectory": {
       "active_boundaries": [
