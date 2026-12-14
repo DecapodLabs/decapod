@@ -1551,6 +1551,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-2393-v2-specs-refresh",
+      "summary": "Refresh managed specs projections for #2393",
+      "input_digest": "sha256:618971b97981ab4da8826589b55b5b36f0cefcc3a4a4eeaf0d81c40ed68f1878",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
