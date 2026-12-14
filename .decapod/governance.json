@@ -1417,6 +1417,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2053-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2053",
+      "input_digest": "sha256:3279a61b8e033c92cf341ccf976f53b62995977d32024554f957bafd18c854c3",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1444,18 +1452,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add material delegated decision accounting with provenance classes, alternatives, falsifiers, bounded reversible scope, and supersession lineage on plugins/decide.rs (#2053)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented material delegated decision accounting, provenance separation, bounded reversible scope checks, and handoff supersession in ARCHITECTURE.md (#2053).",
+          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
+          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "spec_material_hash": "fd8c70652ac8b7f08f04011a5d1620d3585841803cc29a50c121a8dec79af844"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Adds additive Rust library APIs on plugins::decide without changing CLI/RPC wire contracts or SQLite schema (#2053).",
+          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
+          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reuses existing Local SQLite decisions table with zero new operational infrastructure (#2053).",
+          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
+          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Fails closed on out-of-scope deviations, cross-session supersession, and auto-authorized followups; trust boundaries preserved (#2053).",
+          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
+          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add material delegated decision accounting with provenance classes, alternatives, falsifiers, bounded reversible scope, and supersession lineage on plugins/decide.rs (#2053)",
       "todo_ids": [
         "feat_01m9t7x5dftwqehc"
       ],
-      "updated_at": "1797250958Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797251085Z"
     },
     "trajectory": {
       "active_boundaries": [
