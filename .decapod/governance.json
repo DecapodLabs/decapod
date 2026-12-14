@@ -1474,6 +1474,14 @@
       "proof_refs": [
         "tests/unit/plugins/verify_historical_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2390-specs-refresh-3",
+      "summary": "Refresh managed specs projections after #2390 test helper fix",
+      "input_digest": "sha256:458c26d6904d353b01f69879ebe8a2760820c5f784075c21d25adc6c695bcb1e",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
