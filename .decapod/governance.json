@@ -1498,6 +1498,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2394-v2-governance-final-2",
+      "summary": "Re-bind canonical spec reviews after #2394 test helper fix",
+      "input_digest": "sha256:513eafbc0296e9779e8ba3a7472c9fe99e65f7f7d83470f30320f9c915b57da1",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1541,33 +1549,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented source-led provenance tracing in ARCHITECTURE.md (#2394).",
-          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
-          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "reason": "Re-bound ARCHITECTURE.md after #2394 test helper fix.",
+          "reviewed_code_fingerprint": "933c4d479e9bacfd5803cb7827840a540a854389a315482093cd5725bb413192",
+          "reviewed_diff_fingerprint": "c1df03b3394ebfd61314e00e0b48876ba6e9bd014567bd547c0be83a9a24b6f5",
           "spec_material_hash": "33f9b601e40b32c98d2d6292ea5eeac9c23a8ae5b20f8bfded9345b944b2f06f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented observe.evidence_ref source_trace parameters and projection schema in INTERFACES.md (#2394).",
-          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
-          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "reason": "Re-bound INTERFACES.md after #2394 test helper fix.",
+          "reviewed_code_fingerprint": "933c4d479e9bacfd5803cb7827840a540a854389a315482093cd5725bb413192",
+          "reviewed_diff_fingerprint": "c1df03b3394ebfd61314e00e0b48876ba6e9bd014567bd547c0be83a9a24b6f5",
           "spec_material_hash": "74886d8484d63197e44497dad666c690042a6071217335682da9ac9a8c09cf3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational workflow or CI gate changes (#2394).",
-          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
-          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "reason": "Read-only observation path; no operational mutation changes (#2394).",
+          "reviewed_code_fingerprint": "933c4d479e9bacfd5803cb7827840a540a854389a315482093cd5725bb413192",
+          "reviewed_diff_fingerprint": "c1df03b3394ebfd61314e00e0b48876ba6e9bd014567bd547c0be83a9a24b6f5",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Enforces read-only non-disclosure, secret-path denial, and fail-closed redaction (#2394).",
-          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
-          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
+          "reason": "All read-only, secret-path denial, and redaction invariants preserved (#2394).",
+          "reviewed_code_fingerprint": "933c4d479e9bacfd5803cb7827840a540a854389a315482093cd5725bb413192",
+          "reviewed_diff_fingerprint": "c1df03b3394ebfd61314e00e0b48876ba6e9bd014567bd547c0be83a9a24b6f5",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1579,7 +1587,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797256818Z"
+      "updated_at": "1797267046Z"
     },
     "trajectory": {
       "active_boundaries": [
