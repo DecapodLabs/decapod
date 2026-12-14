@@ -1415,6 +1415,14 @@
       "proof_refs": [
         "tests/unit/core/task_journal_historical_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2390-v2-verify-tests",
+      "summary": "test(verify): cover same-owner reclaim historical completion with complete_prepared_task_for_test (#2390)",
+      "input_digest": "sha256:c341e24ea72adb8ac5e01389be09629778a82bc6a99b89d5194825c3b31a2b68",
+      "proof_refs": [
+        "tests/unit/plugins/verify_historical_tests.rs"
+      ]
     }
   ],
   "intents": {
