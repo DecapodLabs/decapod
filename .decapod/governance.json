@@ -1514,6 +1514,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-specs-refresh-issue-2394-a4cc20a35",
+      "summary": "Refresh managed specs projections after reconciling origin/master (a4cc20a35) into issue-2394",
+      "input_digest": "sha256:bccee00dc42af5e439d02d39969d99531a75ba951b34dd9c541b7e7ae36c62e7",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
