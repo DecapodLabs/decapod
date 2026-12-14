@@ -12,6 +12,27 @@ use crate::core::trajectory::{
 use crate::plan_governance::{GovernedPlan, SpecReview};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Read-only preflight for merging `.decapod/governance.json` between two
+/// immutable Git commits (`head` and `merge_head`) without writing to disk or
+/// requiring an active `MERGE_HEAD`.
+pub(crate) fn preview_reconcile_merge(
+    root: &Path,
+    head: &str,
+    merge_head: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    crate::core::entrypoint_integrity::ensure_ungrafted(root)
+        .map_err(|error| invalid(format!("GOVERNANCE_GIT_PROOF_UNAVAILABLE: {error}")))?;
+    let head = immutable_archive_git(
+        root,
+        &["rev-parse", "--verify", &format!("{head}^{{commit}}")],
+    )?;
+    let merge_head = immutable_archive_git(
+        root,
+        &["rev-parse", "--verify", &format!("{merge_head}^{{commit}}")],
+    )?;
+    compute_reconciled_merge(root, &head, &merge_head)
+}
+
 /// Reconcile an in-progress Git merge of `.decapod/governance.json` from
 /// immutable parent commits (`HEAD` and `MERGE_HEAD`).
 pub fn reconcile_merge(root: &Path) -> Result<GovernanceDocument, DecapodError> {
@@ -27,55 +48,64 @@ pub fn reconcile_merge(root: &Path) -> Result<GovernanceDocument, DecapodError> 
             })?;
         let head = immutable_archive_git(root, &["rev-parse", "--verify", "HEAD^{commit}"])?;
 
-        let ours_doc = committed_governance(root, &head)?;
-        let theirs_doc = committed_governance(root, &merge_head)?;
-        let base_doc = resolve_merge_base_governance(root, &head, &merge_head)?;
-
-        let mut reconciled = match (ours_doc, theirs_doc, base_doc) {
-            (None, None, _) => {
-                return Err(invalid(
-                    "GOVERNANCE_MERGE_NO_DOCUMENT: neither HEAD nor MERGE_HEAD contains a governance document",
-                ));
-            }
-            (Some(ours), None, Some(_)) => {
-                if ours.change.is_some() {
-                    return Err(invalid(
-                        "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: incoming merge deleted tracked governance while active workstream exists",
-                    ));
-                }
-                ours
-            }
-            (Some(ours), None, None) => ours,
-            (None, Some(_), Some(_)) => {
-                return Err(invalid(
-                    "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch deleted tracked governance while incoming branch retains it",
-                ));
-            }
-            (None, Some(mut theirs), None) => {
-                if theirs.change.is_some()
-                    && !is_accepted_on_target(
-                        root,
-                        &merge_head,
-                        theirs.change.as_ref().map(|c| c.target_base.as_str()),
-                    )
-                {
-                    return Err(invalid(
-                        "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch has no governance record while incoming branch carries an unaccepted workstream",
-                    ));
-                }
-                theirs.sections.remove("validation");
-                theirs
-            }
-            (Some(ours), Some(theirs), base) => {
-                reconcile_pair(root, &head, &merge_head, ours, theirs, base)?
-            }
-        };
-
-        prune_epochs(&mut reconciled)?;
-        validate_document(&reconciled)?;
+        let reconciled = compute_reconciled_merge(root, &head, &merge_head)?;
         save(root, &reconciled)?;
         Ok(reconciled)
     })
+}
+
+fn compute_reconciled_merge(
+    root: &Path,
+    head: &str,
+    merge_head: &str,
+) -> Result<GovernanceDocument, DecapodError> {
+    let ours_doc = committed_governance(root, head)?;
+    let theirs_doc = committed_governance(root, merge_head)?;
+    let base_doc = resolve_merge_base_governance(root, head, merge_head)?;
+
+    let mut reconciled = match (ours_doc, theirs_doc, base_doc) {
+        (None, None, _) => {
+            return Err(invalid(
+                "GOVERNANCE_MERGE_NO_DOCUMENT: neither HEAD nor MERGE_HEAD contains a governance document",
+            ));
+        }
+        (Some(ours), None, Some(_)) => {
+            if ours.change.is_some() {
+                return Err(invalid(
+                    "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: incoming merge deleted tracked governance while active workstream exists",
+                ));
+            }
+            ours
+        }
+        (Some(ours), None, None) => ours,
+        (None, Some(_), Some(_)) => {
+            return Err(invalid(
+                "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch deleted tracked governance while incoming branch retains it",
+            ));
+        }
+        (None, Some(mut theirs), None) => {
+            if theirs.change.is_some()
+                && !is_accepted_on_target(
+                    root,
+                    merge_head,
+                    theirs.change.as_ref().map(|c| c.target_base.as_str()),
+                )
+            {
+                return Err(invalid(
+                    "GOVERNANCE_MERGE_AUTHORITY_CONFLICT: active branch has no governance record while incoming branch carries an unaccepted workstream",
+                ));
+            }
+            theirs.sections.remove("validation");
+            theirs
+        }
+        (Some(ours), Some(theirs), base) => {
+            reconcile_pair(root, head, merge_head, ours, theirs, base)?
+        }
+    };
+
+    prune_epochs(&mut reconciled)?;
+    validate_document(&reconciled)?;
+    Ok(reconciled)
 }
 
 fn committed_governance(
@@ -489,6 +519,18 @@ impl PartialEq for ActiveClaim {
             && self.falsifier == other.falsifier
             && self.status == other.status
             && self.proof_refs == other.proof_refs
+            && self.accepted_user_outcome == other.accepted_user_outcome
+            && self.derived_duties == other.derived_duties
+            && self.candidate_interpretation == other.candidate_interpretation
+            && self.acceptance_criteria == other.acceptance_criteria
+            && self.criterion_authority == other.criterion_authority
+            && self.criterion_version == other.criterion_version
+            && self.admissible_falsifiers == other.admissible_falsifiers
+            && self.evidence_producer == other.evidence_producer
+            && self.candidate_revision == other.candidate_revision
+            && self.criteria_revisions == other.criteria_revisions
+            && self.challenges == other.challenges
+            && self.corrections == other.corrections
     }
 }
 
@@ -788,6 +830,32 @@ fn merge_plan_section(
                 derived_duties,
                 delivery_endpoint,
                 delivery_phase,
+                defect_dispositions: merge_keyed_vec_3way(
+                    b_ref.map(|p| p.defect_dispositions.as_slice()),
+                    &o.defect_dispositions,
+                    &t.defect_dispositions,
+                    |d| d.defect_id.as_str(),
+                    "plan.defect_dispositions",
+                )?,
+                accepted_user_outcome: merge_option_3way(
+                    b_ref.and_then(|p| p.accepted_user_outcome.as_ref()),
+                    o.accepted_user_outcome.as_ref(),
+                    t.accepted_user_outcome.as_ref(),
+                    "plan.accepted_user_outcome",
+                )?,
+                candidate_interpretation: merge_option_3way(
+                    b_ref.and_then(|p| p.candidate_interpretation.as_ref()),
+                    o.candidate_interpretation.as_ref(),
+                    t.candidate_interpretation.as_ref(),
+                    "plan.candidate_interpretation",
+                )?,
+                acceptance_criteria: merge_keyed_vec_3way(
+                    b_ref.map(|p| p.acceptance_criteria.as_slice()),
+                    &o.acceptance_criteria,
+                    &t.acceptance_criteria,
+                    |c| c.criterion_id.as_str(),
+                    "plan.acceptance_criteria",
+                )?,
             };
             serde_json::to_value(merged)
                 .map(Some)
@@ -983,6 +1051,27 @@ fn merge_trajectory_section(
                 artifact_hash: String::new(),
                 custody,
                 execution_checkpoints,
+                defect_dispositions: merge_keyed_vec_3way(
+                    b_ref.map(|x| x.defect_dispositions.as_slice()),
+                    &o.defect_dispositions,
+                    &t.defect_dispositions,
+                    |d| d.defect_id.as_str(),
+                    "trajectory.defect_dispositions",
+                )?,
+                dependent_proofs: merge_keyed_vec_3way(
+                    b_ref.map(|x| x.dependent_proofs.as_slice()),
+                    &o.dependent_proofs,
+                    &t.dependent_proofs,
+                    |p| p.proof_id.as_str(),
+                    "trajectory.dependent_proofs",
+                )?,
+                check_disclosures: merge_keyed_vec_3way(
+                    b_ref.map(|x| x.check_disclosures.as_slice()),
+                    &o.check_disclosures,
+                    &t.check_disclosures,
+                    |d| d.check_name.as_str(),
+                    "trajectory.check_disclosures",
+                )?,
             };
 
             validate_loops(&merged)?;
@@ -995,6 +1084,56 @@ fn merge_trajectory_section(
                 .map_err(|e| invalid(e.to_string()))
         }
     }
+}
+
+fn merge_keyed_vec_3way<T, F>(
+    base: Option<&[T]>,
+    ours: &[T],
+    theirs: &[T],
+    key_fn: F,
+    label: &str,
+) -> Result<Vec<T>, DecapodError>
+where
+    T: Clone + PartialEq,
+    F: Fn(&T) -> &str,
+{
+    let base_map: BTreeMap<&str, &T> = base
+        .unwrap_or(&[])
+        .iter()
+        .map(|item| (key_fn(item), item))
+        .collect();
+    let ours_map: BTreeMap<&str, &T> = ours.iter().map(|item| (key_fn(item), item)).collect();
+    let theirs_map: BTreeMap<&str, &T> = theirs.iter().map(|item| (key_fn(item), item)).collect();
+    let mut keys = BTreeSet::new();
+    keys.extend(base_map.keys().copied());
+    keys.extend(ours_map.keys().copied());
+    keys.extend(theirs_map.keys().copied());
+
+    let mut out = Vec::new();
+    for key in keys {
+        let b = base_map.get(key).copied();
+        let o = ours_map.get(key).copied();
+        let t = theirs_map.get(key).copied();
+        let chosen = match (b, o, t) {
+            (_, Some(ov), Some(tv)) if ov == tv => Some(ov.clone()),
+            (Some(bv), Some(ov), Some(tv)) if ov == bv => Some(tv.clone()),
+            (Some(bv), Some(ov), Some(tv)) if tv == bv => Some(ov.clone()),
+            (None, Some(ov), None) => Some(ov.clone()),
+            (None, None, Some(tv)) => Some(tv.clone()),
+            (Some(bv), Some(ov), None) if ov == bv => None,
+            (Some(bv), None, Some(tv)) if tv == bv => None,
+            (Some(_), None, None) => None,
+            _ => {
+                return Err(invalid(format!(
+                    "GOVERNANCE_MERGE_CONFLICT: divergent updates to {label}[{key}] require explicit reconciliation"
+                )));
+            }
+        };
+        if let Some(item) = chosen {
+            out.push(item);
+        }
+    }
+    Ok(out)
 }
 
 fn merge_checks(

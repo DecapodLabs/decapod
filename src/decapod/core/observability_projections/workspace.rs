@@ -7,11 +7,16 @@ use crate::core::fleet_coord::{
     ActiveClaimView, CapacityPressure, LeaseLifecycle, LeaseState, detect_fleet_overlaps,
 };
 use crate::core::governance_document::{self, GOVERNANCE_PATH};
+use crate::core::observability_projections::qualification::{
+    AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, TotalsSemantics,
+    build_bounded_coverage, build_endpoint_semantics, resolve_and_validate_backend_profile,
+    validate_requested_schema_version,
+};
 use crate::core::observability_projections::snapshot::{
     DEFAULT_MAX_ANCHOR_BYTES, DEFAULT_MAX_INVENTORY_FILES, LiveWorkspaceInventory,
     OBSERVE_SCHEMA_VERSION, ObservationSnapshot, SourceAnchor, TaskRecordView,
-    capture_observation_with, enumerate_live_workspace_inventory, read_source_anchor,
-    read_tasks_readonly,
+    capture_observation_with, enumerate_live_workspace_inventory, is_cloud_backend,
+    read_source_anchor, read_tasks_readonly_for_backend,
 };
 use crate::core::observability_projections::specs::{
     IntentLineageProjection, ReceiptIntegrityProjection, extract_intent_lineage,
@@ -42,6 +47,10 @@ pub struct WorkspaceProjectionQuery {
     pub end_line: usize,
     #[serde(default = "default_max_anchor_bytes")]
     pub max_anchor_bytes: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_schema_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backend_profile: Option<String>,
 }
 
 impl Default for WorkspaceProjectionQuery {
@@ -53,6 +62,8 @@ impl Default for WorkspaceProjectionQuery {
             start_line: 1,
             end_line: 0,
             max_anchor_bytes: default_max_anchor_bytes(),
+            expected_schema_version: None,
+            backend_profile: None,
         }
     }
 }
@@ -307,6 +318,10 @@ pub struct WorkspaceObservationProjection {
     pub schema_version: String,
     pub read_only: bool,
     pub authoritative: bool,
+    #[serde(default)]
+    pub endpoint_semantics: EndpointSemantics,
+    #[serde(default)]
+    pub coverage: BoundedCoverage,
     pub snapshot: ObservationSnapshot,
     pub fleet_summary: FleetObservabilitySummary,
     pub workunits: Vec<WorkunitStatusProjection>,
@@ -323,11 +338,14 @@ pub fn project_workspace_observation(
     repo_root: &Path,
     query: &WorkspaceProjectionQuery,
 ) -> Result<WorkspaceObservationProjection, DecapodError> {
+    validate_requested_schema_version(query.expected_schema_version.as_deref())?;
+    resolve_and_validate_backend_profile(repo_root, query.backend_profile.as_deref())?;
+    let is_cloud = is_cloud_backend(repo_root);
     let now_ts = time::now_epoch_z();
     let (snapshot, inner) = capture_observation_with(repo_root, |root, data_root| {
         let doc = governance_document::load(root).ok().flatten();
         let traj = trajectory::load_trajectory_cookie(root).ok().flatten();
-        let tasks = read_tasks_readonly(data_root, 256);
+        let tasks = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
         let worktrees = project_worktrees_read_only(
             root,
             &WorktreeProjectionQuery {
@@ -626,10 +644,42 @@ pub fn project_workspace_observation(
         unresolved_claims_count,
     };
 
+    let endpoint_semantics = build_endpoint_semantics(
+        &snapshot,
+        "observe.workspace",
+        "workspace_observation",
+        snapshot
+            .worktree
+            .branch
+            .as_deref()
+            .or(snapshot.worktree.head_commit.as_deref())
+            .unwrap_or("worktree"),
+        "decapod::core::workspace + fleet_coord + git",
+        AuthorityEvidenceClass::RecordedObservation,
+    );
+    let coverage = build_bounded_coverage(
+        &snapshot,
+        "workspace_inventory",
+        inventory.returned_count,
+        if inventory.truncated {
+            None
+        } else {
+            Some(inventory.total_observed)
+        },
+        if inventory.truncated {
+            TotalsSemantics::Capped
+        } else {
+            TotalsSemantics::Exact
+        },
+        inventory.has_more,
+    );
+
     Ok(WorkspaceObservationProjection {
         schema_version: OBSERVE_SCHEMA_VERSION.to_string(),
         read_only: true,
         authoritative: false,
+        endpoint_semantics,
+        coverage,
         snapshot,
         fleet_summary,
         workunits,

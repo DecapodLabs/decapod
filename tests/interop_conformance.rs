@@ -567,6 +567,14 @@ fn read_only_dispatch_probes() -> Vec<(&'static str, Value)> {
             "context.capsule.query",
             json!({"topic": "interop", "scope": "core"}),
         ),
+        (
+            "context.evidence.query",
+            json!({
+                "schema_version": "decapod.evidence-query-plan.v1",
+                "target": "knowledge",
+                "scope": "repo"
+            }),
+        ),
         ("context.bindings", json!({})),
         ("constitution.get", json!({"section": "core/DECAPOD"})),
         ("schema.get", json!({"entity": "todo"})),

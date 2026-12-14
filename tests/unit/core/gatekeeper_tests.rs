@@ -1038,3 +1038,156 @@ fn unresolved_manifest_links_do_not_become_absent_evidence() {
         .unwrap()
     ));
 }
+
+#[test]
+fn qualified_gatekeeper_reuses_controls_and_rejects_misconfigured_root_and_incomplete_scope() {
+    let tmp = tempdir().unwrap();
+    let cache = tmp.path().join("qual-cache.json");
+    std::fs::write(tmp.path().join("clean.rs"), "pub fn ok() -> u32 { 1 }\n").unwrap();
+    std::fs::write(tmp.path().join("binary.bin"), [0xff, 0xfe, 0x00]).unwrap();
+    let config = GatekeeperConfig::default();
+    let binding = CandidateBinding {
+        repository: "DecapodLabs/decapod".to_string(),
+        base_revision: "a".repeat(40),
+        head_revision: "b".repeat(40),
+        tree_digest: "sha256:tree1".to_string(),
+        configuration_digest: "sha256:cfg1".to_string(),
+    };
+
+    // First clean run qualifies fresh controls.
+    let first = run_gatekeeper_qualified(
+        tmp.path(),
+        &[PathBuf::from("clean.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache),
+        false,
+    )
+    .unwrap();
+    assert!(first.result.passed);
+    assert!(first.evidence.permits_clean_readiness);
+    assert_eq!(first.evidence.scope.observed_unit_count, 1);
+    assert!(first.evidence.scope.observed_bytes > 0);
+    let q1 = first.evidence.qualification.as_ref().unwrap();
+    assert!(q1.positive_control_detected);
+    assert!(q1.clean_control_clean);
+    assert!(!q1.reused_from_cache);
+
+    // Second run with unchanged config reuses cached qualification.
+    let second = run_gatekeeper_qualified(
+        tmp.path(),
+        &[PathBuf::from("clean.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache),
+        false,
+    )
+    .unwrap();
+    assert!(second.result.passed);
+    assert!(
+        second
+            .evidence
+            .qualification
+            .as_ref()
+            .unwrap()
+            .reused_from_cache
+    );
+
+    // Changing ruleset/coverage mode invalidates cache and runs fresh controls.
+    let mut alt_cfg = config.clone();
+    alt_cfg.scan_dangerous_patterns = false;
+    let third = run_gatekeeper_qualified(
+        tmp.path(),
+        &[PathBuf::from("clean.rs")],
+        0,
+        &alt_cfg,
+        binding.clone(),
+        Some(&cache),
+        false,
+    )
+    .unwrap();
+    assert!(third.result.passed);
+    assert!(
+        !third
+            .evidence
+            .qualification
+            .as_ref()
+            .unwrap()
+            .reused_from_cache
+    );
+
+    // Misconfigured root must never produce a false-clean pass.
+    let bad_root = tmp.path().join("does-not-exist");
+    let misconf = run_gatekeeper_qualified(
+        &bad_root,
+        &[PathBuf::from("clean.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache),
+        false,
+    )
+    .unwrap();
+    assert!(!misconf.result.passed);
+    assert!(!misconf.evidence.permits_clean_readiness);
+    assert!(matches!(
+        misconf.evidence.outcome,
+        DetectorExecutionOutcome::IncompleteScope { .. }
+    ));
+
+    // Missing or unreadable declared file must be reported as IncompleteScope, not Clean.
+    let missing = run_gatekeeper_qualified(
+        tmp.path(),
+        &[PathBuf::from("missing.rs")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache),
+        false,
+    )
+    .unwrap();
+    assert!(!missing.result.passed);
+    assert!(!missing.evidence.permits_clean_readiness);
+    assert_eq!(missing.evidence.scope.unchecked_units.len(), 1);
+    assert_eq!(
+        missing.evidence.scope.unchecked_units[0].reason_code,
+        "missing_file"
+    );
+
+    let unreadable = run_gatekeeper_qualified(
+        tmp.path(),
+        &[PathBuf::from("binary.bin")],
+        0,
+        &config,
+        binding.clone(),
+        Some(&cache),
+        false,
+    )
+    .unwrap();
+    assert!(!unreadable.result.passed);
+    assert!(!unreadable.evidence.permits_clean_readiness);
+    assert_eq!(
+        unreadable.evidence.scope.unchecked_units[0].reason_code,
+        "unreadable_or_non_utf8"
+    );
+
+    // Interrupted execution fails closed.
+    let interrupted = run_gatekeeper_qualified(
+        tmp.path(),
+        &[PathBuf::from("clean.rs")],
+        0,
+        &config,
+        binding,
+        Some(&cache),
+        true,
+    )
+    .unwrap();
+    assert!(!interrupted.result.passed);
+    assert!(!interrupted.evidence.permits_clean_readiness);
+    assert!(matches!(
+        interrupted.evidence.outcome,
+        DetectorExecutionOutcome::Interrupted { .. }
+    ));
+}

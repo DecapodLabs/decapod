@@ -981,6 +981,129 @@ pub fn transition_node_status(
     Ok(())
 }
 
+/// Revoke an active or disputed federation node at an explicit effective end
+/// boundary (`decision_revoked_at`), preserving the node for historical
+/// point-in-time audit while removing operative authority at and after the
+/// revocation instant (#2051).
+pub fn revoke_node_at(
+    store: &Store,
+    id: &str,
+    revoked_at: Option<&str>,
+    reason: &str,
+    actor: &str,
+) -> Result<(), error::DecapodError> {
+    if actor.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "revocation actor cannot be empty".into(),
+        ));
+    }
+    if let Some(ts) = revoked_at {
+        let valid_rfc3339 = crate::core::time::parse_rfc3339(ts).is_ok();
+        let valid_epoch_z = ts
+            .strip_suffix('Z')
+            .and_then(|digits| digits.parse::<u64>().ok())
+            .is_some();
+        if !valid_rfc3339 && !valid_epoch_z {
+            return Err(error::DecapodError::ValidationError(format!(
+                "invalid decision_revoked_at timestamp '{ts}'; expected RFC3339 with offset or <epoch>Z"
+            )));
+        }
+    }
+
+    let broker = DbBroker::new(&store.root);
+    let db_path = federation_db_path(&store.root);
+    let now = now_ts();
+    let effective_to = revoked_at.unwrap_or(&now).to_string();
+
+    broker.with_transaction(&db_path, actor, None, "federation.node.revoke", |conn| {
+        let old_status = get_node_status(conn, id)?;
+        if !matches!(old_status.as_str(), "active" | "disputed") {
+            return Err(error::DecapodError::ValidationError(format!(
+                "Cannot revoke node '{id}' with status '{old_status}'. Only active or disputed nodes can be revoked."
+            )));
+        }
+
+        conn.execute(
+            "UPDATE nodes SET status = 'deprecated', updated_at = ?1, effective_to = ?2 WHERE id = ?3",
+            params![now, effective_to, id],
+        )?;
+
+        let event_id = crate::core::ulid::new_ulid();
+        let payload_json = serde_json::json!({
+            "new_status": "deprecated",
+            "decision_revoked_at": effective_to,
+            "authorized_by": actor,
+            "reason": reason,
+        });
+        append_federation_event(
+            conn,
+            &event_id,
+            &now,
+            Some(id),
+            "node.revoke",
+            &payload_json,
+            actor,
+        )?;
+        Ok(())
+    })?;
+
+    Ok(())
+}
+
+/// Attach separated temporal and evolution lineage metadata (`event_time`,
+/// `observed_at`, `source_revision`, `repository`, `task_revision`,
+/// `custody_generation`, `claim_evolution`, `claim_identity`) to an existing
+/// federation node via the canonical `events` stream without schema migration
+/// (#2051).
+pub fn record_node_temporal_metadata(
+    store: &Store,
+    id: &str,
+    metadata: &JsonValue,
+    actor: &str,
+) -> Result<String, error::DecapodError> {
+    if actor.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "temporal metadata actor cannot be empty".into(),
+        ));
+    }
+    if !metadata.is_object() {
+        return Err(error::DecapodError::ValidationError(
+            "temporal metadata payload must be a JSON object".into(),
+        ));
+    }
+
+    let broker = DbBroker::new(&store.root);
+    let db_path = federation_db_path(&store.root);
+    let now = now_ts();
+    let event_id = crate::core::ulid::new_ulid();
+
+    broker.with_transaction(
+        &db_path,
+        actor,
+        None,
+        "federation.node.temporal_metadata",
+        |conn| {
+            if !node_exists(conn, id)? {
+                return Err(error::DecapodError::NotFound(format!(
+                    "Node '{id}' not found"
+                )));
+            }
+            append_federation_event(
+                conn,
+                &event_id,
+                &now,
+                Some(id),
+                "node.temporal_metadata",
+                metadata,
+                actor,
+            )?;
+            Ok(())
+        },
+    )?;
+
+    Ok(event_id)
+}
+
 pub fn add_edge(
     store: &Store,
     source_id: &str,
@@ -1742,6 +1865,21 @@ fn replay_event(conn: &Connection, event: &FederationEvent) -> Result<(), error:
                 "UPDATE nodes SET status = 'deprecated', updated_at = ?1 WHERE id = ?2",
                 params![event.ts, node_id],
             )?;
+        }
+        "node.revoke" => {
+            let node_id = require_nonempty_field(event, "node_id", event.node_id.as_deref())?;
+            let revoked_at = event
+                .payload
+                .get("decision_revoked_at")
+                .and_then(|v| v.as_str())
+                .unwrap_or(&event.ts);
+            conn.execute(
+                "UPDATE nodes SET status = 'deprecated', updated_at = ?1, effective_to = ?2 WHERE id = ?3",
+                params![event.ts, revoked_at, node_id],
+            )?;
+        }
+        "node.temporal_metadata" => {
+            let _ = require_nonempty_field(event, "node_id", event.node_id.as_deref())?;
         }
         "node.dispute" => {
             let node_id = require_nonempty_field(event, "node_id", event.node_id.as_deref())?;

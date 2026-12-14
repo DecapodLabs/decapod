@@ -142,6 +142,21 @@ fn subject_for_stream(stream: &str, event: &Value) -> (Option<String>, Option<St
                     .map(str::to_string),
             )
         }
+        VERIFICATION
+            if event.get("event_type").and_then(Value::as_str) == Some("proof.executed") =>
+        {
+            let claim_id = event
+                .get("claim_id")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .or_else(|| {
+                    event
+                        .get("proof_name")
+                        .and_then(Value::as_str)
+                        .map(|name| format!("proof.{name}"))
+                });
+            (Some("claim".into()), claim_id)
+        }
         ASSURANCE
             if event.get("event_type").and_then(Value::as_str)
                 == Some("policy.transition.receipt_consumed") =>
