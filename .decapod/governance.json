@@ -1423,6 +1423,14 @@
       "proof_refs": [
         "src/decapod/lib.rs"
       ]
+    },
+    {
+      "id": "cp-2393-docs-index",
+      "summary": "docs(book): link Darkmatter canonical destination on landing page (#2393)",
+      "input_digest": "sha256:e0eb9f5a5331d1086f08fe976d214c7dd4450d5f563491359020d6b4daf3775e",
+      "proof_refs": [
+        "docs/book/src/index.md"
+      ]
     }
   ],
   "intents": {
