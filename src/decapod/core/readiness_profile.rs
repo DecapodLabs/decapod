@@ -112,6 +112,11 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             ".github/workflows/ci.yml",
             source::SEPARATE_CONSUMER_WORKFLOW_DIGEST,
         ),
+        // Attempt-scoped custody artifacts (#2071) and bounded retries for pinned dependency downloads (#2064).
+        (
+            ".github/workflows/ci.yml",
+            source::ATTEMPT_SCOPED_WORKFLOW_DIGEST,
+        ),
         (
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",

@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "assets/tools/source_ci_profile.rs"
       ]
+    },
+    {
+      "id": "cp-2064-readiness-profile",
+      "summary": "Admit reviewed attempt-scoped and bounded-retry ci.yml workflow digest in readiness_profile.rs (#2064, #2071)",
+      "input_digest": "sha256:d5c7dc9d88e6b9aef62b984484e74c46327cccf5e23aae742be6575b2f78b4fe",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile.rs"
+      ]
     }
   ],
   "intents": {
