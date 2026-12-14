@@ -1437,6 +1437,11 @@
       "id": "cp-2159-rustfmt-tests",
       "summary": "Wrap assert_eq! in readiness_profile/tests.rs per rustfmt (#2159)",
       "input_digest": "sha256:5d8b3ef852a765608d8b41a0d9680c43f9c4b246b8350702b944e7aa4b6f2c01"
+    },
+    {
+      "id": "cp-2159-specs-refresh-v2",
+      "summary": "Refresh managed spec projections after rustfmt fixes (#2159)",
+      "input_digest": "sha256:0ab42311d7e8d29b186a357fbd639fc1a835e91866deaa6441ac0769e1342a5b"
     }
   ],
   "intents": {
