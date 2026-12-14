@@ -1471,6 +1471,14 @@
       "proof_refs": [
         "docs/book/src/workflows/multi-agent.md"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f13",
+      "summary": "Update docs/book/theme/index.hbs to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:1723c566812ba8ab10ae700552a174015e96826174476afcba10af55d0f8e16a",
+      "proof_refs": [
+        "docs/book/theme/index.hbs"
+      ]
     }
   ],
   "intents": {
