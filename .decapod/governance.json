@@ -1433,6 +1433,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-reconcile-issue-2130-a4cc20a35",
+      "summary": "Reconcile origin/master (a4cc20a35) into issue-2130",
+      "input_digest": "sha256:ef0accb995c816a3268c44e7b9808d6c2a312f616427499023350f0ec912b10e",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {

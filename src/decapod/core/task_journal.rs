@@ -1463,6 +1463,25 @@ fn check_validation_lifecycle_step(
     let completing = current.operation == "task.done"
         && matches!(prior.status.as_str(), "open" | "in_progress")
         && task.status == "done";
+    // Same-owner re-claim after lease expiry (with no intervening release or
+    // claimant and an intact task contract and lease generation) preserves the
+    // historical validation binding for post-merge completion (#2390).
+    let same_owner_expired_reclaim = current.operation == "todo.claim"
+        && current.actor == binding.assignee
+        && prior.assigned_to.as_deref() == Some(binding.assignee.as_str())
+        && assigned == binding.assignee
+        && prior.lease_generation == Some(binding.lease_generation)
+        && task.lease_generation == Some(binding.lease_generation)
+        && matches!(prior.status.as_str(), "open" | "in_progress")
+        && same_status
+        && super::LeaseLifecycle::parse(prior.lease_lifecycle.as_deref()).holds_exclusive_custody()
+        && super::LeaseLifecycle::parse(task.lease_lifecycle.as_deref()).holds_exclusive_custody()
+        && current.ts.as_deref().is_some_and(|at| {
+            super::fleet_coord::lease_state(prior.lease_expires_at.as_deref(), at)
+                == super::fleet_coord::LeaseState::Expired
+                && super::fleet_coord::lease_state(task.lease_expires_at.as_deref(), at)
+                    == super::fleet_coord::LeaseState::Active
+        });
     let expected_revision = if proof_only {
         prior.revision
     } else {
@@ -1471,7 +1490,7 @@ fn check_validation_lifecycle_step(
             .checked_add(1)
             .ok_or_else(|| invalid("task revision overflow"))?
     };
-    if (!proof_only && !lifecycle)
+    if (!proof_only && !lifecycle && !same_owner_expired_reclaim)
         || task.revision != expected_revision
         || (!same_status && !completing)
         || !matches!(task.status.as_str(), "open" | "in_progress" | "done")
