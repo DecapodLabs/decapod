@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:tear-composed-seam-verification-2382": {
+      "statement": "Tear composed-contract seam exploration detects BuggyUnfencedReceiptReplay violating INV-SEAM-RECEIPT-GENERATION-BOUND via a minimal deterministic SeamReplayToken, proves FencedDecapodSeam holds under identical exploration, and enforces fail-closed validate_exact_replay_claim boundary checks (#2382).",
+      "falsifier": "BuggyUnfencedReceiptReplay passes exploration without violating INV-SEAM-RECEIPT-GENERATION-BOUND, FencedDecapodSeam fails, or SeamReplayToken fails to reproduce the exact violation.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2382-v2-tear-pilot",
@@ -1423,6 +1434,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2382-v2-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2382",
+      "input_digest": "sha256:8a00dec41668fc66b85450fb1460c7c9ed497820971567a0aa3e7674181635ab",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1450,24 +1469,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add composed-contract seam verification, buggy unfenced fixture, and exact replay token checks to Tear pilot (#2382)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented Tear composed-contract seam exploration and assurance taxonomy in ARCHITECTURE.md (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
+          "spec_material_hash": "0188356249a3ad54e241d934d52b86d6edfd11f58c5ce47cf62dbfa9441be9b6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI/RPC/wire schema changes (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves fail-closed TearDeterminismBoundary::validate_exact_replay_claim checks (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add composed-contract seam verification, buggy unfenced fixture, and exact replay token checks to Tear pilot (#2382)",
       "todo_ids": [
         "feat_01m9tct960n2eq2b"
       ],
-      "updated_at": "1797256284Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797256376Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a82f3e739490cf99831bd480469bad49b9e5650c632fcc4da923717a323a58e2",
+      "artifact_hash": "sha256:7780cb8864025d9b4d0a10d7082f1fa1333e728f8d71860e43af91e795b27653",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1483,19 +1545,58 @@
             "intent_id": "intent:change_01M9TD51ZJVJJWX5EJF0HYE50X",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9TD525V99R897B8VBN032YK",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9TD51ZJVJJWX5EJF0HYE50X",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9TD525V99R897B8VBN032YK": {
+            "evidence_only": true,
+            "id": "branch_01M9TD525V99R897B8VBN032YK",
+            "intent_id": "intent:change_01M9TD51ZJVJJWX5EJF0HYE50X",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/tear_pilot.rs",
+                  "src/decapod/core/tear_pilot.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/tear_pilot.rs"
+      ],
       "intent_id": "intent:change_01M9TD51ZJVJJWX5EJF0HYE50X",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
