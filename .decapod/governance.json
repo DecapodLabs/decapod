@@ -1425,6 +1425,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-2054-reviews-post-pin",
+      "summary": "Re-bind canonical spec reviews against final tree after 0.192.0 Dockerfile pin (#2054)",
+      "input_digest": "sha256:1b00a8e7507c9de884fb1b25ef3b90c780e8b9aafcaac50e3b530709d2d854bf",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1468,33 +1476,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2054 five-way autonomous progress and genuine external prerequisite projection.",
+          "reason": "Re-bound ARCHITECTURE.md after 0.192.0 Dockerfile pin (#2054).",
           "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
           "spec_material_hash": "94c994302f016cb6b086ab5948a11acc33c984578db8cb5899887692a44df3be"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Additive #[serde(default)] autonomous_progress field on SupervisoryReentryProjection preserves backward-compatible observe.supervisory wire schema (#2054).",
+          "reason": "Re-bound INTERFACES.md after 0.192.0 Dockerfile pin (#2054).",
           "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational workflow or CI gate changes (#2054).",
+          "reason": "Re-bound OPERATIONS.md after 0.192.0 Dockerfile pin (#2054).",
           "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Read-only projection never fabricates authorization, escalates external permissions, or converts pending checks into verified completion (#2054).",
+          "reason": "Re-bound SECURITY.md after 0.192.0 Dockerfile pin (#2054).",
           "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
-          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "reviewed_diff_fingerprint": "a9a66b6d262502b1bbc0ff842e72d4280ebd7eba24bc6ebd3b4c778b71cdd60d",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1506,7 +1514,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797252302Z"
+      "updated_at": "1797256703Z"
     },
     "trajectory": {
       "active_boundaries": [
