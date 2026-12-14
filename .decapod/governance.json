@@ -1535,6 +1535,14 @@
       "proof_refs": [
         "tests/unit/core/propodus_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f21",
+      "summary": "Update .decapod/managed/specs/INTERFACES.md to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:4809594db1862af9a74ea3e71d9a64a3d222015c82727c99bdb8d6e3ecde7179",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
