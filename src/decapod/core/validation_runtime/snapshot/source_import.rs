@@ -18,6 +18,7 @@ impl SourceCollection {
             code: code.into(),
             detail: error.to_string(),
             check: Some(key.clone()),
+            failure_gate: None,
         });
     }
 }
@@ -88,7 +89,8 @@ pub(super) fn github_sources(
         .collect();
     let mut known_inputs = integration::Dependencies::default();
     for workflow in workflows {
-        let Some(inventory) = github::discover_workflow(runner, snapshot, workflow, budget)? else {
+        let Some(mut inventory) = github::discover_workflow(runner, snapshot, workflow, budget)?
+        else {
             for obligation in obligations.iter().filter(|o| o.key.workflow == workflow) {
                 collection.failure(
                     &obligation.key,
@@ -150,6 +152,20 @@ pub(super) fn github_sources(
             "integration-status" | "test-core-status" | "test-cli-status" => 3,
             _ => 2,
         });
+        let required_job_names = jobs
+            .iter()
+            .filter_map(|((logical, matrix), _)| {
+                job_name_with_counts(workflow, logical, matrix.as_deref(), core_total, cli_total)
+                    .ok()
+            })
+            .collect();
+        inventory.recheck_incomplete_uploads(
+            runner,
+            snapshot.root(),
+            &required_job_names,
+            source::custody::UPLOAD_STEP_NAME,
+            budget,
+        )?;
         enum JobPlan<'a> {
             Missing(Vec<&'a profile::Obligation>, io::Error),
             Ready {
@@ -190,13 +206,25 @@ pub(super) fn github_sources(
                     .iter()
                     .filter(|s| s.name() == source::custody::UPLOAD_STEP_NAME)
                     .collect();
-                if uploads.len() != 1
-                    || uploads[0].status() != "completed"
-                    || uploads[0].conclusion() != Some("success")
-                {
-                    return Err(invalid(
-                        "reviewed measured-custody upload step missing/skipped/failed",
-                    ));
+                match uploads.as_slice() {
+                    [] => return Err(invalid("required measured-custody upload step is missing")),
+                    [upload] if upload.status() != "completed" => {
+                        return Err(invalid(
+                            "required measured-custody upload step is incomplete",
+                        ));
+                    }
+                    [upload] if upload.conclusion() != Some("success") => {
+                        return Err(invalid(format!(
+                            "required measured-custody upload step completed without success: {:?}",
+                            upload.conclusion()
+                        )));
+                    }
+                    [_] => {}
+                    _ => {
+                        return Err(invalid(
+                            "required measured-custody upload step is ambiguous",
+                        ));
+                    }
                 }
                 source::custody::artifact_name(
                     &logical,
@@ -345,9 +373,22 @@ pub(super) fn github_sources(
                 Ok(())
             })();
             if let Err(error) = imported {
-                // Transport/authentication failures stop this invocation. Do not
-                // retry another artifact or silently switch acquisition routes.
+                // A remaining transport or authentication failure stops this
+                // invocation. An explicit handoff re-verifies the same artifacts.
                 if transport_failed {
+                    if directory.is_none()
+                        && (github::retryable_zip_transport_error(&error)
+                            || error.kind() == io::ErrorKind::Other)
+                    {
+                        let handoff = evidence_directory.join("snapshot-handoff.json");
+                        return Err(io::Error::new(
+                            error.kind(),
+                            format!(
+                                "{error}. After collecting raw ZIPs from the authenticated provider, resume with decapod validate --snapshot-resume <handoff> --provider-artifacts <directory>. The handoff is {}.",
+                                handoff.display()
+                            ),
+                        ));
+                    }
                     return Err(error);
                 }
                 for obligation in &obligations {
@@ -595,11 +636,20 @@ pub(super) fn source_dependencies(
         .obligations()
         .iter()
         .any(|o| o.key.job == "test-prepare");
+    let has_core_library = project
+        .catalog
+        .obligations()
+        .iter()
+        .any(|o| o.key.job == "test-core-library");
     let jobs: &[&str] = match check.id {
         "health" | "governance-artifacts" => &["setup"],
         "integration-status" => &["integration-prepare", "test-integration"],
         _ if check.job == "test-integration" => &["integration-prepare"],
+        "selective-core-status" if has_test_prepare && has_core_library => {
+            &["test-prepare", "test-core", "test-core-library"]
+        }
         "selective-core-status" if has_test_prepare => &["test-prepare", "test-core"],
+        "selective-core-status" if has_core_library => &["test-core-library"],
         "selective-cli-status" if has_test_prepare => &["test-prepare", "test-cli"],
         _ if has_test_prepare && matches!(check.job, "test-core" | "test-cli") => &["test-prepare"],
         _ => &[],
@@ -672,6 +722,7 @@ fn job_name_with_counts(
             "Detect Migration Script Changes"
         }
         (".github/workflows/ci.yml", "supabase-consumer") => "Supabase consumer (offline fixtures)",
+        (".github/workflows/ci.yml", "test-core-library") => "Tests (Rust library)",
         (".github/workflows/ci.yml", "workspace-lifecycle-docker") => {
             "Workspace lifecycle (actual Docker)"
         }
@@ -782,7 +833,8 @@ pub(super) fn buildkite_sources(
         .map(|o| o.key.workflow.as_str())
         .collect();
     let paths: Vec<_> = project.facts.changed_paths.iter().cloned().collect();
-    let source_jobs = source::inventory(&paths, false);
+    let source_jobs =
+        source::inventory_with_consumer_proof(&paths, false, project.sources.consumer_proof());
     for workflow in workflows {
         let workflow_started = Instant::now();
         eprintln!("Buildkite collection: stage=metadata_discovery workflow={workflow}");

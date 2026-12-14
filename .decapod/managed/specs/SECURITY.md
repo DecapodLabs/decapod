@@ -1,9 +1,224 @@
-## Recorded custody for historical completion (#2065)
+## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
+
+- **Fail-closed anti-self-authorization (`src/decapod/core/deterministic_verification.rs::evaluate_verification_run`, `run_verification_obligation_with_provider`)**:
+  - Refuses candidate-defined checkers (`CANDIDATE_DEFINED_CHECKER_FORBIDDEN`), unaccepted property/specification revisions (`PROPERTY_NOT_ACCEPTED_BY_AUTHORITY`), whole-program correctness claims (`WHOLE_PROGRAM_CLAIM_FORBIDDEN`), self-attested observations lacking trusted isolated runner verification (`SELF_ATTESTATION_REJECTED`, `RUNNER_ATTESTATION_MISMATCH`), mismatched executable digests (`EXECUTABLE_SHA256_MISMATCH`), unpinned provider revisions (`UNPINNED_PROVIDER_REVISION`), and unreviewed license/supply-chain entries (`SUPPLY_CHAIN_OR_LICENSE_UNREVIEWED`).
+  - Rejects vacuous proofs and admitted holes (`sorry`, `admit`, `implemented_by`, `unsafe`, `vacuous`, zero exploration states/transitions), silent exploration budget shrinkage (`BUDGET_DOWNGRADED_REJECTED`), and silent assumption weakening against prior baselines (`ASSUMPTION_DOWNGRADE_REJECTED`), while enforcing bounded `ResourceCeiling` (`<= 600s`, `<= 8192 MiB`, `<= 16 MiB`), `allow_network_install = false`, and `allow_production_credentials = false`.
+- **Google Anneal anti-fabrication & TCB honesty boundaries (`src/decapod/core/anneal_pilot.rs`, `bridge_anneal_evidence_envelope`)**: Rejects malformed or cross-check-violating Receipt Schema v3 envelopes, unattested/fabricated receipts, taint atoms (`sorry_in_proof`, `unsandboxed_elaboration`, `unpinned_lean`), weakened/tampered accepted specifications (`WeakenedOrVacuousSpec`), and reduced-scope proofs when crate scope is required (`ScopedOrIncomplete`). Explicitly preserves `tcb_audit_completed = false` (`ReviewAuditStatus::Unreviewed`), `review_surface_complete = false` (`ReviewAuditStatus::Unreviewed`), `is_universal_proof_unconditional = false`, and `grants_validation_or_release_readiness = false`, and fails closed on unsupported hosts (`aarch64-apple-darwin`) without fabricating live Lean execution.
+- **Anomaly Tear determinism-boundary & anti-false-green guardrails (`src/decapod/core/tear_pilot.rs`, `bridge_tear_exploration_result`, `replay_verification_evidence`)**: Fails closed (`InconclusiveOrUnsupported`) whenever `uncontrolled_external_effects` is non-empty, upstream commit/license pin drifts, output is empty, exploration times out, exit `0` has zero trials, exit `1` lacks counterexample details, or exit `2` (`unknown`/`BOUNDED`) is observed. Tampered `tpbt1_decapod_` replay tokens fail SHA-256 verification; live replay preserves `reproducibility_distinct_from_correctness = true` and `grants_validation_or_release_readiness = false`.
+- **Strict assurance non-conflation & unified drift invalidation**: Anneal conditional theorems (`MachineCheckedTheorem`) and Tear bounded explorations (`BoundedDeterministicExploration`) never share an assurance class (`BoundedDeterministicExploration` can never satisfy a theorem-requiring obligation); commit, tree, property/spec, model, config, toolchain, provider revision, or custody-revocation drift invalidates BOTH Anneal and Tear canonical records identically to `StaleOrInapplicable` via `evaluate_verification_applicability` and refuses obligation consumption via `consume_verification_evidence_for_obligation` while preserving historical records intact.
+
+## Fail-Closed Boundaries for Managed Spec Projection Reconciliation (#2108)
+
+- **Zero side effects on preview and refusal (`src/decapod/core/workspace_reconcile.rs`)**: `preview_branch_reconciliation` confines synthesized `git merge-tree` objects to a disposable scratch `GIT_OBJECT_DIRECTORY` with a C-quoted `info/alternates` pointer so neither Git loose objects nor the index or checkout change. `apply_workspace_reconciliation` refuses protected branches, non-worktree checkouts, active merges (`RECONCILE_MERGE_ALREADY_IN_PROGRESS`), dirty worktrees (`RECONCILE_DIRTY_WORKTREE`), and any non-projection blocking conflict (`RECONCILE_MANUAL_RESOLUTION_REQUIRED`) before mutating Git state, and runs `git merge --abort` on any unexpected unmerged path (`RECONCILE_UNEXPECTED_CONFLICT`) or concurrent accepted-base advance (`RECONCILE_BASE_ADVANCED`).
+- **Explicit resolution required for authority, policy, and authored overlap**: Overlapping authored living-spec prose (`authored_spec_review`), non-regular file modes or deletions (`ls-tree` requires `100644 blob `), reviewed configuration or proof-inventory/protection-policy conflicts (`.decapod/config.toml`, `.decapod/OVERRIDE.md` classified as `reviewed_configuration`), source conflicts (`source_conflict`), and incompatible governance lineage/policy (`preview_reconcile_merge` failure) are never auto-resolved. Recovery never rewrites or erases prior signed commits or checkpoints, never promotes stale or failed validation receipts, and always surfaces `STALE_SPEC_REVIEW` / `SPEC_REVIEW_REQUIRED` so publication still requires fresh exact-head, exact-base validation and independent GitHub approval.
+
+## Fail-Closed Local Custody Preflight for Hosted Lease Renewal (#2336)
+
+- **Zero unauthorized network probes or local SQLite fallback on unbound renewal (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/todo.rs`)**: `CloudCustodyStore::has_custody_candidate` verifies that a non-symlink machine-scoped local custody record matches `(task_id, actor, is_compatible_cloud_project_id, optional repository)` before `cloud_heartbeat_or_renew_lease` initiates `DactylProofControlTransport::from_context` or `run_cloud_todo_command_with_factory` invokes `CloudTodoStoreFactory::build`. Missing or mismatched custody records fail closed with `CLOUD_CUSTODY_UNBOUND` without issuing external Cloud transport calls or initializing `.decapod/data/decapod.db`.
+- **No relaxation of server-routed authorization or fencing**: A positive `has_custody_candidate` preflight result grants zero authority by itself; renewal still requires `DactylProofControlTransport::from_context`, exact `&routed.canonical_name` project matching in `CloudCustodyStore::find_custody_for_task`, `expected_generation` fencing validation, and server-side `custody_renew_or_reconcile`.
+
+## Sender-Bound Cloud Consent Isolation & Independent Authority Verification (#2322)
+
+- **Zero self-authorization and strict session separation (`src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/cloud_workspace.rs`, `tests/cloud_consent_request_2322.rs`)**:
+  - Agent consent requests (`request_exception`) and readbacks (`poll_request`, `resolve_live_decision`, `verify_decision`) run exclusively on `propodus_governance_agent_v1` over DPoP device sessions (`CLOUD_CONSENT_DPOP_REQUIRED` on non-DPoP callers); the requesting session can never invoke `authorize_exception` or `deny_exception`, and `request_cloud_consent` / `poll_cloud_consent` always return `grant_carried = false`.
+  - Confirmation links are validated fail-closed by `validate_consent_url` (`CLOUD_CONSENT_LINK_INVALID`), enforcing `https://`, `<= 2048` bytes, no whitespace/control chars, no embedded userinfo (`@`), no `#` fragment, no credential/grant query parameters, and exact `governance_request=<request_id>` binding.
+  - Before consuming a decision from `--cloud-request-id`, Decapod verifies exact `(project_id, request_id, capability, obligation_id, base_commit, candidate_commit, affected_commit, tree_oid)`, checks non-expiry independently against the local clock, checks `current_generation_matches == true` and `live_valid == true`, and performs an independent `resolve_live_decision` check verifying `authority_expires_at > now` and matching `decision_id`. Revoked provider authority, generation rotation, candidate tampering, cross-account lookups, and lost-response `uncertain` states all fail closed without local SQLite fallback on Cloud repositories.
+
+## Cloud Authenticator Setup Key Custody & MFA Redaction Boundaries (#2042)
+
+- **Browser-only TOTP setup key custody (`src/decapod/core/cloud_mfa.rs`, `src/decapod/core/error.rs`, `src/decapod/core/cloud_admin.rs`, `src/decapod/lib.rs`)**: First-time TOTP enrollment stays strictly in the first-party browser UI via validated `https://` handoff URLs (`validate_mfa_handoff_url` rejects `otpauth://`, `data:`, fragments, userinfo, and secret/token/OTP/QR query parameters). `redact_mfa_text`, `omit_sensitive_mfa_json`, `cloud_admin::redact_json_value`, `CloudAuthDiagnostic::sanitized`, `DecapodError::Display`, and `print_cloud_auth_json_if_needed` strip or omit `otpauth://` URIs, base32 setup keys, QR payloads (`data:image/*`, `<svg>`), one-time codes, JWTs, `Bearer`/`DPoP` tokens, `dpc_at_`/`dpc_rt_` tokens, and refresh material before reaching terminal output, logs, agent messages, or JSON diagnostics.
+- **Masked zeroizing code entry and non-replaying reconciliation (`src/decapod/core/cloud_mfa.rs`)**: `MfaCode` zeroizes its buffer on drop and masks `Debug`/`Display` as `[REDACTED]`; `read_masked_totp_code_tty` disables OS echo via raw `termios` (restored on drop) and echoes only `*` (erasing with `\x08 \x08` on backspace). Expired challenges cannot be reused without an explicit retry creating a fresh server challenge, and ambiguous verification responses always reconcile via authoritative live readback before replay (failing closed with `OutcomeUnknown` and `readback_required = true` when readback is unavailable).
+- **Zero local SQLite fallback on MFA recovery (`src/decapod/core/cloud_client.rs`, `tests/cloud_dpop_e2e_1878.rs`, `tests/cloud_admin_boundary.rs`)**: AAL1->AAL2 session refresh preserves private custody under `Phase::Refreshing` -> `Phase::Ready` without creating `.decapod/data/decapod.db` or `.decapod/data/todo.db` during `mfa_step_up_required` handoff or resumption.
+
+## Fail-Closed Proof Evidence Integrity and Conflict Rejection (#2196)
+
+- **Zero stale-pass authorization after unrecorded checks (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/obligation.rs`)**: Because `proof::run_proofs` persists every executed check to the canonical `verification` journal before updating `proof_events` and all health/obligation/autonomy/supervisory consumers check `find_unreconciled_proof_execution`, a refused or interrupted health write can never leave an older passing observation authoritative. Both `proof_events` and `events(assurance)` commit atomically inside one `DbBroker::with_transaction` followed by independent readback verification.
+- **Strict identity conflict and backend isolation enforcement (`src/decapod/plugins/health.rs`, `src/decapod/core/proof.rs`, `src/decapod/core/cloud_proof.rs`)**: Claim sync rejects subject/kind/provenance drift (`PROOF_CLAIM_CONFLICT`) rather than overwriting or ignoring errors; observation replay rejects payload mutation under an existing `operation_id` (`PROOF_OBSERVATION_CONFLICT`); broker mutation policy denials (`PolicyDenied`) propagate truthfully; Cloud repositories fail closed (`CLOUD_BACKEND_UNAVAILABLE`) on local proof/health SQLite paths with zero SQLite fallback; and Cloud `outcome_unknown` reconciles strictly via read-only `get_operation` rejecting mismatched `operation_id` or `fingerprint` receipts (`CLOUD_PROOF_RECEIPT_INVALID`).
+
+## Read-Only Claim Health Scope Isolation, Cache Non-Authority & Cloud Fail-Closed Guard (#2194)
+
+- **Repository scope & read-only custody boundary (`src/decapod/plugins/health.rs`, `src/decapod/lib.rs`)**: `health.inspect` and `health.list` (CLI, stdin/`--op` RPC, and HTTP RPC) dispatch before startup migrations and session/worktree writes, open `.decapod/data/decapod.db` strictly with `AccessMode::ReadOnly`, validate optional `scope` against `"repository"`, `compute_repo_id(project_root)`, or `repository_scope.stable_id` (`scope:<stable_id>`), and reject foreign, malformed, or path-traversal scopes fail-closed with `HEALTH_INSPECTION_SCOPE_DENIED` without mutating storage.
+- **Poisoned-cache resistance & Cloud fail-closed isolation**: Advisory `health_cache` rows are never read or refreshed during inspection (dropped or poisoned `health_cache` cannot forge `VERIFIED` state), inspection outputs explicitly declare `authoritative_readiness: false`, and Cloud projects fail closed with `HEALTH_INSPECTION_CLOUD_UNSUPPORTED` before opening any retained Local SQLite store.
+
+## Single-Shot Lifecycle Boundary Non-Bypass & Non-Authority Invariants (#2273)
+
+- **Pre-dispatch prompt safety & zero trust from host labels (`src/decapod/core/interop/native_boundary.rs`)**:
+  - `Boundary::BeginRun` executes `agent_eval::evaluate_prompt` in-process before spawning any kernel subprocess; blocked prompts return immediately with `kernel_execution_blocked = Some(true)` and zero `agent.init` / `context.resolve` dispatch.
+  - `host_administered_duties` accepts only an explicit allowlist of mechanical Decapod ceremony duties (`ALLOWED_HOST_ADMINISTERED_DUTIES`), failing closed on unknown or authority-claiming labels (`NATIVE_BOUNDARY_UNSUPPORTED_HOST_DUTY`) and recording `grants_trust = false`, `grants_approval = false`, `waives_per_effect_admission = false`, and `per_effect_admission_still_required = true`.
+- **Delegated gate preservation, secret rejection, and canonical proof truth (`native_boundary.rs`)**:
+  - `invoke_kernel` removes `DECAPOD_VALIDATE_SKIP_GIT_GATES` and `DECAPOD_VALIDATE_SKIP_TOOLING_GATES` before invoking delegated commands so host process environments cannot bypass `enforce_worktree_requirement`, `todo::check_authoring` actor-custody conflict checks, or validation gates.
+  - `Boundary::RecordEvidence` rejects secret-bearing inputs (`trace::redact_string` and `db_maintenance::redact_secrets`), path traversal, absolute paths, flag prefixes, invalid check syntax, and over-budget batches fail-closed, tags every recorded entry `host_reported_evidence; not independently verified completion`, and never emits `--completion-claim` or `--bypass-validation`.
+  - `Boundary::Finalize` never waives per-effect admission or fabricates independent proof (`per_effect_admission_bypassed = false`, `proof_fabricated = false`) and refuses `publication_ready = true` or `merge_authorized = true` unless `evaluate_canonical_validation_truth` confirms passing exit code `0`, non-partial full-readiness scope, empty `readiness.blockers`, and (for merge) `forge_admitted == true`.
+
+## Forge-Agnostic Proof Carrier Candidate-Cannot-Authorize-Itself Boundaries (#2272)
+
+- **Accepted-base immutability of `[proof.carrier]` (`src/decapod/core/proof_carrier.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/workspace.rs`)**:
+  - Candidate commits cannot introduce, remove, or alter `[proof.carrier]` relative to `{accepted_base}:.decapod/config.toml`; any divergence fails closed with `CARRIER_POLICY_NOT_ACCEPTED` and requires independent base-branch acceptance (`ValidationGuidance::for_human_authorization_required()`).
+  - `[proof.carrier]` cannot override `decapod.pr-readiness.v1` strict source-CI (`CARRIER_PROFILE_CONFLICT`), cannot combine with Buildkite/GitHub Actions preflights (`CARRIER_POLICY_CONFLICT`), and enforces forge-remote consistency (`CARRIER_FORGE_REMOTE_MISMATCH`) while keeping `forge_admitted = false` for non-GitHub pure-Git delivery.
+- **Accepted-base signer pinning & external executor custody**:
+  - When `git_acceptance.require_signed_commits = true`, `verify_git_acceptance` reads `allowed_signers_path` strictly from `accepted_base_sha` (`git show <base>:<path>`), writes to a private `0600` temp file, and verifies every commit in `base..head` via isolated `git verify-commit` (`GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `protocol.allow=never`); a candidate adding its own key to `.decapod/allowed_signers` fails closed with `GIT_ACCEPTANCE_SIGNATURE_FAILED`.
+  - `pinned_local_container` requires an immutable `@sha256:<64 hex>` image digest (`CARRIER_CONTAINER_IMAGE_UNPINNED`) and a canonical regular runtime outside the checkout (`CARRIER_CONTAINER_TOOL_IN_CHECKOUT`), re-measured before and after execution (`CARRIER_CONTAINER_TOOLCHAIN_CHANGED`).
+  - External carriers (`forgejo_actions`, `gitea_actions`, `gitlab_ci`, `custom_runner`) reject envelopes inside the checkout or `.git` directory (`CARRIER_PROOF_IN_CHECKOUT_REJECTED`), reject URL credentials in `endpoint_url`, require a valid `ring::signature::ED25519` signature against the accepted-base-pinned public key (`CARRIER_PROOF_SIGNATURE_INVALID`), and bind exact `repository`, `work_branch`, `accepted_base_revision`, `head_revision`, `tree_digest`, optional `expected_plan_digest`, passing `required_checks` (`exit_code == 0 && passed`), and `sha256:` `required_artifacts`.
+
+## Fail-Closed Typed Evidence-Query Admission and Non-Reachability Authorization (#2050)
+
+- **Strictly read-only proposal boundary (`src/decapod/core/evidence_query.rs::admit_evidence_query_plan_value`, `admit_evidence_query_plan`)**: Every selection plan AST struct enforces `#[serde(deny_unknown_fields)]` and rejects unknown operators/fields, raw SQL or unsafe regex escape hatches (`QUERY_ESCAPE_HATCH_REJECTED`, `UNSAFE_EXPRESSION_REJECTED`), mutating or policy-escalating intents (`FORBIDDEN_OPERATOR_OR_INTENT`, `MUTATING_INTENT_REJECTED`), unbounded limits/depths/nodes/edges/byte budgets (`UNBOUNDED_LIMIT`, `UNBOUNDED_BYTE_BUDGET`, `UNBOUNDED_DEPTH`), disallowed targets or unknown relation kinds (`UNKNOWN_RELATION_KIND`, `ENDPOINT_TYPE_MISMATCH`), unauthorized scopes (`user`, `private`, path traversal, secret-sensitive paths), malformed temporal intervals (`INVALID_TIME_INTERVAL`), and invalid/cyclic/forward dependent stages (`INVALID_STAGE_REFERENCE`) fail-closed before physical execution. Every `EvidenceQueryResult` asserts `read_only = true` and `authoritative = false`: retrieval evidence never grants access, changes policy, mutates work, or certifies completion.
+- **Reachability is never authorization (`execute_admitted_plan`, `evaluate_relationship_target`, `load_authorized_entity`)**: During bounded cycle-safe BFS traversal, every seed and every visited neighbor independently passes repository identity (`expected_repo_id`), private-store exclusion (`StoreKind::Repo`), Cloud no-fallback guard, authorized scope allowlist (`is_scope_authorized`), revocation checks (`is_revoked`), and secret-material detection (`gatekeeper::contains_secret_material`). Reachable cross-scope, revoked-grant, or secret-bearing records are never returned or expanded and are disclosed strictly via safely redacted `EvidenceDispositions.denied` entries (`scope_denied`, `revoked_grant`, `secret_redacted`, `cross_repo_denied`, `private_store_excluded`) with `coverage.complete = false`. Pinned snapshots and cursors fail closed with `EvidenceQueryStatus::ProjectionStale` on any domain mutation, policy drift, or cursor mismatch.
+
+## Fail-Closed Detector Qualification, Anti-False-Clean Boundaries, and Privacy-Safe Receipts (#2147)
+
+- **No false-clean readiness from blind, empty, skipped, or interrupted detectors (`src/decapod/core/detector_qualification.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/gatekeeper.rs`, `src/decapod/core/validation_runtime/publication_privacy.rs`)**:
+  - `DetectorEvidenceRecord::evaluate` and `ValidationReport::apply_detector_evidence` enforce fail-closed readiness: a required safety-critical detector that lacks a passing positive/clean control qualification matching its exact `(detector_id, detector_version, ruleset_digest, coverage_mode_digest, binary_version)`, skips material scope (`unchecked_units` or `unknown_units` non-empty), inspects zero units without a proven genuinely empty subject, encounters a misconfigured root or unreadable file, or is interrupted can never set `permits_clean_readiness = true`, `ValidationReport.ready = true`, or `publication_ready() = true`.
+  - Candidate mutations (`head_revision`, `tree_digest`, `base_revision`, `configuration_digest`, `repository`) or detector ruleset/version changes immediately withdraw stale acceptance (`DETECTOR_STALE_EVIDENCE` / `DETECTOR_STALE_CANDIDATE`), while unchanged valid evidence remains reusable.
+- **Epistemic separation and privacy confinement (`src/decapod/core/detector_qualification.rs`, `src/decapod/core/validation_runtime/publication_privacy.rs`)**:
+  - Deterministic detector receipts (`EvidenceClass::DeterministicDetector`) remain strictly separated from advisory model review (`EvidenceClass::AdvisoryModelReview`); `ReviewFindingLedger` rejects `is_fresh_model_context_only` challenges as non-proof, retains refuted hypotheses to prevent unbacked refiling, and never substitutes for deterministic detector proof.
+  - Synthetic positive controls assemble credential shapes and synthetic privacy markers strictly at runtime, `sanitize_public_text` redacts any accidental secret-shaped text before emitting scope notes or summaries, and qualification caches are written atomically with private file permissions under `.decapod/data/detector-qualification-cache.json` without ever storing raw secret values or deny-list literals.
+
+## Anti-Rationalization, Challenge-Gated Support, and Stale-Proof Refusal Invariants (#2036)
+
+- **Protected criterion authority & post-revision proof invalidation (`src/decapod/plan_governance.rs::revise_acceptance_criterion`, `src/decapod/core/governance_document.rs::revise_claim_criteria`)**: Rejects unauthorized agent-only rewrites of `HumanAccepted` / `AcceptedBasePolicy` criteria (`UNAUTHORIZED_CRITERION_REWRITE`), records every authorized discovery-driven revision with incremented `version`, explicit `authority`, and `impact`, moves prior proof references into `invalidated_proof_refs`, clears current proof, revokes plan acceptance or `supported` claim status, and rejects reuse of invalidated proof references (`STALE_POST_REVISION_PROOF`, `STALE_INVALIDATED_PROOF_REF`).
+- **Non-bypassable challenge blocking & fresh retest provenance (`src/decapod/core/governance_document.rs::validate_claim`, `challenge_claim`, `resolve_claim_challenge_with_evidence`, `correct_and_retest_claim`, `mark_claim_challenge_unresolved`)**: Open, confirmed-failure, or missing-fact challenges block `ActiveClaim.status == "supported"` (`CLAIM_CHALLENGE_UNRESOLVED`) and force `OverallReadinessVerdict::Blocked` in `project_validation_plan`. Re-calling `record_claim` retains existing challenges/revisions so paraphrasing cannot silently drop a blocker; critique prose or self-assertions cannot resolve challenges (`UNSUPPORTED_EVIDENCE_PRODUCER`); and `correct_and_retest_claim` requires a distinct `corrected_candidate_revision` (`UNCHANGED_CANDIDATE_REVISION`) plus non-empty fresh `retest_proof_refs` disjoint from invalidated pre-correction proof (`STALE_PRE_CORRECTION_PROOF`).
+- **Honest non-coverage & green-but-wrong refusal (`src/decapod/core/obligation_ledger.rs::build_completion_report_4d_with_convergence`, `src/decapod/core/observability_projections/validation_plan.rs`)**: Mandatory uncovered obligations (`MANDATORY_OBLIGATION_UNCOVERED`), independent negative-control refutations (`INDEPENDENT_CONTROL_FAILED`), and unresolved material questions (`UNRESOLVED_MATERIAL_QUESTION`) fail completion admissibility even when author-written checks pass, while unverified environmental assumptions and `semantic_assurance_status = "not_proven"` remain explicitly surfaced.
+
+## Owning-Boundary Custody Guardrails and Anti-Stale-Proof Guarantees (#2146)
+
+- **Fail-closed custody & authority enforcement (`src/decapod/core/obligation_ledger.rs::evaluate_defect_reconciliation`, `reconcile_owner_handoff`, `src/decapod/plan_governance.rs::record_plan_defect_disposition`)**: Refuses silent custody expansion (`SilentCustodyExpansionRefused`), rewriting accepted policy without an independently established `established_authority_ref` (`AcceptedPolicyRewriteRefused`), declaring another agent's work complete (`CrossAgentCompletionDeclarationRefused`), moving a defect into an unrelated task (`UnrelatedTaskDefectMoveRefused`), unauthorized actor continuation (`UnauthorizedOwnerContinuationRefused`), owner mutation across an unresolved authority gap (`UnresolvedAuthorityBlocksMutation`), missing concrete evidence (`MissingSupportingEvidence`), and treating subjective model ratings as independent proof (`ModelRatingNotIndependentProof`, `InvalidAuthorizedTradeoff`).
+- **Anti-stale-proof & authority preservation invariants (`src/decapod/core/obligation_ledger.rs`, `src/decapod/plan_governance.rs`)**: `evaluate_dependent_proof_invalidation` and `apply_dependent_invalidation_to_ledger` refuse falsely green downstream proofs (`falsely_green_refused`, `readiness_blocked = true`) whenever any direct or transitive dependency's `(revision, digest)` drifts, an upstream obligation is unsatisfied, or an owning-boundary blocking defect is open; `derive_obligation_ledger` preserves `DerivedObligationStatus::HumanRequired` even when an async effect reports `ObservedSucceeded` prior to recorded human authority; and `validate_plan_progress` blocks `PlanState::Done` on contradictory phase flags (`PHASE_LIFECYCLE_CONTRADICTION`) or unreconciled blocking defects (`OPEN_BOUNDARY_DEFECT_UNRECONCILED`).
+
+## Native Local WebAuthn Ceremony Trust Boundaries & Anti-Forgery Guarantees (#2294)
+
+- **Hardware/OS user verification mandatory (`src/decapod/core/local_approval.rs`)**: Both first-run solo-local passkey enrollment (`parse_webauthn_attestation_p256`, flags `0x45`: `UP=1`, `UV=1`, `AT=1`) and transition approval assertions (`verify_webauthn_approval_record`, flags `0x05`: `UP=1`, `UV=1`) reject `UV=0` assertions, non-ES256 algorithms, mismatched `rpIdHash`, `crossOrigin=true`, non-localhost origins, expired or `>24h` envelopes, tampered `(scope, transition_id, base_sha, head_sha, tree_oid)`, invalid `ECDSA_P256_SHA256_ASN1` signatures, and `signCount` regressions fail-closed.
+- **Loopback CSRF, DNS-rebinding & repo-pinned signer boundaries**: `LocalApprovalSession` binds exclusively to `127.0.0.1`, validates strict `Host` (`localhost:<port>` / `127.0.0.1:<port>`), `Origin` (`http://localhost:<port>`), `Sec-Fetch-Site` (`same-origin`/`none`), and constant-time `X-Decapod-Approval-Token` headers, disables local enrollment whenever `{base}:.decapod/repository-policy-signers.json` pins repository signers, enforces bounded timeouts (`<= 600s`) with immediate socket shutdown (`INV-DAEMONLESS`), and rejects revoked receipt replay (`POLICY_APPROVAL_RECEIPT_REVOKED`).
+
+## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
+
+- **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `policy.control` (`policy.approve`, `policy.revoke`, `policy.riskmap`) remains strictly `core`-trust; `policy.transition.consume_receipt` is admissible for `basic`-trust agents solely because cryptographic (Ed25519), live GitHub PR maintainer (`ADMIN`/`MAINTAIN`/`WRITE`), or Decapod Cloud verification executes fail-closed BEFORE any canonical DB mutation.
+  - `ensure_session_valid_in_dir` and `auto_acquire_session_with_cache` deny automatic session creation for `operator`, `decapod`, `cli`, and any `agents` entry with `trust_level > "basic"` (`PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED`), closing the `DECAPOD_AGENT_ID=operator` session auto-acquire escalation vector while preserving zero-friction session acquisition for `basic`-trust agents.
+  - Consumed receipts bind exact `(scope, repo, base_sha, head_sha, tree_oid, transition_id)` and bounded expiry; Ed25519 receipts are re-verified cryptographically at validation time; revoking an approval immediately blocks validation and permanently blocks replay of the revoked `receipt_digest` (`POLICY_APPROVAL_RECEIPT_REVOKED`); and machine-local `~/.config/decapod/maintainer-signers.json` is never consulted in `ci_local` mode or when `{base}:.decapod/repository-policy-signers.json` pins repository signers.
+- **Protected-base authority for `non_verification_paths` and workflow preservation (`src/decapod/core/repository_profile.rs`)**: `non_verification_paths` is read strictly from `accepted_contract` on the protected base commit (candidate additions/edits fail `preserve_accepted` with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`), rejected on any overlap with `.decapod/`, workflows, or accepted commands/executions, and `ci_only = true` workflows remain proof-relevant whenever modified directly while their bodies no longer falsely taint unrelated helper scripts.
+
+An unavailable policy store cannot authorize automatic session issuance. Explicit authentication of an existing session remains independent of this issuance decision. GitHub review expiry is measured from submission, and validation rechecks the same review and its current permission.
+
+A readable Local datastore may precede agent-registry initialization. Ordinary bootstrap remains available in that state. An authenticated existing session keeps its credentials while the requested operation reports any datastore contention.
+
+## Request-scoped native actor & supervised validation-worker isolation (#2236)
+
+- **No ambient actor authority in native library calls (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`)**: `resolve_authenticated_workspace_actor` enforces that native `execute_library_rpc` callers (`allow_process_session_cache == false`) never inherit process-global `DECAPOD_AGENT_ID` or elevate authority from an unauthenticated actor string. Authenticated calls strictly verify `session_password` against `(project_root, agent_id)` (refusing wrong/expired/cross-actor credentials with `INVALID_SESSION`); unauthenticated discovery requests degrade to `"unknown"` with zero authoring scope (`can_work = false`); `run_validation_in_process_for_library` and `finalize_workbranch_readiness` thread explicit request actors; and CLI RPC preserves explicit `DECAPOD_AGENT_ID` boundary translation.
+- **Zero cross-worktree session shadowing & broker attribution bleed (`src/decapod/lib.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/todo.rs`)**: `handle_session_acquire` checks `read_agent_session_with_governance_fallback` so linked worktree calls cannot shadow an active governance-root session; `handle_agent_registry_query` drops ambient `DECAPOD_AGENT_ID`/`DECAPOD_AGENT_PROVIDER`/`DECAPOD_SESSION_ID`/`DECAPOD_TASK_ID` fallback in native mode; and `DbBroker::with_caller_agent_id` pins explicit request identity into `BrokerEvent.caller_agent_id` for `todo.claim`, `todo.add`, and `store.upsert`.
+- **Supervised validation-worker isolation & fail-closed embedded boundary (`src/decapod/lib.rs`, `src/decapod/core/validate.rs`)**: `build_validation_worker_command` scrubs `VALIDATION_WORKER_SCRUBBED_ENV_VARS` (`DECAPOD_AGENT_ID`, `DECAPOD_AGENT_PROVIDER`, `DECAPOD_SESSION_ID`, `DECAPOD_SESSION_PASSWORD`, `DECAPOD_TASK_ID`, `DECAPOD_CORRELATION_ID`, `DECAPOD_CAUSATION_ID`, `DECAPOD_IDEMPOTENCY_KEY`) before pinning explicit `DECAPOD_VALIDATE_ACTOR` and `DECAPOD_AGENT_ID` without passing session passwords to workers. `run_validation_worker_command` fails closed on missing `DECAPOD_VALIDATE_ACTOR` or conflicting `DECAPOD_AGENT_ID` (`VALIDATE_WORKER_ACTOR_MISMATCH`). Child worker dispatch with `allow_cli_worker_exec == false` fails closed with `VALIDATE_WORKER_UNSUPPORTED_PROFILE`, and in-flight worker cancellation terminates the child and reports `CANCELLED_UNCERTAIN_EFFECT`.
+
+## Fail-closed workspace reclamation, identity pinning, Dactyl 0.25.0 privacy sanitization, and Propodus #299 custody safety (#2034, #2035, #2161)
+
+- **Committed-base capacity authority (`src/decapod/core/workspace_capacity.rs`)**: `[workspace]` disk floors (`min_free_bytes`) and budgets are read strictly from `{base_commit}:.decapod/config.toml` via `history_git` so unaccepted candidate edits cannot weaken host capacity bounds.
+- **Non-bypassable GC safety & privacy sanitization (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_ledger.rs`)**: Directory identity `(dev, ino, created_nanos, xattr_nonce)` and non-symlink checks are re-verified under `WorkspaceLease` flock immediately before deletion. `--force` never bypasses directory identity, unregistered ownership (`LegacyUnverified`), active Local claims, active/pending/unresolved Cloud custody (`cloud_state_unresolved`), or unique unpublished work (dirty worktree/index in `workspace gc`, hidden index flags `ls-files -v`, dirty submodules, stashes, extra local refs/tags, reflog-only unique commits, and ignored non-reproducible assets including signing keys, offline models, `.decapod/data/`, and durable proof/evidence). Outbound `CleanupEffectReceipt` and Propodus `#299` `reclaim_summary` payloads are restricted to sanitized metadata with zero raw host paths, prompts, or secrets, and Cloud mode never creates or touches `.decapod/data/decapod.db`.
+- **Authenticated standalone merge evidence**. Git registration alone supplies checkout identity. Removal also requires a Decapod lifecycle receipt or verified resource ledger record, no external authoring ownership, and an authenticated merge observation from the same source repository and exact candidate commit. GitHub reads have bounded time and fail closed on ambiguity or unavailable evidence.
+
+## Strict separation of executing authority, human approval attribution, and exact-candidate admissibility (#2255, #2256)
+
+- **Non-conflation of executing principal and `--actor` attribution (`src/decapod/plugins/policy.rs`, `tests/plugins/policy.rs`)**: `approve_action_as_with_expiry` authorizes and audits the SQLite `policy.approve` broker mutation strictly under the authenticated `executing_principal` (`caller` from `run_policy_cli_as`) against `policy.control` (`core` trust), while persisting `--actor <maintainer>` exclusively as human attribution in `approvals.actor`. Unprivileged callers remain rejected fail-closed even when supplying `--actor operator`, and core-trust operators can record human attribution (for example `--actor alexhraber`) without triggering false `policy.control` broker denials or polluting broker audit logs.
+- **Preserved agent non-self-authorization boundary**: Human-authorization recovery guidance in `validation_rules.rs`, `recovery_plan.rs`, `policy.rs`, and embedded `docs/agent/*.md` explicitly surfaces the required core-trust operator identity context (`DECAPOD_AGENT_ID=operator`) separately from `--actor <maintainer>` and exact-candidate `(base, head, digests)` admissibility, while `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` error strings continue omitting `decapod govern policy approve` so autonomous agents are never steered toward self-approval.
+
+## Fail-closed Cloud custody counter boundaries (#2235, Darkmatter #54)
+
+- **Separate enforcement of native task version and custody fence counters (`src/decapod/core/cloud_workspace.rs`)**: Separating `native_task_version` (`task.version`) from `task_revision` (`fence.task_revision`) eliminates false `CLOUD_CUSTODY_DRIFT` lockouts on newly claimed and bound Cloud worktrees (`native_task_version = 2`, `task_revision = 1`) without relaxing any drift check:
+  - Native task mutations (e.g., `hosted.version` advancing from `2` to `3`) still fail closed with `CLOUD_CUSTODY_DRIFT` before fence reuse in `custody_bind_or_reconcile` Case 2 and during `verify_live_cloud_authoring_binding`.
+  - Stale, superseded, or mismatched custody fences (`task_revision` or `fencing_generation`) still fail closed via `custody_get` server validation and explicit receipt counter verification in both `custody_bind_or_reconcile` Case 2 and `verify_live_cloud_authoring_binding`.
+
+## Legacy repository-contract bootstrap & Cloud routed-identity custody boundaries (#2231, #2037)
+
+- **Strict anti-downgrade & independent approval on legacy bootstrap (`src/decapod/core/repository_profile.rs`)**: Legacy bootstrap never auto-approves, never permits candidate self-authorization, rejects `canonical_local_target = true`, rejects dropped or modified accepted proof commands or `required = false`, rejects stale `reviewed_commands_digest`, rejects missing execution or source-coverage entries, and binds the approval `transition_id` to `(accepted_base_sha, candidate_head_sha, accepted_sources_digest, candidate_sources_digest, legacy_accepted_commands_digest, candidate_commands_digest)` so replayed, expired, untrusted, or stale approvals fail closed.
+- **No DPoP bypass or cross-UUID project substitution (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/container_signer.rs`, `src/decapod/plugins/container.rs`, `src/decapod/core/cloud_client.rs`)**: `run_with_hosted_todo_store` preserves sender-constrained DPoP request signing via `dactyl-db` without weakening preflight enforcement. Two distinct, syntactically valid UUID-routed projects cannot exchange authoring custody, device signer scope, or container relay authority: `verify_live_cloud_authoring_binding` enforces `record.repository == identity`, `routed == record.project_id`, and non-empty `hosted.repo_id == routed`; `verify_container_relay_authoring` and `HostCloudRelayHandler::validate_request_scope` reject mismatched, forged, or omitted `repository`/`project_id` bindings before reaching the executor; `LiveHostCloudRelayExecutor` verifies live `routed == expected_project_id`; `ContainerSignerPolicy` binds `allowed_repository` and `DeviceKeyStore` strictly to the single routed `project_id`; and `cloud_client` refuses cross-scope device-key fallback or mixing.
+
+## Headless credential confinement and forge-independent delivery trust boundaries (#2216)
+
+- **Zero plaintext secret leakage and fail-closed headless authentication**:
+  - `session acquire --password-file <path>` and `session renew --rotate --password-file <path>` create a sibling temporary file with `OpenOptionsExt::mode(0o600)` on Unix before atomic `rename`, avoiding TOCTOU permission exposure and suppressing plaintext secrets from stdout, stderr, and JSON output.
+  - `--password-stdin` enforces bounded reads (`MAX_SESSION_PASSWORD_BYTES = 4096`), UTF-8 validity, non-empty content, and NUL rejection without echoing secrets. RPC rejects session secret fields passed on CLI `--params` argv so secrets never enter process tables.
+  - `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1` (and `session.renew` unconditionally) prevents silent auto-acquisition from clobbering concurrent workers' on-disk session files or inventing authority on missing, expired, or revoked credentials.
+- **Accepted-base boundary for bare/non-GitHub delivery endpoints**:
+  - Local bare Git delivery remotes require explicit accepted base policy (`repo.allow_local_git_delivery_remote = true` and matching `repo.delivery_remote_url` on both accepted base and candidate under `repo.pr-readiness.v1` local proof) and verified bare repository identity (`git rev-parse --is-bare-repository == true` and distinct from the main repository parent checkout); candidate-only opt-in fails closed with `LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED`, and unconfigured local/bare remotes fail closed with `READINESS_REPOSITORY_MISSING`.
+  - Pure-Git remote readback (`read_git_remote_ref_line`) enables only the single transport protocol required (`protocol.allow=never` plus exact `https`/`http`/`ssh`, or `file` strictly for explicitly accepted bare local delivery remotes) and never claims `forge_admitted = true`, `pr_verified = true`, or branch-protection enforcement without independently observed forge evidence.
+  - Diverged or unmediated remote refs fail closed (`REMOTE_REF_MISMATCH` / `REMOTE_BRANCH_DIVERGED`) without force-pushing, and upstream base movement invalidates readiness (`STALE_ACCEPTED_BASE`).
+
+## Managed resource claim diagnostics
+
+The named resource preflight uses the current Cloud repository context.
+An occupied result stops the claim before write. A later mutation still
+requires live native authorization and current resource admission.
+
+## Independent qualification of composed concurrency safety invariants (#2174)
+
+- **Five independently checked invariants (`tests/concurrency_state_machine_2174.rs`)**: Verifies `NoAcknowledgedLoss` (acknowledged effects and retained evidence survive within declared retention windows), `NoDuplicateEffect` (logical `request_id` deduplication rejects mutated payloads with `BROKER_DEDUPE_PAYLOAD_MISMATCH` and prevents second execution after ack loss or finite dedupe eviction), `FencedCustody` (superseded or revoked generations fail closed at the actual mutation boundary while read-only historical receipt inspection grants zero write authority), `SafeReclamation` (rechecking generation, custody, live dependencies, uncertain effects, and directory inode identity at the effect boundary while preserving `git clone --no-local` isolation), and `ConditionalLiveness` (progress after transient service/dependency recovery under bounded fair reconciliation).
+- **Mandatory negative controls**: Four broken protocol variants (`ToctouPlanTimeGc`, `BlindRetryAfterAckLoss`, `StaleFenceBypass`, `OverConservativeLivenessDeadlock`) prove the checker independently detects composed races missed by isolated single-step tests and produces deterministic replayable traces.
+
+## Bounded memory and fail-closed blob streaming (`native_proof`)
+
+Every stage of `prepare_snapshot()` in `src/decapod/core/native_proof/snapshot.rs`
+(source material hashing, staged sensitivity scan, staged blob import, working-tree
+copy, and final detached verification) processes file and blob bytes in bounded
+64 KiB chunks. `SecretStreamScanner` retains a 256-byte tail overlap across chunks
+so secret signatures split across chunk boundaries are still rejected.
+`bounded_stream_stdout` requires true `StreamDrain::Eof` before completing,
+`prepare_snapshot()` flushes staged files, deletes temporary staged output on any
+stream/scan/write error, and checks `git hash-object` OID equality against the
+frozen index entry so truncated or failing `git cat-file blob` streams fail closed
+without leaving partial files in the snapshot.
+
+## Fail-Closed Backend Boundary and Historical SQLite Custody During Cloud Cutover (#2176)
+
+- **Zero silent SQLite fallback and non-destructive preservation**: When a cutover worktree or committed base branch selects `backend = "cloud"`, hosted custody binding, workspace lifecycle reservation, authoring checks, `todo` commands, and `run_validation` never open, mutate, overwrite, or delete a pre-existing `main_root/.decapod/data/decapod.db`. Historical SQLite files remain preserved untouched until an explicit migration or archival decision is executed.
+- **Non-cutover Local fail-closed refusal**: `BackendSelection::route` continues rejecting remote datastore routes on Local repositories, `resolve_cloud_config_root` only activates Cloud config when the checkout explicitly declares `backend = "cloud"`, `committed_ref_is_cloud_project` requires exact committed `<base_ref>:.decapod/config.toml` verification, and governed SQLite maintenance continues enforcing `BACKEND_MISMATCH` on Cloud checkouts.
+
+## Exact review readback (#2054)
+
+The review observation binds GitHub's reported decision to the existing PR
+identity, head and accepted base. It is read-only. Merge and publication
+continue to require their independent live authorization checks.
+
+## Nested checkout admission (#2122)
+
+The nearest Git marker bounds checkout discovery. An unreadable marker
+does not fall through to an enclosing checkout. The root identified for
+the invocation still requires active task ownership and a registered
+authoring binding before protected commands run.
+
+## Independent verification of checkpoint trailers (#2057)
+
+The controller verifies each trailer against immutable Git objects and current
+workstream history. Missing, stale, duplicate, and mismatched trailers fail
+history verification. The trailer records checkpoint material, while execution
+proof and protected-ref approval retain their existing gates.
+
+## Committed policy controls worktree headroom (#2035)
+
+The new-worktree check reads `workspace.min_free_bytes` from the exact Git
+base used for the checkout. An uncommitted configuration edit has no effect
+on this decision. Registered worktree reuse preserves the existing checkout.
+
+## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
+
+- **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
+- **Mandatory causal witness verification (`verify_security_readiness_for_candidate`)**: Under accepted `host_mediated` or `oci_confined`, every authored candidate file outside kernel-generated control-plane projections must match a verified, reconciled authoritative `ActionEffectReceipt` + `KernelExecutionWitness` (`recompute_witness_digest` verified) meeting minimum qualification (`observed_host_mediated` or `observed_oci_isolation`) at exact current SHA-256; unmediated edits, post-witness disk tampering, unreconciled execution claims, and unremediated adverse receipts fail `decapod validate` and `workspace publish` even when downstream source checks pass.
+- **Dactyl `0.23.0` compatibility (`tests/release_dependency_policy.rs`)**: Pins official registry `dactyl-db = "=0.23.0"` (checksum `0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628`) while preserving `quinn-proto >= 0.11.19`, `quinn-udp >= 0.5.16`, and `rustix >= 1.1.6` floors.
+
+## Recorded custody for historical completion (#2065, #2142)
 
 The historical completion grant admits the original task's time-only lease
 expiry using an internally loaded validation record. Repository and delegation
 policy, actor authentication, task and generation matching, and current
 transactional verification remain required.
+
+Advisory historical-repair guidance (`src/decapod/core/validation_history.rs::latest_candidate_for_task`,
+`src/decapod/plugins/verify.rs::missing_artifacts_remediation`, and
+`src/decapod/core/validate.rs::validate_plan_governed_execution_gate`) enforces
+the same fail-closed custody replay (`todo::check_validation_binding_on_conn`
+with `allow_lifecycle_progress = true`) and non-target-scoped full record
+filtering before recommending `decapod todo done <id> --validated --commit <sha>`.
+Interrupted custody chains (including same-generation `todo.session.cleanup` and
+`todo.claim` reacquisition), target-scoped records, and foreign-task receipts
+cannot be surfaced or reused; intact post-completion release remains recoverable
+strictly for the verified task without mutating unrelated tasks or journal history.
 
 # Security
 
@@ -428,6 +643,11 @@ success JSON as validation authority. Records bind repository, immutable
 candidate and original base, exact check plan and results, original task
 contract, owner and lease lineage. SHA lookup is a bounded read-only operation;
 malformed, oversized, ambiguous or digest-inconsistent records fail closed.
+
+- **Ambient Git override boundary (`src/decapod/core/validation_history.rs`, `src/decapod/core/workspace.rs`, `#2356`)**:
+  - `validation_history::repository_identity` validates the calling shell's ambient Git environment via `has_disallowed_ambient_git_overrides` before invoking `workspace::resolve_readiness_repository`. Alongside exact inert runner hardening (`GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_COUNT=0`), it admits well-formed `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<i>` / `GIT_CONFIG_VALUE_<i>` vectors (canonical decimal count `0..=32`, contiguous indices `0..count`, no duplicates or orphan keys/values) strictly when every pair matches the exact non-redirecting, non-executing harness safety allowlist in `is_safe_ambient_git_config_entry` (`safe.bareRepository=explicit`, `credential.interactive=never|false`, `core.fsmonitor=false`, `core.hooksPath=/dev/null`, `gc.auto=0`, `maintenance.auto=false`, `submodule.recurse=false`).
+  - Any repository, worktree, index, object, graft, replace-ref, exec-path, namespace, ceiling, `GIT_CONFIG`, `GIT_CONFIG_PARAMETERS`, malformed/non-canonical count or index, orphan `GIT_CONFIG_KEY_*`/`GIT_CONFIG_VALUE_*`, non-allowlisted key (including `remote.*`, `url.*`, `commit.gpgsign`, `safe.directory`, `core.bare`, `core.sshCommand`, `core.pager`, `include.*`), or unsafe value on an allowlisted key (such as `safe.bareRepository=all`, `core.fsmonitor=/tmp/evil`, `core.hooksPath=/tmp/hooks`, or `credential.interactive=always`) remains rejected fail-closed with `VALIDATION_HISTORY`.
+  - As defense-in-depth, `workspace::scrub_ambient_git_overrides` strips ambient Git redirect and `GIT_CONFIG_*` variables and pins `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_COUNT=0`, `GIT_OPTIONAL_LOCKS=0`, `GIT_NO_REPLACE_OBJECTS=1`, and `GIT_GRAFT_FILE=/dev/null` on readiness Git inspection helpers (`is_bare_git_repository`, `accepted_base_project_config`, `git_remote_names`, `git_remote_url`, and `read_git_remote_ref_line`) so benign ambient defaults like `safe.bareRepository=explicit` never break bare delivery remote verification or influence remote resolution.
 
 Historical completion independently checks integration and the complete supported
 task lineage. Reassignment, renewed custody, intent edits later reverted,
@@ -1149,6 +1369,10 @@ Required hosted dependency checks and full validation still govern publication;
 neither a lock update nor a public CI log is a passing receipt. Prior failed
 validation and provider bootstrap/metadata rate-limit errors remain recorded.
 
+The runtime, build, and test dependency declarations require serde_json 1.0.157
+or later for the upstream fixes to RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+The Cargo and Bazel lockfiles resolve the patched dependency for source builds.
+
 ## Approved ownership recovery
 
 Handoff resolves policy from the actual caller, never from the optional expected
@@ -1596,6 +1820,12 @@ forge checks alone cannot establish Decapod admission.
 
 ## Source development release boundary
 
+Strict workbranch readiness can recover an existing source review from
+version-only transitions in the accepted first-parent history. The candidate
+must inherit both accepted Cargo files and the accepted review declaration.
+Any change to dependencies or the measured workflow and check inventory still
+requires independent reconciliation.
+
 Preserving canonical source entrypoint metadata is conditional on the existing repository/origin/ancestry/template proof, not a configuration flag or caller-computed digest alone. The release verifier additionally compares the current entrypoint to the immutable classified head. This prevents a valid-looking replacement version from gaining authority during refresh. Existing exact current manifest, Dockerfile, source/configuration inventory and staged-edit checks remain enforced. The regression uses the existing published-root source fixture and includes header replacement, payload tampering and foreign-origin refusals; successful CI execution remains distinct from test registration.
 
 The full Supabase-enabled library execution caught a test-fixture identity omission: the release-version helper must retain the canonical Cargo package repository field when it reuses the existing published-root source fixture. The correction changes fixture construction only; origin, ungrafted ancestry, committed template and immutable entrypoint checks remain strict. Prior failed candidate eee794ba and actual job136182283538 remain preserved.
@@ -1635,15 +1865,15 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (40): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, (+24 more)
+- Security/policy/auth surfaces (41): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, (+25 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c35e9cbd14b51578db998f309e82c9d2da43406ea94b21e30532a2d142b007c6`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (307 files)
+- Repository signal fingerprint: `6f38141fd3bfd6449e6a293bffa8240b8355006169e3f99434dc46d31e2fb025`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1687,7 +1917,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Repository signal fingerprint: `generated`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1705,6 +1935,13 @@ instruction revisions continue through existing composition and
 reconciliation. This read carries the authority limits of the underlying
 plan and lineage.
 
+## GitHub retry and raw archive authority (#2076)
+
+Each retry reuses the sealed artifact request and inherits the original
+deadline and cancellation check. Authentication denial and byte-integrity
+failures still block proof. A raw archive handoff must reauthenticate
+provider metadata and match the expected archive digest.
+
 ## Task scope during an upstream merge
 
 Scope checks require exactly one accepted merge source and no unresolved index entries. The branch history check still counts candidate edits even if the staged merge restores the accepted contents.
@@ -1712,3 +1949,81 @@ Scope checks require exactly one accepted merge source and no unresolved index e
 ## Authority for generated task commitments
 
 The local task transaction creates only the fixed commitment derived from the creation event. The standalone federation write retains its existing trust policy. Recovery accepts a bounded set of successful canonical task creation events and refers existing federation-event projection gaps to the federation rebuild path.
+
+## Action admission boundary, causal execution witness, and guarantee-to-enforcement discipline (#2031, #1964, #2032, #2130)
+
+Five security boundaries bind published guarantees in `docs/security-assurance-matrix.md` to actual enforcement mechanisms:
+1. **Authority and provenance cannot be self-generated**: `admit_action_authoritative` derives workspace confinement, repo identity, active session, live `todo` lease generation, and live expiring target-fingerprinted `decapod.db::approvals` overrides (`plugins::policy::derive_fingerprint`) exclusively from kernel state, never from caller JSON. Caller-supplied `policy` payloads are strictly qualified `caller_supplied_untrusted` / `simulated_profile` (`authoritative = false`), refused under `require_authoritative = true` (`UNTRUSTED_POLICY_PROVENANCE`), and can never produce `governed_ready = true` in `action.reconcile` (`qualify_simulated_receipt`). Canonical `trusted_workspace_root` confinement rejects external or symlink-escaping `requested_cwd` (`GHSA-w5fx-fh39-j5rw`), protected-branch mutations, shell aliases claimed as `read_only`, delegation widening, widened/untrusted overrides, and `#2032` tainted egress (`TaintedEgressDenied`).
+2. **Causal execution-boundary attribution (`KernelExecutionWitness`)**: runtime availability, caller-supplied isolation JSON, and observed workspace file changes cannot collectively substitute for proof that the admitted operation actually executed through the claimed isolation boundary. `execute_admitted_action_confined` launches the admitted action inside a kernel-controlled rootless OCI container (`--network=none`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--read-only`, canonical workspace bind, and CSPRNG-tagged admission labels verified via live `podman inspect` / `docker inspect`) or an atomic canonical workspace write (`host_mediated_workspace_wrapper`) and persists a digest-bound `KernelExecutionWitness` in `decapod.db::request_dedupe`. `require_causal_execution_witness` refuses `governed_ready = true` on missing witnesses, fabricated OCI metadata, external decoy container IDs, pre-launch drift, or post-execution unmediated tampering.
+3. **Durable daemonless replay, atomic concurrency, and custody freshness across invocations**: single-use nonces, persisted admission records, single-use execution claims, witnesses, and reconciliation receipts are stored atomically in `decapod.db::request_dedupe` via `DbBroker::with_transaction` without any daemon or separate policy database. `reconcile_action_effect_authoritative` runs lookup, witness verification, readback, and commit inside one atomic transaction so concurrent reconciliation processes serialize to exactly one winner and refuse forged decisions, replayed receipts, live custody rotation/revocation, TOCTOU digest drift, and TTL expiry.
+4. **Durable provenance-aware `#2032` flow taint without raw secret storage**: `admit_action_authoritative` persists bounded worktree-scoped sensitive/untrusted taint labels (`DurableFlowTaintRecord`) in `decapod.db::request_dedupe` and merges them prior to egress admission so process restarts, tool renames, and delayed handoffs cannot strip taint, while narrow expiring target-fingerprinted DB approvals admit exact authorized exports and offline local writes remain unaffected. Unmediated OS network sockets remain explicitly classified `unsupported` outside OCI `--network=none` or external OS confinement.
+5. **Four-question epoch coherence and provider-independent daemonless scope (`#2047`, `#2130`)**: `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects. `docs/security-assurance-matrix.md` separates agent-owned model-provider OAuth from Decapod local custody, hosted Cloud identity, and approved SCM/CI credentials without blanket no-network or no-process claims.
+
+## Fail-closed Cloud resilience boundaries (#2163)
+
+- **No blind mutation replay or auto-renewal**: `ReadRetryPolicy::bounded()` is
+  restricted strictly to provably read-only operations
+  (`AccountOperation::is_safe_read_retry()` and `OperationKind::Read`).
+  Post-dispatch mutation or one-time refresh failures never replay automatically
+  and fail closed as `unknown_mutation_outcome` (`readback_required: true`) or
+  `RestartRequired`; revoked or expired credentials (`401`/`403`) fail closed in
+  a single attempt with zero automatic authority renewal.
+- **Zero silent local SQLite fallback**: transient Cloud outages, maintenance
+  windows, rate limits, conflicts, and lost acknowledgements preserve
+  `backend = "cloud"` and never create `.decapod/data/decapod.db` or `todo.db`.
+- **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
+  `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
+  only portable service terminology without leaking backend internals.
+
+## External workspace custody and non-delegation boundaries (#2215)
+
+- **Zero authority from external topology or correlation IDs (`src/decapod/core/authoring.rs`, `src/decapod/core/workspace.rs`)**: External worktree paths, custom branch names, scheduler labels, `BEADS_TASK_ID` environment variables, and `--external-ref` values correlate work only and never confer governance authority. Unattached external worktrees fail closed across `workspace status`, `govern artifacts checkpoint`, `govern plan`, `rpc`, and `validate`.
+- **Identity pinning and fail-closed drift detection (`admit_external_authoring`, `check_authoring`, `has_symlink_alias`)**: Attachment and every subsequent governed mutation recheck canonical `.git` common-dir `repository_id`, non-main checkout identity, non-protected branch status, non-symlinked checkout/PWD paths, explicit non-`"unknown"` actor identity, active exclusive lease ownership, monotonic `lease_generation`, execution authority, dependency readiness, and exact `(worktree_id, repository_id, branch)` binding equality. Switching branches underneath an attached worktree (`AUTHORING_BINDING_STALE`), lease expiry/release (`AUTHORING_CUSTODY_STALE`), cross-actor hijack attempts (`AUTHORING_CHECKOUT_OCCUPIED`), duplicate live task bindings (`AUTHORING_TASK_ALREADY_BOUND`), and container isolation downgrades (`CUSTODY_ISOLATION_DOWNGRADE`) all fail closed.
+- **Non-destructive retirement boundary (`prune_workspaces_report_with_process_dir`, `detach_external_authoring`)**: Decapod never owns creation or filesystem retirement of `externally_provisioned` worktrees; `workspace prune` (including `--force`) and `workspace detach` preserve external directories, Git worktrees, branches, and uncommitted files verbatim.
+- Admission verifies delegated operation authority before any binding mutation. A refusal leaves no new binding or successful binding event.
+
+### Cloud enrollment credential custody
+
+The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
+
+## Scoped authored living-spec retrieval
+
+Scoped retrieval reads the named regular repository spec without following symlinked files or directory components. Materiality reviews bind Git entry modes along with candidate content so chmod-only edits invalidate stale attestations.
+
+### Explicit credentials for active native sessions
+
+Native callers use the current credential to resume an active Local session.
+The session acquisition lock follows the canonical repository across linked
+worktrees. Debug formatting redacts the session password and credential
+parameters before host diagnostics receive the request.
+
+### Native workspace status identity
+
+The native status response derives custody from the explicit caller with a verified session. Requests without a session can inspect checkout status without receiving authoring permission.
+
+## Authoritative Cloud security evidence isolation and verification (#2179)
+
+- **Strict isolation from retained Local SQLite**: On any Cloud checkout — including a Local-to-Cloud cutover worktree linked to a Local `master` checkout with a retained or corrupt `.decapod/data/decapod.db` shadow — `verify_security_readiness_for_candidate` (`src/decapod/core/action_admission.rs`) never opens, queries, or modifies retained repository SQLite bytes.
+- **Hash-chain-verified Cloud receipt streaming**: Cloud security readiness loads admissions, execution claims, causal execution witnesses, reconciled receipts, and durable worktree/task flow taint through `load_cloud_security_evidence` over `DactylBridge::stream_action_receipts` (`dactyl_receipt_stream_v1` / `/cloud-receipt-stream`), using non-interactive `cloud_client::connect_existing_read_only` (`src/decapod/core/cloud_client.rs`). Every page enforces Dactyl stream identity, sequence contiguity, `prev_chain_hash`/`envelope_digest` linkage, and bounded pagination (`MAX_CLOUD_RECEIPT_STREAM_PAGES = 64`).
+- **Anti-spoofing, anti-downgrade, and fail-closed controls**: Accepted `[security]` policy and `check_security_policy_candidate_downgrade` remain enforced against the accepted base on Cloud candidates. Positive Cloud witnesses require `ActionReceiptStatus::Completed`, matching `policy_decision_ref`, verified `compute_kernel_execution_witness_digest`, `exit_code == 0`, minimum `BoundaryQualification`, authoritative non-simulated `GovernedVerified` receipts, and exact SHA-256 parity with current candidate bytes. Stale or under-qualified witnesses emit `SECURITY_UNWITNESSED_MUTATION`; adverse or status-contradictory receipts emit `SECURITY_ADVERSE_RECEIPT`; unresolved claims or non-terminal envelopes (`Started`, `TimedOut`, `Interrupted`, `OutcomeUnknown`) emit `SECURITY_UNRECONCILED_EXECUTION`; and unloadable or tampered Cloud streams set `cloud_evidence_unavailable = true` and emit `SECURITY_CLOUD_EVIDENCE_UNAVAILABLE` under mandatory profiles without discarding Local evidence (`load_local_security_evidence`) or manufacturing positive proof. Qualified by `tests/cloud_security_evidence_2179.rs`.
+
+## Non-circular contract adjudication and preserved kernel security boundaries (#2294, #1949, #2043, #1776)
+
+- **No circular self-validation:** Removing mandatory human authorization ceremonies does not allow candidate branches to weaken proof obligations or rubber-stamp broken code. Layer A unconditionally rejects profile downgrades (`REQUIRED_PROFILE_DOWNGRADE`), `canonical_local_target` or `non_verification_paths` mutations, target/command/execution weakening, `!ci_only` -> `ci_only` downgrades, and stale digests with no human override. Layer B defeats verifier-tampering attacks structurally by executing Pass 1 with exact `accepted_base_sha` verifier blobs and invoked `package.json` `scripts` overlaid onto a frozen candidate snapshot before Pass 2 runs the candidate contract (`ACCEPTED_BASE_VERIFIER_FAILED` if Pass 1 fails).
+- **Symlink-safe snapshot overlays:** `native_proof::snapshot::overlay_accepted_base_verifiers` verifies `accepted_base_sha` against the snapshot's standalone Git store, rejects symlinks and non-regular objects, writes overlaid files with `O_NOFOLLOW`, and never mutates the source worktree or repository refs.
+- **Preserved `#2043` and `#1776` invariants:** A session authorizes in-scope operation, never self-acceptance, privilege escalation, protected-path erasure, container-isolation downgrade, backend switching, or bypass of externally imposed OS/infrastructure/resource-access boundaries. All `#1776` negative controls (`tests/policy_self_authorization_1776.rs`) remain strictly fail-closed.
+
+## Native snapshot references under concurrent work (#2325)
+
+The snapshot checks the candidate and accepted target, the working tree, the staged index and all captured tags independently. Unrelated Git refs contribute no content or authority to the snapshot. Tag movement invalidates preparation even when the captured working content is unchanged.
+
+### Authenticated Local custody horizon and pre-archival session enforcement (#2083)
+
+- **Fail-closed session timing observation (`src/decapod/core/workspace_diagnostic.rs::local_custody_horizon`)**: Observing `usable_horizon` requires `verify_strict_local_agent_session(root, root, actor, &password)` plus an exact `session.token` match on the checkout's own session record. Unauthenticated callers, wrong passwords, expired sessions, or governance-root fallback records receive `usable_horizon: null` and cannot infer checkout session deadlines.
+- **Session-gated proof archival (`src/decapod/lib.rs::verify_local_session_before_archive`, `archive_workbranch_readiness_with_session`)**: Before archiving a passing Local validation proof, Decapod deduplicates and runs `cleanup_expired_sessions` for the checkout (scoped to that checkout's bound task while leaving active peer worktrees untouched) and verifies that a live Local session still backs the captured session scope. Expired or revoked sessions block archival before any `VERIFICATION` event is appended, while explicit `decapod session release` continues to enforce repository-wide actor revocation across open tasks.
+
+## Reflexive self-modification & anti-self-authorization boundaries (#2043)
+
+- **No self-certification of evaluator, verifier, proof-harness, or contract changes**: Any candidate modifying evaluator, verifier, proof-harness, or repository-contract surfaces is adjudicated strictly against the independently accepted pre-change reference (`base_sha`, `base_tree_sha`, `accepted_required_criteria`, trusted `accepted_verifier_id` / `accepted_verifier_digest`, and `accepted_acceptance_epoch`). Candidate-authored criteria, self-authored passing receipts, candidate-built verifier binaries, and profile downgrades (`decapod.pr-readiness.v1` -> `repo.pr-readiness.v1`) are rejected fail-closed (`REFLEXIVE_SELF_AUTHORED_PROOF_SUBSTITUTION`, `REFLEXIVE_WEAKENED_CRITERIA`, `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`, `REFLEXIVE_IN_FLIGHT_SELF_PROMOTION`, `REQUIRED_PROFILE_DOWNGRADE`, `ACCEPTED_BASE_VERIFIER_FAILED`, `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`).
+- **Fail-closed missing reference & custody/replay fences**: Missing or unresolvable pre-change references emit the typed unresolved blocker `REFLEXIVE_REFERENCE_MISSING` in `validation_runtime::load_project`, `validation_rules::evaluate_policy_transition_with_approval`, and `reflexive_assurance::adjudicate_reflexive_change` — never silently approving or lowering assurance. Exact `candidate_sha`, `tree_sha`, `base_sha`, `base_tree_sha`, and scope mismatches emit `REFLEXIVE_PROVENANCE_MISMATCH`; revoked/expired/zero-generation custody emits `REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED`; prior-epoch or replayed evidence emits `REFLEXIVE_STALE_OR_REPLAYED_EVIDENCE`.
+- **Composed four-way invariant & monotonic atomic promotion**: `evaluate_reflexive_four_question_audit` composes `action_admission::evaluate_four_question_audit` (#2047) with `adjudicate_reflexive_change` (#2043) so a candidate that alters its evaluator, rescopes intent, copies an old lease, and supplies a self-authored receipt fails composed acceptance. `AtomicPromotionState::promote_accepted_candidate` promotes a verified candidate strictly for *subsequent* candidates at `epoch + 1` only after independent target observation, preserving monotonicity and reversibility on any rejected promotion. Hosted/private Propodus scenarios remain outside public repository disclosure; this boundary does not claim OS-level confinement of untrusted hosts or unexpressed human semantic intent.

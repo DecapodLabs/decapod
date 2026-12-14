@@ -419,6 +419,8 @@ pub struct ContainerRelayRequest {
     pub invocation_id: String,
     pub workspace_id: String,
     pub project_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
     pub task_id: String,
     pub custody_id: String,
     pub operation: ContainerRelayOperation,
@@ -512,6 +514,11 @@ fn handle_signer_connection(
     policy: &ContainerSignerPolicy,
     relay: Option<&dyn ContainerCloudRelayHandler>,
 ) -> std::io::Result<()> {
+    // Some platforms inherit the listener's nonblocking mode on accept.
+    stream.set_nonblocking(false)?;
+    let idle_timeout = Some(std::time::Duration::from_secs(15));
+    stream.set_read_timeout(idle_timeout)?;
+    stream.set_write_timeout(idle_timeout)?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut line = String::new();
     reader.read_line(&mut line)?;

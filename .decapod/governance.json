@@ -1122,6 +1122,11 @@
       "id": "2080-replacement-review-13",
       "summary": "Refresh the managed spec manifest",
       "input_digest": "sha256:22c3192b14983a8dd6b8e8f153f8f4e047cc68063381f7ff02c87c5b91e29237"
+    },
+    {
+      "id": "cp-merge-master-584888b5c-2080",
+      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2080",
+      "input_digest": "sha256:50e96ab2d04f1cef4643f3af768f38f0eb00521f39a5e72b1ae9e04cf9e1d05d"
     }
   ],
   "intents": {

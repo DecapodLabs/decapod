@@ -893,7 +893,7 @@ impl RuleRegistry {
 
         self.register_rule(ValidationRule {
             id: RuleId::new("decapod.policy.accepted_repository_contract"),
-            description: "Accepted repository proof policies and reviewed source inventories require independently verified approval for an exact transition"
+            description: "Accepted repository proof contracts require deterministic, monotonic non-weakening transitions and non-circular dual-root verification (#2294, #1949)"
                 .to_string(),
             authority: RuleAuthority::KernelInvariant,
             applicability: RuleApplicability::default(),
@@ -903,18 +903,18 @@ impl RuleRegistry {
             severity: RuleSeverity::Critical,
             remediation: RuleRemediation {
                 error_code: "ACCEPTED_REPOSITORY_CONTRACT_CHANGED".to_string(),
-                violation_description: "Candidate altered accepted repo.pr-readiness.v1 source inventory, commands, executions, or coverage without an independently verified transition approval".to_string(),
-                expected_condition: "Accepted repository-local proof policy is preserved, or live approval matches the exact base, head, and digests under scope repo.pr-readiness.v1".to_string(),
-                observed_condition: "Candidate proof differs from the accepted policy, or the accepted CI base or exact approval is unavailable".to_string(),
+                violation_description: "Candidate weakened accepted repo.pr-readiness.v1 obligations, violated an immutable contract boundary, or has stale reviewed digests".to_string(),
+                expected_condition: "Candidate preserves all accepted required commands, executions, coverage, targets, immutable boundaries, and up-to-date reviewed_sources_digest / reviewed_commands_digest".to_string(),
+                observed_condition: "Candidate repository contract weakened an accepted obligation, mutated an immutable boundary, or has stale reviewed digests".to_string(),
                 affected_paths: vec![".decapod/config.toml".to_string()],
                 required_steps: vec![
-                    "Inspect the exact candidate diff, transition ID (`<transition-id>`), and changed proof-relevant paths before PR review/merge.".to_string(),
-                    "Preserve the accepted proof policy or provide an independently verified exact transition approval for `<transition-id>` under scope `repo.pr-readiness.v1`.".to_string(),
-                    "For CI, pass a maintainer-signed receipt in DECAPOD_REPO_TRANSITION_APPROVAL; for Cloud validation, pass an authenticated Cloud decision ID in DECAPOD_REPO_TRANSITION_DECISION_ID (or merge via PR review when configured).".to_string(),
+                    "Inspect the transition diagnostic (transition ID `<transition-id>`, digests, and changed paths) to identify the exact contract violation.".to_string(),
+                    "Autonomously reconcile `reviewed_sources_digest` and `reviewed_commands_digest` in `.decapod/config.toml`, restore any removed or weakened required commands, executions, coverage rows, target obligations, or immutable boundaries (`canonical_local_target`, `non_verification_paths`, strict profile).".to_string(),
+                    "If dual-root local verification reported `ACCEPTED_BASE_VERIFIER_FAILED`, repair the candidate code so it passes both the accepted-base verifier and the candidate contract, checkpoint, and rerun `decapod validate`.".to_string(),
                 ],
-                autonomous_remediation_permitted: false,
-                human_authorization_required: true,
-                evidence_for_revalidation: vec!["policy_transition_approval".to_string()],
+                autonomous_remediation_permitted: true,
+                human_authorization_required: false,
+                evidence_for_revalidation: vec!["repository_contract_transition".to_string()],
                 related_rules: vec![RuleId::new("decapod.publication.fresh_proof")],
             },
             override_eligibility: OverrideEligibility::NonOverridable,
@@ -1576,10 +1576,28 @@ pub fn evaluate_rule(rule: &ResolvedRule, context: &RuleEvaluationContext) -> Ru
     if verdict == RuleVerdict::Fail
         && let (Some(rem), Some(diag)) = (remediation.as_mut(), transition_diag.as_ref())
     {
-        rem.observed_condition = diag.detail.clone();
+        rem.observed_condition = if diag.proof_relevant_changed_paths.is_empty() {
+            diag.detail.clone()
+        } else {
+            let summary: Vec<String> = diag
+                .proof_relevant_changed_paths
+                .iter()
+                .map(|p| format!("{} ({})", p.path, p.reason))
+                .collect();
+            if diag.detail.contains("proof_relevant_changed_paths=") {
+                diag.detail.clone()
+            } else {
+                format!("{} [proof_relevant_changed_paths={summary:?}]", diag.detail)
+            }
+        };
         for path in &diag.changed_paths {
             if !rem.affected_paths.contains(path) {
                 rem.affected_paths.push(path.clone());
+            }
+        }
+        for item in &diag.proof_relevant_changed_paths {
+            if !rem.affected_paths.contains(&item.path) {
+                rem.affected_paths.push(item.path.clone());
             }
         }
         if let Some(tid) = diag.transition_id.as_deref() {
@@ -1965,6 +1983,7 @@ struct PolicyTransitionDiagnostic {
     detail: String,
     transition_id: Option<String>,
     changed_paths: Vec<String>,
+    proof_relevant_changed_paths: Vec<crate::core::repository_profile::ProofRelevantChangedPath>,
 }
 
 fn evaluate_policy_transition_rule(
@@ -1982,22 +2001,28 @@ fn evaluate_policy_transition_with_approval(
     approval: crate::core::repository_profile::transition_approval::ApprovalInput,
 ) -> (RuleVerdict, Option<PolicyTransitionDiagnostic>) {
     use crate::core::repository_profile::{
-        REQUIRED_PROFILE, changed_inventory_paths_between, repo_policy_transition_id,
+        ProofRelevantChangedPath, REQUIRED_PROFILE, changed_inventory_paths_between,
+        classify_proof_relevant_changed_paths, repo_policy_transition_id,
         transition_approval::git_object, verify_accepted_transition,
     };
     use crate::core::validation_runtime::proof_configuration;
     use crate::core::workspace::{base_ref_for_branch, resolve_base_branch};
 
-    let fail_diag = |detail: String, transition_id: Option<String>, changed_paths: Vec<String>| {
-        (
-            RuleVerdict::Fail,
-            Some(PolicyTransitionDiagnostic {
-                detail,
-                transition_id,
-                changed_paths,
-            }),
-        )
-    };
+    let fail_diag =
+        |detail: String,
+         transition_id: Option<String>,
+         changed_paths: Vec<String>,
+         proof_relevant_changed_paths: Vec<ProofRelevantChangedPath>| {
+            (
+                RuleVerdict::Fail,
+                Some(PolicyTransitionDiagnostic {
+                    detail,
+                    transition_id,
+                    changed_paths,
+                    proof_relevant_changed_paths,
+                }),
+            )
+        };
 
     let Some(root) = context.repo_root.as_deref() else {
         return (RuleVerdict::Pass, None);
@@ -2019,6 +2044,7 @@ fn evaluate_policy_transition_with_approval(
                     format!("Candidate `.decapod/config.toml` proof config is invalid: {error}"),
                     None,
                     vec![],
+                    vec![],
                 );
             }
         },
@@ -2027,6 +2053,7 @@ fn evaluate_policy_transition_with_approval(
             return fail_diag(
                 format!("Failed to read candidate `.decapod/config.toml`: {error}"),
                 None,
+                vec![],
                 vec![],
             );
         }
@@ -2060,10 +2087,18 @@ fn evaluate_policy_transition_with_approval(
         base_ref_for_branch(root, &resolve_base_branch(root, None))
     };
     let missing_base = || {
-        if context.is_ci && (candidate_is_local || approval.ci_target.is_some()) {
+        if candidate_is_local || (context.is_ci && approval.ci_target.is_some()) {
+            let location = if context.is_ci {
+                "under `refs/remotes/origin/`"
+            } else {
+                "for the configured accepted target"
+            };
             fail_diag(
-                "Accepted CI base ref is unavailable under `refs/remotes/origin/` to verify the `repo.pr-readiness.v1` contract.".to_string(),
+                format!(
+                    "REFLEXIVE_REFERENCE_MISSING: independent accepted pre-change base ref is unavailable {location} to verify the `repo.pr-readiness.v1` contract."
+                ),
                 None,
+                vec![],
                 vec![],
             )
         } else {
@@ -2082,6 +2117,7 @@ fn evaluate_policy_transition_with_approval(
             format!("Failed to inspect accepted `{config}` at base commit {base_sha}."),
             None,
             vec![],
+            vec![],
         );
     };
     if entries.is_empty() {
@@ -2092,6 +2128,7 @@ fn evaluate_policy_transition_with_approval(
             format!("Failed to load accepted `{config}` at base commit {base_sha}."),
             None,
             vec![],
+            vec![],
         );
     };
     let Ok(accepted) = proof_configuration(&accepted_toml) else {
@@ -2099,8 +2136,23 @@ fn evaluate_policy_transition_with_approval(
             format!("Accepted `{config}` at base commit {base_sha} is invalid."),
             None,
             vec![],
+            vec![],
         );
     };
+    if accepted
+        .required_profile
+        .as_ref()
+        .is_some_and(|profile| profile.id == crate::core::readiness_profile::REQUIRED_PROFILE)
+        && candidate_is_local
+    {
+        return fail_diag(
+            "REFLEXIVE_VERIFIER_SELECTION_MANIPULATION: candidate cannot downgrade accepted `decapod.pr-readiness.v1` strict source-CI verifier to `repo.pr-readiness.v1`."
+                .to_string(),
+            None,
+            vec![config.to_string()],
+            vec![],
+        );
+    }
     if accepted
         .required_profile
         .as_ref()
@@ -2114,6 +2166,7 @@ fn evaluate_policy_transition_with_approval(
                 .to_string(),
             None,
             vec![],
+            vec![],
         );
     };
     if context.is_ci {
@@ -2122,12 +2175,14 @@ fn evaluate_policy_transition_with_approval(
                 format!("Failed to load committed `{config}` at `HEAD` ({head_sha})."),
                 None,
                 vec![],
+                vec![],
             );
         };
         if !proof_configuration(&bytes).is_ok_and(|committed| candidate == committed) {
             return fail_diag(
                 format!("Working tree `{config}` differs from committed `{head_sha}:{config}`."),
                 None,
+                vec![],
                 vec![],
             );
         }
@@ -2161,10 +2216,53 @@ fn evaluate_policy_transition_with_approval(
                     &cc.reviewed_commands_digest,
                 )
                 .ok(),
+                (Some(ap), Some(cp), None, Some(cc)) => {
+                    super::repository_profile::legacy_accepted_commands_digest(&accepted.commands)
+                        .ok()
+                        .and_then(|legacy_digest| {
+                            repo_policy_transition_id(
+                                &base_sha,
+                                &head_sha,
+                                &ap.reviewed_sources_digest,
+                                &cp.reviewed_sources_digest,
+                                &legacy_digest,
+                                &cc.reviewed_commands_digest,
+                            )
+                            .ok()
+                        })
+                }
                 _ => None,
             };
             let changed_paths = changed_inventory_paths_between(root, &base_sha, &head_sha);
-            fail_diag(error.to_string(), transition_id, changed_paths)
+            let proof_relevant_changed_paths = match accepted.repository_contract.as_ref() {
+                Some(ac) => {
+                    let commands_changed =
+                        candidate.repository_contract.as_ref().is_none_or(|cc| {
+                            cc.reviewed_commands_digest != ac.reviewed_commands_digest
+                        });
+                    classify_proof_relevant_changed_paths(
+                        root,
+                        &base_sha,
+                        &head_sha,
+                        &accepted.commands,
+                        ac,
+                        commands_changed,
+                    )
+                }
+                None => changed_paths
+                    .iter()
+                    .map(|p| ProofRelevantChangedPath {
+                        path: p.clone(),
+                        reason: "legacy_bootstrap_unverified".to_string(),
+                    })
+                    .collect(),
+            };
+            fail_diag(
+                error.to_string(),
+                transition_id,
+                changed_paths,
+                proof_relevant_changed_paths,
+            )
         }
     }
 }
@@ -2545,31 +2643,9 @@ mod tests {
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[test]
-    fn fresh_ci_checkout_requires_independent_approval_after_inventory_upgrade() {
+    fn accepted_repository_contract_machine_adjudicates_and_rejects_weakening_without_human_ceremony()
+     {
         use crate::consumer_readiness_fixture::{Fixture, git};
-        use crate::core::repository_profile;
-        use crate::core::repository_profile::transition_approval::ApprovalInput;
-        use crate::core::store::{Store, StoreKind};
-        use crate::plugins::policy::{PolicyCli, run_policy_cli_as};
-        use clap::Parser;
-        use ring::signature::{Ed25519KeyPair, KeyPair};
-        use serde_json::json;
-
-        let hex =
-            |bytes: &[u8]| -> String { bytes.iter().map(|byte| format!("{byte:02x}")).collect() };
-        let maintainer = Ed25519KeyPair::from_seed_unchecked(&[12; 32]).unwrap();
-        let candidate_key = Ed25519KeyPair::from_seed_unchecked(&[13; 32]).unwrap();
-        let write_signers = |root: &Path, key: &Ed25519KeyPair| {
-            std::fs::write(
-                root.join(".decapod/repository-policy-signers.json"),
-                serde_json::to_vec(&json!({
-                    "schema": "decapod.repository-policy-signers.v1",
-                    "keys": {"maintainer": hex(key.public_key().as_ref())}
-                }))
-                .unwrap(),
-            )
-            .unwrap();
-        };
 
         let mut fixture = Fixture::new();
         let root = &fixture.options.root;
@@ -2598,14 +2674,12 @@ mod tests {
             .unwrap()
             .reviewed_sources_digest = previous_digest.clone();
         save_config(&fixture);
-        write_signers(root, &maintainer);
         fixture.commit("accept baseline proof inventory");
         git(root, &["push", "origin", "HEAD:main"]);
-        let base = git(root, &["rev-parse", "refs/remotes/origin/main"]);
-        let contract = fixture.proof.repository_contract.as_ref().unwrap();
-        let command_digest = contract.reviewed_commands_digest.clone();
-        // Modify a proof-relevant script on the candidate branch so the inventory
-        // transition requires independent approval in CI.
+
+        // 1. Strengthening a verifier script with reconciled digests passes
+        //    machine adjudication both locally and in CI with zero human approval,
+        //    and succeeds full dual-root validation!
         let script_path = root.join("scripts/check_source.py");
         let mut script = std::fs::read_to_string(&script_path).unwrap();
         script.push_str("\n# upgraded proof check\n");
@@ -2622,23 +2696,9 @@ mod tests {
             .required_profile
             .as_mut()
             .unwrap()
-            .reviewed_sources_digest = digest.clone();
+            .reviewed_sources_digest = digest;
         save_config(&fixture);
-        fixture.commit("review updated proof-relevant script inventory");
-        let head = git(root, &["rev-parse", "HEAD"]);
-        assert_eq!(
-            git(root, &["diff", "--name-only", &base, &head]),
-            ".decapod/config.toml\nscripts/check_source.py"
-        );
-        let id = repository_profile::repo_policy_transition_id(
-            &base,
-            &head,
-            &previous_digest,
-            &digest,
-            &command_digest,
-            &command_digest,
-        )
-        .unwrap();
+        fixture.commit("strengthen proof check script and reconcile digest");
 
         let mut rules = RuleRegistry::new();
         let rule = rules
@@ -2646,60 +2706,9 @@ mod tests {
             .unwrap();
         let mut context = terminal_test_context(None, None);
         context.repo_root = Some(root.clone());
-        let failed_eval = evaluate_rule(&rule, &context);
-        assert_eq!(failed_eval.verdict, RuleVerdict::Fail);
-        assert!(
-            failed_eval.message.contains(&id),
-            "expected transition ID {id} in rule message: {}",
-            failed_eval.message
-        );
-        assert!(
-            failed_eval.message.contains(&previous_digest) && failed_eval.message.contains(&digest),
-            "expected old/new source digests in rule message: {}",
-            failed_eval.message
-        );
-        let failed_rem = failed_eval.remediation.expect("remediation");
-        assert!(failed_rem.human_authorization_required);
-        assert!(!failed_rem.autonomous_remediation_permitted);
-        assert!(
-            failed_rem.observed_condition.contains(&id),
-            "expected transition ID in observed_condition: {}",
-            failed_rem.observed_condition
-        );
-        assert!(
-            failed_rem
-                .required_steps
-                .iter()
-                .all(|s| !s.contains("<transition-id>")),
-            "expected concrete transition ID in required_steps: {:?}",
-            failed_rem.required_steps
-        );
-        let human_guidance =
-            crate::core::validation_runtime::ValidationGuidance::for_human_authorization_required();
-        assert_eq!(human_guidance.owner, "human");
-        assert_eq!(human_guidance.next_action, "request_human_authorization");
-        let store = Store {
-            kind: StoreKind::Repo,
-            root: root.join(".decapod/data"),
-        };
-        std::fs::create_dir_all(&store.root).unwrap();
-        run_policy_cli_as(
-            &store,
-            PolicyCli::try_parse_from([
-                "policy",
-                "approve",
-                "--id",
-                &id,
-                "--scope",
-                repository_profile::POLICY_TRANSITION_SCOPE,
-            ])
-            .unwrap(),
-            "operator",
-        )
-        .unwrap();
         assert_eq!(evaluate_rule(&rule, &context).verdict, RuleVerdict::Pass);
-        let approved = fixture.validate(&mut fixture.host());
-        assert!(approved.ready && approved.proof_ready, "{approved:?}");
+        let validated = fixture.validate(&mut fixture.host());
+        assert!(validated.ready && validated.proof_ready, "{validated:?}");
 
         git(root, &["push", "origin", "HEAD:consumer-work"]);
         let ci = fixture._storage.path().join("fresh-ci");
@@ -2714,75 +2723,43 @@ mod tests {
                 ci.to_str().unwrap(),
             ],
         );
-        assert_eq!(git(&ci, &["rev-parse", "HEAD"]), head);
-        assert_eq!(git(&ci, &["rev-parse", "refs/remotes/origin/main"]), base);
-        assert!(!crate::plugins::policy::policy_db_path(&ci.join(".decapod/data")).exists());
-        context.repo_root = Some(ci.clone());
+        context.repo_root = Some(ci);
         context.is_ci = true;
-        assert_eq!(evaluate_rule(&rule, &context).verdict, RuleVerdict::Fail);
-
-        let signed = |id: &str, key: &Ed25519KeyPair, issued: i64, expiry: i64| {
-            let schema = "decapod.repository-policy-approval.v1";
-            let message = serde_json::to_vec(&(schema, "maintainer", id, issued, expiry)).unwrap();
-            ApprovalInput::ci_with_signature(
-                json!({
-                    "schema": schema, "key_id": "maintainer", "transition_id": id,
-                    "issued_at": issued, "expires_at": expiry,
-                    "signature": hex(key.sign(&message).as_ref())
-                })
-                .to_string(),
-            )
-        };
-        let now = time::OffsetDateTime::now_utc().unix_timestamp();
-        let valid = || signed(&id, &maintainer, now - 10, now + 900);
+        // Isolate the fixture CI evaluation from ambient runner GITHUB_BASE_REF
+        // (e.g. pull_request runners targeting `master` while this fixture uses `main`).
+        let mut approval =
+            crate::core::repository_profile::transition_approval::ApprovalInput::from_environment(
+                true,
+            );
+        approval.ci_target = Some("main".to_string());
+        let (ci_verdict, ci_diag) = evaluate_policy_transition_with_approval(&context, approval);
         assert_eq!(
-            evaluate_policy_transition_with_approval(&context, valid()).0,
+            ci_verdict,
             RuleVerdict::Pass,
-        );
-        assert_eq!(
-            evaluate_policy_transition_with_approval(
-                &context,
-                signed(&id, &maintainer, now - 100, now - 10)
-            )
-            .0,
-            RuleVerdict::Fail,
+            "{:?}",
+            ci_diag.map(|d| d.detail)
         );
 
-        write_signers(&ci, &candidate_key);
-        git(&ci, &["add", ".decapod/repository-policy-signers.json"]);
-        git(
-            &ci,
-            &["commit", "-m", "change candidate signer configuration"],
-        );
-        let new_head = git(&ci, &["rev-parse", "HEAD"]);
+        // 2. Weakening an accepted required command fails closed with autonomous
+        //    remediation guidance (human_authorization_required = false).
+        context.repo_root = Some(root.clone());
+        context.is_ci = false;
+        fixture.proof.commands[0].args = vec!["-c".into(), "print('weakened')".into()];
+        fixture.review_commands();
+        save_config(&fixture);
+        fixture.commit("weaken accepted command args");
+
+        let failed_eval = evaluate_rule(&rule, &context);
+        assert_eq!(failed_eval.verdict, RuleVerdict::Fail);
+        let failed_rem = failed_eval.remediation.expect("remediation");
+        assert!(!failed_rem.human_authorization_required);
+        assert!(failed_rem.autonomous_remediation_permitted);
+        let repair_guidance =
+            crate::core::validation_runtime::ValidationGuidance::for_repository_contract_repair();
+        assert_eq!(repair_guidance.owner, "agent");
         assert_eq!(
-            evaluate_policy_transition_with_approval(&context, valid()).0,
-            RuleVerdict::Fail,
-        );
-        let new_id = repository_profile::repo_policy_transition_id(
-            &base,
-            &new_head,
-            &previous_digest,
-            &digest,
-            &command_digest,
-            &command_digest,
-        )
-        .unwrap();
-        assert_eq!(
-            evaluate_policy_transition_with_approval(
-                &context,
-                signed(&new_id, &candidate_key, now - 10, now + 900)
-            )
-            .0,
-            RuleVerdict::Fail,
-        );
-        assert_eq!(
-            evaluate_policy_transition_with_approval(
-                &context,
-                signed(&new_id, &maintainer, now - 10, now + 900)
-            )
-            .0,
-            RuleVerdict::Pass,
+            repair_guidance.next_action,
+            "repair_repository_contract_and_revalidate"
         );
     }
 

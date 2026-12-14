@@ -170,8 +170,7 @@ recovery attached to that intent. Use `decapod validate` to run the configured
 checks and collect source-bound evidence. Inspect the returned evidence path
 and receipt before reporting completion, and provide the proof reference to
 the user. Preserve failed checks and retry with fresh proof after repairs.
-The user should not have to sequence these commands. Human decisions and
-browser/account actions remain explicit when Decapod requires them.
+The user should not have to sequence these commands. Session establishes operational authority, intent establishes purpose, custody establishes ownership, trajectory establishes continuity, proof establishes admissibility, and the kernel enforces invariants with zero mandatory human authorization ceremonies in the governed engineering lifecycle (#2294, #1949). Externally imposed access boundaries and irreducible human product decisions remain explicit when encountered.
 
 Receipts identify their scope and governing source. Repository-local proof
 does not establish hosted cloud, billing or deployment acceptance; CI-local
@@ -273,6 +272,7 @@ kernel to capture current identity; a supplied stale hash is rejected.
 - **Trajectories:** Agent-recorded custody evidence for intent, boundaries, inspected and modified files, assumptions, tool calls, checks, and proof references across a run.
 - **Living Specifications:** Agent-authored interpretations under `.decapod/managed/specs/`. Decapod requires and validates them but does not independently author their semantic claims.
 - **Validation Receipts and Evidence:** Decapod records validation outcomes and binds required evidence to identified repository state. A failed result leaves the task incomplete.
+- **Causal Execution Witnesses and Flow Taint:** Under `host_mediated` or `oci_confined` security profiles, Decapod persists single-use admissions, `KernelExecutionWitness` records (bound to live OCI runtime inspection or atomic host-mediated writes and SHA-256 readbacks), atomic `ActionEffectReceipt` records, and durable worktree+task-scoped `DurableFlowTaintRecord` labels in `decapod.db::request_dedupe` without storing raw secrets. These records participate directly in `decapod validate`, `decapod workspace publish`, and cross-agent task continuation.
 - **Projections:** Generated views derived from supported authoritative inputs. Refresh may update them, but a projection does not become a second source of truth.
 - **Publication State:** A governed transition that remains blocked while required validation, evidence, or approval is unsatisfied.
 

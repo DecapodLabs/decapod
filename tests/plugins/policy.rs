@@ -727,3 +727,977 @@ fn riskmap_verify_recommends_supported_cli_command_when_missing() {
         String::from_utf8_lossy(&help.stderr)
     );
 }
+
+#[test]
+fn policy_approve_separates_executing_principal_from_human_actor_attribution_2256() {
+    use decapod::core::db::Connection;
+    use decapod::core::todo::initialize_todo_db;
+    use decapod::plugins::policy::{
+        PolicyCli, PolicyCommand, approve_action_as_with_expiry, check_approval, policy_db_path,
+        revoke_approval_as, run_policy_cli_as,
+    };
+
+    let tmp = tempdir().unwrap();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: tmp.path().to_path_buf(),
+    };
+    initialize_todo_db(&store.root).unwrap();
+    initialize_policy_db(&store.root).unwrap();
+
+    let transition_id = "b".repeat(64);
+    let scope = "repo.pr-readiness.v1";
+
+    // 1. Authenticated core-trust executing principal ("operator") succeeds even when
+    //    human attribution (--actor "alexhraber") is a distinct non-core label.
+    run_policy_cli_as(
+        &store,
+        PolicyCli {
+            command: PolicyCommand::Approve {
+                id: transition_id.clone(),
+                actor: "alexhraber".to_string(),
+                scope: scope.to_string(),
+                expires_in_seconds: 900,
+            },
+        },
+        "operator",
+    )
+    .expect("core-trust executing principal with distinct --actor attribution must succeed");
+
+    assert!(check_approval(&store, &transition_id, None, scope).unwrap());
+
+    // Persisted approval row must attribute the approving human ("alexhraber").
+    let conn = Connection::open(policy_db_path(&store.root)).unwrap();
+    let (approval_id, persisted_actor): (String, String) = conn
+        .query_row(
+            "SELECT approval_id, actor FROM approvals WHERE scope = ?1",
+            [scope],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(persisted_actor, "alexhraber");
+
+    // Broker audit trail in SQLite must record the authenticated executing principal
+    // ("operator"), NOT the human attribution label ("alexhraber").
+    let mut stmt = conn
+        .prepare("SELECT actor, payload FROM events WHERE stream = 'broker'")
+        .unwrap();
+    let rows: Vec<(String, String)> = stmt
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })
+        .unwrap()
+        .map(|r| r.unwrap())
+        .collect();
+    let approve_actors: Vec<String> = rows
+        .into_iter()
+        .filter_map(|(ev_actor, raw)| {
+            let val = serde_json::from_str::<serde_json::Value>(&raw).ok()?;
+            (val.get("op").and_then(|v| v.as_str()) == Some("policy.approve")).then_some(ev_actor)
+        })
+        .collect();
+    assert!(
+        !approve_actors.is_empty(),
+        "expected SQLite broker audit entries for policy.approve"
+    );
+    assert!(
+        approve_actors.iter().all(|a| a == "operator"),
+        "broker audit log must record executing principal 'operator', not --actor attribution: {approve_actors:?}"
+    );
+
+    // 2. Unprivileged executing principal MUST remain rejected fail-closed even when
+    //    supplying `--actor operator` (attribution never elevates executing authority).
+    let unpriv_err = run_policy_cli_as(
+        &store,
+        PolicyCli {
+            command: PolicyCommand::Approve {
+                id: "c".repeat(64),
+                actor: "operator".to_string(),
+                scope: scope.to_string(),
+                expires_in_seconds: 900,
+            },
+        },
+        "antigravity",
+    )
+    .expect_err("basic caller must never elevate via --actor operator")
+    .to_string();
+    assert!(
+        unpriv_err.contains("policy.control"),
+        "expected policy.control denial: {unpriv_err}"
+    );
+    assert!(
+        unpriv_err.contains("policy.control")
+            && unpriv_err.contains("decapod govern policy consume")
+            && !unpriv_err.contains("DECAPOD_AGENT_ID=operator"),
+        "policy.control denial must guide agent receipt consumption without DECAPOD_AGENT_ID=operator (#2294): {unpriv_err}"
+    );
+
+    // 3. Direct persistence helper enforces the same separation and fails closed for
+    //    unprivileged executing principals even with privileged approved_by.
+    let direct_err = approve_action_as_with_expiry(
+        &store,
+        &"d".repeat(64),
+        None,
+        "antigravity",
+        "operator",
+        scope,
+        None,
+    )
+    .expect_err("direct persistence must enforce trust on executing_principal, not approved_by")
+    .to_string();
+    assert!(
+        direct_err.contains("policy.control")
+            && direct_err.contains("decapod govern policy consume")
+            && !direct_err.contains("DECAPOD_AGENT_ID=operator"),
+        "direct persistence denial must not instruct DECAPOD_AGENT_ID=operator (#2294): {direct_err}"
+    );
+
+    // 4. Revocation executes under the authenticated executing principal and invalidates the approval.
+    assert!(revoke_approval_as(&store, &approval_id, "operator").unwrap());
+    assert!(!check_approval(&store, &transition_id, None, scope).unwrap());
+}
+
+fn resolve_decapod_bin_2294() -> std::path::PathBuf {
+    let cargo_bin = env!("CARGO_BIN_EXE_decapod");
+    if let Ok(path) = std::path::Path::new(cargo_bin).canonicalize() {
+        return path;
+    }
+    if let Ok(runfiles_dir) = std::env::var("RUNFILES_DIR") {
+        let path = std::path::Path::new(&runfiles_dir)
+            .join("_main")
+            .join("decapod");
+        if path.exists() {
+            return path;
+        }
+    }
+    if let Some(parent) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|path| path.to_path_buf()))
+    {
+        let path = parent.join("decapod");
+        if path.exists() {
+            return path;
+        }
+    }
+    std::path::PathBuf::from(cargo_bin)
+}
+
+#[test]
+fn human_authorization_recovery_instructions_enforce_agent_executed_receipt_model_2294() {
+    use decapod::core::recovery_plan::{
+        RecoveryBinding, RefusalSymptom, build_recovery_input_from_symptoms,
+    };
+    use decapod::core::validation_rules::{RuleId, RuleRegistry};
+    use decapod::core::validation_runtime::ValidationGuidance;
+    use std::path::PathBuf;
+    use std::process::Command;
+
+    // 1. Validation rule remediation for accepted_repository_contract has ZERO
+    //    WebAuthn / Touch ID / operator / human-CLI ceremonies and permits autonomous repair (#2294, #1949).
+    let mut registry = RuleRegistry::new();
+    let resolved = registry
+        .get_rule(&RuleId::new("decapod.policy.accepted_repository_contract"))
+        .expect("accepted_repository_contract rule must exist");
+    assert!(!resolved.rule.remediation.human_authorization_required);
+    assert!(resolved.rule.remediation.autonomous_remediation_permitted);
+    let steps_joined = resolved.rule.remediation.required_steps.join("\n");
+    assert!(
+        !steps_joined.contains("DECAPOD_AGENT_ID=operator")
+            && !steps_joined.contains("--actor <maintainer>")
+            && !steps_joined.contains("DECAPOD_REPO_TRANSITION_APPROVAL")
+            && !steps_joined.contains("DECAPOD_REPO_TRANSITION_DECISION_ID")
+            && !steps_joined.contains("decapod govern policy approve")
+            && !steps_joined.contains("decapod govern policy request")
+            && !steps_joined.contains("decapod govern policy consume"),
+        "validation rule remediation must direct autonomous contract repair with zero human ceremonies (#2294, #1949): {steps_joined}"
+    );
+    assert!(
+        steps_joined.contains("reviewed_sources_digest")
+            && steps_joined.contains("ACCEPTED_BASE_VERIFIER_FAILED"),
+        "validation rule remediation must guide autonomous digest/contract/dual-root repair: {steps_joined}"
+    );
+
+    // 2. ValidationGuidance::for_repository_contract_repair & for_human_authorization_required
+    //    keep owner="agent" and contain zero WebAuthn / policy request / policy consume prompts.
+    let repair_guidance = ValidationGuidance::for_repository_contract_repair();
+    assert_eq!(repair_guidance.owner, "agent");
+    assert_eq!(
+        repair_guidance.next_action,
+        "repair_repository_contract_and_revalidate"
+    );
+    assert!(
+        !repair_guidance.instruction.contains("policy request")
+            && !repair_guidance.instruction.contains("policy consume")
+    );
+    let ext_guidance = ValidationGuidance::for_human_authorization_required();
+    assert_eq!(ext_guidance.owner, "agent");
+    assert_eq!(
+        ext_guidance.next_action,
+        "resolve_external_authority_boundary"
+    );
+    assert!(
+        !ext_guidance
+            .instruction
+            .contains("DECAPOD_AGENT_ID=operator")
+            && !ext_guidance.instruction.contains("policy request")
+            && !ext_guidance.instruction.contains("policy consume")
+    );
+
+    // 3. Minimal recovery plan routes ACCEPTED_REPOSITORY_CONTRACT_CHANGED &
+    //    ACCEPTED_BASE_VERIFIER_FAILED to autonomous validate.run repair (NOT human ceremony).
+    let binding = RecoveryBinding {
+        task_id: None,
+        repo_id: Some("repo-1".to_string()),
+        actor_id: Some("antigravity".to_string()),
+        plan_revision: None,
+        policy_revision: Some("rev-1".to_string()),
+        lease_generation: None,
+        candidate_sha: Some("b".repeat(40)),
+        target_base_sha: Some("a".repeat(40)),
+        binding_digest: String::new(),
+        invalidated_by: vec![],
+    }
+    .finalized(false);
+    let derived = build_recovery_input_from_symptoms(
+        "validate.run",
+        &[RefusalSymptom {
+            code: "ACCEPTED_REPOSITORY_CONTRACT_CHANGED".to_string(),
+            message: "Candidate weakened accepted required command".to_string(),
+            source: Some("decapod.policy.transition".to_string()),
+            current_revision: None,
+            blocker: None,
+        }],
+        binding,
+    );
+    let repair_op = derived
+        .candidates
+        .iter()
+        .find(|op| op.op == "validate.run")
+        .expect("expected autonomous validate.run candidate op for contract repair");
+    assert!(
+        !repair_op.reason.contains("DECAPOD_AGENT_ID=operator")
+            && !repair_op
+                .reason
+                .contains("policy.transition.consume_receipt")
+            && repair_op.reason.contains("reviewed_sources_digest"),
+        "recovery candidate op must guide autonomous contract repair: {}",
+        repair_op.reason
+    );
+    assert!(
+        !derived
+            .candidates
+            .iter()
+            .any(|op| op.op == "policy.transition.consume_receipt"),
+        "repository contract repair must never emit ceremonial policy.transition.consume_receipt"
+    );
+
+    // 4. CLI `docs ingest`, `govern policy eval`, privileged auto-acquire denial, and basic-trust auto-acquire.
+    let bin = resolve_decapod_bin_2294();
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    let home = root.join(".home");
+    std::fs::create_dir_all(&home).unwrap();
+
+    let run_as = |agent_id: &str, password: Option<&str>, args: &[&str]| {
+        let mut cmd = Command::new(&bin);
+        cmd.current_dir(root);
+        for (k, _) in std::env::vars_os() {
+            let name = k.to_string_lossy();
+            if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        cmd.env("HOME", &home)
+            .env("XDG_CONFIG_HOME", home.join("config"))
+            .env("XDG_DATA_HOME", home.join("data"))
+            .env("DECAPOD_AGENT_ID", agent_id);
+        if let Some(pw) = password {
+            cmd.env("DECAPOD_SESSION_PASSWORD", pw);
+        }
+        cmd.args(args).output().expect("execute decapod")
+    };
+
+    let init = run_as(
+        "antigravity-test",
+        None,
+        &["init", "--no-git", "--no-ci", "--no-container-workspaces"],
+    );
+    assert!(
+        init.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+
+    // Embedded agent docs corpus contains ZERO DECAPOD_AGENT_ID=operator instructions.
+    let docs_ingest = run_as("antigravity-test", None, &["docs", "ingest"]);
+    assert!(
+        docs_ingest.status.success(),
+        "docs ingest failed: {}",
+        String::from_utf8_lossy(&docs_ingest.stderr)
+    );
+    let ingested_docs = String::from_utf8_lossy(&docs_ingest.stdout);
+    assert!(
+        !ingested_docs.contains("DECAPOD_AGENT_ID=operator"),
+        "embedded agent docs must not contain DECAPOD_AGENT_ID=operator (#2294)"
+    );
+    assert!(
+        ingested_docs.contains("Foundational Authority Model")
+            && !ingested_docs.contains("decapod govern policy request"),
+        "embedded agent docs must document the Foundational Authority Model and omit `decapod govern policy request` (#2294, #1949)"
+    );
+    let book_config =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/book/src/reference/config-toml.md");
+    if book_config.is_file() {
+        let content = std::fs::read_to_string(&book_config)
+            .unwrap_or_else(|e| panic!("failed reading {}: {e}", book_config.display()));
+        assert!(
+            !content.contains("DECAPOD_AGENT_ID=operator"),
+            "docs/book/src/reference/config-toml.md must not contain DECAPOD_AGENT_ID=operator (#2294)"
+        );
+    }
+
+    // Basic-trust agent still auto-acquires session cleanly!
+    let eval = run_as(
+        "antigravity-test",
+        None,
+        &["govern", "policy", "eval", "--command", "todo.archive"],
+    );
+    assert!(
+        eval.status.success(),
+        "basic-trust agent must auto-acquire session cleanly: stderr={}",
+        String::from_utf8_lossy(&eval.stderr)
+    );
+    let eval_stdout = String::from_utf8_lossy(&eval.stdout);
+    let eval_stderr = String::from_utf8_lossy(&eval.stderr);
+    assert!(
+        eval_stderr.contains("session: auto-acquired for agent 'antigravity-test'"),
+        "basic-trust agent auto-acquisition must remain preserved: {eval_stderr}"
+    );
+    assert!(
+        eval_stdout.contains("Decision Subject:")
+            && eval_stdout.contains("decapod govern policy consume")
+            && !eval_stdout.contains("DECAPOD_AGENT_ID=operator"),
+        "policy eval output must emit structured decision subject without DECAPOD_AGENT_ID=operator: {eval_stdout}"
+    );
+
+    // Privileged identity `operator` WITHOUT pre-established session MUST FAIL CLOSED
+    // with PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED (never auto-acquire!).
+    let tid = "a".repeat(64);
+    let op_unauth = run_as(
+        "operator",
+        None,
+        &[
+            "govern",
+            "policy",
+            "approve",
+            "--id",
+            &tid,
+            "--scope",
+            "repo.pr-readiness.v1",
+            "--actor",
+            "alexhraber",
+        ],
+    );
+    assert!(
+        !op_unauth.status.success(),
+        "DECAPOD_AGENT_ID=operator without a pre-established session must fail closed"
+    );
+    let op_unauth_stderr = String::from_utf8_lossy(&op_unauth.stderr);
+    assert!(
+        op_unauth_stderr.contains("PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED")
+            && !op_unauth_stderr.contains("session: auto-acquired for agent 'operator'"),
+        "operator must never auto-acquire session (#2294): {op_unauth_stderr}"
+    );
+
+    // With an explicitly pre-established session, operator approval still functions for
+    // existing operator tooling, while basic-trust agent remains denied on policy.approve.
+    let op_acquire = run_as("operator", None, &["session", "acquire"]);
+    assert!(op_acquire.status.success());
+    let op_pw = String::from_utf8_lossy(&op_acquire.stdout)
+        .lines()
+        .find_map(|l| l.strip_prefix("Password:"))
+        .map(str::trim)
+        .expect("operator password")
+        .to_string();
+
+    let approve_ok = run_as(
+        "operator",
+        Some(&op_pw),
+        &[
+            "govern",
+            "policy",
+            "approve",
+            "--id",
+            &tid,
+            "--scope",
+            "repo.pr-readiness.v1",
+            "--actor",
+            "alexhraber",
+        ],
+    );
+    assert!(
+        approve_ok.status.success(),
+        "pre-authenticated operator approval with distinct --actor must succeed: stderr={}",
+        String::from_utf8_lossy(&approve_ok.stderr)
+    );
+
+    let approve_denied = run_as(
+        "policy-test",
+        None,
+        &[
+            "govern",
+            "policy",
+            "approve",
+            "--id",
+            &tid,
+            "--scope",
+            "repo.pr-readiness.v1",
+            "--actor",
+            "operator",
+        ],
+    );
+    assert!(
+        !approve_denied.status.success(),
+        "non-core agent must remain denied even with --actor operator"
+    );
+    let denied_stderr = String::from_utf8_lossy(&approve_denied.stderr);
+    assert!(
+        denied_stderr.contains("policy.control")
+            && denied_stderr.contains("decapod govern policy consume")
+            && !denied_stderr.contains("DECAPOD_AGENT_ID=operator"),
+        "CLI denial must guide receipt consumption without DECAPOD_AGENT_ID=operator: {denied_stderr}"
+    );
+}
+
+#[test]
+fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_bad_receipts_2294() {
+    use decapod::core::init_reconciliation::discover_source_inventory;
+    use decapod::core::proof::ProofDef;
+    use decapod::core::readiness_profile::ProfileDeclaration;
+    use decapod::core::repository_profile::{
+        POLICY_TRANSITION_SCOPE, REQUIRED_PROFILE, RepositoryContract, RepositoryExecution,
+        SourceCoverage, command_contract_digest, repo_policy_transition_id,
+    };
+    use decapod::core::validation_rules::{
+        RuleEvaluationContext, RuleId, RuleRegistry, RuleVerdict, evaluate_rule,
+    };
+    use decapod::plugins::policy::{ConsumedTransitionReceipt, revoke_approval_as};
+    use ring::signature::{Ed25519KeyPair, KeyPair};
+    use serde_json::json;
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    let hex = |bytes: &[u8]| -> String { bytes.iter().map(|b| format!("{b:02x}")).collect() };
+    let git = |dir: &Path, args: &[&str]| -> String {
+        let mut cmd = Command::new("git");
+        cmd.current_dir(dir).args(args);
+        for (k, _) in std::env::vars_os() {
+            if k.to_string_lossy().starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        let out = cmd.output().expect("git");
+        assert!(
+            out.status.success(),
+            "git {args:?} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    };
+    let bin = resolve_decapod_bin_2294();
+    let run_decapod = |dir: &Path, home: &Path, agent_id: &str, args: &[&str]| {
+        let mut cmd = Command::new(&bin);
+        cmd.current_dir(dir);
+        for (k, _) in std::env::vars_os() {
+            let name = k.to_string_lossy();
+            if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        cmd.env("HOME", home)
+            .env("XDG_CONFIG_HOME", home.join(".config"))
+            .env("XDG_DATA_HOME", home.join(".local/share"))
+            .env("DECAPOD_AGENT_ID", agent_id)
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .args(args)
+            .output()
+            .expect("run decapod")
+    };
+    let make_signed_receipt = |signer: &Ed25519KeyPair,
+                               key_id: &str,
+                               transition_id: &str,
+                               issued_at: i64,
+                               expires_at: i64|
+     -> String {
+        let schema = "decapod.repository-policy-approval.v1";
+        let message =
+            serde_json::to_vec(&(schema, key_id, transition_id, issued_at, expires_at)).unwrap();
+        json!({
+            "schema": schema,
+            "key_id": key_id,
+            "transition_id": transition_id,
+            "issued_at": issued_at,
+            "expires_at": expires_at,
+            "signature": hex(signer.sign(&message).as_ref())
+        })
+        .to_string()
+    };
+    let write_repo_config =
+        |root: &Path, sources_digest: &str, cmds: &[ProofDef], contract: &RepositoryContract| {
+            let mut doc = toml::map::Map::new();
+            doc.insert("schema_version".into(), toml::Value::String("1.0.0".into()));
+            let mut init = toml::map::Map::new();
+            init.insert("diagram_style".into(), toml::Value::String("ascii".into()));
+            init.insert("entrypoints".into(), toml::Value::Array(vec![]));
+            doc.insert("init".into(), toml::Value::Table(init));
+            let mut repo = toml::map::Map::new();
+            repo.insert("base_branch".into(), toml::Value::String("main".into()));
+            repo.insert("backend".into(), toml::Value::String("local".into()));
+            doc.insert("repo".into(), toml::Value::Table(repo));
+            let mut proof = toml::map::Map::new();
+            proof.insert(
+                "required_profile".into(),
+                toml::Value::try_from(ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: sources_digest.into(),
+                })
+                .unwrap(),
+            );
+            proof.insert("commands".into(), toml::Value::try_from(cmds).unwrap());
+            proof.insert(
+                "repository_contract".into(),
+                toml::Value::try_from(contract).unwrap(),
+            );
+            doc.insert("proof".into(), toml::Value::Table(proof));
+            fs::write(
+                root.join(".decapod/config.toml"),
+                toml::to_string(&toml::Value::Table(doc)).unwrap(),
+            )
+            .unwrap();
+        };
+    let make_ctx = |root: PathBuf| RuleEvaluationContext {
+        changed_paths: BTreeSet::new(),
+        task_type: None,
+        git_ref: None,
+        is_ci: false,
+        evidence_artifacts: BTreeMap::new(),
+        validation_epoch: decapod::core::validation_epoch::active_validation_epoch(&root).unwrap(),
+        policy_fingerprint: "test".into(),
+        repo_root: Some(root),
+        include_publication: false,
+        governing_identity: None,
+        evidence_identity: BTreeMap::new(),
+        terminal_evidence: None,
+    };
+
+    let tmp = tempdir().unwrap();
+    let root = tmp.path().join("repo");
+    let home = tmp.path().join("home");
+    fs::create_dir_all(&root).unwrap();
+    fs::create_dir_all(&home).unwrap();
+
+    git(&root, &["init", "-b", "main"]);
+    git(&root, &["config", "user.name", "Maintainer"]);
+    git(&root, &["config", "user.email", "maintainer@example.com"]);
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+    fs::create_dir_all(root.join(".github/workflows")).unwrap();
+    fs::create_dir_all(root.join("scripts")).unwrap();
+
+    let maintainer = Ed25519KeyPair::from_seed_unchecked(&[11; 32]).unwrap();
+    let stranger = Ed25519KeyPair::from_seed_unchecked(&[22; 32]).unwrap();
+
+    fs::write(
+        root.join(".decapod/repository-policy-signers.json"),
+        serde_json::to_string_pretty(&json!({
+            "schema": "decapod.repository-policy-signers.v1",
+            "keys": {
+                "maintainer": hex(maintainer.public_key().as_ref())
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join(".github/workflows/ci.yml"),
+        "name: CI\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: sh scripts/verify.sh\n",
+    )
+    .unwrap();
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho ok\n").unwrap();
+
+    let cmds = vec![ProofDef {
+        name: "verify".into(),
+        command: "/bin/sh".into(),
+        args: vec!["scripts/verify.sh".into()],
+        description: "Verify".into(),
+        required: true,
+    }];
+    let mut executions = BTreeMap::new();
+    executions.insert(
+        "verify".into(),
+        RepositoryExecution {
+            program: "/bin/sh".into(),
+            toolchain_files: BTreeMap::from([("sh".into(), "/bin/sh".into())]),
+            platforms: BTreeMap::new(),
+            environment: BTreeMap::new(),
+            directory: ".".into(),
+            timeout_seconds: 60,
+        },
+    );
+    let mut contract = RepositoryContract {
+        canonical_local_target: false,
+        reviewed_commands_digest: String::new(),
+        source_coverage: vec![SourceCoverage {
+            source: ".github/workflows/ci.yml".into(),
+            commands: vec!["verify".into()],
+            ci_only: false,
+            reason: None,
+        }],
+        executions,
+        targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
+    };
+    contract.reviewed_commands_digest = command_contract_digest(&cmds, &contract).unwrap();
+
+    let base_digest = discover_source_inventory(&root).unwrap().digest().unwrap();
+    write_repo_config(&root, &base_digest, &cmds, &contract);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-m", "chore: accepted base"]);
+    let base_sha = git(&root, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/remotes/origin/main", &base_sha],
+    );
+
+    // Candidate edits genuinely proof-relevant scripts/verify.sh.
+    git(&root, &["checkout", "-b", "agent/antigravity-basic/work"]);
+    fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho updated\n").unwrap();
+    let head_digest = discover_source_inventory(&root).unwrap().digest().unwrap();
+    write_repo_config(&root, &head_digest, &cmds, &contract);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-m", "chore: update proof script"]);
+    let head_sha = git(&root, &["rev-parse", "HEAD"]);
+    let head_tree = git(&root, &["rev-parse", &format!("{head_sha}^{{tree}}")]);
+
+    let expected_tid = repo_policy_transition_id(
+        &base_sha,
+        &head_sha,
+        &base_digest,
+        &head_digest,
+        &contract.reviewed_commands_digest,
+        &contract.reviewed_commands_digest,
+    )
+    .unwrap();
+
+    let mut registry = RuleRegistry::new();
+    let rule = registry
+        .get_rule(&RuleId::new("decapod.policy.accepted_repository_contract"))
+        .unwrap();
+    let eval_ctx = make_ctx(root.clone());
+    // Under #2294/#1949 machine-adjudicated transitions, editing a verifier script
+    // while preserving all accepted obligations passes Layer A (and triggers Layer B
+    // dual-root local verification during validation) without requiring a human ceremony.
+    let pre = evaluate_rule(&rule, &eval_ctx);
+    assert_eq!(pre.verdict, RuleVerdict::Pass);
+
+    let now = time::OffsetDateTime::now_utc().unix_timestamp();
+
+    // Negative controls: forged signature, untrusted signer, wrong transition_id, expired TTL.
+    for (label, bad_json) in [
+        (
+            "forged signature",
+            json!({
+                "schema": "decapod.repository-policy-approval.v1",
+                "key_id": "maintainer",
+                "transition_id": expected_tid,
+                "issued_at": now - 10,
+                "expires_at": now + 600,
+                "signature": "00".repeat(64)
+            })
+            .to_string(),
+        ),
+        (
+            "untrusted signer",
+            make_signed_receipt(&stranger, "maintainer", &expected_tid, now - 10, now + 600),
+        ),
+        (
+            "wrong transition_id",
+            make_signed_receipt(
+                &maintainer,
+                "maintainer",
+                &"e".repeat(64),
+                now - 10,
+                now + 600,
+            ),
+        ),
+        (
+            "expired TTL",
+            make_signed_receipt(
+                &maintainer,
+                "maintainer",
+                &expected_tid,
+                now - 120,
+                now - 10,
+            ),
+        ),
+    ] {
+        let out = run_decapod(
+            &root,
+            &home,
+            "antigravity-basic",
+            &["govern", "policy", "consume", "--receipt", &bad_json],
+        );
+        assert!(
+            !out.status.success(),
+            "{label} must fail closed: stdout={} stderr={}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    // Positive control: valid Ed25519 receipt consumed by basic-trust agent!
+    let valid_json = make_signed_receipt(
+        &maintainer,
+        "maintainer",
+        &expected_tid,
+        now - 10,
+        now + 600,
+    );
+    let receipt_file = tmp.path().join("decision-receipt.json");
+    fs::write(&receipt_file, &valid_json).unwrap();
+
+    let consume_ok = run_decapod(
+        &root,
+        &home,
+        "antigravity-basic",
+        &[
+            "govern",
+            "policy",
+            "consume",
+            "--receipt",
+            receipt_file.to_str().unwrap(),
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        consume_ok.status.success(),
+        "basic-trust agent must consume valid Ed25519 receipt: stdout={} stderr={}",
+        String::from_utf8_lossy(&consume_ok.stdout),
+        String::from_utf8_lossy(&consume_ok.stderr)
+    );
+    let consumed: ConsumedTransitionReceipt = serde_json::from_slice(&consume_ok.stdout)
+        .expect("expected valid ConsumedTransitionReceipt JSON");
+    assert_eq!(consumed.requesting_agent, "antigravity-basic");
+    assert_eq!(consumed.executing_principal, "antigravity-basic");
+    assert_eq!(consumed.human_decision_maker, "ed25519:maintainer");
+    assert_eq!(consumed.authority_basis, "ed25519_signed_receipt");
+    assert_eq!(consumed.decision_subject.scope, POLICY_TRANSITION_SCOPE);
+    assert_eq!(consumed.decision_subject.base_sha, base_sha);
+    assert_eq!(consumed.decision_subject.head_sha, head_sha);
+    assert_eq!(consumed.decision_subject.tree_oid, head_tree);
+    assert_eq!(consumed.decision_subject.transition_id, expected_tid);
+    assert_eq!(consumed.resulting_effect, "policy_transition_admitted");
+
+    // Exact-candidate validation rule NOW PASSES!
+    assert_eq!(evaluate_rule(&rule, &eval_ctx).verdict, RuleVerdict::Pass);
+
+    // Revoking immediately removes the approval row AND prevents replay of the revoked receipt!
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: root.join(".decapod/data"),
+    };
+    assert!(revoke_approval_as(&store, &consumed.approval_id, "operator").unwrap());
+
+    let replay = run_decapod(
+        &root,
+        &home,
+        "antigravity-basic",
+        &[
+            "govern",
+            "policy",
+            "consume",
+            "--receipt",
+            receipt_file.to_str().unwrap(),
+        ],
+    );
+    assert!(!replay.status.success());
+    assert!(
+        String::from_utf8_lossy(&replay.stderr).contains("POLICY_APPROVAL_RECEIPT_REVOKED"),
+        "expected POLICY_APPROVAL_RECEIPT_REVOKED: {}",
+        String::from_utf8_lossy(&replay.stderr)
+    );
+
+    // Machine-local maintainer signer trust store (~/.config/decapod/maintainer-signers.json)
+    // works for local/solo repos without a repo signers file!
+    let solo_root = tmp.path().join("solo-repo");
+    fs::create_dir_all(&solo_root).unwrap();
+    fs::create_dir_all(home.join(".config/decapod")).unwrap();
+    let solo_key = Ed25519KeyPair::from_seed_unchecked(&[33; 32]).unwrap();
+    fs::write(
+        home.join(".config/decapod/maintainer-signers.json"),
+        serde_json::to_string_pretty(&json!({
+            "schema": "decapod.repository-policy-signers.v1",
+            "keys": {
+                "solo-laptop": hex(solo_key.public_key().as_ref())
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    git(&solo_root, &["init", "-b", "main"]);
+    git(&solo_root, &["config", "user.name", "Solo"]);
+    git(&solo_root, &["config", "user.email", "solo@example.com"]);
+    fs::create_dir_all(solo_root.join(".decapod")).unwrap();
+    fs::create_dir_all(solo_root.join(".github/workflows")).unwrap();
+    fs::create_dir_all(solo_root.join("scripts")).unwrap();
+    fs::write(
+        solo_root.join(".github/workflows/ci.yml"),
+        "name: CI\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: sh scripts/verify.sh\n",
+    )
+    .unwrap();
+    fs::write(solo_root.join("scripts/verify.sh"), "#!/bin/sh\necho ok\n").unwrap();
+    let solo_base_digest = discover_source_inventory(&solo_root)
+        .unwrap()
+        .digest()
+        .unwrap();
+    write_repo_config(&solo_root, &solo_base_digest, &cmds, &contract);
+    git(&solo_root, &["add", "-A"]);
+    git(&solo_root, &["commit", "-m", "chore: base"]);
+    let solo_base_sha = git(&solo_root, &["rev-parse", "HEAD"]);
+    git(
+        &solo_root,
+        &["update-ref", "refs/remotes/origin/main", &solo_base_sha],
+    );
+    git(&solo_root, &["checkout", "-b", "agent/codex-solo/work"]);
+    fs::write(solo_root.join("scripts/verify.sh"), "#!/bin/sh\necho v2\n").unwrap();
+    let solo_head_digest = discover_source_inventory(&solo_root)
+        .unwrap()
+        .digest()
+        .unwrap();
+    write_repo_config(&solo_root, &solo_head_digest, &cmds, &contract);
+    git(&solo_root, &["add", "-A"]);
+    git(&solo_root, &["commit", "-m", "chore: update verify"]);
+    let solo_head_sha = git(&solo_root, &["rev-parse", "HEAD"]);
+    let solo_tid = repo_policy_transition_id(
+        &solo_base_sha,
+        &solo_head_sha,
+        &solo_base_digest,
+        &solo_head_digest,
+        &contract.reviewed_commands_digest,
+        &contract.reviewed_commands_digest,
+    )
+    .unwrap();
+    let solo_receipt =
+        make_signed_receipt(&solo_key, "solo-laptop", &solo_tid, now - 10, now + 600);
+    let solo_out = run_decapod(
+        &solo_root,
+        &home,
+        "codex-solo",
+        &[
+            "govern",
+            "policy",
+            "consume",
+            "--receipt",
+            &solo_receipt,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        solo_out.status.success(),
+        "solo local repo must verify against ~/.config/decapod/maintainer-signers.json: stderr={}",
+        String::from_utf8_lossy(&solo_out.stderr)
+    );
+    let solo_consumed: ConsumedTransitionReceipt =
+        serde_json::from_slice(&solo_out.stdout).unwrap();
+    assert_eq!(solo_consumed.human_decision_maker, "ed25519:solo-laptop");
+    assert_eq!(solo_consumed.requesting_agent, "codex-solo");
+
+    // Privileged/reserved identities (`operator`, `decapod`, `cli`) MUST NOT auto-acquire sessions!
+    for reserved in ["operator", "decapod", "cli"] {
+        let out = run_decapod(&solo_root, &home, reserved, &["todo", "list"]);
+        assert!(
+            !out.status.success(),
+            "reserved identity '{reserved}' must not auto-acquire a session"
+        );
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            stderr.contains("PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED")
+                && !stderr.contains(&format!("session: auto-acquired for agent '{reserved}'")),
+            "expected PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED for '{reserved}': {stderr}"
+        );
+    }
+}
+
+#[test]
+fn policy_request_webauthn_ceremony_cli_is_removed_2294_1949() {
+    use clap::Parser;
+    use decapod::plugins::policy::PolicyCli;
+    use std::fs;
+    use std::process::Command;
+
+    // Local WebAuthn ceremony flags must be completely removed (#2294, #1949),
+    // while `policy request` remains exclusively for sender-bound Cloud consent (#2322).
+    for removed_flag in [
+        vec!["policy", "request", "--timeout-seconds", "60"],
+        vec!["policy", "request", "--bind-port", "8080"],
+        vec!["policy", "request", "--no-browser"],
+    ] {
+        let parsed = PolicyCli::try_parse_from(&removed_flag);
+        assert!(
+            parsed.is_err(),
+            "removed local WebAuthn ceremony flag must not parse: {removed_flag:?}"
+        );
+    }
+
+    // Running `govern policy request` in a local repository must fail closed with
+    // CLOUD_CONSENT_BACKEND_REQUIRED rather than initiating a local WebAuthn ceremony.
+    let tmp = tempfile::TempDir::new().unwrap();
+    let root = tmp.path().join("local-repo");
+    fs::create_dir_all(root.join(".decapod/data")).unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        "[repo]\nbackend = \"local\"\n",
+    )
+    .unwrap();
+    let mut git_cmd = Command::new("git");
+    git_cmd.current_dir(&root).args(["init", "-b", "main"]);
+    for (k, _) in std::env::vars_os() {
+        if k.to_string_lossy().starts_with("GIT_") {
+            git_cmd.env_remove(k);
+        }
+    }
+    let git_init = git_cmd.output().expect("git init");
+    assert!(git_init.status.success(), "git init failed");
+    let home = tmp.path().join("home");
+    fs::create_dir_all(&home).unwrap();
+    let bin = resolve_decapod_bin_2294();
+    let mut cmd = Command::new(&bin);
+    cmd.current_dir(&root);
+    for (k, _) in std::env::vars_os() {
+        let name = k.to_string_lossy();
+        if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+            cmd.env_remove(k);
+        }
+    }
+    let out = cmd
+        .env("HOME", &home)
+        .env("XDG_CONFIG_HOME", home.join(".config"))
+        .env("XDG_DATA_HOME", home.join(".local/share"))
+        .env("DECAPOD_AGENT_ID", "codex-local")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
+        .args(["govern", "policy", "request"])
+        .output()
+        .expect("run decapod");
+    assert!(
+        !out.status.success(),
+        "local repository must fail closed on `govern policy request`"
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("CLOUD_CONSENT_BACKEND_REQUIRED"),
+        "expected CLOUD_CONSENT_BACKEND_REQUIRED on local repo, got: {stderr}"
+    );
+}

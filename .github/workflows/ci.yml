@@ -328,7 +328,45 @@ jobs:
         uses: ./.github/actions/source-ci-profile
 
       - name: Supabase HTTP and existing cloud boundaries
-        run: '"$RUNNER_TEMP/source-ci-profile" run-ci --check supabase-consumer'
+        run: '"$RUNNER_TEMP/source-ci-profile" run-ci --check supabase-consumer-fixtures'
+      - name: Upload measured source-CI custody
+        if: always() && env.SOURCE_CI_CUSTODY_ARTIFACT != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SOURCE_CI_CUSTODY_ARTIFACT }}
+          path: ${{ runner.temp }}/source-ci-evidence
+          if-no-files-found: ignore
+          retention-days: 1
+          compression-level: 0
+  test-core-library:
+    name: Tests (Rust library)
+    needs: [release-metadata, pre-build-validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify immutable CI context
+        id: ci-context
+        uses: ./.github/actions/ci-context
+        with:
+          pre-pr: ${{ inputs.pre-pr && 'true' || 'false' }}
+          base: ${{ inputs.base || '' }}
+          head: ${{ inputs.head || '' }}
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.96.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "ci-core-library-v1.96.1"
+      - name: Prepare shared source-CI profile
+        uses: ./.github/actions/source-ci-profile
+
+      - name: Run the full feature-enabled Rust library suite
+        run: '"$RUNNER_TEMP/source-ci-profile" run-ci --check core-library'
       - name: Upload measured source-CI custody
         if: always() && env.SOURCE_CI_CUSTODY_ARTIFACT != ''
         uses: actions/upload-artifact@v4
@@ -900,7 +938,7 @@ jobs:
           compression-level: 0
   test-core-status:
     name: Tests (core)
-    needs: [release-metadata, pre-build-validate, test-core]
+    needs: [release-metadata, pre-build-validate, test-core, test-core-library]
     runs-on: ubuntu-latest
     if: always() && (needs.release-metadata.outputs.pr_like == 'true') && needs.release-metadata.result == 'success'
     steps:
@@ -917,6 +955,10 @@ jobs:
           head: ${{ inputs.head || '' }}
       - name: Prepare shared source-CI profile
         uses: ./.github/actions/source-ci-profile
+      - name: Require the full Rust library suite to succeed
+        env:
+          CORE_LIBRARY_RESULT: ${{ needs.test-core-library.result }}
+        run: test "$CORE_LIBRARY_RESULT" = success
       - name: Require all core shards to succeed
         env:
           CUSTODY_PREPARE_RESULT: ${{ needs.pre-build-validate.result }}

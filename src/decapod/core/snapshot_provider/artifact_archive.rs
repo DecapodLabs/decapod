@@ -78,6 +78,22 @@ fn member_path(name: &str) -> bool {
             .split('/')
             .all(|p| !p.is_empty() && p != "." && p != "..")
 }
+fn check_member_sizes(name: &str, expanded: usize, compressed: usize) -> Result<()> {
+    for (size_kind, declared, limit) in [
+        ("expanded", expanded, MAX_MEMBER),
+        ("compressed", compressed, MAX_ARCHIVE),
+    ] {
+        if declared > limit {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!(
+                    "ZIP member exceeds bound (member={name:?}, size_kind={size_kind}, declared_bytes={declared}, limit_bytes={limit})"
+                ),
+            ));
+        }
+    }
+    Ok(())
+}
 fn unpack(bytes: &[u8], budget: &Budget<'_>) -> Result<BTreeMap<String, Vec<u8>>> {
     budget.remaining()?;
     ensure(
@@ -132,14 +148,6 @@ fn unpack(bytes: &[u8], budget: &Budget<'_>) -> Result<BTreeMap<String, Vec<u8>>
                 && matches!(mode, 0 | 0x8000 | 0x4000),
             "encrypted/special/unsupported ZIP member",
         )?;
-        ensure(
-            size <= MAX_MEMBER && compressed <= MAX_ARCHIVE,
-            "ZIP member exceeds bound",
-        )?;
-        total = total
-            .checked_add(size)
-            .ok_or_else(|| invalid("ZIP size overflow"))?;
-        ensure(total <= MAX_ARCHIVE, "ZIP expanded bytes exceed bound")?;
         let name_end = cursor
             .checked_add(46 + name_len)
             .ok_or_else(|| invalid("ZIP overflow"))?;
@@ -154,6 +162,11 @@ fn unpack(bytes: &[u8], budget: &Budget<'_>) -> Result<BTreeMap<String, Vec<u8>>
             .checked_add(extra_len + comment_len)
             .ok_or_else(|| invalid("ZIP central overflow"))?;
         ensure(cursor <= end, "ZIP central overrun")?;
+        check_member_sizes(name, size, compressed)?;
+        total = total
+            .checked_add(size)
+            .ok_or_else(|| invalid("ZIP size overflow"))?;
+        ensure(total <= MAX_ARCHIVE, "ZIP expanded bytes exceed bound")?;
         ensure(local < offset, "ZIP local header outside data region")?;
         signature(bytes, local, 0x04034b50)?;
         ensure(
@@ -283,6 +296,25 @@ pub(crate) mod tests {
         let z = zip("execution/execution.json", b"{}", 0x8000);
         let a = ArtifactFiles::verified("provider:job".into(), &hash(&z), &z, &b).unwrap();
         assert_eq!(a.file("execution/execution.json").unwrap(), b"{}");
+    }
+    #[test]
+    fn member_size_diagnostic_identifies_the_rejected_dimension() {
+        let name = "setup-bazel/execution/artifact-0";
+        assert!(check_member_sizes(name, MAX_MEMBER, MAX_ARCHIVE).is_ok());
+        for (kind, expanded, compressed, limit) in [
+            ("expanded", MAX_MEMBER + 1, 1, MAX_MEMBER),
+            ("compressed", 1, MAX_ARCHIVE + 1, MAX_ARCHIVE),
+        ] {
+            let error = check_member_sizes(name, expanded, compressed).unwrap_err();
+            assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+            let declared = limit + 1;
+            assert_eq!(
+                error.to_string(),
+                format!(
+                    "ZIP member exceeds bound (member=\"{name}\", size_kind={kind}, declared_bytes={declared}, limit_bytes={limit})"
+                )
+            );
+        }
     }
     #[test]
     fn path_escape_symlink_and_tampering_reject() {

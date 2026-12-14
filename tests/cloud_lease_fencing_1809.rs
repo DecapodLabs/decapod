@@ -1050,6 +1050,7 @@ fn hosted_custody_heartbeat_handoff_expiry_release_and_identical_agent_label_iso
     let params_a = CloudCustodyBindParams {
         origin: "https://api.dactyl.example".into(),
         project_id: "DecapodLabs/decapod".into(),
+        repository: None,
         task_id: "task-db-1".into(),
         task_title: "Migrate schema".into(),
         native_task_version: 1,
@@ -1298,6 +1299,7 @@ fn hosted_custody_heartbeat_handoff_expiry_release_and_identical_agent_label_iso
         &CloudCustodyBindParams {
             origin: "https://api.dactyl.example".into(),
             project_id: "DecapodLabs/decapod".into(),
+            repository: None,
             task_id: "task-db-1".into(),
             task_title: "Migrate schema".into(),
             native_task_version: 2,
@@ -1376,6 +1378,7 @@ fn commit_before_ack_loss_and_process_death_reconcile_without_double_replay_or_s
         &CloudCustodyBindParams {
             origin: "https://api.dactyl.example".into(),
             project_id: "DecapodLabs/decapod".into(),
+            repository: None,
             task_id: "task-crash-1".into(),
             task_title: "Crash recovery".into(),
             native_task_version: 1,
@@ -1462,6 +1465,7 @@ fn proof_capture_rejects_fabricated_custody_and_unverified_or_skipped_transition
         &CloudCustodyBindParams {
             origin: "https://api.dactyl.example".into(),
             project_id: "DecapodLabs/decapod".into(),
+            repository: None,
             task_id: "task-proof-1".into(),
             task_title: "Proof gate".into(),
             native_task_version: 1,

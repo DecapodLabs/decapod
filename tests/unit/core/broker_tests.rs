@@ -406,19 +406,31 @@ fn verify_and_repair_fail_closed_for_legacy_cross_host_and_partial_provenance() 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 #[test]
 fn real_os_probe_distinguishes_live_child_pid_reuse_and_dead_child() {
+    use std::process::{Child, Command, Stdio};
+
+    struct ProbeChild(Child);
+
+    impl Drop for ProbeChild {
+        fn drop(&mut self) {
+            // Waiting closes stdin, so the child exits and is reaped on unwind.
+            let _ = self.0.wait();
+        }
+    }
+
     let tmp = tempfile::tempdir().unwrap();
-    let mut child = std::process::Command::new("sleep")
-        .arg("30")
-        .spawn()
-        .expect("spawn sleep child");
-    let pid = child.id();
+    let mut child = ProbeChild(
+        Command::new("cat")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn()
+            .expect("spawn child waiting for input"),
+    );
+    let pid = child.0.id();
     let probe = RealIncarnationProbe;
     let ProcessProbe::Running {
         start_id: Some(real_start_id),
     } = probe.probe_process(pid)
     else {
-        let _ = child.kill();
-        let _ = child.wait();
         panic!("expected live child start_id");
     };
     let real_boot_id = probe.current_boot_id().expect("boot_id available");
@@ -478,9 +490,8 @@ fn real_os_probe_distinguishes_live_child_pid_reuse_and_dead_child() {
         .unwrap();
     assert_eq!(repaired_reuse.status, "abandoned");
 
-    // Terminate and reap the child process -> original event is now Stopped and repairable
-    child.kill().unwrap();
-    child.wait().unwrap();
+    // Waiting closes the input pipe and reaps the child before the stopped probe.
+    assert!(child.0.wait().expect("wait for probe child").success());
 
     let after_exit = broker.verify_replay().unwrap();
     assert_eq!(after_exit.divergences.len(), 1);

@@ -909,17 +909,14 @@ pub(crate) fn synthetic_source_recipe_for_job(job: &str) -> ImportedRecipe {
 
 #[cfg(unix)]
 fn timeout_curl_fixture(body: &str) -> (tempfile::TempDir, PathBuf) {
-    use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("curl-fixture");
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o700)
-        .open(&path)
-        .unwrap();
-    writeln!(file, "#!/bin/sh\ncounter=\"${{0}}.count\"\nn=0\nif test -f \"$counter\"; then read -r n <\"$counter\"; fi\nn=$((n + 1))\nprintf '%s\\n' \"$n\" >\"$counter\"\n{body}").unwrap();
+    super::super::write_curl_fixture(
+        &path,
+        &format!(
+            "#!/bin/sh\ncounter=\"${{0}}.count\"\nn=0\nif test -f \"$counter\"; then read -r n <\"$counter\"; fi\nn=$((n + 1))\nprintf '%s\\n' \"$n\" >\"$counter\"\n{body}\n"
+        ),
+    );
     (temp, path)
 }
 
@@ -1076,18 +1073,31 @@ fn timeout_retry_keeps_process_timeout_bounded_and_other_terminations_final() {
 #[cfg(unix)]
 #[test]
 fn timeout_read_never_retries_http_authorization_tls_or_malformed_failures() {
-    for body in [
-        "printf 'HTTP/2 401\\r\\n\\r\\n'; exit 22",
-        "printf 'HTTP/2 403\\r\\n\\r\\n'; exit 22",
-        "printf 'HTTP/2 429\\r\\nRetry-After: 60\\r\\n\\r\\n'; exit 22",
-        "exit 60",
-        "printf 'invalid provider response'",
+    for (body, expected) in [
+        (
+            "printf 'HTTP/2 401\\r\\n\\r\\n'; exit 22",
+            "exit_code=22 http_status=401",
+        ),
+        (
+            "printf 'HTTP/2 403\\r\\n\\r\\n'; exit 22",
+            "exit_code=22 http_status=403",
+        ),
+        (
+            "printf 'HTTP/2 429\\r\\nRetry-After: 60\\r\\n\\r\\n'; exit 22",
+            "exit_code=22 http_status=429 retry_after_seconds=60",
+        ),
+        ("exit 60", "exit_code=60 http_status=unavailable"),
+        (
+            "printf 'invalid provider response'",
+            "provider response lacks HTTP headers",
+        ),
     ] {
         let (_temp, path) = timeout_curl_fixture(body);
         let mut reader = CurlPublicReader::new(path.clone(), |_, _| Ok(())).unwrap();
         let cancel = Cancellation::default();
         let budget = Budget::new(Duration::from_secs(10), 4096, &cancel).unwrap();
-        assert!(reader.get(&timeout_request(), &budget).is_err());
+        let error = reader.get(&timeout_request(), &budget).unwrap_err();
+        assert!(error.to_string().contains(expected), "{body}: {error}");
         assert_eq!(timeout_attempts(&path), 1, "{body}");
     }
 }

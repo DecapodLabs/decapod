@@ -448,6 +448,44 @@ impl SessionGuard {
         Ok(())
     }
 
+    /// Return the routed repository scope recorded in the active device session, if any.
+    #[cfg(feature = "supabase-cloud")]
+    pub(crate) fn device_session_repository(&self) -> Result<Option<String>, DecapodError> {
+        let path = self.store.directory.join("device_session.json");
+        let file = match open_secret_file(&path, OpenOptions::new().read(true)) {
+            Ok(file) => file,
+            Err(DecapodError::IoError(error)) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+        };
+        let mut bytes = Vec::new();
+        file.take(MAX_RECORD_BYTES + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_RECORD_BYTES {
+            return Err(invalid(
+                "cloud device session record exceeds its size bound",
+            ));
+        }
+        let record: DeviceSessionRecord = serde_json::from_slice(&bytes).map_err(|_| {
+            invalid("cloud device session record is invalid; preserve it for review")
+        })?;
+        if record.version != RECORD_VERSION || record.binding != self.store.binding {
+            return Err(invalid(
+                "cloud device session scope does not match this checkout",
+            ));
+        }
+        validate_session_fields(&record.session)?;
+        if record.repository.trim().is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(record.repository))
+    }
+
+    #[cfg(not(feature = "supabase-cloud"))]
+    pub(crate) fn device_session_repository(&self) -> Result<Option<String>, DecapodError> {
+        Ok(None)
+    }
+
     #[cfg(feature = "supabase-cloud")]
     pub(crate) fn device_session(&self, repository: &str) -> Result<Option<Session>, DecapodError> {
         let path = self.store.directory.join("device_session.json");

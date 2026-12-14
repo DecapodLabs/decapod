@@ -5,6 +5,7 @@
 use super::artifact_archive::ArtifactFiles;
 use super::*;
 use serde::Deserialize;
+use std::collections::BTreeSet;
 use std::fs::OpenOptions;
 use std::io::Read;
 const MAX_ARCHIVE: u64 = 256 * 1024 * 1024;
@@ -153,6 +154,28 @@ fn artifact_zip_spec(
     Ok(spec)
 }
 
+pub(crate) fn retryable_zip_transport_error(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::TimedOut | io::ErrorKind::ConnectionAborted | io::ErrorKind::ConnectionReset
+    )
+}
+
+fn retry_zip_transport(
+    runner: &mut impl Runner,
+    spec: &CommandSpec,
+    budget: &Budget<'_>,
+    first: Result<Reply>,
+) -> Result<Reply> {
+    match first {
+        Err(error) if retryable_zip_transport_error(&error) => {
+            budget.remaining()?;
+            runner.execute(spec, budget)
+        }
+        result => result,
+    }
+}
+
 fn verify_zip_reply(
     reply: Reply,
     selection: &GithubArtifactSelection,
@@ -160,11 +183,25 @@ fn verify_zip_reply(
     expected_digest: &str,
     budget: &Budget<'_>,
 ) -> Result<ArtifactFiles> {
-    if reply.exit_code != 0 {
-        return Err(io::Error::new(
-            io::ErrorKind::PermissionDenied,
-            "configured GitHub artifact download failed; authorization or provider availability must be resolved without extracting tokens",
-        ));
+    match reply.exit_code {
+        0 => {}
+        2 => {
+            return Err(io::Error::new(
+                io::ErrorKind::Interrupted,
+                "configured GitHub artifact download was cancelled",
+            ));
+        }
+        4 => {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "configured GitHub CLI authentication is required for the artifact",
+            ));
+        }
+        exit_code => {
+            return Err(io::Error::other(format!(
+                "configured GitHub artifact download failed (exit code {exit_code})"
+            )));
+        }
     }
     ensure(
         reply.stdout.len() as u64 == expected_bytes,
@@ -196,7 +233,8 @@ fn download_zip_verified(
     budget: &Budget<'_>,
 ) -> Result<ArtifactFiles> {
     let spec = artifact_zip_spec(root, selection, expected_bytes, budget)?;
-    let reply = runner.execute(&spec, budget)?;
+    let first = runner.execute(&spec, budget);
+    let reply = retry_zip_transport(runner, &spec, budget, first)?;
     verify_zip_reply(reply, selection, expected_bytes, expected_digest, budget)
 }
 
@@ -432,6 +470,48 @@ impl GithubWorkflowInventory {
     pub fn artifact_names(&self) -> impl Iterator<Item = &str> {
         self.artifacts.iter().map(|a| a.name.as_str())
     }
+    /// Recheck incomplete upload metadata from the same authenticated attempt.
+    /// Keep the original artifact inventory and reject changes to other job evidence.
+    pub(crate) fn recheck_incomplete_uploads(
+        &mut self,
+        runner: &mut impl Runner,
+        root: &Path,
+        required_job_names: &BTreeSet<String>,
+        upload_name: &str,
+        budget: &Budget<'_>,
+    ) -> Result<()> {
+        let pending: BTreeSet<_> = self
+            .jobs
+            .iter()
+            .filter(|job| {
+                let mut uploads = job.steps.iter().filter(|step| step.name == upload_name);
+                let first = uploads.next();
+                required_job_names.contains(&job.name)
+                    && job.status == "completed"
+                    && job.conclusion.as_deref() == Some("success")
+                    && uploads.next().is_none()
+                    && first.is_none_or(|step| step.status != "completed")
+            })
+            .map(|job| job.id)
+            .collect();
+        if pending.is_empty() {
+            return Ok(());
+        }
+
+        let current = read_jobs(runner, root, &self.repository, &self.run, budget)?;
+        ensure(
+            self.jobs.len() == current.len()
+                && self.jobs.iter().zip(&current).all(|(before, after)| {
+                    before == after
+                        || (pending.contains(&before.id)
+                            && confirms_upload(before, after, upload_name))
+                }),
+            "GitHub jobs changed beyond confirming incomplete custody uploads",
+        )?;
+        self.jobs = current;
+        Ok(())
+    }
+
     fn resolve_artifact(&self, name: &str) -> Result<Option<(GithubArtifactSelection, &Metadata)>> {
         let rows: Vec<_> = self.artifacts.iter().filter(|a| a.name == name).collect();
         ensure(rows.len() <= 1, "ambiguous GitHub artifact name")?;
@@ -553,11 +633,12 @@ impl GithubWorkflowInventory {
                 Entry::Fetch {
                     selection,
                     meta,
-                    spec: _,
+                    spec,
                 } => {
-                    let reply = replies
+                    let first = replies
                         .next()
-                        .unwrap_or_else(|| Err(invalid("batch runner returned too few replies")))?;
+                        .unwrap_or_else(|| Err(invalid("batch runner returned too few replies")));
+                    let reply = retry_zip_transport(runner, &spec, budget, first)?;
                     let files = verify_zip_reply(
                         reply,
                         &selection,
@@ -753,20 +834,14 @@ pub fn discover_workflow_status(
     check_discovered_run(&run, snapshot, &workflow)?;
     Ok(Some(GithubWorkflowStatus { run, workflow }))
 }
-/// Collect one full inventory after polling. Never writes evidence directories.
-pub fn discover_workflow(
+
+fn read_jobs(
     runner: &mut impl Runner,
-    snapshot: &snapshot::PreparedSnapshot,
-    workflow_path: &str,
+    root: &Path,
+    repo: &Repository,
+    run: &DiscoveryRun,
     budget: &Budget<'_>,
-) -> Result<Option<GithubWorkflowInventory>> {
-    let Some(GithubWorkflowStatus { run, workflow }) =
-        discover_workflow_status(runner, snapshot, workflow_path, budget)?
-    else {
-        return Ok(None);
-    };
-    let root = snapshot.root();
-    let repo = &snapshot.request().repository;
+) -> Result<Vec<GithubObservedJob>> {
     let mut jobs = Vec::new();
     let mut total = None;
     for page in 1..=20 {
@@ -814,6 +889,48 @@ pub fn discover_workflow(
             terminal_shape(&step.status, step.conclusion.as_deref())?;
         }
     }
+    Ok(jobs)
+}
+
+fn confirms_upload(
+    before: &GithubObservedJob,
+    after: &GithubObservedJob,
+    upload_name: &str,
+) -> bool {
+    let original = before.steps.iter().find(|step| step.name == upload_name);
+    let mut uploads = after.steps.iter().filter(|step| step.name == upload_name);
+    before.id == after.id
+        && before.name == after.name
+        && before.status == after.status
+        && before.conclusion == after.conclusion
+        && uploads.next().is_some_and(|step| {
+            step.status == "completed"
+                && step.conclusion.as_deref() == Some("success")
+                && original.is_none_or(|original| original.number == step.number)
+        })
+        && uploads.next().is_none()
+        && before
+            .steps
+            .iter()
+            .filter(|step| step.name != upload_name)
+            .eq(after.steps.iter().filter(|step| step.name != upload_name))
+}
+
+/// Collect one full inventory after polling. Never writes evidence directories.
+pub fn discover_workflow(
+    runner: &mut impl Runner,
+    snapshot: &snapshot::PreparedSnapshot,
+    workflow_path: &str,
+    budget: &Budget<'_>,
+) -> Result<Option<GithubWorkflowInventory>> {
+    let Some(GithubWorkflowStatus { run, workflow }) =
+        discover_workflow_status(runner, snapshot, workflow_path, budget)?
+    else {
+        return Ok(None);
+    };
+    let root = snapshot.root();
+    let repo = &snapshot.request().repository;
+    let jobs = read_jobs(runner, root, repo, &run, budget)?;
     let mut artifacts = Vec::new();
     let mut total = None;
     for page in 1..=20 {
@@ -1063,6 +1180,105 @@ mod tests {
         }
     }
     #[test]
+    fn custody_recheck_confirms_only_incomplete_upload_on_the_same_job() {
+        let endpoint = "repos/org/repo/actions/runs/7/attempts/1/jobs?per_page=100&page=1";
+        let upload_name = "Upload source custody";
+        let job_names = BTreeSet::from(["fmt".to_string()]);
+        let cancellation = Cancellation::default();
+        let budget = Budget::new(Duration::from_secs(3), 1024 * 1024, &cancellation).unwrap();
+        for (initial, later) in [
+            ("missing", "success"),
+            ("pending", "success"),
+            ("missing", "missing"),
+            ("pending", "foreign-job"),
+            ("pending", "foreign-attempt"),
+            ("pending", "renumbered-upload"),
+            ("pending", "unrelated-change"),
+            ("pending", "duplicate"),
+            ("pending", "skipped"),
+            ("failed", "no-request"),
+            ("skipped", "no-request"),
+            ("duplicate", "no-request"),
+            ("success", "no-request"),
+        ] {
+            let mut provider = discovery_fixture();
+            let snapshot = prepared();
+            let successful = provider.bodies[endpoint].clone();
+            let mut original = successful.clone();
+            let original_steps = original["jobs"][0]["steps"].as_array_mut().unwrap();
+            match initial {
+                "missing" => {
+                    original_steps.pop();
+                }
+                "pending" => {
+                    original_steps[1]["status"] = "in_progress".into();
+                    original_steps[1]["conclusion"] = Value::Null;
+                }
+                "failed" => original_steps[1]["conclusion"] = "failure".into(),
+                "skipped" => original_steps[1]["conclusion"] = "skipped".into(),
+                "duplicate" => original_steps.push(json!({
+                    "name": upload_name, "number": 3, "status": "completed", "conclusion": "success"
+                })),
+                "success" => {}
+                _ => unreachable!(),
+            }
+            provider.bodies.insert(endpoint.into(), original.clone());
+            let mut inventory = discover_workflow(
+                &mut provider,
+                &snapshot,
+                ".github/workflows/ci.yml",
+                &budget,
+            )
+            .unwrap()
+            .unwrap();
+            let mut next = successful;
+            match later {
+                "success" => {}
+                "missing" => next = original.clone(),
+                "foreign-job" => next["jobs"][0]["id"] = 11.into(),
+                "foreign-attempt" => next["jobs"][0]["run_attempt"] = 2.into(),
+                "renumbered-upload" => next["jobs"][0]["steps"][1]["number"] = 3.into(),
+                "unrelated-change" => next["jobs"][0]["steps"][0]["name"] = "Other action".into(),
+                "duplicate" => next["jobs"][0]["steps"].as_array_mut().unwrap().push(json!({
+                    "name": upload_name, "number": 3, "status": "completed", "conclusion": "success"
+                })),
+                "skipped" => next["jobs"][0]["steps"][1]["conclusion"] = "skipped".into(),
+                "no-request" => {}
+                _ => unreachable!(),
+            }
+            // Only the already pinned exact-attempt jobs resource is available.
+            provider.bodies.clear();
+            if later != "no-request" {
+                provider.bodies.insert(endpoint.into(), next.clone());
+            }
+            let result = inventory.recheck_incomplete_uploads(
+                &mut provider,
+                snapshot.root(),
+                &job_names,
+                upload_name,
+                &budget,
+            );
+            let accepted = matches!(later, "success" | "missing" | "no-request");
+            assert_eq!(result.is_ok(), accepted, "{initial} -> {later}: {result:?}");
+            let expected = if accepted && later != "no-request" {
+                next
+            } else {
+                original
+            };
+            let expected: DiscoveryJobs = serde_json::from_value(expected).unwrap();
+            assert_eq!(inventory.jobs(), expected.jobs, "{initial} -> {later}");
+            assert_eq!(
+                inventory
+                    .artifact_selection("source-proof")
+                    .unwrap()
+                    .unwrap()
+                    .artifact_id,
+                9
+            );
+        }
+    }
+
+    #[test]
     fn exact_workflow_inventory_mints_actual_locators_and_steps() {
         let mut r = discovery_fixture();
         let c = Cancellation::default();
@@ -1237,10 +1453,38 @@ mod tests {
                 assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
                 assert_eq!(runner.downloads, 1);
             }
+            if matches!(mode, 1 | 2) {
+                assert_eq!(runner.downloads, 1);
+            }
             if mode == 5 {
                 assert_eq!(error.kind(), io::ErrorKind::Interrupted);
                 assert_eq!(runner.downloads, 0);
             }
+        }
+    }
+
+    #[test]
+    fn github_cli_artifact_errors_keep_authentication_and_cancellation_distinct() {
+        let cancellation = Cancellation::default();
+        let budget = Budget::new(Duration::from_secs(3), 4096, &cancellation).unwrap();
+        for (exit_code, kind) in [
+            (1, io::ErrorKind::Other),
+            (2, io::ErrorKind::Interrupted),
+            (4, io::ErrorKind::PermissionDenied),
+        ] {
+            let result = verify_zip_reply(
+                Reply {
+                    exit_code,
+                    stdout: b"provider-supplied failure detail".to_vec(),
+                },
+                &selection(),
+                1,
+                &hash(b""),
+                &budget,
+            );
+            let error = result.unwrap_err();
+            assert_eq!(error.kind(), kind);
+            assert!(!error.to_string().contains("provider-supplied"));
         }
     }
     #[test]
@@ -1358,12 +1602,19 @@ mod tests {
             discovery: DiscoveryMock,
             zip_bytes: Vec<u8>,
             calls: usize,
+            transient_failures: usize,
         }
         impl Runner for BatchRunner {
             fn execute(&mut self, spec: &CommandSpec, b: &Budget<'_>) -> Result<Reply> {
-                if let Some(ProviderRequest::GithubArtifactZip { .. }) = spec.provider_request() {
+                if let Some(ProviderRequest::GithubArtifactZip { artifact_id, .. }) =
+                    spec.provider_request()
+                {
                     spec.authorize_provider_read()?;
+                    assert_eq!(*artifact_id, 9);
                     self.calls += 1;
+                    if self.calls <= self.transient_failures {
+                        return Err(io::Error::new(io::ErrorKind::TimedOut, "fixture timeout"));
+                    }
                     return Ok(Reply {
                         exit_code: 0,
                         stdout: self.zip_bytes.clone(),
@@ -1381,6 +1632,7 @@ mod tests {
             discovery: r,
             zip_bytes: zip_bytes.clone(),
             calls: 0,
+            transient_failures: 1,
         };
         let outcomes = inventory.download_artifacts_batch(
             &mut runner,
@@ -1398,6 +1650,14 @@ mod tests {
             files.file("fmt/preparation/preparation.json").unwrap(),
             b"{}"
         );
-        assert_eq!(runner.calls, 1);
+        assert_eq!(runner.calls, 2);
+
+        runner.calls = 0;
+        runner.transient_failures = 2;
+        let outcomes =
+            inventory.download_artifacts_batch(&mut runner, Path::new("."), &["source-proof"], &b);
+        let error = outcomes[0].as_ref().err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert_eq!(runner.calls, 2);
     }
 }

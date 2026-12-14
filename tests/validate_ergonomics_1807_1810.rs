@@ -112,6 +112,7 @@ fn apply_proof_profile(main_repo: &Path, config: &mut toml::Value) {
         }],
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest =
         repository_profile::command_contract_digest(&commands, &contract).unwrap();

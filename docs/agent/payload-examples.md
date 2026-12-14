@@ -319,3 +319,41 @@ decapod data knowledge search --query "crypto primitives"
 ```bash
 decapod data aptitude add --category "code_style" --key "indentation" --value "4 spaces"
 ```
+
+## Independently Authorized Action Execution (`decapod action`)
+
+### Inspect Host Matrix and Active Security Boundary
+```bash
+decapod action matrix --format json
+decapod action status --task-id code_01H2... --format json
+decapod action audit --task-id code_01H2... --format json
+```
+
+### Kernel-Mediated Workspace Write (Admit -> Execute Confined -> Reconcile)
+```bash
+decapod action write \
+  --task-id code_01H2... \
+  --path src/lib.rs \
+  --from-file /tmp/new_lib.rs \
+  --purpose "Implement bounded input validation" \
+  --format json
+```
+
+### Kernel-Mediated Rootless OCI Command Execution
+```bash
+decapod action exec \
+  --task-id code_01H2... \
+  --image docker.io/library/debian:trixie-slim \
+  --target src/generated.txt \
+  --purpose "Generate artifact inside network-isolated OCI container" \
+  --format json \
+  -- sh -c 'printf "ok\n" > /workspace/src/generated.txt'
+```
+
+### Direct Security RPC Surfaces
+```bash
+decapod rpc --op action.matrix --params '{}'
+decapod rpc --op action.status --params '{"task_id":"code_01H2..."}'
+decapod rpc --op action.audit --params '{"task_id":"code_01H2..."}'
+```
+```

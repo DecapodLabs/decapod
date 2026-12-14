@@ -11,6 +11,9 @@ use crate::core::http_transport::{
     self, HttpRequest, HttpResponse, HttpTransportConfig, bind_checked_listener, error_code_json,
     extract_rpc_op, serve_on_listener,
 };
+use crate::core::observability_projections::evidence_ref::{
+    EvidenceRefQuery, EvidenceRefRequest, project_evidence_ref,
+};
 use crate::core::observability_projections::pr_manifest::{PrManifestQuery, project_pr_manifest};
 use crate::core::observability_projections::provenance::{
     ContextProvenanceQuery, project_context_provenance,
@@ -18,6 +21,9 @@ use crate::core::observability_projections::provenance::{
 use crate::core::observability_projections::snapshot::compute_repo_id;
 use crate::core::observability_projections::specs::{
     SpecsProjectionQuery, project_specs_and_governance,
+};
+use crate::core::observability_projections::supervisory::{
+    SupervisoryReentryQuery, project_supervisory_reentry,
 };
 use crate::core::observability_projections::telemetry::{
     TelemetryProjectionQuery, project_execution_telemetry,
@@ -47,6 +53,8 @@ pub const ALLOWLISTED_OBSERVE_RPC_OPS: &[&str] = &[
     "observe.pr_manifest",
     "observe.context_provenance",
     "observe.telemetry",
+    "observe.supervisory",
+    "observe.evidence_ref",
 ];
 
 /// Data contract and least-privilege authorization policy for optional
@@ -211,6 +219,11 @@ pub fn dispatch_observe_http_request(
 ) -> HttpResponse {
     if req.method == "GET" {
         let params = parse_query_params(&req.query);
+        let requested_schema_version = params
+            .get("schema_version")
+            .cloned()
+            .or_else(|| req.headers.get("x-decapod-observe-version").cloned());
+        let backend_profile = params.get("backend_profile").cloned();
         let offset = params
             .get("offset")
             .and_then(|v| v.parse::<usize>().ok())
@@ -237,6 +250,8 @@ pub fn dispatch_observe_http_request(
                         .get("end_line")
                         .and_then(|v| v.parse::<usize>().ok())
                         .unwrap_or(0),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_specs_and_governance(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
@@ -250,6 +265,8 @@ pub fn dispatch_observe_http_request(
                         .unwrap_or(0),
                     limit,
                     stream: params.get("stream").cloned(),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_activity_timeline(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
@@ -268,6 +285,8 @@ pub fn dispatch_observe_http_request(
                         .get("end_line")
                         .and_then(|v| v.parse::<usize>().ok())
                         .unwrap_or(0),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                     ..WorkspaceProjectionQuery::default()
                 };
                 encode_projection_result(project_workspace_observation(repo_root, &q), |p| {
@@ -275,13 +294,30 @@ pub fn dispatch_observe_http_request(
                 })
             }
             "/observe/v1/validation-plan" => {
-                let q = ValidationPlanQuery::default();
+                let q = ValidationPlanQuery {
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
+                    expected_repo_id: params.get("expected_repo_id").cloned(),
+                    expected_task_id: params.get("expected_task_id").cloned(),
+                    expected_policy_revision: params.get("expected_policy_revision").cloned(),
+                    expected_custody_holder: params.get("expected_custody_holder").cloned(),
+                    expected_lease_generation: params
+                        .get("expected_lease_generation")
+                        .and_then(|v| v.parse::<i64>().ok()),
+                    expected_grant_ref: params.get("expected_grant_ref").cloned(),
+                    subject_sha: params.get("subject_sha").cloned(),
+                    ..ValidationPlanQuery::default()
+                };
                 encode_projection_result(project_validation_plan(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
                 })
             }
             "/observe/v1/pr-manifest" => {
-                let q = PrManifestQuery::default();
+                let q = PrManifestQuery {
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
+                    ..PrManifestQuery::default()
+                };
                 encode_projection_result(project_pr_manifest(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
                 })
@@ -295,6 +331,8 @@ pub fn dispatch_observe_http_request(
                         .get("repo_id")
                         .cloned()
                         .or_else(|| Some(repo_id.to_string())),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_context_provenance(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
@@ -319,8 +357,64 @@ pub fn dispatch_observe_http_request(
                         .cloned()
                         .or_else(|| Some(repo_id.to_string())),
                     expected_head_sha: params.get("expected_head_sha").cloned(),
+                    expected_schema_version: requested_schema_version,
+                    backend_profile,
                 };
                 encode_projection_result(project_execution_telemetry(repo_root, &q), |p| {
+                    p.snapshot.snapshot_id.clone()
+                })
+            }
+            "/observe/v1/evidence-ref" => {
+                let reference =
+                    params
+                        .get("kind")
+                        .zip(params.get("subject_id"))
+                        .map(|(kind, subject_id)| EvidenceRefRequest {
+                            kind: kind.clone(),
+                            subject_id: subject_id.clone(),
+                            repo_id: params.get("repo_id").cloned(),
+                            scope: params.get("scope").cloned(),
+                            tenant_id: params.get("tenant_id").cloned(),
+                            revision: params.get("revision").cloned(),
+                            content_digest: params.get("digest").cloned(),
+                            expected_ref: params.get("expected_ref").cloned(),
+                            purpose: params.get("purpose").cloned(),
+                            transport: Some("loopback_http".to_string()),
+                            max_bytes: params
+                                .get("max_bytes")
+                                .and_then(|v| v.parse::<usize>().ok()),
+                            include_excerpt: params
+                                .get("include_excerpt")
+                                .map(|v| v == "true" || v == "1")
+                                .unwrap_or(false),
+                            include_relations: params
+                                .get("include_relations")
+                                .map(|v| v != "false" && v != "0")
+                                .unwrap_or(true),
+                            start_line: params
+                                .get("start_line")
+                                .and_then(|v| v.parse::<usize>().ok())
+                                .unwrap_or(1),
+                            end_line: params
+                                .get("end_line")
+                                .and_then(|v| v.parse::<usize>().ok())
+                                .unwrap_or(0),
+                        });
+                let q = EvidenceRefQuery {
+                    reference,
+                    expected_repo_id: params
+                        .get("repo_id")
+                        .cloned()
+                        .or_else(|| Some(repo_id.to_string())),
+                    list_available: params
+                        .get("list_available")
+                        .map(|v| v == "true" || v == "1")
+                        .unwrap_or(false),
+                    kind_filter: params.get("kind_filter").cloned(),
+                    limit,
+                    ..EvidenceRefQuery::default()
+                };
+                encode_projection_result(project_evidence_ref(repo_root, &q), |p| {
                     p.snapshot.snapshot_id.clone()
                 })
             }
@@ -489,6 +583,27 @@ pub fn dispatch_observe_rpc_op(
             let q: TelemetryProjectionQuery =
                 serde_json::from_value(params.clone()).unwrap_or_default();
             let proj = project_execution_telemetry(repo_root, &q)?;
+            let snap = proj.snapshot.snapshot_id.clone();
+            Ok((
+                serde_json::to_value(proj)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                snap,
+            ))
+        }
+        "observe.supervisory" => {
+            let q: SupervisoryReentryQuery =
+                serde_json::from_value(params.clone()).unwrap_or_default();
+            let proj = project_supervisory_reentry(repo_root, &q)?;
+            let snap = proj.snapshot.snapshot_id.clone();
+            Ok((
+                serde_json::to_value(proj)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                snap,
+            ))
+        }
+        "observe.evidence_ref" => {
+            let q: EvidenceRefQuery = serde_json::from_value(params.clone()).unwrap_or_default();
+            let proj = project_evidence_ref(repo_root, &q)?;
             let snap = proj.snapshot.snapshot_id.clone();
             Ok((
                 serde_json::to_value(proj)

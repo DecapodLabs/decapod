@@ -306,6 +306,7 @@ impl ConsumerRepo {
                 .map(|c| (c.name.clone(), execution.clone()))
                 .collect(),
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         contract.reviewed_commands_digest =
             repository_profile::command_contract_digest(&commands, &contract).unwrap();
@@ -337,6 +338,7 @@ impl ConsumerRepo {
             repository_contract: Some(contract),
             rust_workers: None,
             ci_attested: None,
+            carrier: None,
             commands,
         };
         let mut cfg: toml::Value =
@@ -786,6 +788,746 @@ fn scenario_1_agent_b_without_transcript_observes_live_claim_selects_permitted_o
 }
 
 #[test]
+fn checkpoint_and_workspace_status_preserve_custody_during_local_writer_contention() {
+    let repo = ConsumerRepo::new();
+    let workers: Vec<_> = (0..4)
+        .map(|index| {
+            let actor = format!("contention-actor-{index}");
+            let home = repo._tmp.path().join(&actor);
+            let title = format!("Contended workspace {index}");
+            let task = run_decapod_ok(
+                &repo.root,
+                &home,
+                &actor,
+                &["todo", "add", &title, "--format", "json"],
+            )["id"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            run_decapod_ok(
+                &repo.root,
+                &home,
+                &actor,
+                &["todo", "claim", "--id", &task, "--format", "json"],
+            );
+            let branch = format!("agent/{actor}/{task}-contention");
+            let workspace = run_decapod_ok(
+                &repo.root,
+                &home,
+                &actor,
+                &["workspace", "ensure", "--branch", &branch],
+            );
+            assert_eq!(workspace["can_work"], true, "{workspace}");
+            let path = PathBuf::from(workspace["worktree_path"].as_str().unwrap());
+            let file = format!("staged-{index}.txt");
+            fs::write(path.join(file), "staged work for this checkout").unwrap();
+            git(&path, &["add", "-A"]);
+            (actor, home, path, task)
+        })
+        .collect();
+
+    let checkpoint_worker = |index: usize, id: &str| {
+        let (actor, home, path, _) = &workers[index];
+        run_decapod(
+            path,
+            home,
+            actor,
+            &[
+                "govern",
+                "artifacts",
+                "checkpoint",
+                "--id",
+                id,
+                "--summary",
+                "Record exact staged fixture source",
+            ],
+        )
+    };
+
+    let db_path = repo.root.join(".decapod/data/decapod.db");
+    let writer = decapod::core::db::Connection::open(&db_path).unwrap();
+    writer
+        .execute_batch("PRAGMA journal_mode = DELETE")
+        .unwrap();
+    writer.execute_batch("BEGIN IMMEDIATE").unwrap();
+    std::thread::scope(|scope| {
+        let first = scope.spawn(|| checkpoint_worker(0, "contended-first"));
+        let second = scope.spawn(|| checkpoint_worker(1, "contended-second"));
+        let statuses: Vec<_> = workers[2..]
+            .iter()
+            .enumerate()
+            .map(|(index, (actor, home, path, _))| {
+                scope.spawn(move || {
+                    if index == 0 {
+                        let status = run_decapod_ok(path, home, actor, &["workspace", "status"]);
+                        assert_eq!(status["workspace"]["can_work"], true, "{status}");
+                    } else {
+                        let status =
+                            run_decapod_ok(path, home, actor, &["rpc", "--op", "workspace.status"]);
+                        assert_eq!(status["result"]["can_work"], true, "{status}");
+                    }
+                })
+            })
+            .collect();
+        for output in [first.join().unwrap(), second.join().unwrap()] {
+            assert!(output.status.success(), "{}", combined_diag(&output));
+        }
+        for status in statuses {
+            status.join().unwrap();
+        }
+    });
+    writer.execute_batch("ROLLBACK").unwrap();
+
+    let (actor, home, path, task) = &workers[0];
+    let index_before = git(path, &["write-tree"]);
+    let before = run_decapod_ok(path, home, actor, &["govern", "artifacts", "status"]);
+    let first = before["checkpoints"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["id"] == "contended-first")
+        .expect("accepted checkpoint in readback");
+
+    writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    let blocked = checkpoint_worker(0, "retry-after-reader-timeout");
+    writer.execute_batch("ROLLBACK").unwrap();
+    assert!(!blocked.status.success(), "{}", combined_diag(&blocked));
+    assert!(
+        combined_diag(&blocked).contains("AUTHORING_READ_CONTENTION"),
+        "{}",
+        combined_diag(&blocked)
+    );
+    let after = run_decapod_ok(path, home, actor, &["govern", "artifacts", "status"]);
+    assert_eq!(before["checkpoints"], after["checkpoints"]);
+    assert_eq!(git(path, &["write-tree"]), index_before);
+
+    let retry = checkpoint_worker(0, "retry-after-reader-timeout");
+    assert!(retry.status.success(), "{}", combined_diag(&retry));
+    // Discard a successful write's acknowledgement and repeat the exact ID.
+    let replay = checkpoint_worker(0, "retry-after-reader-timeout");
+    assert!(replay.status.success(), "{}", combined_diag(&replay));
+    assert_eq!(retry.stdout, replay.stdout);
+    let replay: serde_json::Value = serde_json::from_slice(&replay.stdout).unwrap();
+    let records = replay["checkpoints"].as_array().unwrap();
+    assert!(records.contains(first));
+    assert_eq!(
+        records
+            .iter()
+            .filter(|entry| entry["id"] == "retry-after-reader-timeout")
+            .count(),
+        1
+    );
+    let claim = run_decapod_ok(
+        &repo.root,
+        home,
+        actor,
+        &["todo", "claim-status", "--id", task, "--format", "json"],
+    );
+    assert_eq!(
+        claim["claim_status"]["assigned_to"],
+        actor.as_str(),
+        "{claim}"
+    );
+    assert_eq!(git(path, &["write-tree"]), index_before);
+}
+
+#[test]
+fn plan_spec_review_preserves_custody_during_local_writer_contention() {
+    let repo = ConsumerRepo::new();
+    const SPEC: &str = ".decapod/managed/specs/ARCHITECTURE.md";
+
+    let prepare = |home: &Path, actor: &str| {
+        let task = run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &[
+                "todo",
+                "add",
+                "Review the fixture architecture",
+                "--format",
+                "json",
+            ],
+        )["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &["todo", "claim", "--id", &task, "--format", "json"],
+        );
+        let branch = format!("agent/{actor}/{task}-spec-review");
+        let workspace = run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &["workspace", "ensure", "--branch", &branch],
+        );
+        assert_eq!(workspace["can_work"], true, "{workspace}");
+        let checkout = PathBuf::from(workspace["worktree_path"].as_str().unwrap());
+        let session = run_decapod(&checkout, home, actor, &["session", "acquire"]);
+        assert!(
+            session.status.success(),
+            "failed to acquire the fixture session"
+        );
+        let session_output = String::from_utf8(session.stdout).unwrap();
+        let password = session_output
+            .lines()
+            .find_map(|line| line.strip_prefix("Password: "))
+            .expect("fixture session did not produce a password")
+            .to_owned();
+        run_decapod_ok(
+            &checkout,
+            home,
+            actor,
+            &[
+                "govern",
+                "plan",
+                "init",
+                "--title",
+                "Review fixture architecture",
+                "--intent",
+                "Observe the file-backed review under Local writer contention.",
+                "--todo-id",
+                &task,
+                "--affected-path",
+                SPEC,
+                "--proof-hook",
+                "Verify the concurrent review and exact retry.",
+            ],
+        );
+        run_decapod_ok(&checkout, home, actor, &["govern", "plan", "approve"]);
+        (checkout, password)
+    };
+
+    let actor_a = "spec-reviewer-a";
+    let actor_b = "spec-reviewer-b";
+    let (checkout_a, password_a) = prepare(&repo.home_a, actor_a);
+    let (checkout_b, password_b) = prepare(&repo.home_b, actor_b);
+    assert_ne!(checkout_a, checkout_b);
+
+    let review = |checkout: &Path, home: &Path, actor: &str, password: &str, reason: &str| {
+        decapod_cmd(
+            checkout,
+            home,
+            actor,
+            &[
+                "govern",
+                "plan",
+                "review-spec",
+                "--path",
+                SPEC,
+                "--disposition",
+                "unchanged-with-reason",
+                "--reason",
+                reason,
+            ],
+        )
+        .env("DECAPOD_SESSION_PASSWORD", password)
+        .bounded_output(Duration::from_secs(20))
+        .expect("execute the fixture review")
+    };
+    let review_a = |reason| review(&checkout_a, &repo.home_a, actor_a, &password_a, reason);
+    let review_b = |reason| review(&checkout_b, &repo.home_b, actor_b, &password_b, reason);
+    let writer =
+        decapod::core::db::Connection::open(repo.root.join(".decapod/data/decapod.db")).unwrap();
+    writer
+        .execute_batch("PRAGMA journal_mode = DELETE; BEGIN IMMEDIATE")
+        .unwrap();
+    let initial_a = "The first concurrent review preserves the architecture.";
+    let initial_b = "The second concurrent review preserves the architecture.";
+    let (accepted_a, accepted_b) = std::thread::scope(|scope| {
+        let first = scope.spawn(|| review_a(initial_a));
+        let second = scope.spawn(|| review_b(initial_b));
+        (first.join().unwrap(), second.join().unwrap())
+    });
+    writer.execute_batch("ROLLBACK").unwrap();
+
+    let verify_review = |output: &Output, expected: &str| {
+        assert!(output.status.success(), "{}", combined_diag(output));
+        let plan: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let matching: Vec<_> = plan["spec_reviews"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|entry| entry["path"] == SPEC)
+            .collect();
+        assert_eq!(matching.len(), 1, "{plan}");
+        assert_eq!(matching[0]["reason"], expected);
+    };
+    verify_review(&accepted_a, initial_a);
+    verify_review(&accepted_b, initial_b);
+
+    let governance_a = checkout_a.join(".decapod/governance.json");
+    let governance_b = checkout_b.join(".decapod/governance.json");
+    let before_a = fs::read(&governance_a).unwrap();
+    let before_b = fs::read(&governance_b).unwrap();
+    writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    let updated_reason = "The verified review keeps the architecture intact.";
+    let blocked = review_a(updated_reason);
+    writer.execute_batch("ROLLBACK").unwrap();
+    assert!(!blocked.status.success(), "{}", combined_diag(&blocked));
+    assert!(
+        combined_diag(&blocked).contains("AUTHORING_READ_CONTENTION"),
+        "{}",
+        combined_diag(&blocked)
+    );
+    assert_eq!(fs::read(&governance_a).unwrap(), before_a);
+    let retry = review_a(updated_reason);
+    verify_review(&retry, updated_reason);
+    assert_eq!(fs::read(&governance_b).unwrap(), before_b);
+}
+
+#[test]
+fn execution_checks_grants_and_claim_readback_handle_local_contention_2340() {
+    let repo = ConsumerRepo::new();
+    const SPEC: &str = ".decapod/managed/specs/ARCHITECTURE.md";
+
+    let prepare = |home: &Path, actor: &str, suffix: &str| {
+        let task = run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &[
+                "todo",
+                "add",
+                &format!("Verify local contention handling ({suffix})"),
+                "--format",
+                "json",
+            ],
+        )["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &["todo", "claim", "--id", &task, "--format", "json"],
+        );
+        let branch = format!("agent/{actor}/{task}-contention-{suffix}");
+        let workspace = run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &["workspace", "ensure", "--branch", &branch],
+        );
+        assert_eq!(workspace["can_work"], true, "{workspace}");
+        let checkout = PathBuf::from(workspace["worktree_path"].as_str().unwrap());
+        let session = run_decapod(&checkout, home, actor, &["session", "acquire"]);
+        assert!(
+            session.status.success(),
+            "failed to acquire fixture session"
+        );
+        let session_output = String::from_utf8(session.stdout).unwrap();
+        let password = session_output
+            .lines()
+            .find_map(|line| line.strip_prefix("Password: "))
+            .expect("fixture session did not produce a password")
+            .to_owned();
+        let init_out = decapod_cmd(
+            &checkout,
+            home,
+            actor,
+            &[
+                "govern",
+                "plan",
+                "init",
+                "--title",
+                &format!("Contention fixture plan {suffix}"),
+                "--intent",
+                "Verify execution checks, plan approval, policy grant, and claim readback under Local contention.",
+                "--todo-id",
+                &task,
+                "--affected-path",
+                SPEC,
+                "--proof-hook",
+                "Verify bounded read-only contention handling and post-contention recovery.",
+            ],
+        )
+        .env("DECAPOD_SESSION_PASSWORD", &password)
+        .bounded_output(Duration::from_secs(30))
+        .expect("init fixture plan");
+        assert!(init_out.status.success(), "{}", combined_diag(&init_out));
+        (checkout, task, password)
+    };
+
+    let actor_a = "contention-worker-a";
+    let actor_b = "contention-worker-b";
+    let (checkout_a, task_a, pass_a) = prepare(&repo.home_a, actor_a, "a");
+    let (checkout_b, task_b, pass_b) = prepare(&repo.home_b, actor_b, "b");
+    assert_ne!(checkout_a, checkout_b);
+
+    let run_with_pass = |checkout: &Path, home: &Path, actor: &str, pass: &str, args: &[&str]| {
+        decapod_cmd(checkout, home, actor, args)
+            .env("DECAPOD_SESSION_PASSWORD", pass)
+            .bounded_output(Duration::from_secs(20))
+            .expect("run decapod command in contention fixture")
+    };
+
+    let db_path = repo.root.join(".decapod/data/decapod.db");
+    let writer = decapod::core::db::Connection::open(&db_path).unwrap();
+    writer
+        .execute_batch("PRAGMA journal_mode = DELETE; BEGIN IMMEDIATE")
+        .unwrap();
+
+    // 1. Under active BEGIN IMMEDIATE writer contention, read-only & file-backed
+    // governance calls across both claimed worktrees succeed within their deadline.
+    let (approve_a, approve_b) = std::thread::scope(|scope| {
+        let a = scope.spawn(|| {
+            run_with_pass(
+                &checkout_a,
+                &repo.home_a,
+                actor_a,
+                &pass_a,
+                &["govern", "plan", "approve"],
+            )
+        });
+        let b = scope.spawn(|| {
+            run_with_pass(
+                &checkout_b,
+                &repo.home_b,
+                actor_b,
+                &pass_b,
+                &["govern", "plan", "approve"],
+            )
+        });
+        (a.join().unwrap(), b.join().unwrap())
+    });
+    assert!(approve_a.status.success(), "{}", combined_diag(&approve_a));
+    assert!(approve_b.status.success(), "{}", combined_diag(&approve_b));
+
+    let check_exec_imm = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["govern", "plan", "check-execute", "--todo-id", &task_a],
+    );
+    assert!(
+        check_exec_imm.status.success(),
+        "{}",
+        combined_diag(&check_exec_imm)
+    );
+    let check_exec_json: serde_json::Value =
+        serde_json::from_slice(&check_exec_imm.stdout).unwrap();
+    assert_eq!(
+        check_exec_json["marker"], "EXECUTION_READY",
+        "{check_exec_json}"
+    );
+
+    let grant_imm = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &[
+            "govern",
+            "policy",
+            "grant",
+            "--command",
+            "workspace.publish",
+            "--task-id",
+            &task_a,
+            "--path",
+            SPEC,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(grant_imm.status.success(), "{}", combined_diag(&grant_imm));
+    let grant_imm_json: serde_json::Value = serde_json::from_slice(&grant_imm.stdout).unwrap();
+    assert!(
+        !grant_imm_json.to_string().contains("database is locked"),
+        "{grant_imm_json}"
+    );
+
+    let work_claim_imm = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["todo", "work-claim", "--id", &task_a, "--format", "json"],
+    );
+    assert!(
+        work_claim_imm.status.success(),
+        "{}",
+        combined_diag(&work_claim_imm)
+    );
+    let wc_imm_json: serde_json::Value = serde_json::from_slice(&work_claim_imm.stdout).unwrap();
+    assert_eq!(wc_imm_json["status"], "ok", "{wc_imm_json}");
+    assert_eq!(
+        wc_imm_json["item"]["source_todo_id"], task_a,
+        "{wc_imm_json}"
+    );
+    writer.execute_batch("ROLLBACK").unwrap();
+
+    // Verify existing custody RBAC is preserved: actor_a inspecting grant for actor_b's task
+    // still rejects with custody_not_held.
+    let cross_grant = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &[
+            "govern",
+            "policy",
+            "grant",
+            "--command",
+            "workspace.publish",
+            "--task-id",
+            &task_b,
+            "--path",
+            SPEC,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        cross_grant.status.success(),
+        "{}",
+        combined_diag(&cross_grant)
+    );
+    let cross_grant_json: serde_json::Value = serde_json::from_slice(&cross_grant.stdout).unwrap();
+    assert_eq!(cross_grant_json["decision"], "denied", "{cross_grant_json}");
+    assert!(
+        cross_grant_json.to_string().contains("custody_not_held"),
+        "{cross_grant_json}"
+    );
+
+    // 2. Under reader-blocking BEGIN EXCLUSIVE contention, every target command
+    // returns a typed contention result (never raw SQLite Busy or BROKER_UNKNOWN)
+    // and admits zero writes.
+    let governance_a = checkout_a.join(".decapod/governance.json");
+    let before_gov_a = fs::read(&governance_a).unwrap();
+
+    writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    let blocked_approve = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["govern", "plan", "approve"],
+    );
+    let blocked_check = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["govern", "plan", "check-execute", "--todo-id", &task_a],
+    );
+    let blocked_grant = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &[
+            "govern",
+            "policy",
+            "grant",
+            "--command",
+            "workspace.publish",
+            "--task-id",
+            &task_a,
+            "--path",
+            SPEC,
+            "--format",
+            "json",
+        ],
+    );
+    let blocked_work_claim = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["todo", "work-claim", "--id", &task_a, "--format", "json"],
+    );
+    let blocked_publish_dry = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["workspace", "publish", "--dry-run"],
+    );
+    writer.execute_batch("ROLLBACK").unwrap();
+
+    // Plan approve blocked by authoring custody read contention; file untouched.
+    assert!(
+        !blocked_approve.status.success(),
+        "{}",
+        combined_diag(&blocked_approve)
+    );
+    let approve_diag = combined_diag(&blocked_approve);
+    assert!(
+        approve_diag.contains("AUTHORING_READ_CONTENTION"),
+        "{approve_diag}"
+    );
+    assert!(
+        !approve_diag.contains("database is locked"),
+        "{approve_diag}"
+    );
+    assert_eq!(fs::read(&governance_a).unwrap(), before_gov_a);
+
+    // Execution check returns typed LOCAL_STORE_READ_CONTENTION with retry path.
+    assert!(
+        !blocked_check.status.success(),
+        "{}",
+        combined_diag(&blocked_check)
+    );
+    let check_diag = combined_diag(&blocked_check);
+    assert!(
+        check_diag.contains("LOCAL_STORE_READ_CONTENTION")
+            || check_diag.contains("AUTHORING_READ_CONTENTION"),
+        "{check_diag}"
+    );
+    assert!(
+        !check_diag.contains("database is locked") && !check_diag.contains("BROKER_UNKNOWN"),
+        "{check_diag}"
+    );
+
+    // Policy grant returns structured JSON unproven grant with local_store_contention reason.
+    assert!(
+        blocked_grant.status.success(),
+        "{}",
+        combined_diag(&blocked_grant)
+    );
+    let blocked_grant_json: serde_json::Value =
+        serde_json::from_slice(&blocked_grant.stdout).unwrap();
+    assert_eq!(
+        blocked_grant_json["decision"], "unproven",
+        "{blocked_grant_json}"
+    );
+    assert!(
+        blocked_grant_json
+            .to_string()
+            .contains("local_store_contention"),
+        "{blocked_grant_json}"
+    );
+    assert!(
+        !blocked_grant_json
+            .to_string()
+            .contains("database is locked")
+            && !blocked_grant_json.to_string().contains("BROKER_UNKNOWN"),
+        "{blocked_grant_json}"
+    );
+
+    // Post-CI todo work-claim readback returns typed LOCAL_STORE_READ_CONTENTION (no Busy / BROKER_UNKNOWN).
+    assert!(
+        !blocked_work_claim.status.success(),
+        "{}",
+        combined_diag(&blocked_work_claim)
+    );
+    let wc_diag = combined_diag(&blocked_work_claim);
+    assert!(wc_diag.contains("LOCAL_STORE_READ_CONTENTION"), "{wc_diag}");
+    assert!(
+        !wc_diag.contains("database is locked") && !wc_diag.contains("BROKER_UNKNOWN"),
+        "{wc_diag}"
+    );
+
+    // Publish dry-run under exclusive lock never leaks raw SQLite Busy or BROKER_UNKNOWN.
+    let pub_diag = combined_diag(&blocked_publish_dry);
+    assert!(
+        !pub_diag.contains("database is locked") && !pub_diag.contains("BROKER_UNKNOWN"),
+        "{pub_diag}"
+    );
+
+    // 3. Once contention clears, every command succeeds cleanly and checks current claim + HEAD.
+    let recovered_approve = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["govern", "plan", "approve"],
+    );
+    assert!(
+        recovered_approve.status.success(),
+        "{}",
+        combined_diag(&recovered_approve)
+    );
+    let recovered_check = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["govern", "plan", "check-execute", "--todo-id", &task_a],
+    );
+    assert!(
+        recovered_check.status.success(),
+        "{}",
+        combined_diag(&recovered_check)
+    );
+    let recovered_grant = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &[
+            "govern",
+            "policy",
+            "grant",
+            "--command",
+            "workspace.publish",
+            "--task-id",
+            &task_a,
+            "--path",
+            SPEC,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        recovered_grant.status.success(),
+        "{}",
+        combined_diag(&recovered_grant)
+    );
+    let recovered_grant_json: serde_json::Value =
+        serde_json::from_slice(&recovered_grant.stdout).unwrap();
+    assert!(
+        !recovered_grant_json
+            .to_string()
+            .contains("local_store_contention"),
+        "{recovered_grant_json}"
+    );
+    let recovered_wc = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["todo", "work-claim", "--id", &task_a, "--format", "json"],
+    );
+    assert!(
+        recovered_wc.status.success(),
+        "{}",
+        combined_diag(&recovered_wc)
+    );
+    let recovered_wc_json: serde_json::Value =
+        serde_json::from_slice(&recovered_wc.stdout).unwrap();
+    assert_eq!(recovered_wc_json["status"], "ok", "{recovered_wc_json}");
+    assert_eq!(
+        recovered_wc_json["item"]["agent"], actor_a,
+        "{recovered_wc_json}"
+    );
+    let recovered_head = git(&checkout_a, &["rev-parse", "HEAD"]);
+    let recovered_pub_dry = run_with_pass(
+        &checkout_a,
+        &repo.home_a,
+        actor_a,
+        &pass_a,
+        &["workspace", "publish", "--dry-run"],
+    );
+    assert!(
+        recovered_pub_dry.status.success(),
+        "{}",
+        combined_diag(&recovered_pub_dry)
+    );
+    let pub_dry_json: serde_json::Value =
+        serde_json::from_slice(&recovered_pub_dry.stdout).unwrap();
+    assert_eq!(pub_dry_json["local_head"], recovered_head, "{pub_dry_json}");
+}
+
+#[test]
 fn scenario_2_clean_merge_failing_interface_and_behavior_blocks_admission_until_repaired() {
     let repo = ConsumerRepo::new();
     let base_0 = git(&repo.root, &["rev-parse", "main"]);
@@ -937,7 +1679,9 @@ fn scenario_2_clean_merge_failing_interface_and_behavior_blocks_admission_until_
         let unmerged = git(&wt_a, &["diff", "--name-only", "--diff-filter=U"]);
         for path in unmerged.lines().filter(|l| !l.is_empty()) {
             assert!(
-                path == ".decapod/governance.json" || path.starts_with(".decapod/managed/specs/"),
+                path == ".decapod/governance.json"
+                    || path == ".decapod/managed/.manifest.json"
+                    || path.starts_with(".decapod/managed/specs/"),
                 "unexpected source conflict during clean merge: {unmerged}"
             );
             let side = if path == ".decapod/managed/specs/INTERFACES.md" {
@@ -1382,7 +2126,9 @@ fn scenario_3_target_advance_invalidates_b_receipt_with_stale_until_rebased_and_
         let unmerged = git(&wt_b, &["diff", "--name-only", "--diff-filter=U"]);
         for path in unmerged.lines().filter(|l| !l.is_empty()) {
             assert!(
-                path == ".decapod/governance.json" || path.starts_with(".decapod/managed/specs/"),
+                path == ".decapod/governance.json"
+                    || path == ".decapod/managed/.manifest.json"
+                    || path.starts_with(".decapod/managed/specs/"),
                 "unexpected conflict rebasing onto A's landed main: {unmerged}"
             );
             let side = if path == ".decapod/managed/specs/ARCHITECTURE.md" {

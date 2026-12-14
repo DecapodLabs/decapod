@@ -155,7 +155,7 @@ fn check_input(path: &str, review: &SnapshotReview) -> io::Result<()> {
     }
     Ok(())
 }
-fn secret_signature(bytes: &[u8]) -> bool {
+fn secret_signature_window(bytes: &[u8], starts_at_line_start: bool) -> bool {
     // No matched bytes are returned or logged. Deliberately conservative known
     // credential formats supplement the caller's explicit sensitivity review.
     const HEADERS: [&[u8]; 4] = [
@@ -164,10 +164,17 @@ fn secret_signature(bytes: &[u8]) -> bool {
         b"-----BEGIN EC PRIVATE KEY-----",
         b"-----BEGIN OPENSSH PRIVATE KEY-----",
     ];
-    if bytes.split(|b| *b == b'\n').any(|line| {
-        let line = line.trim_ascii();
-        HEADERS.iter().any(|header| line.starts_with(header))
-    }) {
+    if bytes
+        .split(|b| *b == b'\n')
+        .enumerate()
+        .any(|(index, line)| {
+            if index == 0 && !starts_at_line_start {
+                return false;
+            }
+            let line = line.trim_ascii();
+            HEADERS.iter().any(|header| line.starts_with(header))
+        })
+    {
         return true;
     }
     for (prefix, minimum) in [
@@ -189,12 +196,45 @@ fn secret_signature(bytes: &[u8]) -> bool {
     }
     false
 }
-fn no_secret(bytes: &[u8], path: &str) -> io::Result<()> {
-    if secret_signature(bytes) {
-        Err(invalid(format!(
-            "snapshot refuses credential-like content in input: {path}"
-        )))
-    } else {
+
+struct SecretStreamScanner<'a> {
+    path: &'a str,
+    carry: Vec<u8>,
+    carry_starts_line: bool,
+}
+impl<'a> SecretStreamScanner<'a> {
+    fn new(path: &'a str) -> Self {
+        Self {
+            path,
+            carry: Vec::new(),
+            carry_starts_line: true,
+        }
+    }
+    fn scan_chunk(&mut self, chunk: &[u8]) -> io::Result<()> {
+        if chunk.is_empty() {
+            return Ok(());
+        }
+        self.carry.extend_from_slice(chunk);
+        if secret_signature_window(&self.carry, self.carry_starts_line) {
+            return Err(invalid(format!(
+                "snapshot refuses credential-like content in input: {}",
+                self.path
+            )));
+        }
+        const OVERLAP: usize = 256;
+        if self.carry.len() > OVERLAP {
+            let drop_len = self.carry.len() - OVERLAP;
+            let mut starts_line = self.carry_starts_line;
+            for &b in &self.carry[..drop_len] {
+                if b == b'\n' {
+                    starts_line = true;
+                } else if !b.is_ascii_whitespace() {
+                    starts_line = false;
+                }
+            }
+            self.carry.drain(..drop_len);
+            self.carry_starts_line = starts_line;
+        }
         Ok(())
     }
 }
@@ -236,11 +276,7 @@ fn validate_source(
     review: &SnapshotReview,
     budget: &mut Budget<'_>,
     max_files: usize,
-) -> io::Result<(
-    material::WorkingMaterial,
-    BTreeMap<String, IndexEntry>,
-    Vec<String>,
-)> {
+) -> io::Result<(material::WorkingMaterial, BTreeMap<String, IndexEntry>)> {
     // Inspect names before reading working/staged content, so well-known secret
     // files are rejected without copying them into the snapshot.
     let index = parse_index(
@@ -342,16 +378,7 @@ fn validate_source(
             "source changed from the independently frozen snapshot review",
         ));
     }
-    let refs = budget.git(
-        &paths.root,
-        &["for-each-ref", "--format=%(refname) %(objectname)"],
-    )?;
-    let refs = std::str::from_utf8(&refs)
-        .map_err(|_| invalid("non-UTF-8 source refs"))?
-        .lines()
-        .map(str::to_owned)
-        .collect();
-    Ok((captured, index, refs))
+    Ok((captured, index))
 }
 
 fn git_path(
@@ -531,7 +558,7 @@ fn copy_material(
         .open(destination)?;
     let mut hash = Sha256::new();
     let mut buffer = [0; 65536];
-    let mut carry = Vec::new();
+    let mut scanner = SecretStreamScanner::new(relative);
     loop {
         budget.remaining()?;
         let n = source.read(&mut buffer)?;
@@ -545,11 +572,7 @@ fn copy_material(
         *remaining = remaining
             .checked_sub(n as u64)
             .ok_or_else(|| invalid("snapshot byte budget exceeded"))?;
-        carry.extend_from_slice(&buffer[..n]);
-        no_secret(&carry, relative)?;
-        if carry.len() > 128 {
-            carry.drain(..carry.len() - 128);
-        }
+        scanner.scan_chunk(&buffer[..n])?;
         hash.update(&buffer[..n]);
         destination.write_all(&buffer[..n])?;
     }
@@ -613,23 +636,25 @@ pub fn prepare_snapshot(
         ));
     }
     check_history(inputs, &mut budget)?;
-    let (before, index, refs) = validate_source(inputs, review, &mut budget, limits.max_files)?;
+    let (before, index) = validate_source(inputs, review, &mut budget, limits.max_files)?;
     let tags = tag_refs(&inputs.root, &mut budget)?;
     if tags.len() > limits.max_files {
         return Err(invalid("snapshot tag inventory exceeds count budget"));
     }
     // The index can retain credential-like bytes that are absent from the dirty
-    // working copy. Inspect every unique meaningful staged blob before creating
-    // a bundle, including unchanged HEAD/index blobs, not only added files.
+    // working copy. Stream every unique meaningful staged blob through the
+    // bounded sensitivity scanner before creating a bundle, including unchanged
+    // HEAD/index blobs, without buffering whole blobs against git_output_limit.
     let mut checked_blobs = BTreeSet::new();
     for entry in index.values() {
         if checked_blobs.insert(entry.oid.clone()) {
-            let blob = budget.git(&inputs.root, &["cat-file", "blob", &entry.oid])?;
-            budget.remaining_bytes = budget
-                .remaining_bytes
-                .checked_sub(blob.len() as u64)
-                .ok_or_else(|| invalid("snapshot staged sensitivity-scan budget exceeded"))?;
-            no_secret(&blob, &entry.path)?;
+            let mut scanner = SecretStreamScanner::new(&entry.path);
+            budget.git_stream_stdout(
+                &inputs.root,
+                &["cat-file", "blob", &entry.oid],
+                "snapshot staged sensitivity-scan budget exceeded",
+                &mut |chunk| scanner.scan_chunk(chunk),
+            )?;
         }
     }
     let mut builder = tempfile::Builder::new();
@@ -721,19 +746,40 @@ pub fn prepare_snapshot(
         if snapshot_head_index.get(path) == Some(entry) {
             continue;
         }
-        let blob = budget.git(&inputs.root, &["cat-file", "blob", &entry.oid])?;
-        no_secret(&blob, path)?;
-        budget.remaining_bytes = budget
-            .remaining_bytes
-            .checked_sub(blob.len() as u64)
-            .ok_or_else(|| invalid("snapshot staged I/O budget exceeded"))?;
-        if tree_bytes(storage.path(), &mut budget, limits.max_snapshot_bytes)? + blob.len() as u64
-            > limits.max_snapshot_bytes
-        {
-            return Err(invalid("snapshot staged blob exceeds byte budget"));
-        }
+        let used_before = tree_bytes(storage.path(), &mut budget, limits.max_snapshot_bytes)?;
+        let max_blob_bytes = limits.max_snapshot_bytes.saturating_sub(used_before);
         let staged = storage.path().join("staged-blob");
-        fs::write(&staged, &blob)?;
+        let mut staged_file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&staged)?;
+        let mut scanner = SecretStreamScanner::new(path);
+        let mut written = 0u64;
+        let stream_result = budget
+            .git_stream_stdout(
+                &inputs.root,
+                &["cat-file", "blob", &entry.oid],
+                "snapshot staged I/O budget exceeded",
+                &mut |chunk| {
+                    scanner.scan_chunk(chunk)?;
+                    written = written
+                        .checked_add(chunk.len() as u64)
+                        .ok_or_else(|| invalid("snapshot staged blob exceeds byte budget"))?;
+                    if written > max_blob_bytes {
+                        return Err(invalid("snapshot staged blob exceeds byte budget"));
+                    }
+                    staged_file.write_all(chunk)
+                },
+            )
+            .and_then(|bytes| {
+                staged_file.flush()?;
+                Ok(bytes)
+            });
+        drop(staged_file);
+        if let Err(err) = stream_result {
+            let _ = fs::remove_file(&staged);
+            return Err(err);
+        }
         let object = text(budget.git_bounded(
             &root,
             &[
@@ -782,10 +828,17 @@ pub fn prepare_snapshot(
         )?;
     }
     tree_bytes(storage.path(), &mut budget, limits.max_snapshot_bytes)?;
-    let (after, after_index, after_refs) =
-        validate_source(inputs, review, &mut budget, limits.max_files)?;
-    if before != after || index != after_index || refs != after_refs {
+    check_history(inputs, &mut budget)?;
+    let (after, after_index) = validate_source(inputs, review, &mut budget, limits.max_files)?;
+    if before != after || index != after_index {
         return Err(invalid("source changed during snapshot preparation"));
+    }
+    // HEAD and the accepted target are checked by validate_source. Tags are
+    // the only additional refs included in the bundle.
+    if tag_refs(&inputs.root, &mut budget)? != tags {
+        return Err(invalid(
+            "source tag inventory changed during snapshot preparation",
+        ));
     }
     let snapshot = OwnedExecutionSnapshot::prepared(storage, Path::new("checkout"))?;
     let captured = material::capture_detached_with_io(
@@ -821,4 +874,204 @@ pub fn prepare_snapshot(
     }
     budget.remaining()?;
     Ok(snapshot)
+}
+
+fn safe_overlay_target(root: &Path, relative: &str) -> io::Result<PathBuf> {
+    if !relative_input(relative) {
+        return Err(invalid(format!(
+            "dual-root overlay path is unsafe: {relative}"
+        )));
+    }
+    let mut cursor = root.to_path_buf();
+    let components: Vec<&str> = relative.split('/').collect();
+    for parent in &components[..components.len().saturating_sub(1)] {
+        cursor.push(parent);
+        match fs::symlink_metadata(&cursor) {
+            Ok(meta) => {
+                if meta.file_type().is_symlink() || !meta.is_dir() {
+                    return Err(invalid(format!(
+                        "dual-root overlay ancestor is not a regular directory: {relative}"
+                    )));
+                }
+            }
+            Err(err) if err.kind() == io::ErrorKind::NotFound => {
+                fs::create_dir(&cursor)?;
+            }
+            Err(err) => return Err(err),
+        }
+    }
+    cursor.push(components[components.len() - 1]);
+    match fs::symlink_metadata(&cursor) {
+        Ok(meta) if meta.file_type().is_symlink() || !meta.is_file() => {
+            return Err(invalid(format!(
+                "dual-root overlay target is not a regular file: {relative}"
+            )));
+        }
+        Ok(_) => {}
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => return Err(err),
+    }
+    Ok(cursor)
+}
+
+fn write_overlay_regular_file(path: &Path, bytes: &[u8], executable: bool) -> io::Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() || !meta.is_file() {
+                return Err(invalid("dual-root overlay refuses non-regular target"));
+            }
+            fs::remove_file(path)?;
+        }
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => return Err(err),
+    }
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.custom_flags(libc::O_NOFOLLOW);
+    }
+    let mut file = opts.open(path)?;
+    file.write_all(bytes)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(fs::Permissions::from_mode(if executable {
+            0o755
+        } else {
+            0o644
+        }))?;
+    }
+    Ok(())
+}
+
+/// Overlay exact `accepted_base_sha` blob bytes & modes for `base_verifier_paths`
+/// (and accepted-base `package.json` `scripts` when `overlay_package_json_scripts`
+/// is true) onto an owned frozen candidate snapshot for Pass 1 dual-root local
+/// verification (#2294, #1949).
+pub fn overlay_accepted_base_verifiers(
+    snapshot: &OwnedExecutionSnapshot,
+    inputs: &IdentityInputs,
+    accepted_base_sha: &str,
+    base_verifier_paths: &BTreeSet<String>,
+    overlay_package_json_scripts: bool,
+    limits: SnapshotLimits,
+    cancel: &Cancellation,
+) -> io::Result<()> {
+    let mut budget = Budget {
+        deadline: Instant::now()
+            .checked_add(limits.timeout)
+            .ok_or_else(|| invalid("dual-root overlay deadline overflow"))?,
+        cancel,
+        remaining_bytes: limits.max_io_bytes,
+        git_program: inputs.git_program.clone(),
+        git_output_limit: limits.git_output_limit,
+    };
+    budget.remaining()?;
+    let snapshot_base = text(budget.git(
+        snapshot.root(),
+        &[
+            "rev-parse",
+            "--verify",
+            &format!("{}^{{commit}}", inputs.accepted_base_ref),
+        ],
+    )?)?;
+    if snapshot_base != accepted_base_sha {
+        return Err(invalid(
+            "dual-root overlay accepted base revision differs from snapshot",
+        ));
+    }
+
+    for relative in base_verifier_paths {
+        budget.remaining()?;
+        let target = safe_overlay_target(snapshot.root(), relative)?;
+        let raw = budget.git(
+            snapshot.root(),
+            &["ls-tree", "-z", accepted_base_sha, "--", relative],
+        )?;
+        let entry = raw.split(|b| *b == 0).find(|record| !record.is_empty());
+        let Some(record) = entry else {
+            if target.exists() {
+                fs::remove_file(&target)?;
+            }
+            continue;
+        };
+        let record_str = std::str::from_utf8(record)
+            .map_err(|_| invalid("dual-root overlay non-UTF-8 Git tree record"))?;
+        let (header, entry_path) = record_str
+            .split_once('\t')
+            .ok_or_else(|| invalid("dual-root overlay malformed Git tree record"))?;
+        if entry_path != relative {
+            return Err(invalid("dual-root overlay path mismatch"));
+        }
+        let mut parts = header.split_whitespace();
+        let mode = parts
+            .next()
+            .ok_or_else(|| invalid("dual-root overlay missing mode"))?;
+        let obj_type = parts
+            .next()
+            .ok_or_else(|| invalid("dual-root overlay missing type"))?;
+        let oid = parts
+            .next()
+            .ok_or_else(|| invalid("dual-root overlay missing oid"))?;
+        if obj_type != "blob" || !matches!(mode, "100644" | "100755") {
+            return Err(invalid(format!(
+                "dual-root overlay unsupported object for {relative}: {mode} {obj_type}"
+            )));
+        }
+        let bytes = budget.git(snapshot.root(), &["cat-file", "blob", oid])?;
+        write_overlay_regular_file(&target, &bytes, mode == "100755")?;
+    }
+
+    if overlay_package_json_scripts {
+        budget.remaining()?;
+        let raw = budget.git(
+            snapshot.root(),
+            &["ls-tree", "-z", accepted_base_sha, "--", "package.json"],
+        )?;
+        let record = raw
+            .split(|b| *b == 0)
+            .find(|r| !r.is_empty())
+            .ok_or_else(|| invalid("dual-root overlay missing accepted base package.json"))?;
+        let record_str = std::str::from_utf8(record)
+            .map_err(|_| invalid("dual-root overlay non-UTF-8 package.json record"))?;
+        let (header, _) = record_str
+            .split_once('\t')
+            .ok_or_else(|| invalid("dual-root overlay malformed package.json record"))?;
+        let oid = header
+            .split_whitespace()
+            .nth(2)
+            .ok_or_else(|| invalid("dual-root overlay missing package.json oid"))?;
+        let base_bytes = budget.git(snapshot.root(), &["cat-file", "blob", oid])?;
+        let base_pkg: serde_json::Value = serde_json::from_slice(&base_bytes)
+            .map_err(|e| invalid(format!("dual-root overlay invalid base package.json: {e}")))?;
+
+        let target = safe_overlay_target(snapshot.root(), "package.json")?;
+        let mut merged_pkg: serde_json::Value = if target.exists() {
+            let cand_bytes = fs::read(&target)?;
+            serde_json::from_slice(&cand_bytes).map_err(|e| {
+                invalid(format!(
+                    "dual-root overlay invalid candidate package.json: {e}"
+                ))
+            })?
+        } else {
+            serde_json::json!({})
+        };
+        let merged_obj = merged_pkg
+            .as_object_mut()
+            .ok_or_else(|| invalid("dual-root overlay candidate package.json must be an object"))?;
+        match base_pkg.get("scripts") {
+            Some(base_scripts) => {
+                merged_obj.insert("scripts".to_string(), base_scripts.clone());
+            }
+            None => {
+                merged_obj.remove("scripts");
+            }
+        }
+        let serialized = serde_json::to_vec_pretty(&merged_pkg).map_err(io::Error::other)?;
+        write_overlay_regular_file(&target, &serialized, false)?;
+    }
+
+    Ok(())
 }
