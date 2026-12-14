@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/plan_governance.rs"
       ]
+    },
+    {
+      "id": "cp-1367-cold-continuation-tests",
+      "summary": "Add unit tests for cold-replacement continuation recovery, stale-proof detection, and external blockers in tests/unit/plan_governance_tests.rs (#1367)",
+      "input_digest": "sha256:c4fce588681cc9fbbe9b35587b0145d48dd4411a69d3522f2b61524eadcdd062",
+      "proof_refs": [
+        "tests/unit/plan_governance_tests.rs"
+      ]
     }
   ],
   "intents": {
