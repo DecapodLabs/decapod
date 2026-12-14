@@ -1415,6 +1415,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections/evidence_ref.rs"
       ]
+    },
+    {
+      "id": "cp-2394-http-server",
+      "summary": "Accept read-only source_commit and source_path query parameters on /observe/v1/evidence-ref in server.rs (#2394)",
+      "input_digest": "sha256:f594d9f8eb52ff1f88a824c9dd8f0b3420c502769746d36c382674ceb62f2681",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/server.rs"
+      ]
     }
   ],
   "intents": {
