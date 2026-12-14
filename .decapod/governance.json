@@ -1434,6 +1434,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-1367-reviews-post-pin",
+      "summary": "Re-bind canonical spec reviews against final tree after 0.192.0 Dockerfile pin (#1367)",
+      "input_digest": "sha256:434b1dd8ad9f5d019fa90ce900c77a43de611ccae21157e85d462adb22ec013d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1477,33 +1485,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #1367 session-native cold-replacement continuation recovery.",
+          "reason": "Re-bound ARCHITECTURE.md after 0.192.0 Dockerfile pin (#1367).",
           "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
-          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "reviewed_diff_fingerprint": "1677a532e3f823b89f2446948cf68b27826e6df5e45028a03c02dc41d4fa85b2",
           "spec_material_hash": "441b8789e8420bf3f661e344afc0a3b27af8c6fc065a4397f90161825f233468"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Additive Rust domain types in plan_governance.rs without altering existing CLI/RPC wire interfaces (#1367).",
+          "reason": "Re-bound INTERFACES.md after 0.192.0 Dockerfile pin (#1367).",
           "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
-          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "reviewed_diff_fingerprint": "1677a532e3f823b89f2446948cf68b27826e6df5e45028a03c02dc41d4fa85b2",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational workflow or CI gate changes (#1367).",
+          "reason": "Re-bound OPERATIONS.md after 0.192.0 Dockerfile pin (#1367).",
           "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
-          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "reviewed_diff_fingerprint": "1677a532e3f823b89f2446948cf68b27826e6df5e45028a03c02dc41d4fa85b2",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Enforces SessionRequired fail-closed, non-authoritative predecessor narrative isolation, and protected pre-change acceptance criteria (#2043/#1367).",
+          "reason": "Re-bound SECURITY.md after 0.192.0 Dockerfile pin (#1367).",
           "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
-          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "reviewed_diff_fingerprint": "1677a532e3f823b89f2446948cf68b27826e6df5e45028a03c02dc41d4fa85b2",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1515,7 +1523,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797253187Z"
+      "updated_at": "1797256777Z"
     },
     "trajectory": {
       "active_boundaries": [
