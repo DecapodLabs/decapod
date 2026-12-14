@@ -1466,6 +1466,14 @@
       "proof_refs": [
         "tests/unit/plugins/knowledge_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2401-specs-refresh-3",
+      "summary": "Refresh managed specs projections after #2401 provenance test fix",
+      "input_digest": "sha256:4a41b71c40df7fa51102a202b0d03b3f835d368fd7cacd621d3746fad7f4d263",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
