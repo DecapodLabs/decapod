@@ -1200,6 +1200,14 @@
       "id": "cp-bind-specs-584888b5c-2073",
       "summary": "Bind canonical spec reviews for #2073 against 584888b5c",
       "input_digest": "sha256:272fa3feedfed9205a7bef5d103aff0cb8feec040da0da17f9c1f8d37d7cfa05"
+    },
+    {
+      "id": "cp-reconcile-pr2413-2073-a4cc20a35",
+      "summary": "Reconcile origin/master (a4cc20a35) into pr2413-2073",
+      "input_digest": "sha256:c5f6e27aebe7bc0f3272ca90d9d077e48f26f7a1e918b2c23897d0a3bac1bbbf",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
