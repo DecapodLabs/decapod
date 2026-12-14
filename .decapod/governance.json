@@ -1375,6 +1375,16 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:provider-independent-daemonless-interop-2130-2121": {
+      "statement": "Decapod completes local repository initialization, orientation, session acquisition, RPC dispatch, task custody, CLI/RPC workspace parity, spoofed-label denial on policy.approve, and cold cross-client handoff completely offline without model-provider keys, hosted accounts, or resident background daemons (#2130, #2121).",
+      "falsifier": "Any lifecycle step fails without provider/cloud env vars, leaves a lingering decapod process, returns divergent CLI vs RPC workspace status, admits policy.approve from a basic-trust spoofed caller label, or loses canonical task identity across cold client handoff.",
+      "status": "open",
+      "proof_refs": [
+        "tests/daemonless_lifecycle.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2130-2121-daemonless-interop-tests",
@@ -1398,6 +1408,14 @@
       "input_digest": "sha256:5af2318680e3a07247e35761ed2846925ab062db0b7bb7dfc94ffbdb82201f76",
       "proof_refs": [
         ".decapod/managed/.manifest.json"
+      ]
+    },
+    {
+      "id": "cp-2130-2121-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2130-2121",
+      "input_digest": "sha256:6fb0aa6cdbfa22ba92d6c82d7b090daf81f63f985567576409206cc4bc3b8a1d",
+      "proof_refs": [
+        ".decapod/governance.json"
       ]
     }
   ],
@@ -1426,24 +1444,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add provider-independent daemonless lifecycle and unregistered independent-client cold-handoff conformance tests (#2130, #2121)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2130 and #2121 provider-independent daemonless and independent-client conformance tests.",
+          "reviewed_code_fingerprint": "09e7630c3f57ef81151231098ccb176dd88608957f1f5df091c12a5bf6bb2c32",
+          "reviewed_diff_fingerprint": "4bba2e5cf8db317656f6d034f256ab20397a2887ad29aa855f27bd96316477a1",
+          "spec_material_hash": "9dba6d370fbf3c33284c1d5d76ab5f3ec8859bf4fe824ad4b7e3de9d2d978562"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Conformance tests exercise existing public CLI and RPC interfaces without changing wire schemas (#2130, #2121).",
+          "reviewed_code_fingerprint": "09e7630c3f57ef81151231098ccb176dd88608957f1f5df091c12a5bf6bb2c32",
+          "reviewed_diff_fingerprint": "4bba2e5cf8db317656f6d034f256ab20397a2887ad29aa855f27bd96316477a1",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#2130, #2121).",
+          "reviewed_code_fingerprint": "09e7630c3f57ef81151231098ccb176dd88608957f1f5df091c12a5bf6bb2c32",
+          "reviewed_diff_fingerprint": "4bba2e5cf8db317656f6d034f256ab20397a2887ad29aa855f27bd96316477a1",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verifies basic-trust spoofed caller labels fail closed on core-trust policy.approve (#2121).",
+          "reviewed_code_fingerprint": "09e7630c3f57ef81151231098ccb176dd88608957f1f5df091c12a5bf6bb2c32",
+          "reviewed_diff_fingerprint": "4bba2e5cf8db317656f6d034f256ab20397a2887ad29aa855f27bd96316477a1",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add provider-independent daemonless lifecycle and unregistered independent-client cold-handoff conformance tests (#2130, #2121)",
       "todo_ids": [
         "feat_01m9t9bp5a4tz96j"
       ],
-      "updated_at": "1797252512Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797252742Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9197ee5c67e3ba59f08a6dd27dd56333086cd0771421f6382edc72dd955f6faf",
+      "artifact_hash": "sha256:4e07b8f901a47087b6a0fd0d11bf904a1a0c775a983b6efa9d409bd866f1ec47",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1459,19 +1520,54 @@
             "intent_id": "intent:change_01M9T9HY8JV4S62HK47EKQ4712",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9T9HYDTEXBXEPCW81Z8PXWW",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9T9HY8JV4S62HK47EKQ4712",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9T9HYDTEXBXEPCW81Z8PXWW": {
+            "evidence_only": true,
+            "id": "branch_01M9T9HYDTEXBXEPCW81Z8PXWW",
+            "intent_id": "intent:change_01M9T9HY8JV4S62HK47EKQ4712",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "tests/daemonless_lifecycle.rs",
+                  "tests/daemonless_lifecycle.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "tests/daemonless_lifecycle.rs"
+      ],
       "intent_id": "intent:change_01M9T9HY8JV4S62HK47EKQ4712",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "tests/daemonless_lifecycle.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
