@@ -1442,6 +1442,14 @@
       "proof_refs": [
         "src/decapod/core/tear_pilot.rs"
       ]
+    },
+    {
+      "id": "cp-2382-specs-refresh-2",
+      "summary": "Refresh managed specs projections after validate_exact_replay_claim fix (#2382)",
+      "input_digest": "sha256:ac0340408429f2b0b90e3fe6e2146f3adad685ac15319a180ec09e18c451c55a",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
