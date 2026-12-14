@@ -1695,7 +1695,10 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
         RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
     );
     let glibc_updated = build_catalog(&mut declaration, &glibc_release).unwrap();
-    assert_eq!(original.obligations().len(), glibc_updated.obligations().len());
+    assert_eq!(
+        original.obligations().len(),
+        glibc_updated.obligations().len()
+    );
     assert!(
         original
             .obligations()
