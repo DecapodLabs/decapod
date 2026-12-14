@@ -1415,6 +1415,14 @@
       "proof_refs": [
         "src/decapod/lib.rs"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f6",
+      "summary": "Update docs/book/src/concepts/faq.md to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:607f8ad88c98ce0350636d3cd54cc4d78f4a0a8a4c93c7f07486789dffe2a4aa",
+      "proof_refs": [
+        "docs/book/src/concepts/faq.md"
+      ]
     }
   ],
   "intents": {
