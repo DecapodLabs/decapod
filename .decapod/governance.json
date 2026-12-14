@@ -1402,6 +1402,11 @@
       "id": "cp-2258-readiness-profile-tests",
       "summary": "Add unit tests for native amd64/arm64 release-images.yml digest admission (#2258)",
       "input_digest": "sha256:1da01ef5119a03929f383ac9a4f65f65e7d1c4128b0259c2caee6512c691b7d8"
+    },
+    {
+      "id": "cp-2258-operations-spec",
+      "summary": "Document Step-1 native amd64/arm64 release-images.yml controller admission (#2258) in OPERATIONS.md",
+      "input_digest": "sha256:154eb2c40d0b551cae3c97550b3e597b3e3a303f23ce05a60abefd58332a4e32"
     }
   ],
   "intents": {
