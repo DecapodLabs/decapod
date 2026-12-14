@@ -1383,6 +1383,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2393-cloud-client",
+      "summary": "Route canonical Cloud enrollment/billing/signup URLs through CLOUD_DARKMATTER_URL (https://decapodlabs.ai/darkmatter/) in cloud_client.rs (#2393)",
+      "input_digest": "sha256:cca58f76800a105de39edb14e13af6f6794cd7c29904b4063879224b5e3838ba",
+      "proof_refs": [
+        "src/decapod/core/cloud_client.rs"
+      ]
     }
   ],
   "intents": {
