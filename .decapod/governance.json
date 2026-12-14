@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:same-owner-expired-reclaim-historical-completion-2390": {
+      "statement": "Same-owner re-claim after lease expiry with intact contract and unchanged lease generation preserves historical completion of an integrated validated task, while different assignees, post-release reacquisitions, active-lease re-claims, explicit generation renewals, contract mutations, and live-validation archival still fail closed, and AUTHORING_CUSTODY_STALE guidance prefers historical completion for integrated passing candidates.",
+      "falsifier": "Either historical completion fails after same-owner expired-lease re-claim with intact contract, or any different assignee, post-release re-claim, active-lease re-claim, explicit renewal, contract mutation, or live archival bypasses VALIDATION_HISTORY_TASK_STALE, or stale custody guidance omits historical completion for an integrated validated candidate.",
+      "status": "open",
+      "proof_refs": [
+        "tests/unit/core/task_journal_historical_tests.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-task-journal-reclaim",
@@ -1435,6 +1446,11 @@
       "id": "cp-bind-specs-2390",
       "summary": "Bind canonical spec reviews for #2390",
       "input_digest": "sha256:d606bdf5d55c01c465d34ae12478306c92c5b071119ce2edfa45579fd3d8ef3d"
+    },
+    {
+      "id": "cp-claim-2390",
+      "summary": "Record falsifiable #2390 claim in governance.json",
+      "input_digest": "sha256:d50772a7cc892624afdd9e88ef8a39d33aecad737177c71095313421ce830048"
     }
   ],
   "intents": {
