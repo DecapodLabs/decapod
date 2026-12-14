@@ -1127,6 +1127,11 @@
       "id": "cp-merge-master-584888b5c-2080",
       "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2080",
       "input_digest": "sha256:50e96ab2d04f1cef4643f3af768f38f0eb00521f39a5e72b1ae9e04cf9e1d05d"
+    },
+    {
+      "id": "cp-bind-specs-584888b5c-2080",
+      "summary": "Bind canonical spec reviews for #2080 against 584888b5c",
+      "input_digest": "sha256:d89db73fedea342f4f3c058229717a2a5b62e2e9cd0cc12474698e382a2c947c"
     }
   ],
   "intents": {
@@ -1171,23 +1176,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The controller admits one exact prospective workflow for independent release activation. Existing context and classifier helpers run on immutable accepted files.",
-          "reviewed_code_fingerprint": "c35e9cbd14b51578db998f309e82c9d2da43406ea94b21e30532a2d142b007c6",
-          "spec_material_hash": "4d8302acac44bde1b7b9bf30b816ffbf0e46c092e9ec9378c92628ee3dc655d7"
+          "reason": "Documented controller prerequisite digest admission for Constitution Sync release-replacement verification in ARCHITECTURE.md (#2080).",
+          "reviewed_code_fingerprint": "6f38141fd3bfd6449e6a293bffa8240b8355006169e3f99434dc46d31e2fb025",
+          "reviewed_diff_fingerprint": "f8fbcff30f5cac23ae14a6fa403b01bd52335d1e6d1b2fd3851fed3324e9acbc",
+          "spec_material_hash": "8fc9e7160420fa8a2943f2a5b22a5f84da880515ebce92b37a577ae1c7140e87"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The workflow records the immutable predecessor and passes the verified accepted parent, head and tree into the existing schema check.",
-          "reviewed_code_fingerprint": "c35e9cbd14b51578db998f309e82c9d2da43406ea94b21e30532a2d142b007c6",
-          "spec_material_hash": "296d33a25bea571fc22e41cef9de6d9cff1531a1da2767e762aac7febb405a36"
+          "reason": "Documented Constitution Sync release-replacement step output and verified parent/head/tree contract in INTERFACES.md (#2080).",
+          "reviewed_code_fingerprint": "6f38141fd3bfd6449e6a293bffa8240b8355006169e3f99434dc46d31e2fb025",
+          "reviewed_diff_fingerprint": "f8fbcff30f5cac23ae14a6fa403b01bd52335d1e6d1b2fd3851fed3324e9acbc",
+          "spec_material_hash": "aebb0c6db6b4a304cfa4401655279deed3d75cc2e0d6bfd6d324f85f4b890f54"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Workflow activation remains gated on releasing this controller prerequisite first (#2080).",
+          "reviewed_code_fingerprint": "6f38141fd3bfd6449e6a293bffa8240b8355006169e3f99434dc46d31e2fb025",
+          "reviewed_diff_fingerprint": "f8fbcff30f5cac23ae14a6fa403b01bd52335d1e6d1b2fd3851fed3324e9acbc",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only the known release App may select the replacement step; both releases must pass exact version-only checks and ordinary context proof stays in force.",
-          "reviewed_code_fingerprint": "c35e9cbd14b51578db998f309e82c9d2da43406ea94b21e30532a2d142b007c6",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "Admits only the exact SHA-256 reviewed Constitution Sync workflow digest bound to its path; rejects mismatched paths or unverified parents (#2080).",
+          "reviewed_code_fingerprint": "6f38141fd3bfd6449e6a293bffa8240b8355006169e3f99434dc46d31e2fb025",
+          "reviewed_diff_fingerprint": "f8fbcff30f5cac23ae14a6fa403b01bd52335d1e6d1b2fd3851fed3324e9acbc",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1198,7 +1214,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796194239Z"
+      "updated_at": "1797245664Z"
     },
     "trajectory": {
       "active_boundaries": [
