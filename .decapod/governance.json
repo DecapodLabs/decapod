@@ -1447,6 +1447,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "cp-2394-v2-dockerfile-01920",
+      "summary": "Pin managed Dockerfile.decapod to Decapod 0.192.0 (#2394)",
+      "input_digest": "sha256:506bc679c6928c6d0661fa1469c864343f86cb65a23473a4ccb98087dae6f631",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
