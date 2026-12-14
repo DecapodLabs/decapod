@@ -1482,6 +1482,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2394-fix-redact-sig",
+      "summary": "Pass repo_root and unwrap tuple result for redact_provenance_text in source_provenance.rs (#2394)",
+      "input_digest": "sha256:92286a6d3b7203a84c640d97a3e65450efa4a2661fedbe78736dae8927c64df8",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs"
+      ]
     }
   ],
   "intents": {

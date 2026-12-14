@@ -907,7 +907,7 @@ fn collect_source_provenance_inner(
         }
         let author = fields.next().unwrap_or("").trim().to_string();
         let committer = fields.next().unwrap_or("").trim().to_string();
-        let subject = redact_provenance_text(fields.next().unwrap_or("").trim(), 200);
+        let subject = redact_provenance_text(repo_root, fields.next().unwrap_or("").trim(), 200).0;
         let body = fields.next().unwrap_or("");
 
         if !author.is_empty() {
@@ -988,11 +988,13 @@ fn collect_source_provenance_inner(
                     roles: roles.clone(),
                     is_revert: false,
                     summary: redact_provenance_text(
+                        repo_root,
                         gov.pointer("/change/title")
                             .and_then(|v| v.as_str())
                             .unwrap_or("Recorded task change"),
                         160,
-                    ),
+                    )
+                    .0,
                 });
             }
 
@@ -1037,11 +1039,13 @@ fn collect_source_provenance_inner(
                             roles: roles.clone(),
                             is_revert: false,
                             summary: redact_provenance_text(
+                                repo_root,
                                 cp.get("summary")
                                     .and_then(|v| v.as_str())
                                     .unwrap_or("Recorded governance checkpoint"),
                                 180,
-                            ),
+                            )
+                            .0,
                         });
                     }
                 }
@@ -1113,7 +1117,7 @@ fn collect_source_provenance_inner(
                     commit_depth_from_target: 0,
                     roles: target_roles.clone(),
                     is_revert: false,
-                    summary: redact_provenance_text(text, 180),
+                    summary: redact_provenance_text(repo_root, text, 180).0,
                 });
             }
         }
@@ -1161,7 +1165,7 @@ fn collect_source_provenance_inner(
                     commit_depth_from_target: 0,
                     roles: target_roles.clone(),
                     is_revert: false,
-                    summary: redact_provenance_text(statement, 180),
+                    summary: redact_provenance_text(repo_root, statement, 180).0,
                 });
             }
         }
@@ -1291,9 +1295,11 @@ fn collect_source_provenance_inner(
                                 },
                                 is_revert: false,
                                 summary: redact_provenance_text(
+                                    repo_root,
                                     &format!("{question} => {chosen}"),
                                     180,
-                                ),
+                                )
+                                .0,
                             });
                         }
                     }
