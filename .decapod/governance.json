@@ -1519,6 +1519,14 @@
       "proof_refs": [
         "tests/common/cloud_managed_scenarios.rs"
       ]
+    },
+    {
+      "id": "cp-2393-test-cloud-project",
+      "summary": "test(cloud): assert canonical Darkmatter URLs in cloud_project_tests (#2393)",
+      "input_digest": "sha256:e17cb19bd3f372ef6a397338c2ed362eb4ef3b35e7cd367225823d0926ef99b0",
+      "proof_refs": [
+        "tests/unit/core/cloud_project_tests.rs"
+      ]
     }
   ],
   "intents": {
