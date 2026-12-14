@@ -778,3 +778,66 @@ fn post_completion_release_keeps_historical_repair_scoped_to_verified_task() {
         "unrelated task must remain unaffected by repairing {ID}: {after_unverified:?}"
     );
 }
+
+#[test]
+fn same_owner_reclaim_after_lease_expiry_completes_merged_task_2390() {
+    let _actor_guard = todo::authoring::test_current_agent_id_guard("same-owner-2390");
+    // Capture validation at 2Z while lease 10Z is active; at real wall-clock time
+    // the lease has expired while the candidate is already integrated on master.
+    let fixture = fixture_with_scope("", "10Z");
+    let actor = crate::current_agent_id();
+
+    // Offline integrated candidate hint recognizes the merged validated commit.
+    assert_eq!(
+        validation_history::latest_integrated_candidate_for_task(
+            &fixture.repo,
+            &fixture.store,
+            ID,
+        )
+        .as_deref(),
+        Some(fixture.proof.candidate_sha())
+    );
+
+    // Same owner re-claims after expiry without specifying --intent-anchor;
+    // existing intent_anchor and lease_generation stay intact while revision bumps.
+    let (before_rev, before_gen, before_intent): (i64, i64, String) =
+        connection(&fixture.store, |conn| {
+            conn.query_row(
+                "SELECT revision, COALESCE(lease_generation, 0), COALESCE(intent_anchor, '')
+                 FROM tasks WHERE id = ?1",
+                [ID],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap()
+        });
+    let claim = todo::claim_task_with_lease_local(
+        &fixture.store.root,
+        ID,
+        &actor,
+        todo::ClaimMode::Exclusive,
+        Some(3600),
+        None,
+    )
+    .unwrap();
+    assert_eq!(claim["status"], "ok", "{claim}");
+    let (after_rev, after_gen, after_intent): (i64, i64, String) =
+        connection(&fixture.store, |conn| {
+            conn.query_row(
+                "SELECT revision, COALESCE(lease_generation, 0), COALESCE(intent_anchor, '')
+                 FROM tasks WHERE id = ?1",
+                [ID],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap()
+        });
+    assert_eq!(after_rev, before_rev + 1);
+    assert_eq!(after_gen, before_gen);
+    assert_eq!(after_intent, before_intent);
+
+    // Historical completion succeeds for the merged validated candidate.
+    let prepared = prepare(&fixture);
+    let result = todo::complete_prepared_task_for_test(&fixture.store, ID, &prepared).unwrap();
+    assert_eq!(result["status"], "ok", "{result}");
+    let done = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
+    assert_eq!(done.status, "done");
+}
