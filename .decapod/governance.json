@@ -1391,6 +1391,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "cp-2045-specs-refresh",
+      "summary": "Refresh managed specs projections after #2045 changes",
+      "input_digest": "sha256:5c01d52daf0421c4a9a0f5030a5f2a3b71a0e18647881c14658e2424e86ea86f",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
