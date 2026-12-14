@@ -1766,3 +1766,310 @@ fn long_datastore_path_runs_the_owner_and_cleans_both_endpoints() {
         .unwrap();
     assert_eq!(count, 1);
 }
+
+#[cfg(unix)]
+#[test]
+fn yielded_scoped_task_completion_denial_is_durable_without_reexecution() {
+    let _timing = BrokerTestTiming::start(
+        "yielded_scoped_task_completion_denial_is_durable_without_reexecution",
+    );
+    let (_tmp, dir, password) = setup_repo();
+    if !broker_socket_supported(&dir, &password) {
+        eprintln!("skipping: unix socket transport not permitted in this sandbox");
+        return;
+    }
+    let actor = "scoped-yield-done-actor";
+    let password = acquire_session_password_with(&dir, actor, run_decapod);
+    let auth = [
+        ("DECAPOD_AGENT_ID", actor),
+        ("DECAPOD_SESSION_PASSWORD", password.as_str()),
+        ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+    ];
+    let added = run_decapod(
+        &dir,
+        &[
+            "todo",
+            "add",
+            "scoped completion receipt fixture",
+            "--scope",
+            "src/**",
+            "--format",
+            "json",
+        ],
+        &auth,
+    );
+    assert!(
+        added.status.success(),
+        "{}",
+        String::from_utf8_lossy(&added.stderr)
+    );
+    let task: serde_json::Value = serde_json::from_slice(&added.stdout).unwrap();
+    let id = task["id"].as_str().unwrap();
+
+    let claimed = run_decapod(
+        &dir,
+        &["todo", "claim", "--id", id, "--format", "json"],
+        &auth,
+    );
+    assert!(
+        claimed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&claimed.stderr)
+    );
+
+    // While holding the exclusive lease on a scoped task, plain `todo done`
+    // must report a proof_required conflict that does not falsely advise
+    // yielding for plain completion.
+    let while_claimed = run_decapod(
+        &dir,
+        &["todo", "done", "--id", id, "--format", "json"],
+        &auth,
+    );
+    assert!(
+        while_claimed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&while_claimed.stderr)
+    );
+    let conflict_json: serde_json::Value = serde_json::from_slice(&while_claimed.stdout).unwrap();
+    assert_eq!(conflict_json["status"], "conflict");
+    assert_eq!(conflict_json["result"]["resolution"], "proof_required");
+    let conflict_msg = conflict_json["result"]["message"].as_str().unwrap();
+    assert!(
+        conflict_msg.contains("scoped or delegated task")
+            && conflict_msg.contains("--validated")
+            && !conflict_msg.contains("or yield the lease first"),
+        "{conflict_msg}"
+    );
+
+    // Yielding the exclusive lease leaves the task open and unassigned.
+    let yielded = run_decapod(
+        &dir,
+        &["todo", "yield", "--id", id, "--format", "json"],
+        &auth,
+    );
+    assert!(
+        yielded.status.success(),
+        "{}",
+        String::from_utf8_lossy(&yielded.stderr)
+    );
+    let got = run_decapod(
+        &dir,
+        &["todo", "get", "--id", id, "--format", "json"],
+        &auth,
+    );
+    assert!(
+        got.status.success(),
+        "{}",
+        String::from_utf8_lossy(&got.stderr)
+    );
+    let got_json: serde_json::Value = serde_json::from_slice(&got.stdout).unwrap();
+    assert_eq!(got_json["item"]["status"], "open");
+    assert_eq!(got_json["item"]["assigned_to"].as_str().unwrap_or(""), "");
+
+    let conn = decapod::core::db::Connection::open(dir.join(".decapod/data/decapod.db")).unwrap();
+    let task_state = || -> (String, String, i64) {
+        conn.query_row(
+            "SELECT status, COALESCE(assigned_to, ''), revision FROM tasks WHERE id = ?1",
+            [id],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap()
+    };
+    let before = task_state();
+    assert_eq!(before.0, "open");
+    assert!(before.1.is_empty());
+
+    // Plain `todo done` after yielding a scoped task must return a final
+    // NOT_COMMITTED broker receipt with GRANT_CUSTODY_NOT_HELD and the
+    // supported completion path, never BROKER_UNKNOWN.
+    assert!(wait_for_no_broker_artifacts(&dir, Duration::from_secs(6)));
+    let request_id = "YIELDED_SCOPED_TODO_DONE_DENIAL";
+    let hook = dir.join("yielded-scoped-done-broker.log");
+    let mut envs = auth.to_vec();
+    envs.extend([
+        ("DECAPOD_GROUP_BROKER_REQUEST_ID", request_id),
+        (
+            "DECAPOD_GROUP_BROKER_TEST_HOOK_FILE",
+            hook.to_str().unwrap(),
+        ),
+    ]);
+    let done = || {
+        run_decapod(
+            &dir,
+            &["todo", "done", "--id", id, "--format", "json"],
+            &envs,
+        )
+    };
+    let denied = done();
+    assert!(!denied.status.success());
+    let diagnostic = String::from_utf8_lossy(&denied.stderr);
+    assert!(
+        diagnostic.contains("GRANT_CUSTODY_NOT_HELD"),
+        "{diagnostic}"
+    );
+    assert!(
+        diagnostic.contains(&format!("decapod todo claim --id {id}")),
+        "{diagnostic}"
+    );
+    assert!(
+        diagnostic.contains(&format!("decapod todo done --id {id} --validated")),
+        "{diagnostic}"
+    );
+    assert!(diagnostic.contains("BROKER_POLICY_DENIED"), "{diagnostic}");
+    assert!(diagnostic.contains("commit_marker=<none>"), "{diagnostic}");
+    assert!(!diagnostic.contains("BROKER_UNKNOWN"), "{diagnostic}");
+    assert_eq!(task_state(), before);
+
+    let receipt = || -> (String, Option<String>, String, Option<i64>) {
+        conn.query_row(
+            "SELECT status, commit_marker, result_envelope, retry_after_ms_hint
+             FROM request_dedupe WHERE request_id = ?1",
+            [request_id],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )
+        .unwrap()
+    };
+    let recorded = receipt();
+    assert_eq!(recorded.0, "NOT_COMMITTED");
+    assert!(recorded.1.is_none());
+    assert!(recorded.3.is_none());
+    let envelope: serde_json::Value = serde_json::from_str(&recorded.2).unwrap();
+    assert_eq!(envelope["error"], "BROKER_POLICY_DENIED");
+    assert_eq!(envelope["request_id"], request_id);
+
+    // Same-ID retrieval replays the exact terminal denial without running the
+    // brokered worker a second time.
+    assert!(wait_for_no_broker_artifacts(&dir, Duration::from_secs(6)));
+    let replay = done();
+    assert_eq!(replay.status.code(), denied.status.code());
+    assert_eq!(replay.stderr, denied.stderr);
+    assert_eq!(task_state(), before);
+    assert_eq!(receipt(), recorded);
+    let hooks = std::fs::read_to_string(hook).unwrap();
+    assert_eq!(
+        hooks
+            .lines()
+            .filter(|line| line.contains("pre_exec|YIELDED_SCOPED_TODO_DONE_DENIAL"))
+            .count(),
+        1,
+        "{hooks}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn yielded_unscoped_task_claim_yield_done_persists_completion() {
+    let _timing =
+        BrokerTestTiming::start("yielded_unscoped_task_claim_yield_done_persists_completion");
+    let (_tmp, dir, password) = setup_repo();
+    if !broker_socket_supported(&dir, &password) {
+        eprintln!("skipping: unix socket transport not permitted in this sandbox");
+        return;
+    }
+    let actor = "unscoped-yield-done-actor";
+    let password = acquire_session_password_with(&dir, actor, run_decapod);
+    let auth = [
+        ("DECAPOD_AGENT_ID", actor),
+        ("DECAPOD_SESSION_PASSWORD", password.as_str()),
+        ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+    ];
+    let added = run_decapod(
+        &dir,
+        &[
+            "todo",
+            "add",
+            "unscoped completion fixture",
+            "--format",
+            "json",
+        ],
+        &auth,
+    );
+    assert!(
+        added.status.success(),
+        "{}",
+        String::from_utf8_lossy(&added.stderr)
+    );
+    let task: serde_json::Value = serde_json::from_slice(&added.stdout).unwrap();
+    let id = task["id"].as_str().unwrap();
+
+    let claimed = run_decapod(
+        &dir,
+        &["todo", "claim", "--id", id, "--format", "json"],
+        &auth,
+    );
+    assert!(
+        claimed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&claimed.stderr)
+    );
+
+    let while_claimed = run_decapod(
+        &dir,
+        &["todo", "done", "--id", id, "--format", "json"],
+        &auth,
+    );
+    assert!(
+        while_claimed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&while_claimed.stderr)
+    );
+    let conflict_json: serde_json::Value = serde_json::from_slice(&while_claimed.stdout).unwrap();
+    assert_eq!(conflict_json["status"], "conflict");
+    assert_eq!(conflict_json["result"]["resolution"], "proof_required");
+    assert!(
+        conflict_json["result"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("or yield the lease first"),
+        "{conflict_json}"
+    );
+
+    let yielded = run_decapod(
+        &dir,
+        &["todo", "yield", "--id", id, "--format", "json"],
+        &auth,
+    );
+    assert!(
+        yielded.status.success(),
+        "{}",
+        String::from_utf8_lossy(&yielded.stderr)
+    );
+
+    assert!(wait_for_no_broker_artifacts(&dir, Duration::from_secs(6)));
+    let request_id = "YIELDED_UNSCOPED_TODO_DONE_OK";
+    let mut envs = auth.to_vec();
+    envs.push(("DECAPOD_GROUP_BROKER_REQUEST_ID", request_id));
+    let completed = run_decapod(
+        &dir,
+        &["todo", "done", "--id", id, "--format", "json"],
+        &envs,
+    );
+    assert!(
+        completed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&completed.stderr)
+    );
+    let done_json: serde_json::Value = serde_json::from_slice(&completed.stdout).unwrap();
+    assert_eq!(done_json["status"], "ok");
+
+    let conn = decapod::core::db::Connection::open(dir.join(".decapod/data/decapod.db")).unwrap();
+    let (status, assigned_to): (String, String) = conn
+        .query_row(
+            "SELECT status, COALESCE(assigned_to, '') FROM tasks WHERE id = ?1",
+            [id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(status, "done");
+    assert!(assigned_to.is_empty());
+
+    let (dedupe_status, commit_marker): (String, Option<String>) = conn
+        .query_row(
+            "SELECT status, commit_marker FROM request_dedupe WHERE request_id = ?1",
+            [request_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(dedupe_status, "COMMITTED");
+    assert!(commit_marker.is_some());
+}

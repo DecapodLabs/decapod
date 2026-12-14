@@ -355,15 +355,35 @@ pub(crate) fn list_resources_for_backend(
     let root = main_repo.canonicalize().unwrap_or(main_repo);
     if cloud_mode || is_cloud_workspace_root(&root) {
         let dir = cloud_ledger_dir(&root)?;
-        if !dir.is_dir() {
-            return Ok(Vec::new());
+        match fs::symlink_metadata(&dir) {
+            Ok(metadata) if metadata.is_dir() => {}
+            Ok(_) => {
+                return Err(ledger_err(
+                    "WORKSPACE_LEDGER_UNAVAILABLE",
+                    format!(
+                        "Cloud workspace ledger is not an owned directory: {}",
+                        dir.display()
+                    ),
+                ));
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(DecapodError::IoError(error)),
         }
         let mut records = BTreeMap::<String, ManagedResourceRecord>::new();
         for entry in fs::read_dir(&dir).map_err(DecapodError::IoError)? {
             let entry = entry.map_err(DecapodError::IoError)?;
             let path = entry.path();
-            if !path.is_file() || path.extension().and_then(|e| e.to_str()) != Some("json") {
+            if path.extension().and_then(|extension| extension.to_str()) != Some("json") {
                 continue;
+            }
+            if !entry.file_type().map_err(DecapodError::IoError)?.is_file() {
+                return Err(ledger_err(
+                    "WORKSPACE_LEDGER_UNAVAILABLE",
+                    format!(
+                        "Cloud ledger record is not a regular file: {}",
+                        path.display()
+                    ),
+                ));
             }
             let bytes = fs::read(&path).map_err(DecapodError::IoError)?;
             let record: ManagedResourceRecord = serde_json::from_slice(&bytes).map_err(|e| {
@@ -383,8 +403,19 @@ pub(crate) fn list_resources_for_backend(
     }
 
     let db_path = events::canonical_db_path(&root.join(".decapod/data"));
-    if !db_path.exists() {
-        return Ok(Vec::new());
+    match fs::symlink_metadata(&db_path) {
+        Ok(metadata) if metadata.is_file() => {}
+        Ok(_) => {
+            return Err(ledger_err(
+                "WORKSPACE_LEDGER_UNAVAILABLE",
+                format!(
+                    "Local workspace ledger is not a regular file: {}",
+                    db_path.display()
+                ),
+            ));
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(DecapodError::IoError(error)),
     }
     let conn = db::db_connect_for_validate(&db_path.to_string_lossy())?;
     if !conn.has_table("events")? {
@@ -414,7 +445,7 @@ pub(crate) fn list_resources_for_backend(
     let mut latest = BTreeMap::<String, ManagedResourceRecord>::new();
     for row in rows {
         let (event_id, ts, event_type, actor, subject_kind, subject_id, raw) = row?;
-        let value = match events::reconstruct_stored_payload(
+        let value = events::reconstruct_stored_payload(
             events::WORKSPACE_LIFECYCLE,
             &event_id,
             &ts,
@@ -423,13 +454,19 @@ pub(crate) fn list_resources_for_backend(
             subject_kind.as_deref(),
             subject_id.as_deref(),
             &raw,
-        ) {
-            Ok(v) => v,
-            Err(_) => continue,
-        };
-        let Ok(envelope) = serde_json::from_value::<LedgerEventEnvelope>(value) else {
-            continue;
-        };
+        )
+        .map_err(|error| {
+            ledger_err(
+                "WORKSPACE_LEDGER_CORRUPT",
+                format!("could not read workspace lifecycle event {event_id}: {error}"),
+            )
+        })?;
+        let envelope = serde_json::from_value::<LedgerEventEnvelope>(value).map_err(|error| {
+            ledger_err(
+                "WORKSPACE_LEDGER_CORRUPT",
+                format!("could not decode workspace lifecycle event {event_id}: {error}"),
+            )
+        })?;
         let rec = envelope.record;
         match latest.get(&rec.resource_id) {
             Some(existing) if existing.generation > rec.generation => {}
@@ -739,6 +776,33 @@ pub fn register_worktree_resource(
     task_id: Option<String>,
     agent_id: Option<String>,
 ) -> Result<ManagedResourceRecord, DecapodError> {
+    register_worktree_resource_with_workstream(
+        main_repo,
+        worktree_path,
+        invocation_id,
+        identity,
+        isolation_mode,
+        branch,
+        base_oid,
+        task_id,
+        agent_id,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn register_worktree_resource_with_workstream(
+    main_repo: &Path,
+    worktree_path: &Path,
+    invocation_id: &str,
+    identity: DirectoryIdentity,
+    isolation_mode: IsolationMode,
+    branch: &str,
+    base_oid: &str,
+    task_id: Option<String>,
+    agent_id: Option<String>,
+    workstream_id: Option<String>,
+) -> Result<ManagedResourceRecord, DecapodError> {
     let canonical_path = normalize_path(worktree_path);
     let kind = ManagedResourceKind::LinkedWorktree;
     let resource_id = deterministic_resource_id(&kind, &canonical_path);
@@ -755,7 +819,7 @@ pub fn register_worktree_resource(
         owner: ResourceOwner {
             repo_id: canonical_repo_id(main_repo),
             task_id,
-            workstream_id: None,
+            workstream_id,
             branch: Some(branch.to_string()),
             base_oid: Some(base_oid.to_string()),
             pr_number: None,

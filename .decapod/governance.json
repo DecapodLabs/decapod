@@ -1122,6 +1122,11 @@
       "id": "issue-2241-after-2278-reviews",
       "summary": "Record verified Rustup controller evidence",
       "input_digest": "sha256:5615b1e9444866860702f33646961389461035acb3a9dd3ed8758d98c4fad487"
+    },
+    {
+      "id": "cp-merge-master-584888b5c-2241",
+      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2241",
+      "input_digest": "sha256:5b8886334c6653e1debc1af607f333bf9f570ff6bbe638e4b34e297b28ae269b"
     }
   ],
   "intents": {

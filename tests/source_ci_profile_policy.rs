@@ -503,6 +503,7 @@ fn any_new_workflow_requires_explicit_inventory_review() {
         "docs_sync.yml",
         "nix-flake.yml",
         "release.yml",
+        "release-images.yml",
         "security-audit.yml",
     ]
     .map(String::from)
@@ -558,14 +559,38 @@ fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() 
             "github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'"
         )
     );
+    let images = include_str!("../.github/workflows/release-images.yml");
+    assert!(!jobs(release).contains(&"publish-decapod-image"));
     assert!(
-        job(release, "publish-decapod-image")
+        job(images, "publish-decapod-image")
             .contains("github.event_name == 'push' && github.ref != 'refs/heads/master'")
     );
+    let archive_events = release
+        .split_once("\non:\n")
+        .unwrap()
+        .1
+        .split("\njobs:\n")
+        .next()
+        .unwrap();
+    let image_events = images
+        .split_once("\non:\n")
+        .unwrap()
+        .1
+        .split("\njobs:\n")
+        .next()
+        .unwrap();
+    assert!(image_events.starts_with("  push:\n    tags:\n"));
+    assert!(!image_events.contains("branches:"));
+    let image_event_tag = image_events
+        .lines()
+        .find(|line| line.starts_with("      -"))
+        .unwrap();
+    assert!(archive_events.lines().any(|line| line == image_event_tag));
     for file in [
         include_str!("../.github/workflows/docs_autosync.yml"),
         include_str!("../.github/workflows/security-audit.yml"),
         include_str!("../.github/workflows/nix-flake.yml"),
+        images,
     ] {
         let events = file
             .split_once("\non:\n")
@@ -1292,7 +1317,7 @@ exit "$SOURCE_CI_FIXTURE_EXIT"
         .unwrap()
 }
 
-#[cfg(unix)]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn actual_runner_emits_failed_exit_metadata_and_stops_before_second_command() {
     let temp = Temp::new();
@@ -1310,7 +1335,7 @@ fn actual_runner_emits_failed_exit_metadata_and_stops_before_second_command() {
     );
 }
 
-#[cfg(unix)]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn actual_runner_preserves_private_permissions_and_exact_fixture_git_environment() {
     use std::os::unix::fs::PermissionsExt;
@@ -1393,7 +1418,17 @@ fn actual_runner_rejects_absent_tools_without_emitting_success() {
         metadata.contains("\"status\":\"unavailable\""),
         "{metadata}"
     );
-    assert!(metadata.contains("missing required tool: cargo"));
+    let expected = if Platform::LinuxX86_64.matches(std::env::consts::OS, std::env::consts::ARCH) {
+        "missing required tool: cargo".to_owned()
+    } else {
+        format!(
+            "required platform linux-x86_64, actual {}-{}",
+            std::env::consts::OS,
+            std::env::consts::ARCH
+        )
+    };
+    assert!(metadata.contains(&expected), "{metadata}");
+    assert!(!temp.0.join("calls").exists());
 }
 
 #[test]
@@ -2020,13 +2055,23 @@ fn measured_dual_root_execution_binds_subject_and_never_runs_candidate_recipe() 
         evidence_dir: temp.0.join("preparation"),
         executor: Some(executor.clone()),
     };
-    assert!(custody::run(&subject, check, &paths, &base, &head, &context, true).unwrap());
+    let prepared = custody::run(&subject, check, &paths, &base, &head, &context, true).unwrap();
     let preparation: serde_json::Value =
         serde_json::from_slice(&fs::read(context.evidence_dir.join("preparation.json")).unwrap())
             .unwrap();
     assert_eq!(preparation["schema"], custody::DUAL_ROOT_PREPARATION_SCHEMA);
     assert_eq!(preparation["execution_context"]["subject_revision"], head);
     assert_eq!(preparation["execution_context"]["subject_tree"], tree);
+    if !check
+        .platform
+        .matches(std::env::consts::OS, std::env::consts::ARCH)
+    {
+        assert!(!prepared);
+        assert_eq!(preparation["preparation_complete"], false);
+        assert!(!temp.0.join("execution").exists());
+        return;
+    }
+    assert!(prepared);
     context.expected_toolchain = Some(format!(
         "sha256:{}",
         custody::integration_custody::file_sha256(&context.evidence_dir.join("toolchain.json"),)
@@ -2265,8 +2310,8 @@ fn provider_carrier_executes_immutable_r_and_wrapper_preserves_fixed_context_and
     let compiled = fs::read_to_string(fixture.scratch.join("compiles")).unwrap();
     let source = Path::new(compiled.trim());
     let executor = source.ancestors().nth(3).unwrap();
-    assert!(executor.starts_with(&fixture.scratch));
-    assert!(!executor.starts_with(&fixture.subject));
+    assert!(executor.starts_with(fixture.scratch.canonicalize().unwrap()));
+    assert!(!executor.starts_with(fixture.subject.canonicalize().unwrap()));
     assert_eq!(git(executor, &["rev-parse", "HEAD"]), fixture.base);
     let tree = git(executor, &["rev-parse", "HEAD^{tree}"]);
     assert_eq!(git(&fixture.subject, &["rev-parse", "HEAD"]), fixture.head);

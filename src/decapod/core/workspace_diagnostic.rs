@@ -41,6 +41,44 @@ fn block(blockers: &mut Vec<Value>, code: &str, action: &str) {
     }
 }
 
+/// Observe the effective Local custody horizon for an authenticated isolated
+/// checkout by taking the earlier of its verified checkout-local session
+/// expiration and canonical task lease expiration. Returns `None` when
+/// session authentication is missing, invalid, or expired.
+pub(crate) fn local_custody_horizon(
+    root: &Path,
+    actor: &str,
+    lease_expires_at: &Value,
+) -> Option<Value> {
+    let lease = super::fleet_coord::parse_epoch_z(lease_expires_at.as_str()?)?;
+    let password = std::env::var("DECAPOD_SESSION_PASSWORD").ok()?;
+    // Root and fallback are the same checkout so a governance-root session
+    // cannot mask or substitute for this checkout's own session horizon.
+    let token = crate::verify_strict_local_agent_session(root, root, actor, &password).ok()?;
+    let session = crate::read_agent_session(root, actor).ok()??;
+    if session.token != token {
+        return None;
+    }
+    let now = crate::now_epoch_secs();
+    let expires_at = lease.min(session.expires_at_epoch_secs);
+    (expires_at > now).then(|| {
+        let limiting_deadline = match session.expires_at_epoch_secs.cmp(&lease) {
+            std::cmp::Ordering::Less => "session",
+            std::cmp::Ordering::Equal => "session_and_task_lease",
+            std::cmp::Ordering::Greater => "task_lease",
+        };
+        json!({
+            "observed_at_epoch_secs": now,
+            "expires_at_epoch_secs": expires_at,
+            "remaining_seconds": expires_at - now,
+            "limiting_deadline": limiting_deadline,
+            "session_expires_at_epoch_secs": session.expires_at_epoch_secs,
+            "task_lease_expires_at_epoch_secs": lease,
+            "source": "authenticated_local_checkout_session_and_canonical_task_lease"
+        })
+    })
+}
+
 fn bound_review_decision(pr: &Value, review: &Value) -> Option<&'static str> {
     let same_url = pr["url"]
         .as_str()
@@ -317,12 +355,23 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
         .as_deref()
         .map(|task| todo::capture_execution_custody(&store.root, task, &actor));
     let task = match custody {
-        Some(Ok(value)) => json!({
-            "task_id": value["task_id"], "status": value["status"],
-            "assignee": value["assignee"], "revision": value["revision"],
-            "lease_generation": value["lease_generation"], "lease_expires_at": value["lease_expires_at"],
-            "custody": "active_exclusive", "source": "canonical_task_custody"
-        }),
+        Some(Ok(value)) => {
+            let horizon = if checkout.registered
+                && workspace::is_admitted_isolated_workspace(&root)
+                && status.as_ref().is_some_and(|worktree| worktree.can_work)
+            {
+                local_custody_horizon(&root, &actor, &value["lease_expires_at"])
+            } else {
+                None
+            };
+            json!({
+                "task_id": value["task_id"], "status": value["status"],
+                "assignee": value["assignee"], "revision": value["revision"],
+                "lease_generation": value["lease_generation"], "lease_expires_at": value["lease_expires_at"],
+                "custody": "active_exclusive", "source": "canonical_task_custody",
+                "usable_horizon": horizon
+            })
+        }
         _ => json!({"status":"unavailable","task_id":task_id,"source":"canonical_task_custody"}),
     };
     let mut eligible = match operation {

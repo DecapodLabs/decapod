@@ -379,7 +379,36 @@ fn standalone_binary_free_embedded_host_lifecycle_and_cold_continuation() {
     }
 
     // Unverified todo.done on an exclusively leased task MUST fail closed through the
-    // kernel proof gate (native embedding never weakens completion proof requirements).
+    // kernel governance & proof gates (native embedding never weakens completion proof
+    // requirements). With explicit actor threading (#2236), worktree initialization seeds
+    // a DRAFT plan, so todo.done first fails closed with NEEDS_PLAN_APPROVAL; once the plan
+    // is approved, unverified todo.done still fails closed with TODO_DONE_REFUSED.
+    let draft_done = rpc(
+        &worktree,
+        "host-alpha",
+        Some(&alpha_session.session_password),
+        "todo.done",
+        json!({ "id": task_id, "validated": false }),
+    );
+    match draft_done {
+        Err(err) => {
+            assert!(
+                err.to_string().contains("NEEDS_PLAN_APPROVAL"),
+                "expected NEEDS_PLAN_APPROVAL on DRAFT worktree plan, got: {err}"
+            );
+            let gov_path = worktree.join(".decapod/governance.json");
+            let mut gov: Value =
+                serde_json::from_str(&fs::read_to_string(&gov_path).unwrap()).unwrap();
+            gov["sections"]["plan"]["state"] = json!("APPROVED");
+            fs::write(&gov_path, serde_json::to_string_pretty(&gov).unwrap()).unwrap();
+        }
+        Ok(resp) => {
+            assert!(
+                !resp.success,
+                "unverified todo.done on leased task must fail closed"
+            );
+        }
+    }
     let unverified_done = rpc(
         &worktree,
         "host-alpha",

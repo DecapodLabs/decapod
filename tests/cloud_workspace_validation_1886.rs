@@ -493,6 +493,7 @@ fn init_accepted_cloud_repo(dir: &Path, existing_sqlite: bool) -> BTreeMap<PathB
             },
         )]),
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     let mut proof = ProjectProofConfig {
         commands: vec![def.clone()],

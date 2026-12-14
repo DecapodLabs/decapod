@@ -19,9 +19,29 @@ use crate::core::{time, workspace};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
+use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
+use std::time::{Duration, Instant};
 use walkdir::WalkDir;
+
+fn remaining_command_timeout(deadline: Option<Instant>) -> Option<Duration> {
+    match deadline {
+        Some(limit) => {
+            let remaining = limit.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                None
+            } else {
+                Some(remaining.min(CONTROL_TIMEOUT))
+            }
+        }
+        None => Some(CONTROL_TIMEOUT),
+    }
+}
+
+fn deadline_expired(deadline: Option<Instant>) -> bool {
+    deadline.is_some_and(|limit| Instant::now() >= limit)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -223,29 +243,56 @@ pub struct IgnoredAssetFinding {
 
 /// Read the exact set of git-tracked relative paths (`git ls-files -z`) inside `checkout_root`.
 pub fn git_tracked_files(checkout_root: &Path) -> HashSet<PathBuf> {
+    git_tracked_files_until(checkout_root, None).unwrap_or_default()
+}
+
+/// Read the exact set of git-tracked relative paths (`git ls-files -z`) inside `checkout_root`,
+/// returning `None` if the cooperative `deadline` expires before completion.
+pub fn git_tracked_files_until(
+    checkout_root: &Path,
+    deadline: Option<Instant>,
+) -> Option<HashSet<PathBuf>> {
+    let timeout = remaining_command_timeout(deadline)?;
     let mut tracked = HashSet::new();
-    let Ok(output) = Command::new("git")
+    let output = match Command::new("git")
         .args([
             "-C",
             checkout_root.to_str().unwrap_or("."),
             "ls-files",
             "-z",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-    else {
-        return tracked;
+        .bounded_output(timeout)
+    {
+        Ok(output) => output,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                None
+            } else {
+                Some(tracked)
+            };
+        }
     };
     if !output.status.success() {
-        return tracked;
+        return if deadline_expired(deadline) {
+            None
+        } else {
+            Some(tracked)
+        };
     }
     for slice in output.stdout.split(|b| *b == 0) {
+        if deadline_expired(deadline) {
+            return None;
+        }
         if slice.is_empty() {
             continue;
         }
         let s = String::from_utf8_lossy(slice);
         tracked.insert(PathBuf::from(s.as_ref()));
     }
-    tracked
+    if deadline_expired(deadline) {
+        return None;
+    }
+    Some(tracked)
 }
 
 /// Measure physical and apparent bytes of a single directory tree without following symlinks,
@@ -255,15 +302,42 @@ pub fn measure_directory_bytes(root: &Path) -> DirectoryByteUsage {
     measure_directory_bytes_with_seen(root, &mut seen)
 }
 
+/// Measure physical and apparent bytes of a single directory tree without following symlinks,
+/// deduplicating hardlinks by `(st_dev, st_ino)`, stopping cooperatively if `deadline` expires.
+///
+/// Returns `None` when `deadline` expires before traversal finishes so callers can defer the
+/// candidate without emitting partial byte totals.
+pub fn measure_directory_bytes_until(
+    root: &Path,
+    deadline: Option<Instant>,
+) -> Option<DirectoryByteUsage> {
+    let mut seen = HashSet::<(u64, u64)>::new();
+    measure_directory_bytes_with_seen_until(root, &mut seen, deadline)
+}
+
 pub fn measure_directory_bytes_with_seen(
     root: &Path,
     seen_inodes: &mut HashSet<(u64, u64)>,
 ) -> DirectoryByteUsage {
+    measure_directory_bytes_with_seen_until(root, seen_inodes, None).unwrap_or_default()
+}
+
+pub fn measure_directory_bytes_with_seen_until(
+    root: &Path,
+    seen_inodes: &mut HashSet<(u64, u64)>,
+    deadline: Option<Instant>,
+) -> Option<DirectoryByteUsage> {
+    if deadline_expired(deadline) {
+        return None;
+    }
     let mut usage = DirectoryByteUsage::default();
     if !root.exists() {
-        return usage;
+        return Some(usage);
     }
     for entry in WalkDir::new(root).follow_links(false).into_iter().flatten() {
+        if deadline_expired(deadline) {
+            return None;
+        }
         let Ok(meta) = entry.metadata() else {
             continue;
         };
@@ -280,7 +354,10 @@ pub fn measure_directory_bytes_with_seen(
         usage.hardlink_deduped_bytes = usage.hardlink_deduped_bytes.saturating_add(deduped);
         usage.file_count = usage.file_count.saturating_add(1);
     }
-    usage
+    if deadline_expired(deadline) {
+        return None;
+    }
+    Some(usage)
 }
 
 #[cfg(unix)]
@@ -567,16 +644,135 @@ fn is_reproducible_build_output(comps: &[String], has_js_or_web_marker: bool) ->
     false
 }
 
+pub(crate) enum CheckoutStateProtection {
+    GovernanceState,
+    NestedWorkspaces,
+}
+
+fn open_optional_directory(path: &Path) -> io::Result<Option<fs::ReadDir>> {
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.is_dir() => fs::read_dir(path).map(Some),
+        Ok(_) => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("expected a real directory at {}", path.display()),
+        )),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+fn pristine_checkout_database(path: &Path) -> Result<bool, DecapodError> {
+    // A schema-free SQLite shell occupies one page. SQLite permits pages up to
+    // 64 KiB. Inspect only a private snapshot of this bounded candidate file.
+    const MAX_PRISTINE_BYTES: u64 = 64 * 1024;
+    let file =
+        crate::core::fs_permissions::open_private_file(path, fs::OpenOptions::new().read(true))?;
+    let len = file.metadata()?.len();
+    if len > MAX_PRISTINE_BYTES {
+        return Ok(false);
+    }
+    let mut snapshot_bytes = Vec::new();
+    file.take(MAX_PRISTINE_BYTES + 1)
+        .read_to_end(&mut snapshot_bytes)?;
+    if snapshot_bytes.len() as u64 != len {
+        return Err(io::Error::other("checkout database changed during inspection").into());
+    }
+    if snapshot_bytes.is_empty() {
+        return Ok(true);
+    }
+    let snapshot = tempfile::tempdir()?;
+    let snapshot_path = snapshot.path().join("checkout-state.db");
+    crate::core::fs_permissions::write_private(&snapshot_path, &snapshot_bytes)?;
+    let conn = crate::core::db::Connection::open_with_options(
+        &snapshot_path,
+        dactyl_db::AccessMode::ReadOnly,
+        std::time::Duration::from_millis(25),
+    )?;
+    let empty: bool = conn.query_row(
+        "SELECT (SELECT page_count FROM pragma_page_count) = 1
+            AND (SELECT page_size FROM pragma_page_size) = ?1
+            AND (SELECT freelist_count FROM pragma_freelist_count) = 0
+            AND (SELECT user_version FROM pragma_user_version) = 0
+            AND (SELECT application_id FROM pragma_application_id) = 0
+            AND NOT EXISTS (SELECT 1 FROM sqlite_schema)
+            AND (SELECT quick_check FROM pragma_quick_check) = 'ok'",
+        [len],
+        |row| row.get(0),
+    )?;
+    // Page one has a 100-byte database header and an 8-byte leaf header.
+    // A true empty shell carries no data in the rest of the page, including
+    // any bytes SQLite does not expose as live rows.
+    const SQLITE_EMPTY_PAGE_HEADER_BYTES: usize = 108;
+    Ok(empty
+        && snapshot_bytes
+            .get(SQLITE_EMPTY_PAGE_HEADER_BYTES..)
+            .is_some_and(|bytes| bytes.iter().all(|byte| *byte == 0)))
+}
+
+/// Protect state excluded from generic ignored-output accounting. Missing or
+/// empty directories are safe; any populated, linked or unreadable store is
+/// held until its contents have separate custody.
+pub(crate) fn checkout_state_protection(
+    checkout: &Path,
+    is_cloud: bool,
+) -> Result<Option<CheckoutStateProtection>, DecapodError> {
+    let state = checkout.join(".decapod");
+    if open_optional_directory(&state)?.is_none() {
+        return Ok(None);
+    }
+    if let Some(mut workspaces) = open_optional_directory(&state.join("workspaces"))?
+        && workspaces.next().transpose()?.is_some()
+    {
+        return Ok(Some(CheckoutStateProtection::NestedWorkspaces));
+    }
+    let Some(mut data) = open_optional_directory(&state.join("data"))? else {
+        return Ok(None);
+    };
+    let Some(file) = data.next().transpose()? else {
+        return Ok(None);
+    };
+    if is_cloud
+        || file.file_name() != "decapod.db"
+        || data.next().transpose()?.is_some()
+        || workspace_lifecycle::is_cloud_workspace_root(checkout)
+    {
+        return Ok(Some(CheckoutStateProtection::GovernanceState));
+    }
+    if !file.file_type()?.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "checkout database is not a regular file",
+        )
+        .into());
+    }
+    Ok((!pristine_checkout_database(&file.path())?)
+        .then_some(CheckoutStateProtection::GovernanceState))
+}
+
 /// Find ignored/untracked non-reproducible assets inside a checkout so GC can
 /// protect them (signing keys, offline models, evidence, user data).
 pub fn find_ignored_nonreproducible_assets(checkout_root: &Path) -> Vec<IgnoredAssetFinding> {
-    let mut findings = Vec::new();
-    let tracked = git_tracked_files(checkout_root);
-    let has_js = checkout_root.join("package.json").is_file();
+    find_ignored_nonreproducible_assets_until(checkout_root, None).unwrap_or_default()
+}
 
+/// Find ignored/untracked non-reproducible assets inside a checkout while honoring a
+/// cooperative `deadline`.
+///
+/// Returns `None` if `deadline` expires before the scan completes so callers fail closed
+/// by deferring the candidate rather than treating an interrupted scan as clean.
+pub fn find_ignored_nonreproducible_assets_until(
+    checkout_root: &Path,
+    deadline: Option<Instant>,
+) -> Option<Vec<IgnoredAssetFinding>> {
+    if deadline_expired(deadline) {
+        return None;
+    }
+    let mut findings = Vec::new();
+    let timeout = remaining_command_timeout(deadline)?;
     // Ask git for ignored files (`git status --ignored=matching --porcelain=1 -z` or
-    // `git ls-files --others --ignored --exclude-standard -z`) so we inspect ignored trees accurately.
-    let Ok(output) = Command::new("git")
+    // `git ls-files --others --ignored --exclude-standard -z`) first so clean checkouts
+    // with zero ignored entries do not pay for a full tracked-file listing.
+    let output = match Command::new("git")
         .args([
             "-C",
             checkout_root.to_str().unwrap_or("."),
@@ -586,16 +782,32 @@ pub fn find_ignored_nonreproducible_assets(checkout_root: &Path) -> Vec<IgnoredA
             "--exclude-standard",
             "-z",
         ])
-        .bounded_output(CONTROL_TIMEOUT)
-    else {
-        return findings;
+        .bounded_output(timeout)
+    {
+        Ok(output) => output,
+        Err(_) => {
+            return if deadline_expired(deadline) {
+                None
+            } else {
+                Some(findings)
+            };
+        }
     };
-    if !output.status.success() {
-        return findings;
+    if deadline_expired(deadline) {
+        return None;
     }
+    if !output.status.success() || output.stdout.is_empty() {
+        return Some(findings);
+    }
+
+    let tracked = git_tracked_files_until(checkout_root, deadline)?;
+    let has_js = checkout_root.join("package.json").is_file();
 
     let mut seen_inodes = HashSet::new();
     for raw in output.stdout.split(|b| *b == 0) {
+        if deadline_expired(deadline) {
+            return None;
+        }
         if raw.is_empty() {
             continue;
         }
@@ -637,7 +849,10 @@ pub fn find_ignored_nonreproducible_assets(checkout_root: &Path) -> Vec<IgnoredA
             }
         }
     }
-    findings
+    if deadline_expired(deadline) {
+        return None;
+    }
+    Some(findings)
 }
 
 /// Measure category breakdown for a single checkout (excluding `.decapod/workspaces/`).
@@ -717,6 +932,12 @@ pub(crate) fn measure_repo_storage_for_backend(
         .canonicalize()
         .unwrap_or_else(|_| main_repo.clone());
     let is_cloud = cloud_mode || workspace_lifecycle::is_cloud_workspace_root(&canonical_main);
+    let ledger_records = workspace_ledger::list_resources_for_backend(&canonical_main, is_cloud)
+        .map_err(|error| {
+            DecapodError::ValidationError(format!(
+                "WORKSPACE_LEDGER_UNAVAILABLE: cannot report storage or capacity from an unreadable lifecycle inventory: {error}"
+            ))
+        })?;
     let fs_stats = inspect_filesystem(&canonical_main)?;
 
     let mut seen_inodes = HashSet::<(u64, u64)>::new();
@@ -733,8 +954,6 @@ pub(crate) fn measure_repo_storage_for_backend(
         .saturating_add(categories.tracked_checkout.physical_bytes)
         .max(1);
 
-    let ledger_records =
-        workspace_ledger::list_resources_for_backend(&canonical_main, is_cloud).unwrap_or_default();
     let mut record_by_path = BTreeMap::<PathBuf, workspace_ledger::ManagedResourceRecord>::new();
     for rec in &ledger_records {
         let p = rec
@@ -954,5 +1173,74 @@ pub(crate) fn is_owner_process_alive(pid: Option<u32>) -> bool {
     {
         let _ = pid;
         true
+    }
+}
+
+#[cfg(test)]
+mod lifecycle_inventory_tests {
+    use super::*;
+
+    #[test]
+    fn storage_distinguishes_an_empty_inventory_from_a_corrupt_local_ledger() {
+        let temp = tempfile::tempdir().unwrap();
+        let repo = temp.path();
+        assert!(
+            Command::new("git")
+                .args(["init", "--quiet"])
+                .current_dir(repo)
+                .status()
+                .unwrap()
+                .success()
+        );
+
+        let empty = measure_repo_storage(repo).unwrap();
+        assert_eq!(empty.backend_mode, "local");
+        assert!(empty.workspaces.is_empty());
+        let data = repo.join(".decapod/data");
+        let ledger = data.join("decapod.db");
+        assert!(
+            !ledger.exists(),
+            "storage inspection must not create a ledger"
+        );
+
+        fs::create_dir_all(&data).unwrap();
+        let workspace = repo.join(".decapod/workspaces/keep");
+        fs::create_dir_all(&workspace).unwrap();
+        fs::write(workspace.join("file"), b"unpublished fixture data").unwrap();
+        fs::write(&ledger, b"not a SQLite database").unwrap();
+
+        let error = measure_repo_storage(repo).unwrap_err().to_string();
+        assert!(error.contains("WORKSPACE_LEDGER_UNAVAILABLE"), "{error}");
+        assert!(workspace.join("file").is_file());
+        assert_eq!(fs::read(ledger).unwrap(), b"not a SQLite database");
+    }
+
+    #[test]
+    fn cooperative_directory_byte_scan_defers_without_partial_totals_after_deadline() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("tree");
+        fs::create_dir_all(root.join("nested")).unwrap();
+        fs::write(root.join("a.bin"), vec![0xAAu8; 8192]).unwrap();
+        fs::write(root.join("nested/b.bin"), vec![0xBBu8; 8192]).unwrap();
+
+        let expired = Instant::now()
+            .checked_sub(Duration::from_millis(1))
+            .unwrap_or_else(Instant::now);
+        assert!(
+            measure_directory_bytes_until(&root, Some(expired)).is_none(),
+            "expired deadline must defer without returning partial byte totals"
+        );
+        assert!(
+            find_ignored_nonreproducible_assets_until(&root, Some(expired)).is_none(),
+            "expired deadline must defer ignored-asset scanning without returning false-clean empty results"
+        );
+
+        let expected = measure_directory_bytes(&root);
+        let within =
+            measure_directory_bytes_until(&root, Some(Instant::now() + Duration::from_secs(30)))
+                .expect("generous deadline must complete directory byte scan");
+        assert_eq!(within, expected);
+        assert_eq!(within.file_count, 2);
+        assert!(within.apparent_bytes >= 16_384);
     }
 }
