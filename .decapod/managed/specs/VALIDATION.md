@@ -3077,7 +3077,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `38e502d2bef373742a1f9abb035a8827e1864eeb32b9e435f941f69c47148e09`
+- Repository signal fingerprint: `199811350832337ebede82035634ffbe7afe4a2d3807e63162f2979cc565ad37`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3285,3 +3285,9 @@ second clone and its unique bytes.
 ## Native snapshot references under concurrent work (#2325)
 
 The native execution integration fixture advances an unrelated remote-tracking ref during real bundle preparation, then separately advances a tag and the accepted target. All existing bounded snapshot, material-identity and fail-closed checks continue to run.
+
+## Complete evaluation denominators, timeout persistence, and linked-worktree gate proofs (#2415)
+
+- `tests/eval_kernel.rs::eval_2415_mixed_success_and_sixth_judge_timeout_blocks_required_gate_validate_and_publish` reproduces the 6/6 baseline pass vs 5/6 candidate pass + 6th judge timeout regression, proving durable timeout verdict archival, non-zero `judge_timeout_failures` and complete `denominator_runs = 6` reporting, non-zero required gate failure (`--mark-required`), `validate_eval_gate_if_required` and `verify_eval_gate_for_publish` blocking, failure-bucket retention, explicit retry preserving prior timeout history, idempotent duplicate replay, post-retry green gate, and post-aggregation deletion detection (`EVAL_AGGREGATE_STALE_EVIDENCE`).
+- `tests/eval_kernel.rs::eval_2415_all_timeout_missing_malformed_legacy_and_variant_isolation_fail_closed` verifies unrelated third-variant isolation, `EVAL_RUN_IDENTITY_CONFLICT` on run reassignment, all-timeout partial aggregate persistence with `EVAL_AGGREGATE_NO_JUDGED_RUNS`, distinct accounting across `judged_pass`/`judged_fail`/`pending`/`malformed_input`/`unavailable_evidence`, legacy `1.0.0` aggregate refusal (`EVAL_AGGREGATE_COVERAGE_UNVERIFIABLE`), and unchanged behavior when no eval gate is configured.
+- `tests/unit/core/workspace_tests.rs::verify_eval_gate_for_workspace_enforces_governance_root_gate_in_linked_worktree` proves linked Git worktrees enforce a failing required eval gate stored in the governance root's `.decapod/data/eval/gate.required.json`.

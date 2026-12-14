@@ -1507,3 +1507,61 @@ fn scrub_ambient_git_overrides_strips_redirects_and_pins_zero_config_count() {
     git(bare_dir.path(), &["init", "--bare", "-q"]);
     assert!(is_bare_git_repository(bare_dir.path()));
 }
+
+#[test]
+fn verify_eval_gate_for_workspace_enforces_governance_root_gate_in_linked_worktree() {
+    let dir = tempdir().unwrap();
+    let main_repo = dir.path().join("main-repo");
+    std::fs::create_dir_all(&main_repo).unwrap();
+    git(&main_repo, &["init", "-b", "master", "-q"]);
+    git(&main_repo, &["config", "user.email", "test@example.com"]);
+    git(&main_repo, &["config", "user.name", "Test User"]);
+    std::fs::write(main_repo.join("README.md"), "root\n").unwrap();
+    git(&main_repo, &["add", "README.md"]);
+    git(&main_repo, &["commit", "-m", "init", "-q"]);
+
+    let linked_wt = dir.path().join("linked-wt");
+    git(
+        &main_repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/test/eval-gate",
+            linked_wt.to_str().unwrap(),
+            "-q",
+        ],
+    );
+
+    // No required eval gate configured anywhere -> allowed.
+    verify_eval_gate_for_workspace(&linked_wt)
+        .expect("linked worktree with no required eval gate should pass");
+
+    // Place a failing required eval gate marker in the main repo's governance root
+    // (where `decapod qa eval gate --mark-required` writes it) while the linked
+    // worktree has no local `.decapod/data/eval/gate.required.json`.
+    let gov_eval_dir = main_repo.join(".decapod").join("data").join("eval");
+    std::fs::create_dir_all(&gov_eval_dir).unwrap();
+    std::fs::write(
+        gov_eval_dir.join("gate.required.json"),
+        r#"{
+  "schema_version": "1.0.0",
+  "kind": "eval_gate_requirement",
+  "aggregate_id": "A_TIMEOUT_BLOCK",
+  "min_runs": 6,
+  "max_regression": 0.0,
+  "decision_at_mark": false,
+  "marked_at": "2026-12-14T00:00:00Z"
+}"#,
+    )
+    .unwrap();
+
+    let err = verify_eval_gate_for_workspace(&linked_wt)
+        .expect_err("linked worktree must enforce required eval gate from governance root");
+    let msg = err.to_string();
+    assert!(
+        msg.contains("Cannot publish: required eval aggregate 'A_TIMEOUT_BLOCK' missing")
+            && msg.contains("main-repo"),
+        "expected fail-closed eval gate error from governance root, got: {msg}"
+    );
+}

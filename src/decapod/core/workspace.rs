@@ -4041,7 +4041,7 @@ pub(crate) fn publish_workspace_with_options(
     }
     verify_trajectory_binding_for_readiness(repo_root, &status.git.current_branch)?;
     verify_current_governance_for_publish(repo_root)?;
-    eval::verify_eval_gate_for_publish(&repo_root.join(".decapod").join("data"))?;
+    verify_eval_gate_for_workspace(repo_root)?;
 
     if crate::cli::DecapodProjectConfig::load(repo_root)?
         .proof
@@ -4371,7 +4371,19 @@ pub(crate) fn verify_readiness_transport_prerequisites_for_agent(
     }
     verify_trajectory_binding_for_readiness(repo_root, &status.git.current_branch)?;
     verify_current_governance_ownership(repo_root)?;
-    eval::verify_eval_gate_for_publish(&repo_root.join(".decapod/data"))
+    verify_eval_gate_for_workspace(repo_root)
+}
+
+fn verify_eval_gate_for_workspace(repo_root: &Path) -> Result<(), DecapodError> {
+    let local_store = repo_root.join(".decapod").join("data");
+    eval::verify_eval_gate_for_publish(&local_store)?;
+    let governance_store = crate::find_governance_root(repo_root)
+        .join(".decapod")
+        .join("data");
+    if governance_store != local_store {
+        eval::verify_eval_gate_for_publish(&governance_store)?;
+    }
+    Ok(())
 }
 
 /// Native readiness retains its existing full local publication verification.
@@ -4396,7 +4408,7 @@ pub(crate) fn verify_current_publication_prerequisites_for_agent(
     }
     verify_trajectory_binding_for_readiness(repo_root, &status.git.current_branch)?;
     verify_current_governance_for_publish(repo_root)?;
-    eval::verify_eval_gate_for_publish(&repo_root.join(".decapod/data"))?;
+    verify_eval_gate_for_workspace(repo_root)?;
     ensure_validation_artifacts_staged(repo_root)?;
     let base = resolve_base_branch(repo_root, None);
     ensure_required_governance_artifacts_in_pr(repo_root, &base)?;
