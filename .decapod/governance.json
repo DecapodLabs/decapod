@@ -1375,6 +1375,16 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:material-decision-accounting-2053": {
+      "statement": "Consequential delegated decisions recorded via plugins::decide::record_material_decision preserve considered alternatives, concise rationale, explicit Observed/Inferred/Unknown provenance classes, falsifier/evidence, bounded reversible scope validation, proposal-only predicted follow-ups, and immutable supersession lineage across agent handoffs on the existing decisions table.",
+      "falsifier": "Any failure in material_decision_2053_lineage_provenance_reversibility_and_handoff where out-of-scope or irreversible bounded alternatives are admitted, unknown assumptions are marked verified, followups_auto_authorized becomes true, or superseded decisions are lost during handoff reconstruction.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/plugins/decide.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2053-init",
@@ -1398,6 +1408,14 @@
       "input_digest": "sha256:f3aa2a1a75d4cd2f55db8316b0e73883aaa512394c6617d4820c0cd4530cfd4a",
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "cp-2053-specs-refresh",
+      "summary": "Refresh v0.192.0 managed specs projections and manifest after #2053 material decision accounting",
+      "input_digest": "sha256:a28f699d96679cb32c4272a4aca93a20c402e9cf9f897c6fdfc5afeecabadcc6",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
       ]
     }
   ],
