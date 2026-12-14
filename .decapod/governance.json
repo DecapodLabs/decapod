@@ -1449,6 +1449,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2053-allow-explicit-supersession",
+      "summary": "Allow explicit same-session same-question supersession rows in record_material_decision without mutating history (#2053)",
+      "input_digest": "sha256:a26cb182c15d0845377b0bc702d5d073f37d1629fa08a224fba1577a18c9aa29",
+      "proof_refs": [
+        "src/decapod/plugins/decide.rs"
+      ]
     }
   ],
   "intents": {

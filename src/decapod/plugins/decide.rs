@@ -1109,6 +1109,26 @@ pub fn record_decision(
     rationale: &str,
     actor: &str,
 ) -> Result<Decision, error::DecapodError> {
+    record_decision_internal(
+        store,
+        session_id,
+        question_id,
+        value,
+        rationale,
+        actor,
+        false,
+    )
+}
+
+fn record_decision_internal(
+    store: &Store,
+    session_id: &str,
+    question_id: &str,
+    value: &str,
+    rationale: &str,
+    actor: &str,
+    allow_supersession: bool,
+) -> Result<Decision, error::DecapodError> {
     crate::core::storage_contracts::validate_decide_record_write(
         session_id,
         question_id,
@@ -1171,19 +1191,21 @@ pub fn record_decision(
     };
 
     let decision = broker.with_conn(&db_path, actor, None, "decide.record", |conn| {
-        // Check for duplicate (same session + question)
-        let exists: bool = conn
-            .query_row(
-                "SELECT COUNT(*) FROM decisions WHERE session_id = ?1 AND question_id = ?2",
-                params![session_id, question_id],
-                |row| row.get::<_, i64>(0),
-            )
-            .map(|c| c > 0)?;
+        // Check for duplicate (same session + question) unless explicitly superseding (#2053)
+        if !allow_supersession {
+            let exists: bool = conn
+                .query_row(
+                    "SELECT COUNT(*) FROM decisions WHERE session_id = ?1 AND question_id = ?2",
+                    params![session_id, question_id],
+                    |row| row.get::<_, i64>(0),
+                )
+                .map(|c| c > 0)?;
 
-        if exists {
-            return Err(error::DecapodError::ValidationError(format!(
-                "Question '{question_id}' already answered in session '{session_id}'"
-            )));
+            if exists {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "Question '{question_id}' already answered in session '{session_id}'"
+                )));
+            }
         }
 
         conn.execute(
@@ -1855,14 +1877,21 @@ pub fn record_material_decision(
                 prev.session_id
             )));
         }
+        if prev.question_id != question_id {
+            return Err(error::DecapodError::ValidationError(format!(
+                "MATERIAL_DECISION_QUESTION_MISMATCH: decision '{prev_id}' belongs to question '{}', not '{question_id}'",
+                prev.question_id
+            )));
+        }
     }
-    record_decision(
+    record_decision_internal(
         store,
         session_id,
         question_id,
         value,
         &encoded_rationale,
         actor,
+        account.supersedes_decision_id.is_some(),
     )
 }
 
