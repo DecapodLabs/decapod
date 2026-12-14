@@ -1458,6 +1458,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2314-bind-trajectory-task",
+      "summary": "Bind run-2314-bash32-carrier trajectory to claimed task bugs_01m9tp9eemp6m3ek (#2314)",
+      "input_digest": "sha256:32d804b8babe2a1e2558f8090809ab958712808682b796f7d3f040c56dcc1d15"
     }
   ],
   "intents": {
@@ -1545,7 +1550,7 @@
       "active_boundaries": [
         "Isolated claimed worktree; Step-1 controller prerequisite only (no live .github/ carrier mutation in this PR); zero root mutation."
       ],
-      "artifact_hash": "sha256:6733ae72847c58093d4bbb052624d44650072c6e94bbaa72cd6a47ee09e10f17",
+      "artifact_hash": "sha256:96c0fa86a0999e96b3d9cf8e32ef73cd5a9cdecb7107261cd34a26e1d24ddd04",
       "checks": [],
       "custody": {
         "events": [
@@ -1617,6 +1622,7 @@
       "run_id": "run-2314-bash32-carrier",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
+      "task_id": "bugs_01m9tp9eemp6m3ek",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
