@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "tests/concurrency_state_machine_2174.rs"
       ]
+    },
+    {
+      "id": "cp-2382-v2-spec-validation",
+      "summary": "docs(specs): document Tear composed-contract seam verification in VALIDATION.md (#2382)",
+      "input_digest": "sha256:da139fa343eeb79627597f1bc1ad128c7808f83a0be6228d42059e3c15193358",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
