@@ -27,6 +27,7 @@ use std::collections::{HashMap, HashSet};
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 
 #[path = "workspace_publication.rs"]
 mod publication;
@@ -1175,7 +1176,17 @@ pub fn ensure_workspace(
             .as_deref()
             .map(str::to_string)
             .unwrap_or_else(|| resolve_base_branch(&main_repo, None));
-        create_worktree(repo_root, branch, agent_id, &todo_scope, &base_branch)?
+        let task = scoped_todos
+            .iter()
+            .find(|todo| branch_contains_any_todo_id_or_hash(branch, std::slice::from_ref(*todo)));
+        create_worktree_for_task(
+            repo_root,
+            branch,
+            agent_id,
+            &todo_scope,
+            &base_branch,
+            task.map(|task| task.id.as_str()),
+        )?
     };
 
     if status.git.in_worktree
@@ -1460,6 +1471,17 @@ fn create_worktree(
     todo_scope: &str,
     base_branch: &str,
 ) -> Result<(PathBuf, Option<String>), DecapodError> {
+    create_worktree_for_task(repo_root, branch, agent_id, todo_scope, base_branch, None)
+}
+
+fn create_worktree_for_task(
+    repo_root: &Path,
+    branch: &str,
+    agent_id: &str,
+    todo_scope: &str,
+    base_branch: &str,
+    workstream_id: Option<&str>,
+) -> Result<(PathBuf, Option<String>), DecapodError> {
     let main_repo = get_main_repo_root(repo_root)?;
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
     verify_workspace_parent(&main_repo)?;
@@ -1514,7 +1536,7 @@ fn create_worktree(
         &workspaces_dir,
         &base_commit,
         false,
-        None,
+        workstream_id,
     )?;
     let is_cloud_base = crate::core::cloud_workspace::is_cloud_project(&main_repo)
         || crate::core::cloud_workspace::committed_ref_is_cloud_project(&main_repo, &base_commit);
@@ -1573,8 +1595,10 @@ fn create_worktree(
     }
 
     ownership.mark_ready()?;
-    let task_id = extract_task_ids_from_branch(branch).into_iter().next();
-    let _ = crate::core::workspace_ledger::register_worktree_resource(
+    let task_id = workstream_id
+        .map(str::to_owned)
+        .or_else(|| extract_task_ids_from_branch(branch).into_iter().next());
+    let registered = crate::core::workspace_ledger::register_worktree_resource_with_workstream(
         &main_repo,
         &worktree_path,
         ownership.invocation(),
@@ -1584,7 +1608,16 @@ fn create_worktree(
         &base_commit,
         task_id,
         Some(agent_id.to_string()),
+        workstream_id.map(str::to_owned),
     );
+    if workstream_id.is_some()
+        && admission
+            .policy
+            .workstream_budget_bytes
+            .is_some_and(|n| n > 0)
+    {
+        registered?;
+    }
     Ok((worktree_path, Some(base_commit)))
 }
 
@@ -2225,45 +2258,25 @@ pub fn check_merge_conflicts(repo_root: &Path, base_branch: &str) -> Result<(), 
 }
 
 /// Check a named local branch against the configured base without checking it out.
+///
+/// Uses a disposable scratch `GIT_OBJECT_DIRECTORY` via
+/// [`crate::core::workspace_reconcile::preview_branch_reconciliation`] so the
+/// repository's object store, index, and worktree stay intact, and classifies
+/// each conflicting path by its reconciliation family.
 pub fn check_merge_conflicts_for_branch(
     repo_root: &Path,
     base_branch: &str,
     head_branch: &str,
 ) -> Result<(), DecapodError> {
-    let base_ref = base_ref_for_branch(repo_root, base_branch).ok_or_else(|| {
-        DecapodError::ValidationError(format!(
-            "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_BASE_REF_MISSING severity=transient auto_remediable=true audience=agent agent_action=\"fetch the configured base branch, then rerun publication\" user_note=\"The configured PR base is not available in local Git metadata.\"\nCannot preflight merge conflicts: base branch '{base_branch}' is missing locally. Fetch origin/{base_branch} and retry."
-        ))
-    })?;
-    let output = Command::new("git")
-        .args([
-            "-C",
-            repo_root.to_str().unwrap_or("."),
-            "merge-tree",
-            "--write-tree",
-            &base_ref,
-            head_branch,
-        ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .map_err(DecapodError::IoError)?;
-    if output.status.success() {
+    let preview = crate::core::workspace_reconcile::preview_branch_reconciliation(
+        repo_root,
+        base_branch,
+        head_branch,
+    )?;
+    if preview.conflicts.is_empty() {
         return Ok(());
     }
-
-    let details = format!(
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let details = details
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .take(20)
-        .collect::<Vec<_>>()
-        .join("\\n");
-    Err(DecapodError::ValidationError(format!(
-        "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_MERGE_CONFLICT severity=blocking auto_remediable=true audience=agent agent_action=\"rebase or merge {base_branch} into the feature branch, resolve conflicts, rerun validation, and retry publication\" user_note=\"The feature branch cannot be safely proposed against the configured base branch.\"\nMerge conflict preflight failed for '{head_branch}' against '{base_ref}'.\n{details}"
-    )))
+    Err(crate::core::workspace_reconcile::format_preflight_conflict_error(&preview))
 }
 
 fn current_branch(repo_root: &Path) -> Result<String, DecapodError> {
@@ -2890,6 +2903,45 @@ pub(crate) fn is_local_filesystem_remote_url(url: &str) -> bool {
     !is_network_remote_url(url)
 }
 
+/// Remove ambient Git repository and configuration override variables from a
+/// child `git` command and pin `GIT_CONFIG_COUNT=0` so read-only readiness and
+/// remote inspection helpers cannot be redirected or broken by ambient harness
+/// config (such as `safe.bareRepository=explicit` when inspecting a bare local
+/// delivery remote).
+fn scrub_ambient_git_overrides(command: &mut Command) {
+    const OVERRIDES: &[&str] = &[
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_COMMON_DIR",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_CONFIG",
+        "GIT_CONFIG_PARAMETERS",
+        "GIT_EXEC_PATH",
+        "GIT_NAMESPACE",
+        "GIT_REPLACE_REF_BASE",
+        "GIT_GRAFT_FILE",
+        "GIT_CEILING_DIRECTORIES",
+        "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+    ];
+    for key in OVERRIDES {
+        command.env_remove(key);
+    }
+    for (name, _) in std::env::vars_os() {
+        if name.to_string_lossy().starts_with("GIT_CONFIG_") {
+            command.env_remove(name);
+        }
+    }
+    command
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_COUNT", "0")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .env("GIT_NO_REPLACE_OBJECTS", "1")
+        .env("GIT_GRAFT_FILE", "/dev/null");
+}
+
 fn is_bare_git_repository(path: &Path) -> bool {
     if !path.is_dir() {
         return false;
@@ -2897,11 +2949,9 @@ fn is_bare_git_repository(path: &Path) -> bool {
     let Some(dir) = path.to_str() else {
         return false;
     };
-    Command::new("git")
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_OPTIONAL_LOCKS", "0")
-        .args(["-C", dir, "rev-parse", "--is-bare-repository"])
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    cmd.args(["-C", dir, "rev-parse", "--is-bare-repository"])
         .bounded_output(CONTROL_TIMEOUT)
         .ok()
         .is_some_and(|out| {
@@ -2913,10 +2963,9 @@ fn accepted_base_project_config(repo_root: &Path) -> Option<crate::cli::DecapodP
     let base_branch = resolve_base_branch(repo_root, None);
     let base_ref = base_ref_for_branch(repo_root, &base_branch)?;
     let dir = repo_root.to_str()?;
-    let output = Command::new("git")
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_OPTIONAL_LOCKS", "0")
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let output = cmd
         .args([
             "-C",
             dir,
@@ -3080,6 +3129,7 @@ pub(crate) fn read_git_remote_ref_line(
         .env_clear()
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_COUNT", "0")
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_NO_LAZY_FETCH", "1")
         .env("GIT_NO_REPLACE_OBJECTS", "1")
@@ -3180,7 +3230,9 @@ fn github_repo_slug(url: &str) -> Option<String> {
 
 fn git_remote_names(repo_root: &Path) -> Result<Vec<String>, DecapodError> {
     let dir = repo_root.to_str().unwrap_or(".");
-    let remotes = Command::new("git")
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let remotes = cmd
         .args(["-C", dir, "remote"])
         .bounded_output(CONTROL_TIMEOUT)
         .map_err(DecapodError::IoError)?;
@@ -3200,12 +3252,16 @@ fn git_remote_names(repo_root: &Path) -> Result<Vec<String>, DecapodError> {
 
 fn git_remote_url(repo_root: &Path, name: &str) -> Option<String> {
     let dir = repo_root.to_str().unwrap_or(".");
-    let mut remote = Command::new("git")
+    let mut cmd = Command::new("git");
+    scrub_ambient_git_overrides(&mut cmd);
+    let mut remote = cmd
         .args(["-C", dir, "remote", "get-url", "--push", name])
         .bounded_output(CONTROL_TIMEOUT)
         .ok()?;
     if !remote.status.success() {
-        remote = Command::new("git")
+        let mut fallback = Command::new("git");
+        scrub_ambient_git_overrides(&mut fallback);
+        remote = fallback
             .args(["-C", dir, "remote", "get-url", name])
             .bounded_output(CONTROL_TIMEOUT)
             .ok()?;
@@ -3437,6 +3493,25 @@ fn canonical_local_readiness_repository(
         ),
     )
     .map_err(|_| denied())?;
+    let accepted_carrier = accepted.proof.carrier.as_ref();
+    if candidate.proof.carrier.as_ref() != accepted_carrier {
+        return Err(DecapodError::ValidationError(
+            "CARRIER_POLICY_NOT_ACCEPTED: candidate cannot introduce, remove, or modify [proof.carrier] under canonical local target".into(),
+        ));
+    }
+    let forge = if let Some(carrier) = accepted_carrier {
+        carrier
+            .validate()
+            .and_then(|()| {
+                carrier
+                    .forge
+                    .validate_remote_compatibility(&root.to_string_lossy(), true)
+            })
+            .map_err(DecapodError::ValidationError)?;
+        Some(carrier.forge.as_str().to_string())
+    } else {
+        None
+    };
     // A location-bound local identity is intentionally nonportable. Moving the
     // canonical repository or replacing its target requires fresh validation.
     let identity = crate::core::readiness_evidence::digest(&(
@@ -3449,7 +3524,7 @@ fn canonical_local_readiness_repository(
         canonical_name: format!("local-git:{identity}"),
         owner: String::new(),
         repository: String::new(),
-        forge: None,
+        forge,
         delivery_tier: DeliveryTier::LocalVerified,
         remote_url: root.to_string_lossy().into_owned(),
         local_target_root: Some(root),
@@ -3503,10 +3578,37 @@ pub(crate) fn resolve_readiness_repository(
             }
         }
     }
+    let resolved_carrier = if let Some(candidate) = &loaded_config {
+        let accepted = accepted_base_project_config(repo_root);
+        let accepted_carrier = accepted.as_ref().and_then(|c| c.proof.carrier.as_ref());
+        let candidate_carrier = candidate.proof.carrier.as_ref();
+        if candidate_carrier.is_some() || accepted_carrier.is_some() {
+            if accepted.is_none() || candidate_carrier != accepted_carrier {
+                return Err(DecapodError::ValidationError(
+                    "CARRIER_POLICY_NOT_ACCEPTED: [proof.carrier] must match accepted base policy; candidate cannot introduce, remove, or modify forge/carrier declarations".into(),
+                ));
+            }
+            if let Some(carrier) = candidate_carrier {
+                carrier.validate().map_err(DecapodError::ValidationError)?;
+            }
+        }
+        candidate_carrier.cloned()
+    } else {
+        None
+    };
     let remote = match pick_network_remote(&candidates) {
         Some(remote) => remote,
         None => {
             if let Some(local_bare) = resolve_explicit_local_git_delivery_remote(repo_root)? {
+                let declared_forge = if let Some(carrier) = &resolved_carrier {
+                    carrier
+                        .forge
+                        .validate_remote_compatibility(&local_bare.url, false)
+                        .map_err(DecapodError::ValidationError)?;
+                    Some(carrier.forge.as_str().to_string())
+                } else {
+                    None
+                };
                 let raw_digest = crate::core::readiness_evidence::digest(&(
                     "git_remote_local_bare.v1",
                     &local_bare.url,
@@ -3522,7 +3624,7 @@ pub(crate) fn resolve_readiness_repository(
                     canonical_name: format!("git-remote:{hex}"),
                     owner: String::new(),
                     repository: String::new(),
-                    forge: None,
+                    forge: declared_forge,
                     delivery_tier: DeliveryTier::GitPublished,
                     remote_url: local_bare.url,
                     local_target_root: None,
@@ -3535,6 +3637,12 @@ pub(crate) fn resolve_readiness_repository(
         }
     };
     if let Some(canonical) = crate::core::repo_identity::parse_github_repository(&remote.url) {
+        if let Some(carrier) = &resolved_carrier {
+            carrier
+                .forge
+                .validate_remote_compatibility(&remote.url, false)
+                .map_err(DecapodError::ValidationError)?;
+        }
         let identity = crate::core::repo_identity::resolve_repository_identity_from_remote(
             &format!("https://github.com/{canonical}.git"),
         )?;
@@ -3550,8 +3658,17 @@ pub(crate) fn resolve_readiness_repository(
     }
     // Non-GitHub Git remotes are supported under `repo.pr-readiness.v1` local
     // proof as Tier 2 (`git_published`); `decapod.pr-readiness.v1` and remote
-    // CI preflights remain strictly bound to reviewed forge adapters (#2216).
+    // CI preflights remain strictly bound to reviewed forge adapters (#2216/#2272).
     if repo_local_profile_eligible {
+        let declared_forge = if let Some(carrier) = &resolved_carrier {
+            carrier
+                .forge
+                .validate_remote_compatibility(&remote.url, false)
+                .map_err(DecapodError::ValidationError)?;
+            Some(carrier.forge.as_str().to_string())
+        } else {
+            None
+        };
         if let Some(candidate) = &loaded_config
             && let Some(configured_url) = candidate.repo.delivery_remote_url.as_deref()
         {
@@ -3580,7 +3697,7 @@ pub(crate) fn resolve_readiness_repository(
             canonical_name: format!("git-remote:{hex}"),
             owner: String::new(),
             repository: String::new(),
-            forge: None,
+            forge: declared_forge,
             delivery_tier: DeliveryTier::GitPublished,
             remote_url: remote.url,
             local_target_root: None,
@@ -4199,13 +4316,21 @@ pub(crate) fn publish_workspace_with_options(
     })
 }
 
+fn task_id_branch_regex() -> &'static Regex {
+    static TASK_ID_BRANCH_REGEX: OnceLock<Regex> = OnceLock::new();
+    TASK_ID_BRANCH_REGEX.get_or_init(|| {
+        Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}")
+            .expect("static regex")
+    })
+}
+
 pub fn extract_task_ids_from_branch(branch: &str) -> Vec<String> {
     // A task-shaped actor name belongs to the owner of a managed branch.
     // Keep the existing extractor for legacy unscoped refs.
     let scoped = branch.strip_prefix("agent/");
     let managed_topic = scoped.and_then(|scoped| scoped.split_once('/').map(|(_, topic)| topic));
     let topic = managed_topic.or(scoped).unwrap_or(branch);
-    let re = Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}").expect("static regex");
+    let re = task_id_branch_regex();
     let is_generated_id = |id: &str| {
         id.split_once(['_', '-']).is_some_and(|(_, body)| {
             // New TODO IDs use the first 16 characters of a Crockford ULID.
@@ -5501,10 +5626,17 @@ const WORKTREE_DIRTY_STATUS_ARGS: &[&str] = &[
 ];
 
 pub(crate) fn worktree_is_dirty(path: &Path) -> Result<bool, DecapodError> {
+    worktree_is_dirty_with_timeout(path, CONTROL_TIMEOUT)
+}
+
+pub(crate) fn worktree_is_dirty_with_timeout(
+    path: &Path,
+    timeout: std::time::Duration,
+) -> Result<bool, DecapodError> {
     let output = Command::new("git")
         .args(["-C", path.to_str().unwrap_or(".")])
         .args(WORKTREE_DIRTY_STATUS_ARGS)
-        .bounded_output(CONTROL_TIMEOUT)
+        .bounded_output(timeout)
         .map_err(DecapodError::IoError)?;
     if !output.status.success() {
         return Err(DecapodError::ValidationError(format!(

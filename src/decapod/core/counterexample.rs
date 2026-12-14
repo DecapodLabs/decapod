@@ -1700,6 +1700,7 @@ mod tests {
             target: None,
             resolved_targets: vec![],
             agent_guidance: ValidationGuidance::for_outcome(true),
+            detector_evidence: vec![],
             stage_dispositions: vec![
                 StageDisposition {
                     stage: "positive_tenant_tests".to_string(),
@@ -1720,6 +1721,7 @@ mod tests {
             ],
             blockers: vec![],
             evidence_path: None,
+            carrier: None,
             completed_evidence: None,
         }
     }

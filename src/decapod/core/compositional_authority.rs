@@ -492,6 +492,55 @@ pub struct ProviderObservationEvent {
     pub validation_verdict: Option<String>,
     pub partial: bool,
     pub payload_digest: String,
+    /// Stable repository identity for `(repository, stream, sequence)` lineage (#2051).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
+    /// Source-authored event occurrence time, distinct from store `ts` (`recorded_at`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_time: Option<String>,
+    /// Independent observation timestamp when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at: Option<String>,
+    /// Immutable commit/tree/artifact revision coordinate, independent of event seq.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_revision: Option<String>,
+    /// Task revision coordinate when task-bound.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_revision: Option<i64>,
+    /// Lease/custody generation coordinate distinguishing reclaimed work.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custody_generation: Option<i64>,
+    /// Decision effective timestamp when applicable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_effective_at: Option<String>,
+    /// Decision revocation timestamp when applicable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_revoked_at: Option<String>,
+    /// Explicit earlier `event_id` corrected/superseded by this observation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes_event_id: Option<String>,
+}
+
+/// Detected sequence gap within a single `(repository, stream)` coordinate (#2051).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct StreamSequenceGap {
+    pub repository: String,
+    pub stream: String,
+    pub missing_from_seq: u64,
+    pub missing_to_seq: u64,
+}
+
+/// Explicit bounded history completeness markers for snapshot/suffix replay (#2051).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HistoryCompletenessMarkers {
+    pub gap_detected: bool,
+    pub partial_history: bool,
+    pub compacted_history: bool,
+    /// Explicitly true: a current live snapshot cannot be relabeled as historical state.
+    pub current_snapshot_cannot_relabel_historical: bool,
+    pub independent_coordinates: Vec<String>,
+    pub sequence_gaps: Vec<StreamSequenceGap>,
+    pub compacted_floors: BTreeMap<String, u64>,
 }
 
 /// Typed integrity anomalies surfaced during incremental or full replay.
@@ -518,6 +567,12 @@ pub struct IncrementalProjectionState {
     pub read_only: bool,
     pub watermark_seq: u64,
     pub watermark_event_id: String,
+    #[serde(default)]
+    pub stream_watermarks: BTreeMap<String, (u64, String)>,
+    #[serde(default)]
+    pub compacted_floors: BTreeMap<String, u64>,
+    #[serde(default)]
+    pub current_snapshot_only: bool,
     pub records: BTreeMap<String, ProviderObservationEvent>,
     pub payload_digests_by_event_id: BTreeMap<String, String>,
     pub canonical_key_by_event_id: BTreeMap<String, String>,
@@ -526,8 +581,20 @@ pub struct IncrementalProjectionState {
     pub anomalies: BTreeSet<DriftIntegrityAnomaly>,
 }
 
-fn canonical_record_key(seq: u64, event_id: &str) -> String {
-    format!("{seq:020}:{event_id}")
+fn stream_scope_key(repository: Option<&str>, stream: &str) -> String {
+    format!("{}:{}", repository.unwrap_or("default"), stream)
+}
+
+fn canonical_record_key(
+    repository: Option<&str>,
+    stream: &str,
+    seq: u64,
+    event_id: &str,
+) -> String {
+    format!(
+        "{}:{seq:020}:{event_id}",
+        stream_scope_key(repository, stream)
+    )
 }
 
 impl Default for IncrementalProjectionState {
@@ -543,6 +610,9 @@ impl IncrementalProjectionState {
             read_only: true,
             watermark_seq: 0,
             watermark_event_id: String::new(),
+            stream_watermarks: BTreeMap::new(),
+            compacted_floors: BTreeMap::new(),
+            current_snapshot_only: false,
             records: BTreeMap::new(),
             payload_digests_by_event_id: BTreeMap::new(),
             canonical_key_by_event_id: BTreeMap::new(),
@@ -552,8 +622,97 @@ impl IncrementalProjectionState {
         }
     }
 
+    /// Construct a current-snapshot-only projection view that refuses to be
+    /// relabeled as historical state without bounded replay (#2051).
+    pub fn current_snapshot_marker() -> Self {
+        let mut state = Self::new();
+        state.current_snapshot_only = true;
+        state
+    }
+
+    /// Record a compacted retention floor for a `(repository, stream)` coordinate.
+    pub fn mark_compacted_floor(
+        &mut self,
+        repository: Option<&str>,
+        stream: &str,
+        retention_floor_seq: u64,
+    ) {
+        let scope = stream_scope_key(repository, stream);
+        let entry = self.compacted_floors.entry(scope).or_insert(0);
+        if retention_floor_seq > *entry {
+            *entry = retention_floor_seq;
+        }
+    }
+
+    /// Refuse relabeling a current live snapshot as historical state (#2051).
+    pub fn ensure_historical_query_permitted(
+        &self,
+        as_of: Option<&str>,
+    ) -> Result<(), DecapodError> {
+        if as_of.is_some() && self.current_snapshot_only {
+            return Err(DecapodError::ValidationError(
+                "HISTORICAL_SNAPSHOT_RELABEL_DENIED: current snapshot cannot be relabeled as historical state; replay bounded event history instead".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// Compute explicit bounded history completeness markers across every
+    /// `(repository, stream)` coordinate, independent of Git and live workspace
+    /// state (#2051).
+    pub fn history_completeness_markers(&self) -> HistoryCompletenessMarkers {
+        let mut seqs_by_stream: BTreeMap<(String, String), BTreeSet<u64>> = BTreeMap::new();
+        for ev in self.records.values() {
+            let repo = ev.repository.clone().unwrap_or_else(|| "default".into());
+            seqs_by_stream
+                .entry((repo, ev.stream.clone()))
+                .or_default()
+                .insert(ev.seq);
+        }
+        let mut sequence_gaps = Vec::new();
+        for ((repo, stream), seqs) in &seqs_by_stream {
+            let scope = stream_scope_key(Some(repo.as_str()), stream);
+            let floor = self.compacted_floors.get(&scope).copied().unwrap_or(0);
+            let mut expected = floor.saturating_add(1);
+            for &seq in seqs {
+                if seq < expected {
+                    continue;
+                }
+                if seq > expected {
+                    sequence_gaps.push(StreamSequenceGap {
+                        repository: repo.clone(),
+                        stream: stream.clone(),
+                        missing_from_seq: expected,
+                        missing_to_seq: seq - 1,
+                    });
+                }
+                expected = seq.saturating_add(1);
+            }
+        }
+        let has_partial_record = self
+            .anomalies
+            .iter()
+            .any(|a| matches!(a, DriftIntegrityAnomaly::PartialFinalRecord { .. }));
+        let compacted_history = self.compacted_floors.values().any(|&f| f > 0);
+        HistoryCompletenessMarkers {
+            gap_detected: !sequence_gaps.is_empty(),
+            partial_history: has_partial_record || !sequence_gaps.is_empty(),
+            compacted_history,
+            current_snapshot_cannot_relabel_historical: true,
+            independent_coordinates: vec![
+                "git".to_string(),
+                "live_workspace".to_string(),
+                "event_streams".to_string(),
+            ],
+            sequence_gaps,
+            compacted_floors: self.compacted_floors.clone(),
+        }
+    }
+
     /// Apply a read window of provider observations deterministically.
     ///
+    /// - Canonical identity is `(repository, stream, seq, event_id)` rather than
+    ///   globally ordered `seq` or SQL `rowid` (#2051).
     /// - Exact duplicates (`event_id` + matching `payload_digest`) are ignored so
     ///   historical counts and costs are never inflated.
     /// - Conflicting `event_id` reuse records a typed anomaly without replacing
@@ -587,12 +746,22 @@ impl IncrementalProjectionState {
                     });
             }
 
-            let key = canonical_record_key(ev.seq, &ev.event_id);
-            if (ev.seq, ev.event_id.as_str())
-                < (self.watermark_seq, self.watermark_event_id.as_str())
-            {
+            let scope = stream_scope_key(ev.repository.as_deref(), &ev.stream);
+            let key =
+                canonical_record_key(ev.repository.as_deref(), &ev.stream, ev.seq, &ev.event_id);
+            let stream_wm = self
+                .stream_watermarks
+                .entry(scope)
+                .or_insert_with(|| (0, String::new()));
+            if (ev.seq, ev.event_id.as_str()) < (stream_wm.0, stream_wm.1.as_str()) {
                 self.reordered_observations_normalized += 1;
             } else {
+                stream_wm.0 = ev.seq;
+                stream_wm.1 = ev.event_id.clone();
+            }
+            if (ev.seq, ev.event_id.as_str())
+                >= (self.watermark_seq, self.watermark_event_id.as_str())
+            {
                 self.watermark_seq = ev.seq;
                 self.watermark_event_id = ev.event_id.clone();
             }
@@ -653,9 +822,50 @@ impl IncrementalProjectionState {
                 .and_then(Value::as_str)
                 .map(str::to_string)
         };
+        let repository = inner
+            .get("repository")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let event_time = inner
+            .get("event_time")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let observed_at = inner
+            .get("observed_at")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let source_revision = inner
+            .get("source_revision")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let task_revision = inner.get("task_revision").and_then(Value::as_i64);
+        let custody_generation = inner.get("custody_generation").and_then(Value::as_i64);
+        let decision_effective_at = inner
+            .get("decision_effective_at")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let decision_revoked_at = inner
+            .get("decision_revoked_at")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+        let supersedes_event_id = inner
+            .get("supersedes_event_id")
+            .and_then(Value::as_str)
+            .map(str::to_string);
+
         let digest_basis = json!({
+            "repository": repository,
+            "stream": stream,
             "producer": producer,
             "ts": ts,
+            "event_time": event_time,
+            "observed_at": observed_at,
+            "source_revision": source_revision,
+            "task_revision": task_revision,
+            "custody_generation": custody_generation,
+            "decision_effective_at": decision_effective_at,
+            "decision_revoked_at": decision_revoked_at,
+            "supersedes_event_id": supersedes_event_id,
             "canonical_subject_id": canonical_subject_id,
             "observed_login_at_event": observed_login_at_event,
             "certainty": certainty,
@@ -682,6 +892,15 @@ impl IncrementalProjectionState {
             validation_verdict,
             partial,
             payload_digest,
+            repository,
+            event_time,
+            observed_at,
+            source_revision,
+            task_revision,
+            custody_generation,
+            decision_effective_at,
+            decision_revoked_at,
+            supersedes_event_id,
         }
     }
 
@@ -832,30 +1051,97 @@ impl IncrementalProjectionState {
 
     /// Latest non-authoritative validation observation for a task.
     ///
-    /// Partial/unknown records never promote a verdict, and any event-ID reuse
-    /// conflict on the task's observation downgrades certainty to `Unknown`.
+    /// Partial/unknown records never promote a verdict, any event-ID reuse
+    /// conflict on the task's observation downgrades certainty to `Unknown`,
+    /// superseded observations yield to corrections, and reclaimed work with a
+    /// higher `custody_generation` supersedes stale generations (#2051).
     pub fn projected_task_verdict(&self, task_id: &str) -> (CertaintyClass, Option<String>) {
-        let latest = self
-            .records
-            .values()
-            .rev()
-            .find(|ev| ev.task_id.as_deref() == Some(task_id));
-        match latest {
-            None => (CertaintyClass::Unknown, None),
-            Some(ev) => {
-                let conflicted = self.anomalies.iter().any(|a| {
-                    matches!(
-                        a,
-                        DriftIntegrityAnomaly::EventIdReuseConflict { event_id, .. }
-                            if event_id == &ev.event_id
-                    )
-                });
-                if conflicted || ev.partial {
-                    (CertaintyClass::Unknown, None)
-                } else {
-                    (ev.certainty, ev.validation_verdict.clone())
-                }
+        self.projected_task_verdict_at(task_id, None)
+            .unwrap_or((CertaintyClass::Unknown, None))
+    }
+
+    /// Evaluate task verdict at a specific historical instant (`as_of = Some(...)`)
+    /// separately from current judgment (`as_of = None`), preserving historical
+    /// applicability across later corrections, revocations, and reclaimed work
+    /// (`custody_generation`) (#2051).
+    pub fn projected_task_verdict_at(
+        &self,
+        task_id: &str,
+        as_of: Option<&str>,
+    ) -> Result<(CertaintyClass, Option<String>), DecapodError> {
+        self.ensure_historical_query_permitted(as_of)?;
+        let cutoff = as_of
+            .map(crate::plugins::knowledge::parse_exact_timestamp)
+            .transpose()?;
+
+        let mut applicable: Vec<&ProviderObservationEvent> = Vec::new();
+        for ev in self.records.values() {
+            if ev.task_id.as_deref() != Some(task_id) {
+                continue;
             }
+            if let Some(ref_epoch) = cutoff {
+                let recorded_epoch = ev
+                    .observed_at
+                    .as_deref()
+                    .and_then(|s| crate::plugins::knowledge::parse_exact_timestamp(s).ok())
+                    .or_else(|| crate::plugins::knowledge::parse_exact_timestamp(&ev.ts).ok());
+                if recorded_epoch.is_some_and(|t| t > ref_epoch) {
+                    continue;
+                }
+                if let Some(ref eff) = ev.decision_effective_at
+                    && crate::plugins::knowledge::parse_exact_timestamp(eff)
+                        .is_ok_and(|t| t > ref_epoch)
+                {
+                    continue;
+                }
+                if let Some(ref rev) = ev.decision_revoked_at
+                    && crate::plugins::knowledge::parse_exact_timestamp(rev)
+                        .is_ok_and(|t| ref_epoch >= t)
+                {
+                    continue;
+                }
+            } else if ev.decision_revoked_at.is_some() {
+                continue;
+            }
+            applicable.push(ev);
+        }
+
+        let superseded_ids: BTreeSet<&str> = applicable
+            .iter()
+            .filter_map(|ev| ev.supersedes_event_id.as_deref())
+            .collect();
+        applicable.retain(|ev| !superseded_ids.contains(ev.event_id.as_str()));
+
+        let max_custody_gen = applicable
+            .iter()
+            .filter_map(|ev| ev.custody_generation)
+            .max();
+        if let Some(max_gen) = max_custody_gen {
+            applicable.retain(|ev| ev.custody_generation.is_none_or(|g| g == max_gen));
+        }
+
+        applicable.sort_by(|a, b| {
+            a.custody_generation
+                .cmp(&b.custody_generation)
+                .then_with(|| a.task_revision.cmp(&b.task_revision))
+                .then_with(|| a.seq.cmp(&b.seq))
+                .then_with(|| a.event_id.cmp(&b.event_id))
+        });
+
+        let Some(latest) = applicable.last().copied() else {
+            return Ok((CertaintyClass::Unknown, None));
+        };
+        let conflicted = self.anomalies.iter().any(|a| {
+            matches!(
+                a,
+                DriftIntegrityAnomaly::EventIdReuseConflict { event_id, .. }
+                    if event_id == &latest.event_id
+            )
+        });
+        if conflicted || latest.partial {
+            Ok((CertaintyClass::Unknown, None))
+        } else {
+            Ok((latest.certainty, latest.validation_verdict.clone()))
         }
     }
 

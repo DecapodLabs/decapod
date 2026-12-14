@@ -155,6 +155,19 @@ pub enum CloudAuthErrorCode {
     PaymentPending,
     BillingBindingRequired,
     LiveSaleDisabled,
+    // dactyl-db 0.26.0 portable relation, cursor, snapshot, and reference codes (#166, #168)
+    CapabilityUnsupported,
+    StaleCursor,
+    CursorExpired,
+    CursorVersionMismatch,
+    CursorScopeMismatch,
+    SnapshotChanged,
+    SnapshotStale,
+    GenerationMismatch,
+    ReferenceNotFound,
+    ReferenceRedacted,
+    ReferenceExpired,
+    ReferenceDigestMismatch,
 }
 
 impl CloudAuthErrorCode {
@@ -233,6 +246,18 @@ impl CloudAuthErrorCode {
             Self::PaymentPending => "payment_pending",
             Self::BillingBindingRequired => "billing_binding_required",
             Self::LiveSaleDisabled => "live_sale_disabled",
+            Self::CapabilityUnsupported => "capability_unsupported",
+            Self::StaleCursor => "stale_cursor",
+            Self::CursorExpired => "cursor_expired",
+            Self::CursorVersionMismatch => "cursor_version_mismatch",
+            Self::CursorScopeMismatch => "cursor_scope_mismatch",
+            Self::SnapshotChanged => "snapshot_changed",
+            Self::SnapshotStale => "snapshot_stale",
+            Self::GenerationMismatch => "generation_mismatch",
+            Self::ReferenceNotFound => "reference_not_found",
+            Self::ReferenceRedacted => "reference_redacted",
+            Self::ReferenceExpired => "reference_expired",
+            Self::ReferenceDigestMismatch => "reference_digest_mismatch",
         }
     }
 
@@ -311,6 +336,18 @@ impl CloudAuthErrorCode {
             "payment_pending" => Some(Self::PaymentPending),
             "billing_binding_required" => Some(Self::BillingBindingRequired),
             "live_sale_disabled" => Some(Self::LiveSaleDisabled),
+            "capability_unsupported" => Some(Self::CapabilityUnsupported),
+            "stale_cursor" => Some(Self::StaleCursor),
+            "cursor_expired" => Some(Self::CursorExpired),
+            "cursor_version_mismatch" => Some(Self::CursorVersionMismatch),
+            "cursor_scope_mismatch" => Some(Self::CursorScopeMismatch),
+            "snapshot_changed" => Some(Self::SnapshotChanged),
+            "snapshot_stale" => Some(Self::SnapshotStale),
+            "generation_mismatch" => Some(Self::GenerationMismatch),
+            "reference_not_found" => Some(Self::ReferenceNotFound),
+            "reference_redacted" => Some(Self::ReferenceRedacted),
+            "reference_expired" => Some(Self::ReferenceExpired),
+            "reference_digest_mismatch" => Some(Self::ReferenceDigestMismatch),
             _ => None,
         }
     }
@@ -450,7 +487,16 @@ impl CloudAuthDiagnostic {
                 | CloudAuthErrorCode::CustodyConflict
                 | CloudAuthErrorCode::VersionConflict
                 | CloudAuthErrorCode::PolicyTemplateConflict
-                | CloudAuthErrorCode::IdempotencyConflict => {
+                | CloudAuthErrorCode::IdempotencyConflict
+                | CloudAuthErrorCode::StaleCursor
+                | CloudAuthErrorCode::CursorExpired
+                | CloudAuthErrorCode::CursorVersionMismatch
+                | CloudAuthErrorCode::SnapshotChanged
+                | CloudAuthErrorCode::SnapshotStale
+                | CloudAuthErrorCode::GenerationMismatch
+                | CloudAuthErrorCode::ReferenceNotFound
+                | CloudAuthErrorCode::ReferenceExpired
+                | CloudAuthErrorCode::ReferenceDigestMismatch => {
                     return CloudFailureClass::StateConflict;
                 }
                 CloudAuthErrorCode::MfaStepUpRequired
@@ -491,7 +537,10 @@ impl CloudAuthDiagnostic {
                 | CloudAuthErrorCode::SignupRequired
                 | CloudAuthErrorCode::RepositoryNotApproved
                 | CloudAuthErrorCode::SeatAvailableForAssignment
-                | CloudAuthErrorCode::RepositoryAccessDenied => {
+                | CloudAuthErrorCode::RepositoryAccessDenied
+                | CloudAuthErrorCode::CapabilityUnsupported
+                | CloudAuthErrorCode::CursorScopeMismatch
+                | CloudAuthErrorCode::ReferenceRedacted => {
                     return CloudFailureClass::AuthorizationDenied;
                 }
                 _ => {}
@@ -541,6 +590,12 @@ impl CloudAuthDiagnostic {
             self.readback_required = Some(true);
         }
         self
+    }
+
+    /// Return a sanitized copy with any accidental TOTP setup keys, QR payloads,
+    /// one-time codes, session tokens, or refresh material removed or redacted.
+    pub fn sanitized(self) -> Self {
+        crate::core::cloud_mfa::sanitize_diagnostic(self)
     }
 }
 
@@ -652,6 +707,7 @@ impl fmt::Display for DecapodError {
             Self::SessionError(s) => write!(f, "Session error: {s}"),
             Self::CloudTodo(diagnostic) => write!(f, "{diagnostic}"),
             Self::CloudAuth(diagnostic) => {
+                let diagnostic = diagnostic.clone().sanitized();
                 write!(
                     f,
                     "Cloud authentication {:?}: {}",
@@ -714,6 +770,56 @@ impl From<env::VarError> for DecapodError {
     }
 }
 impl DecapodError {
+    /// Construct a typed, actionable `REVISION_CONFLICT` error carrying
+    /// `(resource_id, expected_revision, observed_revision)` when an
+    /// observation-bound conditional mutation detects a revision mismatch (#2126).
+    pub fn revision_conflict(
+        resource_id: impl fmt::Display,
+        expected_revision: impl fmt::Display,
+        observed_revision: impl fmt::Display,
+        recovery_hint: &str,
+    ) -> Self {
+        Self::ValidationError(format!(
+            "REVISION_CONFLICT: resource_id={resource_id} expected_revision={expected_revision} observed_revision={observed_revision}; {recovery_hint}"
+        ))
+    }
+
+    /// Parse structured `(resource_id, expected_revision, observed_revision)` details
+    /// from a `REVISION_CONFLICT:` message for RPC error envelopes (#2126).
+    pub fn parse_revision_conflict_details(message: &str) -> Option<serde_json::Value> {
+        let rest = message
+            .strip_prefix("Validation error: ")
+            .unwrap_or(message)
+            .strip_prefix("REVISION_CONFLICT:")?
+            .trim();
+        let header = rest.split(';').next().unwrap_or(rest).trim();
+        let mut resource_id: Option<&str> = None;
+        let mut expected_raw: Option<&str> = None;
+        let mut observed_raw: Option<&str> = None;
+        for token in header.split_whitespace() {
+            if let Some(v) = token.strip_prefix("resource_id=") {
+                resource_id = Some(v);
+            } else if let Some(v) = token.strip_prefix("expected_revision=") {
+                expected_raw = Some(v);
+            } else if let Some(v) = token.strip_prefix("observed_revision=") {
+                observed_raw = Some(v);
+            }
+        }
+        let resource_id = resource_id?;
+        let parse_rev = |raw: &str| -> serde_json::Value {
+            if let Ok(n) = raw.parse::<i64>() {
+                serde_json::json!(n)
+            } else {
+                serde_json::json!(raw)
+            }
+        };
+        Some(serde_json::json!({
+            "resource_id": resource_id,
+            "expected_revision": expected_raw.map(parse_rev).unwrap_or(serde_json::Value::Null),
+            "observed_revision": observed_raw.map(parse_rev).unwrap_or(serde_json::Value::Null),
+        }))
+    }
+
     /// Classify storage failures without requiring callers to know the active
     /// backend. This is the application-side seam that dactyl can implement
     /// against later.

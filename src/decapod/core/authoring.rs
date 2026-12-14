@@ -476,16 +476,19 @@ pub fn enforce_shared_resource_available(
     if !db_path.exists() {
         return Ok(());
     }
-    let conn = crate::core::db::db_connect_for_validate(
-        db_path
-            .to_str()
-            .ok_or_else(|| denied("AUTHORING_STORE_INVALID"))?,
-    )?;
-    if !conn.has_table("tasks")? {
-        return Ok(());
-    }
     let now = now_iso();
-    let active = list_active_exclusive_claims(&conn, &now)?;
+    let active = crate::core::db::with_local_readonly_bounded(
+        &db_path,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        affected_operation,
+        "Retry the governed command or inspect `decapod workspace status` once concurrent Local datastore transactions finish.",
+        |conn| {
+            if !conn.has_table("tasks")? {
+                return Ok(Vec::new());
+            }
+            list_active_exclusive_claims(conn, &now)
+        },
+    )?;
     let has_verified_actor = !is_missing_or_unknown_actor(actor);
     for requested in requested_resources {
         for claim in &active {
