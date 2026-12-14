@@ -1479,6 +1479,14 @@
       "proof_refs": [
         "docs/book/src/workflows/multi-agent.md"
       ]
+    },
+    {
+      "id": "cp-2393-docs-theme",
+      "summary": "docs(book): link Darkmatter canonical destination in book theme navigation (#2393)",
+      "input_digest": "sha256:7cf5b1b10cb2e844f42e07d73efc0c0c2d60c08b6e55e281ea0d4811e14b61fa",
+      "proof_refs": [
+        "docs/book/theme/index.hbs"
+      ]
     }
   ],
   "intents": {
