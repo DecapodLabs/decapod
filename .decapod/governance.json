@@ -1420,6 +1420,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-specs-refresh-issue-2035-admission-a4cc20a35",
+      "summary": "Refresh managed specs projections after reconciling origin/master (a4cc20a35) into issue-2035-admission",
+      "input_digest": "sha256:65fcae9e0687366eb266343dc09766426dfb6dd4671ad719ca4803ee610fa239",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
