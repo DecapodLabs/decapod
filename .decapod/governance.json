@@ -1451,6 +1451,11 @@
       "id": "cp-claim-2390",
       "summary": "Record falsifiable #2390 claim in governance.json",
       "input_digest": "sha256:d50772a7cc892624afdd9e88ef8a39d33aecad737177c71095313421ce830048"
+    },
+    {
+      "id": "cp-test-actor-guard-2390",
+      "summary": "Pin non-unknown actor via test_current_agent_id_guard in #2390 test",
+      "input_digest": "sha256:3fe6b58930ee2b0d5ef2f9467361454d4def67eb00ffe4ccf48cb1d3ff5e67f0"
     }
   ],
   "intents": {

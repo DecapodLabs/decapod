@@ -781,6 +781,7 @@ fn post_completion_release_keeps_historical_repair_scoped_to_verified_task() {
 
 #[test]
 fn same_owner_reclaim_after_lease_expiry_completes_merged_task_2390() {
+    let _actor_guard = todo::authoring::test_current_agent_id_guard("same-owner-2390");
     // Capture validation at 2Z while lease 10Z is active; at real wall-clock time
     // the lease has expired while the candidate is already integrated on master.
     let fixture = fixture_with_scope("", "10Z");
