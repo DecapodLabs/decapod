@@ -1399,6 +1399,14 @@
       "proof_refs": [
         "src/decapod/core/cloud_mfa.rs"
       ]
+    },
+    {
+      "id": "cp-2393-cloud-admin",
+      "summary": "Update cloud_admin.rs enrollment URL test expectation to canonical Darkmatter destination (#2393)",
+      "input_digest": "sha256:11556708e9d81e28d9d57455e838303754e8d961c0638a4d9e2bc9bcd1b532de",
+      "proof_refs": [
+        "src/decapod/core/cloud_admin.rs"
+      ]
     }
   ],
   "intents": {
