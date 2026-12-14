@@ -1434,6 +1434,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2382-fix-boundary-method",
+      "summary": "Use TearDeterminismBoundary::validate_exact_replay_claim in composed seam exploration and replay (#2382)",
+      "input_digest": "sha256:8e7d4be460296357a1db5625120e590ae7bab75c67bb40e3d4b4ec9d4affc7bf",
+      "proof_refs": [
+        "src/decapod/core/tear_pilot.rs"
+      ]
     }
   ],
   "intents": {

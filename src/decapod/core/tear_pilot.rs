@@ -3287,7 +3287,7 @@ fn minimize_seam_sequence(
 pub fn run_composed_seam_exploration(config: &ComposedSeamConfig) -> ComposedSeamExplorationResult {
     let spec = ComposedContractSpecification::custody_receipt_seam(config.bounds.clone());
 
-    if let Err(reasons) = config.boundary.validate_fail_closed() {
+    if let Err(reasons) = config.boundary.validate_exact_replay_claim() {
         return ComposedSeamExplorationResult {
             schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
             disposition: TearAssuranceDisposition::InconclusiveOrUnsupported,
@@ -3534,7 +3534,7 @@ pub fn replay_composed_seam_token(
     token_str: &str,
     boundary: &TearDeterminismBoundary,
 ) -> Result<ComposedSeamExplorationResult, String> {
-    if let Err(reasons) = boundary.validate_fail_closed() {
+    if let Err(reasons) = boundary.validate_exact_replay_claim() {
         return Err(format!(
             "TEAR_SEAM_UNCONTROLLED_BOUNDARY: {}",
             reasons.join("; ")
