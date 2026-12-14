@@ -1417,6 +1417,11 @@
       "id": "cp-2159-operations-spec",
       "summary": "Document GNU Linux GLIBC_2.36 compatibility floor, fallback, and Step-1 release.yml admission (#2159)",
       "input_digest": "sha256:e38b808563b0df0be873dbedb59cd8ed309c050873bf93185a1a726aa7e34dd2"
+    },
+    {
+      "id": "cp-2159-specs-refresh",
+      "summary": "Refresh managed spec projections and manifest (#2159)",
+      "input_digest": "sha256:02e451318def077ea81f0bc8cdec9c570f2d18a4ccc2f7a3792bed5c10aa01ea"
     }
   ],
   "intents": {
