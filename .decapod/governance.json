@@ -1482,6 +1482,11 @@
       "id": "cp-2064-move-digest-to-readiness-profile",
       "summary": "Host ATTEMPT_SCOPED_WORKFLOW_DIGEST in readiness_profile.rs and handle Separate consumer proof",
       "input_digest": "sha256:867854983b0f9aaaf79eba689203509571ae896b743f5e03a7b388e95d6d87d2"
+    },
+    {
+      "id": "cp-2064-update-tests-const",
+      "summary": "Reference readiness_profile::ATTEMPT_SCOPED_WORKFLOW_DIGEST in unit tests",
+      "input_digest": "sha256:132850b48ea0a2c1af428447c5fef213a0ac0b242414fb5741a08e09c0beb2fa"
     }
   ],
   "intents": {

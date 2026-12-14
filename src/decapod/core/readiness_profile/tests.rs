@@ -374,7 +374,7 @@ fn reviewed_attempt_scoped_ci_preserves_the_independent_check_plan() {
         Some(&executor),
     )
     .unwrap();
-    let prospective = source::ATTEMPT_SCOPED_WORKFLOW_DIGEST;
+    let prospective = ATTEMPT_SCOPED_WORKFLOW_DIGEST;
     assert!(is_reviewed_workflow_digest(
         ".github/workflows/ci.yml",
         "prior",
