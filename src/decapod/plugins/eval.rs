@@ -1596,7 +1596,7 @@ fn evaluate_variant_coverage(
             }
         }
     }
-    scores.extend(std::iter::repeat_n(0.0, missing_runs));
+    scores.extend(std::iter::repeat_n(0.0, missing_runs as usize));
 
     let unresolved_runs = timed_out_runs
         + pending_runs
