@@ -1383,6 +1383,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2136-eliminate-redundant-is-cloud",
+      "summary": "Reuse validate_all's precomputed is_cloud_backend across 13 validation gates instead of re-invoking DbBroker::is_cloud() (resolve_accepted_project_config git subprocesses) on every Local gate (#2136, #1400)",
+      "input_digest": "sha256:efefbc1dca4aaf3215760cfd660ea6caa214bd3aad476e486c675ec274c2170c",
+      "proof_refs": [
+        "src/decapod/core/validate.rs"
+      ]
     }
   ],
   "intents": {

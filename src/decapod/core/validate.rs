@@ -5206,7 +5206,7 @@ fn validate_database_schema_versions(
         );
         return Ok(());
     }
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Cloud backend active; local SQLite schema version gate skipped",
             ctx,
@@ -5281,7 +5281,7 @@ fn validate_health_cache_integrity(
 ) -> Result<(), error::DecapodError> {
     info("Health Cache Non-Authoritative Gate", ctx);
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
+    if is_cloud_backend || !db_path.exists() {
         skip(
             "No active local decapod.db; skipping health integrity check",
             ctx,
@@ -5355,7 +5355,7 @@ fn validate_policy_integrity(
 ) -> Result<(), error::DecapodError> {
     info("Policy Integrity Gates", ctx);
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
+    if is_cloud_backend || !db_path.exists() {
         skip("No active local decapod.db; skipping policy check", ctx);
         return Ok(());
     }
@@ -5605,7 +5605,7 @@ fn validate_knowledge_integrity(
 ) -> Result<(), error::DecapodError> {
     info("Knowledge Integrity Gate", ctx);
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() || !db_path.exists() {
+    if is_cloud_backend || !db_path.exists() {
         skip(
             "No active local decapod.db; skipping knowledge integrity check",
             ctx,
@@ -5784,11 +5784,7 @@ fn validate_lineage_hard_gate(
     let todo_db = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
 
     // Fast path: if the canonical datastore is missing or Cloud backend is active, skip entirely.
-    if is_cloud_backend
-        || DbBroker::new(&store.root).is_cloud()
-        || !federation_db.exists()
-        || !todo_db.exists()
-    {
+    if is_cloud_backend || !federation_db.exists() || !todo_db.exists() {
         skip("lineage inputs missing; skipping", ctx);
         return Ok(());
     }
@@ -5942,7 +5938,7 @@ fn validate_watcher_audit(
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Watcher Audit Gate", ctx);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Cloud backend active; skipping local SQLite watcher audit",
             ctx,
@@ -5991,7 +5987,7 @@ fn validate_archive_integrity(
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Archive Integrity Gate", ctx);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Cloud backend active; skipping local SQLite archive check",
             ctx,
@@ -6032,10 +6028,7 @@ fn validate_control_plane_contract(
     let data_dir = &store.root;
     let mut violations = Vec::new();
 
-    if is_cloud_backend
-        || DbBroker::new(data_dir).is_cloud()
-        || !events::exists(data_dir, events::BROKER)?
-    {
+    if is_cloud_backend || !events::exists(data_dir, events::BROKER)? {
         pass("No local SQLite broker audit required", ctx);
         return Ok(());
     }
@@ -6217,7 +6210,7 @@ fn validate_federation_gates(
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Federation Gates", ctx);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Cloud backend active; skipping local SQLite federation gates",
             ctx,
@@ -6246,7 +6239,7 @@ fn validate_markdown_primitives_roundtrip_gate(
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("Markdown Primitive Round-Trip Gate", ctx);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Markdown primitive round-trip is local-store-only; cloud todo proof is supplied by the Dactyl contract and protected production proof",
             ctx,
@@ -8455,7 +8448,7 @@ fn validate_obligations(
     ctx: &ValidationContext,
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Cloud backend active; skipping local SQLite obligation graph",
             ctx,
@@ -8498,7 +8491,7 @@ fn validate_lcm_immutability(
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("LCM Immutability Gate", ctx);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Cloud backend active; skipping local SQLite LCM immutability gate",
             ctx,
@@ -8533,7 +8526,7 @@ fn validate_lcm_rebuild_gate(
     is_cloud_backend: bool,
 ) -> Result<(), error::DecapodError> {
     info("LCM Rebuild Gate", ctx);
-    if is_cloud_backend || DbBroker::new(&store.root).is_cloud() {
+    if is_cloud_backend {
         skip(
             "Cloud backend active; skipping local SQLite LCM rebuild gate",
             ctx,
