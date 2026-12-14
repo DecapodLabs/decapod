@@ -9,7 +9,6 @@
 
 - **Embedded constitution corpus & lookup routing (`assets/constitution.json`, `assets/build/compress_constitution.rs`, `assets/build/constitution_admission.rs`)**: Updates 11 existing nodes (`core/ENGINEERING_EXCELLENCE`, `core/METHODOLOGY`, `methodology/TESTING`, `methodology/QA`, `methodology/PRODUCT`, `methodology/ARCHITECTURE`, `methodology/KNOWLEDGE`, `methodology/MEMORY`, `methodology/METRICS`, `methodology/RELEASE_MANAGEMENT`, `methodology/RESEARCH_PRODUCTION`) and adds 15 bounded `lookup` keys (`<= 12` references per key, matching `assets/schemas/constitution.schema.json`) so `docs::resolve_scoped_context` and `decapod constitution search` surface relevant doctrine within `limit = 5` without modifying `BINDING_NODES`, `authority_review`, or `docs::resolve_mandates`.
 - **Qualification suite (`tests/constitution_doctrine_2400.rs`)**: Executes `constitution_admission::validate`, verifies schema `lookup` item bounds, runs live `decapod constitution search --limit 5` and `decapod constitution get` against the compiled candidate binary across 5 scenario fixtures (`terse_feature`, `state_machine`, `ui_regression`, `interrupted_task`, `cross_module_change`), checks negative exclusion of unrelated nodes (`research/ALPHA_FOLD_2021`, `architecture/KUBERNETES`), and verifies explicit routing to `#2147`, `#2380-#2382`, `#2045`, `#2036`, `#2053`, `#880`, and `#2401`.
-||||||| 584888b5c
 
 ## Generic Admitted Observation Publication & Durable Recovery Lifecycle (#2405)
 

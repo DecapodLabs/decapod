@@ -1459,6 +1459,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-pr2409-clean-diff3",
+      "summary": "Remove diff3 base marker from ARCHITECTURE.md after origin/master reconciliation (#2400)",
+      "input_digest": "sha256:c8e95802458692ae49e0d81e8107b6c0bb322251fe1777ad292438ffd147926a",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
