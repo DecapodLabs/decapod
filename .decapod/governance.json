@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/plugins/decide.rs"
       ]
+    },
+    {
+      "id": "cp-2053-arch-spec",
+      "summary": "Document material delegated decision accounting and handoff supersession lineage in ARCHITECTURE.md (#2053)",
+      "input_digest": "sha256:f3aa2a1a75d4cd2f55db8316b0e73883aaa512394c6617d4820c0cd4530cfd4a",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
