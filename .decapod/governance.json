@@ -1471,6 +1471,14 @@
       "proof_refs": [
         "docs/book/src/reference/propodus.md"
       ]
+    },
+    {
+      "id": "cp-2393-docs-multi-agent",
+      "summary": "docs(book): link Darkmatter canonical destination in multi-agent workflow guide (#2393)",
+      "input_digest": "sha256:46e7de4f80989f1577925e6aa9ff100a832d385b0a42e843ac5fa8b08fc22b87",
+      "proof_refs": [
+        "docs/book/src/workflows/multi-agent.md"
+      ]
     }
   ],
   "intents": {
