@@ -1423,6 +1423,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections/server.rs"
       ]
+    },
+    {
+      "id": "cp-2394-cli-flags",
+      "summary": "Add source-led provenance CLI flags (--source-commit, --source-path, --cursor, etc.) to ObserveCommand::EvidenceRef in cli.rs (#2394)",
+      "input_digest": "sha256:48c99d62c0568aa3066bf7f17c1192ef6e5838e7834d005575120bf262fdd6e1",
+      "proof_refs": [
+        "src/decapod/cli.rs"
+      ]
     }
   ],
   "intents": {
