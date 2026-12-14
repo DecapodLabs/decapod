@@ -1246,6 +1246,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2410-2046-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2410-2046",
+      "input_digest": "sha256:be9afd5b65223babfd89a5a8f59f7d07e5803a253df616ae8530a5d3c7e4690b",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1291,32 +1299,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated ARCHITECTURE.md for advisory Laya mode receipts and non-blocking deterministic proof authority (#2046).",
-          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
-          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
-          "spec_material_hash": "34df93d693ccae80e9afee8b3b5c9f7eab985e7e641053b9396eea38034b6eab"
+          "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
+          "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
+          "spec_material_hash": "4132ff7abba4f942ee388624ff37f181b3584e9cf762525f1952ca621148abce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated INTERFACES.md for [laya] mode = advisory dispositions and init --laya-decisions preservation (#2046).",
-          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
-          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
+          "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
+          "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
           "spec_material_hash": "89618178e2a9b7c8ef2ff142df10bf98249e0a867f53d7bdb445adcbbecf0a1d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No deployment or operational runbooks changed; advisory Laya remains opt-in and non-blocking.",
-          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
-          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
+          "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
+          "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Advisory model scores remain strictly non-authoritative and cannot weaken or substitute for deterministic proof.",
-          "reviewed_code_fingerprint": "573123095c2a2579fb05e14a5fa32bea7455c172d4c61ae826618a71fb177d0e",
-          "reviewed_diff_fingerprint": "057082a02c63664c6848bdc58e250f26bb885f1e7b0791efcf14be4b17548170",
+          "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
+          "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1328,7 +1336,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797243653Z"
+      "updated_at": "1797268617Z"
     },
     "trajectory": {
       "active_boundaries": [
