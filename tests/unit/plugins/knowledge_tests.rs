@@ -1050,7 +1050,7 @@ fn reusable_lessons_2401_two_sessions_external_advisory_controls_and_promotion_g
         kind: crate::core::store::StoreKind::Repo,
         root: tmp.path().to_path_buf(),
     };
-    initialize_knowledge_db(&store.root).unwrap();
+    crate::db::initialize_knowledge_db(&store.root).unwrap();
 
     // 0. Cold session baseline: empty store returns 0 selected lessons and never certifies.
     let cold = resolve_applicable_lessons(

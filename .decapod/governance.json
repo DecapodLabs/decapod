@@ -1434,6 +1434,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2401-fix-init-db-path",
+      "summary": "Qualify crate::db::initialize_knowledge_db in knowledge_tests.rs (#2401)",
+      "input_digest": "sha256:5f1d312fc79e05dc5428c6f62ad01f282b39dbcc4a7142e9a2f1cc63cfe23208",
+      "proof_refs": [
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
     }
   ],
   "intents": {
