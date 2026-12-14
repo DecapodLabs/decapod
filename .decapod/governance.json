@@ -1459,6 +1459,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-issue-2064-2071-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into issue-2064-2071",
+      "input_digest": "sha256:9e2cbf920956bb44cd3bcc61ac0476f9452edcf5d724d8b2c2a397363618db57",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1503,32 +1511,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No architectural boundary change; adds one path-bound next-hop ci.yml workflow digest (#2064, #2071).",
-          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
-          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
-          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
+          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
+          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI/RPC wire changes (#2064, #2071).",
-          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
-          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
+          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
+          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented Step-1 attempt-scoped and bounded-retry ci.yml digest admission (#2064, #2071).",
-          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
-          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
+          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
+          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
           "spec_material_hash": "782c35db5917739d6254281089b15009b86f51f015207aaced3cd577f019cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves exact SHA-256 path-bound workflow verification and fail-closed rejection of unknown digests (#2064, #2071).",
-          "reviewed_code_fingerprint": "c722fce3431d4cb80c478326a633bb1da737934be9daf77f67a3ccce96e489d6",
-          "reviewed_diff_fingerprint": "a352b5b6fef5e28d7ca468dc7cc963ae959923ffa4c88db8863d86147e616744",
+          "reviewed_code_fingerprint": "08efc8596852ee77bc6cb754b3ef3c85640c47cb71c48678a8dbe03e7723d7a5",
+          "reviewed_diff_fingerprint": "b7151e20c2669c405f94c5ad4dc7ba00eb1b853c395bc907c1dde634c6f12154",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1540,7 +1548,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797266622Z"
+      "updated_at": "1797270182Z"
     },
     "trajectory": {
       "active_boundaries": [
