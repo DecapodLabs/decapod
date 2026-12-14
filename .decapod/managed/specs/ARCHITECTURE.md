@@ -396,6 +396,10 @@ source catalog. The catalog supplies applicable obligations and proven exclusion
 The importer authenticates the uniquely named job and its custody upload for
 each applicable job.
 
+## Precomputed `is_cloud_backend` Reuse Across Local Validation Gates (#2136, #1400)
+
+- **Elimination of redundant per-gate backend probes (`src/decapod/core/validate.rs`)**: `validate_all` already computes `is_cloud_backend` once per invocation and passes it into each local SQLite-only validation gate. Thirteen gates previously still evaluated `|| DbBroker::new(&store.root).is_cloud()`, spawning `resolve_accepted_project_config` Git subprocesses repeatedly on every local `decapod govern project-check` / `decapod validate` call (~80 ms per gate). Reusing the precomputed `is_cloud_backend` boolean eliminates those redundant subprocess probes while preserving Cloud zero-SQLite isolation and resolving PR runner prerequisite smoke timeouts (`#2136`, `#1400`).
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.

@@ -1425,6 +1425,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2136-v2-arch-authored",
+      "summary": "Add authored #2136/#1400 is_cloud_backend reuse section to ARCHITECTURE.md",
+      "input_digest": "sha256:af51d44f4359accc0073b211ddc52025e44dd896f4e302811af77bdf95429a61",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
