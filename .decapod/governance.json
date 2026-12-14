@@ -1433,6 +1433,14 @@
       "proof_refs": [
         "src/decapod/plugins/decide.rs"
       ]
+    },
+    {
+      "id": "cp-2053-specs-refresh-2",
+      "summary": "Refresh managed specs projections after #2053 test actor fix",
+      "input_digest": "sha256:85eb9ce42813d2c9b9b24e841f6962550a1c374fc9a937b9b9894df5c37b8a0f",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
