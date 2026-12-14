@@ -1190,6 +1190,11 @@
       "id": "2073-controller-accepted-v01741-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
       "input_digest": "sha256:636906e5ec9f72e72bee03376924d04417b840009fe3ef79178789eb0d08bb92"
+    },
+    {
+      "id": "cp-merge-master-584888b5c-2073",
+      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2073",
+      "input_digest": "sha256:2419d5a2574a890909ca73228b9852245cacbd5fbc81a3215dbe34191c4ef5b6"
     }
   ],
   "intents": {

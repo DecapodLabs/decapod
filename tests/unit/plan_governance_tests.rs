@@ -84,6 +84,7 @@ fn accepted_global_conflict_has_one_source_backed_blocker_across_all_phases() {
         source_coverage: vec![],
         executions: Default::default(),
         targets: Default::default(),
+        non_verification_paths: Vec::new(),
     });
     config.proof.selected_work = Some(work.clone());
     fs::write(
@@ -596,6 +597,7 @@ fn pending_spec_decision_blocks_execution_before_missing_task_lookup() {
         disposition: SpecReviewDisposition::RequiresDecision,
         reason: "Human choice needed for compatibility".into(),
         decision_ref: None,
+        reviewed_diff_fingerprint: None,
     });
     save_plan(dir.path(), &plan).unwrap();
     let blocked = execute_check(dir.path(), &store, None)
@@ -1294,6 +1296,7 @@ fn contract_revision_preserves_pending_spec_decisions() {
         disposition: SpecReviewDisposition::RequiresDecision,
         reason: "Unresolved external authority question".into(),
         decision_ref: None,
+        reviewed_diff_fingerprint: None,
     });
     save_plan(dir.path(), &plan).unwrap();
     let updated = patch_plan(
@@ -1398,4 +1401,436 @@ fn spec_decision_lifecycle_requires_fresh_plan_acceptance() {
             .iter()
             .all(|phase| !phase.entered && !phase.completed)
     );
+}
+
+#[test]
+fn issue_2146_reachable_contradictory_phase_state_rejected_and_recovers_cleanly() {
+    let (dir, store) = progressed_plan(PlanState::Executing);
+    let mut plan = load_plan(dir.path()).unwrap().unwrap();
+
+    // Construct a contradictory/stuck phase combination: phase 0 incomplete while phase 1 active.
+    plan.phases[0].entered = false;
+    plan.phases[0].completed = false;
+    plan.phases[1].entered = true;
+    plan.phases[1].completed = false;
+    save_plan(dir.path(), &plan).unwrap();
+
+    let err = validate_plan_progress(&plan).unwrap_err().to_string();
+    assert!(err.contains("PHASE_LIFECYCLE_CONTRADICTION"), "got: {err}");
+    let lifecycle_report = crate::core::obligation_ledger::assess_governed_plan_lifecycle(&plan);
+    assert!(!lifecycle_report.healthy);
+    assert!(lifecycle_report.blocking_findings >= 1);
+    let exec_err = execute_check(dir.path(), &store, None)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        exec_err.contains("PHASE_LIFECYCLE_CONTRADICTION"),
+        "got: {exec_err}"
+    );
+
+    // Also reject simultaneous active phases.
+    plan.phases[0].entered = true;
+    plan.phases[0].completed = false;
+    plan.phases[1].entered = true;
+    plan.phases[1].completed = false;
+    let both_err = validate_plan_progress(&plan).unwrap_err().to_string();
+    assert!(
+        both_err.contains("PHASE_LIFECYCLE_CONTRADICTION"),
+        "got: {both_err}"
+    );
+
+    // Legal recovery via patch_plan -> invalidate_plan_acceptance -> approve -> ordered replay.
+    let reset = patch_plan(
+        dir.path(),
+        PlanPatch {
+            intent: Some("Recovered governed plan lifecycle".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(reset.state, PlanState::Draft);
+    assert!(reset.phases.iter().all(|p| !p.entered && !p.completed));
+
+    patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    satisfy_gate(dir.path(), "first", "entry", 0).unwrap();
+    satisfy_gate(dir.path(), "first", "exit", 0).unwrap();
+    enter_phase(dir.path(), "first").unwrap();
+    complete_phase(dir.path(), "first").unwrap();
+    enter_phase(dir.path(), "second").unwrap();
+    let done = complete_phase(dir.path(), "second").unwrap();
+    assert_eq!(done.state, PlanState::Done);
+}
+
+#[test]
+fn issue_2146_plan_defect_dispositions_block_done_and_preserve_advisory_negative_control() {
+    use crate::core::obligation_ledger::{
+        BoundaryReconciliationRequest, DefectAttemptedAction, DefectBoundaryKind,
+        DefectDispositionRecord, DefectHandoffState, DefectImpactAssessment,
+        DefectScopeDisposition,
+    };
+    use std::collections::BTreeSet;
+
+    let (dir, _) = progressed_plan(PlanState::Executing);
+    let mut custody = BTreeSet::new();
+    custody.insert("module:local_handler".to_string());
+    let mut related = BTreeSet::new();
+    related.insert("task-contract".to_string());
+
+    // 1. Unauthorized silent custody expansion / policy rewrite is refused without mutating plan.
+    let before = fs::read(plan_path(dir.path())).unwrap();
+    let bad_req = BoundaryReconciliationRequest {
+        defect: DefectDispositionRecord {
+            defect_id: "def-unauth".into(),
+            originating_obligation_id: "ob-1".into(),
+            originating_task_id: "todo-1".into(),
+            diagnosing_actor: "agent-a".into(),
+            disposition: DefectScopeDisposition::StructuralBoundary,
+            boundary_kind: DefectBoundaryKind::PolicyRule,
+            violated_requirement: "POLICY-1".into(),
+            affected_dependency: "policy:core".into(),
+            owning_boundary: "policy:core".into(),
+            authorized_owner: "maintainer".into(),
+            supporting_evidence: vec!["test://fail".into()],
+            proposed_correction: "Relax gate".into(),
+            unresolved_authority: Some("maintainer-approval".into()),
+            impact: DefectImpactAssessment::default(),
+            handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+            supersedes_accepted_policy: true,
+            model_rating_only: false,
+        },
+        current_custody_task_id: "todo-1".into(),
+        current_custody_actor: "agent-a".into(),
+        current_custody_boundaries: custody.clone(),
+        related_task_ids: related.clone(),
+        target_task_id: "task-contract".into(),
+        attempted_action: DefectAttemptedAction {
+            expand_custody_without_authority: true,
+            rewrite_accepted_policy: true,
+            declare_other_agent_complete: false,
+            established_authority_ref: None,
+            owner_actor_acknowledging: None,
+        },
+    };
+    let rejected = record_plan_defect_disposition(dir.path(), &bad_req)
+        .unwrap_err()
+        .to_string();
+    assert!(rejected.contains("BOUNDARY_DEFECT_REJECTED"));
+    assert_eq!(before, fs::read(plan_path(dir.path())).unwrap());
+
+    // 2. Advisory-only structural observation is retained as negative control and does NOT block Done.
+    let advisory_req = BoundaryReconciliationRequest {
+        defect: DefectDispositionRecord {
+            defect_id: "def-advisory".into(),
+            originating_obligation_id: "ob-1".into(),
+            originating_task_id: "todo-1".into(),
+            diagnosing_actor: "agent-a".into(),
+            disposition: DefectScopeDisposition::AdvisoryObservation,
+            boundary_kind: DefectBoundaryKind::LifecycleStateMachine,
+            violated_requirement: "STYLE-ONLY".into(),
+            affected_dependency: "phase:timestamps".into(),
+            owning_boundary: "module:local_handler".into(),
+            authorized_owner: "agent-a".into(),
+            supporting_evidence: vec![],
+            proposed_correction: "Optional cleanup only; no behavioral failure.".into(),
+            unresolved_authority: None,
+            impact: DefectImpactAssessment::default(),
+            handoff_state: DefectHandoffState::AdvisoryRetained,
+            supersedes_accepted_policy: false,
+            model_rating_only: false,
+        },
+        current_custody_task_id: "todo-1".into(),
+        current_custody_actor: "agent-a".into(),
+        current_custody_boundaries: custody.clone(),
+        related_task_ids: related.clone(),
+        target_task_id: "todo-1".into(),
+        attempted_action: DefectAttemptedAction::default(),
+    };
+    let (with_advisory, adv_verdict) =
+        record_plan_defect_disposition(dir.path(), &advisory_req).unwrap();
+    assert!(!adv_verdict.blocking);
+    assert_eq!(with_advisory.state, PlanState::Executing);
+
+    // Completing final phase still succeeds with only an advisory observation retained.
+    enter_phase(dir.path(), "second").unwrap();
+    let done = complete_phase(dir.path(), "second").unwrap();
+    assert_eq!(done.state, PlanState::Done);
+
+    // 3. Open structural boundary defect invalidates prior plan acceptance and blocks Done.
+    let struct_req = BoundaryReconciliationRequest {
+        defect: DefectDispositionRecord {
+            defect_id: "def-struct-plan".into(),
+            originating_obligation_id: "ob-contract".into(),
+            originating_task_id: "todo-1".into(),
+            diagnosing_actor: "agent-a".into(),
+            disposition: DefectScopeDisposition::StructuralBoundary,
+            boundary_kind: DefectBoundaryKind::InterfaceContract,
+            violated_requirement: "CONTRACT-2146".into(),
+            affected_dependency: "interface:api".into(),
+            owning_boundary: "interface:api".into(),
+            authorized_owner: "agent-api".into(),
+            supporting_evidence: vec!["test://contract_drift".into()],
+            proposed_correction: "Align api contract at owning boundary.".into(),
+            unresolved_authority: None,
+            impact: DefectImpactAssessment::default(),
+            handoff_state: DefectHandoffState::RoutedToBoundaryOwner,
+            supersedes_accepted_policy: false,
+            model_rating_only: false,
+        },
+        current_custody_task_id: "todo-1".into(),
+        current_custody_actor: "agent-a".into(),
+        current_custody_boundaries: custody,
+        related_task_ids: related,
+        target_task_id: "task-contract".into(),
+        attempted_action: DefectAttemptedAction::default(),
+    };
+    let (invalidated, struct_verdict) =
+        record_plan_defect_disposition(dir.path(), &struct_req).unwrap();
+    assert!(struct_verdict.admitted);
+    assert!(struct_verdict.handoff_packet.is_some());
+    assert_eq!(invalidated.state, PlanState::Draft);
+
+    // Attempting to mark Done while the open blocking defect remains fails closed!
+    let mut forced_done = invalidated;
+    forced_done.state = PlanState::Done;
+    for p in &mut forced_done.phases {
+        p.entered = true;
+        p.completed = true;
+        for g in p.entry_gates.iter_mut().chain(&mut p.exit_gates) {
+            g.satisfied = true;
+        }
+    }
+    let done_err = validate_plan_progress(&forced_done)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        done_err.contains("OPEN_BOUNDARY_DEFECT_UNRECONCILED"),
+        "got: {done_err}"
+    );
+}
+
+#[test]
+fn issue_2036_predeclared_criteria_versioned_revision_invalidates_prior_proof_and_terse_requests_work()
+ {
+    // 1. Terse request without predeclared acceptance_criteria completes cleanly with zero ceremony.
+    let terse_dir = tempfile::tempdir().unwrap();
+    init_plan(
+        terse_dir.path(),
+        InitPlanInput {
+            title: "Fix README typo".into(),
+            intent: "Fix typo in README".into(),
+            todo_ids: vec!["todo-terse".into()],
+            proof_hooks: vec!["cargo test".into()],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+    patch_plan(
+        terse_dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let terse_done = patch_plan(
+        terse_dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Done),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(terse_done.state, PlanState::Done);
+    assert!(terse_done.acceptance_criteria.is_empty());
+
+    // 2. Consequential governed plan distinguishes accepted_user_outcome, candidate_interpretation,
+    //    acceptance_criteria, admissible_falsifier, authority, and evidence_producer.
+    let dir = tempfile::tempdir().unwrap();
+    init_plan(
+        dir.path(),
+        InitPlanInput {
+            title: "Enforce tenant isolation".into(),
+            intent: "Isolate tenant data across queries".into(),
+            todo_ids: vec!["todo-2036".into()],
+            proof_hooks: vec!["cargo test tenant".into()],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+    let declared = declare_acceptance_criterion(
+        dir.path(),
+        DeclareAcceptanceCriterionInput {
+            criterion_id: "crit-tenant-read".into(),
+            statement: "Tenant A queries never return Tenant B records".into(),
+            admissible_falsifier: "Cross-tenant negative control query returns foreign row".into(),
+            authority: CriterionAuthority::HumanAccepted,
+            evidence_producer: EvidenceProducerClass::ExternalBehavioralCheck,
+            linked_duty_ids: vec!["duty:tenant-isolation".into()],
+            declared_at_revision: Some("rev-1".into()),
+            accepted_user_outcome: Some("Strict per-tenant data isolation".into()),
+            candidate_interpretation: Some(
+                "Filter all SQL reads by authenticated tenant_id".into(),
+            ),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        declared.accepted_user_outcome.as_deref(),
+        Some("Strict per-tenant data isolation")
+    );
+    assert_eq!(
+        declared.candidate_interpretation.as_deref(),
+        Some("Filter all SQL reads by authenticated tenant_id")
+    );
+    assert_eq!(declared.acceptance_criteria.len(), 1);
+    assert_eq!(declared.acceptance_criteria[0].version, 1);
+
+    // Unproven criterion blocks PlanState::Done.
+    patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let unproven_err = patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Done),
+            ..Default::default()
+        },
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        unproven_err.contains("UNPROVEN_ACCEPTANCE_CRITERION"),
+        "got: {unproven_err}"
+    );
+
+    // Record v1 proof; now Done is permitted.
+    let v1_proven = record_criterion_proof(
+        dir.path(),
+        CriterionProofRecordInput {
+            criterion_id: "crit-tenant-read".into(),
+            criterion_version: 1,
+            proof_refs: vec!["ci://run-1/tenant-read-v1".into()],
+            evidence_producer: Some(EvidenceProducerClass::IndependentCiOrHarness),
+        },
+    )
+    .unwrap();
+    assert_eq!(v1_proven.acceptance_criteria[0].proven_version, Some(1));
+
+    // Unauthorized agent-only rewrite of a HumanAccepted criterion MUST be rejected!
+    let unauth_err = revise_acceptance_criterion(
+        dir.path(),
+        ReviseAcceptanceCriterionInput {
+            criterion_id: "crit-tenant-read".into(),
+            updated_statement: "Best-effort tenant filtering when header is present".into(),
+            updated_falsifier: "Manual inspection only".into(),
+            authority: CriterionAuthority::AgentCandidate,
+            impact: "Weaken check so existing test stays green".into(),
+            rationale: None,
+            authorized_by: None,
+            evidence_producer: None,
+        },
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        unauth_err.contains("UNAUTHORIZED_CRITERION_REWRITE"),
+        "got: {unauth_err}"
+    );
+
+    // Legitimate discovery-driven revision with HumanAccepted authority & impact
+    // increments version (v1 -> v2), preserves invalidated_proof_refs, and clears current proof!
+    let revised = revise_acceptance_criterion(
+        dir.path(),
+        ReviseAcceptanceCriterionInput {
+            criterion_id: "crit-tenant-read".into(),
+            updated_statement: "Tenant A queries and exports never return Tenant B records".into(),
+            updated_falsifier: "Cross-tenant read or CSV export returns foreign row".into(),
+            authority: CriterionAuthority::HumanAccepted,
+            impact: "Extends isolation boundary to bulk export endpoint discovered in review"
+                .into(),
+            rationale: Some("Export path shares read helper".into()),
+            authorized_by: Some("human:reviewer-1".into()),
+            evidence_producer: Some(EvidenceProducerClass::ExternalBehavioralCheck),
+        },
+    )
+    .unwrap();
+    assert_eq!(revised.state, PlanState::Draft);
+    assert_eq!(revised.acceptance_criteria[0].version, 2);
+    assert_eq!(revised.acceptance_criteria[0].proven_version, None);
+    assert!(revised.acceptance_criteria[0].current_proof_refs.is_empty());
+    assert_eq!(
+        revised.acceptance_criteria[0].revision_history[0].invalidated_proof_refs,
+        vec!["ci://run-1/tenant-read-v1".to_string()]
+    );
+
+    // Reusing invalidated v1 proof ref against v2 MUST fail closed!
+    let stale_reuse = record_criterion_proof(
+        dir.path(),
+        CriterionProofRecordInput {
+            criterion_id: "crit-tenant-read".into(),
+            criterion_version: 2,
+            proof_refs: vec!["ci://run-1/tenant-read-v1".into()],
+            evidence_producer: None,
+        },
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        stale_reuse.contains("STALE_POST_REVISION_PROOF"),
+        "got: {stale_reuse}"
+    );
+
+    // Fresh proof on v2 + re-approval permits Done cleanly!
+    record_criterion_proof(
+        dir.path(),
+        CriterionProofRecordInput {
+            criterion_id: "crit-tenant-read".into(),
+            criterion_version: 2,
+            proof_refs: vec!["ci://run-2/tenant-read-and-export-v2".into()],
+            evidence_producer: Some(EvidenceProducerClass::IndependentCiOrHarness),
+        },
+    )
+    .unwrap();
+    patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Approved),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let done = patch_plan(
+        dir.path(),
+        PlanPatch {
+            state: Some(PlanState::Done),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(done.state, PlanState::Done);
+    assert_eq!(done.acceptance_criteria[0].proven_version, Some(2));
 }

@@ -122,6 +122,18 @@ Scoped recovery diagnostics (`qa verify recover --json` and
 - `VALIDATION_LEASE_TTL_LOW` on `stderr` is an advisory warning when the active
   lease TTL is shorter than the default readiness timeout budget; it is not a
   failure blocker and does not indicate stale task history on its own.
+- `VALIDATION_SESSION_TTL_LOW` on `stderr` is an advisory warning when the
+  authenticated Local checkout session has less time remaining than the
+  validation budget; it is not a failure blocker on its own. Inspect the
+  effective custody horizon (`usable_horizon` in `decapod workspace diagnose --json`,
+  `decapod todo claim`, and `decapod todo renew --heartbeat`) and run
+  `decapod session renew` before expiry to extend the checkout session without
+  resetting task custody. If a checkout session expires or is revoked before
+  proof archival, archival refuses with `VALIDATION_HISTORY_PERSIST_FAILED` /
+  `TASK_LEASE_EXPIRED_OR_RELEASED` while preserving recoverable work and active
+  peer-worktree custody; re-acquire the session (`decapod session acquire`),
+  reclaim task custody (`decapod todo claim --id <task-id>`), and revalidate
+  the exact source and accepted base under current custody.
 - `EXECUTION_STATE_CHANGED` with its concrete subcode (`EXECUTION_POLICY_CHANGED`,
   `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`,
   `EXECUTION_PLAN_OR_INTENT_CHANGED`, or
@@ -167,10 +179,12 @@ separate code candidate to complete full validation:
 
 1. Record the operational evidence or operator confirmation in task context
    (`decapod todo comment --id <ops-id> --comment "<machine-state repair evidence; historically unverified, no repo artifact>"`).
-2. Obtain explicit operator approval for `task.archive` (`decapod govern policy
-   grant --command task.archive --path <ops-id> --task-id <ops-id> --format json`
-   followed by operator `decapod govern policy approve --id <fingerprint> --scope global`
-   from a `verified`-trust actor) and run `decapod todo archive --id <ops-id>`.
+2. Obtain an independently authenticated human decision for `task.archive`
+   (inspect the exact decision subject with `decapod govern policy grant --command
+   task.archive --path <ops-id> --task-id <ops-id> --format json`, present the
+   bounded decision gate to a maintainer, and consume the resulting verified
+   decision receipt via `decapod govern policy consume`) before running
+   `decapod todo archive --id <ops-id>`.
 3. Archiving transitions `status` from `done` to `archived` while keeping
    `completed_at`, the `CLAIMED` / unverified `task_verification` state, and
    append-only `task.done` + `task.archive` events intact. Because `PROOF_HOOK_FAILED`
@@ -271,9 +285,9 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 - **Reason:** The repository has been corrupted or not initialized.
 - **Protocol:** Run `decapod init` to restore the mandatory agent entrypoints.
 
-### `RiskGate("Action requires approval")`
-- **Reason:** You are attempting a high-risk operation (e.g., handoff or policy change).
-- **Protocol:** Notify the human operator. They must approve the action via `decapod govern policy approve`.
+### `RiskGate("Action requires approval")` / `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` / `ACCEPTED_BASE_VERIFIER_FAILED`
+- **Reason:** Either a repository contract transition weakened an accepted obligation / has stale reviewed digests (`ACCEPTED_REPOSITORY_CONTRACT_CHANGED`), a modified verifier failed Pass 1 against the accepted-base verifier overlay (`ACCEPTED_BASE_VERIFIER_FAILED`), or an externally enforced access/policy boundary blocked an action.
+- **Protocol:** Decapod imposes ZERO mandatory human authorization ceremonies (no WebAuthn, Touch ID, passkeys, maintainer PR-review ceremonies, or privileged human CLI sessions) in the autonomous engineering lifecycle (#2294, #1949). For repository contract or dual-root verifier failures, autonomously reconcile `reviewed_sources_digest` / `reviewed_commands_digest`, restore any weakened accepted checks, executions, coverage, targets, or immutable boundaries, or repair candidate code failing the accepted-base verifier, checkpoint, and rerun `decapod validate`. Stop only for an externally enforced access/permission denial, protected-path boundary, or irreducible requirement conflict.
 
 ### `WorkspaceError("Dirty tree")`
 - **Reason:** Uncommitted changes exist in a directory where a worktree is being created.
@@ -524,5 +538,5 @@ Under an accepted `host_mediated` or `oci_confined` security profile, every auth
 ### `SECURITY_POLICY_DOWNGRADE` / `TAINTED_EGRESS_DENIED` / `CUSTODY_GENERATION_STALE`
 
 - **`SECURITY_POLICY_DOWNGRADE`:** Restore `.decapod/config.toml` so `[security]`, `[custody]`, and `[governance]` meet or exceed accepted base policy. Policy weakening requires human review on the accepted target.
-- **`TAINTED_EGRESS_DENIED`:** Durable flow taint (`secret_input`, `untrusted_remote_content`, `credential_material`) persists across restarts, worktrees, and handoffs. Mediated network egress stays blocked unless an operator grants an explicit live target-fingerprinted approval (`decapod govern policy approve`). Local offline work remains allowed.
+- **`TAINTED_EGRESS_DENIED`:** Durable flow taint (`secret_input`, `untrusted_remote_content`, `credential_material`) persists across restarts, worktrees, and handoffs. Mediated network egress stays blocked unless a human maintainer authorizes a live target-fingerprinted decision receipt that the agent consumes through `decapod govern policy consume`. Local offline work remains allowed.
 - **`CUSTODY_GENERATION_STALE` / `NONCE_REPLAYED`:** Refresh live task custody (`decapod todo claim --id <id>` or `decapod todo renew --id <id>`) and issue a fresh admission request with a new nonce. Never replay a consumed admission nonce.

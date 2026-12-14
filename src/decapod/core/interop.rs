@@ -191,6 +191,18 @@ rpc_catalog![
         description: "Agent bootstrap and source-inventory reconciliation",
     },
     OpMeta {
+        op: "session.acquire",
+        read_only: false,
+        session_required: false,
+        description: "Acquire a bounded agent session token without plaintext stdout/JSON leakage (#2216)",
+    },
+    OpMeta {
+        op: "session.renew",
+        read_only: false,
+        session_required: true,
+        description: "Renew an active authenticated agent session TTL and optionally rotate secret atomically (#2216)",
+    },
+    OpMeta {
         op: "workspace.status",
         read_only: true,
         session_required: false,
@@ -203,16 +215,64 @@ rpc_catalog![
         description: "Create isolated governed worktree branch",
     },
     OpMeta {
+        op: "workspace.attach",
+        read_only: false,
+        session_required: true,
+        description: "Attach an externally provisioned Git worktree into Decapod authoring custody (#2270)",
+    },
+    OpMeta {
+        op: "workspace.detach",
+        read_only: false,
+        session_required: true,
+        description: "Detach Decapod custody from an externally provisioned worktree while preserving the checkout (#2270)",
+    },
+    OpMeta {
         op: "workspace.publish",
         read_only: false,
         session_required: true,
         description: "Publish workspace branch (gated by validation and awareness)",
     },
     OpMeta {
+        op: "workspace.gc",
+        read_only: false,
+        session_required: false,
+        description: "Inspect or reclaim verified merged workspaces and expired build scratch",
+    },
+    OpMeta {
+        op: "workspace.storage",
+        read_only: true,
+        session_required: false,
+        description: "Measure physical byte accounting, storage amplification, and category breakdown",
+    },
+    OpMeta {
+        op: "workspace.reconcile",
+        read_only: false,
+        session_required: true,
+        description: "Preview or recover managed spec projection and governance conflicts against the accepted base",
+    },
+    OpMeta {
+        op: "todo.add",
+        read_only: false,
+        session_required: true,
+        description: "Create a TODO task as the authenticated agent",
+    },
+    OpMeta {
         op: "todo.claim",
         read_only: false,
         session_required: true,
         description: "Claim a TODO exclusively as the authenticated agent",
+    },
+    OpMeta {
+        op: "todo.done",
+        read_only: false,
+        session_required: true,
+        description: "Complete a TODO task as the authenticated agent",
+    },
+    OpMeta {
+        op: "todo.list",
+        read_only: true,
+        session_required: false,
+        description: "List TODO tasks read-only",
     },
     OpMeta {
         op: "context.resolve",
@@ -231,6 +291,12 @@ rpc_catalog![
         read_only: true,
         session_required: false,
         description: "Query context capsule",
+    },
+    OpMeta {
+        op: "context.evidence.query",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate bounded, typed, read-only evidence-query selection plan with deterministic snapshot and cursor replay",
     },
     OpMeta {
         op: "context.bundle.export",
@@ -303,6 +369,18 @@ rpc_catalog![
         read_only: true,
         session_required: false,
         description: "Inspect repository-local storage with bounded snapshot reads and explicit coverage",
+    },
+    OpMeta {
+        op: "health.inspect",
+        read_only: true,
+        session_required: false,
+        description: "Inspect current proof-derived claim health read-only without refreshing cache or initializing tables (#2194)",
+    },
+    OpMeta {
+        op: "health.list",
+        read_only: true,
+        session_required: false,
+        description: "List a bounded, deterministic, filterable page of current proof-derived claim health read-only (#2194)",
     },
     OpMeta {
         op: "data.compact",
@@ -545,6 +623,18 @@ rpc_catalog![
         description: "Read-only deterministic time-series execution telemetry projection over governance, trajectory, and trace events",
     },
     OpMeta {
+        op: "observe.supervisory",
+        read_only: true,
+        session_required: false,
+        description: "Read-only supervisory re-entry delta over material decisions, assumptions, obligations, proof applicability, and bounded actionable human dependencies (#2053, #2054)",
+    },
+    OpMeta {
+        op: "observe.evidence_ref",
+        read_only: true,
+        session_required: false,
+        description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution without granting authority or proof (#2127)",
+    },
+    OpMeta {
         op: "state.resolve",
         read_only: true,
         session_required: false,
@@ -669,6 +759,54 @@ rpc_catalog![
         read_only: false,
         session_required: false,
         description: "Inspect, request, apply, and cancel cloud organization tenant upgrades via AccountOperation::OrgUpgrades",
+    },
+    OpMeta {
+        op: "cloud.projection.publish",
+        read_only: false,
+        session_required: false,
+        description: "Publish a bounded, schema-versioned revision-bound observation bundle through the admitted Cloud control seam with receipt persistence (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.status",
+        read_only: true,
+        session_required: false,
+        description: "Inspect durable revision-bound observation publication obligations, observed source head, and last verified publication (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.recover",
+        read_only: false,
+        session_required: false,
+        description: "Recover pending, failed, or unknown revision-bound observation publication obligations chronologically within configured bounds (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.readback",
+        read_only: true,
+        session_required: false,
+        description: "Strictly read-only independent server readback of persisted revision-bound observations (#2405)",
+    },
+    OpMeta {
+        op: "verify.lane.capabilities",
+        read_only: true,
+        session_required: false,
+        description: "Offline capability discovery for optional pinned deterministic verification providers (Anneal/Tear) with zero network install or ordinary validate impact (#2380)",
+    },
+    OpMeta {
+        op: "verify.lane.run",
+        read_only: false,
+        session_required: false,
+        description: "Adjudicate and persist a bounded deterministic verification obligation into canonical decapod.db verification events under the 6-class non-collapsing assurance taxonomy (#2380)",
+    },
+    OpMeta {
+        op: "verify.lane.inspect",
+        read_only: true,
+        session_required: false,
+        description: "Inspect canonical deterministic verification-lane evidence records with digest integrity and optional dependency-invalidation applicability checks (#2380)",
+    },
+    OpMeta {
+        op: "verify.lane.replay",
+        read_only: true,
+        session_required: false,
+        description: "Verify deterministic replayability of persisted verification-lane evidence while separating reproducibility from behavioral correctness and never granting release readiness (#2380)",
     },
 ];
 
@@ -1017,6 +1155,7 @@ pub fn profiles() -> Vec<Profile> {
             ],
             optional_ops: vec![
                 "context.capsule.query".to_string(),
+                "context.evidence.query".to_string(),
                 "context.bindings".to_string(),
                 "constitution.get".to_string(),
                 "agent.registry.query".to_string(),
@@ -1035,6 +1174,8 @@ pub fn profiles() -> Vec<Profile> {
                 "store.query".to_string(),
             ],
             optional_ops: vec![
+                "workspace.attach".to_string(),
+                "workspace.detach".to_string(),
                 "context.bundle.export".to_string(),
                 "context.bundle.import".to_string(),
             ],

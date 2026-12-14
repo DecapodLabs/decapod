@@ -7,7 +7,9 @@ use crate::core::backend::{BackendRoute, CloudDatastore};
 #[cfg(feature = "supabase-cloud")]
 use crate::core::cloud_session::{Bootstrap, Phase, Session, SessionGuard};
 use crate::core::cloud_session::{SessionState, SessionStore};
-use crate::core::error::{CloudAuthDiagnostic, CloudAuthErrorCode, CloudAuthStatus, DecapodError};
+use crate::core::error::{
+    CloudAuthDiagnostic, CloudAuthErrorCode, CloudAuthStatus, CloudFailureClass, DecapodError,
+};
 use crate::core::repo_identity::RepositoryIdentity;
 use std::path::Path;
 use std::time::Duration;
@@ -58,6 +60,15 @@ pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
     format!("{CLOUD_PRICING_URL}?repo={}", encode_rfc3986(slug))
 }
 
+/// Build the repository-scoped browser signup enrollment URL when `repo_slug` is
+/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_SIGNUP_URL`].
+pub fn signup_enrollment_url(repo_slug: Option<&str>) -> String {
+    let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) else {
+        return CLOUD_SIGNUP_URL.to_string();
+    };
+    format!("{CLOUD_SIGNUP_URL}?repo={}", encode_rfc3986(slug))
+}
+
 fn diagnostic(
     status: CloudAuthStatus,
     message: &str,
@@ -66,12 +77,31 @@ fn diagnostic(
     DecapodError::CloudAuth(CloudAuthDiagnostic::new(status, message, next_action))
 }
 
+/// Bounded read-only retry budget for Cloud transport requests (`dactyl-db 0.26.0`).
+///
+/// Only provably read-only operations retry under this policy; mutating and
+/// non-idempotent operations never replay automatically.
+pub fn cloud_read_retry_budget() -> dactyl_db::ResourceBudget {
+    dactyl_db::ResourceBudget::v1().with_read_retry_policy(dactyl_db::ReadRetryPolicy::bounded())
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn attach_read_retry_budget(connector: dactyl_db::CloudConnector) -> dactyl_db::CloudConnector {
+    connector
+        .with_http_budget(cloud_read_retry_budget())
+        .expect("bounded read retry policy is valid")
+}
+
 #[cfg(feature = "supabase-cloud")]
 fn restart_required() -> DecapodError {
-    diagnostic(
-        CloudAuthStatus::RestartRequired,
-        "A prior sign-in or refresh has an uncertain outcome. Its one-time request was not repeated.",
-        RESTART,
+    DecapodError::CloudAuth(
+        CloudAuthDiagnostic::new(
+            CloudAuthStatus::RestartRequired,
+            "A prior sign-in or refresh has an uncertain outcome. Its one-time request was not repeated.",
+            RESTART,
+        )
+        .with_failure_class(CloudFailureClass::UnknownMutationOutcome)
+        .with_readback_required(true),
     )
 }
 
@@ -167,12 +197,18 @@ pub(crate) fn diagnostic_for_status_code(
 ) -> Option<CloudAuthDiagnostic> {
     let enroll_url = pricing_enrollment_url(repo_slug);
     let diagnostic = match code {
-        "mfa_step_up_required" => CloudAuthDiagnostic::new(
-            CloudAuthStatus::MfaRequired,
-            "Account-level AAL2 MFA step-up is required before device enrollment or privileged custody.",
-            "Complete account MFA verification in the browser, then retry the command.",
-        )
-        .with_error_code(CloudAuthErrorCode::MfaStepUpRequired),
+        "mfa_step_up_required" => {
+            let mfa_url = crate::core::cloud_mfa::mfa_handoff_url(repo_slug);
+            CloudAuthDiagnostic::new(
+                CloudAuthStatus::MfaRequired,
+                "Account-level AAL2 MFA step-up is required before device enrollment or privileged custody.",
+                format!(
+                    "Complete authenticator setup or MFA verification in the browser at {mfa_url} (setup keys stay strictly in the browser UI; never share keys, QR payloads, codes, or tokens in terminal or agent messages), then run `decapod cloud login --format json` and resume your original command."
+                ),
+            )
+            .with_authorization_url(mfa_url)
+            .with_error_code(CloudAuthErrorCode::MfaStepUpRequired)
+        }
         "admin_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::Unauthorized,
             "Organization administrator privileges are required for this operation.",
@@ -280,11 +316,17 @@ pub(crate) fn diagnostic_for_status_code(
             ),
         )
         .with_enrollment_url(enroll_url),
-        "pending_fulfillment" | "payment_pending" | "order_pending" => CloudAuthDiagnostic::new(
-            CloudAuthStatus::PendingFulfillment,
-            "Payment is complete and Decapod Cloud is finalizing repository fulfillment.",
-            "Keep the saved session (do not restart sign-in), wait briefly for webhook fulfillment to settle, and retry `decapod cloud login --format json` or your original command.",
-        ),
+        "pending_fulfillment" | "payment_pending" | "order_pending" => {
+            let mut diag = CloudAuthDiagnostic::new(
+                CloudAuthStatus::PendingFulfillment,
+                "Payment is complete and Decapod Cloud is finalizing repository fulfillment.",
+                "Keep the saved session (do not restart sign-in), wait briefly for webhook fulfillment to settle, and retry `decapod cloud login --format json` or your original command.",
+            );
+            if code == "payment_pending" {
+                diag = diag.with_error_code(CloudAuthErrorCode::PaymentPending);
+            }
+            diag
+        }
         "admin_approval_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::AdminApprovalRequired,
             "This account does not have an assigned paid repository seat; organization admin privileges alone do not grant repository data access.",
@@ -418,16 +460,147 @@ pub(crate) fn diagnostic_for_status_code(
             "Retry the operation after inspecting current state.",
         )
         .with_error_code(CloudAuthErrorCode::TransactionAborted),
+        "capability_unsupported" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service declined this operation because the requested storage or transport capability is unsupported.",
+            "Do not retry blindly or bypass Decapod surfaces. Inspect supported capabilities via `decapod capabilities --format json` or `decapod rpc --op interop.capability_contracts`.",
+        )
+        .with_error_code(CloudAuthErrorCode::CapabilityUnsupported)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "stale_cursor" | "cursor_expired" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected the pagination cursor because it is stale or expired.",
+            "Discard the expired cursor and start a fresh bounded read through Decapod CLI or RPC without falling back to local storage.",
+        )
+        .with_error_code(
+            CloudAuthErrorCode::from_code_str(code).unwrap_or(CloudAuthErrorCode::StaleCursor),
+        )
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "cursor_version_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected the pagination cursor because its format version does not match the active deployment.",
+            "Restart pagination from a fresh bounded read through Decapod CLI or RPC.",
+        )
+        .with_error_code(CloudAuthErrorCode::CursorVersionMismatch)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "cursor_scope_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::RepositoryDenied,
+            "The Cloud service rejected the pagination cursor because it belongs to a different repository or tenant scope.",
+            "Verify the active repository binding with `decapod cloud projects` and start a fresh bounded read within the authorized scope.",
+        )
+        .with_error_code(CloudAuthErrorCode::CursorScopeMismatch)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "snapshot_changed" | "snapshot_stale" | "generation_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud read snapshot or generation changed before this operation completed.",
+            "Re-read the current consistent snapshot through Decapod CLI or RPC before continuing; do not fall back to local storage.",
+        )
+        .with_error_code(
+            CloudAuthErrorCode::from_code_str(code)
+                .unwrap_or(CloudAuthErrorCode::SnapshotChanged),
+        )
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_not_found" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The requested reference was not found in the active Cloud repository scope.",
+            "Re-read current graph, task, or observability references through Decapod CLI or RPC to obtain valid identifiers.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceNotFound)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_redacted" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::RepositoryDenied,
+            "The requested reference is redacted under Cloud repository or tenant access policy.",
+            "Continue with non-redacted metadata or ask an organization administrator to review scope; do not attempt to bypass redaction.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceRedacted)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
+        "reference_expired" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The requested Cloud reference has expired and is no longer retrievable.",
+            "Re-read current state through Decapod CLI or RPC to obtain a fresh reference.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceExpired)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "reference_digest_mismatch" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "Reference content failed digest integrity verification and was rejected fail-closed.",
+            "Discard the unverified payload and re-read authoritative state through Decapod CLI or RPC; never accept mismatched bytes.",
+        )
+        .with_error_code(CloudAuthErrorCode::ReferenceDigestMismatch)
+        .with_failure_class(CloudFailureClass::StateConflict),
+        "maintenance" | "service_maintenance" | "scheduled_maintenance" => {
+            CloudAuthDiagnostic::new(
+                CloudAuthStatus::ProviderUnavailable,
+                "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+                "Wait for maintenance to finish, then retry the original command. Do not re-enroll, re-select the project, or fall back to local storage.",
+            )
+            .with_error_code(CloudAuthErrorCode::Maintenance)
+            .with_failure_class(CloudFailureClass::Maintenance)
+        }
+        "service_unavailable" | "temporarily_unavailable" | "backend_unavailable" => {
+            CloudAuthDiagnostic::new(
+                CloudAuthStatus::ProviderUnavailable,
+                "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                "Retry after the service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
+            )
+            .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+            .with_failure_class(CloudFailureClass::ServiceUnavailable)
+        }
+        "rate_limited" | "too_many_requests" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "The Cloud service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
+            "Wait for the bounded retry window before retrying. Do not re-enroll or fall back to local storage.",
+        )
+        .with_error_code(CloudAuthErrorCode::RateLimited)
+        .with_failure_class(CloudFailureClass::ServiceUnavailable),
+        "resource_limit" | "usage_limit_exceeded" | "capacity_limit_exceeded" => {
+            CloudAuthDiagnostic::new(
+                CloudAuthStatus::QuotaExceeded,
+                "The Cloud service declined this request because a repository or organization resource limit was reached.",
+                "Do not blindly retry. Review capacity or account management settings in Cloud Admin before trying again.",
+            )
+            .with_error_code(CloudAuthErrorCode::ResourceLimit)
+            .with_failure_class(CloudFailureClass::ResourceLimit)
+        }
+        "conflict" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected this operation due to a state conflict or rolled-back precondition.",
+            "Inspect live Cloud state and retry with current identifiers or revision.",
+        )
+        .with_error_code(CloudAuthErrorCode::Conflict)
+        .with_failure_class(CloudFailureClass::StateConflict),
         "quota_exceeded" => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
-            "The cloud service declined the request because the included quota is exhausted.",
-            "Ask a billing administrator to review the plan or eligible paid overages in Cloud Admin before trying again.",
-        ),
+            "The Cloud service declined the request because the included quota is exhausted.",
+            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Cloud Admin before trying again.",
+        )
+        .with_error_code(CloudAuthErrorCode::ResourceLimit)
+        .with_failure_class(CloudFailureClass::ResourceLimit),
         "overage_cap_exhausted" => CloudAuthDiagnostic::new(
             CloudAuthStatus::OverageCapExhausted,
-            "The cloud service declined new billable usage because the spend cap was reached.",
-            "Ask a billing administrator to review the current spend cap in Cloud Admin. Already admitted tasks can still use supported terminal operations.",
-        ),
+            "The Cloud service declined new billable usage because the spend cap was reached.",
+            "Do not blindly retry. Ask a billing administrator to review the current spend cap in Cloud Admin. Already admitted tasks can still use supported terminal operations.",
+        )
+        .with_error_code(CloudAuthErrorCode::ResourceLimit)
+        .with_failure_class(CloudFailureClass::ResourceLimit),
+        "overage_not_enabled" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::QuotaExceeded,
+            "The included resource ceiling was reached and paid overages are not enabled for this organization ($0 surprise overages by default).",
+            "Ask a billing administrator to review included limits or explicitly opt into capped paid overages in Cloud Admin before retrying.",
+        )
+        .with_error_code(CloudAuthErrorCode::OverageNotEnabled),
+        "paid_overages_disabled" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "Paid overage opt-in is currently disabled on this Decapod Cloud deployment.",
+            "Included usage ceilings remain enforced with $0 surprise overages; contact support or retry after paid overages are enabled.",
+        )
+        .with_error_code(CloudAuthErrorCode::PaidOveragesDisabled),
+        "live_sale_disabled" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "Live self-serve billing checkout is currently disabled for this account on this Decapod Cloud deployment.",
+            "Inspect current organization enrollment (`decapod cloud orgs`) or contact Decapod Cloud support.",
+        )
+        .with_error_code(CloudAuthErrorCode::LiveSaleDisabled),
         "provider_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderDisabled,
             "This sign-in provider is disabled for the cloud deployment.",
@@ -447,14 +620,22 @@ pub(crate) fn diagnostic_for_status_code(
             CloudAuthErrorCode::from_code_str(code)
                 .unwrap_or(CloudAuthErrorCode::DeviceRevoked),
         ),
+        "billing_binding_required" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "This cloud organization does not have an active billing customer binding yet.",
+            format!(
+                "Complete organization subscription enrollment at {enroll_url} or in Organization Admin before accessing the billing portal or managing subscriptions."
+            ),
+        )
+        .with_enrollment_url(enroll_url)
+        .with_error_code(CloudAuthErrorCode::BillingBindingRequired),
         "entitlement_required"
         | "organization_seat_required"
         | "seat_required"
         | "seat_unassigned"
         | "account_setup_required"
         | "identity_link_required"
-        | "quote_confirmation_required"
-        | "billing_binding_required" => CloudAuthDiagnostic::new(
+        | "quote_confirmation_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
             "The service has not confirmed the repository account entitlement.",
             format!(
@@ -524,6 +705,36 @@ pub(crate) fn diagnostic_for_status_code(
     Some(diagnostic)
 }
 
+fn enrich_diagnostic_from_disposition(
+    mut diag: CloudAuthDiagnostic,
+    disposition: &dactyl_db::OperationalDisposition,
+    operation_kind: dactyl_db::OperationKind,
+) -> CloudAuthDiagnostic {
+    if let Some(secs) = disposition.retry_after_seconds() {
+        diag = diag.with_retry_after_seconds(secs);
+        if secs > 0
+            && !diag.next_action.contains("Wait at least")
+            && !diag.next_action.contains("retry after")
+        {
+            diag.next_action
+                .push_str(&format!(" Wait at least {secs}s before retrying."));
+        }
+    }
+    if let Some(req_id) = disposition
+        .request_id()
+        .or_else(|| disposition.attempt_id())
+    {
+        diag = diag.with_request_id(req_id);
+    }
+    if operation_kind == dactyl_db::OperationKind::Read
+        && disposition.outcome_class() == dactyl_db::ServiceOutcomeClass::TransientUnavailable
+        && diag.failure_class == Some(CloudFailureClass::ServiceUnavailable)
+    {
+        diag = diag.with_failure_class(CloudFailureClass::RetryableRead);
+    }
+    diag.with_resolved_failure_class()
+}
+
 pub fn transport_error(error: dactyl_db::DactylError) -> DecapodError {
     transport_error_for_repository(error, None)
 }
@@ -535,113 +746,308 @@ pub fn transport_error_for_repository(
     transport_error_for_operation(error, repo_slug, dactyl_db::OperationKind::Write)
 }
 
+pub fn transport_error_for_read(
+    error: dactyl_db::DactylError,
+    repo_slug: Option<&str>,
+) -> DecapodError {
+    transport_error_for_operation(error, repo_slug, dactyl_db::OperationKind::Read)
+}
+
 pub fn transport_error_for_operation(
     error: dactyl_db::DactylError,
     repo_slug: Option<&str>,
     operation_kind: dactyl_db::OperationKind,
 ) -> DecapodError {
-    use dactyl_db::{AdapterErrorKind, OperationalAction};
+    transport_error_ref_for_operation(&error, repo_slug, operation_kind)
+}
 
-    let disposition = error.operational_disposition(operation_kind);
+pub fn transport_error_ref_for_operation(
+    error: &dactyl_db::DactylError,
+    repo_slug: Option<&str>,
+    operation_kind: dactyl_db::OperationKind,
+) -> DecapodError {
+    transport_error_for_operation_with_metadata(error, repo_slug, operation_kind, None)
+}
+
+pub fn transport_error_for_operation_with_metadata(
+    error: &dactyl_db::DactylError,
+    repo_slug: Option<&str>,
+    operation_kind: dactyl_db::OperationKind,
+    metadata: Option<&dactyl_db::CloudResponseMetadata>,
+) -> DecapodError {
+    use dactyl_db::{AdapterErrorKind, OperationKind, ServiceOutcomeClass};
+
+    let disposition = error.operational_disposition_with_context(operation_kind, None, metadata);
+    let outcome_class = disposition.outcome_class();
+    // Post-dispatch uncertain mutations must never be downgraded into a generic
+    // auth restart or blindly replayed. Surface stable request identity and
+    // require authoritative readback reconciliation.
+    if outcome_class == ServiceOutcomeClass::UncertainOutcome
+        && matches!(operation_kind, OperationKind::Write | OperationKind::Schema)
+    {
+        let mut msg = "The Cloud mutation failed after dispatch or returned an uncertain outcome; Decapod did not retry it automatically and did not claim completion.".to_string();
+        if let Some(req_id) = disposition
+            .request_id()
+            .or_else(|| disposition.attempt_id())
+        {
+            msg.push_str(&format!(" (request_id: {req_id})"));
+        }
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::OutcomeUnknown,
+            msg,
+            "Perform authoritative Cloud readback using the preserved request or operation identity before retrying so the mutation is not applied twice. Never fall back to local storage.",
+        )
+        .with_error_code(CloudAuthErrorCode::OutcomeUnknown)
+        .with_failure_class(CloudFailureClass::UnknownMutationOutcome)
+        .with_readback_required(true);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            operation_kind,
+        ));
+    }
+
+    let status_header = metadata
+        .and_then(|m| m.cloud_header("decapod-cloud-status"))
+        .map(|s| s.trim().to_ascii_lowercase());
+    let is_maintenance = matches!(
+        disposition.code(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    ) || matches!(
+        status_header.as_deref(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    );
+    let is_explicit_transient_gateway_refusal = (is_maintenance
+        || matches!(
+            disposition.code().or_else(|| error.adapter_code()),
+            Some("service_unavailable" | "temporarily_unavailable" | "rate_limited")
+        ))
+        && matches!(
+            disposition.error_kind().or_else(|| error.adapter_kind()),
+            Some(AdapterErrorKind::Unavailable | AdapterErrorKind::RateLimited)
+        );
+
+    // Explicit maintenance/service_unavailable/rate_limited gateway refusals
+    // preserve committed Cloud state and saved sessions without false
+    // unknown-mutation escalation.
+    if is_maintenance && disposition.code() != Some("outcome_unknown") {
+        let retry_hint = disposition
+            .retry_after_seconds()
+            .map(|s| format!(" Wait at least {s}s before retrying."))
+            .unwrap_or_default();
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+            format!(
+                "Retry after maintenance completes.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+            ),
+        )
+        .with_error_code(CloudAuthErrorCode::Maintenance)
+        .with_failure_class(CloudFailureClass::Maintenance);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            operation_kind,
+        ));
+    }
+
     if let Some(code) = disposition.code().or_else(|| error.adapter_code())
         && let Some(diagnostic) = diagnostic_for_status_code(code, repo_slug)
     {
-        return DecapodError::CloudAuth(diagnostic);
+        return DecapodError::CloudAuth(
+            enrich_diagnostic_from_disposition(diagnostic, &disposition, operation_kind)
+                .sanitized(),
+        );
     }
-    match disposition.action() {
-        OperationalAction::Reconcile => {
-            let mut msg = "The cloud operation failed after sending or returned an uncertain outcome; Decapod did not retry it automatically.".to_string();
-            if let Some(req_id) = disposition.request_id() {
+
+    let effective_outcome = if is_explicit_transient_gateway_refusal {
+        ServiceOutcomeClass::TransientUnavailable
+    } else {
+        outcome_class
+    };
+
+    match effective_outcome {
+        ServiceOutcomeClass::UncertainOutcome => {
+            let mut msg = "The Cloud operation failed after dispatch or returned an uncertain outcome; Decapod did not retry it automatically.".to_string();
+            if let Some(req_id) = disposition
+                .request_id()
+                .or_else(|| disposition.attempt_id())
+            {
                 msg.push_str(&format!(" (request_id: {req_id})"));
             }
-            return DecapodError::CloudAuth(
-                CloudAuthDiagnostic::new(
-                    CloudAuthStatus::OutcomeUnknown,
-                    msg,
-                    "Inspect live Cloud state before retrying so a mutating effect is not applied twice.",
-                )
-                .with_error_code(CloudAuthErrorCode::OutcomeUnknown),
-            );
+            let diag = CloudAuthDiagnostic::new(
+                CloudAuthStatus::OutcomeUnknown,
+                msg,
+                "Inspect live Cloud state before retrying so a mutating effect is not applied twice.",
+            )
+            .with_error_code(CloudAuthErrorCode::OutcomeUnknown)
+            .with_failure_class(CloudFailureClass::UnknownMutationOutcome)
+            .with_readback_required(true);
+            return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+                diag,
+                &disposition,
+                operation_kind,
+            ));
         }
-        OperationalAction::InspectAndDecide
-            if disposition.error_kind() == Some(AdapterErrorKind::Conflict) =>
-        {
-            return DecapodError::CloudAuth(
-                CloudAuthDiagnostic::new(
-                    CloudAuthStatus::ActionRequired,
-                    "The cloud service rejected this operation due to a state conflict or rolled-back precondition.",
-                    "Inspect live Cloud state and retry with current identifiers or revision.",
-                )
-                .with_error_code(CloudAuthErrorCode::Conflict),
-            );
+        ServiceOutcomeClass::StaleStateRequiresFreshRead => {
+            let diag = CloudAuthDiagnostic::new(
+                CloudAuthStatus::ActionRequired,
+                "The Cloud service rejected this operation due to a state conflict or rolled-back precondition.",
+                "Inspect live Cloud state and retry with current identifiers or revision.",
+            )
+            .with_error_code(CloudAuthErrorCode::Conflict)
+            .with_failure_class(CloudFailureClass::StateConflict);
+            return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+                diag,
+                &disposition,
+                operation_kind,
+            ));
         }
-        OperationalAction::Retry => {
+        ServiceOutcomeClass::TransientUnavailable => {
             let retry_hint = disposition
                 .retry_after_seconds()
                 .map(|s| format!(" Wait at least {s}s before retrying."))
                 .unwrap_or_default();
-            match disposition.error_kind() {
-                Some(AdapterErrorKind::RateLimited) => {
-                    return diagnostic(
+            let is_maintenance = matches!(
+                disposition.code(),
+                Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+            );
+            let diag = if is_maintenance {
+                CloudAuthDiagnostic::new(
+                    CloudAuthStatus::ProviderUnavailable,
+                    "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+                    format!(
+                        "Retry after maintenance completes.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                    ),
+                )
+                .with_error_code(CloudAuthErrorCode::Maintenance)
+                .with_failure_class(CloudFailureClass::Maintenance)
+            } else if operation_kind == OperationKind::Read {
+                match disposition.error_kind() {
+                    Some(AdapterErrorKind::RateLimited) => CloudAuthDiagnostic::new(
                         CloudAuthStatus::ProviderUnavailable,
-                        "The cloud service temporarily rate-limited this request.",
-                        format!("Retry after the rate-limit window.{retry_hint}"),
-                    );
-                }
-                Some(AdapterErrorKind::Timeout | AdapterErrorKind::Transport) => {
-                    return diagnostic(
-                        CloudAuthStatus::Offline,
-                        "The cloud service could not be reached within the bounded request.",
+                        "The Cloud service temporarily rate-limited this read request. Your repository binding and saved session were preserved.",
                         format!(
-                            "Restore connectivity and retry. No cloud data operation was retried or redirected to local storage.{retry_hint}"
+                            "Safe read retry is allowed after the bounded retry window.{retry_hint} Do not re-enroll or fall back to local storage."
                         ),
-                    );
+                    )
+                    .with_error_code(CloudAuthErrorCode::RateLimited)
+                    .with_failure_class(CloudFailureClass::RetryableRead),
+                    Some(AdapterErrorKind::Timeout | AdapterErrorKind::Transport) => {
+                        CloudAuthDiagnostic::new(
+                            CloudAuthStatus::Offline,
+                            "The Cloud service could not be reached within the bounded read request. Your repository binding and saved session were preserved.",
+                            format!(
+                                "Restore connectivity and retry the read operation.{retry_hint} No Cloud operation was redirected to local storage."
+                            ),
+                        )
+                        .with_error_code(CloudAuthErrorCode::RetryableRead)
+                        .with_failure_class(CloudFailureClass::RetryableRead)
+                    }
+                    _ => CloudAuthDiagnostic::new(
+                        CloudAuthStatus::ProviderUnavailable,
+                        "The Cloud service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
+                        format!(
+                            "Safe read retry is allowed once the service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                        ),
+                    )
+                    .with_error_code(CloudAuthErrorCode::RetryableRead)
+                    .with_failure_class(CloudFailureClass::RetryableRead),
                 }
-                _ => {}
-            }
+            } else {
+                match disposition.error_kind() {
+                    Some(AdapterErrorKind::RateLimited) => CloudAuthDiagnostic::new(
+                        CloudAuthStatus::ProviderUnavailable,
+                        "The Cloud service temporarily rate-limited this request before commit. Your repository binding and saved session were preserved.",
+                        format!(
+                            "Retry after the bounded rate-limit window.{retry_hint} Do not re-enroll or fall back to local storage."
+                        ),
+                    )
+                    .with_error_code(CloudAuthErrorCode::RateLimited)
+                    .with_failure_class(CloudFailureClass::ServiceUnavailable),
+                    Some(AdapterErrorKind::Timeout | AdapterErrorKind::Transport) => {
+                        CloudAuthDiagnostic::new(
+                            CloudAuthStatus::Offline,
+                            "The Cloud service could not be reached before dispatch. Your repository binding and saved session were preserved.",
+                            format!(
+                                "Restore connectivity and retry.{retry_hint} No Cloud data operation was retried automatically or redirected to local storage."
+                            ),
+                        )
+                        .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+                        .with_failure_class(CloudFailureClass::ServiceUnavailable)
+                    }
+                    _ => CloudAuthDiagnostic::new(
+                        CloudAuthStatus::ProviderUnavailable,
+                        "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                        format!(
+                            "Retry after the service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                        ),
+                    )
+                    .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+                    .with_failure_class(CloudFailureClass::ServiceUnavailable),
+                }
+            };
+            return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+                diag,
+                &disposition,
+                operation_kind,
+            ));
         }
-        OperationalAction::InspectAndDecide | OperationalAction::Stop => {}
+        ServiceOutcomeClass::DeniedOrCapacityLimited => {}
     }
-    let (status, message, action) = match error {
+
+    let diag = match error {
         dactyl_db::DactylError::Adapter {
             kind: AdapterErrorKind::Authentication,
             ..
-        } => (
+        } => CloudAuthDiagnostic::new(
             CloudAuthStatus::AuthRequired,
-            "The service requires a valid managed sign-in.",
+            "The Cloud service requires a valid authenticated session.",
             RESTART,
-        ),
+        )
+        .with_failure_class(CloudFailureClass::AuthenticationRequired),
         dactyl_db::DactylError::Adapter {
             kind: AdapterErrorKind::Authorization,
             ..
-        } => (
+        } => CloudAuthDiagnostic::new(
             CloudAuthStatus::RepositoryDenied,
-            "The service denied this account operation.",
-            "Ask the account owner to review access, then retry.",
-        ),
+            "The Cloud service denied this account or repository operation.",
+            "Ask the account owner or organization administrator to review access, then retry.",
+        )
+        .with_failure_class(CloudFailureClass::AuthorizationDenied),
         dactyl_db::DactylError::Adapter {
             kind: AdapterErrorKind::Quota,
             ..
-        } => (
+        } => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
-            "The cloud service declined the request because the quota or payload limit was exceeded.",
-            "Ask a billing administrator to review the plan or eligible paid overages in Cloud Admin before trying again.",
-        ),
+            "The Cloud service declined the request because a resource, quota, or payload limit was exceeded.",
+            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Cloud Admin before trying again.",
+        )
+        .with_error_code(CloudAuthErrorCode::ResourceLimit)
+        .with_failure_class(CloudFailureClass::ResourceLimit),
         dactyl_db::DactylError::Adapter {
             kind: AdapterErrorKind::Timeout | AdapterErrorKind::Transport,
             ..
-        } => (
+        } => CloudAuthDiagnostic::new(
             CloudAuthStatus::Offline,
-            "The cloud service could not be reached within the bounded request.",
-            "Restore connectivity and retry. No cloud data operation was retried or redirected to local storage.",
-        ),
-        _ => (
+            "The Cloud service could not be reached within the bounded request. Your repository binding and saved session were preserved.",
+            "Restore connectivity and retry. No Cloud data operation was retried or redirected to local storage.",
+        )
+        .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+        .with_failure_class(CloudFailureClass::ServiceUnavailable),
+        _ => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "The cloud service did not return a supported successful response.",
-            "Retry after the service is available. Persisted one-time operations require explicit sign-in restart.",
-        ),
+            "The Cloud service did not return a supported successful response. Your repository binding and saved session were preserved.",
+            "Retry after the service is available. Do not re-enroll or fall back to local storage.",
+        )
+        .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+        .with_failure_class(CloudFailureClass::ServiceUnavailable),
     };
-    diagnostic(status, message, action)
+    DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+        diag,
+        &disposition,
+        operation_kind,
+    ))
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -663,7 +1069,7 @@ fn bearer_aal2_claim(token: &str) -> Option<bool> {
     }
 }
 
-#[cfg(feature = "supabase-cloud")]
+#[cfg(all(test, feature = "supabase-cloud"))]
 pub(crate) fn admin_transport_error(
     error: dactyl_db::DactylError,
     repo_slug: Option<&str>,
@@ -671,17 +1077,28 @@ pub(crate) fn admin_transport_error(
     aal2_gated: bool,
     bearer: Option<&str>,
 ) -> DecapodError {
-    use dactyl_db::{AdapterErrorKind, MutationOutcome, OperationKind, OperationalAction};
+    admin_transport_error_with_metadata(error, repo_slug, mutating, aal2_gated, bearer, None)
+}
+
+#[cfg(feature = "supabase-cloud")]
+pub(crate) fn admin_transport_error_with_metadata(
+    error: dactyl_db::DactylError,
+    repo_slug: Option<&str>,
+    mutating: bool,
+    aal2_gated: bool,
+    bearer: Option<&str>,
+    metadata: Option<&dactyl_db::CloudResponseMetadata>,
+) -> DecapodError {
+    use dactyl_db::{AdapterErrorKind, MutationOutcome, OperationKind, ServiceOutcomeClass};
 
     let op_kind = if mutating {
         OperationKind::Write
     } else {
         OperationKind::Read
     };
-    let disposition = error.operational_disposition(op_kind);
-
+    let disposition = error.operational_disposition_with_context(op_kind, None, metadata);
     if mutating
-        && (disposition.action() == OperationalAction::Reconcile
+        && (disposition.outcome_class() == ServiceOutcomeClass::UncertainOutcome
             || disposition.code() == Some("outcome_unknown")
             || (disposition.code().is_none()
                 && disposition.mutation_outcome() != Some(MutationOutcome::NotAttempted)
@@ -694,73 +1111,129 @@ pub(crate) fn admin_transport_error(
                     )
                 )))
     {
-        return DecapodError::CloudAuth(
-            CloudAuthDiagnostic::new(
-                CloudAuthStatus::OutcomeUnknown,
-                "The cloud admin mutation failed after sending or returned an uncertain outcome; Decapod did not retry it automatically.",
-                "Inspect live server state (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) before retrying so the change is not applied twice.",
-            )
-            .with_error_code(CloudAuthErrorCode::OutcomeUnknown),
-        );
+        let mut msg = "The Cloud admin mutation failed after dispatch or returned an uncertain outcome; Decapod did not retry it automatically and did not claim completion.".to_string();
+        if let Some(req_id) = disposition
+            .request_id()
+            .or_else(|| disposition.attempt_id())
+        {
+            msg.push_str(&format!(" (request_id: {req_id})"));
+        }
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::OutcomeUnknown,
+            msg,
+            "Inspect live Cloud state (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) before retrying so the change is not applied twice.",
+        )
+        .with_error_code(CloudAuthErrorCode::OutcomeUnknown)
+        .with_failure_class(CloudFailureClass::UnknownMutationOutcome)
+        .with_readback_required(true);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            op_kind,
+        ));
+    }
+
+    let status_header = metadata
+        .and_then(|m| m.cloud_header("decapod-cloud-status"))
+        .map(|s| s.trim().to_ascii_lowercase());
+    let is_maintenance = matches!(
+        disposition.code(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    ) || matches!(
+        status_header.as_deref(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    );
+    if is_maintenance && disposition.code() != Some("outcome_unknown") {
+        return transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, metadata);
+    }
+
+    if !mutating
+        && disposition.code() == Some("outcome_unknown")
+        && disposition.error_kind() == Some(AdapterErrorKind::Unavailable)
+    {
+        return DecapodError::CloudAuth(CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "The cloud service reported that this read-only billing or admin endpoint is currently unavailable.",
+            "Retry later or inspect organization status in Cloud Admin.",
+        ));
     }
 
     if let Some(code) = disposition.code().or_else(|| error.adapter_code())
         && let Some(diagnostic) = diagnostic_for_status_code(code, repo_slug)
     {
-        return DecapodError::CloudAuth(diagnostic);
+        return DecapodError::CloudAuth(
+            enrich_diagnostic_from_disposition(diagnostic, &disposition, op_kind).sanitized(),
+        );
     }
 
     if disposition.error_kind() == Some(AdapterErrorKind::Authorization)
         && disposition.code().is_none()
     {
         if aal2_gated && bearer.and_then(bearer_aal2_claim) != Some(true) {
+            let mfa_url = crate::core::cloud_mfa::mfa_handoff_url(repo_slug);
+            let diag = CloudAuthDiagnostic::new(
+                CloudAuthStatus::MfaRequired,
+                "This privileged Cloud admin mutation requires account-level AAL2 MFA step-up (`mfa_step_up_required`) or organization administrator authorization.",
+                format!(
+                    "Complete AAL2 MFA verification in the browser at {mfa_url} (keep setup keys and codes out of terminal/agent output), then run `decapod cloud login --format json` and retry your original command."
+                ),
+            )
+            .with_authorization_url(mfa_url)
+            .with_error_code(CloudAuthErrorCode::MfaStepUpRequired)
+            .with_failure_class(CloudFailureClass::AuthenticationRequired);
             return DecapodError::CloudAuth(
-                CloudAuthDiagnostic::new(
-                    CloudAuthStatus::MfaRequired,
-                    "This privileged cloud admin mutation requires account-level AAL2 MFA step-up (`mfa_step_up_required`) or organization administrator authorization.",
-                    "Complete AAL2 MFA verification in Cloud Admin (or verify organization admin/owner permissions) and retry.",
-                )
-                .with_error_code(CloudAuthErrorCode::MfaStepUpRequired),
+                enrich_diagnostic_from_disposition(diag, &disposition, op_kind).sanitized(),
             );
         }
-        return DecapodError::CloudAuth(
-            CloudAuthDiagnostic::new(
-                CloudAuthStatus::Unauthorized,
-                "Organization administrator or owner authorization is required for this cloud admin operation.",
-                "Ask an organization administrator or owner to grant permission or perform this operation.",
-            )
-            .with_error_code(CloudAuthErrorCode::AdminRequired),
-        );
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::Unauthorized,
+            "Organization administrator or owner authorization is required for this Cloud admin operation.",
+            "Ask an organization administrator or owner to grant permission or perform this operation.",
+        )
+        .with_error_code(CloudAuthErrorCode::AdminRequired)
+        .with_failure_class(CloudFailureClass::AuthorizationDenied);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            op_kind,
+        ));
     }
 
-    if disposition.action() == OperationalAction::InspectAndDecide
+    if disposition.outcome_class() == ServiceOutcomeClass::StaleStateRequiresFreshRead
         && disposition.error_kind() == Some(AdapterErrorKind::Conflict)
         && disposition.code().is_none()
     {
-        return DecapodError::CloudAuth(
-            CloudAuthDiagnostic::new(
-                CloudAuthStatus::ActionRequired,
-                "The cloud service rejected this operation due to a state conflict (such as a stale membership revision, protected owner, or duplicate pending invite).",
-                "Refresh live state (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) and retry with current identifiers/revision.",
-            )
-            .with_error_code(CloudAuthErrorCode::Conflict),
-        );
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The Cloud service rejected this operation due to a state conflict (such as a stale membership revision, protected owner, or duplicate pending invite).",
+            "Refresh live state (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) and retry with current identifiers/revision.",
+        )
+        .with_error_code(CloudAuthErrorCode::Conflict)
+        .with_failure_class(CloudFailureClass::StateConflict);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            op_kind,
+        ));
     }
 
     if disposition.error_kind() == Some(AdapterErrorKind::NotFound)
         && matches!(disposition.code(), None | Some("not_found"))
     {
-        return DecapodError::CloudAuth(
-            CloudAuthDiagnostic::new(
-                CloudAuthStatus::ActionRequired,
-                "The requested cloud organization, member, invitation, link intent, or project was not found.",
-                "List live cloud resources first (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) and retry with an existing UUID.",
-            )
-            .with_error_code(CloudAuthErrorCode::NotFound),
-        );
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "The requested Cloud organization, member, invitation, link intent, or project was not found.",
+            "List live Cloud resources first (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) and retry with an existing UUID.",
+        )
+        .with_error_code(CloudAuthErrorCode::NotFound);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            op_kind,
+        ));
     }
 
-    transport_error_for_operation(error, repo_slug, op_kind)
+    transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, metadata)
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -774,8 +1247,36 @@ fn secrets(bootstrap: &Bootstrap) -> Result<dactyl_db::AuthenticationSecrets, De
     .map_err(|_| DecapodError::SessionError("Invalid private cloud sign-in record".into()))
 }
 
+/// Whether a one-time refresh/exchange failure is guaranteed to have failed
+/// before consuming the one-time token (pre-dispatch connect failure or
+/// explicit temporary service unavailability / maintenance / rate limit).
+#[cfg(feature = "supabase-cloud")]
+fn is_transient_unconsumed_auth_error(error: &dactyl_db::DactylError) -> bool {
+    if error.adapter_code() == Some("outcome_unknown") {
+        return false;
+    }
+    let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
+    disposition.outcome_class() == dactyl_db::ServiceOutcomeClass::TransientUnavailable
+        && disposition.mutation_outcome() == Some(dactyl_db::MutationOutcome::NotAttempted)
+}
+
 #[cfg(feature = "supabase-cloud")]
 fn one_time_error(error: dactyl_db::DactylError, repo_slug: Option<&str>) -> DecapodError {
+    if is_transient_unconsumed_auth_error(&error) {
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "The Cloud service is temporarily unavailable before session refresh completed. Your repository binding and saved session were preserved.",
+            "Retry once the Cloud service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
+        )
+        .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+        .with_failure_class(CloudFailureClass::ServiceUnavailable);
+        let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            dactyl_db::OperationKind::Write,
+        ));
+    }
     if matches!(
         error.adapter_kind(),
         Some(
@@ -961,7 +1462,9 @@ fn acquire_with_metadata(
     ),
     DecapodError,
 > {
-    acquire_for_journey(project_root, identity, restart, false)
+    let (connector, guard, meta, _freshly_exchanged) =
+        acquire_for_journey(project_root, identity, restart, false)?;
+    Ok((connector, guard, meta))
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -988,14 +1491,16 @@ fn acquire_for_journey(
         dactyl_db::CloudConnector,
         SessionGuard,
         dactyl_db::CloudResponseMetadata,
+        bool,
     ),
     DecapodError,
 > {
+    let mut freshly_exchanged = false;
     let selected = selected_origin()?;
-    let (mut connector, discover_meta) =
-        dactyl_db::CloudConnector::discover_with_metadata(&selected).map_err(|error| {
-            transport_error_for_repository(error, Some(&identity.canonical_name))
-        })?;
+    let (connector, discover_meta) =
+        dactyl_db::CloudConnector::discover_with_metadata(&selected)
+            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+    let mut connector = attach_read_retry_budget(connector);
     if let Some(signer) = crate::core::cloud_dpop::active_request_proof_signer(
         connector.origin(),
         &identity.canonical_name,
@@ -1049,6 +1554,7 @@ fn acquire_for_journey(
                 .as_ref()
                 .map(|s| s.access_token.clone())
                 .unwrap_or_default();
+            let mut preserve_session_on_transient = false;
             let refreshed = if crate::core::cloud_dpop::is_dpop_refresh_token(&refresh) {
                 refresh_device_session_with_connector(
                     &connector,
@@ -1059,6 +1565,7 @@ fn acquire_for_journey(
                 )
                 .map_err(|err| match err {
                     DpopStepError::Dactyl(error) => {
+                        preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
                         one_time_error(error, Some(&identity.canonical_name))
                     }
                     DpopStepError::Decapod(error) => error,
@@ -1066,7 +1573,10 @@ fn acquire_for_journey(
             } else {
                 connector
                     .refresh_session(&refresh)
-                    .map_err(|error| one_time_error(error, Some(&identity.canonical_name)))
+                    .map_err(|error| {
+                        preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
+                        one_time_error(error, Some(&identity.canonical_name))
+                    })
                     .and_then(managed_session)
             };
             match refreshed {
@@ -1077,7 +1587,15 @@ fn acquire_for_journey(
                     guard.replace(state.clone())?;
                 }
                 Err(error) => {
-                    persist_restart(&mut guard, state)?;
+                    if preserve_session_on_transient {
+                        // The service was temporarily unavailable before the
+                        // refresh token was consumed; restore the prior phase so
+                        // the existing session can resume once Cloud recovers.
+                        state.phase = following_phase;
+                        guard.replace(state)?;
+                    } else {
+                        persist_restart(&mut guard, state)?;
+                    }
                     return Err(error);
                 }
             }
@@ -1134,9 +1652,7 @@ fn acquire_for_journey(
             .to_owned();
         let status = connector
             .authentication_status(&flow_id, &private)
-            .map_err(|error| {
-                transport_error_for_repository(error, Some(&identity.canonical_name))
-            })?;
+            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
         // The published connector returns only the validated flow status. The
         // saved flow is bound to this origin/repository/checkout; an authorized
         // repository read below remains the independent readiness requirement.
@@ -1192,6 +1708,7 @@ fn acquire_for_journey(
         state.bootstrap.as_mut().expect("session bootstrap").code = None;
         state.phase = Phase::CheckingReadiness;
         guard.replace(state.clone())?;
+        freshly_exchanged = true;
     }
 
     let session = state.session.as_ref().ok_or_else(restart_required)?;
@@ -1251,7 +1768,7 @@ fn acquire_for_journey(
         return Err(restart_required());
     }
     let _ = store.save_origin_session(session);
-    Ok((connector, guard, discover_meta))
+    Ok((connector, guard, discover_meta, freshly_exchanged))
 }
 
 /// Fast local non-blocking readiness check for `decapod workspace status` on
@@ -1347,6 +1864,109 @@ pub(crate) fn connect_for_setup(
 }
 
 #[cfg(feature = "supabase-cloud")]
+fn refresh_human_session_for_mfa_step_up(
+    connector: &dactyl_db::CloudConnector,
+    project_root: &Path,
+    guard: &mut SessionGuard,
+    identity: &RepositoryIdentity,
+    current_session: &Session,
+) -> Result<Option<Session>, DecapodError> {
+    let store =
+        SessionStore::for_project(connector.origin(), &identity.canonical_name, project_root)?;
+    // If another invocation on this machine already upgraded the origin session to AAL2,
+    // adopt it before spending the one-time refresh token.
+    if let Ok(Some(origin_session)) = store.load_origin_session()
+        && origin_session.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS)
+        && bearer_aal2_claim(&origin_session.access_token) == Some(true)
+    {
+        let mut state = guard.state().clone();
+        state.session = Some(origin_session.clone());
+        state.phase = Phase::Ready;
+        guard.replace(state)?;
+        return Ok(Some(origin_session));
+    }
+
+    let Some(refresh) = current_session.refresh_token.as_deref() else {
+        return Ok(None);
+    };
+    if crate::core::cloud_dpop::is_dpop_refresh_token(refresh) {
+        return Ok(None);
+    }
+
+    let mut state = guard.state().clone();
+    let following_phase = state.phase;
+    state.phase = Phase::Refreshing;
+    guard.replace(state.clone())?;
+
+    let mut preserve_session_on_transient = false;
+    let refreshed = connector
+        .refresh_session(refresh)
+        .map_err(|error| {
+            preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
+            one_time_error(error, Some(&identity.canonical_name))
+        })
+        .and_then(managed_session);
+
+    match refreshed {
+        Ok(session) => {
+            state.session = Some(session.clone());
+            state.phase = following_phase;
+            guard.replace(state)?;
+            let _ = store.save_origin_session(&session);
+            Ok(Some(session))
+        }
+        Err(error) => {
+            if preserve_session_on_transient {
+                state.phase = following_phase;
+                guard.replace(state)?;
+            } else {
+                persist_restart(guard, state)?;
+            }
+            Err(error)
+        }
+    }
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn resolve_operational_session_with_mfa_refresh(
+    connector: &dactyl_db::CloudConnector,
+    guard: &mut SessionGuard,
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+    human_session: &Session,
+    routed: &RepositoryIdentity,
+    freshly_exchanged: bool,
+) -> Result<(dactyl_db::CloudConnector, Session, Session), DecapodError> {
+    match resolve_operational_session(connector, guard, project_root, human_session, routed) {
+        Ok((active_connector, active_session)) => {
+            Ok((active_connector, active_session, human_session.clone()))
+        }
+        Err(DecapodError::CloudAuth(diag)) if diag.status == CloudAuthStatus::MfaRequired => {
+            if !freshly_exchanged
+                && bearer_aal2_claim(&human_session.access_token) == Some(false)
+                && let Some(refreshed) = refresh_human_session_for_mfa_step_up(
+                    connector,
+                    project_root,
+                    guard,
+                    identity,
+                    human_session,
+                )?
+            {
+                let (active_connector, active_session) =
+                    resolve_operational_session(connector, guard, project_root, &refreshed, routed)
+                        .map_err(|err| match err {
+                            DecapodError::CloudAuth(d) => DecapodError::CloudAuth(d.sanitized()),
+                            other => other,
+                        })?;
+                return Ok((active_connector, active_session, refreshed));
+            }
+            Err(DecapodError::CloudAuth(diag.sanitized()))
+        }
+        Err(other) => Err(other),
+    }
+}
+
+#[cfg(feature = "supabase-cloud")]
 fn connect_for_journey(
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -1354,7 +1974,7 @@ fn connect_for_journey(
     check_readiness: bool,
     contributor: bool,
 ) -> Result<StorageContext, DecapodError> {
-    let (connector, mut guard, _) =
+    let (connector, mut guard, _, freshly_exchanged) =
         acquire_for_journey(project_root, identity, restart, contributor)?;
     let state = guard.state().clone();
     let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
@@ -1367,14 +1987,18 @@ fn connect_for_journey(
         contributor,
     );
     let routed = account_result(&mut guard, result)?;
-    let (_active_connector, active_session) = resolve_operational_session(
-        &connector,
-        &mut guard,
-        project_root,
-        &human_session,
-        &routed,
-    )?;
-    let used_device_sidecar = active_session.access_token != human_session.access_token;
+    let (_active_connector, active_session, effective_human_session) =
+        resolve_operational_session_with_mfa_refresh(
+            &connector,
+            &mut guard,
+            project_root,
+            identity,
+            &human_session,
+            &routed,
+            freshly_exchanged,
+        )?;
+    let used_device_sidecar = active_session.access_token != effective_human_session.access_token;
+    let state = guard.state().clone();
     let context = context(connector.origin(), &routed, &active_session)?;
     if check_readiness {
         // A valid cached token is not evidence of current account access.
@@ -1396,7 +2020,7 @@ fn connect_for_journey(
                             persist_restart(&mut guard, state)?;
                         }
                     }
-                    transport_error_for_repository(error, Some(&routed.canonical_name))
+                    transport_error_for_read(error, Some(&routed.canonical_name))
                 }
                 error @ DecapodError::CloudAuth(_) => error,
                 _ => diagnostic(
@@ -1496,22 +2120,44 @@ pub fn status(
     let origin = selected_origin()?;
     let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
     let guard = store.lock(LOCK_TIMEOUT)?;
-    Ok(local_status(project_root, identity, &origin, guard.state()))
+    let routed_repo = guard.device_session_repository().ok().flatten();
+    Ok(local_status(
+        project_root,
+        identity,
+        routed_repo.as_deref(),
+        &origin,
+        guard.state(),
+    ))
+}
+
+fn load_device_key_for_repo_or_routed(
+    origin: &str,
+    identity: &RepositoryIdentity,
+    routed_repo: Option<&str>,
+    project_root: &Path,
+) -> Option<crate::core::cloud_dpop::DeviceKeyMaterial> {
+    // When an explicit routed project scope is known (from live routing or the
+    // checkout's verified `device_session.json`), look up ONLY that exact scope
+    // so two distinct UUID-routed projects can never share or fall back across
+    // device signing keys (#2037).
+    let target_scope = routed_repo
+        .map(str::trim)
+        .filter(|r| !r.is_empty())
+        .unwrap_or(identity.canonical_name.as_str());
+    crate::core::cloud_dpop::DeviceKeyStore::for_project(origin, target_scope, project_root)
+        .ok()
+        .and_then(|ks| ks.load().ok().flatten())
 }
 
 fn local_status(
     project_root: &Path,
     identity: &RepositoryIdentity,
+    routed_repo: Option<&str>,
     origin: &str,
     state: &SessionState,
 ) -> serde_json::Value {
-    let device_key = crate::core::cloud_dpop::DeviceKeyStore::for_project(
-        origin,
-        &identity.canonical_name,
-        project_root,
-    )
-    .ok()
-    .and_then(|ks| ks.load().ok().flatten());
+    let device_key =
+        load_device_key_for_repo_or_routed(origin, identity, routed_repo, project_root);
     serde_json::json!({
         "schema_version": "decapod.cloud.session.v1",
         "repository": identity.canonical_name,
@@ -1551,9 +2197,9 @@ pub fn status_live(
                 "Run `decapod cloud login` to establish a session, then repeat live status.",
             )
         })?;
-    let (mut connector, discover_meta) =
-        CloudConnector::discover_with_metadata(&origin).map_err(transport_error)?;
-    connector = connector.with_device_gateway();
+    let (connector, discover_meta) = CloudConnector::discover_with_metadata(&origin)
+        .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+    let connector = attach_read_retry_budget(connector).with_device_gateway();
     let mut warnings = crate::core::propodus::warnings_from_cloud_metadata(&discover_meta);
     let selected =
         crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;
@@ -1571,31 +2217,43 @@ pub fn status_live(
             None,
             &mut req_meta,
         )
-        .map_err(transport_error)?;
+        .map_err(|error| {
+            transport_error_for_operation_with_metadata(
+                &error,
+                Some(&selected.canonical_name),
+                dactyl_db::OperationKind::Read,
+                Some(&req_meta),
+            )
+        })?;
     warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
         &req_meta,
     ));
-    let resources = response
-        .get("resource_limits")
-        .filter(|value| response["version"] == 1 && value.is_object())
-        .ok_or_else(|| {
+    if response["version"] != 1 {
+        return Err(diagnostic(
+            CloudAuthStatus::ProviderUnavailable,
+            "The service did not return a resource-limit summary.",
+            "Check the selected project's usage and spend cap in Cloud Admin.",
+        ));
+    }
+    let (resources, spend_cap_status, spend_cap_warning) =
+        crate::core::cloud_admin::parse_resource_limits_response(&response).map_err(|_| {
             diagnostic(
                 CloudAuthStatus::ProviderUnavailable,
                 "The service did not return a resource-limit summary.",
                 "Check the selected project's usage and spend cap in Cloud Admin.",
             )
         })?;
-    let mut result = local_status(project_root, identity, &origin, state);
-    result["resource_limits"] = resources.clone();
-    if let Some(spend_status) = resources
-        .pointer("/paid_overages/status")
-        .and_then(|v| v.as_str())
-    {
+    let mut result = local_status(
+        project_root,
+        identity,
+        Some(selected.canonical_name.as_str()),
+        &origin,
+        state,
+    );
+    result["resource_limits"] = resources;
+    if let Some(spend_status) = spend_cap_status {
         result["spend_cap_status"] = serde_json::json!(spend_status);
-        result["spend_cap_warning"] = serde_json::json!(matches!(
-            spend_status,
-            "warning" | "overage_cap_exhausted" | "exhausted" | "cap_reached"
-        ));
+        result["spend_cap_warning"] = serde_json::json!(spend_cap_warning);
     }
     if !warnings.is_empty() {
         result["warnings"] = serde_json::json!(warnings);
@@ -1621,22 +2279,14 @@ pub fn devices(
     let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
     let guard = store.lock(LOCK_TIMEOUT)?;
     let state = guard.state();
-    let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
-        &origin,
-        &identity.canonical_name,
-        project_root,
-    )?;
-    let local_device = key_store.inspect(&origin, &identity.canonical_name)?;
+    let cached_routed = guard.device_session_repository().ok().flatten();
     let mut devices_list = Vec::new();
-    if let Some(entry) = &local_device {
-        devices_list.push(serde_json::json!(entry));
-    }
     #[cfg_attr(not(feature = "supabase-cloud"), allow(unused_mut))]
     let mut server_readiness = "not_checked";
     #[cfg_attr(not(feature = "supabase-cloud"), allow(unused_mut))]
     let mut warnings: Vec<crate::core::propodus::CloudMetadataWarning> = Vec::new();
     #[cfg(feature = "supabase-cloud")]
-    if live {
+    let target_scope = if live {
         use dactyl_db::{AccountOperation, CloudConnector, CloudResponseMetadata};
 
         let session = state
@@ -1653,9 +2303,9 @@ pub fn devices(
                     "Run `decapod cloud login` to establish a session, then repeat `decapod cloud devices --live`.",
                 )
             })?;
-        let (mut connector, discover_meta) =
-            CloudConnector::discover_with_metadata(&origin).map_err(transport_error)?;
-        connector = connector.with_device_gateway();
+        let (connector, discover_meta) = CloudConnector::discover_with_metadata(&origin)
+            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+        let connector = attach_read_retry_budget(connector).with_device_gateway();
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &discover_meta,
         ));
@@ -1674,18 +2324,36 @@ pub fn devices(
                 None,
                 &mut req_meta,
             )
-            .map_err(transport_error)?;
+            .map_err(|error| {
+                transport_error_for_operation_with_metadata(
+                    &error,
+                    Some(&selected.canonical_name),
+                    dactyl_db::OperationKind::Read,
+                    Some(&req_meta),
+                )
+            })?;
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &req_meta,
         ));
         if response.get("backend_authorized").and_then(|v| v.as_bool()) == Some(true) {
             server_readiness = "checked";
         }
-    }
+        selected.canonical_name
+    } else {
+        cached_routed.unwrap_or_else(|| identity.canonical_name.clone())
+    };
     #[cfg(not(feature = "supabase-cloud"))]
-    if live {
-        let _ = state;
-        unreachable!("cloud origin is unavailable without the supabase-cloud feature");
+    let target_scope = {
+        if live {
+            let _ = state;
+            unreachable!("cloud origin is unavailable without the supabase-cloud feature");
+        }
+        cached_routed.unwrap_or_else(|| identity.canonical_name.clone())
+    };
+    let key_store =
+        crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, &target_scope, project_root)?;
+    if let Some(entry) = key_store.inspect(&origin, &target_scope)? {
+        devices_list.push(serde_json::json!(entry));
     }
     Ok(serde_json::json!({
         "schema_version": "decapod.cloud.devices.v1",
@@ -2258,10 +2926,159 @@ pub fn connect_control(
     identity: &RepositoryIdentity,
 ) -> Result<(dactyl_db::CloudConnector, RepositoryIdentity, String), DecapodError> {
     let contributor = uses_contributor_admission(project_root);
-    let (connector, mut guard, _) =
+    let (connector, mut guard, _, freshly_exchanged) =
         acquire_for_journey(project_root, identity, false, contributor)?;
     let state = guard.state().clone();
     let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
+    let control_connector = connector.clone().with_device_gateway();
+    let result = route_project(
+        &control_connector,
+        &guard,
+        &human_session.access_token,
+        identity,
+        contributor,
+    );
+    let routed = account_result(&mut guard, result)?;
+    let (active_connector, active_session, _effective_human) =
+        resolve_operational_session_with_mfa_refresh(
+            &connector,
+            &mut guard,
+            project_root,
+            identity,
+            &human_session,
+            &routed,
+            freshly_exchanged,
+        )?;
+    Ok((active_connector, routed, active_session.access_token))
+}
+
+/// Connect non-interactively to an already-authenticated Cloud session for
+/// authoritative read-only security evidence collection (`#2179`).
+///
+/// Unlike [`connect`] and [`connect_control`], this helper NEVER starts an
+/// interactive onboarding flow when no session is saved and NEVER opens or
+/// falls back to retained Local SQLite state.
+#[cfg(feature = "supabase-cloud")]
+pub(crate) fn connect_existing_read_only(
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+) -> Result<(dactyl_db::CloudConnector, StorageContext), DecapodError> {
+    let selected = selected_origin()?;
+    let probe_store = SessionStore::for_project(&selected, &identity.canonical_name, project_root)?;
+    let has_project_session = probe_store
+        .peek_state()
+        .ok()
+        .is_some_and(|st| st.phase != Phase::RestartRequired && st.session.is_some());
+    let has_origin_session = probe_store
+        .load_origin_session()
+        .ok()
+        .flatten()
+        .is_some_and(|s| s.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS));
+    if !has_project_session && !has_origin_session {
+        return Err(diagnostic(
+            CloudAuthStatus::Missing,
+            "No active Decapod Cloud session is available to read authoritative security evidence.",
+            "Sign in to Decapod Cloud (`decapod cloud login`) and rerun validation.",
+        ));
+    }
+
+    let (connector, _) = dactyl_db::CloudConnector::discover_with_metadata(&selected)
+        .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+    let mut connector = attach_read_retry_budget(connector);
+    if let Some(signer) = crate::core::cloud_dpop::active_request_proof_signer(
+        connector.origin(),
+        &identity.canonical_name,
+        project_root,
+    ) {
+        connector = connector.with_proof_signer(signer);
+    }
+    let store =
+        SessionStore::for_project(connector.origin(), &identity.canonical_name, project_root)?;
+    let mut guard = store.lock(LOCK_TIMEOUT)?;
+    let mut state = guard.state().clone();
+    if state.phase == Phase::RestartRequired {
+        return Err(restart_required());
+    }
+    if state.phase == Phase::Empty
+        && state.session.is_none()
+        && state.bootstrap.is_none()
+        && let Ok(Some(reused)) = store.load_origin_session()
+        && reused.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS)
+    {
+        state.session = Some(reused);
+        state.phase = Phase::Ready;
+        guard.replace(state.clone())?;
+    }
+    if state
+        .session
+        .as_ref()
+        .is_some_and(|s| s.expires_at <= now().saturating_add(REFRESH_LEAD_SECONDS))
+    {
+        let refresh = state.session.as_ref().and_then(|s| s.refresh_token.clone());
+        if let Some(refresh) = refresh {
+            let following_phase = if state.bootstrap.is_some() {
+                Phase::CheckingReadiness
+            } else {
+                Phase::Ready
+            };
+            state.phase = Phase::Refreshing;
+            guard.replace(state.clone())?;
+            let current_access_token = state
+                .session
+                .as_ref()
+                .map(|s| s.access_token.clone())
+                .unwrap_or_default();
+            let mut preserve_session_on_transient = false;
+            let refreshed = if crate::core::cloud_dpop::is_dpop_refresh_token(&refresh) {
+                refresh_device_session_with_connector(
+                    &connector,
+                    project_root,
+                    identity,
+                    &current_access_token,
+                    &refresh,
+                )
+                .map_err(|err| match err {
+                    DpopStepError::Dactyl(error) => {
+                        preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
+                        one_time_error(error, Some(&identity.canonical_name))
+                    }
+                    DpopStepError::Decapod(error) => error,
+                })
+            } else {
+                connector
+                    .refresh_session(&refresh)
+                    .map_err(|error| {
+                        preserve_session_on_transient = is_transient_unconsumed_auth_error(&error);
+                        one_time_error(error, Some(&identity.canonical_name))
+                    })
+                    .and_then(managed_session)
+            };
+            match refreshed {
+                Ok(session) => {
+                    state.session = Some(session);
+                    state.phase = following_phase;
+                    guard.replace(state.clone())?;
+                }
+                Err(error) => {
+                    if preserve_session_on_transient {
+                        state.phase = following_phase;
+                        guard.replace(state)?;
+                    } else {
+                        persist_restart(&mut guard, state)?;
+                    }
+                    return Err(error);
+                }
+            }
+        } else {
+            return Err(diagnostic(
+                CloudAuthStatus::Expired,
+                "The saved Decapod Cloud session expired without a refresh credential.",
+                RESTART,
+            ));
+        }
+    }
+    let human_session = state.session.as_ref().ok_or_else(restart_required)?.clone();
+    let contributor = uses_contributor_admission(project_root);
     let control_connector = connector.clone().with_device_gateway();
     let result = route_project(
         &control_connector,
@@ -2278,7 +3095,8 @@ pub fn connect_control(
         &human_session,
         &routed,
     )?;
-    Ok((active_connector, routed, active_session.access_token))
+    let storage_context = context(connector.origin(), &routed, &active_session)?;
+    Ok((active_connector, storage_context))
 }
 
 /// Perform challenge-response Ed25519 device key enrollment via `dactyl-db 0.19.0`
@@ -2430,8 +3248,9 @@ pub fn revoke(
                 && !all
                 && requested_device_id.is_none());
 
-        let (mut connector, discover_meta) =
-            dactyl_db::CloudConnector::discover_with_metadata(&origin).map_err(transport_error)?;
+        let (connector, discover_meta) = dactyl_db::CloudConnector::discover_with_metadata(&origin)
+            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
+        let mut connector = attach_read_retry_budget(connector);
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &discover_meta,
         ));
@@ -2663,6 +3482,25 @@ mod cloud_admin_client_tests {
             }
             other => panic!("expected ActionRequired invalid_request, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn admin_maintenance_for_uncertain_mutation_requires_readback() {
+        let err = DactylError::Adapter {
+            kind: AdapterErrorKind::Unavailable,
+            code: Some("maintenance".into()),
+            message: "remote post-send failure (commit outcome uncertain): fixture operation"
+                .into(),
+        };
+        let result = admin_transport_error(err, None, true, false, None);
+        let DecapodError::CloudAuth(diagnostic) = result else {
+            panic!("expected a structured Cloud diagnostic");
+        };
+        assert_eq!(
+            diagnostic.effective_failure_class(),
+            CloudFailureClass::UnknownMutationOutcome
+        );
+        assert_eq!(diagnostic.readback_required, Some(true));
     }
 
     #[test]
@@ -2931,5 +3769,77 @@ mod cloud_admin_client_tests {
             }
             other => panic!("expected RepositoryDenied, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn billing_error_codes_map_to_explicit_diagnostics_instead_of_repository_denied() {
+        let overage =
+            diagnostic_for_status_code("overage_not_enabled", Some("DecapodLabs/decapod"))
+                .expect("overage_not_enabled diagnostic");
+        assert_eq!(overage.status, CloudAuthStatus::QuotaExceeded);
+        assert_eq!(overage.error_code_str(), Some("overage_not_enabled"));
+        assert_ne!(overage.status, CloudAuthStatus::RepositoryDenied);
+
+        let disabled =
+            diagnostic_for_status_code("paid_overages_disabled", Some("DecapodLabs/decapod"))
+                .expect("paid_overages_disabled diagnostic");
+        assert_eq!(disabled.status, CloudAuthStatus::ProviderUnavailable);
+        assert_eq!(disabled.error_code_str(), Some("paid_overages_disabled"));
+        assert_ne!(disabled.status, CloudAuthStatus::RepositoryDenied);
+
+        let pending = diagnostic_for_status_code("payment_pending", Some("DecapodLabs/decapod"))
+            .expect("payment_pending diagnostic");
+        assert_eq!(pending.status, CloudAuthStatus::PendingFulfillment);
+        assert_eq!(pending.error_code_str(), Some("payment_pending"));
+        assert_ne!(pending.status, CloudAuthStatus::RepositoryDenied);
+
+        let binding =
+            diagnostic_for_status_code("billing_binding_required", Some("DecapodLabs/decapod"))
+                .expect("billing_binding_required diagnostic");
+        assert_eq!(binding.status, CloudAuthStatus::ActionRequired);
+        assert_eq!(binding.error_code_str(), Some("billing_binding_required"));
+        assert_eq!(
+            binding.enrollment_url.as_deref(),
+            Some("https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod")
+        );
+        assert_ne!(binding.status, CloudAuthStatus::RepositoryDenied);
+
+        let live_sale =
+            diagnostic_for_status_code("live_sale_disabled", Some("DecapodLabs/decapod"))
+                .expect("live_sale_disabled diagnostic");
+        assert_eq!(live_sale.status, CloudAuthStatus::ProviderUnavailable);
+        assert_eq!(live_sale.error_code_str(), Some("live_sale_disabled"));
+
+        // Verify Authorization transport errors carrying these codes do NOT fall through
+        // to generic RepositoryDenied.
+        for (code, expected_status) in [
+            ("overage_not_enabled", CloudAuthStatus::QuotaExceeded),
+            (
+                "paid_overages_disabled",
+                CloudAuthStatus::ProviderUnavailable,
+            ),
+            ("payment_pending", CloudAuthStatus::PendingFulfillment),
+            ("billing_binding_required", CloudAuthStatus::ActionRequired),
+        ] {
+            let err = DactylError::Adapter {
+                kind: AdapterErrorKind::Authorization,
+                code: Some(code.into()),
+                message: code.into(),
+            };
+            match transport_error_for_repository(err, Some("DecapodLabs/decapod")) {
+                DecapodError::CloudAuth(diag) => {
+                    assert_eq!(diag.status, expected_status, "wrong status for `{code}`");
+                    assert_eq!(diag.error_code_str(), Some(code), "wrong code for `{code}`");
+                }
+                other => panic!("expected CloudAuth for `{code}`, got {other:?}"),
+            }
+        }
+
+        assert_eq!(
+            signup_enrollment_url(Some("DecapodLabs/decapod")),
+            "https://decapodlabs.ai/signup/?repo=DecapodLabs%2Fdecapod"
+        );
+        assert_eq!(signup_enrollment_url(None), CLOUD_SIGNUP_URL);
+        assert_eq!(signup_enrollment_url(Some("../bad")), CLOUD_SIGNUP_URL);
     }
 }

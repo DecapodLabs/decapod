@@ -116,7 +116,10 @@ mod supported {
         fn new() -> Self {
             let compiled = compiled_fixture();
             let repo = tempfile::tempdir().unwrap();
-            let scratch = tempfile::tempdir().unwrap();
+            let canonical_temp = std::env::temp_dir()
+                .canonicalize()
+                .expect("canonical system temporary directory");
+            let scratch = tempfile::tempdir_in(&canonical_temp).unwrap();
             for (name, content) in [
                 ("config", "policy"),
                 ("workflow", "source definition"),
@@ -128,7 +131,7 @@ mod supported {
             git(repo.path(), &["add", "."]);
             git(repo.path(), &["commit", "-m", "base fixture"]);
             git(repo.path(), &["checkout", "-b", "work"]);
-            let owned = tempfile::tempdir().unwrap();
+            let owned = tempfile::tempdir_in(&canonical_temp).unwrap();
             let checkout = owned.path().join("checkout");
             git(
                 owned.path(),
@@ -940,6 +943,74 @@ mod supported {
         )
         .unwrap();
         decapod::core::native_proof::snapshot::SnapshotReview::frozen(&identity, Default::default())
+    }
+
+    #[test]
+    fn preparer_allows_peer_ref_updates_and_rejects_captured_ref_updates() {
+        use decapod::core::native_proof::snapshot::prepare_snapshot;
+
+        for (reference, expected_error) in [
+            ("refs/remotes/origin/peer", None),
+            ("refs/tags/fixture", Some("source tag inventory changed")),
+            (
+                "refs/heads/master",
+                Some("independently frozen snapshot review"),
+            ),
+        ] {
+            let f = Fixture::new();
+            git(f.repo.path(), &["update-ref", reference, "HEAD"]);
+            // Keep the real bundle and copy operations active long enough for
+            // a second Git process to update the ref after capture begins.
+            fs::write(
+                f.repo.path().join("corpus.json"),
+                vec![b'a'; 4 * 1024 * 1024],
+            )
+            .unwrap();
+            git(f.repo.path(), &["add", "corpus.json"]);
+            git(
+                f.repo.path(),
+                &["commit", "-m", "add snapshot fixture corpus"],
+            );
+            let review = freeze(&f);
+            let source = f.repo.path().to_path_buf();
+            let scratch = f.scratch.path().to_path_buf();
+            let update = std::thread::spawn(move || {
+                let deadline = Instant::now() + Duration::from_secs(15);
+                while Instant::now() < deadline {
+                    if fs::read_dir(&scratch).unwrap().flatten().any(|entry| {
+                        entry
+                            .file_name()
+                            .to_string_lossy()
+                            .starts_with("native-snapshot-")
+                    }) {
+                        git(&source, &["update-ref", reference, "HEAD"]);
+                        return;
+                    }
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+                panic!("native snapshot did not begin before the fixture deadline");
+            });
+            let prepared = prepare_snapshot(
+                &f.inputs,
+                &review,
+                snapshot_limits(),
+                f.scratch.path(),
+                &Cancellation::default(),
+            );
+            update.join().unwrap();
+            if let Some(expected_error) = expected_error {
+                let error = prepared.unwrap_err().to_string();
+                assert!(error.contains(expected_error), "{reference}: {error}");
+            } else {
+                let snapshot = prepared.unwrap();
+                assert_eq!(
+                    fs::metadata(snapshot.root().join("corpus.json"))
+                        .unwrap()
+                        .len(),
+                    4 * 1024 * 1024
+                );
+            }
+        }
     }
 
     #[test]

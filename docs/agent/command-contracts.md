@@ -35,7 +35,8 @@ observations, and requires explicit promotion before any `GovernedChange`.
 
 ### Decapod Cloud Onboarding & Administration (`decapod cloud ...` / `cloud.*` RPC)
 
-- **Control-plane surface:** `decapod cloud {orgs,members,invites,identity,billing,admins,recovery,policies,upgrades}` plus `decapod cloud project enroll` and matching JSON RPC ops (`cloud.orgs`, `cloud.members`, `cloud.invites`, `cloud.identity`, `cloud.billing`, `cloud.enroll`, `cloud.admins`, `cloud.recovery`, `cloud.policies`, `cloud.upgrades`) route through Dactyl's `AccountOperation::{Register, Status, Manage, Portal, RepositoryEnroll, ResourceLimits, OrgAdmins, OrgRecovery, PolicyTemplates, OrgUpgrades}`. Operational data stays in the selected Cloud service.
+- **Control-plane surface:** `decapod cloud {orgs,members,invites,identity,billing,admins,recovery,policies,upgrades}` plus `decapod cloud project enroll`, `decapod cloud projection {publish,status,recover,readback}` (`#2405`), and matching JSON RPC ops (`cloud.orgs`, `cloud.members`, `cloud.invites`, `cloud.identity`, `cloud.billing`, `cloud.enroll`, `cloud.admins`, `cloud.recovery`, `cloud.policies`, `cloud.upgrades`, `cloud.projection.{publish,status,recover,readback}`) route through Dactyl's authenticated transport. Operational data stays in the selected Cloud service.
+- **Revision-bound observation publication (#2405):** Repositories opting in via `[repo.observation_publication]` under `backend = "cloud"` publish opaque, bounded (`<= 256 KiB` per unit) schema-versioned observations via `decapod cloud projection publish --stdin|--file|--rev` (with `--dry-run`, `--operation-id`, `--scope`), inspect durable revision-bound obligation status via `decapod cloud projection status`, chronologically recover pending/failed/unknown obligations via `decapod cloud projection recover`, and perform independent readback via `decapod cloud projection readback`. Explicit `backend = "local"` repositories refuse hosted observation publication with zero network egress (`OBSERVATION_LOCAL_BACKEND_DENIED`); Cloud mode never silently falls back to local SQLite and never fabricates verified readback when a service readback RPC is unsupported (`readback_status = unsupported_by_service`). Workspace retirement (`workspace gc`) preserves unique unrecovered observation evidence if the merged commit is not yet published or present in accepted Git history.
 - **Repository contributor access:** A Cloud-configured checkout uses its Git remote for repository routing. Dactyl forwards the contributor authentication purpose. Propodus verifies the GitHub identity and activates the existing repository grant. The agent resumes the originating action after authorization.
 - **DPoP device gateway & container signer:** Operational cloud reads/writes/control RPCs auto-enroll Ed25519 device keys, retry `use_dpop_nonce` challenges, cache repository-scoped `dpc_at_`/`dpc_rt_` sidecar sessions, and route through `/functions/v1/decapod-onboarding/cloud-{query,batch,control}` with RFC 9449 DPoP proofs (or host container signer Unix socket), while human-bearer admin operations remain strictly bearer-authenticated without DPoP downgrade.
 - **Orthogonal roles & zero-seat invites (#215):** `orgs` and `admins` explicitly surface `admin` vs `paid_repo_seat_assigned` and `paid_repo_count`; `invites create` / `accept` state explicitly that workspace membership grants zero paid repository seats until an admin assigns a seat via `cloud members assign`.
@@ -325,7 +326,13 @@ always stops at a decision gate; Decapod never force-pushes silently.
 
 ### Operation: `AgentInit`
 ### Operation: `WorkspaceStatus`
+### Operation: `TodoClaim`
+### Operation: `TodoAdd`
+### Operation: `TodoDone`
+### Operation: `TodoList`
 ### Operation: `WorkspaceEnsure`
+### Operation: `WorkspaceAttach`
+### Operation: `WorkspaceDetach`
 ### Operation: `WorkspacePublish`
 ### Operation: `ContextResolve`
 ### Operation: `ContextCapsuleQuery`
@@ -340,6 +347,10 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `PolicyGrantExplain`
 ### Operation: `RecoveryPlan`
 ### Operation: `CounterexampleEvaluate`
+### Operation: `VerifyLaneCapabilities`
+### Operation: `VerifyLaneRun`
+### Operation: `VerifyLaneInspect`
+### Operation: `VerifyLaneReplay`
 ### Operation: `ActionAdmit`
 ### Operation: `ActionExecuteConfined`
 ### Operation: `ActionReconcile`
@@ -351,6 +362,8 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `AgentRegistryQuery`
 ### Operation: `SchemaGet`
 ### Operation: `StorageInventory`
+### Operation: `HealthInspect`
+### Operation: `HealthList`
 ### Operation: `StorageCompact`
 ### Operation: `DatabaseCapabilities`
 ### Operation: `DatabaseMaintainInspect`
@@ -635,6 +648,10 @@ which requires the prior journal to be archived in Git (`SCOPE_RECONCILIATION_AR
 rejects ambiguous task or scope matches (`SCOPE_RECONCILIATION_AMBIGUOUS`), preserves
 original intent, custody events, checks, and checkpoints, resets plan approval to `DRAFT`,
 and is idempotent once canonical.
+
+- `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`: Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034). Defaults to dry-run unless `--apply` is specified. Verifies merge ancestry/patch-equivalence or authenticated PR merge evidence, Cloud custody resolution (fail-closed when unresolved/offline), directory identity `(dev, ino, birth/xattr)` under flock, and full uniqueness preservation (dirty state, hidden index flags `ls-files -v`, submodules, stashes, extra local refs/tags, reflog-only unique commits, ignored non-reproducible assets). `--force` never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work.
+- `decapod workspace storage [--json]`: Reports physical byte accounting (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, never following symlinks), apparent vs physical vs shared/COW bytes, storage amplification ratio, and #2035 category attribution (`git_packs`, `tracked_checkout`, `reproducible_build_outputs`, `ignored_nonreproducible`, `model_assets`, `evidence`, `decapod_state`, `shared_caches`, `container_runtime`).
+- RPC ops `workspace.gc` and `workspace.storage` expose the same contracts structurally.
 
 ## `decapod todo journal reconcile-legacy`
 

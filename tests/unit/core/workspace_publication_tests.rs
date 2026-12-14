@@ -1685,9 +1685,21 @@ fn provider_material_fixture() -> TempDir {
     );
     crate::core::governance_document::begin_pr(dir.path(), "provider-material", "master").unwrap();
     let _ = current_receipt_fixture(dir.path());
+    write(
+        dir.path(),
+        plan_governance::OPERATIONAL_REVIEW_SPEC,
+        "# Operations\nBuildkite preflight proof enabled.\n",
+    );
     write(dir.path(), "api/contract.rs", "pub fn contract() {}\n");
     git(dir.path(), &["add", "."]);
     review_all(dir.path());
+    plan_governance::review_spec(
+        dir.path(),
+        plan_governance::OPERATIONAL_REVIEW_SPEC,
+        plan_governance::SpecReviewDisposition::Updated,
+        "Documented Buildkite preflight configuration in OPERATIONS.md",
+    )
+    .unwrap();
     git(dir.path(), &["add", "."]);
     crate::core::governance_document::checkpoint(
         dir.path(),

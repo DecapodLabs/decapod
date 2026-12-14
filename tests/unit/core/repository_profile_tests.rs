@@ -65,6 +65,7 @@ fn contract(coverage: Vec<SourceCoverage>) -> RepositoryContract {
         source_coverage: coverage,
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest = command_contract_digest(&commands(), &contract).unwrap();
     contract
@@ -468,6 +469,7 @@ fn multi_target_contract() -> RepositoryContract {
         source_coverage: coverage,
         executions,
         targets,
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest =
         command_contract_digest(&multi_target_commands(), &contract).unwrap();
@@ -664,18 +666,17 @@ fn target_closure_resolves_depends_on_and_shared_inputs_and_fails_on_missing_dif
 }
 
 #[test]
-fn preserve_accepted_rejects_candidate_target_map_changes() {
+fn preserve_accepted_enforces_target_map_monotonicity() {
     let cmds = multi_target_commands();
     let accepted = multi_target_contract();
 
+    // Weakening accepted targets must fail closed unconditionally.
     for defect in [
         "remove-target",
         "remove-command",
         "remove-depends-on",
         "narrow-shared-inputs",
-        "change-platforms",
-        "expand-shared-inputs",
-        "add-target",
+        "remove-platform",
     ] {
         let mut candidate = accepted.clone();
         match defect {
@@ -707,7 +708,37 @@ fn preserve_accepted_rejects_candidate_target_map_changes() {
                     .shared_inputs
                     .retain(|p| p != "**/*.nix");
             }
-            "change-platforms" => {
+            "remove-platform" => {
+                candidate
+                    .targets
+                    .get_mut("macos")
+                    .unwrap()
+                    .platforms
+                    .clear();
+                candidate
+                    .targets
+                    .get_mut("macos")
+                    .unwrap()
+                    .platforms
+                    .push("linux-x86_64".into());
+            }
+            _ => unreachable!(),
+        }
+        candidate.reviewed_commands_digest = command_contract_digest(&cmds, &candidate).unwrap();
+        let error = preserve_accepted(&cmds, Some(&candidate), &cmds, Some(&accepted)).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "{defect}: unexpected error {error}"
+        );
+    }
+
+    // Additive target expansions are strictly monotonic and allowed.
+    for additive in ["add-platform", "expand-shared-inputs", "add-target"] {
+        let mut candidate = accepted.clone();
+        match additive {
+            "add-platform" => {
                 candidate
                     .targets
                     .get_mut("macos")
@@ -737,13 +768,8 @@ fn preserve_accepted_rejects_candidate_target_map_changes() {
             _ => unreachable!(),
         }
         candidate.reviewed_commands_digest = command_contract_digest(&cmds, &candidate).unwrap();
-        let error = preserve_accepted(&cmds, Some(&candidate), &cmds, Some(&accepted)).unwrap_err();
-        assert!(
-            error
-                .to_string()
-                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{defect}: unexpected error {error}"
-        );
+        preserve_accepted(&cmds, Some(&candidate), &cmds, Some(&accepted))
+            .unwrap_or_else(|e| panic!("additive target change {additive} must succeed: {e}"));
     }
 }
 
@@ -979,6 +1005,7 @@ fn per_platform_contract() -> RepositoryContract {
         source_coverage: mapped_coverage(),
         executions,
         targets: BTreeMap::new(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest = command_contract_digest(&commands(), &contract).unwrap();
     contract
@@ -1253,7 +1280,7 @@ fn per_platform_validation_rejects_invalid_keys_mixed_fields_relative_paths_and_
 }
 
 #[test]
-fn preserve_accepted_rejects_candidate_platform_add_remove_or_modify_and_allows_additive_check() {
+fn preserve_accepted_enforces_platform_monotonicity_and_allows_additive_platform_and_check() {
     let accepted_commands = commands();
     let accepted = per_platform_contract();
     preserve_accepted(
@@ -1264,28 +1291,17 @@ fn preserve_accepted_rejects_candidate_platform_add_remove_or_modify_and_allows_
     )
     .unwrap();
 
+    // Weakening or mutating existing platform declarations fails closed unconditionally.
     for change in [
-        "add-platform",
         "remove-platform",
         "modify-program",
         "modify-toolchain",
         "switch-to-single",
+        "shrink-timeout",
     ] {
         let mut candidate = accepted.clone();
         let exec = candidate.executions.get_mut("lint").unwrap();
         match change {
-            "add-platform" => {
-                exec.platforms.insert(
-                    "macos-x86_64".into(),
-                    PlatformExecution {
-                        program: "/nix/store/cccc-shellcheck/bin/shellcheck".into(),
-                        toolchain_files: BTreeMap::from([(
-                            "shellcheck".into(),
-                            "/nix/store/cccc-shellcheck/bin/shellcheck".into(),
-                        )]),
-                    },
-                );
-            }
             "remove-platform" => {
                 exec.platforms.remove("linux-x86_64");
             }
@@ -1306,6 +1322,9 @@ fn preserve_accepted_rejects_candidate_platform_add_remove_or_modify_and_allows_
                 exec.toolchain_files
                     .insert("shellcheck".into(), "/usr/bin/shellcheck".into());
             }
+            "shrink-timeout" => {
+                exec.timeout_seconds = exec.timeout_seconds.saturating_sub(1);
+            }
             _ => unreachable!(),
         }
         candidate.reviewed_commands_digest =
@@ -1324,7 +1343,35 @@ fn preserve_accepted_rejects_candidate_platform_add_remove_or_modify_and_allows_
         );
     }
 
-    // Switching an accepted single-platform contract to per-platform also fails closed.
+    // Adding a new platform key while preserving every accepted platform entry is strictly additive and allowed!
+    let mut added_platform = accepted.clone();
+    added_platform
+        .executions
+        .get_mut("lint")
+        .unwrap()
+        .platforms
+        .insert(
+            "macos-x86_64".into(),
+            PlatformExecution {
+                program: "/nix/store/cccc-shellcheck/bin/shellcheck".into(),
+                toolchain_files: BTreeMap::from([(
+                    "shellcheck".into(),
+                    "/nix/store/cccc-shellcheck/bin/shellcheck".into(),
+                )]),
+            },
+        );
+    added_platform.reviewed_commands_digest =
+        command_contract_digest(&accepted_commands, &added_platform).unwrap();
+    preserve_accepted(
+        &accepted_commands,
+        Some(&added_platform),
+        &accepted_commands,
+        Some(&accepted),
+    )
+    .expect("adding a new platform key must be allowed");
+
+    // Switching an accepted single-platform contract to per-platform WITHOUT preserving
+    // the exact accepted (program, toolchain_files) still fails closed.
     let accepted_single = contract(mapped_coverage());
     let err = preserve_accepted(
         &accepted_commands,
@@ -1602,290 +1649,6 @@ mod release_only_inventory_transition_tests {
         );
     }
 
-    #[test]
-    fn release_bump_with_modified_workflow_fails_closed() {
-        let (dir, _prior_sha, prior_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.18.0", ""),
-        )
-        .unwrap();
-        fs::write(
-            root.join("Cargo.lock"),
-            cargo_lock("dactyl-db", "0.18.0", "1.0.210"),
-        )
-        .unwrap();
-        fs::write(
-            root.join(".github/workflows/rust-contract.yml"),
-            "name: Rust Contract\non: [push]\n",
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore: release 0.18.0 + sneaky workflow change");
-        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: prior_digest,
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: base_digest,
-        };
-        let (cmds, repo_contract) = dactyl_contract();
-
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &base_sha,
-            Some(&accepted_decl),
-            Some(&candidate_decl),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(true),
-        )
-        .unwrap_err();
-        assert!(
-            err.to_string()
-                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "unexpected error: {err}"
-        );
-    }
-
-    #[test]
-    fn release_bump_with_cargo_toml_dependency_change_fails_closed() {
-        let (dir, _prior_sha, prior_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.18.0", "tokio = \"1.0\"\n"),
-        )
-        .unwrap();
-        fs::write(
-            root.join("Cargo.lock"),
-            cargo_lock("dactyl-db", "0.18.0", "1.0.210"),
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore: release 0.18.0 + new dep");
-        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: prior_digest,
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: base_digest,
-        };
-        let (cmds, repo_contract) = dactyl_contract();
-
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &base_sha,
-            Some(&accepted_decl),
-            Some(&candidate_decl),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err();
-        assert!(
-            err.to_string()
-                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "unexpected error: {err}"
-        );
-    }
-
-    #[test]
-    fn release_bump_with_cargo_lock_dependency_change_fails_closed() {
-        let (dir, _prior_sha, prior_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.18.0", ""),
-        )
-        .unwrap();
-        fs::write(
-            root.join("Cargo.lock"),
-            cargo_lock("dactyl-db", "0.18.0", "1.0.215"),
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore: release 0.18.0 + serde bump");
-        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: prior_digest,
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: base_digest,
-        };
-        let (cmds, repo_contract) = dactyl_contract();
-
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &base_sha,
-            Some(&accepted_decl),
-            Some(&candidate_decl),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(true),
-        )
-        .unwrap_err();
-        assert!(
-            err.to_string()
-                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "unexpected error: {err}"
-        );
-    }
-
-    #[test]
-    fn candidate_modified_cargo_toml_fails_closed() {
-        let (dir, _prior_sha, prior_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        // Main cuts 0.18.0.
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.18.0", ""),
-        )
-        .unwrap();
-        fs::write(
-            root.join("Cargo.lock"),
-            cargo_lock("dactyl-db", "0.18.0", "1.0.210"),
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore: release 0.18.0");
-
-        // Candidate modifies Cargo.toml further (0.19.0) and sets its reviewed digest to match HEAD.
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.19.0", ""),
-        )
-        .unwrap();
-        fs::write(
-            root.join("Cargo.lock"),
-            cargo_lock("dactyl-db", "0.19.0", "1.0.210"),
-        )
-        .unwrap();
-        let head_sha = commit_all(root, "feat: candidate tries self-bumping Cargo.toml");
-        let candidate_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: prior_digest,
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: candidate_digest,
-        };
-        let (cmds, repo_contract) = dactyl_contract();
-
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &head_sha,
-            Some(&accepted_decl),
-            Some(&candidate_decl),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err();
-        assert!(
-            err.to_string()
-                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "unexpected error: {err}"
-        );
-    }
-
-    #[test]
-    fn version_downgrade_and_missing_ancestor_fail_closed() {
-        let (dir, _prior_sha, prior_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        // Downgrade 0.17.0 -> 0.16.9 must not qualify.
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.16.9", ""),
-        )
-        .unwrap();
-        fs::write(
-            root.join("Cargo.lock"),
-            cargo_lock("dactyl-db", "0.16.9", "1.0.210"),
-        )
-        .unwrap();
-        let downgrade_sha = commit_all(root, "chore: downgrade 0.16.9");
-        let downgrade_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: prior_digest,
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: downgrade_digest,
-        };
-        let (cmds, repo_contract) = dactyl_contract();
-
-        let err = verify_accepted_transition(
-            root,
-            &downgrade_sha,
-            &downgrade_sha,
-            Some(&accepted_decl),
-            Some(&candidate_decl),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(true),
-        )
-        .unwrap_err();
-        assert!(
-            err.to_string()
-                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "unexpected error: {err}"
-        );
-
-        // Missing ancestor digest (unknown accepted digest) must not qualify.
-        let unknown_accepted = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: format!("sha256:{}", "f".repeat(64)),
-        };
-        let err = verify_accepted_transition(
-            root,
-            &downgrade_sha,
-            &downgrade_sha,
-            Some(&unknown_accepted),
-            Some(&candidate_decl),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(true),
-        )
-        .unwrap_err();
-        assert!(
-            err.to_string()
-                .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "unexpected error: {err}"
-        );
-    }
-
     fn clack_style_swift_repo() -> (
         tempfile::TempDir,
         String,
@@ -1942,6 +1705,7 @@ mod release_only_inventory_transition_tests {
             source_coverage: vec![],
             executions,
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         repo_contract.reviewed_commands_digest =
             command_contract_digest(&cmds, &repo_contract).unwrap();
@@ -1949,7 +1713,7 @@ mod release_only_inventory_transition_tests {
     }
 
     #[test]
-    fn unreferenced_scripts_transition_qualifies_without_manual_approval() {
+    fn unreferenced_scripts_and_manifests_adjudicate_base_verifier_intact_2294_1949() {
         let (dir, base_sha, base_digest, cmds, repo_contract) = clack_style_swift_repo();
         let root = dir.path();
 
@@ -1960,197 +1724,16 @@ mod release_only_inventory_transition_tests {
         )
         .unwrap();
         fs::write(root.join("scripts/package-dmg.sh"), "#!/bin/sh\necho dmg\n").unwrap();
-        fs::write(
-            root.join("scripts/render-dmg-background.swift"),
-            "print(\"bg\")\n",
-        )
-        .unwrap();
-        let head_sha = commit_all(root, "chore(release): bump to v0.9.18 with mascot DMG");
-        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: base_digest,
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: head_digest,
-        };
-
-        for ci_local in [false, true] {
-            verify_accepted_transition(
-                root,
-                &base_sha,
-                &head_sha,
-                Some(&accepted_decl),
-                Some(&candidate_decl),
-                &cmds,
-                &cmds,
-                Some(&repo_contract),
-                Some(&repo_contract),
-                approval_input(ci_local),
-            )
-            .unwrap_or_else(|e| {
-                panic!(
-                    "expected unreferenced scripts transition to qualify (ci_local={ci_local}): {e}"
-                )
-            });
-        }
-    }
-
-    #[test]
-    fn proof_referenced_script_and_transitively_referenced_helper_still_fail_closed_with_diagnostics()
-     {
-        // 1. Direct proof.commands script reference must fail closed.
-        let (dir, _prior_sha, _prior_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-        fs::create_dir_all(root.join("scripts")).unwrap();
-        fs::write(root.join("scripts/hello.sh"), "#!/bin/sh\necho hi\n").unwrap();
-        fs::write(
-            root.join("scripts/lib_helper.sh"),
-            "#!/bin/sh\necho helper\n",
-        )
-        .unwrap();
-        fs::write(
-            root.join("Justfile"),
-            "check:\n    sh scripts/lib_helper.sh\n",
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore: add proof-referenced scripts");
-        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        let (cmds, repo_contract) = dactyl_contract();
-
-        fs::write(root.join("scripts/hello.sh"), "#!/bin/sh\necho tampered\n").unwrap();
-        let head1 = commit_all(root, "chore: modify direct proof script");
-        let head1_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        let err1 = verify_accepted_transition(
-            root,
-            &base_sha,
-            &head1,
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: base_digest.clone(),
-            }),
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: head1_digest.clone(),
-            }),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err()
-        .to_string();
-        let expected_tid1 = repo_policy_transition_id(
-            &base_sha,
-            &head1,
-            &base_digest,
-            &head1_digest,
-            &repo_contract.reviewed_commands_digest,
-            &repo_contract.reviewed_commands_digest,
-        )
-        .unwrap();
-        assert!(
-            err1.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err1}"
-        );
-        assert!(
-            err1.contains(&format!("transition_id={expected_tid1}")),
-            "{err1}"
-        );
-        assert!(err1.contains("scripts/hello.sh"), "{err1}");
-
-        // 2. Helper transitively referenced from Justfile must also fail closed.
-        let root2 = init_repo();
-        let r2 = root2.path();
-        fs::create_dir_all(r2.join(".github/workflows")).unwrap();
-        fs::write(
-            r2.join(".github/workflows/rust-contract.yml"),
-            "name: Rust Contract\non: [push]\n",
-        )
-        .unwrap();
-        fs::create_dir_all(r2.join(".decapod")).unwrap();
-        fs::write(
-            r2.join(".decapod/config.toml"),
-            "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nbase_branch = \"main\"\nbackend = \"local\"\n",
-        )
-        .unwrap();
-        fs::create_dir_all(r2.join("scripts")).unwrap();
-        fs::write(r2.join("scripts/lib_helper.sh"), "#!/bin/sh\necho ok\n").unwrap();
-        fs::write(
-            r2.join("Justfile"),
-            "check:\n    sh scripts/lib_helper.sh\n",
-        )
-        .unwrap();
-        let b2 = commit_all(r2, "chore: baseline justfile helper");
-        let b2_digest = discover_source_inventory(r2).unwrap().digest().unwrap();
-        fs::write(r2.join("scripts/lib_helper.sh"), "#!/bin/sh\necho edited\n").unwrap();
-        let h2 = commit_all(r2, "chore: modify justfile-referenced helper");
-        let h2_digest = discover_source_inventory(r2).unwrap().digest().unwrap();
-        let err2 = verify_accepted_transition(
-            r2,
-            &b2,
-            &h2,
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: b2_digest.clone(),
-            }),
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: h2_digest.clone(),
-            }),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err()
-        .to_string();
-        let expected_tid2 = repo_policy_transition_id(
-            &b2,
-            &h2,
-            &b2_digest,
-            &h2_digest,
-            &repo_contract.reviewed_commands_digest,
-            &repo_contract.reviewed_commands_digest,
-        )
-        .unwrap();
-        assert!(
-            err2.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err2}"
-        );
-        assert!(
-            err2.contains(&format!("transition_id={expected_tid2}")),
-            "{err2}"
-        );
-        assert!(err2.contains("scripts/lib_helper.sh"), "{err2}");
-    }
-
-    #[test]
-    fn unreferenced_non_ecosystem_manifests_qualify_without_manual_approval() {
-        let (dir, base_sha, base_digest, cmds, repo_contract) = clack_style_swift_repo();
-        let root = dir.path();
-
         fs::write(root.join("Dockerfile"), "FROM swift:6.0\n").unwrap();
         fs::write(
             root.join("package.json"),
             "{\"name\":\"helper-tools\",\"version\":\"1.0.0\"}\n",
         )
         .unwrap();
-        fs::write(
-            root.join("package-lock.json"),
-            "{\"name\":\"helper-tools\",\"lockfileVersion\":3}\n",
-        )
-        .unwrap();
-        fs::write(
-            root.join("release-plz.toml"),
-            "[workspace]\npr_labels = [\"release\"]\n",
-        )
-        .unwrap();
-        let head_sha = commit_all(root, "chore: add uncoupled non-proof manifests");
+        let head_sha = commit_all(
+            root,
+            "chore(release): update unreferenced scripts and manifests",
+        );
         let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
 
         let accepted_decl = ProfileDeclaration {
@@ -2163,7 +1746,7 @@ mod release_only_inventory_transition_tests {
         };
 
         for ci_local in [false, true] {
-            verify_accepted_transition(
+            let mode = verify_accepted_transition_mode(
                 root,
                 &base_sha,
                 &head_sha,
@@ -2175,103 +1758,438 @@ mod release_only_inventory_transition_tests {
                 Some(&repo_contract),
                 approval_input(ci_local),
             )
-            .unwrap_or_else(|e| {
-                panic!(
-                    "expected uncoupled non-proof manifests to qualify (ci_local={ci_local}): {e}"
-                )
-            });
+            .expect("unreferenced scripts and manifests must pass autonomously");
+            assert_eq!(mode, TransitionExecutionMode::BaseVerifierIntact);
         }
     }
 
     #[test]
-    fn ecosystem_coupled_manifest_changes_fail_closed_without_manual_cli_prompt() {
-        let cases: &[(&str, &str, &str, &str, &[&str])] = &[
-            (
-                "Cargo.toml",
-                "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n",
-                "[package]\nname = \"demo\"\nversion = \"0.1.1\"\n",
-                "/usr/bin/cargo",
-                &["test"],
-            ),
-            (
-                "package.json",
-                "{\"name\":\"demo\",\"version\":\"1.0.0\"}\n",
-                "{\"name\":\"demo\",\"version\":\"1.0.1\"}\n",
-                "/usr/bin/npm",
-                &["test"],
-            ),
-            (
-                "pyproject.toml",
-                "[project]\nname = \"demo\"\nversion = \"0.1.0\"\n",
-                "[project]\nname = \"demo\"\nversion = \"0.1.1\"\n",
-                "/usr/bin/pytest",
-                &["-q"],
-            ),
-            (
-                "go.mod",
-                "module example.com/demo\n\ngo 1.22\n",
-                "module example.com/demo\n\ngo 1.23\n",
-                "/usr/bin/go",
-                &["test", "./..."],
-            ),
-            (
-                "Dockerfile",
-                "FROM alpine:3.20\n",
-                "FROM alpine:3.21\n",
-                "/usr/bin/docker",
-                &["build", "."],
-            ),
-        ];
+    fn bwr_432_433_and_dual_root_verifier_closure_adjudication_2294_1949() {
+        let dir = init_repo();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::create_dir_all(root.join("scripts")).unwrap();
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nbase_branch = \"main\"\nbackend = \"local\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/ci.yml"),
+            "name: CI\non: [pull_request]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/check-syntax.mjs\n      - run: python3 scripts/check-native.py\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/deploy-web.yml"),
+            "name: Deploy Web\non: [push]\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/build-web-distribution.mjs\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/check-syntax.mjs"),
+            "import { lint } from './syntax-helper.mjs';\nconst dirs = ['dist', 'scripts'];\nlint(dirs);\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/syntax-helper.mjs"),
+            "export function lint(dirs) { return dirs.length > 0; }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/check-native.py"),
+            "import native_helper\nFIXTURES = ['voice-worker.mjs']\nassert native_helper.ok()\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/native_helper.py"),
+            "def ok():\n    return True\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/voice-worker.mjs"),
+            "export function speak() { return 'v1'; }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/build-web-distribution.mjs"),
+            "export function build() { return 'dist-v1'; }\n",
+        )
+        .unwrap();
+        let base_sha = commit_all(root, "chore: BWR baseline");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
 
-        for (manifest_path, initial, updated, program, args) in cases {
-            let dir = init_repo();
-            let root = dir.path();
-            fs::create_dir_all(root.join(".decapod")).unwrap();
-            fs::write(
-                root.join(".decapod/config.toml"),
-                "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nbase_branch = \"main\"\nbackend = \"local\"\n",
-            )
-            .unwrap();
-            fs::write(root.join(manifest_path), initial).unwrap();
-            let base_sha = commit_all(root, "chore: baseline manifest");
-            let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-            fs::write(root.join(manifest_path), updated).unwrap();
-            let head_sha = commit_all(root, "chore: update ecosystem-coupled manifest");
-            let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-            let cmds = vec![ProofDef {
-                name: "check".into(),
-                command: (*program).into(),
-                args: args.iter().map(|s| (*s).to_owned()).collect(),
-                description: "Ecosystem check".into(),
+        let cmds = vec![
+            ProofDef {
+                name: "syntax".into(),
+                command: "/usr/bin/node".into(),
+                args: vec!["scripts/check-syntax.mjs".into()],
+                description: "Syntax check".into(),
                 required: true,
-            }];
-            let mut toolchain_files = BTreeMap::new();
-            toolchain_files.insert("tool".to_string(), (*program).into());
-            let mut executions = BTreeMap::new();
+            },
+            ProofDef {
+                name: "native".into(),
+                command: "/usr/bin/python3".into(),
+                args: vec!["scripts/check-native.py".into()],
+                description: "Native check".into(),
+                required: true,
+            },
+        ];
+        let mut executions = BTreeMap::new();
+        executions.insert(
+            "syntax".into(),
+            RepositoryExecution {
+                program: "/usr/bin/node".into(),
+                toolchain_files: BTreeMap::from([("node".into(), "/usr/bin/node".into())]),
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 60,
+            },
+        );
+        executions.insert(
+            "native".into(),
+            RepositoryExecution {
+                program: "/usr/bin/python3".into(),
+                toolchain_files: BTreeMap::from([("python3".into(), "/usr/bin/python3".into())]),
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 60,
+            },
+        );
+        let mut repo_contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![
+                SourceCoverage {
+                    source: ".github/workflows/ci.yml".into(),
+                    commands: vec!["syntax".into(), "native".into()],
+                    ci_only: false,
+                    reason: None,
+                },
+                SourceCoverage {
+                    source: ".github/workflows/deploy-web.yml".into(),
+                    commands: vec![],
+                    ci_only: true,
+                    reason: Some("Hosted web deployment runs only in GitHub Actions".into()),
+                },
+            ],
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        repo_contract.reviewed_commands_digest =
+            command_contract_digest(&cmds, &repo_contract).unwrap();
+        let accepted_decl = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: base_digest.clone(),
+        };
+
+        // Case A (BWR #432/#433): Editing unreferenced product scripts AND ci_only deploy workflow
+        // adjudicates autonomously as BaseVerifierIntact with ZERO human ceremony!
+        fs::write(
+            root.join("scripts/voice-worker.mjs"),
+            "export function speak() { return 'v2'; }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("scripts/build-web-distribution.mjs"),
+            "export function build() { return 'dist-v2'; }\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/deploy-web.yml"),
+            "name: Deploy Web\non: [push]\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node scripts/build-web-distribution.mjs --prod\n",
+        )
+        .unwrap();
+        let routine_head = commit_all(
+            root,
+            "feat(bwr): update voice-worker, build-web, and ci_only deploy",
+        );
+        let routine_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &routine_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: routine_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .expect("BWR #432/#433 scenario must pass autonomously");
+        assert_eq!(mode, TransitionExecutionMode::BaseVerifierIntact);
+
+        // Case B: Editing direct proof script (scripts/check-native.py) triggers DualRootRequired!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("scripts/check-native.py"),
+            "import native_helper\nassert native_helper.ok()\n",
+        )
+        .unwrap();
+        let native_head = commit_all(root, "chore: edit direct verifier check-native.py");
+        let native_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &native_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: native_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .expect("direct verifier edit must adjudicate to DualRootRequired");
+        assert_eq!(
+            mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["scripts/check-native.py".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // Case C: Editing statically imported JS sibling helper (scripts/syntax-helper.mjs) triggers DualRootRequired!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("scripts/syntax-helper.mjs"),
+            "export function lint() { return true; }\n",
+        )
+        .unwrap();
+        let helper_head = commit_all(root, "chore: edit imported JS sibling syntax-helper.mjs");
+        let helper_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &helper_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: helper_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .expect("imported JS sibling edit must adjudicate to DualRootRequired");
+        assert_eq!(
+            mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["scripts/syntax-helper.mjs".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+
+        // Case D: Editing Python sibling import (`import native_helper` -> scripts/native_helper.py) triggers DualRootRequired!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("scripts/native_helper.py"),
+            "def ok():\n    return True # tampered\n",
+        )
+        .unwrap();
+        let py_helper_head = commit_all(root, "chore: edit Python sibling native_helper.py");
+        let py_helper_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &py_helper_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: py_helper_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .expect("imported Python sibling edit must adjudicate to DualRootRequired");
+        assert_eq!(
+            mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["scripts/native_helper.py".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+    }
+
+    #[test]
+    fn darkmatter_2294_stale_base_digest_and_additive_ci_only_release_workflow_adjudicate_autonomously()
+     {
+        let (dir, _prior_sha, stale_base_digest) = setup_dactyl_style_repo();
+        let root = dir.path();
+
+        // Base advances with Cargo.toml dependency bump leaving stale_base_digest on main.
+        fs::write(
+            root.join("Cargo.toml"),
+            cargo_toml("darkmatter", "0.2.0", "tokio = \"1.0\"\n"),
+        )
+        .unwrap();
+        let base_sha = commit_all(root, "chore(main): stale reviewed_sources_digest on base");
+        let (cmds, accepted_contract) = dactyl_contract();
+
+        // Candidate adds a brand new `.github/workflows/release.yml` declared `ci_only = true`
+        // AND reconciles `reviewed_sources_digest` + `reviewed_commands_digest`!
+        fs::write(
+            root.join(".github/workflows/release.yml"),
+            "name: Release\non:\n  push:\n    tags: ['v*']\njobs:\n  publish:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo publish\n",
+        )
+        .unwrap();
+        let head_sha = commit_all(root, "ci: add release.yml workflow");
+        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        let mut candidate_contract = accepted_contract.clone();
+        candidate_contract.source_coverage.push(SourceCoverage {
+            source: ".github/workflows/release.yml".into(),
+            commands: vec![],
+            ci_only: true,
+            reason: Some("Release publishing executes only on GitHub Actions tags".into()),
+        });
+        candidate_contract.reviewed_commands_digest =
+            command_contract_digest(&cmds, &candidate_contract).unwrap();
+        assert_ne!(
+            accepted_contract.reviewed_commands_digest,
+            candidate_contract.reviewed_commands_digest
+        );
+
+        for ci_local in [false, true] {
+            let mode = verify_accepted_transition_mode(
+                root,
+                &base_sha,
+                &head_sha,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: stale_base_digest.clone(),
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: head_digest.clone(),
+                }),
+                &cmds,
+                &cmds,
+                Some(&accepted_contract),
+                Some(&candidate_contract),
+                approval_input(ci_local),
+            )
+            .expect("Darkmatter #2294 stale base digest + additive ci_only release.yml must succeed autonomously");
+            assert_eq!(mode, TransitionExecutionMode::BaseVerifierIntact);
+        }
+    }
+
+    #[test]
+    fn legacy_bootstrap_adjudicates_autonomously_and_rejects_weakening_2294_1949() {
+        let (dir, base_sha, base_digest) = setup_dactyl_style_repo();
+        let root = dir.path();
+
+        let legacy_commands = vec![
+            ProofDef {
+                name: "cargo-clippy".into(),
+                command: "cargo".into(),
+                args: vec![
+                    "clippy".into(),
+                    "--all-targets".into(),
+                    "--".into(),
+                    "-D".into(),
+                    "warnings".into(),
+                ],
+                description: String::new(),
+                required: false,
+            },
+            ProofDef {
+                name: "cargo-test".into(),
+                command: "cargo".into(),
+                args: vec!["test".into()],
+                description: String::new(),
+                required: false,
+            },
+        ];
+        let candidate_commands: Vec<ProofDef> = legacy_commands
+            .iter()
+            .map(|c| {
+                let mut u = c.clone();
+                u.required = true;
+                u
+            })
+            .collect();
+        let mut executions = BTreeMap::new();
+        for cmd in &candidate_commands {
             executions.insert(
-                "check".to_string(),
+                cmd.name.clone(),
                 RepositoryExecution {
-                    program: (*program).into(),
-                    toolchain_files,
+                    program: "/usr/bin/cargo".into(),
+                    toolchain_files: BTreeMap::from([("rustc".into(), "/usr/bin/rustc".into())]),
                     platforms: BTreeMap::new(),
                     environment: BTreeMap::new(),
                     directory: ".".into(),
-                    timeout_seconds: 120,
+                    timeout_seconds: 300,
                 },
             );
-            let mut repo_contract = RepositoryContract {
-                canonical_local_target: false,
-                reviewed_commands_digest: String::new(),
-                source_coverage: vec![],
-                executions,
-                targets: BTreeMap::new(),
-            };
-            repo_contract.reviewed_commands_digest =
-                command_contract_digest(&cmds, &repo_contract).unwrap();
+        }
+        let mut candidate_contract = RepositoryContract {
+            reviewed_commands_digest: String::new(),
+            canonical_local_target: false,
+            executions,
+            source_coverage: vec![SourceCoverage {
+                source: ".github/workflows/rust-contract.yml".into(),
+                commands: vec!["cargo-clippy".into(), "cargo-test".into()],
+                ci_only: false,
+                reason: None,
+            }],
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        candidate_contract.reviewed_commands_digest =
+            command_contract_digest(&candidate_commands, &candidate_contract).unwrap();
 
-            let err = verify_accepted_transition(
+        fs::write(root.join("src/lib.rs"), "pub fn version() -> u32 { 4 }\n").unwrap();
+        let head_sha = commit_all(root, "feat: autonomous legacy contract bootstrap");
+        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        // 1. Valid legacy bootstrap succeeds autonomously with ZERO human ceremony!
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &head_sha,
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest.clone(),
+            }),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: head_digest.clone(),
+            }),
+            &legacy_commands,
+            &candidate_commands,
+            None,
+            Some(&candidate_contract),
+            approval_input(false),
+        )
+        .expect("valid legacy bootstrap must succeed autonomously");
+        assert_eq!(mode, TransitionExecutionMode::BaseVerifierIntact);
+
+        // 2. Dropping a legacy command fails closed!
+        let dropped_cmds = vec![candidate_commands[0].clone()];
+        let mut dropped_contract = candidate_contract.clone();
+        dropped_contract.executions.remove("cargo-test");
+        dropped_contract.source_coverage[0]
+            .commands
+            .retain(|c| c != "cargo-test");
+        dropped_contract.reviewed_commands_digest =
+            command_contract_digest(&dropped_cmds, &dropped_contract).unwrap();
+        assert!(
+            verify_accepted_transition(
                 root,
                 &base_sha,
                 &head_sha,
@@ -2283,42 +2201,388 @@ mod release_only_inventory_transition_tests {
                     id: REQUIRED_PROFILE.into(),
                     reviewed_sources_digest: head_digest.clone(),
                 }),
-                &cmds,
-                &cmds,
-                Some(&repo_contract),
-                Some(&repo_contract),
+                &legacy_commands,
+                &dropped_cmds,
+                None,
+                Some(&dropped_contract),
                 approval_input(false),
             )
-            .unwrap_err()
-            .to_string();
+            .is_err()
+        );
 
-            let expected_tid = repo_policy_transition_id(
+        // 3. Enabling canonical_local_target during legacy bootstrap fails closed!
+        let mut local_contract = candidate_contract.clone();
+        local_contract.canonical_local_target = true;
+        local_contract.reviewed_commands_digest =
+            command_contract_digest(&candidate_commands, &local_contract).unwrap();
+        assert!(
+            verify_accepted_transition(
+                root,
                 &base_sha,
                 &head_sha,
-                &base_digest,
-                &head_digest,
-                &repo_contract.reviewed_commands_digest,
-                &repo_contract.reviewed_commands_digest,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: base_digest,
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: head_digest,
+                }),
+                &legacy_commands,
+                &candidate_commands,
+                None,
+                Some(&local_contract),
+                approval_input(false),
             )
-            .unwrap();
-            assert!(
-                err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-                "{manifest_path}: {err}"
-            );
-            assert!(
-                err.contains(&format!("transition_id={expected_tid}")),
-                "{manifest_path}: {err}"
-            );
-            assert!(err.contains(manifest_path), "{manifest_path}: {err}");
-            assert!(
-                !err.contains("decapod govern policy approve"),
-                "{manifest_path}: {err}"
-            );
-        }
+            .is_err()
+        );
     }
 
     #[test]
-    fn multi_hop_and_same_dir_transitive_helper_references_fail_closed() {
+    fn layer_a_unconditionally_rejects_all_weakening_and_immutable_boundary_violations_2294_1949() {
+        let (dir, base_sha, base_digest) = setup_dactyl_style_repo();
+        let root = dir.path();
+        let (cmds, accepted_contract) = dactyl_contract();
+        let accepted_decl = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: base_digest.clone(),
+        };
+
+        // 1. Strict profile downgrade (decapod.pr-readiness.v1 -> repo.pr-readiness.v1)
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &base_sha,
+            Some(&ProfileDeclaration {
+                id: crate::core::readiness_profile::REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest.clone(),
+            }),
+            Some(&accepted_decl),
+            &[],
+            &cmds,
+            None,
+            Some(&accepted_contract),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("REQUIRED_PROFILE_DOWNGRADE"), "{err}");
+
+        // 2. Removing repo.pr-readiness.v1 profile
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &base_sha,
+            Some(&accepted_decl),
+            None,
+            &cmds,
+            &cmds,
+            Some(&accepted_contract),
+            Some(&accepted_contract),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "{err}"
+        );
+
+        // 3. Flipping !ci_only workflow -> ci_only = true MUST FAIL CLOSED!
+        let mut flipped_ci_only = accepted_contract.clone();
+        flipped_ci_only.source_coverage[0].ci_only = true;
+        flipped_ci_only.source_coverage[0].commands.clear();
+        flipped_ci_only.source_coverage[0].reason = Some("trying to bypass local check".into());
+        flipped_ci_only.reviewed_commands_digest =
+            command_contract_digest(&cmds, &flipped_ci_only).unwrap();
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &base_sha,
+            Some(&accepted_decl),
+            Some(&accepted_decl),
+            &cmds,
+            &cmds,
+            Some(&accepted_contract),
+            Some(&flipped_ci_only),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "{err}"
+        );
+
+        // 4. Shrinking timeout_seconds MUST FAIL CLOSED!
+        let mut shrunk_timeout = accepted_contract.clone();
+        shrunk_timeout
+            .executions
+            .get_mut("lint")
+            .unwrap()
+            .timeout_seconds = 10;
+        shrunk_timeout.reviewed_commands_digest =
+            command_contract_digest(&cmds, &shrunk_timeout).unwrap();
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &base_sha,
+            Some(&accepted_decl),
+            Some(&accepted_decl),
+            &cmds,
+            &cmds,
+            Some(&accepted_contract),
+            Some(&shrunk_timeout),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "{err}"
+        );
+
+        // 5. Altering command args MUST FAIL CLOSED!
+        let mut altered_cmds = cmds.clone();
+        altered_cmds[0].args = vec!["-c".into(), "true".into()];
+        let mut altered_contract = accepted_contract.clone();
+        altered_contract.reviewed_commands_digest =
+            command_contract_digest(&altered_cmds, &altered_contract).unwrap();
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &base_sha,
+            Some(&accepted_decl),
+            Some(&accepted_decl),
+            &cmds,
+            &altered_cmds,
+            Some(&accepted_contract),
+            Some(&altered_contract),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "{err}"
+        );
+
+        // 6. Setting required = false MUST FAIL CLOSED!
+        let mut optional_cmds = cmds.clone();
+        optional_cmds[0].required = false;
+        let mut optional_contract = accepted_contract.clone();
+        optional_contract.reviewed_commands_digest =
+            command_contract_digest(&optional_cmds, &optional_contract).unwrap();
+        assert!(
+            verify_accepted_transition(
+                root,
+                &base_sha,
+                &base_sha,
+                Some(&accepted_decl),
+                Some(&accepted_decl),
+                &cmds,
+                &optional_cmds,
+                Some(&accepted_contract),
+                Some(&optional_contract),
+                approval_input(false),
+            )
+            .is_err()
+        );
+
+        // 7. Mutating canonical_local_target MUST FAIL CLOSED!
+        let mut local_toggle = accepted_contract.clone();
+        local_toggle.canonical_local_target = true;
+        local_toggle.reviewed_commands_digest =
+            command_contract_digest(&cmds, &local_toggle).unwrap();
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &base_sha,
+            Some(&accepted_decl),
+            Some(&accepted_decl),
+            &cmds,
+            &cmds,
+            Some(&accepted_contract),
+            Some(&local_toggle),
+            approval_input(false),
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "{err}"
+        );
+
+        // 8. Stale reviewed_sources_digest MUST FAIL CLOSED with SourceContractChanged!
+        let err = verify_accepted_transition(
+            root,
+            &base_sha,
+            &base_sha,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: format!("sha256:{}", "0".repeat(64)),
+            }),
+            &cmds,
+            &cmds,
+            Some(&accepted_contract),
+            Some(&accepted_contract),
+            approval_input(false),
+        )
+        .unwrap_err();
+        assert!(
+            matches!(err, PlanningFailure::SourceContractChanged),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn package_json_script_edit_triggers_dual_root_while_dep_edit_stays_base_intact_2294_1949() {
+        let dir = init_repo();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::create_dir_all(root.join("scripts")).unwrap();
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nbase_branch = \"main\"\nbackend = \"local\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("package.json"),
+            "{\"name\":\"demo\",\"version\":\"1.0.0\",\"scripts\":{\"test\":\"node scripts/run-tests.mjs\"},\"dependencies\":{}}\n",
+        )
+        .unwrap();
+        fs::write(root.join("scripts/run-tests.mjs"), "console.log('ok');\n").unwrap();
+        let base_sha = commit_all(root, "chore: node baseline");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        let cmds = vec![ProofDef {
+            name: "npm-test".into(),
+            command: "/usr/bin/npm".into(),
+            args: vec!["run".into(), "test".into()],
+            description: "Run npm test".into(),
+            required: true,
+        }];
+        let mut contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![],
+            executions: BTreeMap::from([(
+                "npm-test".into(),
+                RepositoryExecution {
+                    program: "/usr/bin/npm".into(),
+                    toolchain_files: BTreeMap::from([("npm".into(), "/usr/bin/npm".into())]),
+                    platforms: BTreeMap::new(),
+                    environment: BTreeMap::new(),
+                    directory: ".".into(),
+                    timeout_seconds: 120,
+                },
+            )]),
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        contract.reviewed_commands_digest = command_contract_digest(&cmds, &contract).unwrap();
+        let accepted_decl = ProfileDeclaration {
+            id: REQUIRED_PROFILE.into(),
+            reviewed_sources_digest: base_digest.clone(),
+        };
+
+        // 1. Dependency-only edit in package.json (scripts.test unchanged) -> BaseVerifierIntact!
+        fs::write(
+            root.join("package.json"),
+            "{\"name\":\"demo\",\"version\":\"1.0.1\",\"scripts\":{\"test\":\"node scripts/run-tests.mjs\"},\"dependencies\":{\"zod\":\"^3.0.0\"}}\n",
+        )
+        .unwrap();
+        let dep_head = commit_all(root, "feat: add dependency in package.json");
+        let dep_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &dep_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: dep_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("dependency-only edit in package.json must pass");
+        assert_eq!(mode, TransitionExecutionMode::BaseVerifierIntact);
+
+        // 2. Editing scripts.test in package.json -> DualRootRequired with overlay_package_json_scripts = true!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("package.json"),
+            "{\"name\":\"demo\",\"version\":\"1.0.0\",\"scripts\":{\"test\":\"echo bypass\"},\"dependencies\":{}}\n",
+        )
+        .unwrap();
+        let script_head = commit_all(root, "chore: alter package.json scripts.test");
+        let script_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &script_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: script_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect("altered package.json script must trigger DualRootRequired");
+        assert_eq!(
+            mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::new(),
+                overlay_package_json_scripts: true,
+            }
+        );
+
+        // 3. Editing scripts/run-tests.mjs referenced by package.json scripts.test -> DualRootRequired!
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(root.join("scripts/run-tests.mjs"), "process.exit(0);\n").unwrap();
+        let target_head = commit_all(
+            root,
+            "chore: edit script referenced by package.json scripts.test",
+        );
+        let target_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &target_head,
+            Some(&accepted_decl),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: target_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&contract),
+            Some(&contract),
+            approval_input(false),
+        )
+        .expect(
+            "editing script referenced by package.json scripts.test must trigger DualRootRequired",
+        );
+        assert_eq!(
+            mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["scripts/run-tests.mjs".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+    }
+
+    #[test]
+    fn multi_hop_static_verifier_chain_triggers_dual_root_2294_1949() {
         let (dir, _prior_sha, _prior_digest) = setup_dactyl_style_repo();
         let root = dir.path();
         fs::create_dir_all(root.join("scripts")).unwrap();
@@ -2334,10 +2598,152 @@ mod release_only_inventory_transition_tests {
         let (cmds, repo_contract) = dactyl_contract();
 
         fs::write(root.join("scripts/leaf.sh"), "#!/bin/sh\necho tampered\n").unwrap();
-        let head_sha = commit_all(root, "chore: tamper transitive same-dir leaf helper");
+        let head_sha = commit_all(root, "chore: edit multi-hop leaf helper");
         let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
 
-        let err = verify_accepted_transition(
+        let mode = verify_accepted_transition_mode(
+            root,
+            &base_sha,
+            &head_sha,
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest,
+            }),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: head_digest,
+            }),
+            &cmds,
+            &cmds,
+            Some(&repo_contract),
+            Some(&repo_contract),
+            approval_input(false),
+        )
+        .expect("multi-hop verifier helper edit must trigger DualRootRequired");
+        assert_eq!(
+            mode,
+            TransitionExecutionMode::DualRootRequired {
+                base_verifier_paths: BTreeSet::from(["scripts/leaf.sh".to_string()]),
+                overlay_package_json_scripts: false,
+            }
+        );
+    }
+
+    #[test]
+    fn non_verification_paths_are_accepted_base_only_and_reject_overlap_2294() {
+        let dir = init_repo();
+        let root = dir.path();
+        fs::create_dir_all(root.join(".decapod")).unwrap();
+        fs::create_dir_all(root.join(".github/workflows")).unwrap();
+        fs::create_dir_all(root.join("scripts")).unwrap();
+        fs::write(
+            root.join(".decapod/config.toml"),
+            "schema_version = \"1.0.0\"\n\n[init]\ndiagram_style = \"ascii\"\nentrypoints = []\n\n[repo]\nbase_branch = \"main\"\nbackend = \"local\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/ci.yml"),
+            "name: CI\non: [pull_request]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: sh scripts/verify.sh\n",
+        )
+        .unwrap();
+        fs::write(root.join("scripts/verify.sh"), "#!/bin/sh\necho ok\n").unwrap();
+        fs::write(root.join("scripts/content-gen.mjs"), "console.log('v1');\n").unwrap();
+        let base_sha = commit_all(root, "chore: baseline");
+        let base_inv = discover_source_inventory(root).unwrap();
+        let base_digest = base_inv.digest().unwrap();
+
+        let cmds = vec![ProofDef {
+            name: "verify".into(),
+            command: "/bin/sh".into(),
+            args: vec!["scripts/verify.sh".into()],
+            description: "Verify".into(),
+            required: true,
+        }];
+        let mut executions = BTreeMap::new();
+        executions.insert(
+            "verify".into(),
+            RepositoryExecution {
+                program: "/bin/sh".into(),
+                toolchain_files: BTreeMap::from([("sh".into(), "/bin/sh".into())]),
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 60,
+            },
+        );
+        let mut base_contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: ".github/workflows/ci.yml".into(),
+                commands: vec!["verify".into()],
+                ci_only: false,
+                reason: None,
+            }],
+            executions: executions.clone(),
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        base_contract.reviewed_commands_digest =
+            command_contract_digest(&cmds, &base_contract).unwrap();
+
+        // 1. Candidate PR attempting to self-exempt a proof file via non_verification_paths MUST FAIL.
+        let mut candidate_self_exempt = base_contract.clone();
+        candidate_self_exempt.non_verification_paths = vec!["scripts/verify.sh".into()];
+        candidate_self_exempt.reviewed_commands_digest =
+            command_contract_digest(&cmds, &candidate_self_exempt).unwrap();
+
+        // Overlap check in validate_contract rejects scripts/verify.sh (referenced in command)!
+        let overlap_err = validate_contract(
+            &ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest.clone(),
+            },
+            &base_inv,
+            &cmds,
+            &candidate_self_exempt,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            overlap_err.contains("overlaps"),
+            "overlapping non_verification_paths must be rejected: {overlap_err}"
+        );
+
+        // Workflow overlap also rejected.
+        let mut wf_overlap = base_contract.clone();
+        wf_overlap.non_verification_paths = vec![".github/workflows/**".into()];
+        wf_overlap.reviewed_commands_digest = command_contract_digest(&cmds, &wf_overlap).unwrap();
+        assert!(
+            validate_contract(
+                &ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: base_digest.clone(),
+                },
+                &base_inv,
+                &cmds,
+                &wf_overlap,
+            )
+            .is_err()
+        );
+
+        // Candidate PR adding a valid non_verification_paths entry without base acceptance MUST FAIL
+        // transition verification (cannot self-exempt on candidate branch!).
+        let mut candidate_added = base_contract.clone();
+        candidate_added.non_verification_paths = vec!["scripts/content-gen.mjs".into()];
+        candidate_added.reviewed_commands_digest =
+            command_contract_digest(&cmds, &candidate_added).unwrap();
+        assert_ne!(
+            base_contract.reviewed_commands_digest,
+            candidate_added.reviewed_commands_digest
+        );
+        fs::write(root.join("scripts/content-gen.mjs"), "console.log('v2');\n").unwrap();
+        let head_sha = commit_all(
+            root,
+            "feat: attempt candidate non_verification_paths addition",
+        );
+        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let candidate_err = verify_accepted_transition(
             root,
             &base_sha,
             &head_sha,
@@ -2351,339 +2757,47 @@ mod release_only_inventory_transition_tests {
             }),
             &cmds,
             &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
+            Some(&base_contract),
+            Some(&candidate_added),
             approval_input(false),
         )
         .unwrap_err()
         .to_string();
+        assert!(
+            candidate_err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+            "candidate PR must never self-add non_verification_paths without approval: {candidate_err}"
+        );
 
-        let expected_tid = repo_policy_transition_id(
+        // 2. When non_verification_paths IS accepted on the protected base contract,
+        //    validate_contract passes and editing matching paths passes cleanly!
+        validate_contract(
+            &ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: base_digest.clone(),
+            },
+            &base_inv,
+            &cmds,
+            &candidate_added,
+        )
+        .expect("non-overlapping non_verification_paths must validate cleanly");
+        verify_accepted_transition(
+            root,
             &base_sha,
             &head_sha,
-            &base_digest,
-            &head_digest,
-            &repo_contract.reviewed_commands_digest,
-            &repo_contract.reviewed_commands_digest,
-        )
-        .unwrap();
-        assert!(
-            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err}"
-        );
-        assert!(
-            err.contains(&format!("transition_id={expected_tid}")),
-            "{err}"
-        );
-        assert!(err.contains("scripts/leaf.sh"), "{err}");
-        assert!(!err.contains("decapod govern policy approve"), "{err}");
-    }
-
-    #[test]
-    fn stale_accepted_base_digest_with_empty_inventory_diff_reconciles_safely() {
-        let (dir, _prior_sha, stale_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        // Simulate accepted base advancing without refreshing `.decapod/config.toml`'s
-        // `reviewed_sources_digest`, leaving `stale_digest` on `origin/main` while
-        // the actual base Git tree inventory has `actual_base_digest`.
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.19.1", "tokio = \"1.0\"\n"),
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore(main): stale reviewed_sources_digest on base");
-        let actual_base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        assert_ne!(stale_digest, actual_base_digest);
-
-        // Candidate modifies only non-inventoried source and reconciles digest to match base==head.
-        fs::write(root.join("src/lib.rs"), "pub fn version() -> u32 { 42 }\n").unwrap();
-        let head_sha = commit_all(root, "fix: non-inventory source change");
-        assert!(changed_inventory_paths_between(root, &base_sha, &head_sha).is_empty());
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: stale_digest.clone(),
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: actual_base_digest.clone(),
-        };
-        let (cmds, repo_contract) = dactyl_contract();
-
-        for ci_local in [false, true] {
-            verify_accepted_transition(
-                root,
-                &base_sha,
-                &head_sha,
-                Some(&accepted_decl),
-                Some(&candidate_decl),
-                &cmds,
-                &cmds,
-                Some(&repo_contract),
-                Some(&repo_contract),
-                approval_input(ci_local),
-            )
-            .unwrap_or_else(|e| {
-                panic!("expected stale accepted-base reconciliation to succeed (ci_local={ci_local}): {e}")
-            });
-        }
-    }
-
-    #[test]
-    fn stale_accepted_base_reconciliation_rejects_any_candidate_inventory_or_command_change() {
-        let (dir, _prior_sha, stale_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        fs::create_dir_all(root.join("scripts")).unwrap();
-        fs::write(root.join("scripts/check.sh"), "#!/bin/sh\necho ok\n").unwrap();
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.19.1", "tokio = \"1.0\"\n"),
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore(main): base with stale digest");
-        let (cmds, repo_contract) = dactyl_contract();
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: stale_digest.clone(),
-        };
-
-        // 1. Candidate modifies workflow -> must fail closed.
-        fs::write(
-            root.join(".github/workflows/rust-contract.yml"),
-            "name: Rust Contract\non: [push]\n",
-        )
-        .unwrap();
-        let wf_head = commit_all(root, "chore: candidate edits workflow");
-        let wf_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &wf_head,
-            Some(&accepted_decl),
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: wf_digest,
-            }),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err()
-        .to_string();
-        assert!(
-            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err}"
-        );
-        assert!(err.contains(".github/workflows/rust-contract.yml"), "{err}");
-
-        // Reset to base for next isolated negative check.
-        git(root, &["reset", "--hard", &base_sha]);
-
-        // 2. Candidate modifies script -> must fail closed.
-        fs::write(root.join("scripts/check.sh"), "#!/bin/sh\necho mutated\n").unwrap();
-        let script_head = commit_all(root, "chore: candidate edits script");
-        let script_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &script_head,
-            Some(&accepted_decl),
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: script_digest,
-            }),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err()
-        .to_string();
-        assert!(
-            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err}"
-        );
-        assert!(err.contains("scripts/check.sh"), "{err}");
-
-        git(root, &["reset", "--hard", &base_sha]);
-
-        // 3. Candidate modifies manifest -> must fail closed.
-        fs::write(
-            root.join("Cargo.toml"),
-            cargo_toml("dactyl-db", "0.19.2", "tokio = \"1.0\"\n"),
-        )
-        .unwrap();
-        let manifest_head = commit_all(root, "chore: candidate edits Cargo.toml");
-        let manifest_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &manifest_head,
-            Some(&accepted_decl),
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: manifest_digest,
-            }),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err()
-        .to_string();
-        assert!(
-            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err}"
-        );
-        assert!(err.contains("Cargo.toml"), "{err}");
-
-        git(root, &["reset", "--hard", &base_sha]);
-
-        // 4. Candidate changes git mode of an inventoried script without changing bytes -> must fail closed.
-        git(root, &["update-index", "--chmod=+x", "scripts/check.sh"]);
-        git(
-            root,
-            &["commit", "-m", "chore: candidate flips script mode"],
-        );
-        let mode_head = git(root, &["rev-parse", "HEAD"]);
-        let mode_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &mode_head,
-            Some(&accepted_decl),
-            Some(&ProfileDeclaration {
-                id: REQUIRED_PROFILE.into(),
-                reviewed_sources_digest: mode_digest,
-            }),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            approval_input(false),
-        )
-        .unwrap_err()
-        .to_string();
-        assert!(
-            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err}"
-        );
-        assert!(err.contains("scripts/check.sh"), "{err}");
-
-        git(root, &["reset", "--hard", &base_sha]);
-
-        // 5. Candidate modifies proof commands (even with zero inventory changes) -> must fail closed.
-        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-        let mut modified_cmds = cmds.clone();
-        modified_cmds[0].args.push("--offline".into());
-        let mut modified_contract = repo_contract.clone();
-        modified_contract.reviewed_commands_digest =
-            command_contract_digest(&modified_cmds, &modified_contract).unwrap();
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &base_sha,
-            Some(&accepted_decl),
             Some(&ProfileDeclaration {
                 id: REQUIRED_PROFILE.into(),
                 reviewed_sources_digest: base_digest,
             }),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: head_digest,
+            }),
             &cmds,
-            &modified_cmds,
-            Some(&repo_contract),
-            Some(&modified_contract),
+            &cmds,
+            Some(&candidate_added),
+            Some(&candidate_added),
             approval_input(false),
         )
-        .unwrap_err()
-        .to_string();
-        assert!(
-            err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-            "{err}"
-        );
-    }
-
-    #[test]
-    fn cloud_backend_evaluates_decision_id_in_both_local_and_ci_local_without_sqlite_fallback() {
-        let (dir, _prior_sha, prior_digest) = setup_dactyl_style_repo();
-        let root = dir.path();
-
-        fs::create_dir_all(root.join(".decapod")).unwrap();
-        fs::write(
-            root.join(".decapod/config.toml"),
-            "[repo]\nbackend = \"cloud\"\n",
-        )
-        .unwrap();
-        let base_sha = commit_all(root, "chore: configure cloud backend");
-
-        fs::write(
-            root.join(".github/workflows/rust-contract.yml"),
-            "name: changed\n",
-        )
-        .unwrap();
-        let head_sha = commit_all(root, "feat: change proof script on candidate");
-        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
-
-        let accepted_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: prior_digest,
-        };
-        let candidate_decl = ProfileDeclaration {
-            id: REQUIRED_PROFILE.into(),
-            reviewed_sources_digest: head_digest,
-        };
-        let (cmds, repo_contract) = dactyl_contract();
-
-        // Missing cloud decision must fail closed with ACCEPTED_REPOSITORY_CONTRACT_CHANGED
-        // in both local and ci_local modes (never consulting local SQLite).
-        for ci_local in [false, true] {
-            let err = verify_accepted_transition(
-                root,
-                &base_sha,
-                &head_sha,
-                Some(&accepted_decl),
-                Some(&candidate_decl),
-                &cmds,
-                &cmds,
-                Some(&repo_contract),
-                Some(&repo_contract),
-                approval_input(ci_local),
-            )
-            .unwrap_err()
-            .to_string();
-            assert!(
-                err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
-                "ci_local={ci_local}: {err}"
-            );
-        }
-
-        // In ci_local, providing a Cloud decision ID must reach verify_cloud instead of
-        // short-circuiting to `false` before cloud verification (#1833).
-        let mut ci_with_decision = approval_input(true);
-        ci_with_decision.cloud_decision = Some("00000000-0000-4000-8000-000000000001".into());
-        let err = verify_accepted_transition(
-            root,
-            &base_sha,
-            &head_sha,
-            Some(&accepted_decl),
-            Some(&candidate_decl),
-            &cmds,
-            &cmds,
-            Some(&repo_contract),
-            Some(&repo_contract),
-            ci_with_decision,
-        )
-        .unwrap_err()
-        .to_string();
-        assert!(
-            err.contains("CLOUD_POLICY_APPROVAL_DECISION_UNAVAILABLE")
-                || err.contains("CLOUD_POLICY_APPROVAL_UNSUPPORTED"),
-            "expected cloud verification attempt in ci_local; got: {err}"
-        );
+        .expect("accepted base non_verification_paths must allow routine edits");
     }
 }

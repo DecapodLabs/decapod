@@ -612,6 +612,8 @@ fn authenticated_private_repo_transport_redacts_errors_when_unavailable() {
         canonical_name: "DecapodLabs/private-test".into(),
         owner: "DecapodLabs".into(),
         repository: "private-test".into(),
+        forge: Some("github".into()),
+        delivery_tier: workspace::DeliveryTier::ForgeAdmitted,
         remote_url: "https://github.com/DecapodLabs/private-test.git".into(),
         local_target_root: None,
     };

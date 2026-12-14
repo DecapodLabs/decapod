@@ -128,6 +128,130 @@ pub struct GovernedPlan {
     /// Current delivery progression status (#1983).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delivery_phase: Option<crate::core::professional_defaults::DeliveryPhaseStatus>,
+    /// Evidence-backed local vs structural defect dispositions attached to this plan (#2146).
+    /// Never grants authority or replaces independent proof.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub defect_dispositions: Vec<crate::core::obligation_ledger::DefectDispositionRecord>,
+    /// Human-sourced accepted outcome kept distinct from agent candidate interpretation (#2036).
+    /// Terse requests fall back cleanly to `original_request` / `intent` without extra ceremony.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_user_outcome: Option<String>,
+    /// Agent's candidate interpretation of how to fulfill the accepted outcome (#2036).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub candidate_interpretation: Option<String>,
+    /// Predeclared, versioned acceptance criteria with admissible falsifiers and producer provenance (#2036).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub acceptance_criteria: Vec<AcceptanceCriterion>,
+}
+
+/// Authority class governing who established or revised an acceptance criterion (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum CriterionAuthority {
+    HumanAccepted,
+    AcceptedBasePolicy,
+    DerivedProfessionalDuty,
+    AgentCandidate,
+}
+
+impl CriterionAuthority {
+    /// Returns true if this authority is human/policy-bound and cannot be silently
+    /// weakened by an unbacked agent-only rewrite.
+    pub fn is_protected_external_authority(&self) -> bool {
+        matches!(self, Self::HumanAccepted | Self::AcceptedBasePolicy)
+    }
+}
+
+/// Provenance class of the evidence producer exercising a criterion (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EvidenceProducerClass {
+    IndependentCiOrHarness,
+    ExternalBehavioralCheck,
+    IndependentReviewer,
+    AuthorWrittenCheck,
+    Unassigned,
+}
+
+/// Immutable history record of a discovery-driven criterion revision (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CriterionRevision {
+    pub version: u32,
+    pub previous_statement: String,
+    pub updated_statement: String,
+    pub previous_falsifier: String,
+    pub updated_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub impact: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rationale: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authorized_by: Option<String>,
+    pub revised_at: String,
+    /// Prior proof refs invalidated when this criterion changed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invalidated_proof_refs: Vec<String>,
+}
+
+/// Versioned predeclared acceptance criterion bound to an admissible falsifier
+/// and explicit evidence producer (#2036).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AcceptanceCriterion {
+    pub criterion_id: String,
+    pub version: u32,
+    pub statement: String,
+    pub admissible_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub evidence_producer: EvidenceProducerClass,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub linked_duty_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared_at_revision: Option<String>,
+    /// Proof refs tied to the exact current version (cleared on revision).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub current_proof_refs: Vec<String>,
+    /// Criterion version that `current_proof_refs` actually established.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proven_version: Option<u32>,
+    /// Preserved history of discovery-driven revisions and invalidated prior proofs.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub revision_history: Vec<CriterionRevision>,
+}
+
+/// Input for predeclaring an acceptance criterion on a governed plan (#2036).
+#[derive(Clone, Debug)]
+pub struct DeclareAcceptanceCriterionInput {
+    pub criterion_id: String,
+    pub statement: String,
+    pub admissible_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub evidence_producer: EvidenceProducerClass,
+    pub linked_duty_ids: Vec<String>,
+    pub declared_at_revision: Option<String>,
+    pub accepted_user_outcome: Option<String>,
+    pub candidate_interpretation: Option<String>,
+}
+
+/// Input for a versioned discovery-driven criterion revision (#2036).
+#[derive(Clone, Debug)]
+pub struct ReviseAcceptanceCriterionInput {
+    pub criterion_id: String,
+    pub updated_statement: String,
+    pub updated_falsifier: String,
+    pub authority: CriterionAuthority,
+    pub impact: String,
+    pub rationale: Option<String>,
+    pub authorized_by: Option<String>,
+    pub evidence_producer: Option<EvidenceProducerClass>,
+}
+
+/// Input for recording executed proof against an exact acceptance criterion version (#2036).
+#[derive(Clone, Debug)]
+pub struct CriterionProofRecordInput {
+    pub criterion_id: String,
+    pub criterion_version: u32,
+    pub proof_refs: Vec<String>,
+    pub evidence_producer: Option<EvidenceProducerClass>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, clap::ValueEnum)]
@@ -147,12 +271,23 @@ pub struct SpecReview {
     pub reason: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decision_ref: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reviewed_diff_fingerprint: Option<String>,
 }
 
 pub const PUBLICATION_REVIEW_SPECS: &[&str] = &[
     ".decapod/managed/specs/INTERFACES.md",
     ".decapod/managed/specs/ARCHITECTURE.md",
     ".decapod/managed/specs/SECURITY.md",
+];
+
+pub const OPERATIONAL_REVIEW_SPEC: &str = ".decapod/managed/specs/OPERATIONS.md";
+
+pub const REVIEWABLE_LIVING_SPECS: &[&str] = &[
+    ".decapod/managed/specs/INTERFACES.md",
+    ".decapod/managed/specs/ARCHITECTURE.md",
+    ".decapod/managed/specs/SECURITY.md",
+    ".decapod/managed/specs/OPERATIONS.md",
 ];
 
 /// Record the agent's review against bytes actually present in this workspace.
@@ -164,8 +299,13 @@ pub fn review_spec(
     reason: &str,
 ) -> Result<GovernedPlan, error::DecapodError> {
     crate::core::governance_document::with_lock(project_root, || {
-        if !PUBLICATION_REVIEW_SPECS.contains(&path) || reason.trim().is_empty() {
-            return Err(error::DecapodError::ValidationError("Review requires a canonical INTERFACES, ARCHITECTURE, or SECURITY spec path and a non-empty substantive reason.".into()));
+        if !REVIEWABLE_LIVING_SPECS.contains(&path) || reason.trim().is_empty() {
+            return Err(error::DecapodError::ValidationError("Review requires a canonical INTERFACES, ARCHITECTURE, SECURITY, or OPERATIONS spec path and a non-empty substantive reason.".into()));
+        }
+        if disposition == SpecReviewDisposition::UnchangedWithReason
+            && !crate::core::project_specs::is_substantive_spec_review_reason(reason)
+        {
+            return Err(error::DecapodError::ValidationError("SPEC_REVIEW_REASON_INSUFFICIENT: unchanged-with-reason requires substantive review findings (not trivial or boilerplate text).".into()));
         }
         let mut plan = load_plan(project_root)?.ok_or_else(|| {
             error::DecapodError::ValidationError(
@@ -176,6 +316,8 @@ pub fn review_spec(
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
         let hash = crate::core::project_specs::material_spec_body_hash(&body);
         let fingerprint = crate::core::project_specs::repo_signal_fingerprint(project_root)?;
+        let reviewed_diff_fingerprint =
+            crate::core::project_specs::current_workspace_diff_fingerprint(project_root)?;
         // A generic new review cannot silently turn an unresolved human decision
         // into an approval, even after a code change. Refresh a pending request
         // against current bytes, then resolve it through the deliberate command.
@@ -194,6 +336,7 @@ pub fn review_spec(
             disposition,
             reason: reason.trim().to_string(),
             decision_ref: None,
+            reviewed_diff_fingerprint,
         });
         plan.spec_reviews.sort_by(|a, b| a.path.cmp(&b.path));
         if requires_decision {
@@ -215,7 +358,7 @@ pub fn resolve_spec_review(
     reason: &str,
 ) -> Result<GovernedPlan, error::DecapodError> {
     crate::core::governance_document::with_lock(project_root, || {
-        if !PUBLICATION_REVIEW_SPECS.contains(&path)
+        if !REVIEWABLE_LIVING_SPECS.contains(&path)
             || decision_ref.trim().is_empty()
             || reason.trim().is_empty()
         {
@@ -236,9 +379,20 @@ pub fn resolve_spec_review(
             })?;
         let body =
             fs::read_to_string(project_root.join(path)).map_err(error::DecapodError::IoError)?;
+        let current_diff_fp =
+            crate::core::project_specs::current_workspace_diff_fingerprint(project_root)?;
+        let diff_stale = match (
+            review.reviewed_diff_fingerprint.as_deref(),
+            current_diff_fp.as_deref(),
+        ) {
+            (Some(recorded), Some(current)) => recorded != current,
+            (None, Some(_)) => true,
+            _ => false,
+        };
         if review.spec_material_hash != crate::core::project_specs::material_spec_body_hash(&body)
             || review.reviewed_code_fingerprint
                 != crate::core::project_specs::repo_signal_fingerprint(project_root)?
+            || diff_stale
         {
             return Err(error::DecapodError::ValidationError("STALE_SPEC_REVIEW: code/spec changed after the decision request; present current content to the human and record a new decision request first.".into()));
         }
@@ -249,6 +403,7 @@ pub fn resolve_spec_review(
             reason.trim()
         );
         review.decision_ref = Some(decision_ref.trim().to_string());
+        review.reviewed_diff_fingerprint = current_diff_fp;
         invalidate_plan_acceptance(&mut plan);
         plan.schema_version = PLAN_SCHEMA_VERSION.to_string();
         plan.updated_at = crate::core::time::now_epoch_z();
@@ -351,6 +506,10 @@ pub fn init_plan(
             derived_duties: Vec::new(),
             delivery_endpoint: None,
             delivery_phase: None,
+            defect_dispositions: Vec::new(),
+            accepted_user_outcome: None,
+            candidate_interpretation: None,
+            acceptance_criteria: Vec::new(),
             updated_at: crate::core::time::now_epoch_z(),
         };
         save_plan(project_root, &plan)?;
@@ -1072,10 +1231,17 @@ pub fn ensure_execute_ready(
         } else {
             let main_root = crate::core::workspace::get_main_repo_root(input.project_root)
                 .unwrap_or_else(|_| input.project_root.to_path_buf());
-            let identity = crate::core::repo_identity::resolve_repository_identity(&main_root)?;
+            let config_root = crate::core::cloud_workspace::resolve_cloud_config_root(
+                &main_root,
+                input.project_root,
+            );
+            let identity = crate::core::repo_identity::resolve_repository_identity(config_root)
+                .or_else(|_| crate::core::repo_identity::resolve_repository_identity(&main_root))?;
             for todo_id in &candidate_todo_ids {
                 if crate::core::cloud_workspace::fetch_hosted_task_blocking(
-                    &main_root, &identity, todo_id,
+                    config_root,
+                    &identity,
+                    todo_id,
                 )?
                 .is_some()
                 {
@@ -1086,24 +1252,49 @@ pub fn ensure_execute_ready(
         }
     } else {
         let db_path = crate::core::todo::todo_db_path(input.store_root);
-        let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-        for todo_id in &candidate_todo_ids {
-            let exists: Option<i64> = conn
-                .query_row(
-                    "SELECT 1 FROM tasks WHERE id = ?1 LIMIT 1",
-                    crate::core::db::params![todo_id],
-                    |row| row.get(0),
-                )
-                .optional()
-                .map_err(error::DecapodError::StorageError)?;
-            if exists.is_some() {
-                found = true;
-                break;
+        if db_path.exists() {
+            let probe = crate::core::db::with_local_readonly_bounded(
+                &db_path,
+                crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+                "govern.plan.check-execute",
+                "Retry `decapod govern plan check-execute --todo-id <id> --format json` or inspect `decapod todo work-claim --id <id> --format json` once concurrent Local datastore transactions finish.",
+                |conn| {
+                    for todo_id in &candidate_todo_ids {
+                        let exists: Option<i64> = conn
+                            .query_row(
+                                "SELECT 1 FROM tasks WHERE id = ?1 LIMIT 1",
+                                crate::core::db::params![todo_id],
+                                |row| row.get(0),
+                            )
+                            .optional()
+                            .map_err(error::DecapodError::StorageError)?;
+                        if exists.is_some() {
+                            return Ok(true);
+                        }
+                    }
+                    Ok(false)
+                },
+            );
+            match probe {
+                Ok(present) => found = present,
+                Err(err) if crate::core::db::is_local_store_read_contention(&err) => {
+                    return Err(marker_error(
+                        crate::core::db::LOCAL_READ_CONTENTION_CODE,
+                        "Execution readiness check could not read the Local datastore within its deadline due to concurrent SQLite lock contention. No governed write was admitted.",
+                        Some(json!({
+                            "kind": "local_store_contention",
+                            "operation": "govern.plan.check-execute",
+                            "todo_ids": candidate_todo_ids,
+                            "retryable": true,
+                            "detail": err.to_string(),
+                            "safe_readback": "decapod todo work-claim --id <id> --format json",
+                            "safe_retry": "decapod govern plan check-execute --todo-id <id> --format json",
+                        })),
+                    ));
+                }
+                Err(err) => return Err(err),
             }
         }
-        // The task probe is complete; do not retain its storage lease while
-        // checking plan artifacts and invoking Git for scope evidence.
-        drop(conn);
     }
     if !found {
         // A task lookup cannot determine whether the agent still holds the
@@ -1211,7 +1402,20 @@ pub(crate) fn validate_plan_progress_at(
             None,
         ));
     }
+    if plan.state == PlanState::Done
+        && plan
+            .defect_dispositions
+            .iter()
+            .any(crate::core::obligation_ledger::DefectDispositionRecord::is_open_blocking)
+    {
+        return Err(marker_error(
+            "OPEN_BOUNDARY_DEFECT_UNRECONCILED",
+            "Plan cannot reach DONE while an open blocking local or structural defect disposition remains unreconciled.",
+            None,
+        ));
+    }
     validate_duty_coverage_if_applicable(None, plan)?;
+    validate_acceptance_criteria_if_applicable(plan)?;
     Ok(())
 }
 
@@ -1250,13 +1454,96 @@ pub(crate) fn validate_plan_progress_at_root(
             None,
         ));
     }
+    if plan.state == PlanState::Done
+        && plan
+            .defect_dispositions
+            .iter()
+            .any(crate::core::obligation_ledger::DefectDispositionRecord::is_open_blocking)
+    {
+        return Err(marker_error(
+            "OPEN_BOUNDARY_DEFECT_UNRECONCILED",
+            "Plan cannot reach DONE while an open blocking local or structural defect disposition remains unreconciled.",
+            None,
+        ));
+    }
     validate_duty_coverage_if_applicable(Some(root), plan)?;
+    validate_acceptance_criteria_if_applicable(plan)?;
+    Ok(())
+}
+
+/// Enforce predeclared acceptance criteria accountability before completion (#2036).
+/// Terse plans with no declared `acceptance_criteria` pass without extra ceremony;
+/// once criteria are declared, every criterion must have fresh proof for its exact
+/// current version and must never reuse proof invalidated by a criterion revision.
+pub(crate) fn validate_acceptance_criteria_if_applicable(
+    plan: &GovernedPlan,
+) -> Result<(), error::DecapodError> {
+    if plan.acceptance_criteria.is_empty() {
+        return Ok(());
+    }
+    let mut seen_ids = std::collections::BTreeSet::new();
+    for criterion in &plan.acceptance_criteria {
+        if criterion.criterion_id.trim().is_empty()
+            || criterion.statement.trim().is_empty()
+            || criterion.admissible_falsifier.trim().is_empty()
+            || criterion.version == 0
+        {
+            return Err(marker_error(
+                "INVALID_ACCEPTANCE_CRITERION",
+                "Acceptance criteria require non-empty id, statement, admissible_falsifier, and version >= 1.",
+                None,
+            ));
+        }
+        if !seen_ids.insert(criterion.criterion_id.as_str()) {
+            return Err(marker_error(
+                "DUPLICATE_ACCEPTANCE_CRITERION",
+                &format!(
+                    "Duplicate acceptance criterion id '{}'",
+                    criterion.criterion_id
+                ),
+                None,
+            ));
+        }
+        let invalidated: std::collections::BTreeSet<&str> = criterion
+            .revision_history
+            .iter()
+            .flat_map(|rev| rev.invalidated_proof_refs.iter().map(String::as_str))
+            .collect();
+        if criterion
+            .current_proof_refs
+            .iter()
+            .any(|r| r.trim().is_empty() || invalidated.contains(r.as_str()))
+        {
+            return Err(marker_error(
+                "STALE_POST_REVISION_PROOF",
+                &format!(
+                    "Criterion '{}' reuses proof invalidated by a criterion revision; execute fresh proof on version {}.",
+                    criterion.criterion_id, criterion.version
+                ),
+                None,
+            ));
+        }
+        if plan.state == PlanState::Done
+            && (criterion.proven_version != Some(criterion.version)
+                || criterion.current_proof_refs.is_empty())
+        {
+            return Err(marker_error(
+                "UNPROVEN_ACCEPTANCE_CRITERION",
+                &format!(
+                    "Plan cannot reach DONE while acceptance criterion '{}' (v{}) lacks fresh proof for its current version.",
+                    criterion.criterion_id, criterion.version
+                ),
+                None,
+            ));
+        }
+    }
     Ok(())
 }
 
 fn validate_phase_contract(phases: &[Phase]) -> Result<(), error::DecapodError> {
     let mut ids = std::collections::BTreeSet::new();
-    for phase in phases {
+    let mut active_phases = Vec::new();
+    for (idx, phase) in phases.iter().enumerate() {
         if phase.id.trim().is_empty() || phase.name.trim().is_empty() {
             return Err(marker_error(
                 "INVALID_PHASE_CONTRACT",
@@ -1278,6 +1565,39 @@ fn validate_phase_contract(phases: &[Phase]) -> Result<(), error::DecapodError> 
                 None,
             ));
         }
+        if phase.entered && !phase.completed {
+            active_phases.push(phase.id.as_str());
+        }
+        if phase.entered && phases[..idx].iter().any(|prev| !prev.completed) {
+            return Err(marker_error(
+                "PHASE_LIFECYCLE_CONTRADICTION",
+                &format!(
+                    "Phase '{}' is entered while an earlier declared phase is incomplete; revise the plan contract and replay phases in order.",
+                    phase.id
+                ),
+                None,
+            ));
+        }
+        if phase.entered && phase.entry_gates.iter().any(|gate| !gate.satisfied) {
+            return Err(marker_error(
+                "PHASE_GATE_NOT_SATISFIED",
+                &format!(
+                    "Entered phase '{}' has unsatisfied entry gates; revise the contract and satisfy entry gates before entering.",
+                    phase.id
+                ),
+                None,
+            ));
+        }
+    }
+    if active_phases.len() > 1 {
+        return Err(marker_error(
+            "PHASE_LIFECYCLE_CONTRADICTION",
+            &format!(
+                "Multiple phases ({:?}) are simultaneously active; revise the plan contract to restore single-phase execution.",
+                active_phases
+            ),
+            None,
+        ));
     }
     Ok(())
 }
@@ -1600,52 +1920,70 @@ pub fn collect_unverified_done_todos(
     if !db_path.exists() {
         return Ok(Vec::new());
     }
-    let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-    let mut stmt = conn
-        .prepare(
-            "SELECT t.id, t.revision, v.last_verified_status, v.verification_artifacts
-             FROM tasks t
-             LEFT JOIN task_verification v ON v.todo_id = t.id
-             WHERE t.status = 'done'
-             ORDER BY t.updated_at DESC",
-        )
-        .map_err(error::DecapodError::StorageError)?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, i64>(1)?,
-                row.get::<_, Option<String>>(2)?,
-                row.get::<_, Option<String>>(3)?,
-            ))
-        })
-        .map_err(error::DecapodError::StorageError)?;
-    let verifying_ids = verifying_todo_ids();
-    let mut out = Vec::new();
-    for row in rows {
-        let (id, revision, status, artifacts) = row.map_err(error::DecapodError::StorageError)?;
-        let artifacts = artifacts
-            .as_deref()
-            .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok());
-        let current_status = crate::core::todo::effective_verification_status(
-            status.as_deref(),
-            artifacts.as_ref(),
-            &id,
-            revision,
-        );
-        if current_status.is_some_and(|value| {
-            matches!(
-                value.to_ascii_lowercase().as_str(),
-                "pass" | "passed" | "verified"
-            )
-        }) {
-            continue;
-        }
-        if !verifying_ids.iter().any(|verifying_id| verifying_id == &id) {
-            out.push(id);
-        }
-    }
-    Ok(out)
+    crate::core::db::with_local_readonly_bounded(
+        &db_path,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "plan.collect_unverified_done_todos",
+        "Retry the governance readback once concurrent Local datastore transactions finish.",
+        |conn| {
+            if !conn.has_table("tasks")? {
+                return Ok(Vec::new());
+            }
+            let has_verification = conn.has_table("task_verification")?;
+            let query = if has_verification {
+                "SELECT t.id, t.revision, v.last_verified_status, v.verification_artifacts
+                 FROM tasks t
+                 LEFT JOIN task_verification v ON v.todo_id = t.id
+                 WHERE t.status = 'done'
+                 ORDER BY t.updated_at DESC"
+            } else {
+                "SELECT t.id, t.revision, NULL, NULL
+                 FROM tasks t
+                 WHERE t.status = 'done'
+                 ORDER BY t.updated_at DESC"
+            };
+            let mut stmt = conn
+                .prepare(query)
+                .map_err(error::DecapodError::StorageError)?;
+            let rows = stmt
+                .query_map([], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, i64>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, Option<String>>(3)?,
+                    ))
+                })
+                .map_err(error::DecapodError::StorageError)?;
+            let verifying_ids = verifying_todo_ids();
+            let mut out = Vec::new();
+            for row in rows {
+                let (id, revision, status, artifacts) =
+                    row.map_err(error::DecapodError::StorageError)?;
+                let artifacts = artifacts
+                    .as_deref()
+                    .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok());
+                let current_status = crate::core::todo::effective_verification_status(
+                    status.as_deref(),
+                    artifacts.as_ref(),
+                    &id,
+                    revision,
+                );
+                if current_status.is_some_and(|value| {
+                    matches!(
+                        value.to_ascii_lowercase().as_str(),
+                        "pass" | "passed" | "verified"
+                    )
+                }) {
+                    continue;
+                }
+                if !verifying_ids.iter().any(|verifying_id| verifying_id == &id) {
+                    out.push(id);
+                }
+            }
+            Ok(out)
+        },
+    )
 }
 
 pub fn count_done_todos(store_root: &Path) -> Result<usize, error::DecapodError> {
@@ -1656,17 +1994,27 @@ pub fn count_done_todos(store_root: &Path) -> Result<usize, error::DecapodError>
     if !db_path.exists() {
         return Ok(0);
     }
-    let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
-    // Verification may defer only its own proof-admission check. A completed
-    // task still requires a governed plan while its proof is being refreshed.
-    let count: i64 = conn
-        .query_row(
-            "SELECT COUNT(*) FROM tasks WHERE status = 'done'",
-            [],
-            |row| row.get(0),
-        )
-        .map_err(error::DecapodError::StorageError)?;
-    Ok(count.max(0) as usize)
+    crate::core::db::with_local_readonly_bounded(
+        &db_path,
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "plan.count_done_todos",
+        "Retry the governance readback once concurrent Local datastore transactions finish.",
+        |conn| {
+            if !conn.has_table("tasks")? {
+                return Ok(0);
+            }
+            // Verification may defer only its own proof-admission check. A completed
+            // task still requires a governed plan while its proof is being refreshed.
+            let count: i64 = conn
+                .query_row(
+                    "SELECT COUNT(*) FROM tasks WHERE status = 'done'",
+                    [],
+                    |row| row.get(0),
+                )
+                .map_err(error::DecapodError::StorageError)?;
+            Ok(count.max(0) as usize)
+        },
+    )
 }
 
 fn verifying_todo_ids() -> Vec<String> {
@@ -2134,7 +2482,10 @@ pub fn derive_plan_duties(
                 delivery_policy,
             },
         );
-        plan.original_request = Some(eff_original);
+        plan.original_request = Some(eff_original.clone());
+        if plan.accepted_user_outcome.is_none() {
+            plan.accepted_user_outcome = Some(eff_original);
+        }
         plan.clarifications = merged_clarifications;
         plan.derived_duties = derived.duties;
         plan.delivery_endpoint = Some(derived.delivery_endpoint);
@@ -2334,6 +2685,292 @@ pub fn build_plan_delivery_handoff(
             resumes_after: options.resumes_after,
         },
     ))
+}
+
+/// Predeclare a versioned acceptance criterion with admissible falsifier and
+/// explicit evidence producer on the governed plan (#2036).
+pub fn declare_acceptance_criterion(
+    project_root: &Path,
+    input: DeclareAcceptanceCriterionInput,
+) -> Result<GovernedPlan, error::DecapodError> {
+    if input.criterion_id.trim().is_empty()
+        || input.statement.trim().is_empty()
+        || input.admissible_falsifier.trim().is_empty()
+    {
+        return Err(marker_error(
+            "INVALID_ACCEPTANCE_CRITERION",
+            "Predeclared acceptance criterion requires non-empty criterion_id, statement, and admissible_falsifier.",
+            None,
+        ));
+    }
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        if plan
+            .acceptance_criteria
+            .iter()
+            .any(|c| c.criterion_id == input.criterion_id)
+        {
+            return Err(marker_error(
+                "DUPLICATE_ACCEPTANCE_CRITERION",
+                &format!(
+                    "Acceptance criterion '{}' already exists; use revise_acceptance_criterion for discovery-driven updates.",
+                    input.criterion_id
+                ),
+                None,
+            ));
+        }
+        if let Some(outcome) = input
+            .accepted_user_outcome
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+        {
+            plan.accepted_user_outcome = Some(outcome);
+        }
+        if let Some(interp) = input
+            .candidate_interpretation
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+        {
+            plan.candidate_interpretation = Some(interp);
+        }
+        let mut linked_duty_ids = input.linked_duty_ids;
+        linked_duty_ids.sort();
+        linked_duty_ids.dedup();
+        plan.acceptance_criteria.push(AcceptanceCriterion {
+            criterion_id: input.criterion_id,
+            version: 1,
+            statement: input.statement,
+            admissible_falsifier: input.admissible_falsifier,
+            authority: input.authority,
+            evidence_producer: input.evidence_producer,
+            linked_duty_ids,
+            declared_at_revision: input.declared_at_revision,
+            current_proof_refs: Vec::new(),
+            proven_version: None,
+            revision_history: Vec::new(),
+        });
+        invalidate_plan_acceptance(&mut plan);
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok(plan)
+    })
+}
+
+/// Record executed proof references for the exact current version of an acceptance
+/// criterion (#2036). Rejects stale versions and any proof ref previously invalidated
+/// by a criterion revision.
+pub fn record_criterion_proof(
+    project_root: &Path,
+    input: CriterionProofRecordInput,
+) -> Result<GovernedPlan, error::DecapodError> {
+    if input.proof_refs.is_empty() || input.proof_refs.iter().any(|r| r.trim().is_empty()) {
+        return Err(marker_error(
+            "MISSING_CRITERION_PROOF",
+            "Recording criterion proof requires at least one non-empty executed proof reference.",
+            None,
+        ));
+    }
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        let criterion = plan
+            .acceptance_criteria
+            .iter_mut()
+            .find(|c| c.criterion_id == input.criterion_id)
+            .ok_or_else(|| {
+                marker_error(
+                    "UNKNOWN_ACCEPTANCE_CRITERION",
+                    &format!("Unknown acceptance criterion '{}'", input.criterion_id),
+                    None,
+                )
+            })?;
+        if input.criterion_version != criterion.version {
+            return Err(marker_error(
+                "STALE_CRITERION_VERSION",
+                &format!(
+                    "Proof targets criterion '{}' v{} but current version is v{}; execute fresh proof against v{}.",
+                    criterion.criterion_id,
+                    input.criterion_version,
+                    criterion.version,
+                    criterion.version
+                ),
+                None,
+            ));
+        }
+        let invalidated: std::collections::BTreeSet<&str> = criterion
+            .revision_history
+            .iter()
+            .flat_map(|rev| rev.invalidated_proof_refs.iter().map(String::as_str))
+            .collect();
+        if input
+            .proof_refs
+            .iter()
+            .any(|r| invalidated.contains(r.as_str()))
+        {
+            return Err(marker_error(
+                "STALE_POST_REVISION_PROOF",
+                &format!(
+                    "Proof reference for criterion '{}' was invalidated by an earlier revision and cannot satisfy v{}.",
+                    criterion.criterion_id, criterion.version
+                ),
+                None,
+            ));
+        }
+        let mut refs = input.proof_refs;
+        refs.sort();
+        refs.dedup();
+        criterion.current_proof_refs = refs;
+        criterion.proven_version = Some(criterion.version);
+        if let Some(producer) = input.evidence_producer {
+            criterion.evidence_producer = producer;
+        }
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok(plan)
+    })
+}
+
+/// Apply a versioned discovery-driven revision to an acceptance criterion (#2036).
+/// Never silently rewrites criteria post-result: records explicit `authority` and
+/// `impact`, rejects unauthorized agent-only rewrites of human/policy criteria,
+/// increments `version`, and invalidates all prior proof references.
+pub fn revise_acceptance_criterion(
+    project_root: &Path,
+    input: ReviseAcceptanceCriterionInput,
+) -> Result<GovernedPlan, error::DecapodError> {
+    if input.updated_statement.trim().is_empty()
+        || input.updated_falsifier.trim().is_empty()
+        || input.impact.trim().is_empty()
+    {
+        return Err(marker_error(
+            "INVALID_CRITERION_REVISION",
+            "Criterion revision requires non-empty updated_statement, updated_falsifier, and impact.",
+            None,
+        ));
+    }
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        let criterion = plan
+            .acceptance_criteria
+            .iter_mut()
+            .find(|c| c.criterion_id == input.criterion_id)
+            .ok_or_else(|| {
+                marker_error(
+                    "UNKNOWN_ACCEPTANCE_CRITERION",
+                    &format!("Unknown acceptance criterion '{}'", input.criterion_id),
+                    None,
+                )
+            })?;
+        if criterion.authority.is_protected_external_authority()
+            && !input.authority.is_protected_external_authority()
+        {
+            return Err(marker_error(
+                "UNAUTHORIZED_CRITERION_REWRITE",
+                &format!(
+                    "Criterion '{}' has {:?} authority and cannot be rewritten under {:?} authority.",
+                    criterion.criterion_id, criterion.authority, input.authority
+                ),
+                None,
+            ));
+        }
+        let next_version = criterion.version.saturating_add(1);
+        let invalidated_proof_refs = std::mem::take(&mut criterion.current_proof_refs);
+        let revision = CriterionRevision {
+            version: next_version,
+            previous_statement: criterion.statement.clone(),
+            updated_statement: input.updated_statement.clone(),
+            previous_falsifier: criterion.admissible_falsifier.clone(),
+            updated_falsifier: input.updated_falsifier.clone(),
+            authority: input.authority.clone(),
+            impact: input.impact,
+            rationale: input.rationale,
+            authorized_by: input.authorized_by,
+            revised_at: crate::core::time::now_epoch_z(),
+            invalidated_proof_refs,
+        };
+        criterion.version = next_version;
+        criterion.statement = input.updated_statement;
+        criterion.admissible_falsifier = input.updated_falsifier;
+        criterion.authority = input.authority;
+        if let Some(producer) = input.evidence_producer {
+            criterion.evidence_producer = producer;
+        }
+        criterion.proven_version = None;
+        criterion.revision_history.push(revision);
+        invalidate_plan_acceptance(&mut plan);
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok(plan)
+    })
+}
+
+/// Evaluate and record an evidence-backed local, structural, or advisory defect disposition
+/// onto the active [`GovernedPlan`] (#2146).
+///
+/// Refuses unauthorized custody expansion, silent policy rewrites, cross-agent completion
+/// declarations, unrelated-task moves, and unproven blocking claims without modifying the plan.
+/// Structural boundary defects invalidate prior plan acceptance until reconciled at the
+/// owning boundary and re-approved; local and advisory dispositions preserve existing acceptance.
+pub fn record_plan_defect_disposition(
+    project_root: &Path,
+    req: &crate::core::obligation_ledger::BoundaryReconciliationRequest,
+) -> Result<
+    (
+        GovernedPlan,
+        crate::core::obligation_ledger::BoundaryReconciliationVerdict,
+    ),
+    error::DecapodError,
+> {
+    crate::core::governance_document::with_lock(project_root, || {
+        let mut plan = load_plan(project_root)?.ok_or_else(|| {
+            marker_error(
+                "NEEDS_PLAN_APPROVAL",
+                "Plan artifact is missing. Run `decapod govern plan init` first.",
+                None,
+            )
+        })?;
+        let verdict = crate::core::obligation_ledger::evaluate_defect_reconciliation(req);
+        if !verdict.admitted {
+            return Err(marker_error(
+                "BOUNDARY_DEFECT_REJECTED",
+                &verdict.detail,
+                Some(json!({
+                    "defect_id": req.defect.defect_id,
+                    "rejection_codes": verdict.rejection_codes,
+                })),
+            ));
+        }
+        plan.defect_dispositions
+            .retain(|existing| existing.defect_id != verdict.effective_disposition.defect_id);
+        plan.defect_dispositions
+            .push(verdict.effective_disposition.clone());
+        plan.defect_dispositions
+            .sort_by(|a, b| a.defect_id.cmp(&b.defect_id));
+        if verdict.effective_disposition.is_open_structural() {
+            invalidate_plan_acceptance(&mut plan);
+        }
+        plan.schema_version = PLAN_SCHEMA_VERSION.to_string();
+        plan.updated_at = crate::core::time::now_epoch_z();
+        save_plan(project_root, &plan)?;
+        Ok((plan, verdict))
+    })
 }
 
 #[cfg(test)]
