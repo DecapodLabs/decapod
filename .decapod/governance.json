@@ -1439,6 +1439,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-2390-v2-specs-refresh",
+      "summary": "Refresh managed specs projections for #2390",
+      "input_digest": "sha256:0bf1668437cd14af8b000db638866d439dcb2ead3b2d10cd69b2b910ac557779",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
