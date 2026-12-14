@@ -1487,6 +1487,14 @@
       "proof_refs": [
         "docs/trust-and-egress-inventory.md"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f15",
+      "summary": "Update tests/cloud_admin_boundary.rs to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:189ae5de8bcf1b63b31c30da129a7989857cfa54eed1fdde7ff78b8dce74ff18",
+      "proof_refs": [
+        "tests/cloud_admin_boundary.rs"
+      ]
     }
   ],
   "intents": {
