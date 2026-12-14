@@ -2060,7 +2060,7 @@ pub fn resolve_task_conventions_for_host(
             .push(*rec);
     }
     let mut conflicts = Vec::new();
-    for (_prop_key, group) in &by_prop {
+    for group in by_prop.values() {
         if group.len() > 1 {
             let distinct_instructions: std::collections::BTreeSet<String> = group
                 .iter()

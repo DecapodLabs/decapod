@@ -1425,6 +1425,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-2045-fix-clippy-values",
+      "summary": "Iterate by_prop.values() in aptitude.rs to satisfy clippy::for_kv_map (#2045)",
+      "input_digest": "sha256:61b19c519b1ca03ac922cfcab0367dc62064a39f3ad49294e4068196f827f446",
+      "proof_refs": [
+        "src/decapod/plugins/aptitude.rs"
+      ]
     }
   ],
   "intents": {
