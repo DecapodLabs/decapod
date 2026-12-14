@@ -1493,33 +1493,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented composed-contract Tear seam exploration architecture and component/seam separation in ARCHITECTURE.md (#2382).",
-          "reviewed_code_fingerprint": "9aa833db3eaaa28107631816285436cd8ca1d35a1e1b078fdddad9e3e0646314",
-          "reviewed_diff_fingerprint": "7480afe65dc78c3b7207ff9660e090de259815fa9ff3a4664efd40030580ac38",
+          "reason": "Re-bound ARCHITECTURE.md after validate_exact_replay_claim fix (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
           "spec_material_hash": "0188356249a3ad54e241d934d52b86d6edfd11f58c5ce47cf62dbfa9441be9b6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Adds internal Rust library verification pilot APIs under core::tear_pilot without modifying CLI, RPC, or wire interfaces (#2382).",
-          "reviewed_code_fingerprint": "9aa833db3eaaa28107631816285436cd8ca1d35a1e1b078fdddad9e3e0646314",
-          "reviewed_diff_fingerprint": "7480afe65dc78c3b7207ff9660e090de259815fa9ff3a4664efd40030580ac38",
+          "reason": "No CLI/RPC/wire interface changes (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Separate verification lane only; no provider, Cargo.toml dependency, workflow, or default validation gate changes (#2382).",
-          "reviewed_code_fingerprint": "9aa833db3eaaa28107631816285436cd8ca1d35a1e1b078fdddad9e3e0646314",
-          "reviewed_diff_fingerprint": "7480afe65dc78c3b7207ff9660e090de259815fa9ff3a4664efd40030580ac38",
+          "reason": "No operational workflow or gate changes (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Exercises disposable TempDir SQLite stores with fail-closed refusal semantics and never grants validation readiness (#2382).",
-          "reviewed_code_fingerprint": "9aa833db3eaaa28107631816285436cd8ca1d35a1e1b078fdddad9e3e0646314",
-          "reviewed_diff_fingerprint": "7480afe65dc78c3b7207ff9660e090de259815fa9ff3a4664efd40030580ac38",
+          "reason": "Preserves fail-closed boundary validation (#2382).",
+          "reviewed_code_fingerprint": "9457013fdfc1906eb56d2039a530d5cf1bebd085cb1b3b330cba8c39d75092a9",
+          "reviewed_diff_fingerprint": "75544ed26451e45984d3b4c157061c2d1a07fa4bf638c46fea0b01262c97a0e2",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1531,7 +1531,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797248379Z"
+      "updated_at": "1797249407Z"
     },
     "trajectory": {
       "active_boundaries": [
