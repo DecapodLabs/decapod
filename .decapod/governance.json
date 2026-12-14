@@ -1457,6 +1457,14 @@
       "proof_refs": [
         "src/decapod/plugins/decide.rs"
       ]
+    },
+    {
+      "id": "cp-2053-specs-refresh-3",
+      "summary": "Refresh managed specs projections after #2053 supersession fix",
+      "input_digest": "sha256:b4df33a2cd328b0763bf66101cb8ab01f5026b09cb3dab488ecbbedc243cd7b6",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
