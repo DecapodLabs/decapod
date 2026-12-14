@@ -1598,18 +1598,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Use canonical https://decapodlabs.ai/darkmatter/ enrollment, account, and billing destinations in CLI and docs (#2393)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reuses existing cloud_client and cloud_mfa URL contract with no new routing subsystem or architecture changes (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented canonical https://decapodlabs.ai/darkmatter/ destination contract, legacy compatibility, and updated book/CLI navigation in INTERFACES.md (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "3f0c349d6870c1e117f4c1f5b1fd92c6e2bf8405e987bd097fc6d9333f8364b2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Preserves existing Cloud API, OAuth callback, and Local offline operational flows (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Maintains strict URL validation, secret redaction, zero-SQLite Cloud isolation, and no new egress host (same decapodlabs.ai host) (#2393).",
+          "reviewed_code_fingerprint": "77449cdb2313ba4e670faaa4c9e204d8a83260e82628bdef5749fac56bb8c27c",
+          "reviewed_diff_fingerprint": "0cebe105ffc7fe8ee4bc2a40ebd2ec2b6cb3e02bb16f774bfcc83832544646f2",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Use canonical https://decapodlabs.ai/darkmatter/ enrollment, account, and billing destinations in CLI and docs (#2393)",
       "todo_ids": [
         "docs_01m9t5np9mvrvxm1"
       ],
-      "updated_at": "1797248616Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797248913Z"
     },
     "trajectory": {
       "active_boundaries": [
