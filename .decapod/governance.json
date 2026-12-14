@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:reusable-engineering-lessons-2401": {
+      "statement": "Reusable engineering lessons and declarative verification recipes stored on top of plugins/knowledge.rs retrieve within bounded capsule limits across independent sessions, keep external references strictly advisory, surface expired/negative-scope omissions and conflicting advice explicitly, track helped/neutral/hurt/unknown feedback, reject secrets/transcripts/untrusted commands/wildcard generalizations, and refuse recurrence-only or external-to-policy promotion without certifying new candidates.",
+      "falsifier": "Any test in reusable_lessons_2401_two_sessions_external_advisory_controls_and_promotion_guard where expired/revoked/negative-scope entries leak into active guidance, conflicting resolutions are silently dropped, external references or recurrence-only requests are promoted to policy, secrets or shell commands are admitted, or certifies_new_candidate/grants_execution_permission/old_proof_applies_to_new_candidate becomes true.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/plugins/knowledge.rs",
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2401-init",
@@ -1406,6 +1417,14 @@
       "input_digest": "sha256:a77612ab374cdf94950a526e01a02895959119f267b9e9b1320dc61fdc6a2fd4",
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "cp-2401-specs-refresh",
+      "summary": "Refresh v0.192.0 managed specs projections and manifest after #2401 reusable lessons implementation",
+      "input_digest": "sha256:251132dfe5c0e98e6cede9ad35b7cd9298dbcb62da340c5180a7ec2d4dbd7361",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
       ]
     }
   ],
