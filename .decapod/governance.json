@@ -1503,6 +1503,14 @@
       "proof_refs": [
         "tests/cloud_admin_boundary.rs"
       ]
+    },
+    {
+      "id": "cp-2393-test-cloud-dpop",
+      "summary": "test(cloud): assert canonical Darkmatter MFA handoff URL in cloud_dpop_e2e_1878 (#2393)",
+      "input_digest": "sha256:a1f8fd564573972d93264e50947d3b78f49e601622f5bc0481a9e6461e9a1056",
+      "proof_refs": [
+        "tests/cloud_dpop_e2e_1878.rs"
+      ]
     }
   ],
   "intents": {
