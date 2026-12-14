@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:cold-continuation-recovery-1367": {
+      "statement": "Session-native cold-replacement continuation reconstructs canonical intent, protected acceptance criteria, unresolved obligations, and proof applicability strictly from .decapod/governance.json without originating chat, isolates predecessor narrative as non-authoritative, detects stale proof commits on HEAD movement, requires valid session fail-closed, and preserves external authority failures as typed blockers without synthetic approval (#1367).",
+      "falsifier": "Predecessor narrative waives an unproven criterion, stale proof on an older HEAD evaluates as CurrentProven, an invalid session proceeds, or an external authority blocker is downgraded into synthetic approval.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/plan_governance.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-1367-cold-continuation-recovery",
@@ -1407,6 +1418,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-1367-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #1367",
+      "input_digest": "sha256:afd44d1b5dc0fbbdb645e3413f48e4a4a817cc1e6a31e39801ebfe54a378320f",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1434,24 +1453,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add session-native cold-replacement continuation recovery and trajectory proof reconstruction in plan_governance.rs (#1367)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #1367 session-native cold-replacement continuation recovery.",
+          "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
+          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "spec_material_hash": "441b8789e8420bf3f661e344afc0a3b27af8c6fc065a4397f90161825f233468"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Additive Rust domain types in plan_governance.rs without altering existing CLI/RPC wire interfaces (#1367).",
+          "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
+          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#1367).",
+          "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
+          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Enforces SessionRequired fail-closed, non-authoritative predecessor narrative isolation, and protected pre-change acceptance criteria (#2043/#1367).",
+          "reviewed_code_fingerprint": "c859be90a0b7fac8c82a2bb55bcbc52cc6e655bbae71b7e621beac3e3a5983f5",
+          "reviewed_diff_fingerprint": "1b69658c4e89ec46086430360035e5f0173a5540cccc5fc02831edc538a60947",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add session-native cold-replacement continuation recovery and trajectory proof reconstruction in plan_governance.rs (#1367)",
       "todo_ids": [
         "feat_01m9t9r3hw3y7yzn"
       ],
-      "updated_at": "1797253036Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797253187Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:568cddca54cbc8b959e77d70d6479e6a568cb8e15fc2e506fed778c2d456d6eb",
+      "artifact_hash": "sha256:ed164996cc5000763b0e73d0f066eb524660815bdaefc907506475c3e9dd637b",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1467,19 +1529,58 @@
             "intent_id": "intent:change_01M9TA1Y37SMTCH33CAQMQB5Y9",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9TA1Y76W6DMGB09W9X2HZ4K",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9TA1Y37SMTCH33CAQMQB5Y9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9TA1Y76W6DMGB09W9X2HZ4K": {
+            "evidence_only": true,
+            "id": "branch_01M9TA1Y76W6DMGB09W9X2HZ4K",
+            "intent_id": "intent:change_01M9TA1Y37SMTCH33CAQMQB5Y9",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/plan_governance.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "src/decapod/plan_governance.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/plan_governance.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ],
       "intent_id": "intent:change_01M9TA1Y37SMTCH33CAQMQB5Y9",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/plan_governance.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
