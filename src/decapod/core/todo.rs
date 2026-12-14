@@ -262,7 +262,7 @@ pub(crate) fn ensure_validation_lease_ttl_for_actor(
         return Ok(ValidationLeaseTtl::Sufficient { remaining_secs });
     }
     let renew_hint = format!(
-        "run `decapod todo renew --heartbeat --id {task_id} --lease-seconds {required_secs}` before running validation"
+        "run `decapod todo renew --heartbeat --id {task_id} --lease-seconds {required_secs}` before running validation (avoid `todo renew` after validation, as a new lease generation invalidates the recorded binding; complete an already-merged candidate with `decapod todo done --id {task_id} --validated --commit <sha>`)"
     );
     match mode {
         ValidationLeaseTtlMode::Warn => {
@@ -4999,8 +4999,9 @@ pub(crate) fn claim_task_with_lease_local(
         .unwrap_or(DEFAULT_CLAIM_LEASE_SECS)
         .clamp(1, MAX_CLAIM_LEASE_SECS);
     let lease_exp = fleet_coord::lease_expires_at(now_secs, lease_secs);
-    let resolved_intent = intent_anchor
-        .filter(|s| !s.trim().is_empty())
+    let explicit_intent = intent_anchor.filter(|s| !s.trim().is_empty());
+    let resolved_intent = explicit_intent
+        .clone()
         .or_else(|| resolve_default_intent_anchor(root, id))
         .unwrap_or_else(|| fleet_coord::default_intent_anchor(id));
     let broker = DbBroker::new(root).with_caller_agent_id(agent_id);
@@ -5058,7 +5059,7 @@ pub(crate) fn claim_task_with_lease_local(
                 basic_shared_policy.as_deref(),
             )?;
 
-            // status, assigned_to, category, scope, dir_path, lease_expires_at, lease_generation
+            // status, assigned_to, category, scope, dir_path, lease_expires_at, lease_generation, intent_anchor
             struct ClaimLeaseRow {
                 status: String,
                 assigned_to: String,
@@ -5067,11 +5068,12 @@ pub(crate) fn claim_task_with_lease_local(
                 dir_path: String,
                 existing_lease: Option<String>,
                 lease_generation: u32,
+                existing_intent_anchor: String,
             }
             let current: Option<ClaimLeaseRow> = conn
                 .query_row(
                     "SELECT status, assigned_to, category, scope, dir_path, lease_expires_at,
-                        COALESCE(lease_generation, 0)
+                        COALESCE(lease_generation, 0), COALESCE(intent_anchor, '')
                  FROM tasks WHERE id = ?",
                     [id],
                     |row| {
@@ -5083,6 +5085,7 @@ pub(crate) fn claim_task_with_lease_local(
                             dir_path: row.get(4)?,
                             existing_lease: row.get(5)?,
                             lease_generation: row.get::<_, i64>(6).unwrap_or(0) as u32,
+                            existing_intent_anchor: row.get(7)?,
                         })
                     },
                 )
@@ -5095,6 +5098,17 @@ pub(crate) fn claim_task_with_lease_local(
                 .as_ref()
                 .map(|row| row.lease_generation)
                 .unwrap_or(0);
+            let effective_intent = if explicit_intent.is_none()
+                && current.as_ref().is_some_and(|row| {
+                    row.assigned_to == agent_id && !row.existing_intent_anchor.trim().is_empty()
+                }) {
+                current
+                    .as_ref()
+                    .map(|row| row.existing_intent_anchor.clone())
+                    .unwrap_or_else(|| resolved_intent.clone())
+            } else {
+                resolved_intent.clone()
+            };
 
             match current {
                 None => {
@@ -5112,6 +5126,7 @@ pub(crate) fn claim_task_with_lease_local(
                         dir_path,
                         existing_lease,
                         lease_generation: _,
+                        existing_intent_anchor: _,
                     } = row;
                     if basic_shared_policy_used
                         && (assigned_to.is_empty() || assigned_to == agent_id)
@@ -5293,7 +5308,7 @@ pub(crate) fn claim_task_with_lease_local(
                             lease_exp,
                             generation as i64,
                             lifecycle.as_str(),
-                            resolved_intent,
+                            effective_intent,
                             id
                         ],
                     )
@@ -5356,7 +5371,7 @@ pub(crate) fn claim_task_with_lease_local(
                 payload["lease_seconds"] = serde_json::json!(lease_secs);
                 payload["lease_generation"] = serde_json::json!(generation);
                 payload["lease_lifecycle"] = serde_json::json!(lifecycle.as_str());
-                payload["intent_anchor"] = serde_json::json!(resolved_intent);
+                payload["intent_anchor"] = serde_json::json!(effective_intent);
                 crate::core::effective_grant::reserve_delegation_budget_on_conn(
                     conn,
                     &ts,
