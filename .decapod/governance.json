@@ -1455,6 +1455,14 @@
       "proof_refs": [
         "docs/book/src/concepts/faq.md"
       ]
+    },
+    {
+      "id": "cp-2393-docs-cloud-projects",
+      "summary": "docs(book): link Darkmatter canonical destination in cloud-projects reference (#2393)",
+      "input_digest": "sha256:3b5b5873935697b67df03cfd5b5f1872b15405ffb2e38a266c76ccc6956d87d5",
+      "proof_refs": [
+        "docs/book/src/reference/cloud-projects.md"
+      ]
     }
   ],
   "intents": {
