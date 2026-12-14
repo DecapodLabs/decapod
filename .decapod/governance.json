@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/cloud_mfa.rs"
       ]
+    },
+    {
+      "id": "cp-2393-v2-f3",
+      "summary": "Update src/decapod/core/cloud_admin.rs to canonical https://decapodlabs.ai/darkmatter/ destination URL (#2393)",
+      "input_digest": "sha256:0fc351c425fe59274771a724fc1aa6812138f17a6f41f783db002299938d6c3a",
+      "proof_refs": [
+        "src/decapod/core/cloud_admin.rs"
+      ]
     }
   ],
   "intents": {
