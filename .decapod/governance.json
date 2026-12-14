@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
+    },
+    {
+      "id": "cp-2034-ops-spec",
+      "summary": "Document exact-head standalone PR association recovery and ledger-owned active-claim preservation in OPERATIONS.md (#2034)",
+      "input_digest": "sha256:bfaba12804ec5d1210232bb62701a727aa85eeb22f8104b430ce81e4f6cdab70",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
