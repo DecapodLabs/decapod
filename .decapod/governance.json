@@ -1399,6 +1399,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "cp-2382-v2-spec-arch",
+      "summary": "docs(specs): document composed-contract Tear seam architecture in ARCHITECTURE.md (#2382)",
+      "input_digest": "sha256:6aa7f65c450efd31d12a56a41247ea6d67d8159bc9a5708e5658169815e8c9c6",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
