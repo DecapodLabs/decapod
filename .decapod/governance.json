@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-2314-bash32-carrier-admission": {
+      "statement": "Readiness controller admits reviewed Bash 3.2 source-ci-profile/action.yml carrier digest sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b strictly at .github/actions/source-ci-profile/action.yml under Provider::GithubActions while preserving catalog shape and rejecting other paths.",
+      "falsifier": "reviewed_bash32_source_ci_profile_action_preserves_github_catalog_and_stays_path_bound fails or any non-registered carrier path accepts the digest.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2314-readiness-profile",
@@ -1415,89 +1426,173 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2314-governance-final",
+      "summary": "Record trajectory, claim, and canonical spec reviews for #2314",
+      "input_digest": "sha256:77f57130288eafa2602881d229263c96206179f97be1455f8a19db98d3215c3e",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9TPGDRQED600YHCSEJDBHYY": {
+    "intent:run-2314-bash32-carrier": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated claimed worktree; Step-1 controller prerequisite only (no live .github/ carrier mutation in this PR); zero root mutation."
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/readiness_profile.rs,src/decapod/core/readiness_profile/tests.rs,.decapod/managed/specs/OPERATIONS.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9TPGDRQED600YHCSEJDBHYY",
+      "id": "intent:run-2314-bash32-carrier",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Admit reviewed stock macOS Bash 3.2 source-ci-profile/action.yml carrier digest in readiness controller (#2314)",
-      "refined_intent": "Admit reviewed stock macOS Bash 3.2 source-ci-profile/action.yml carrier digest in readiness controller (#2314)",
+      "raw_intent": "Admit the reviewed stock macOS Bash 3.2 source-ci-profile/action.yml carrier digest in the readiness controller as Step 1 of #2314.",
+      "refined_intent": "Add path-bound GitHub Actions carrier admission for sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b in readiness_profile.rs, unit test in readiness_profile/tests.rs, and OPERATIONS.md update.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Admit reviewed stock macOS Bash 3.2 source-ci-profile/action.yml carrier digest in readiness controller (#2314)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architectural boundary change; adds one path-bound next-hop carrier digest in readiness_profile.rs (#2314).",
+          "reviewed_code_fingerprint": "fab5242448dbc04720439b9a60cc8cc29cc627cd664db18f11e86b58b0e82653",
+          "reviewed_diff_fingerprint": "f62f04501bddeef60afa7778f84ca1dd4f31ace0b4bbaa360e347839e2b61afa",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI/RPC wire changes (#2314).",
+          "reviewed_code_fingerprint": "fab5242448dbc04720439b9a60cc8cc29cc627cd664db18f11e86b58b0e82653",
+          "reviewed_diff_fingerprint": "f62f04501bddeef60afa7778f84ca1dd4f31ace0b4bbaa360e347839e2b61afa",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented Step-1 Bash 3.2 source-ci-profile/action.yml carrier digest admission (#2314).",
+          "reviewed_code_fingerprint": "fab5242448dbc04720439b9a60cc8cc29cc627cd664db18f11e86b58b0e82653",
+          "reviewed_diff_fingerprint": "f62f04501bddeef60afa7778f84ca1dd4f31ace0b4bbaa360e347839e2b61afa",
+          "spec_material_hash": "8a2b2b171c6fafdf842ffc9940d866d5861349ec32242ad8ed1233e5e99d35f0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves exact SHA-256 path-bound carrier verification and fail-closed rejection of unknown carrier bytes (#2314).",
+          "reviewed_code_fingerprint": "fab5242448dbc04720439b9a60cc8cc29cc627cd664db18f11e86b58b0e82653",
+          "reviewed_diff_fingerprint": "f62f04501bddeef60afa7778f84ca1dd4f31ace0b4bbaa360e347839e2b61afa",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Admit reviewed stock macOS Bash 3.2 source-ci-profile/action.yml carrier digest in readiness controller (#2314)",
       "todo_ids": [
         "bugs_01m9tp9eemp6m3ek"
       ],
-      "updated_at": "1797266094Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797266229Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated claimed worktree; Step-1 controller prerequisite only (no live .github/ carrier mutation in this PR); zero root mutation."
       ],
-      "artifact_hash": "sha256:1176ef156932ee76869bf8abf45413e4620a46881b98a9db47c7fa43882df25a",
+      "artifact_hash": "sha256:6733ae72847c58093d4bbb052624d44650072c6e94bbaa72cd6a47ee09e10f17",
       "checks": [],
-      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9TPGDRQED600YHCSEJDBHYY",
+            "intent_id": "intent:run-2314-bash32-carrier",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9TPGDRQED600YHCSEJDBHYY",
+            "intent_id": "intent:run-2314-bash32-carrier",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run-2314-bash32-carrier",
+            "event_id": "event:4",
+            "intent_id": "intent:run-2314-bash32-carrier",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run-2314-bash32-carrier": {
+            "evidence_only": true,
+            "id": "run-2314-bash32-carrier",
+            "intent_id": "intent:run-2314-bash32-carrier",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  ".decapod/managed/specs/OPERATIONS.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "src/decapod/core/readiness_profile.rs,src/decapod/core/readiness_profile/tests.rs,.decapod/managed/specs/OPERATIONS.md"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9TPGDRQED600YHCSEJDBHYY",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "inspected_files": [
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
+      ],
+      "intent_id": "intent:run-2314-bash32-carrier",
+      "modified_files": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/core/readiness_profile.rs,src/decapod/core/readiness_profile/tests.rs,.decapod/managed/specs/OPERATIONS.md"
       ],
-      "run_id": "branch_01M9TPGDZ2Q36HG3CFMGBA0D04",
+      "run_id": "run-2314-bash32-carrier",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9tp9eemp6m3ek",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
