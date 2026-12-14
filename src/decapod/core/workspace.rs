@@ -375,6 +375,7 @@ pub fn get_workspace_status_for_actor(
                 {
                     can_work = false;
                     let msg = reason.to_string();
+                    let mut historical_completion_action: Option<String> = None;
                     let resolve_hint = if msg.contains("AUTHORING_READ_CONTENTION") {
                         "Retry workspace status when the Local datastore becomes available."
                             .to_string()
@@ -389,7 +390,39 @@ pub fn get_workspace_status_for_actor(
                     {
                         "Checkout/task binding is already occupied by active custody; create a distinct task-scoped worktree with `decapod workspace ensure`, use a disjoint external worktree, or retire the prior lease first.".to_string()
                     } else if msg.contains("AUTHORING_CUSTODY_STALE") {
-                        "Active exclusive lease custody is missing or expired; run `decapod todo claim --id <task-id>` (or `todo renew`) and then `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`.".to_string()
+                        let data_root = main.join(".decapod/data");
+                        let store = crate::core::store::Store {
+                            kind: crate::core::store::StoreKind::Repo,
+                            root: data_root.clone(),
+                        };
+                        let bound_task = todo::lookup_authoring_binding(&data_root, repo_root)
+                            .ok()
+                            .flatten()
+                            .map(|binding| binding.task_id);
+                        if let Some(task_id) = bound_task.as_deref()
+                            && let Some(sha) =
+                                crate::core::validation_history::latest_integrated_candidate_for_task(
+                                    repo_root, &store, task_id,
+                                )
+                        {
+                            historical_completion_action = Some(format!(
+                                "Run `decapod todo done --id {task_id} --validated --commit {sha}` to complete the integrated validated task"
+                            ));
+                            format!(
+                                "Active exclusive lease custody expired, and passed historical validation already exists for integrated candidate {sha}; complete the task with `decapod todo done --id {task_id} --validated --commit {sha}` instead of re-claiming or renewing."
+                            )
+                        } else if let Some(task_id) = bound_task.as_deref()
+                            && let Some(sha) =
+                                crate::core::validation_history::latest_candidate_for_task(
+                                    &store, task_id,
+                                )
+                        {
+                            format!(
+                                "Active exclusive lease custody is missing or expired; if validated candidate {sha} has already merged into the accepted branch, complete the task with `decapod todo done --id {task_id} --validated --commit {sha}` instead of renewing. Otherwise run `decapod todo claim --id {task_id}` (or `todo renew`) and then `decapod workspace ensure` or `decapod workspace attach --task-id {task_id}`."
+                            )
+                        } else {
+                            "Active exclusive lease custody is missing or expired; if a passed historical validation record already exists for an integrated candidate, complete it with `decapod todo done --id <task-id> --validated --commit <sha>`. Otherwise run `decapod todo claim --id <task-id>` (or `todo renew`) and then `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`.".to_string()
+                        }
                     } else {
                         "Inspect current task/actor/lease and run `decapod workspace ensure` (or `decapod workspace attach --task-id <task-id>`) to verify and bind this checkout; a claim alone does not admit authoring.".to_string()
                     };
@@ -398,10 +431,10 @@ pub fn get_workspace_status_for_actor(
                         message: msg,
                         resolve_hint,
                     });
-                    required_actions.push(
+                    required_actions.push(historical_completion_action.unwrap_or_else(|| {
                         "Verify active task lease custody and run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`"
-                            .to_string(),
-                    );
+                            .to_string()
+                    }));
                 }
             }
             Err(reason) => {
