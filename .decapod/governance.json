@@ -1385,6 +1385,11 @@
       "id": "cp-validation-history-integrated-hint",
       "summary": "Add offline latest_integrated_candidate_for_task helper for AUTHORING_CUSTODY_STALE remediation (#2390)",
       "input_digest": "sha256:42f1a1070a1efb067b55f2f7f5a81513a0314fa9fb275d04601879de693386d3"
+    },
+    {
+      "id": "cp-workspace-stale-hint",
+      "summary": "Prefer historical completion in AUTHORING_CUSTODY_STALE resolve_hint for integrated validated candidates (#2390)",
+      "input_digest": "sha256:132234f7ac688a9d012722ab9e58268731c63b4ed15dd9b077c14a223fbd129b"
     }
   ],
   "intents": {
