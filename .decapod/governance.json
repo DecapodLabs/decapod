@@ -1441,6 +1441,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2053-governance-final-2",
+      "summary": "Re-bind canonical spec reviews after #2053 test actor fix",
+      "input_digest": "sha256:3b67add3a4efac755bacc6644dd61d1f73e2df228b11fd183424bb65c559cd99",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1484,33 +1492,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented material delegated decision accounting, provenance separation, bounded reversible scope checks, and handoff supersession in ARCHITECTURE.md (#2053).",
-          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
-          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "reason": "Re-bound ARCHITECTURE.md after #2053 test actor fix.",
+          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
+          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
           "spec_material_hash": "fd8c70652ac8b7f08f04011a5d1620d3585841803cc29a50c121a8dec79af844"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Adds additive Rust library APIs on plugins::decide without changing CLI/RPC wire contracts or SQLite schema (#2053).",
-          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
-          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "reason": "No CLI/RPC wire changes (#2053).",
+          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
+          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reuses existing Local SQLite decisions table with zero new operational infrastructure (#2053).",
-          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
-          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "reason": "No operational workflow changes (#2053).",
+          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
+          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fails closed on out-of-scope deviations, cross-session supersession, and auto-authorized followups; trust boundaries preserved (#2053).",
-          "reviewed_code_fingerprint": "61f6f9435a01691548ac2dd2020a81c9b2d37c449c37ce17a1febd4596c1748a",
-          "reviewed_diff_fingerprint": "b26ea537fdba32b21c5cf79962651f562061efa149c132f61664ad36f6a2f634",
+          "reason": "Preserves federation.mutate verified trust gate (#2053).",
+          "reviewed_code_fingerprint": "4fae3ff41289ef733b6d2bcc6d5a9d07cefc27f8be5dab19dd8728cd9e075823",
+          "reviewed_diff_fingerprint": "55c677a4f19c7a10be67b0027ce09468dfc0a76cc4dd70e48a4edc8a7ed01b84",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1522,7 +1530,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797251085Z"
+      "updated_at": "1797256100Z"
     },
     "trajectory": {
       "active_boundaries": [
