@@ -1407,6 +1407,14 @@
       "proof_refs": [
         "src/decapod/core/workspace.rs"
       ]
+    },
+    {
+      "id": "cp-2390-v2-journal-tests",
+      "summary": "test(custody): cover same-owner reclaim after lease expiry and negative controls (#2390)",
+      "input_digest": "sha256:79ae6b7c53ea7ff50be41dd244dd3990681a86571755076ccc99c81063d7a296",
+      "proof_refs": [
+        "tests/unit/core/task_journal_historical_tests.rs"
+      ]
     }
   ],
   "intents": {
