@@ -1383,6 +1383,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2382-tear-seam-core",
+      "summary": "Add composed-contract seam exploration (INV-SEAM-RECEIPT-GENERATION-BOUND), buggy synthetic seam fixture, minimal counterexample replay, and non-conflated assurance taxonomy to tear_pilot.rs (#2382)",
+      "input_digest": "sha256:a848f19937d4cac987b0fc5eaab5833324d31e1bff4d674c7e5019d52825072e",
+      "proof_refs": [
+        "src/decapod/core/tear_pilot.rs"
+      ]
     }
   ],
   "intents": {

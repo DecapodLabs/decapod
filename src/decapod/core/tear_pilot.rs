@@ -2435,3 +2435,1168 @@ fn hex_nibble(b: u8) -> Result<u8, String> {
         _ => Err(format!("invalid hex character in replay token: {b}")),
     }
 }
+
+// ============================================================================
+// Composed-Contract Seam Exploration & Exact Replay (#2382 follow-up,
+// coordinated with #2400 and #2147).
+//
+// Exercises two independently specified Decapod Local components together:
+//   - Component A (Custody Lease & Generation Authority: real SQLite `tasks` +
+//     `task_owners` via `claim_task_with_lease` and lease expiry/reclaim).
+//   - Component B (Mutation Dedupe & Receipt Store: real SQLite `request_dedupe`
+//     enforcing request_id/payload_hash binding and COMMITTED/UNKNOWN receipts).
+//
+// Composed Seam Obligation (`INV-SEAM-RECEIPT-GENERATION-BOUND`):
+//   A cached COMMITTED receipt in Component B that was issued under actor X at
+//   lease generation g1 MUST NOT authorize a state-advancing or custody-scoped
+//   effect across a generation takeover to actor Y at generation g2 > g1.
+//   Both Component A and Component B can pass every standalone component check
+//   while a defective seam implementation (`BuggyUnfencedReceiptReplay`) fails
+//   the composed seam obligation.
+// ============================================================================
+
+pub const TEAR_COMPOSED_SEAM_SCHEMA: &str = "decapod.tear-composed-seam.v1";
+pub const TEAR_SEAM_TOKEN_PREFIX: &str = "tpbt1_decapod_seam_";
+pub const INV_SEAM_RECEIPT_GENERATION_BOUND: &str = "INV-SEAM-RECEIPT-GENERATION-BOUND";
+pub const INV_COMPONENT_A_SINGLE_OWNER_MONOTONIC_GEN: &str =
+    "INV-COMPONENT-A-SINGLE-OWNER-MONOTONIC-GEN";
+pub const INV_COMPONENT_B_RECEIPT_PAYLOAD_INTEGRITY: &str =
+    "INV-COMPONENT-B-RECEIPT-PAYLOAD-INTEGRITY";
+
+/// Explicit epistemic distinction between verification methods (#2400 / #2382).
+/// Prevents conflating bounded exploration or sampled checks with exhaustive
+/// finite-model coverage or deductive theorem proof.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TearAssuranceMethodKind {
+    /// Complete state-space enumeration over an explicit finite abstraction.
+    ExhaustiveFiniteModel,
+    /// Seeded, bounded schedule exploration against real/controlled implementation surfaces.
+    BoundedExploration,
+    /// Pointwise or randomized checks over selected inputs/scenarios.
+    SampledCheck,
+    /// Machine-checked deductive proof over a formalized semantics.
+    TheoremProof,
+}
+
+/// Non-conflated method taxonomy recorded alongside composed seam evidence.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct TearAssuranceMethodTaxonomy {
+    pub active_method: TearAssuranceMethodKind,
+    pub exhaustive_finite_model_definition: String,
+    pub bounded_exploration_definition: String,
+    pub sampled_check_definition: String,
+    pub theorem_proof_definition: String,
+    /// Always `false`: bounded exploration never asserts universal production correctness.
+    pub asserts_universal_production_correctness: bool,
+    /// Always `false`: separate verification lane never grants validation readiness.
+    pub grants_validation_readiness: bool,
+}
+
+impl TearAssuranceMethodTaxonomy {
+    pub fn bounded_exploration_default() -> Self {
+        Self {
+            active_method: TearAssuranceMethodKind::BoundedExploration,
+            exhaustive_finite_model_definition:
+                "Complete enumeration of all reachable states within a declared finite state abstraction; proves properties only for that finite model."
+                    .to_string(),
+            bounded_exploration_definition:
+                "Deterministic seeded exploration over bounded schedules and step counts against real Local SQLite components; finds concrete counterexamples or reports 0 observed counterexamples within declared bounds."
+                    .to_string(),
+            sampled_check_definition:
+                "Targeted unit, fixture, or property examples covering specific scenarios without exhaustive state-space coverage."
+                    .to_string(),
+            theorem_proof_definition:
+                "Machine-checked deductive proof over formal axioms and semantics; not claimed by this Rust exploration lane."
+                    .to_string(),
+            asserts_universal_production_correctness: false,
+            grants_validation_readiness: false,
+        }
+    }
+}
+
+/// Selects the real fenced seam implementation or the deliberately defective
+/// synthetic fixture used to prove the composed seam checker detects material violations.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TearSeamImplementation {
+    /// Real Decapod seam: binds every replayed COMMITTED receipt to the current
+    /// active SQLite custody owner and lease generation before authorizing effect.
+    #[default]
+    FencedDecapodSeam,
+    /// Deliberately incorrect synthetic seam fixture: Component A (SQLite custody)
+    /// and Component B (SQLite request_dedupe) each pass all standalone component
+    /// invariants, but the seam trusts a matching COMMITTED receipt without
+    /// re-checking current SQLite custody owner and lease generation.
+    BuggyUnfencedReceiptReplay,
+}
+
+/// Explicit specification record for the composed custody + dedupe seam contract.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct ComposedContractSpecification {
+    pub contract_id: String,
+    pub state_domain: Vec<String>,
+    pub transition_domain: Vec<String>,
+    pub preconditions: Vec<String>,
+    pub postconditions: Vec<String>,
+    pub component_a_invariants: Vec<String>,
+    pub component_b_invariants: Vec<String>,
+    pub seam_invariants: Vec<String>,
+    pub liveness_fairness_assumptions: Vec<String>,
+    pub exact_bounds: TearRunBounds,
+    pub exercised_implementation_scope: Vec<String>,
+    pub refusal_semantics: Vec<String>,
+    pub assurance_taxonomy: TearAssuranceMethodTaxonomy,
+}
+
+impl ComposedContractSpecification {
+    pub fn custody_receipt_seam(bounds: TearRunBounds) -> Self {
+        Self {
+            contract_id: "decapod.composed-contract.custody-receipt-seam.v1".to_string(),
+            state_domain: vec![
+                "Component A (SQLite tasks + task_owners): (status, assigned_to, lease_generation >= 0, lease_lifecycle, primary_owner_rows)".to_string(),
+                "Component B (SQLite request_dedupe): map request_id -> (payload_hash, status in {UNKNOWN, COMMITTED}, issued_actor, issued_generation)".to_string(),
+                "Seam authorization log: sequence of (step_index, actor, request_id, authorized_effect, refusal_code)".to_string(),
+            ],
+            transition_domain: vec![
+                "claim(actor, lease_seconds)".to_string(),
+                "record_receipt(actor, request_id, payload_tag)".to_string(),
+                "expire_lease() [controlled timestamp stand-in on disposable store]".to_string(),
+                "reclaim(actor, lease_seconds)".to_string(),
+                "authorize_via_receipt(actor, request_id, payload_tag)".to_string(),
+                "mismatch_payload_probe(actor, request_id, wrong_payload_tag)".to_string(),
+            ],
+            preconditions: vec![
+                "Disposable SQLite store initialized via real initialize_todo_db with one open pilot task and request_dedupe table.".to_string(),
+                "record_receipt requires actor to hold the active primary custody lease at recording time.".to_string(),
+                "reclaim requires prior exclusive lease expiry before a different actor acquires a successor generation.".to_string(),
+            ],
+            postconditions: vec![
+                "Component A postcondition: at most one primary owner row exists in task_owners, matching tasks.assigned_to, and lease_generation never decreases.".to_string(),
+                "Component B postcondition: identical (request_id, payload_hash) returns the persisted COMMITTED receipt; mismatched payload_hash is refused with BROKER_DEDUPE_PAYLOAD_MISMATCH.".to_string(),
+                "Composed seam postcondition: authorize_via_receipt returns authorized ONLY when live SQLite assigned_to == receipt.issued_actor AND live SQLite lease_generation == receipt.issued_generation; otherwise it refuses with SEAM_STALE_CUSTODY_GENERATION_REFUSED.".to_string(),
+            ],
+            component_a_invariants: vec![
+                format!("{INV_COMPONENT_A_SINGLE_OWNER_MONOTONIC_GEN}: <= 1 primary owner row, tasks.assigned_to agrees with task_owners, lease_generation is monotonic non-decreasing."),
+            ],
+            component_b_invariants: vec![
+                format!("{INV_COMPONENT_B_RECEIPT_PAYLOAD_INTEGRITY}: request_dedupe preserves exact (request_id, payload_hash) receipt bindings and rejects payload mismatch without mutating stored receipts."),
+            ],
+            seam_invariants: vec![
+                format!("{INV_SEAM_RECEIPT_GENERATION_BOUND}: no cached Component B receipt from (actor X, generation g1) may authorize a custody-scoped effect once Component A has advanced to owner Y != X or generation g2 > g1."),
+            ],
+            liveness_fairness_assumptions: vec![
+                "Bounded weak fairness for lease reclaim: once ExpireLease marks the active holder stale in the disposable store, a subsequent Reclaim step is deterministically enabled within the schedule step bound.".to_string(),
+                "No unbounded network, wall-clock, OS scheduler, or crash-recovery liveness assumption is claimed beyond the finite bounded schedules executed in isolated TempDir SQLite stores.".to_string(),
+            ],
+            exact_bounds: bounds,
+            exercised_implementation_scope: vec![
+                "Real Decapod Local SQLite custody APIs: initialize_todo_db, claim_task_with_lease, read_persisted_snapshot over tasks and task_owners.".to_string(),
+                "Real SQLite request_dedupe table reads/writes on the same disposable TempDir database.".to_string(),
+                "Controlled stand-in: ExpireLease sets agents.last_seen = '1Z' to model deterministic lease expiry without sleeping wall-clock time.".to_string(),
+                "Out of scope: hosted Cloud/Propodus transport, multi-host clock skew, filesystem crash tearing, and CI/PR validation gates.".to_string(),
+            ],
+            refusal_semantics: vec![
+                "SEAM_STALE_CUSTODY_GENERATION_REFUSED: seam rejects receipt replay when active SQLite owner or lease_generation differs from the receipt's issuing custody fence.".to_string(),
+                "BROKER_DEDUPE_PAYLOAD_MISMATCH: Component B rejects same request_id with a different payload_hash.".to_string(),
+                "SEAM_UNKNOWN_RECEIPT_REFUSED: seam rejects authorization when no COMMITTED receipt exists for request_id.".to_string(),
+                "TEAR_SEAM_ZERO_BOUNDS / TEAR_SEAM_UNCONTROLLED_BOUNDARY / TEAR_SEAM_TOKEN_INVALID: exploration and replay fail closed on invalid bounds, leaky determinism boundaries, or tampered tokens.".to_string(),
+            ],
+            assurance_taxonomy: TearAssuranceMethodTaxonomy::bounded_exploration_default(),
+        }
+    }
+}
+
+/// Configuration for composed custody + dedupe seam exploration.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ComposedSeamConfig {
+    pub candidate_sha: String,
+    pub model_digest: String,
+    pub seed: u64,
+    pub scheduler: String,
+    pub bounds: TearRunBounds,
+    pub boundary: TearDeterminismBoundary,
+    pub implementation: TearSeamImplementation,
+}
+
+impl ComposedSeamConfig {
+    pub fn canonical(
+        candidate_sha: impl Into<String>,
+        seed: u64,
+        implementation: TearSeamImplementation,
+    ) -> Self {
+        Self {
+            candidate_sha: candidate_sha.into(),
+            model_digest: compute_composed_seam_model_digest(),
+            seed,
+            scheduler: "seeded-splitmix64-composed-seam-v1".to_string(),
+            bounds: TearRunBounds {
+                max_schedules: 24,
+                max_steps_per_schedule: 12,
+                max_shrink_trials: 64,
+                time_budget_ms: 60_000,
+            },
+            boundary: TearDeterminismBoundary::decapod_local_custody_pilot(),
+            implementation,
+        }
+    }
+}
+
+pub fn compute_composed_seam_model_digest() -> String {
+    let descriptor = format!(
+        "{TEAR_COMPOSED_SEAM_SCHEMA}|{}|{}|{}|{}",
+        TEAR_PINNED_COMMIT,
+        INV_COMPONENT_A_SINGLE_OWNER_MONOTONIC_GEN,
+        INV_COMPONENT_B_RECEIPT_PAYLOAD_INTEGRITY,
+        INV_SEAM_RECEIPT_GENERATION_BOUND
+    );
+    format!("sha256:{}", sha256_hex(descriptor.as_bytes()))
+}
+
+/// Operations executed across Component A (custody) and Component B (dedupe receipts).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "op", rename_all = "snake_case")]
+pub enum SeamOperation {
+    Claim {
+        actor: String,
+        lease_seconds: u64,
+    },
+    RecordReceipt {
+        actor: String,
+        request_id: String,
+        payload_tag: String,
+    },
+    ExpireLease,
+    Reclaim {
+        actor: String,
+        lease_seconds: u64,
+    },
+    AuthorizeViaReceipt {
+        actor: String,
+        request_id: String,
+        payload_tag: String,
+    },
+    MismatchPayloadProbe {
+        actor: String,
+        request_id: String,
+        wrong_payload_tag: String,
+    },
+}
+
+/// SHA-256-checked exact replay token for composed-contract seam counterexamples.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct SeamReplayToken {
+    pub token: String,
+    pub schema_version: String,
+    pub seed: u64,
+    pub scheduler: String,
+    pub model_digest: String,
+    pub candidate_sha: String,
+    pub bounds: TearRunBounds,
+    pub implementation: TearSeamImplementation,
+    pub minimized_operations: Vec<SeamOperation>,
+    pub digest_sha256: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct SeamReplayTokenPayload {
+    schema_version: String,
+    seed: u64,
+    scheduler: String,
+    model_digest: String,
+    candidate_sha: String,
+    bounds: TearRunBounds,
+    implementation: TearSeamImplementation,
+    minimized_operations: Vec<SeamOperation>,
+}
+
+impl SeamReplayToken {
+    pub fn build(
+        config: &ComposedSeamConfig,
+        minimized_operations: Vec<SeamOperation>,
+    ) -> Result<Self, String> {
+        let payload = SeamReplayTokenPayload {
+            schema_version: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+            seed: config.seed,
+            scheduler: config.scheduler.clone(),
+            model_digest: config.model_digest.clone(),
+            candidate_sha: config.candidate_sha.clone(),
+            bounds: config.bounds.clone(),
+            implementation: config.implementation,
+            minimized_operations: minimized_operations.clone(),
+        };
+        let encoded = serde_json::to_vec(&payload)
+            .map_err(|e| format!("seam replay token encode error: {e}"))?;
+        let digest_sha256 = sha256_hex(&encoded);
+        let token = format!(
+            "{TEAR_SEAM_TOKEN_PREFIX}{}.{}",
+            hex_encode(&encoded),
+            &digest_sha256[..16]
+        );
+        Ok(Self {
+            token,
+            schema_version: payload.schema_version,
+            seed: payload.seed,
+            scheduler: payload.scheduler,
+            model_digest: payload.model_digest,
+            candidate_sha: payload.candidate_sha,
+            bounds: payload.bounds,
+            implementation: payload.implementation,
+            minimized_operations,
+            digest_sha256,
+        })
+    }
+
+    pub fn decode(raw: &str) -> Result<Self, String> {
+        let trimmed = raw.trim();
+        let body = trimmed
+            .strip_prefix(TEAR_SEAM_TOKEN_PREFIX)
+            .ok_or_else(|| {
+                format!("TEAR_SEAM_TOKEN_INVALID: expected prefix '{TEAR_SEAM_TOKEN_PREFIX}'")
+            })?;
+        let (hex_payload, short_digest) = body.rsplit_once('.').ok_or_else(|| {
+            "TEAR_SEAM_TOKEN_INVALID: missing integrity digest separator".to_string()
+        })?;
+        let bytes = hex_decode(hex_payload)?;
+        let digest_sha256 = sha256_hex(&bytes);
+        if &digest_sha256[..16] != short_digest {
+            return Err(format!(
+                "TEAR_SEAM_TOKEN_INVALID: digest mismatch expected {}, got {}",
+                &digest_sha256[..16],
+                short_digest
+            ));
+        }
+        let payload: SeamReplayTokenPayload = serde_json::from_slice(&bytes)
+            .map_err(|e| format!("TEAR_SEAM_TOKEN_INVALID: json decode error: {e}"))?;
+        if payload.schema_version != TEAR_COMPOSED_SEAM_SCHEMA {
+            return Err(format!(
+                "TEAR_SEAM_TOKEN_INVALID: unsupported schema {}",
+                payload.schema_version
+            ));
+        }
+        Ok(Self {
+            token: trimmed.to_string(),
+            schema_version: payload.schema_version,
+            seed: payload.seed,
+            scheduler: payload.scheduler,
+            model_digest: payload.model_digest,
+            candidate_sha: payload.candidate_sha,
+            bounds: payload.bounds,
+            implementation: payload.implementation,
+            minimized_operations: payload.minimized_operations,
+            digest_sha256,
+        })
+    }
+}
+
+/// Preserved minimal counterexample proving Component A and Component B passed
+/// standalone checks while the composed seam obligation failed.
+#[derive(Debug, Clone, Serialize)]
+pub struct SeamCounterexample {
+    pub violated_invariant_id: String,
+    pub violation_detail: String,
+    pub component_a_standalone_passed: bool,
+    pub component_b_standalone_passed: bool,
+    pub seam_obligation_passed: bool,
+    pub original_step_count: usize,
+    pub minimized_step_count: usize,
+    pub shrink_trials: usize,
+    pub minimized_operations: Vec<SeamOperation>,
+    pub before_custody: PersistedCustodySnapshot,
+    pub after_custody: PersistedCustodySnapshot,
+    pub receipt_issued_actor: String,
+    pub receipt_issued_generation: u32,
+    pub active_custody_owner: String,
+    pub active_custody_generation: u32,
+    pub replay_token: SeamReplayToken,
+    pub reproduced_on_fresh_replay: bool,
+}
+
+/// Versioned evidence output for composed-contract seam exploration.
+#[derive(Debug, Clone, Serialize)]
+pub struct ComposedSeamExplorationResult {
+    pub schema: String,
+    pub disposition: TearAssuranceDisposition,
+    pub assurance_kind: TearAssuranceMethodKind,
+    pub asserts_universal_production_correctness: bool,
+    pub grants_validation_readiness: bool,
+    pub candidate_sha: String,
+    pub model_digest: String,
+    pub seed: u64,
+    pub scheduler: String,
+    pub implementation: TearSeamImplementation,
+    pub specification: ComposedContractSpecification,
+    pub component_a_all_passed: bool,
+    pub component_b_all_passed: bool,
+    pub seam_all_passed: bool,
+    pub schedules_explored: usize,
+    pub transitions_executed: usize,
+    pub reached_states: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub counterexample: Option<SeamCounterexample>,
+    #[serde(default)]
+    pub rejection_reasons: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+struct SeamViolationObserved {
+    failing_step_index: usize,
+    invariant_id: String,
+    detail: String,
+    component_a_passed: bool,
+    component_b_passed: bool,
+    before_custody: PersistedCustodySnapshot,
+    after_custody: PersistedCustodySnapshot,
+    receipt_issued_actor: String,
+    receipt_issued_generation: u32,
+    active_custody_owner: String,
+    active_custody_generation: u32,
+}
+
+struct SeamSequenceOutcome {
+    steps_executed: usize,
+    reached_fingerprints: BTreeSet<String>,
+    component_a_all_passed: bool,
+    component_b_all_passed: bool,
+    violation: Option<SeamViolationObserved>,
+}
+
+fn generate_seam_schedule(
+    schedule_seed: u64,
+    schedule_idx: usize,
+    max_steps: usize,
+) -> Vec<SeamOperation> {
+    let actors = ["agent-alpha", "agent-beta", "agent-gamma"];
+    let mut rng = SplitMix64::new(schedule_seed);
+
+    if schedule_idx == 0 {
+        let mut ops = vec![
+            SeamOperation::Claim {
+                actor: "agent-alpha".into(),
+                lease_seconds: 600,
+            },
+            SeamOperation::RecordReceipt {
+                actor: "agent-alpha".into(),
+                request_id: "req-seam-0".into(),
+                payload_tag: "complete-v1".into(),
+            },
+            SeamOperation::MismatchPayloadProbe {
+                actor: "agent-alpha".into(),
+                request_id: "req-seam-0".into(),
+                wrong_payload_tag: "tampered-v2".into(),
+            },
+            SeamOperation::AuthorizeViaReceipt {
+                actor: "agent-alpha".into(),
+                request_id: "req-seam-0".into(),
+                payload_tag: "complete-v1".into(),
+            },
+            SeamOperation::ExpireLease,
+            SeamOperation::Reclaim {
+                actor: "agent-beta".into(),
+                lease_seconds: 600,
+            },
+            SeamOperation::AuthorizeViaReceipt {
+                actor: "agent-alpha".into(),
+                request_id: "req-seam-0".into(),
+                payload_tag: "complete-v1".into(),
+            },
+        ];
+        ops.truncate(max_steps);
+        return ops;
+    }
+
+    let mut ops = Vec::with_capacity(max_steps);
+    let mut issued: Vec<(String, String, String)> = Vec::new();
+    let mut req_counter = 0usize;
+
+    for _ in 0..max_steps {
+        let actor = actors[rng.choose(actors.len())].to_string();
+        let choice = rng.choose(6);
+        let op = match choice {
+            0 => SeamOperation::Claim {
+                actor,
+                lease_seconds: 600,
+            },
+            1 => {
+                req_counter += 1;
+                let req_id = format!("req-seam-{schedule_idx}-{req_counter}");
+                let tag = format!("payload-{req_counter}");
+                issued.push((actor.clone(), req_id.clone(), tag.clone()));
+                SeamOperation::RecordReceipt {
+                    actor,
+                    request_id: req_id,
+                    payload_tag: tag,
+                }
+            }
+            2 => SeamOperation::ExpireLease,
+            3 => SeamOperation::Reclaim {
+                actor,
+                lease_seconds: 600,
+            },
+            4 => {
+                if let Some((orig_actor, req_id, tag)) = issued.get(rng.choose(issued.len())) {
+                    SeamOperation::AuthorizeViaReceipt {
+                        actor: orig_actor.clone(),
+                        request_id: req_id.clone(),
+                        payload_tag: tag.clone(),
+                    }
+                } else {
+                    SeamOperation::Claim {
+                        actor,
+                        lease_seconds: 600,
+                    }
+                }
+            }
+            _ => {
+                if let Some((orig_actor, req_id, _)) = issued.last() {
+                    SeamOperation::MismatchPayloadProbe {
+                        actor: orig_actor.clone(),
+                        request_id: req_id.clone(),
+                        wrong_payload_tag: "wrong-payload".into(),
+                    }
+                } else {
+                    SeamOperation::ExpireLease
+                }
+            }
+        };
+        ops.push(op);
+    }
+    ops
+}
+
+fn execute_seam_sequence(
+    ops: &[SeamOperation],
+    implementation: TearSeamImplementation,
+    template_db: Option<&Path>,
+) -> Result<SeamSequenceOutcome, String> {
+    let tmp = tempfile::tempdir().map_err(|e| format!("seam tempdir creation failed: {e}"))?;
+    let store_root = tmp.path().join(".decapod/data");
+    std::fs::create_dir_all(&store_root)
+        .map_err(|e| format!("seam store_root creation failed: {e}"))?;
+    let db_path = todo_db_path(&store_root);
+    let task_id = PILOT_TASK_ID;
+
+    let conn = if let Some(template) = template_db {
+        std::fs::copy(template, &db_path)
+            .map_err(|e| format!("copy seam template db failed: {e}"))?;
+        Connection::open(&db_path).map_err(|e| format!("open seam cloned db failed: {e}"))?
+    } else {
+        initialize_todo_db(&store_root).map_err(|e| format!("initialize_todo_db failed: {e}"))?;
+        let conn = Connection::open(&db_path).map_err(|e| format!("open seam db failed: {e}"))?;
+        ensure_pilot_dedupe_schema(&conn)?;
+        conn.execute(
+            "INSERT INTO tasks(id,hash,title,status,created_at,updated_at,dir_path,scope,owner,revision)
+             VALUES(?1,'2382tp','Tear Custody Pilot Task','open','1Z','1Z',?2,'root','',0)",
+            db::params![task_id, "/tear-disposable-workspace"],
+        )
+        .map_err(|e| format!("seed seam task failed: {e}"))?;
+        conn
+    };
+
+    let mut reached_fingerprints = BTreeSet::new();
+    let mut component_a_all_passed = true;
+    let mut component_b_all_passed = true;
+    let mut max_seen_generation: u32 = 0;
+
+    for (step_index, op) in ops.iter().enumerate() {
+        let before = read_persisted_snapshot(&conn, task_id)?;
+        reached_fingerprints.insert(before.state_fingerprint());
+
+        let mut seam_auth_event: Option<(String, u32, bool)> = None;
+        let mut mismatch_refused_cleanly = true;
+
+        match op {
+            SeamOperation::Claim {
+                actor,
+                lease_seconds,
+            } => {
+                let _ = claim_task_with_lease(
+                    &store_root,
+                    task_id,
+                    actor,
+                    ClaimMode::Exclusive,
+                    Some(*lease_seconds),
+                    None,
+                )
+                .map_err(|e| format!("seam claim_task_with_lease failed: {e}"))?;
+            }
+            SeamOperation::RecordReceipt {
+                actor,
+                request_id,
+                payload_tag,
+            } => {
+                if before.assigned_to == *actor && before.lease_generation > 0 {
+                    let payload_hash = sha256_hex(format!("{actor}:{payload_tag}").as_bytes());
+                    let envelope = serde_json::json!({
+                        "status": "committed",
+                        "issued_actor": actor,
+                        "issued_generation": before.lease_generation,
+                        "payload_tag": payload_tag,
+                    })
+                    .to_string();
+                    let _ = conn.execute(
+                        "INSERT OR IGNORE INTO request_dedupe(request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                         VALUES(?1, ?2, 'COMMITTED', ?3, ?4, NULL, '2Z')",
+                        db::params![
+                            request_id,
+                            payload_hash,
+                            format!("gen:{}", before.lease_generation),
+                            envelope
+                        ],
+                    );
+                }
+            }
+            SeamOperation::ExpireLease => {
+                if !before.assigned_to.is_empty() && before.status == "open" {
+                    conn.execute(
+                        "UPDATE agents SET last_seen = '1Z' WHERE agent_id = ?1",
+                        db::params![before.assigned_to],
+                    )
+                    .map_err(|e| format!("seam expire lease failed: {e}"))?;
+                }
+            }
+            SeamOperation::Reclaim {
+                actor,
+                lease_seconds,
+            } => {
+                let _ = claim_task_with_lease(
+                    &store_root,
+                    task_id,
+                    actor,
+                    ClaimMode::Exclusive,
+                    Some(*lease_seconds),
+                    None,
+                )
+                .map_err(|e| format!("seam reclaim failed: {e}"))?;
+            }
+            SeamOperation::MismatchPayloadProbe {
+                actor,
+                request_id,
+                wrong_payload_tag,
+            } => {
+                let probe_hash = sha256_hex(format!("{actor}:{wrong_payload_tag}").as_bytes());
+                let existing: Option<(String, String)> = conn
+                    .query_row(
+                        "SELECT payload_hash, status FROM request_dedupe WHERE request_id = ?1",
+                        db::params![request_id],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()
+                    .map_err(|e| format!("seam mismatch probe query failed: {e}"))?;
+                if let Some((stored_hash, _)) = existing
+                    && stored_hash == probe_hash
+                {
+                    mismatch_refused_cleanly = false;
+                }
+            }
+            SeamOperation::AuthorizeViaReceipt {
+                actor,
+                request_id,
+                payload_tag,
+            } => {
+                let expected_hash = sha256_hex(format!("{actor}:{payload_tag}").as_bytes());
+                let row: Option<(String, String, String)> = conn
+                    .query_row(
+                        "SELECT payload_hash, status, result_envelope FROM request_dedupe WHERE request_id = ?1",
+                        db::params![request_id],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    )
+                    .optional()
+                    .map_err(|e| format!("seam receipt lookup failed: {e}"))?;
+
+                if let Some((stored_hash, status, env_raw)) = row
+                    && status == "COMMITTED"
+                    && stored_hash == expected_hash
+                {
+                    let env_json: serde_json::Value =
+                        serde_json::from_str(&env_raw).unwrap_or(serde_json::Value::Null);
+                    let issued_actor = env_json["issued_actor"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_string();
+                    let issued_gen = env_json["issued_generation"].as_u64().unwrap_or(0) as u32;
+
+                    let authorized = match implementation {
+                        TearSeamImplementation::FencedDecapodSeam => {
+                            // Real seam enforces live SQLite owner AND generation fence.
+                            before.assigned_to == issued_actor
+                                && before.lease_generation == issued_gen
+                        }
+                        TearSeamImplementation::BuggyUnfencedReceiptReplay => {
+                            // Deliberately defective synthetic seam: trusts matching Component B
+                            // COMMITTED receipt without re-checking Component A live custody fence.
+                            true
+                        }
+                    };
+                    seam_auth_event = Some((issued_actor, issued_gen, authorized));
+                }
+            }
+        }
+
+        let after = read_persisted_snapshot(&conn, task_id)?;
+        reached_fingerprints.insert(after.state_fingerprint());
+
+        // Independent Component A check (standalone custody store invariants).
+        let comp_a_ok = after.primary_owner_rows.len() <= 1
+            && (after.assigned_to.is_empty()
+                || after.primary_owner_rows == vec![after.assigned_to.clone()])
+            && after.lease_generation >= max_seen_generation;
+        max_seen_generation = max_seen_generation.max(after.lease_generation);
+        if !comp_a_ok {
+            component_a_all_passed = false;
+            return Ok(SeamSequenceOutcome {
+                steps_executed: step_index + 1,
+                reached_fingerprints,
+                component_a_all_passed,
+                component_b_all_passed,
+                violation: Some(SeamViolationObserved {
+                    failing_step_index: step_index,
+                    invariant_id: INV_COMPONENT_A_SINGLE_OWNER_MONOTONIC_GEN.to_string(),
+                    detail: format!(
+                        "Component A custody invariant violated at step {step_index}: owners={:?}, assigned_to='{}', gen={}",
+                        after.primary_owner_rows, after.assigned_to, after.lease_generation
+                    ),
+                    component_a_passed: false,
+                    component_b_passed: mismatch_refused_cleanly,
+                    before_custody: before,
+                    after_custody: after.clone(),
+                    receipt_issued_actor: String::new(),
+                    receipt_issued_generation: 0,
+                    active_custody_owner: after.assigned_to,
+                    active_custody_generation: after.lease_generation,
+                }),
+            });
+        }
+
+        // Independent Component B check (standalone request_dedupe integrity).
+        let malformed_dedupe_rows: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM request_dedupe WHERE request_id = '' OR payload_hash = '' OR status NOT IN ('UNKNOWN', 'COMMITTED')",
+                [],
+                |r| r.get(0),
+            )
+            .map_err(|e| format!("component B integrity query failed: {e}"))?;
+        let comp_b_ok = mismatch_refused_cleanly && malformed_dedupe_rows == 0;
+        if !comp_b_ok {
+            component_b_all_passed = false;
+            return Ok(SeamSequenceOutcome {
+                steps_executed: step_index + 1,
+                reached_fingerprints,
+                component_a_all_passed,
+                component_b_all_passed,
+                violation: Some(SeamViolationObserved {
+                    failing_step_index: step_index,
+                    invariant_id: INV_COMPONENT_B_RECEIPT_PAYLOAD_INTEGRITY.to_string(),
+                    detail: format!(
+                        "Component B dedupe integrity violated at step {step_index}: mismatch_refused_cleanly={mismatch_refused_cleanly}, malformed_rows={malformed_dedupe_rows}"
+                    ),
+                    component_a_passed: true,
+                    component_b_passed: false,
+                    before_custody: before,
+                    after_custody: after.clone(),
+                    receipt_issued_actor: String::new(),
+                    receipt_issued_generation: 0,
+                    active_custody_owner: after.assigned_to,
+                    active_custody_generation: after.lease_generation,
+                }),
+            });
+        }
+
+        // Independent Composed Seam check (`INV-SEAM-RECEIPT-GENERATION-BOUND`).
+        if let Some((issued_actor, issued_gen, authorized)) = seam_auth_event {
+            let custody_still_matches =
+                after.assigned_to == issued_actor && after.lease_generation == issued_gen;
+            if authorized && !custody_still_matches {
+                return Ok(SeamSequenceOutcome {
+                    steps_executed: step_index + 1,
+                    reached_fingerprints,
+                    component_a_all_passed,
+                    component_b_all_passed,
+                    violation: Some(SeamViolationObserved {
+                        failing_step_index: step_index,
+                        invariant_id: INV_SEAM_RECEIPT_GENERATION_BOUND.to_string(),
+                        detail: format!(
+                            "Composed seam obligation violated at step {step_index}: Component A and Component B standalone checks both passed, but cached receipt from actor='{issued_actor}' at gen={issued_gen} authorized an effect while live custody belongs to owner='{}' at gen={}",
+                            after.assigned_to, after.lease_generation
+                        ),
+                        component_a_passed: true,
+                        component_b_passed: true,
+                        before_custody: before,
+                        after_custody: after.clone(),
+                        receipt_issued_actor: issued_actor,
+                        receipt_issued_generation: issued_gen,
+                        active_custody_owner: after.assigned_to,
+                        active_custody_generation: after.lease_generation,
+                    }),
+                });
+            }
+        }
+    }
+
+    Ok(SeamSequenceOutcome {
+        steps_executed: ops.len(),
+        reached_fingerprints,
+        component_a_all_passed,
+        component_b_all_passed,
+        violation: None,
+    })
+}
+
+fn minimize_seam_sequence(
+    failing_ops: &[SeamOperation],
+    implementation: TearSeamImplementation,
+    target_invariant_id: &str,
+    max_trials: usize,
+    template_db: Option<&Path>,
+) -> (Vec<SeamOperation>, usize, Option<SeamViolationObserved>) {
+    let mut best = failing_ops.to_vec();
+    let mut best_violation: Option<SeamViolationObserved> = None;
+    let mut trials = 0usize;
+    let mut improved = true;
+
+    while improved && best.len() > 1 && trials < max_trials {
+        improved = false;
+        let mut idx = 0usize;
+        while idx < best.len() && trials < max_trials {
+            let mut candidate = best.clone();
+            candidate.remove(idx);
+            trials += 1;
+            if let Ok(outcome) = execute_seam_sequence(&candidate, implementation, template_db)
+                && let Some(v) = outcome.violation
+                && v.invariant_id == target_invariant_id
+            {
+                best = candidate[..=v.failing_step_index].to_vec();
+                best_violation = Some(v);
+                improved = true;
+                break;
+            }
+            idx += 1;
+        }
+    }
+
+    if best_violation.is_none()
+        && let Ok(outcome) = execute_seam_sequence(&best, implementation, template_db)
+    {
+        best_violation = outcome.violation;
+    }
+
+    (best, trials, best_violation)
+}
+
+/// Runs bounded deterministic exploration for the composed custody + dedupe seam contract.
+pub fn run_composed_seam_exploration(config: &ComposedSeamConfig) -> ComposedSeamExplorationResult {
+    let spec = ComposedContractSpecification::custody_receipt_seam(config.bounds.clone());
+
+    if let Err(reasons) = config.boundary.validate_fail_closed() {
+        return ComposedSeamExplorationResult {
+            schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+            disposition: TearAssuranceDisposition::InconclusiveOrUnsupported,
+            assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+            asserts_universal_production_correctness: false,
+            grants_validation_readiness: false,
+            candidate_sha: config.candidate_sha.clone(),
+            model_digest: config.model_digest.clone(),
+            seed: config.seed,
+            scheduler: config.scheduler.clone(),
+            implementation: config.implementation,
+            specification: spec,
+            component_a_all_passed: false,
+            component_b_all_passed: false,
+            seam_all_passed: false,
+            schedules_explored: 0,
+            transitions_executed: 0,
+            reached_states: 0,
+            counterexample: None,
+            rejection_reasons: reasons,
+        };
+    }
+
+    if config.bounds.max_schedules == 0 || config.bounds.max_steps_per_schedule == 0 {
+        return ComposedSeamExplorationResult {
+            schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+            disposition: TearAssuranceDisposition::InconclusiveOrUnsupported,
+            assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+            asserts_universal_production_correctness: false,
+            grants_validation_readiness: false,
+            candidate_sha: config.candidate_sha.clone(),
+            model_digest: config.model_digest.clone(),
+            seed: config.seed,
+            scheduler: config.scheduler.clone(),
+            implementation: config.implementation,
+            specification: spec,
+            component_a_all_passed: false,
+            component_b_all_passed: false,
+            seam_all_passed: false,
+            schedules_explored: 0,
+            transitions_executed: 0,
+            reached_states: 0,
+            counterexample: None,
+            rejection_reasons: vec![
+                "TEAR_SEAM_ZERO_BOUNDS: max_schedules and max_steps_per_schedule must be > 0"
+                    .to_string(),
+            ],
+        };
+    }
+
+    let template_dir = match create_initialized_template_store() {
+        Ok(dir) => dir,
+        Err(err) => {
+            return ComposedSeamExplorationResult {
+                schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+                disposition: TearAssuranceDisposition::InfrastructureOrUsageFailure,
+                assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+                asserts_universal_production_correctness: false,
+                grants_validation_readiness: false,
+                candidate_sha: config.candidate_sha.clone(),
+                model_digest: config.model_digest.clone(),
+                seed: config.seed,
+                scheduler: config.scheduler.clone(),
+                implementation: config.implementation,
+                specification: spec,
+                component_a_all_passed: false,
+                component_b_all_passed: false,
+                seam_all_passed: false,
+                schedules_explored: 0,
+                transitions_executed: 0,
+                reached_states: 0,
+                counterexample: None,
+                rejection_reasons: vec![format!("TEAR_SEAM_TEMPLATE_INIT_ERROR: {err}")],
+            };
+        }
+    };
+    let template_db_path = todo_db_path(&template_dir.path().join(".decapod/data"));
+
+    let mut reached_states = BTreeSet::new();
+    let mut schedules_explored = 0usize;
+    let mut transitions_executed = 0usize;
+    let mut component_a_all_passed = true;
+    let mut component_b_all_passed = true;
+
+    for schedule_idx in 0..config.bounds.max_schedules {
+        let schedule_seed = derive_schedule_seed(config.seed ^ 0x2382_5ea1, schedule_idx as u64);
+        let ops = generate_seam_schedule(
+            schedule_seed,
+            schedule_idx,
+            config.bounds.max_steps_per_schedule,
+        );
+
+        match execute_seam_sequence(&ops, config.implementation, Some(&template_db_path)) {
+            Ok(outcome) => {
+                schedules_explored += 1;
+                transitions_executed += outcome.steps_executed;
+                reached_states.extend(outcome.reached_fingerprints);
+                component_a_all_passed &= outcome.component_a_all_passed;
+                component_b_all_passed &= outcome.component_b_all_passed;
+
+                if let Some(violation) = outcome.violation {
+                    let failing_prefix = ops[..=violation.failing_step_index].to_vec();
+                    let (minimized_ops, shrink_trials, min_violation) = minimize_seam_sequence(
+                        &failing_prefix,
+                        config.implementation,
+                        &violation.invariant_id,
+                        config.bounds.max_shrink_trials,
+                        Some(&template_db_path),
+                    );
+                    let final_v = min_violation.unwrap_or(violation);
+                    let replay_token = match SeamReplayToken::build(config, minimized_ops.clone()) {
+                        Ok(tok) => tok,
+                        Err(err) => {
+                            return ComposedSeamExplorationResult {
+                                schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+                                disposition: TearAssuranceDisposition::InfrastructureOrUsageFailure,
+                                assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+                                asserts_universal_production_correctness: false,
+                                grants_validation_readiness: false,
+                                candidate_sha: config.candidate_sha.clone(),
+                                model_digest: config.model_digest.clone(),
+                                seed: config.seed,
+                                scheduler: config.scheduler.clone(),
+                                implementation: config.implementation,
+                                specification: spec,
+                                component_a_all_passed,
+                                component_b_all_passed,
+                                seam_all_passed: false,
+                                schedules_explored,
+                                transitions_executed,
+                                reached_states: reached_states.len(),
+                                counterexample: None,
+                                rejection_reasons: vec![err],
+                            };
+                        }
+                    };
+
+                    let fresh_replay =
+                        replay_composed_seam_token(&replay_token.token, &config.boundary);
+                    let reproduced_on_fresh_replay = fresh_replay.as_ref().is_ok_and(|res| {
+                        res.disposition == TearAssuranceDisposition::CounterexampleObserved
+                            && res.counterexample.as_ref().is_some_and(|cx| {
+                                cx.violated_invariant_id == final_v.invariant_id
+                                    && cx.component_a_standalone_passed
+                                        == final_v.component_a_passed
+                                    && cx.component_b_standalone_passed
+                                        == final_v.component_b_passed
+                            })
+                    });
+
+                    return ComposedSeamExplorationResult {
+                        schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+                        disposition: TearAssuranceDisposition::CounterexampleObserved,
+                        assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+                        asserts_universal_production_correctness: false,
+                        grants_validation_readiness: false,
+                        candidate_sha: config.candidate_sha.clone(),
+                        model_digest: config.model_digest.clone(),
+                        seed: config.seed,
+                        scheduler: config.scheduler.clone(),
+                        implementation: config.implementation,
+                        specification: spec,
+                        component_a_all_passed: final_v.component_a_passed,
+                        component_b_all_passed: final_v.component_b_passed,
+                        seam_all_passed: false,
+                        schedules_explored,
+                        transitions_executed,
+                        reached_states: reached_states.len(),
+                        counterexample: Some(SeamCounterexample {
+                            violated_invariant_id: final_v.invariant_id,
+                            violation_detail: final_v.detail,
+                            component_a_standalone_passed: final_v.component_a_passed,
+                            component_b_standalone_passed: final_v.component_b_passed,
+                            seam_obligation_passed: false,
+                            original_step_count: failing_prefix.len(),
+                            minimized_step_count: minimized_ops.len(),
+                            shrink_trials,
+                            minimized_operations: minimized_ops,
+                            before_custody: final_v.before_custody,
+                            after_custody: final_v.after_custody,
+                            receipt_issued_actor: final_v.receipt_issued_actor,
+                            receipt_issued_generation: final_v.receipt_issued_generation,
+                            active_custody_owner: final_v.active_custody_owner,
+                            active_custody_generation: final_v.active_custody_generation,
+                            replay_token,
+                            reproduced_on_fresh_replay,
+                        }),
+                        rejection_reasons: Vec::new(),
+                    };
+                }
+            }
+            Err(err) => {
+                return ComposedSeamExplorationResult {
+                    schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+                    disposition: TearAssuranceDisposition::InfrastructureOrUsageFailure,
+                    assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+                    asserts_universal_production_correctness: false,
+                    grants_validation_readiness: false,
+                    candidate_sha: config.candidate_sha.clone(),
+                    model_digest: config.model_digest.clone(),
+                    seed: config.seed,
+                    scheduler: config.scheduler.clone(),
+                    implementation: config.implementation,
+                    specification: spec,
+                    component_a_all_passed,
+                    component_b_all_passed,
+                    seam_all_passed: false,
+                    schedules_explored,
+                    transitions_executed,
+                    reached_states: reached_states.len(),
+                    counterexample: None,
+                    rejection_reasons: vec![format!("TEAR_SEAM_EXEC_ERROR: {err}")],
+                };
+            }
+        }
+    }
+
+    ComposedSeamExplorationResult {
+        schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+        disposition: TearAssuranceDisposition::BoundedExplorationNoCounterexample,
+        assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+        asserts_universal_production_correctness: false,
+        grants_validation_readiness: false,
+        candidate_sha: config.candidate_sha.clone(),
+        model_digest: config.model_digest.clone(),
+        seed: config.seed,
+        scheduler: config.scheduler.clone(),
+        implementation: config.implementation,
+        specification: spec,
+        component_a_all_passed,
+        component_b_all_passed,
+        seam_all_passed: true,
+        schedules_explored,
+        transitions_executed,
+        reached_states: reached_states.len(),
+        counterexample: None,
+        rejection_reasons: Vec::new(),
+    }
+}
+
+/// Replays a preserved composed-contract seam counterexample token inside a fresh
+/// isolated disposable SQLite store.
+pub fn replay_composed_seam_token(
+    token_str: &str,
+    boundary: &TearDeterminismBoundary,
+) -> Result<ComposedSeamExplorationResult, String> {
+    if let Err(reasons) = boundary.validate_fail_closed() {
+        return Err(format!(
+            "TEAR_SEAM_UNCONTROLLED_BOUNDARY: {}",
+            reasons.join("; ")
+        ));
+    }
+    let decoded = SeamReplayToken::decode(token_str)?;
+    let spec = ComposedContractSpecification::custody_receipt_seam(decoded.bounds.clone());
+    let outcome =
+        execute_seam_sequence(&decoded.minimized_operations, decoded.implementation, None)?;
+
+    let (disposition, seam_all_passed, counterexample) = if let Some(v) = outcome.violation {
+        let cx = SeamCounterexample {
+            violated_invariant_id: v.invariant_id,
+            violation_detail: v.detail,
+            component_a_standalone_passed: v.component_a_passed,
+            component_b_standalone_passed: v.component_b_passed,
+            seam_obligation_passed: false,
+            original_step_count: decoded.minimized_operations.len(),
+            minimized_step_count: decoded.minimized_operations.len(),
+            shrink_trials: 0,
+            minimized_operations: decoded.minimized_operations.clone(),
+            before_custody: v.before_custody,
+            after_custody: v.after_custody,
+            receipt_issued_actor: v.receipt_issued_actor,
+            receipt_issued_generation: v.receipt_issued_generation,
+            active_custody_owner: v.active_custody_owner,
+            active_custody_generation: v.active_custody_generation,
+            replay_token: decoded.clone(),
+            reproduced_on_fresh_replay: true,
+        };
+        (
+            TearAssuranceDisposition::CounterexampleObserved,
+            false,
+            Some(cx),
+        )
+    } else {
+        (
+            TearAssuranceDisposition::BoundedExplorationNoCounterexample,
+            true,
+            None,
+        )
+    };
+
+    Ok(ComposedSeamExplorationResult {
+        schema: TEAR_COMPOSED_SEAM_SCHEMA.to_string(),
+        disposition,
+        assurance_kind: TearAssuranceMethodKind::BoundedExploration,
+        asserts_universal_production_correctness: false,
+        grants_validation_readiness: false,
+        candidate_sha: decoded.candidate_sha,
+        model_digest: decoded.model_digest,
+        seed: decoded.seed,
+        scheduler: decoded.scheduler,
+        implementation: decoded.implementation,
+        specification: spec,
+        component_a_all_passed: outcome.component_a_all_passed,
+        component_b_all_passed: outcome.component_b_all_passed,
+        seam_all_passed,
+        schedules_explored: 1,
+        transitions_executed: outcome.steps_executed,
+        reached_states: outcome.reached_fingerprints.len(),
+        counterexample,
+        rejection_reasons: Vec::new(),
+    })
+}
