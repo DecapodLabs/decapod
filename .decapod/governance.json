@@ -1458,6 +1458,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2401-fix-hex-commit-prov",
+      "summary": "Use valid hex commit:<sha> provenance strings in reusable lessons unit test (#2401)",
+      "input_digest": "sha256:4d73ef1c27b79eef9c8e8671eba26532f4898145e1c938629a890c8e9bdf1a0a",
+      "proof_refs": [
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
     }
   ],
   "intents": {
