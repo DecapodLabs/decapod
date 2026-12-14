@@ -1439,6 +1439,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "cp-2394-v2-f9",
+      "summary": "Apply reviewed #2394 source-led provenance change to .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:b7e36c6601c627786d7842a8775c3f2cd1c989f809c086ff2a06b3b79d3fdae7",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
