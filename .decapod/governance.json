@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/workspace_gc.rs"
       ]
+    },
+    {
+      "id": "cp-2034-workspace-gc-test",
+      "summary": "Add CLI integration test verifying exact-head standalone PR recovery, ambiguity/fork refusal, and ledger-owned active-claim preservation (#2034)",
+      "input_digest": "sha256:30a34040fabd34445797c13c4370269fab4d3840a2e63c0fb8cfd392c4aeccca",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     }
   ],
   "intents": {
