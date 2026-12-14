@@ -1541,33 +1541,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented read-only source_provenance module reusing existing Git/SQLite observability primitives in ARCHITECTURE.md (#2394).",
-          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
-          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "reason": "Re-bound ARCHITECTURE.md after redact_provenance_text fix (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
           "spec_material_hash": "33f9b601e40b32c98d2d6292ea5eeac9c23a8ae5b20f8bfded9345b944b2f06f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented additive source_trace / source_provenance extension on observe.evidence_ref across CLI, RPC, and HTTP in INTERFACES.md (#2394).",
-          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
-          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "reason": "Re-bound INTERFACES.md for observe.evidence_ref source_trace (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
           "spec_material_hash": "74886d8484d63197e44497dad666c690042a6071217335682da9ac9a8c09cf3c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Read-only observability extension only; no daemon, workflow, or validation gate changes (#2394).",
-          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
-          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "reason": "No operational workflow changes (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Enforces full commit OID, exact path validation, secret path refusal, zero content disclosure, and read-only SQLite isolation (#2394).",
-          "reviewed_code_fingerprint": "a4906972fbf0bbc68845e3eab394c5ab25dd6a38b1265b95d056704707034ba1",
-          "reviewed_diff_fingerprint": "e36f0d1e6cceef5c78a563a8e688b9c69fd136a8875250585eb65dd3749ad16d",
+          "reason": "Read-only fail-closed redaction & path guards preserved (#2394).",
+          "reviewed_code_fingerprint": "a4291556086912cd63a6658eb02d954284f1ac073354c7f2d85a3c2ae4025fc0",
+          "reviewed_diff_fingerprint": "7c5015bf496b0203a60db8d96757f4bf0662faf3aa53b58bb8b71f2b238c6a2a",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1579,7 +1579,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797249733Z"
+      "updated_at": "1797251274Z"
     },
     "trajectory": {
       "active_boundaries": [
