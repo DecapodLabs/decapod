@@ -1447,6 +1447,14 @@
       "proof_refs": [
         "docs/book/src/introduction.md"
       ]
+    },
+    {
+      "id": "cp-2393-docs-faq",
+      "summary": "docs(book): link Darkmatter canonical destination in FAQ (#2393)",
+      "input_digest": "sha256:f6cba190e95fb288d4367c5712a43b06194dde1e5c689c94adf07074f6b244cc",
+      "proof_refs": [
+        "docs/book/src/concepts/faq.md"
+      ]
     }
   ],
   "intents": {
