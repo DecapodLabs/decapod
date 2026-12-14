@@ -1527,6 +1527,14 @@
       "proof_refs": [
         "tests/unit/core/cloud_project_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2393-test-propodus",
+      "summary": "test(cloud): use canonical Darkmatter enrollment URL in propodus_tests (#2393)",
+      "input_digest": "sha256:e1fa9e91972e74b09b7c549afb9f1df7bb71c43db25d8378bd7b3c4a7d403d94",
+      "proof_refs": [
+        "tests/unit/core/propodus_tests.rs"
+      ]
     }
   ],
   "intents": {
