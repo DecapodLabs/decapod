@@ -1375,6 +1375,16 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:autonomous-progress-external-prereqs-2054": {
+      "statement": "Supervisory re-entry classifies work into five controlling categories (AutonomouslyResolvableWork, IndependentProofPending, RejectedOrInvalidOperation, GenuineExternalPrerequisite, VerifiedCompletion), routes policy transitions, ordinary proof recovery, and agent uncertainty back to autonomous/kernel handling without mandatory in-scope human approval ceremonies, and surfaces only genuine external prerequisites with exact provenance (#2054).",
+      "falsifier": "A policy transition request, ordinary proof recovery, or agent uncertainty is emitted as a GenuineExternalPrerequisite or mandatory human approval obligation, a pending check is counted as VerifiedCompletion, or an external prerequisite omits exact subject/revision/evidence provenance.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/supervisory.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2054-autonomous-progress-report",
@@ -1398,6 +1408,14 @@
       "input_digest": "sha256:87f7f4f03ea660830a13cd699d1eddbdfeff876bfa157b24cedc42b6e2f5dd66",
       "proof_refs": [
         ".decapod/managed/.manifest.json"
+      ]
+    },
+    {
+      "id": "cp-2054-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2054",
+      "input_digest": "sha256:d73e29fb1e7fc180072c76c2faec1e17b8515faedae6fd9cbd20a698d03ca969",
+      "proof_refs": [
+        ".decapod/governance.json"
       ]
     }
   ],
@@ -1426,24 +1444,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Classify autonomous progress vs genuine external blockers without mandatory in-scope human approval routing in supervisory projection (#2054)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2054 five-way autonomous progress and genuine external prerequisite projection.",
+          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
+          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "spec_material_hash": "94c994302f016cb6b086ab5948a11acc33c984578db8cb5899887692a44df3be"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Additive #[serde(default)] autonomous_progress field on SupervisoryReentryProjection preserves backward-compatible observe.supervisory wire schema (#2054).",
+          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
+          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#2054).",
+          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
+          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Read-only projection never fabricates authorization, escalates external permissions, or converts pending checks into verified completion (#2054).",
+          "reviewed_code_fingerprint": "9bbe379dfc1565c45f718a0dcab3974536ebcf79c10bedc4c43f8c189c14af2a",
+          "reviewed_diff_fingerprint": "b182c4bd1aa1d7b1f1a853fd95e30089d3016b67ae2bd5642bc69ca65bd68060",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Classify autonomous progress vs genuine external blockers without mandatory in-scope human approval routing in supervisory projection (#2054)",
       "todo_ids": [
         "fend_01m9t8x9y13f1qaa"
       ],
-      "updated_at": "1797252137Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797252302Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ca6ad60983eabb866da8affd3899b3added0b5f12557992e1ec13231d1b43b16",
+      "artifact_hash": "sha256:cbae10fdfee17fc876cabff3b58df3b7e95b6c8fedf7343df7a163a664c2c613",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1459,19 +1520,54 @@
             "intent_id": "intent:change_01M9T96GF6SHNKZQ35TPYDC2S9",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9T96GM76SVAGV2XJT2ETN5X",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9T96GF6SHNKZQ35TPYDC2S9",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9T96GM76SVAGV2XJT2ETN5X": {
+            "evidence_only": true,
+            "id": "branch_01M9T96GM76SVAGV2XJT2ETN5X",
+            "intent_id": "intent:change_01M9T96GF6SHNKZQ35TPYDC2S9",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  "src/decapod/core/observability_projections/supervisory.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/observability_projections/supervisory.rs"
+      ],
       "intent_id": "intent:change_01M9T96GF6SHNKZQ35TPYDC2S9",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/core/observability_projections/supervisory.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
