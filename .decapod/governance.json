@@ -1375,6 +1375,16 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:validate-is-cloud-reuse-2136-1400": {
+      "statement": "Local validation gates in validate.rs reuse validate_all's precomputed is_cloud_backend boolean instead of invoking redundant per-gate DbBroker::new(&store.root).is_cloud() git-config probes, cutting per-invocation overhead and eliminating prerequisite smoke timeouts (#2136, #1400).",
+      "falsifier": "Any local validation gate receiving is_cloud_backend still invokes DbBroker::new(&store.root).is_cloud(), or Cloud-backend isolation regresses.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/validate.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2136-v2-validate-rs",
@@ -1407,6 +1417,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2136-v2-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2136/#1400",
+      "input_digest": "sha256:baba603d8cb77234f3859049274b992c0af8b4e1aca323eb9fb233ad5d13ed98",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1434,24 +1452,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Reuse precomputed is_cloud_backend across local validation gates to fix prerequisite smoke latency (#2136, #1400)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented validate_all is_cloud_backend reuse (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Internal validation gate optimization; no CLI/RPC interface changes (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Preserves identical validation gates and execution semantics (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves Cloud zero-SQLite boundary while eliminating redundant local probes (#2136, #1400).",
+          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
+          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Reuse precomputed is_cloud_backend across local validation gates to fix prerequisite smoke latency (#2136, #1400)",
       "todo_ids": [
         "bugs_01m9tbjyg8fwsyft"
       ],
-      "updated_at": "1797254995Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797255156Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:da42d1235ea4defa36f3bed034322c1d8b46b211dd8e2a0cdbabea68f2921a85",
+      "artifact_hash": "sha256:0f913a33f293c245f483c1a1ddf12e194c350939368b61542f9cabcd17c19afa",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1467,19 +1528,54 @@
             "intent_id": "intent:change_01M9TBXPYEMENC904N6RMN8NGC",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9TBXQ8KNG62KE9DS56453R3",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9TBXPYEMENC904N6RMN8NGC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9TBXQ8KNG62KE9DS56453R3": {
+            "evidence_only": true,
+            "id": "branch_01M9TBXQ8KNG62KE9DS56453R3",
+            "intent_id": "intent:change_01M9TBXPYEMENC904N6RMN8NGC",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/validate.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/validate.rs"
+      ],
       "intent_id": "intent:change_01M9TBXPYEMENC904N6RMN8NGC",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/core/validate.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
