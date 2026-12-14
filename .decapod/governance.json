@@ -1447,6 +1447,14 @@
       "proof_refs": [
         "tests/observability_projections.rs"
       ]
+    },
+    {
+      "id": "cp-2394-interfaces-spec",
+      "summary": "Document source-led provenance extension on observe.evidence_ref in INTERFACES.md (#2394)",
+      "input_digest": "sha256:7a33a9e8fa979458dc92f086c614f7b795c7858ad67902717f866f06e8c2ad4d",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
