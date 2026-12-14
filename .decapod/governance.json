@@ -1423,6 +1423,14 @@
       "proof_refs": [
         "tests/unit/plugins/verify_historical_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2390-v2-spec-arch",
+      "summary": "docs(specs): document same-owner reclaim after lease expiry in ARCHITECTURE.md (#2390)",
+      "input_digest": "sha256:1f45c62b41b0f604200ff86da3d4349a495a5a5e186c59355152fdf0fdcd4c4b",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
