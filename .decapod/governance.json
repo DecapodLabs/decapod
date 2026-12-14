@@ -1407,6 +1407,11 @@
       "id": "cp-2258-operations-spec",
       "summary": "Document Step-1 native amd64/arm64 release-images.yml controller admission (#2258) in OPERATIONS.md",
       "input_digest": "sha256:154eb2c40d0b551cae3c97550b3e597b3e3a303f23ce05a60abefd58332a4e32"
+    },
+    {
+      "id": "cp-2258-specs-refresh",
+      "summary": "Refresh managed spec projections and manifest (#2258)",
+      "input_digest": "sha256:3ba5613e74718ce36405e237b9b36a0ed571958fe7177124bb5da55a1f77b342"
     }
   ],
   "intents": {
