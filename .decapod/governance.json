@@ -1375,6 +1375,16 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:correction-convention-host-parity-2045": {
+      "statement": "Correction-derived team conventions separate OneOffTaskPreference, CandidateLesson, AuthorizedConvention, and EnforceablePolicy on aptitude's meta store, prevent repeated agent agreement or unauthorized callers from promoting authority or mutating verifier_ref, preserve host-parity resolution across agent hosts, and surface conflicts without silently omitting mandatory policy (#2045).",
+      "falsifier": "Repeated agent agreement promotes a CandidateLesson, an unauthorized caller alters verifier_ref, two agent hosts receive different guidance sets for identical repo/task inputs, a OneOffTaskPreference leaks to another task/repo, or a mandatory EnforceablePolicy is silently dropped under a tight context budget.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/plugins/aptitude.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2045-aptitude-conventions",
@@ -1398,6 +1408,14 @@
       "input_digest": "sha256:5c01d52daf0421c4a9a0f5030a5f2a3b71a0e18647881c14658e2424e86ea86f",
       "proof_refs": [
         ".decapod/managed/.manifest.json"
+      ]
+    },
+    {
+      "id": "cp-2045-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2045",
+      "input_digest": "sha256:9e64689801c1b65b8d88ace600ea99184cbd49862e2d556f3a09083ba5b4d3ec",
+      "proof_refs": [
+        ".decapod/governance.json"
       ]
     }
   ],
@@ -1426,24 +1444,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Add correction-derived team conventions and host-parity task guidance with authority-tier separation on plugins/aptitude.rs (#2045)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2045 correction-derived team conventions, authority tiers, and host-parity guidance.",
+          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
+          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "spec_material_hash": "d278c368b3c12978edc54776b1465062dd4aa59371d4ce168ea9dff42d0e609f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Domain-layer Rust API on plugins/aptitude.rs without breaking CLI/RPC wire interfaces (#2045).",
+          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
+          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow or CI gate changes (#2045).",
+          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
+          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Enforces non-promotion by agent agreement, verifier_ref custody (#2043), org boundaries, and grants_execution_permission=false (#2045).",
+          "reviewed_code_fingerprint": "8ef9620026a9472fc77c18b65acd13fe8f38b22938345c20ed83edbe95db92da",
+          "reviewed_diff_fingerprint": "5987b92514bf23c5035ea53450e3b8a2d96129e34d6061ff3c68b558c0b3cc6c",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Add correction-derived team conventions and host-parity task guidance with authority-tier separation on plugins/aptitude.rs (#2045)",
       "todo_ids": [
         "feat_01m9t87p7szg1v4d"
       ],
-      "updated_at": "1797251315Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797251550Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d2577ce73663b418e7d8b6e9563a48a5d1a2d1bbd8019397e66b65cc55d4625a",
+      "artifact_hash": "sha256:3c3974a64e727579aef5ce13d8203a0f4894fded0dc104f8af50bd5b8d21dd90",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1459,19 +1520,54 @@
             "intent_id": "intent:change_01M9T8DE1QD4BR3N7E3KG74W3B",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9T8DE72HYY5S18NNXERM24H",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9T8DE1QD4BR3N7E3KG74W3B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9T8DE72HYY5S18NNXERM24H": {
+            "evidence_only": true,
+            "id": "branch_01M9T8DE72HYY5S18NNXERM24H",
+            "intent_id": "intent:change_01M9T8DE1QD4BR3N7E3KG74W3B",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/plugins/aptitude.rs",
+                  "src/decapod/plugins/aptitude.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/plugins/aptitude.rs"
+      ],
       "intent_id": "intent:change_01M9T8DE1QD4BR3N7E3KG74W3B",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/plugins/aptitude.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
