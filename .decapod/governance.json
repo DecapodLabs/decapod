@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:tear-composed-seam-2382": {
+      "statement": "In Tear composed-contract exploration across real SQLite custody and request_dedupe components, BuggyUnfencedReceiptReplay passes all standalone Component A and Component B checks while violating INV-SEAM-RECEIPT-GENERATION-BOUND, produces a delta-minimized counterexample that reproduces deterministically on fresh replay, and FencedDecapodSeam enforces the seam obligation without claiming universal proof or validation readiness.",
+      "falsifier": "Any run where BuggyUnfencedReceiptReplay fails to report CounterexampleObserved with component_a_standalone_passed=true and component_b_standalone_passed=true, fails deterministic fresh replay, or where FencedDecapodSeam violates INV-SEAM-RECEIPT-GENERATION-BOUND or sets asserts_universal_production_correctness=true or grants_validation_readiness=true.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/tear_pilot.rs",
+        "tests/concurrency_state_machine_2174.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2382-init",
