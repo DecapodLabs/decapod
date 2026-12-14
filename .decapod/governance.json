@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/plugins/knowledge.rs"
       ]
+    },
+    {
+      "id": "cp-2401-lessons-tests",
+      "summary": "Add two-session, external advisory, conflict/omission, feedback, and guarded promotion acceptance tests for #2401 in knowledge_tests.rs",
+      "input_digest": "sha256:1527a01ab748a036cf50316ec16cd7fb4e9bbb2fd47a9a9808028cbfa8405032",
+      "proof_refs": [
+        "tests/unit/plugins/knowledge_tests.rs"
+      ]
     }
   ],
   "intents": {
