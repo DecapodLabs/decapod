@@ -1417,6 +1417,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2040-dockerfile-01920",
+      "summary": "Pin managed Dockerfile.decapod to Decapod 0.192.0 (#2040)",
+      "input_digest": "sha256:abfd15b903c347f413e4ae8cca548849a5dc60e3384915a7830ede35df62d74f",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
