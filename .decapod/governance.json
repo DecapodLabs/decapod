@@ -1407,6 +1407,11 @@
       "id": "cp-2159-readiness-profile",
       "summary": "Admit Step-1 glibc-floor release.yml digest (#2159) in readiness_profile.rs",
       "input_digest": "sha256:5e370b29521b76286af5d8eb2dca32472e70cb42c55afbe6b88e9da7477b10a8"
+    },
+    {
+      "id": "cp-2159-readiness-profile-tests",
+      "summary": "Cover Step-1 glibc-floor release.yml digest admission (#2159) in readiness_profile tests",
+      "input_digest": "sha256:273013956be02e267e8844db6f4ed18cefd47c2523e109b22eb9d3216a328a7b"
     }
   ],
   "intents": {
