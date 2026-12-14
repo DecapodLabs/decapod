@@ -1,3 +1,10 @@
+## Same-Owner Expired-Lease Re-Claim Historical Completion & Stale Custody Remediation (#2390)
+
+- **Historical validation chronology replay (`src/decapod/core/task_journal.rs`)**: `check_validation_lifecycle_step` admits `same_owner_expired_reclaim` during historical completion replay (`allow_lifecycle_progress = true`) only when `current.operation == "todo.claim"`, `current.actor == binding.assignee`, both prior and current projections remain exclusively assigned to `binding.assignee` at `binding.lease_generation` with an exclusive `LeaseLifecycle`, `prior.lease_expires_at` is `LeaseState::Expired` at `current.ts` while `task.lease_expires_at` is `LeaseState::Active`, and `validation_contract_digest` is unchanged. Live archival (`allow_lifecycle_progress = false`), released/yielded reacquisition (`TASK_CUSTODY_REACQUIRED`), other claimants, explicit `todo.renew` generation increments, and active-lease re-claims continue to fail closed.
+- **Same-owner `intent_anchor` preservation & TTL warning (`src/decapod/core/todo.rs`)**: `claim_task_with_lease_local` preserves a task's existing non-empty `intent_anchor` when the current owner re-claims without an explicit `--intent-anchor` override, preventing accidental contract-digest drift. `ensure_validation_lease_ttl_for_actor` clarifies in `VALIDATION_LEASE_TTL_LOW` that post-validation `todo renew` invalidates recorded bindings and points merged candidates to `decapod todo done --id <task-id> --validated --commit <sha>`.
+- **Offline integrated-candidate remediation (`src/decapod/core/validation_history.rs`, `src/decapod/core/workspace.rs`)**: `latest_integrated_candidate_for_task` inspects recorded full validation events passing journal replay and checks local ancestry against `refs/remotes/origin/<base_branch>` and `refs/heads/<base_branch>` via hardened offline `git_output` (`protocol.allow=never`). `workspace_status` consults `todo::lookup_authoring_binding` on `AUTHORING_CUSTODY_STALE` to recommend `decapod todo done --id <task-id> --validated --commit <sha>` before re-claim or renewal when an integrated passing record exists.
+- **Regression & negative-control coverage (`tests/unit/core/task_journal_historical_tests.rs`, `tests/unit/plugins/verify_historical_tests.rs`)**: Verifies expired-lease same-owner re-claim completion, `latest_integrated_candidate_for_task` detection, and negative controls refusing active-lease re-claims, different-owner re-claims, post-release re-claims, and contract mutations.
+
 ## Generic Admitted Observation Publication & Durable Recovery Lifecycle (#2405)
 
 - **Core observation publication & obligation ledger (`src/decapod/core/cloud_observation.rs`, exported from `src/decapod/core/mod.rs`)**:
@@ -2757,7 +2764,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b2a9cc7e9d2e9adb5b77ecdb49e4f2e454e367db8d6b1783c4cf9d7bfb09be81`
+- Repository signal fingerprint: `7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
