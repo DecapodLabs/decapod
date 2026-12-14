@@ -1441,6 +1441,11 @@
       "id": "cp-bind-specs-584888b5c",
       "summary": "Bind reviewed specifications for #2400 against 584888b5c",
       "input_digest": "sha256:d8f782120445ec71e9636509bda0da31b9ab462f34ee331b4747e45acc6bdeaa"
+    },
+    {
+      "id": "cp-dockerfile-01920",
+      "summary": "Refresh 0.192.0 Dockerfile pin for #2400",
+      "input_digest": "sha256:e0cf8274451178a421a6959b569dff0b13f73792ea8e7018eda7156933f5d572"
     }
   ],
   "intents": {
