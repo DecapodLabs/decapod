@@ -1467,6 +1467,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "cp-pr2409-specs-refresh-a4cc20a35",
+      "summary": "Refresh managed specs projections after reconciling origin/master (#2400)",
+      "input_digest": "sha256:42d741e70a789cf7176a5217684e3a63112543a588fbf0c811e00934e026f9d2",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
