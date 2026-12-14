@@ -344,7 +344,7 @@ fn build_denied_or_unavailable(
     recovery_hint: impl Into<String>,
     missing_note: impl Into<String>,
 ) -> SourceProvenanceProjection {
-    let current_head = snapshot.head_sha.clone();
+    let current_head = snapshot.worktree.head_commit.clone();
     let limit = query.limit.clamp(1, HARD_SOURCE_PROVENANCE_LIMIT);
     let max_commits = query.max_commits_scanned.clamp(1, HARD_MAX_COMMITS_SCANNED);
     let target = SourceTargetIdentity {
@@ -461,7 +461,7 @@ pub fn project_source_provenance(
 
     // Check expected_repo_id cross-scope guard fail-closed.
     if let Some(expected_repo) = query.expected_repo_id.as_deref()
-        && expected_repo.trim() != snapshot.repo_id
+        && expected_repo.trim() != snapshot.repository.repo_id
     {
         return Ok(build_denied_or_unavailable(
             snapshot,
@@ -488,7 +488,7 @@ pub fn project_source_provenance(
             missing_note,
         )),
         InnerOutcome::Collected(collected) => {
-            let current_head = snapshot.head_sha.clone();
+            let current_head = snapshot.worktree.head_commit.clone();
             let is_current_head = current_head.as_deref() == Some(collected.commit_sha.as_str());
             let superseded_by_current_head = !is_current_head && current_head.is_some();
 

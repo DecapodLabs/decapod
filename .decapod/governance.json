@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections/source_provenance.rs"
       ]
+    },
+    {
+      "id": "cp-2394-snapshot-fields",
+      "summary": "Align ObservationSnapshot repository.repo_id and worktree.head_commit fields in source_provenance.rs (#2394)",
+      "input_digest": "sha256:8d5c6499344c8777c2170fe413ac4c05c55b60df6d721e423ec144cc9a221f09",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/source_provenance.rs"
+      ]
     }
   ],
   "intents": {
