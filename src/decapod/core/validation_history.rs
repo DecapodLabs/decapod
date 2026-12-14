@@ -1581,6 +1581,81 @@ pub(crate) fn latest_candidate_for_task(store: &Store, task_id: &str) -> Option<
         .flatten()
 }
 
+/// Find a full recorded candidate whose original task custody still passes
+/// journal replay and is locally observable as an ancestor of its recorded
+/// accepted base branch (used for offline remediation hints; completion still
+/// performs full integration verification).
+pub(crate) fn latest_integrated_candidate_for_task(
+    repo_root: &Path,
+    store: &Store,
+    task_id: &str,
+) -> Option<String> {
+    let path = events::canonical_db_path(&store.root);
+    if !path.is_file() {
+        return None;
+    }
+    let candidates: Vec<(String, String)> = DbBroker::new(&store.root)
+        .with_conn(
+            &path,
+            "decapod",
+            None,
+            "verify.history.integrated_candidate_hint",
+            |conn| {
+                let history = events::query_all_on_conn(conn, events::VERIFICATION)?;
+                let records = history
+                    .iter()
+                    .rev()
+                    .take(256)
+                    .filter(|event| {
+                        event.event_type == EVENT_TYPE
+                            && event
+                                .payload
+                                .pointer("/task_binding/task_id")
+                                .and_then(Value::as_str)
+                                == Some(task_id)
+                    })
+                    .filter_map(|event| decode(event).ok())
+                    .filter(|record| {
+                        !is_target_scoped_record(record)
+                            && todo::check_validation_binding_on_conn(
+                                conn,
+                                &record.task_binding,
+                                true,
+                            )
+                            .is_ok()
+                    })
+                    .map(|record| (record.candidate_sha, record.proof.material.base_branch))
+                    .collect();
+                Ok(records)
+            },
+        )
+        .ok()?;
+    for (candidate_sha, base_branch) in candidates {
+        let base_refs = [
+            format!("refs/remotes/origin/{base_branch}"),
+            format!("refs/heads/{base_branch}"),
+        ];
+        for base_ref in base_refs {
+            let valid_ref = git_output(repo_root, &["check-ref-format", &base_ref])
+                .map(|out| out.status.success())
+                .unwrap_or(false);
+            if !valid_ref {
+                continue;
+            }
+            if git_output(
+                repo_root,
+                &["merge-base", "--is-ancestor", &candidate_sha, &base_ref],
+            )
+            .map(|out| out.status.success())
+            .unwrap_or(false)
+            {
+                return Some(candidate_sha);
+            }
+        }
+    }
+    None
+}
+
 /// Current custody is an exact selector, never permission to borrow a prior
 /// owner's result. Generic historical lookup deliberately remains ambiguous.
 fn lookup_current_workunit(
