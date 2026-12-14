@@ -1127,6 +1127,11 @@
       "id": "cp-merge-master-584888b5c-2241",
       "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2241",
       "input_digest": "sha256:5b8886334c6653e1debc1af607f333bf9f570ff6bbe638e4b34e297b28ae269b"
+    },
+    {
+      "id": "cp-bind-specs-584888b5c-2241",
+      "summary": "Bind canonical spec reviews for #2241 against 584888b5c",
+      "input_digest": "sha256:484c6a7c0753cc5f46a02e2a4ef89b3fe68b389b6b062a054589c9d00977e45e"
     }
   ],
   "intents": {
@@ -1170,34 +1175,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The controller recognizes one reviewed GitHub Actions carrier digest at its current path. The active workflow and source proof remain intact.",
-          "reviewed_code_fingerprint": "d9e127caa4be27e1a97fd50a3565d7e8c71c20a681265a4f38c68bf5f7dadc99",
-          "reviewed_diff_fingerprint": "061f41f81f27a1151936afef4e32fb21a9f9c42e2c903b340435178ed80ab8bf",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+          "reason": "Only adds the reviewed prospective source-ci-profile action digest in readiness_profile.rs; carrier architecture is unchanged (#2241).",
+          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
+          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The controller recognizes one reviewed GitHub Actions carrier digest at its current path. The active workflow and source proof remain intact.",
-          "reviewed_code_fingerprint": "d9e127caa4be27e1a97fd50a3565d7e8c71c20a681265a4f38c68bf5f7dadc99",
-          "reviewed_diff_fingerprint": "061f41f81f27a1151936afef4e32fb21a9f9c42e2c903b340435178ed80ab8bf",
-          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
+          "reason": "No CLI, RPC, or schema interfaces changed; validation profile contract remains identical (#2241).",
+          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
+          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The controller recognizes one reviewed GitHub Actions carrier digest at its current path. The active workflow and source proof remain intact.",
-          "reviewed_code_fingerprint": "d9e127caa4be27e1a97fd50a3565d7e8c71c20a681265a4f38c68bf5f7dadc99",
-          "reviewed_diff_fingerprint": "061f41f81f27a1151936afef4e32fb21a9f9c42e2c903b340435178ed80ab8bf",
-          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+          "reason": "Workflow activation remains gated on releasing this controller prerequisite first; documented rollout in VALIDATION.md (#2241).",
+          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
+          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The controller recognizes one reviewed GitHub Actions carrier digest at its current path. The active workflow and source proof remain intact.",
-          "reviewed_code_fingerprint": "d9e127caa4be27e1a97fd50a3565d7e8c71c20a681265a4f38c68bf5f7dadc99",
-          "reviewed_diff_fingerprint": "061f41f81f27a1151936afef4e32fb21a9f9c42e2c903b340435178ed80ab8bf",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+          "reason": "Admits only the exact SHA-256 reviewed retry carrier digest with bounded retries; no permissions or trust boundaries expanded (#2241).",
+          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
+          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1208,7 +1213,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796718684Z"
+      "updated_at": "1797245476Z"
     },
     "trajectory": {
       "active_boundaries": [
