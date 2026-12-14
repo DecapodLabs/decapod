@@ -1415,6 +1415,11 @@
       "id": "cp-test-verify-historical-2390-fix",
       "summary": "Use claim_task_with_lease_local and query lease_generation/intent_anchor directly in #2390 test",
       "input_digest": "sha256:5590b6fc67ab13b093c2ae5454839c3d8a16289d65c938e1c919d855de81cc9c"
+    },
+    {
+      "id": "cp-spec-intent-2390",
+      "summary": "Document #2390 same-owner expired re-claim historical completion and remediation intent",
+      "input_digest": "sha256:a06924dadf246fbe5524f53e145470b0030330a7170cd3fcf4736c259a8c786d"
     }
   ],
   "intents": {
