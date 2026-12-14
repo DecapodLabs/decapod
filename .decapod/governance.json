@@ -1399,6 +1399,14 @@
       "proof_refs": [
         "tests/unit/plugins/knowledge_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2401-arch-spec",
+      "summary": "Document evidence-backed reusable engineering lessons and verification recipes in ARCHITECTURE.md (#2401)",
+      "input_digest": "sha256:a77612ab374cdf94950a526e01a02895959119f267b9e9b1320dc61fdc6a2fd4",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
