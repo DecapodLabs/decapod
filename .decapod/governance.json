@@ -1450,6 +1450,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-specs-refresh-issue-1367-a4cc20a35",
+      "summary": "Refresh managed specs projections after reconciling origin/master (a4cc20a35) into issue-1367",
+      "input_digest": "sha256:4c3f452fcba4ca2f5aa682bade88e95830fe9a4086a42a272068d73f1a181e64",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
