@@ -1427,6 +1427,11 @@
       "id": "cp-2159-spec-reviews",
       "summary": "Bind canonical spec reviews for #2159",
       "input_digest": "sha256:8baae08f519f7f6c6c2df246a052293ec923e13e5da6bbbf5eab5d6dd8fc55e9"
+    },
+    {
+      "id": "cp-2159-rustfmt-floor",
+      "summary": "Wrap long test assertion line in gnu_libc_floor.rs per rustfmt (#2159)",
+      "input_digest": "sha256:f70cec8f8ffbae83e157ef8f70aa6bd4b2a7ba6f3ca9fbbaac1521f127fc7177"
     }
   ],
   "intents": {

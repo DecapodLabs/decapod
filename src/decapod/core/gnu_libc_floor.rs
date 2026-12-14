@@ -248,7 +248,8 @@ mod tests {
            12: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __libc_start_main@GLIBC_2.34 (2)
            13: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND pidfd_getpid@GLIBC_2.39 (4)
            14: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND clock_gettime@GLIBC_2.17 (3)";
-        let report = verify_symbol_table_output("aarch64-unknown-linux-gnu", readelf_v0173).unwrap();
+        let report =
+            verify_symbol_table_output("aarch64-unknown-linux-gnu", readelf_v0173).unwrap();
         assert!(!report.compliant);
         assert_eq!(report.declared_floor, DEBIAN_12_GLIBC_FLOOR);
         assert_eq!(report.floor_runtime_image, "debian:bookworm-slim");
