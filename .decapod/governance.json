@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile.rs"
       ]
+    },
+    {
+      "id": "cp-2314-readiness-profile-tests",
+      "summary": "Add path-bound unit test for reviewed Bash 3.2 source-ci-profile/action.yml carrier digest (#2314)",
+      "input_digest": "sha256:3782ca2af74395ee266c1a38a553556cb9fd823bb8f9fd7d9d9a7f33c9922919",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {
