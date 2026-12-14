@@ -1375,6 +1375,18 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim:same-owner-reclaim-historical-completion-2390": {
+      "statement": "Same-owner lease reclaim after time-only lease expiry preserves historical completion continuity without emitting false TASK_LIFECYCLE_CUSTODY_CHANGED while rejecting cross-owner takeover, forged generations, and tampered records (#2390).",
+      "falsifier": "Same-owner reclaim after lease expiry fails historical completion with TASK_LIFECYCLE_CUSTODY_CHANGED, or a different owner or forged lease generation bypasses custody checks.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/task_journal.rs",
+        "tests/unit/core/task_journal_historical_tests.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2390-v2-task-journal",
@@ -1447,6 +1459,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2390-v2-governance-final",
+      "summary": "Bind claim, trajectory, and canonical spec reviews for #2390",
+      "input_digest": "sha256:faf06263b3dc54b43e8dc3bb5d2838fd62b71aaee9d2f81b9ee282f97602581d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1474,24 +1494,67 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Allow same-owner lease reclaim after expiry to complete historical verification without TASK_LIFECYCLE_CUSTODY_CHANGED (#2390)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented same-owner lease reclaim continuity in ARCHITECTURE.md (#2390).",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
+          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI/RPC wire schema changes (#2390).",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational workflow changes (#2390).",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves all cross-owner, forged-generation, and tamper negative controls (#2390).",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Allow same-owner lease reclaim after expiry to complete historical verification without TASK_LIFECYCLE_CUSTODY_CHANGED (#2390)",
       "todo_ids": [
         "code_01m9tc01y8j4h7p4"
       ],
-      "updated_at": "1797255387Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797255560Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e98ca13baa8809e1aed813d699d90ee1c9f3d438b1ba0c34f76d60c7565680b",
+      "artifact_hash": "sha256:ce7265fc58c469178a3dafcf9dd8ffbde00c1f8a638c59c8d55b753833224758",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -1507,19 +1570,66 @@
             "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9TC9PMPQBJ4FCGZS83S2J8G",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9TC9PMPQBJ4FCGZS83S2J8G": {
+            "evidence_only": true,
+            "id": "branch_01M9TC9PMPQBJ4FCGZS83S2J8G",
+            "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/task_journal.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/task_journal.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/workspace.rs",
+                  "tests/unit/core/task_journal_historical_tests.rs",
+                  "tests/unit/plugins/verify_historical_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/task_journal.rs",
+        "src/decapod/core/todo.rs"
+      ],
       "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/core/task_journal.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/core/workspace.rs",
+        "tests/unit/core/task_journal_historical_tests.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
