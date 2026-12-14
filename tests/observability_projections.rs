@@ -167,6 +167,7 @@ base_branch = "master"
             falsifier: "Missing specs in output".to_string(),
             status: "supported".to_string(),
             proof_refs: vec!["tests/observability_projections.rs::specs_test".to_string()],
+            ..Default::default()
         },
     );
     doc.claims.insert(
@@ -176,6 +177,7 @@ base_branch = "master"
             falsifier: "Verify proof refs".to_string(),
             status: "open".to_string(),
             proof_refs: vec![],
+            ..Default::default()
         },
     );
     let plan = json!({
@@ -266,6 +268,7 @@ base_branch = "master"
         execution_checkpoints: vec![],
         defect_dispositions: vec![],
         dependent_proofs: vec![],
+        check_disclosures: vec![],
         artifact_hash: String::new(),
     };
     traj.artifact_hash = traj.computed_hash_hex().unwrap();
@@ -1324,6 +1327,260 @@ fn issue_1095_execution_telemetry_projection_is_deterministic_readonly_and_denie
     );
 }
 
+#[test]
+fn issue_2036_validation_plan_projects_challenge_blockers_non_coverage_and_retest_convergence() {
+    let (_tmp, root, _base) = init_fixture_repo();
+
+    // Record an accountable claim with predeclared criteria and admissible falsifiers.
+    decapod::core::governance_document::record_claim_accountable(
+        &root,
+        decapod::core::governance_document::AccountableClaimInput {
+            id: "R-conv-2036".to_string(),
+            statement: "API rejects malformed bearer tokens".to_string(),
+            falsifier: "Malformed token receives 200 OK".to_string(),
+            status: "supported".to_string(),
+            proof_refs: vec!["ci://run-1/unit-auth".to_string()],
+            accepted_user_outcome: Some("Strict bearer token validation".to_string()),
+            derived_duties: vec!["duty:negative-control-auth".to_string()],
+            candidate_interpretation: Some("Parse JWT header and verify signature".to_string()),
+            acceptance_criteria: vec!["Malformed JWT returns 401".to_string()],
+            criterion_authority: Some("human_accepted".to_string()),
+            admissible_falsifiers: vec![
+                "Independent fuzz/negative control returns 200".to_string(),
+            ],
+            evidence_producer: Some("author_written_check".to_string()),
+            candidate_revision: Some("rev-1".to_string()),
+        },
+    )
+    .unwrap();
+
+    // Open an independent challenge on R-conv-2036: readiness MUST become Blocked!
+    decapod::core::governance_document::challenge_claim(
+        &root,
+        "R-conv-2036",
+        "chal-alg-none",
+        "independent-security-reviewer",
+        true,
+        "alg=none unsigned token bypassed author-written unit test",
+        Some("counterexample://alg-none-200".to_string()),
+        "rev-1",
+    )
+    .unwrap();
+
+    let blocked_proj = obs::project_validation_plan(
+        &root,
+        &ValidationPlanQuery {
+            accepted_requirements: vec!["R-conv-2036".to_string()],
+            executed_check_disclosures: vec![obs::ExecutedCheckCoverageDisclosure {
+                check_id: "cargo test --test observability_projections".to_string(),
+                supports_obligations: vec!["R1".to_string()],
+                does_not_establish: vec![
+                    "R-conv-2036".to_string(),
+                    "live_jwks_rotation_behavior".to_string(),
+                ],
+                unverified_environmental_assumptions: vec![
+                    "static_fixture_clock".to_string(),
+                    "offline_key_material".to_string(),
+                ],
+                out_of_scope_properties: vec!["browser_cors_preflight".to_string()],
+                evidence_producer: Some("author_written_check".to_string()),
+                command_ref: Some("cargo test --test observability_projections".to_string()),
+                artifact_ref: Some("ci://run-1/obs.json".to_string()),
+            }],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    assert_eq!(
+        blocked_proj.overall_readiness,
+        OverallReadinessVerdict::Blocked
+    );
+    assert!(
+        blocked_proj
+            .open_claim_challenges
+            .iter()
+            .any(|c| c == "OPEN_CLAIM_CHALLENGE:R-conv-2036:chal-alg-none")
+    );
+    let r_entry = blocked_proj
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R-conv-2036")
+        .unwrap();
+    assert_eq!(r_entry.status, "challenged_blocked");
+    assert_eq!(
+        r_entry.accepted_user_outcome.as_deref(),
+        Some("Strict bearer token validation")
+    );
+    assert_eq!(
+        r_entry.candidate_interpretation.as_deref(),
+        Some("Parse JWT header and verify signature")
+    );
+    assert_eq!(
+        r_entry.open_challenge_ids,
+        vec!["chal-alg-none".to_string()]
+    );
+    // Check non-coverage and environmental assumptions are explicitly surfaced,
+    // while out-of-scope properties stay distinct from mandatory uncovered blockers!
+    let check = &blocked_proj.local_checks[0];
+    assert!(check.supports_obligations.contains(&"R1".to_string()));
+    assert!(
+        check
+            .does_not_establish
+            .contains(&"R-conv-2036".to_string())
+    );
+    assert!(
+        check
+            .unverified_environmental_assumptions
+            .contains(&"static_fixture_clock".to_string())
+    );
+    assert_eq!(
+        blocked_proj.explicitly_out_of_scope_properties,
+        vec!["browser_cors_preflight".to_string()]
+    );
+    assert!(
+        !blocked_proj
+            .blockers
+            .iter()
+            .any(|b| b.contains("browser_cors_preflight"))
+    );
+    assert!(
+        blocked_proj
+            .mandatory_uncovered_obligations
+            .contains(&"R-conv-2036".to_string())
+    );
+
+    // Apply correction on updated candidate revision + fresh retest proof -> challenge clears!
+    decapod::core::governance_document::correct_and_retest_claim(
+        &root,
+        "R-conv-2036",
+        "corr-alg-none-fix",
+        "chal-alg-none",
+        "rev-2",
+        "Reject unsigned alg=none tokens before claim parsing",
+        vec!["ci://run-2/independent-alg-none-401".to_string()],
+        Some("independent_ci_or_harness".to_string()),
+    )
+    .unwrap();
+
+    let after_retest =
+        obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    assert!(after_retest.open_claim_challenges.is_empty());
+    let r_after = after_retest
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R-conv-2036")
+        .unwrap();
+    assert!(r_after.open_challenge_ids.is_empty());
+    assert_eq!(
+        r_after.correction_ids,
+        vec!["corr-alg-none-fix".to_string()]
+    );
+    assert_eq!(
+        r_after.evidence_producer.as_deref(),
+        Some("independent_ci_or_harness")
+    );
+
+    // Revising criteria post-result records assumption_changes and invalidates old proof!
+    decapod::core::governance_document::revise_claim_criteria(
+        &root,
+        "R-conv-2036",
+        vec!["Malformed, unsigned, or clock-skewed JWT returns 401".to_string()],
+        "human_accepted",
+        "Tightened clock skew boundary after incident review",
+    )
+    .unwrap();
+    let after_rev = obs::project_validation_plan(&root, &ValidationPlanQuery::default()).unwrap();
+    assert!(
+        after_rev
+            .assumption_changes
+            .iter()
+            .any(|a| a.contains("claim:R-conv-2036@v2"))
+    );
+    assert!(
+        after_rev
+            .blockers
+            .iter()
+            .any(|b| b == "CRITERION_REVISED_PROOF_STALE:R-conv-2036")
+    );
+    let r_stale = after_rev
+        .requirement_coverage
+        .iter()
+        .find(|r| r.requirement_id == "R-conv-2036")
+        .unwrap();
+    assert_eq!(r_stale.status, "stale");
+}
+
+#[test]
+fn issue_2051_timeline_preserves_temporal_facets_evolution_lineage_and_history_markers() {
+    use decapod::plugins::knowledge::TemporalPrecision;
+
+    let (_tmp, root, _base) = init_fixture_repo();
+    let timeline =
+        obs::project_activity_timeline(&root, &TimelineProjectionQuery::default()).unwrap();
+    let markers = timeline
+        .history_markers
+        .as_ref()
+        .expect("timeline must emit explicit history_markers");
+    assert!(markers.current_snapshot_only);
+    assert!(markers.independent_coordinates.contains(&"git".to_string()));
+    assert!(
+        markers
+            .independent_coordinates
+            .contains(&"live_workspace".to_string())
+    );
+    assert!(
+        markers
+            .independent_coordinates
+            .contains(&"event_stream:todo".to_string())
+    );
+
+    // Git commits preserve authored event_time separately from committer recorded_at
+    // and never fabricate observed_at.
+    let git_entry = timeline
+        .entries
+        .iter()
+        .find(|e| e.event_id.starts_with("git:"))
+        .expect("git commit entry present");
+    let git_temp = git_entry.temporal.as_ref().expect("git temporal facets");
+    assert_eq!(git_temp.event_time_precision, TemporalPrecision::Exact);
+    assert!(git_temp.event_time.is_some());
+    assert!(git_temp.recorded_at.is_some());
+    assert_eq!(git_temp.observed_at, None);
+    assert!(
+        git_temp
+            .source_revision
+            .as_deref()
+            .is_some_and(|rev| rev.starts_with("git:commit:"))
+    );
+    let git_lin = git_entry.lineage.as_ref().expect("git lineage");
+    assert_eq!(git_lin.stream, "git");
+    assert_eq!(
+        git_lin.repository.as_deref(),
+        Some(timeline.snapshot.repository.repo_id.as_str())
+    );
+
+    // SQLite DB events bind `(repository, stream, seq, event_id)` and leave absent
+    // event_time explicitly Unknown rather than backfilling with current time.
+    let db_entry = timeline
+        .entries
+        .iter()
+        .find(|e| e.event_id.starts_with("db:todo:"))
+        .expect("db todo event entry present");
+    let db_temp = db_entry.temporal.as_ref().expect("db temporal facets");
+    assert_eq!(db_temp.event_time, None);
+    assert_eq!(db_temp.event_time_precision, TemporalPrecision::Unknown);
+    assert!(db_temp.recorded_at.is_some());
+    let db_lin = db_entry.lineage.as_ref().expect("db lineage");
+    assert_eq!(db_lin.stream, "todo");
+    assert!(db_lin.sequence >= 1);
+    assert!(!db_lin.event_id.is_empty());
+    assert_eq!(
+        db_lin.repository.as_deref(),
+        Some(timeline.snapshot.repository.repo_id.as_str())
+    );
+}
+
 fn make_signed_receipt(
     head_sha: &str,
     epoch_id: &str,
@@ -1390,6 +1647,7 @@ fn init_verified_candidate_a_fixture() -> (TempDir, PathBuf, String, String) {
             falsifier: "Candidate A receipt fails or mismatches HEAD".to_string(),
             status: "supported".to_string(),
             proof_refs: vec!["src/lib.rs::alpha".to_string()],
+            ..Default::default()
         },
     );
     fs::write(

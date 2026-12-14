@@ -22,6 +22,12 @@ use std::path::{Component, Path, PathBuf};
     disable_version_flag = true
 )]
 pub(crate) struct Cli {
+    /// Run in first-class headless / non-interactive mode (equivalent to DECAPOD_HEADLESS=1):
+    /// disables TTY prompts, forces structured JSON diagnostics, and emits typed
+    /// `decapod.headless-escalation.v1` envelopes with exit code 42 on `human_decision` / `blocked`.
+    #[clap(long, global = true)]
+    pub headless: bool,
+
     #[clap(subcommand)]
     pub command: Command,
 }
@@ -60,6 +66,9 @@ pub(crate) struct ValidateCli {
     /// Raw provider artifacts for independent ID, digest and execution verification.
     #[clap(long, value_name = "DIRECTORY", requires = "snapshot_resume")]
     pub provider_artifacts: Option<std::path::PathBuf>,
+    /// Independently signed external proof carrier envelope outside the checkout (#2272).
+    #[clap(long, value_name = "FILE")]
+    pub carrier_proof: Option<std::path::PathBuf>,
     /// Explicitly decline local validation under a reviewed repository RBAC
     /// exception. Does not create a passing proof or publication readiness.
     #[clap(long, requires = "bypass_reason")]
@@ -581,6 +590,8 @@ pub(crate) struct InitWithCli {
     pub existing_rust_workers: Option<crate::core::validation_runtime::rust_worker::Configuration>,
     #[clap(skip)]
     pub existing_ci_attested: Option<crate::core::validation_runtime::CiAttestedPolicy>,
+    #[clap(skip)]
+    pub existing_carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
     #[clap(skip)]
     pub existing_github_actions_preflights: bool,
     /// Preserve the configured shared-claim policy during reinitialization.
@@ -1282,6 +1293,12 @@ pub struct RepoContext {
     /// delivery endpoint under accepted `repo.pr-readiness.v1` local proof (#2216).
     #[serde(default, skip_serializing_if = "is_false")]
     pub allow_local_git_delivery_remote: bool,
+    /// Opt-in configuration for durable, recoverable revision-bound hosted
+    /// observation publication obligations (#2405). Ignored with zero egress
+    /// on explicit Local repositories.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation_publication:
+        Option<crate::core::cloud_observation::ObservationPublicationConfig>,
 }
 
 impl RepoContext {
@@ -1512,6 +1529,71 @@ pub(crate) enum CloudCommand {
     Proof {
         #[clap(subcommand)]
         command: CloudProofCommand,
+    },
+    /// Publish, inspect, recover, or independently read back revision-bound hosted observations (#2405).
+    Projection {
+        #[clap(subcommand)]
+        command: CloudProjectionCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum CloudProjectionCommand {
+    /// Publish a bounded, schema-versioned observation bundle from stdin, a file, or the configured producer.
+    Publish {
+        /// Read observation bundle JSON from stdin.
+        #[clap(long)]
+        stdin: bool,
+        /// Read observation bundle JSON from a file path.
+        #[clap(long)]
+        file: Option<std::path::PathBuf>,
+        /// Target accepted Git revision (invokes configured `[repo.observation_publication].producer_command` when neither `--stdin` nor `--file` is supplied).
+        #[clap(long)]
+        rev: Option<String>,
+        /// Declared traversal coverage scope (`first_parent` or `reachable_dag`).
+        #[clap(long)]
+        scope: Option<String>,
+        /// Caller-supplied idempotent operation identifier.
+        #[clap(long)]
+        operation_id: Option<String>,
+        /// Skip independent server readback verification after receiving publish receipts.
+        #[clap(long)]
+        no_verify_readback: bool,
+        /// Validate bundle structure, bounds, and digests locally without performing network I/O.
+        #[clap(long)]
+        dry_run: bool,
+    },
+    /// Inspect durable revision-bound observation publication obligations, lag, and freshness.
+    Status,
+    /// Recover pending, failed, or unknown observation obligations chronologically within bounded limits.
+    Recover {
+        /// Skip independent server readback verification after receiving publish receipts.
+        #[clap(long)]
+        no_verify_readback: bool,
+    },
+    /// Strictly read-only independent readback of persisted hosted observations.
+    Readback {
+        /// Read the latest persisted revision overview and bounded revision list.
+        #[clap(long)]
+        latest: bool,
+        /// Specific unit kind (`overview`, `delta`, `component`) for single-unit readback.
+        #[clap(long)]
+        unit_kind: Option<String>,
+        /// Exact 40-char commit SHA for single-unit readback.
+        #[clap(long)]
+        commit: Option<String>,
+        /// Unit key (`overview`, `<prev7>..<head7>`, or component ID) for single-unit readback.
+        #[clap(long)]
+        unit_key: Option<String>,
+        /// Optional expected 40-char tree SHA pinning single-unit readback generation.
+        #[clap(long)]
+        tree: Option<String>,
+        /// Optional pagination cursor for `--latest` revision history.
+        #[clap(long)]
+        cursor: Option<String>,
+        /// Optional page size limit for `--latest` revision history.
+        #[clap(long)]
+        limit: Option<u32>,
     },
 }
 
@@ -2512,6 +2594,24 @@ pub(crate) enum PlanCommand {
         human_decision_scope: Option<String>,
         #[clap(long)]
         resumes_after: Option<String>,
+    },
+    /// Run bounded pre-execution reflection / escalation or inspect persisted headless resume state (#2271)
+    Reflect {
+        /// Bounded reflection request JSON (task_id, submission_id, op, touched_paths, escalation, etc.)
+        #[clap(long, conflicts_with_all = ["stdin", "status"])]
+        request: Option<String>,
+        /// Read the bounded reflection request JSON from stdin
+        #[clap(long, conflicts_with_all = ["request", "status"])]
+        stdin: bool,
+        /// Inspect persisted reflection / headless escalation state and resume handle without mutating
+        #[clap(long, conflicts_with_all = ["request", "stdin"])]
+        status: bool,
+        /// Optional task ID filter when inspecting persisted state with --status
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Output format: 'json' or 'text' (headless mode forces 'json')
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
     },
 }
 
@@ -4098,6 +4198,9 @@ pub(crate) enum KnowledgeCommand {
         on_conflict: String,
         #[clap(long)]
         supersedes: Option<String>,
+        /// Require the currently active entry (or active merge_key entry) to match this observed ID (#2126).
+        #[clap(long)]
+        expected_supersedes_id: Option<String>,
         #[clap(long, default_value = "root")]
         scope: String,
     },
@@ -4207,6 +4310,9 @@ pub(crate) enum GatekeeperCommand {
         /// Disable dangerous pattern scanning
         #[clap(long)]
         no_dangerous: bool,
+        /// Output format: text (default) or json
+        #[clap(long, default_value = "text")]
+        format: String,
     },
 }
 

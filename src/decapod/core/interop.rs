@@ -215,6 +215,18 @@ rpc_catalog![
         description: "Create isolated governed worktree branch",
     },
     OpMeta {
+        op: "workspace.attach",
+        read_only: false,
+        session_required: true,
+        description: "Attach an externally provisioned Git worktree into Decapod authoring custody (#2270)",
+    },
+    OpMeta {
+        op: "workspace.detach",
+        read_only: false,
+        session_required: true,
+        description: "Detach Decapod custody from an externally provisioned worktree while preserving the checkout (#2270)",
+    },
+    OpMeta {
         op: "workspace.publish",
         read_only: false,
         session_required: true,
@@ -279,6 +291,12 @@ rpc_catalog![
         read_only: true,
         session_required: false,
         description: "Query context capsule",
+    },
+    OpMeta {
+        op: "context.evidence.query",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate bounded, typed, read-only evidence-query selection plan with deterministic snapshot and cursor replay",
     },
     OpMeta {
         op: "context.bundle.export",
@@ -351,6 +369,18 @@ rpc_catalog![
         read_only: true,
         session_required: false,
         description: "Inspect repository-local storage with bounded snapshot reads and explicit coverage",
+    },
+    OpMeta {
+        op: "health.inspect",
+        read_only: true,
+        session_required: false,
+        description: "Inspect current proof-derived claim health read-only without refreshing cache or initializing tables (#2194)",
+    },
+    OpMeta {
+        op: "health.list",
+        read_only: true,
+        session_required: false,
+        description: "List a bounded, deterministic, filterable page of current proof-derived claim health read-only (#2194)",
     },
     OpMeta {
         op: "data.compact",
@@ -731,6 +761,30 @@ rpc_catalog![
         description: "Inspect, request, apply, and cancel cloud organization tenant upgrades via AccountOperation::OrgUpgrades",
     },
     OpMeta {
+        op: "cloud.projection.publish",
+        read_only: false,
+        session_required: false,
+        description: "Publish a bounded, schema-versioned revision-bound observation bundle through the admitted Cloud control seam with receipt persistence (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.status",
+        read_only: true,
+        session_required: false,
+        description: "Inspect durable revision-bound observation publication obligations, observed source head, and last verified publication (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.recover",
+        read_only: false,
+        session_required: false,
+        description: "Recover pending, failed, or unknown revision-bound observation publication obligations chronologically within configured bounds (#2405)",
+    },
+    OpMeta {
+        op: "cloud.projection.readback",
+        read_only: true,
+        session_required: false,
+        description: "Strictly read-only independent server readback of persisted revision-bound observations (#2405)",
+    },
+    OpMeta {
         op: "verify.lane.capabilities",
         read_only: true,
         session_required: false,
@@ -1101,6 +1155,7 @@ pub fn profiles() -> Vec<Profile> {
             ],
             optional_ops: vec![
                 "context.capsule.query".to_string(),
+                "context.evidence.query".to_string(),
                 "context.bindings".to_string(),
                 "constitution.get".to_string(),
                 "agent.registry.query".to_string(),
@@ -1119,6 +1174,8 @@ pub fn profiles() -> Vec<Profile> {
                 "store.query".to_string(),
             ],
             optional_ops: vec![
+                "workspace.attach".to_string(),
+                "workspace.detach".to_string(),
                 "context.bundle.export".to_string(),
                 "context.bundle.import".to_string(),
             ],

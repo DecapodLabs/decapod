@@ -616,7 +616,7 @@ fn print_cloud_auth_json_if_needed(
 ) {
     if format == Some("json")
         || !io::stdin().is_terminal()
-        || std::env::var_os("DECAPOD_HEADLESS").is_some()
+        || core::headless::is_headless()
         || std::env::var_os("GITHUB_ACTIONS").is_some()
     {
         let resolved = diagnostic.clone().with_resolved_failure_class().sanitized();
@@ -637,7 +637,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             let interactive_login = format != "json"
                 && io::stdin().is_terminal()
                 && io::stdout().is_terminal()
-                && std::env::var_os("DECAPOD_HEADLESS").is_none()
+                && !core::headless::is_headless()
                 && std::env::var_os("GITHUB_ACTIONS").is_none();
             if interactive_login {
                 bootstrap_cloud_session_interactive(&project_root, restart, false)?;
@@ -1338,6 +1338,265 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 );
             }
             Ok(())
+        }
+        CloudCommand::Projection { command } => {
+            let report = run_cloud_admin_action(&format, |root, identity| {
+                run_cloud_projection_command(root, identity, command)
+            })?;
+            if format != "json" {
+                println!(
+                    "Cloud projection: status={} state={} commit={} readback={}",
+                    report["status"].as_str().unwrap_or("ok"),
+                    report["state"]
+                        .as_str()
+                        .or_else(|| report["freshness"].as_str())
+                        .unwrap_or("-"),
+                    report["commit_sha"]
+                        .as_str()
+                        .or_else(|| report["last_verified_commit_sha"].as_str())
+                        .unwrap_or("-"),
+                    report["readback_status"].as_str().unwrap_or("-")
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_cloud_projection_command(
+    project_root: &Path,
+    identity: &core::repo_identity::RepositoryIdentity,
+    command: CloudProjectionCommand,
+) -> Result<serde_json::Value, error::DecapodError> {
+    use core::cloud_observation::*;
+    let decapod_root = project_root.join(".decapod");
+    let project_cfg = cli::DecapodProjectConfig::load(project_root).ok();
+    let is_cloud = project_cfg
+        .as_ref()
+        .map(|c| c.repo.effective_backend() == cli::BackendType::Cloud)
+        .unwrap_or(false);
+    let obs_cfg = project_cfg
+        .as_ref()
+        .and_then(|c| c.repo.observation_publication.clone())
+        .unwrap_or_default();
+    let base_branch = project_cfg
+        .as_ref()
+        .and_then(|c| c.repo.base_branch.clone())
+        .unwrap_or_else(|| "main".to_string());
+    let accepted_ref = format!("origin/{base_branch}");
+    let head_sha = resolve_git_revision_identity(project_root, &accepted_ref)
+        .or_else(|_| resolve_git_revision_identity(project_root, &base_branch))
+        .ok()
+        .map(|(c, _, _)| c);
+
+    match command {
+        CloudProjectionCommand::Status => build_status_report(
+            &decapod_root,
+            &identity.canonical_name,
+            is_cloud,
+            project_cfg
+                .as_ref()
+                .and_then(|c| c.repo.observation_publication.as_ref()),
+            Some(&accepted_ref),
+            head_sha.as_deref(),
+        ),
+        CloudProjectionCommand::Publish {
+            stdin,
+            file,
+            rev,
+            scope,
+            operation_id,
+            no_verify_readback,
+            dry_run,
+        } => {
+            if !is_cloud && !dry_run {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation publication is refused with zero network egress. Configure [repo] backend = \"cloud\" or pass --dry-run for local bundle validation.".into(),
+                ));
+            }
+            let raw = if stdin {
+                use std::io::Read;
+                let mut buf = String::new();
+                std::io::stdin()
+                    .read_to_string(&mut buf)
+                    .map_err(error::DecapodError::IoError)?;
+                buf
+            } else if let Some(path) = file {
+                std::fs::read_to_string(&path).map_err(error::DecapodError::IoError)?
+            } else {
+                run_configured_producer(project_root, &obs_cfg, rev.as_deref())?
+            };
+            let (bundle, bundle_digest) = parse_and_validate_bundle(&raw, scope.as_deref())?;
+            if dry_run {
+                struct NoopTransport;
+                impl ObservationControlTransport for NoopTransport {
+                    fn publish_unit(
+                        &self,
+                        _: &str,
+                        _: &str,
+                        _: &ObservationUnitInput,
+                        _: &str,
+                    ) -> TransportPublishOutcome {
+                        unreachable!("dry_run never dispatches transport")
+                    }
+                    fn readback_unit(
+                        &self,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                        _: &str,
+                    ) -> TransportReadbackOutcome {
+                        unreachable!("dry_run never dispatches transport")
+                    }
+                    fn read_latest(
+                        &self,
+                        _: &str,
+                        _: &str,
+                        _: Option<&str>,
+                        _: Option<u32>,
+                    ) -> Result<serde_json::Value, error::DecapodError> {
+                        unreachable!("dry_run never dispatches transport")
+                    }
+                }
+                return publish_observation_bundle(
+                    &decapod_root,
+                    &identity.canonical_name,
+                    &accepted_ref,
+                    &obs_cfg,
+                    &bundle,
+                    &bundle_digest,
+                    operation_id.as_deref(),
+                    false,
+                    true,
+                    &NoopTransport,
+                );
+            }
+            #[cfg(feature = "supabase-cloud")]
+            {
+                let (transport, routed) =
+                    DactylObservationTransport::from_context(project_root, identity)?;
+                publish_observation_bundle(
+                    &decapod_root,
+                    &routed.canonical_name,
+                    &accepted_ref,
+                    &obs_cfg,
+                    &bundle,
+                    &bundle_digest,
+                    operation_id.as_deref(),
+                    !no_verify_readback,
+                    false,
+                    &transport,
+                )
+            }
+            #[cfg(not(feature = "supabase-cloud"))]
+            {
+                let _ = (operation_id, no_verify_readback, bundle, bundle_digest);
+                Err(error::DecapodError::Config(
+                    "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                ))
+            }
+        }
+        CloudProjectionCommand::Recover { no_verify_readback } => {
+            if !is_cloud {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation recovery is refused with zero network egress.".into(),
+                ));
+            }
+            #[cfg(feature = "supabase-cloud")]
+            {
+                let (transport, routed) =
+                    DactylObservationTransport::from_context(project_root, identity)?;
+                recover_pending_obligations(
+                    project_root,
+                    &decapod_root,
+                    &routed.canonical_name,
+                    &obs_cfg,
+                    !no_verify_readback,
+                    &transport,
+                )
+            }
+            #[cfg(not(feature = "supabase-cloud"))]
+            {
+                let _ = no_verify_readback;
+                Err(error::DecapodError::Config(
+                    "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                ))
+            }
+        }
+        CloudProjectionCommand::Readback {
+            latest,
+            unit_kind,
+            commit,
+            unit_key,
+            tree,
+            cursor,
+            limit,
+        } => {
+            if !is_cloud {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation readback is refused with zero network egress.".into(),
+                ));
+            }
+            #[cfg(feature = "supabase-cloud")]
+            {
+                let (transport, routed) =
+                    DactylObservationTransport::from_context(project_root, identity)?;
+                if latest || unit_kind.is_none() {
+                    let resp = transport.read_latest(
+                        &obs_cfg.read_rpc,
+                        &routed.canonical_name,
+                        cursor.as_deref(),
+                        limit,
+                    )?;
+                    Ok(serde_json::json!({
+                        "schema_version": OBSERVATION_READBACK_REPORT_SCHEMA_VERSION,
+                        "status": "ok",
+                        "repository_id": routed.canonical_name,
+                        "action": "latest",
+                        "response": resp,
+                    }))
+                } else {
+                    let uk = unit_kind.unwrap_or_default();
+                    let c = commit.ok_or_else(|| {
+                        error::DecapodError::ValidationError(
+                            "OBSERVATION_READBACK_INVALID: --commit is required for unit readback"
+                                .into(),
+                        )
+                    })?;
+                    let key = unit_key.unwrap_or_else(|| "overview".to_string());
+                    let expected_tree = tree.unwrap_or_else(|| {
+                        resolve_git_revision_identity(project_root, &c)
+                            .map(|(_, t, _)| t)
+                            .unwrap_or_default()
+                    });
+                    let out = transport.readback_unit(
+                        &obs_cfg.read_rpc,
+                        &routed.canonical_name,
+                        &uk,
+                        &c,
+                        &expected_tree,
+                        &key,
+                        "",
+                    );
+                    Ok(serde_json::json!({
+                        "schema_version": OBSERVATION_READBACK_REPORT_SCHEMA_VERSION,
+                        "status": "ok",
+                        "repository_id": routed.canonical_name,
+                        "action": "unit",
+                        "outcome": format!("{out:?}"),
+                    }))
+                }
+            }
+            #[cfg(not(feature = "supabase-cloud"))]
+            {
+                let _ = (latest, unit_kind, commit, unit_key, tree, cursor, limit);
+                Err(error::DecapodError::Config(
+                    "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                ))
+            }
         }
     }
 }
@@ -2874,6 +3133,7 @@ fn init_with_from_config(
         existing_observed_path: config.proof.observed_path.clone(),
         existing_rust_workers: config.proof.rust_workers.clone(),
         existing_ci_attested: config.proof.ci_attested.clone(),
+        existing_carrier: config.proof.carrier.clone(),
         existing_github_actions_preflights: config.proof.validation_github_actions_preflights,
         existing_allow_basic_shared_claims: config.governance.allow_basic_shared_claims,
         existing_main_merge: config.governance.main_merge,
@@ -2998,6 +3258,7 @@ fn preserve_unspecified_init_options(
     init.existing_selected_work = existing.existing_selected_work;
     init.existing_observed_path = existing.existing_observed_path;
     init.existing_ci_attested = existing.existing_ci_attested;
+    init.existing_carrier = existing.existing_carrier;
     init.existing_github_actions_preflights = existing.existing_github_actions_preflights;
     init.existing_allow_basic_shared_claims = existing.existing_allow_basic_shared_claims;
     init.existing_main_merge = existing.existing_main_merge;
@@ -3109,6 +3370,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             repository_contract: init.existing_repository_contract.clone(),
             rust_workers: init.existing_rust_workers.clone(),
             ci_attested: init.existing_ci_attested.clone(),
+            carrier: init.existing_carrier.clone(),
             validation_github_actions_preflights: init.existing_github_actions_preflights,
             commands: proof_commands,
         },
@@ -3947,6 +4209,9 @@ pub fn run() -> Result<(), error::DecapodError> {
     }
     let command_line = Cli::command().get_matches();
     let parsed_cli = Cli::from_arg_matches(&command_line).unwrap_or_else(|error| error.exit());
+    if parsed_cli.headless {
+        core::headless::set_cli_headless(true);
+    }
     let command = match parsed_cli.command {
         Command::Eval(eval_cli) => return core::agent_eval::run_agent_eval_cli(eval_cli),
         Command::Analyze(analyze_cli) => return core::analyze::run_analyze_cli(analyze_cli),
@@ -4239,6 +4504,12 @@ pub fn run() -> Result<(), error::DecapodError> {
         return run_storage_inventory_rpc(&root, request);
     }
     if let Some(request) = predecoded_rpc_request.as_ref()
+        && matches!(request.op.as_str(), "health.inspect" | "health.list")
+    {
+        let root = find_decapod_project_root(&std::env::current_dir()?)?;
+        return run_health_inspection_rpc(&root, request);
+    }
+    if let Some(request) = predecoded_rpc_request.as_ref()
         && request.op == "data.compact"
     {
         let root = find_decapod_project_root(&std::env::current_dir()?)?;
@@ -4254,7 +4525,10 @@ pub fn run() -> Result<(), error::DecapodError> {
     {
         return run_cloud_admin_rpc(&std::env::current_dir()?, request);
     }
-    let cli = Cli { command };
+    let cli = Cli {
+        headless: parsed_cli.headless,
+        command,
+    };
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let current_dir = std::env::current_dir()?;
     let decapod_root_option = find_decapod_project_root(&current_dir);
@@ -4342,6 +4616,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_observed_path: None,
                             existing_rust_workers: None,
                             existing_ci_attested: None,
+                            existing_carrier: None,
                             existing_github_actions_preflights: false,
                             existing_allow_basic_shared_claims: false,
                             existing_main_merge: false,
@@ -5227,6 +5502,8 @@ fn is_cloud_file_only_command(
                     | "session.renew"
                     | "workspace.status"
                     | "workspace.ensure"
+                    | "workspace.attach"
+                    | "workspace.detach"
                     | "workspace.publish"
                     | "todo.add"
                     | "todo.claim"
@@ -5241,6 +5518,7 @@ fn is_cloud_file_only_command(
                     | "context.resolve"
                     | "context.scope"
                     | "context.capsule.query"
+                    | "context.evidence.query"
                     | "context.bindings"
                     | "constitution.get"
                     | "schema.get"
@@ -5275,6 +5553,8 @@ fn is_cloud_file_only_command(
                     | "interop.rules.taxonomy"
                     | "interop.overlap.classify"
                     | "constitution.overlay.status"
+                    | "health.inspect"
+                    | "health.list"
                     | "observe.specs"
                     | "observe.timeline"
                     | "observe.workspace"
@@ -5294,6 +5574,10 @@ fn is_cloud_file_only_command(
                     | "cloud.recovery"
                     | "cloud.policies"
                     | "cloud.upgrades"
+                    | "cloud.projection.publish"
+                    | "cloud.projection.status"
+                    | "cloud.projection.recover"
+                    | "cloud.projection.readback"
             )
         ),
         _ => false,
@@ -5334,7 +5618,10 @@ fn command_requires_worktree(command: &Command) -> bool {
             command:
                 GovernCommand::Policy(_)
                 | GovernCommand::Plan(PlanCli {
-                    command: PlanCommand::Status | PlanCommand::DeliveryHandoff { .. },
+                    command:
+                        PlanCommand::Status
+                        | PlanCommand::DeliveryHandoff { .. }
+                        | PlanCommand::Reflect { status: true, .. },
                 })
                 | GovernCommand::Workunit(WorkunitCli {
                     command:
@@ -5532,6 +5819,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.attach"
+            | "workspace.detach"
             | "todo.add"
             | "todo.claim"
             | "workspace.gc"
@@ -5543,6 +5832,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "context.resolve"
             | "context.scope"
             | "context.capsule.query"
+            | "context.evidence.query"
             | "context.bindings"
             | "constitution.get"
             | "schema.get"
@@ -5579,6 +5869,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "health.inspect"
+            | "health.list"
             | "observe.specs"
             | "observe.timeline"
             | "observe.workspace"
@@ -5598,6 +5890,10 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -5624,6 +5920,7 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
                 | "context.resolve"
                 | "context.scope"
                 | "context.capsule.query"
+                | "context.evidence.query"
                 | "context.bindings"
                 | "schema.get"
         ) && !is_canonical_decapod_worktree_path(worktree_path)
@@ -5659,6 +5956,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "context.resolve"
             | "context.scope"
             | "context.capsule.query"
+            | "context.evidence.query"
             | "context.bindings"
             | "constitution.get"
             | "schema.get"
@@ -5700,6 +5998,8 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "health.inspect"
+            | "health.list"
             | "observe.specs"
             | "observe.timeline"
             | "observe.workspace"
@@ -5719,6 +6019,10 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -9534,6 +9838,7 @@ pub(crate) struct ReadinessInvocation {
     snapshot_resume: Option<std::path::PathBuf>,
     snapshot_adopt: Option<String>,
     provider_artifacts: Option<std::path::PathBuf>,
+    carrier_proof: Option<std::path::PathBuf>,
     target: Option<String>,
     agent_id: Option<String>,
     allow_cli_worker_exec: bool,
@@ -9546,6 +9851,7 @@ impl Default for ReadinessInvocation {
             snapshot_resume: None,
             snapshot_adopt: None,
             provider_artifacts: None,
+            carrier_proof: None,
             target: None,
             agent_id: None,
             allow_cli_worker_exec: true,
@@ -9775,6 +10081,7 @@ fn run_validate_command_remote(
         snapshot_resume: cli.snapshot_resume,
         snapshot_adopt: cli.snapshot_adopt,
         provider_artifacts: cli.provider_artifacts,
+        carrier_proof: cli.carrier_proof,
         target: cli.target,
         agent_id: None,
         allow_cli_worker_exec: true,
@@ -9842,6 +10149,7 @@ fn run_validate_command_local(
         snapshot_resume: validate_cli.snapshot_resume.clone(),
         snapshot_adopt: validate_cli.snapshot_adopt.clone(),
         provider_artifacts: validate_cli.provider_artifacts.clone(),
+        carrier_proof: validate_cli.carrier_proof.clone(),
         target: validate_cli.target.clone(),
         agent_id: None,
         allow_cli_worker_exec: true,
@@ -10085,6 +10393,7 @@ fn run_validate_command_local(
                 "scope": outer_scope,
                 "delivery_tier": delivery_tier,
                 "forge": forge,
+                "carrier": readiness.as_ref().and_then(|r| r.carrier.as_ref()),
                 "publication_ready": readiness.as_ref().is_some_and(|r| r.publication_ready()),
                 "git_published": git_published,
                 "forge_admitted": false,
@@ -10141,7 +10450,9 @@ fn reject_remote_arguments_in_partial_scope(
     scope: ValidationScope,
     invocation: &ReadinessInvocation,
 ) -> Result<(), error::DecapodError> {
-    if !scope.requires_publication_proof() && invocation.has_snapshot_arguments() {
+    if !scope.requires_publication_proof()
+        && (invocation.has_snapshot_arguments() || invocation.carrier_proof.is_some())
+    {
         let code = if scope == ValidationScope::CiLocal {
             "CI_LOCAL_SCOPE"
         } else {
@@ -10578,7 +10889,9 @@ fn run_current_workbranch_readiness_with(
                             handoff.display()
                         ),
                     )],
+                    detector_evidence: Vec::new(),
                     evidence_path: handoff.parent().map(Path::to_path_buf),
+                    carrier: None,
                 });
             }
             let mode = if invocation.snapshot_prepare {
@@ -10660,7 +10973,8 @@ fn run_current_workbranch_readiness_with(
                     prerequisite,
                     authorize,
                 )?
-            };
+            }
+            .with_carrier_proof(invocation.carrier_proof.clone());
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             failure_gate = runtime::ReadinessGate::Finalization;
             signal_guard.restore()?;
@@ -10731,6 +11045,7 @@ fn run_current_workbranch_readiness_with(
         agent_guidance: if error
             .to_string()
             .contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED")
+            || error.to_string().contains("CARRIER_POLICY_NOT_ACCEPTED")
             || error.to_string().contains("ACCEPTED_BASE_VERIFIER_FAILED")
         {
             runtime::ValidationGuidance::for_repository_contract_repair()
@@ -10741,7 +11056,9 @@ fn run_current_workbranch_readiness_with(
         blockers: vec![
             runtime::Blocker::new("READINESS_BLOCKED", error.to_string()).at_gate(failure_gate),
         ],
+        detector_evidence: Vec::new(),
         evidence_path: None,
+        carrier: None,
     })
 }
 
@@ -11973,12 +12290,15 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.attach"
+            | "workspace.detach"
             | "workspace.gc"
             | "workspace.storage"
             | "context.resolve"
             | "context.scope"
             | "context.bindings"
             | "context.capsule.query"
+            | "context.evidence.query"
             | "constitution.get"
             | "schema.get"
             | "intent.reconcile"
@@ -12012,6 +12332,8 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "interop.rules.taxonomy"
             | "interop.overlap.classify"
             | "constitution.overlay.status"
+            | "health.inspect"
+            | "health.list"
             | "observe.specs"
             | "observe.timeline"
             | "observe.workspace"
@@ -12031,6 +12353,10 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -12260,7 +12586,11 @@ fn run_govern_command(
                 max_diff_bytes,
                 no_secrets,
                 no_dangerous,
+                format,
             } => {
+                use crate::core::detector_qualification::{
+                    CandidateBinding, default_cache_path, sha256_prefixed,
+                };
                 use crate::core::gatekeeper;
 
                 let repo_root = workspace_root;
@@ -12287,27 +12617,110 @@ fn run_govern_command(
                 config.scan_secrets = !no_secrets;
                 config.scan_dangerous_patterns = !no_dangerous;
 
-                let result =
-                    gatekeeper::run_gatekeeper(repo_root, &check_paths, diff_bytes, &config)?;
+                let head_rev = std::process::Command::new("git")
+                    .args(["rev-parse", "HEAD"])
+                    .current_dir(repo_root)
+                    .output()
+                    .ok()
+                    .filter(|o| o.status.success())
+                    .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                    .unwrap_or_default();
+                let tree_rev = std::process::Command::new("git")
+                    .args(["rev-parse", "HEAD^{tree}"])
+                    .current_dir(repo_root)
+                    .output()
+                    .ok()
+                    .filter(|o| o.status.success())
+                    .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                    .unwrap_or_default();
+                let cfg_digest = std::fs::read(repo_root.join(".decapod/config.toml"))
+                    .map(|b| sha256_prefixed(&b))
+                    .unwrap_or_default();
+                let binding = CandidateBinding {
+                    repository: repo_root.to_string_lossy().into_owned(),
+                    base_revision: String::new(),
+                    head_revision: head_rev,
+                    tree_digest: tree_rev,
+                    configuration_digest: cfg_digest,
+                };
+                let cache_path = default_cache_path(repo_root);
+                let qualified = gatekeeper::run_gatekeeper_qualified(
+                    repo_root,
+                    &check_paths,
+                    diff_bytes,
+                    &config,
+                    binding,
+                    Some(&cache_path),
+                    false,
+                )?;
+                let result = qualified.result;
+                let evidence = qualified.evidence;
 
-                if result.passed {
+                if format == "json" {
+                    let payload = serde_json::json!({
+                        "passed": result.passed,
+                        "violation_count": result.violations.len(),
+                        "violations": result.violations.iter().map(|v| serde_json::json!({
+                            "kind": v.kind.to_string(),
+                            "path": v.path,
+                            "line": v.line,
+                            "message": v.message,
+                        })).collect::<Vec<_>>(),
+                        "evidence": evidence,
+                    });
                     println!(
-                        "Gatekeeper: all checks passed ({} input paths plus resolved source dependencies)",
-                        check_paths.len()
+                        "{}",
+                        serde_json::to_string_pretty(&payload)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else if result.passed {
+                    let qual_note = evidence
+                        .qualification
+                        .as_ref()
+                        .map(|q| {
+                            if q.reused_from_cache {
+                                "qualified(reused)"
+                            } else {
+                                "qualified(fresh)"
+                            }
+                        })
+                        .unwrap_or("unqualified");
+                    println!(
+                        "Gatekeeper: all checks passed ({} input paths plus resolved source dependencies; observed={} files, {} bytes, excluded={}, {})",
+                        check_paths.len(),
+                        evidence.scope.observed_unit_count,
+                        evidence.scope.observed_bytes,
+                        evidence.scope.excluded_units.len(),
+                        qual_note,
                     );
                 } else {
-                    println!(
-                        "Gatekeeper: {} violation(s) found:",
-                        result.violations.len()
-                    );
-                    for v in &result.violations {
-                        let loc = v.line.map(|l| format!(":{l}")).unwrap_or_default();
-                        println!("  [{}] {}{}: {}", v.kind, v.path.display(), loc, v.message);
+                    if !result.violations.is_empty() {
+                        println!(
+                            "Gatekeeper: {} violation(s) found:",
+                            result.violations.len()
+                        );
+                        for v in &result.violations {
+                            let loc = v.line.map(|l| format!(":{l}")).unwrap_or_default();
+                            println!("  [{}] {}{}: {}", v.kind, v.path.display(), loc, v.message);
+                        }
                     }
-                    return Err(error::DecapodError::ValidationError(format!(
-                        "Gatekeeper: {} violation(s)",
-                        result.violations.len()
-                    )));
+                    if !evidence.permits_clean_readiness {
+                        for blocker in &evidence.blockers {
+                            println!("  [blocker] {blocker}");
+                        }
+                    }
+                }
+
+                if !result.passed || !evidence.permits_clean_readiness {
+                    let msg =
+                        if !result.violations.is_empty() {
+                            format!("Gatekeeper: {} violation(s)", result.violations.len())
+                        } else {
+                            evidence.blockers.first().cloned().unwrap_or_else(|| {
+                                "Gatekeeper: detector readiness blocked".to_string()
+                            })
+                        };
+                    return Err(error::DecapodError::ValidationError(msg));
                 }
             }
         },
@@ -12897,6 +13310,7 @@ fn run_trajectory_command(
                     tool_calls,
                     loops,
                     checks,
+                    check_disclosures: Vec::new(),
                     evidence,
                     shortcut_risk_signals,
                     unresolved_assumptions,
@@ -13456,6 +13870,77 @@ fn run_plan_command(
             )?;
             println!("{}", serde_json::to_string_pretty(&summary).unwrap());
         }
+        PlanCommand::Reflect {
+            request,
+            stdin,
+            status,
+            task_id,
+            format,
+        } => {
+            if status {
+                let resume_status =
+                    core::headless::inspect_persisted_escalation(project_root, task_id.as_deref())?;
+                if format == "text" && !core::headless::is_headless() {
+                    println!(
+                        "Reflection status: has_reflection={} state={:?} authority_arrived={} resume_ready={}",
+                        resume_status.has_reflection,
+                        resume_status.state,
+                        resume_status.authority_arrived,
+                        resume_status.resume_ready
+                    );
+                } else {
+                    println!("{}", serde_json::to_string_pretty(&resume_status).unwrap());
+                }
+                return Ok(());
+            }
+            let raw_input = if stdin {
+                use std::io::Read;
+                let mut buf = String::new();
+                io::stdin()
+                    .take(128 * 1024 + 1)
+                    .read_to_string(&mut buf)
+                    .map_err(error::DecapodError::IoError)?;
+                if buf.len() > 128 * 1024 {
+                    return Err(error::DecapodError::ValidationError(
+                        "REFLECTION_INPUT_LIMIT: stdin reflection request exceeds 128 KiB".into(),
+                    ));
+                }
+                buf
+            } else if let Some(req) = request {
+                req
+            } else {
+                return Err(error::DecapodError::ValidationError(
+                    "REFLECTION_INPUT_REQUIRED: specify --request <json>, --stdin, or --status"
+                        .into(),
+                ));
+            };
+            let parsed: core::mentor::reflection::Request = serde_json::from_str(&raw_input)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("Invalid reflection: {e}"))
+                })?;
+            let outcome = core::mentor::reflection::submit(project_root, &parsed)?;
+            if core::headless::should_escalate_headless(&outcome) {
+                let plan = plan_governance::load_plan(project_root)?.ok_or_else(|| {
+                    error::DecapodError::ValidationError("REFLECTION_PLAN_REQUIRED".into())
+                })?;
+                let envelope = core::headless::build_headless_escalation(&plan, &outcome, None)?;
+                println!("{}", serde_json::to_string_pretty(&envelope).unwrap());
+                return Err(error::DecapodError::DiagnosticExit(
+                    core::headless::HEADLESS_ESCALATION_EXIT_CODE,
+                ));
+            }
+            if format == "text" && !core::headless::is_headless() {
+                println!(
+                    "Reflection: {:?}; {} rounds remain",
+                    outcome.disposition, outcome.remaining_rounds
+                );
+                if let Some(ref challenge) = outcome.challenge {
+                    println!("Challenge {}: {}", challenge.id, challenge.question);
+                }
+            } else {
+                println!("{}", serde_json::to_string_pretty(&outcome).unwrap());
+            }
+        }
     }
 
     Ok(())
@@ -13502,6 +13987,7 @@ fn run_data_command(
                     merge_key,
                     on_conflict,
                     supersedes,
+                    expected_supersedes_id,
                     scope,
                 } => {
                     if kind != "knowledge" {
@@ -13523,9 +14009,20 @@ fn run_data_command(
                         expires_ts: None,
                     };
                     let result = if let Some(target_id) = supersedes.as_deref() {
-                        knowledge::supersede_knowledge(project_store, params, &scope, target_id)?
+                        knowledge::supersede_knowledge_conditional(
+                            project_store,
+                            params,
+                            &scope,
+                            target_id,
+                            expected_supersedes_id.as_deref(),
+                        )?
                     } else {
-                        knowledge::add_scoped_knowledge(project_store, params, &scope)?
+                        knowledge::add_scoped_knowledge_conditional(
+                            project_store,
+                            params,
+                            &scope,
+                            expected_supersedes_id.as_deref(),
+                        )?
                     };
                     println!(
                         "Knowledge entry {}: {} (action: {})",
@@ -13936,6 +14433,138 @@ fn run_storage_inventory_rpc(
         ));
     }
     Ok(())
+}
+
+fn extract_health_inspection_error(error: &error::DecapodError) -> (&'static str, String) {
+    let raw = error.to_string();
+    let known_codes = [
+        "HEALTH_INSPECTION_CLOUD_UNSUPPORTED",
+        "HEALTH_INSPECTION_SCOPE_DENIED",
+        "HEALTH_INSPECTION_PARAMETERS",
+        "HEALTH_INSPECTION_INVALID_LIMIT",
+        "HEALTH_INSPECTION_INVALID_STATE",
+        "HEALTH_STORE_UNAVAILABLE",
+        "HEALTH_STORE_UNINITIALIZED",
+        "HEALTH_STORE_INVALID",
+        "HEALTH_CLAIM_AMBIGUOUS",
+        "HEALTH_CLAIM_NOT_FOUND",
+        "STORAGE_OWNER_MAINTENANCE_BLOCKED",
+    ];
+    for code in known_codes {
+        if let Some((_, tail)) = raw.split_once(code) {
+            let detail = tail.trim_start_matches([':', ' ']).trim();
+            let msg = if detail.is_empty() {
+                code.to_string()
+            } else {
+                detail.to_string()
+            };
+            return (code, msg);
+        }
+    }
+    ("HEALTH_STORE_INVALID", raw)
+}
+
+fn execute_health_inspection_rpc(
+    project_root: &Path,
+    request: &core::rpc::RpcRequest,
+) -> Result<serde_json::Value, (&'static str, String)> {
+    let store_root = find_governance_root(project_root).join(".decapod/data");
+    match request.op.as_str() {
+        "health.inspect" => {
+            let params: core::rpc::HealthInspectParams =
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    (
+                        "HEALTH_INSPECTION_PARAMETERS",
+                        format!("invalid health.inspect parameters: {e}"),
+                    )
+                })?;
+            health::inspect_claim_json(
+                &health::HealthInspectQuery {
+                    id: params.id,
+                    scope: params.scope,
+                },
+                project_root,
+                &store_root,
+            )
+            .map_err(|e| extract_health_inspection_error(&e))
+        }
+        "health.list" => {
+            let params: core::rpc::HealthListParams = if request.params.is_null() {
+                core::rpc::HealthListParams::default()
+            } else {
+                serde_json::from_value(request.params.clone()).map_err(|e| {
+                    (
+                        "HEALTH_INSPECTION_PARAMETERS",
+                        format!("invalid health.list parameters: {e}"),
+                    )
+                })?
+            };
+            health::list_claims_json(
+                &health::HealthListQuery {
+                    after: params.after,
+                    kind: params.kind,
+                    state: params.state,
+                    subject: params.subject,
+                    scope: params.scope,
+                    limit: params.limit,
+                },
+                project_root,
+                &store_root,
+            )
+            .map_err(|e| extract_health_inspection_error(&e))
+        }
+        other => Err((
+            "HEALTH_INSPECTION_PARAMETERS",
+            format!("unsupported health inspection op '{other}'"),
+        )),
+    }
+}
+
+fn run_health_inspection_rpc(
+    project_root: &Path,
+    request: &core::rpc::RpcRequest,
+) -> Result<(), error::DecapodError> {
+    match execute_health_inspection_rpc(project_root, request) {
+        Ok(report) => {
+            let response = core::rpc::success_response(
+                request.id.clone(),
+                request.op.clone(),
+                request.params.clone(),
+                Some(report),
+                vec![],
+                None,
+                vec![],
+                vec![],
+            );
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&response).map_err(|_| {
+                    error::DecapodError::ValidationError("HEALTH_INSPECTION_ENCODING".into())
+                })?
+            );
+            Ok(())
+        }
+        Err((code, message)) => {
+            let response = core::rpc::error_response(
+                request.id.clone(),
+                request.op.clone(),
+                request.params.clone(),
+                code.to_string(),
+                message.clone(),
+                None,
+                vec![],
+            );
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&response).map_err(|_| {
+                    error::DecapodError::ValidationError("HEALTH_INSPECTION_ENCODING".into())
+                })?
+            );
+            Err(error::DecapodError::ValidationError(format!(
+                "{code}: {message}"
+            )))
+        }
+    }
 }
 
 fn is_governed_db_maintenance_rpc_op(op: &str) -> bool {
@@ -16467,6 +17096,7 @@ fn run_workspace_command(
                 snapshot_resume,
                 snapshot_adopt: None,
                 provider_artifacts,
+                carrier_proof: None,
                 target: None,
                 agent_id: None,
                 allow_cli_worker_exec: true,
@@ -17051,6 +17681,40 @@ mod rpc_handlers {
         let workspace_status = workspace::get_workspace_status_for_actor(ctx.project_root, actor)?;
         // Bounded debounced daemonless GC pass on agent.init (#2034).
         let _ = crate::core::workspace_gc::reconcile_bounded(ctx.project_root, "agent.init", false);
+        // Record accepted-head observation publication obligation if configured on a Cloud repo (#2405).
+        if let Ok(cfg) = cli::DecapodProjectConfig::load(ctx.project_root)
+            && cfg.repo.effective_backend() == cli::BackendType::Cloud
+            && let Some(obs_cfg) = cfg.repo.observation_publication.as_ref()
+            && obs_cfg.enabled
+            && let Ok(identity) =
+                crate::core::repo_identity::resolve_repository_identity(ctx.project_root)
+        {
+            let base = cfg.repo.base_branch.as_deref().unwrap_or("main");
+            let decapod_root = ctx.project_root.join(".decapod");
+            if let Ok(head_ref) = std::process::Command::new("git")
+                .args([
+                    "rev-parse",
+                    "--verify",
+                    &format!("origin/{base}^{{commit}}"),
+                ])
+                .current_dir(ctx.project_root)
+                .output()
+                && head_ref.status.success()
+            {
+                let commit_sha = String::from_utf8_lossy(&head_ref.stdout).trim().to_string();
+                if !commit_sha.is_empty() {
+                    let _ = crate::core::cloud_observation::record_accepted_revision_obligation(
+                        ctx.project_root,
+                        &decapod_root,
+                        &identity.repository,
+                        true,
+                        Some(obs_cfg),
+                        base,
+                        &commit_sha,
+                    );
+                }
+            }
+        }
         if workspace_status.git.in_worktree && workspace_status.can_work {
             ensure_session_valid_in_dir(
                 ctx.project_root,
@@ -17306,6 +17970,7 @@ mod rpc_handlers {
                 params.validated,
                 params.commit.as_deref(),
                 &params.artifact,
+                params.expected_revision,
                 Some(move || {
                     let report = super::run_validation_in_process_for_library(
                         &store_clone,
@@ -17343,6 +18008,7 @@ mod rpc_handlers {
                 params.validated,
                 params.commit.as_deref(),
                 &params.artifact,
+                params.expected_revision,
                 None,
             )?
         };
@@ -17356,6 +18022,24 @@ mod rpc_handlers {
                 None,
                 vec![],
                 ctx.mandates.clone(),
+            ));
+        }
+        if outcome["status"] == "conflict" && outcome["reason"] == "stale_task_revision" {
+            let expected = outcome
+                .get("expected_revision")
+                .and_then(|v| v.as_i64())
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "unknown".to_string());
+            let observed = outcome
+                .get("actual_revision")
+                .and_then(|v| v.as_i64())
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "unknown".to_string());
+            return Err(error::DecapodError::revision_conflict(
+                &params.id,
+                expected,
+                observed,
+                "re-read current task state before retrying todo.done",
             ));
         }
         let message = outcome["message"]
@@ -17617,6 +18301,80 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_workspace_attach(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: WorkspaceAttachParams = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+
+        let report = workspace::attach_external_workspace(
+            ctx.project_root,
+            &params.task_id,
+            params.external_ref.as_deref(),
+            ctx.agent_id,
+        )?;
+        let allowed_ops = workspace::get_allowed_ops(&report.workspace);
+        let payload = serde_json::json!({
+            "status": if report.workspace.can_work { "ok" } else { "pending" },
+            "ownership_kind": report.binding.ownership_kind,
+            "task_id": report.binding.task_id,
+            "agent_id": report.binding.agent_id,
+            "lease_generation": report.binding.lease_generation,
+            "branch": report.binding.branch,
+            "repository_id": report.binding.repository_id,
+            "worktree_id": report.binding.worktree_id,
+            "external_ref": report.binding.external_ref,
+            "worktree_path": report.workspace.git.worktree_path,
+            "can_work": report.workspace.can_work,
+            "blockers": report.workspace.blockers,
+            "required_actions": report.workspace.required_actions,
+        });
+
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![format!(".git/refs/heads/{}", report.binding.branch)],
+            None,
+            allowed_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_workspace_detach(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let _params: WorkspaceDetachParams = if ctx.request.params.is_null() {
+            WorkspaceDetachParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone())
+                .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?
+        };
+
+        let report = workspace::detach_external_workspace(ctx.project_root, ctx.agent_id)?;
+        let payload = serde_json::json!({
+            "status": "ok",
+            "detached": report.detached,
+            "worktree_path": report.worktree_path,
+            "branch": report.branch,
+            "task_id": report.task_id,
+            "ownership_kind": report.ownership_kind,
+            "worktree_preserved": report.worktree_preserved,
+        });
+
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_workspace_publish(
         ctx: &RpcCtx,
     ) -> Result<RpcResponse, error::DecapodError> {
@@ -17628,6 +18386,7 @@ mod rpc_handlers {
             snapshot_resume: params.snapshot_resume,
             snapshot_adopt: None,
             provider_artifacts: params.provider_artifacts,
+            carrier_proof: None,
             target: None,
             agent_id: Some(ctx.agent_id.to_string()),
             allow_cli_worker_exec: ctx.allow_process_session_cache,
@@ -17672,70 +18431,152 @@ mod rpc_handlers {
         let params: ContextResolveParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
-        let limit = params.limit.unwrap_or(5);
+        let tier = params.tier.unwrap_or_default();
+        let mut runtime_administered_duties = Vec::new();
+        if let Some(duties) = params.host_administered_duties.as_ref() {
+            if duties.len() > 32 {
+                return Err(error::DecapodError::ValidationError(
+                    "Invalid params: host_administered_duties supports at most 32 entries".into(),
+                ));
+            }
+            for raw in duties {
+                let duty = raw.trim();
+                if duty.is_empty()
+                    || duty.len() > 96
+                    || duty.chars().any(|c| c.is_control())
+                    || core::trace::redact_string(duty) != duty
+                    || core::db_maintenance::redact_secrets(duty) != duty
+                {
+                    return Err(error::DecapodError::ValidationError(
+                        "Invalid params: host_administered_duties entries must be bounded, non-empty, secret-free labels".into(),
+                    ));
+                }
+                if !runtime_administered_duties
+                    .iter()
+                    .any(|existing| existing == duty)
+                {
+                    runtime_administered_duties.push(duty.to_string());
+                }
+            }
+        }
+
+        let limit = match tier {
+            ContextProjectionTier::Minimal => params.limit.unwrap_or(1).min(2),
+            ContextProjectionTier::Standard => params.limit.unwrap_or(5),
+            ContextProjectionTier::Full => params
+                .limit
+                .unwrap_or(docs::MAX_CONTEXT_FRAGMENTS)
+                .min(docs::MAX_CONTEXT_FRAGMENTS),
+        };
         let authority = core::org_overlay::resolve_authority_chain(ctx.project_root)?;
         let resolved_authority = authority.evidence;
 
         let touched_vec = params.touched_paths.clone().unwrap_or_default();
         let tags_vec = params.intent_tags.clone().unwrap_or_default();
-        let context = docs::resolve_scoped_context(
+        let mut context = docs::resolve_scoped_context(
             ctx.project_root,
             params.query.as_deref(),
             params.op.as_deref(),
             &touched_vec,
             &tags_vec,
-            limit,
+            limit.max(1),
             None,
         );
-        let fragments = context.fragments;
-        let scoped_fragments = fragments.clone();
+        let mut omitted_sections = Vec::new();
+        let mut fragments = context.fragments;
+        if tier == ContextProjectionTier::Minimal && params.limit == Some(0) {
+            if !fragments.is_empty() {
+                for fragment in &fragments {
+                    context
+                        .selection
+                        .excluded
+                        .insert(fragment.r#ref.clone(), "tier_minimal_limit_zero".into());
+                }
+                *context
+                    .selection
+                    .excluded_counts
+                    .entry("tier_minimal_limit_zero".into())
+                    .or_default() += fragments.len();
+            }
+            fragments.clear();
+            context.selection.context_bytes = 0;
+            context.selection.selected.clear();
+            context.selection.advisory_status = "omitted_by_minimal_tier".into();
+            omitted_sections.push("fragments".to_string());
+        }
 
         let local_specs = core::project_specs::local_project_specs_context(ctx.project_root);
+        let security_summary = core::action_admission::build_security_orientation_summary(
+            ctx.project_root,
+            &ctx.store.root,
+            None,
+        )
+        .ok()
+        .map(|s| s.to_capsule_text());
 
-        let result = ContextResolveResult {
-            governed_plan: governed_plan_context(ctx.project_root, params.task_id.as_deref())?,
-            selection: context.selection,
-            knowledge: knowledge::resolve_context(
+        let evidence_query = match params.evidence_plan.as_ref() {
+            Some(raw_plan) => Some(core::evidence_query::evaluate_evidence_query_value(
                 ctx.store,
                 ctx.project_root,
-                params.query.as_deref(),
-                params.task_id.as_deref(),
-                &touched_vec,
-                None,
-            )?,
-            fragments: fragments.clone(),
-            scoped_fragments,
-            local_project_specs: LocalProjectSpecs {
-                canonical_paths: local_specs.canonical_paths.clone(),
-                constitution_refs: local_specs.constitution_refs.clone(),
-                intent: local_specs.intent.clone(),
-                architecture: local_specs.architecture.clone(),
-                interfaces: local_specs.interfaces.clone(),
-                validation: local_specs.validation.clone(),
-                update_guidance: Some(local_specs.update_guidance.clone()),
-            },
-            resolved_authority: resolved_authority.clone(),
-            authority_chain: Some(authority.chain.clone()),
+                raw_plan,
+            )?),
+            None => None,
         };
-        let response = success_response(
-            ctx.request.id.clone(),
-            ctx.request.op.clone(),
-            ctx.request.params.clone(),
-            Some(serde_json::to_value(result).unwrap()),
-            vec![],
-            Some(ContextCapsule {
-                fragments,
-                resolved_authority,
-                authority_chain: Some(authority.chain),
+
+        let (
+            scoped_fragments,
+            local_project_specs,
+            result_authority_chain,
+            context_capsule,
+            drill_down_ops,
+        ) = if tier == ContextProjectionTier::Minimal {
+            omitted_sections.push("scoped_fragments".to_string());
+            omitted_sections.push("local_project_specs.prose".to_string());
+            omitted_sections.push("context_capsule.duplicated_prose".to_string());
+            let result_authority_chain = if authority.chain.directives.is_empty() {
+                omitted_sections.push("authority_chain".to_string());
+                None
+            } else {
+                Some(authority.chain.clone())
+            };
+            let minimal_capsule = security_summary.map(|security| ContextCapsule {
+                fragments: vec![],
+                resolved_authority: vec![],
+                authority_chain: None,
+                spec: None,
+                architecture: None,
+                security: Some(security),
+                standards: None,
+            });
+            let drill_down_ops = vec![
+                    "decapod rpc --op context.resolve --params '{\"tier\":\"standard\"}'"
+                        .to_string(),
+                    "decapod rpc --op context.resolve --params '{\"tier\":\"full\"}'".to_string(),
+                    "decapod rpc --op context.capsule.query --params '{\"topic\":\"<topic>\",\"scope\":\"specs\"}'".to_string(),
+                ];
+            (
+                vec![],
+                LocalProjectSpecs {
+                    canonical_paths: local_specs.canonical_paths.clone(),
+                    constitution_refs: local_specs.constitution_refs.clone(),
+                    intent: None,
+                    architecture: None,
+                    interfaces: None,
+                    validation: None,
+                    update_guidance: None,
+                },
+                result_authority_chain,
+                minimal_capsule,
+                drill_down_ops,
+            )
+        } else {
+            let full_capsule = Some(ContextCapsule {
+                fragments: fragments.clone(),
+                resolved_authority: resolved_authority.clone(),
+                authority_chain: Some(authority.chain.clone()),
                 spec: local_specs.intent.clone(),
                 architecture: local_specs.architecture.clone(),
-                security: core::action_admission::build_security_orientation_summary(
-                    ctx.project_root,
-                    &ctx.store.root,
-                    None,
-                )
-                .ok()
-                .map(|s| s.to_capsule_text()),
+                security: security_summary,
                 standards: Some({
                     let mut m = std::collections::HashMap::new();
                     m.insert(
@@ -17750,7 +18591,53 @@ mod rpc_handlers {
                     );
                     m
                 }),
-            }),
+            });
+            (
+                fragments.clone(),
+                LocalProjectSpecs {
+                    canonical_paths: local_specs.canonical_paths.clone(),
+                    constitution_refs: local_specs.constitution_refs.clone(),
+                    intent: local_specs.intent.clone(),
+                    architecture: local_specs.architecture.clone(),
+                    interfaces: local_specs.interfaces.clone(),
+                    validation: local_specs.validation.clone(),
+                    update_guidance: Some(local_specs.update_guidance.clone()),
+                },
+                Some(authority.chain.clone()),
+                full_capsule,
+                vec![],
+            )
+        };
+
+        let result = ContextResolveResult {
+            tier: Some(tier),
+            governed_plan: governed_plan_context(ctx.project_root, params.task_id.as_deref())?,
+            selection: context.selection,
+            knowledge: knowledge::resolve_context(
+                ctx.store,
+                ctx.project_root,
+                params.query.as_deref(),
+                params.task_id.as_deref(),
+                &touched_vec,
+                params.as_of.as_deref(),
+            )?,
+            fragments,
+            scoped_fragments,
+            local_project_specs,
+            resolved_authority,
+            authority_chain: result_authority_chain,
+            evidence_query,
+            omitted_sections,
+            drill_down_ops,
+            runtime_administered_duties,
+        };
+        let response = success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(result).unwrap()),
+            vec![],
+            context_capsule,
             vec![
                 AllowedOp {
                     op: "store.upsert".to_string(),
@@ -17805,6 +18692,42 @@ mod rpc_handlers {
             return Ok(refused);
         }
         mark_constitution_context_resolved_for_agent(ctx.project_root, ctx.agent_id)?;
+        Ok(response)
+    }
+
+    pub(crate) fn handle_context_evidence_query(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let plan_value = match ctx.request.params.as_object() {
+            Some(obj) if obj.len() == 1 && obj.contains_key("plan") => &obj["plan"],
+            _ => &ctx.request.params,
+        };
+        let query_result = core::evidence_query::evaluate_evidence_query_value(
+            ctx.store,
+            ctx.project_root,
+            plan_value,
+        )?;
+        let response = success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(&query_result).map_err(|e| {
+                error::DecapodError::ValidationError(format!("evidence query encoding: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        );
+        if serde_json::to_vec_pretty(&response)
+            .map_err(|e| error::DecapodError::ValidationError(format!("context encoding: {e}")))?
+            .len()
+            > docs::MAX_CONTEXT_ENVELOPE_BYTES
+        {
+            return Err(error::DecapodError::ValidationError(
+                "EVIDENCE_QUERY_OVER_BUDGET: serialized envelope exceeds 262144 bytes; narrow limit or max_bytes".to_string(),
+            ));
+        }
         Ok(response)
     }
 
@@ -18127,6 +19050,22 @@ mod rpc_handlers {
                 vec![],
                 ctx.mandates.clone(),
             )),
+            Some("health_inspection") => Ok(success_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                Some(
+                    serde_json::to_value(SchemaGetResult {
+                        schema_version: health::HEALTH_INSPECTION_SCHEMA_VERSION.to_string(),
+                        json_schema: health::health_inspection_json_schema(),
+                    })
+                    .unwrap(),
+                ),
+                vec![],
+                None,
+                vec![],
+                ctx.mandates.clone(),
+            )),
             _ => Ok(error_response(
                 ctx.request.id.clone(),
                 ctx.request.op.clone(),
@@ -18247,10 +19186,24 @@ mod rpc_handlers {
                     expires_ts: field("expires_ts"),
                 };
                 let scope = field("scope").unwrap_or("root");
-                let res = if let Some(target_id) = field("supersedes_id") {
-                    knowledge::supersede_knowledge(ctx.store, params, scope, target_id)?
+                let expected_supersedes_id = field("expected_supersedes_id");
+                let res = if let Some(target_id) =
+                    field("supersedes_id").or_else(|| field("supersedes"))
+                {
+                    knowledge::supersede_knowledge_conditional(
+                        ctx.store,
+                        params,
+                        scope,
+                        target_id,
+                        expected_supersedes_id,
+                    )?
                 } else {
-                    knowledge::add_scoped_knowledge(ctx.store, params, scope)?
+                    knowledge::add_scoped_knowledge_conditional(
+                        ctx.store,
+                        params,
+                        scope,
+                        expected_supersedes_id,
+                    )?
                 };
                 let result = StoreUpsertResult {
                     id: res.id,
@@ -18491,6 +19444,7 @@ mod rpc_handlers {
             snapshot_resume: params.snapshot_resume,
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
+            carrier_proof: params.carrier_proof,
             target: params.target,
             agent_id: Some(ctx.agent_id.to_string()),
             allow_cli_worker_exec: ctx.allow_process_session_cache,
@@ -18552,6 +19506,7 @@ mod rpc_handlers {
             snapshot_resume: params.snapshot_resume,
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
+            carrier_proof: params.carrier_proof,
             target: params.target,
             agent_id: Some(ctx.agent_id.to_string()),
             allow_cli_worker_exec: ctx.allow_process_session_cache,
@@ -18959,6 +19914,19 @@ mod rpc_handlers {
             standards: None,
         };
 
+        let headless_escalation = if let Some(outcome) = reflection.as_ref()
+            && core::headless::should_escalate_headless(outcome)
+        {
+            let plan = plan_governance::load_plan(ctx.project_root)?.ok_or_else(|| {
+                error::DecapodError::ValidationError("REFLECTION_PLAN_REQUIRED".into())
+            })?;
+            Some(core::headless::build_headless_escalation(
+                &plan, outcome, None,
+            )?)
+        } else {
+            None
+        };
+
         let mut response = success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -18967,6 +19935,7 @@ mod rpc_handlers {
                 serde_json::to_value(MentorObligationsResult {
                     obligations: obligations.clone(),
                     reflection: reflection.clone(),
+                    headless_escalation,
                 })
                 .unwrap(),
             ),
@@ -20605,6 +21574,10 @@ fn is_cloud_admin_rpc_op(op: &str) -> bool {
             | "cloud.recovery"
             | "cloud.policies"
             | "cloud.upgrades"
+            | "cloud.projection.publish"
+            | "cloud.projection.status"
+            | "cloud.projection.recover"
+            | "cloud.projection.readback"
     )
 }
 
@@ -21027,6 +22000,228 @@ fn execute_cloud_admin_rpc(
             };
             core::cloud_admin::org_upgrades(&project_root, &identity, op)
         }
+        "cloud.projection.status" => {
+            run_cloud_projection_command(&project_root, &identity, CloudProjectionCommand::Status)
+        }
+        "cloud.projection.publish" => {
+            let file = request
+                .params
+                .get("file")
+                .and_then(|v| v.as_str())
+                .map(std::path::PathBuf::from);
+            let rev = request
+                .params
+                .get("rev")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let scope = request
+                .params
+                .get("scope")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let operation_id = request
+                .params
+                .get("operation_id")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let no_verify_readback = request
+                .params
+                .get("no_verify_readback")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            let dry_run = request
+                .params
+                .get("dry_run")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            if let Some(bundle_val) = request.params.get("bundle") {
+                let raw = serde_json::to_string(bundle_val).map_err(invalid_params)?;
+                let project_cfg = cli::DecapodProjectConfig::load(&project_root).ok();
+                let is_cloud = project_cfg
+                    .as_ref()
+                    .map(|c| c.repo.effective_backend() == cli::BackendType::Cloud)
+                    .unwrap_or(false);
+                if !is_cloud && !dry_run {
+                    return Err(error::DecapodError::ValidationError(
+                        "OBSERVATION_LOCAL_BACKEND_DENIED: repository backend is 'local'; hosted observation publication is refused with zero network egress.".into(),
+                    ));
+                }
+                let obs_cfg = project_cfg
+                    .as_ref()
+                    .and_then(|c| c.repo.observation_publication.clone())
+                    .unwrap_or_default();
+                let base_branch = project_cfg
+                    .as_ref()
+                    .and_then(|c| c.repo.base_branch.clone())
+                    .unwrap_or_else(|| "main".to_string());
+                let accepted_ref = format!("origin/{base_branch}");
+                let (bundle, bundle_digest) =
+                    core::cloud_observation::parse_and_validate_bundle(&raw, scope.as_deref())?;
+                let decapod_root = project_root.join(".decapod");
+                if dry_run {
+                    struct DryRunNoop;
+                    impl core::cloud_observation::ObservationControlTransport for DryRunNoop {
+                        fn publish_unit(
+                            &self,
+                            _: &str,
+                            _: &str,
+                            _: &core::cloud_observation::ObservationUnitInput,
+                            _: &str,
+                        ) -> core::cloud_observation::TransportPublishOutcome
+                        {
+                            unreachable!()
+                        }
+                        fn readback_unit(
+                            &self,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                            _: &str,
+                        ) -> core::cloud_observation::TransportReadbackOutcome
+                        {
+                            unreachable!()
+                        }
+                        fn read_latest(
+                            &self,
+                            _: &str,
+                            _: &str,
+                            _: Option<&str>,
+                            _: Option<u32>,
+                        ) -> Result<serde_json::Value, error::DecapodError>
+                        {
+                            unreachable!()
+                        }
+                    }
+                    core::cloud_observation::publish_observation_bundle(
+                        &decapod_root,
+                        &identity.canonical_name,
+                        &accepted_ref,
+                        &obs_cfg,
+                        &bundle,
+                        &bundle_digest,
+                        operation_id.as_deref(),
+                        false,
+                        true,
+                        &DryRunNoop,
+                    )
+                } else {
+                    #[cfg(feature = "supabase-cloud")]
+                    {
+                        let (transport, routed) =
+                            core::cloud_observation::DactylObservationTransport::from_context(
+                                &project_root,
+                                &identity,
+                            )?;
+                        core::cloud_observation::publish_observation_bundle(
+                            &decapod_root,
+                            &routed.canonical_name,
+                            &accepted_ref,
+                            &obs_cfg,
+                            &bundle,
+                            &bundle_digest,
+                            operation_id.as_deref(),
+                            !no_verify_readback,
+                            false,
+                            &transport,
+                        )
+                    }
+                    #[cfg(not(feature = "supabase-cloud"))]
+                    {
+                        let _ = (
+                            decapod_root,
+                            obs_cfg,
+                            accepted_ref,
+                            bundle,
+                            bundle_digest,
+                            operation_id,
+                            no_verify_readback,
+                        );
+                        Err(error::DecapodError::Config(
+                            "OBSERVATION_CLOUD_UNSUPPORTED: Decapod binary compiled without `supabase-cloud` feature".into(),
+                        ))
+                    }
+                }
+            } else {
+                run_cloud_projection_command(
+                    &project_root,
+                    &identity,
+                    CloudProjectionCommand::Publish {
+                        stdin: false,
+                        file,
+                        rev,
+                        scope,
+                        operation_id,
+                        no_verify_readback,
+                        dry_run,
+                    },
+                )
+            }
+        }
+        "cloud.projection.recover" => {
+            let no_verify_readback = request
+                .params
+                .get("no_verify_readback")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            run_cloud_projection_command(
+                &project_root,
+                &identity,
+                CloudProjectionCommand::Recover { no_verify_readback },
+            )
+        }
+        "cloud.projection.readback" => {
+            let latest = request
+                .params
+                .get("latest")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            let unit_kind = request
+                .params
+                .get("unit_kind")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let commit = request
+                .params
+                .get("commit")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let unit_key = request
+                .params
+                .get("unit_key")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let tree = request
+                .params
+                .get("tree")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let cursor = request
+                .params
+                .get("cursor")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let limit = request
+                .params
+                .get("limit")
+                .and_then(|v| v.as_u64())
+                .and_then(|n| u32::try_from(n).ok());
+            run_cloud_projection_command(
+                &project_root,
+                &identity,
+                CloudProjectionCommand::Readback {
+                    latest,
+                    unit_kind,
+                    commit,
+                    unit_key,
+                    tree,
+                    cursor,
+                    limit,
+                },
+            )
+        }
         other => Err(error::DecapodError::ValidationError(format!(
             "Unknown cloud admin RPC operation `{other}`."
         ))),
@@ -21157,6 +22352,17 @@ fn parse_rpc_request(cli: &RpcCli) -> Result<core::rpc::RpcRequest, error::Decap
                 .transpose()
                 .map_err(|_| {
                     error::DecapodError::ValidationError("Invalid inventory parameters".into())
+                })?
+                .unwrap_or(serde_json::json!({}))
+        } else if matches!(op.as_str(), "health.inspect" | "health.list") {
+            cli.params
+                .as_ref()
+                .map(|params| core::json::unique_value(params.as_bytes()))
+                .transpose()
+                .map_err(|_| {
+                    error::DecapodError::ValidationError(
+                        "HEALTH_INSPECTION_PARAMETERS: invalid JSON parameters".into(),
+                    )
                 })?
                 .unwrap_or(serde_json::json!({}))
         } else if is_governed_db_maintenance_rpc_op(&op) {
@@ -21305,6 +22511,7 @@ fn classify_decapod_error_for_rpc(
                         | "context.resolve"
                         | "context.scope"
                         | "context.capsule.query"
+                        | "context.evidence.query"
                         | "context.bindings"
                         | "schema.get"
                         | "store.query"
@@ -21350,7 +22557,12 @@ fn classify_decapod_error_for_rpc(
             } else {
                 "validation_failed".to_string()
             };
-            (code, None, None)
+            let custom_details = if code == "revision_conflict" {
+                error::DecapodError::parse_revision_conflict_details(msg)
+            } else {
+                None
+            };
+            (code, None, custom_details)
         }
         other => {
             let code = match other.storage_failure_kind() {
@@ -21683,6 +22895,7 @@ fn initialize_project_library_inner(
         existing_observed_path: None,
         existing_rust_workers: None,
         existing_ci_attested: None,
+        existing_carrier: None,
         existing_github_actions_preflights: false,
         existing_allow_basic_shared_claims: false,
         existing_main_merge: false,
@@ -21710,6 +22923,7 @@ fn initialize_project_library_inner(
         init_with.existing_observed_path = config.proof.observed_path.clone();
         init_with.existing_rust_workers = config.proof.rust_workers.clone();
         init_with.existing_ci_attested = config.proof.ci_attested.clone();
+        init_with.existing_carrier = config.proof.carrier.clone();
         init_with.existing_github_actions_preflights =
             config.proof.validation_github_actions_preflights;
         init_with.existing_allow_basic_shared_claims = config.governance.allow_basic_shared_claims;
@@ -22259,6 +23473,8 @@ fn dispatch_rpc_request_internal(
         "session.renew" => rpc_handlers::handle_session_renew(&rpc_ctx),
         "workspace.status" => rpc_handlers::handle_workspace_status(&rpc_ctx),
         "workspace.ensure" => rpc_handlers::handle_workspace_ensure(&rpc_ctx),
+        "workspace.attach" => rpc_handlers::handle_workspace_attach(&rpc_ctx),
+        "workspace.detach" => rpc_handlers::handle_workspace_detach(&rpc_ctx),
         "workspace.publish" => rpc_handlers::handle_workspace_publish(&rpc_ctx),
         "todo.add" => rpc_handlers::handle_todo_add(&rpc_ctx),
         "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
@@ -22269,6 +23485,7 @@ fn dispatch_rpc_request_internal(
         "todo.list" => rpc_handlers::handle_todo_list(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
         "context.capsule.query" => rpc_handlers::handle_context_capsule_query(&rpc_ctx),
+        "context.evidence.query" => rpc_handlers::handle_context_evidence_query(&rpc_ctx),
         "context.bundle.export" => rpc_handlers::handle_context_bundle_export(&rpc_ctx),
         "context.bundle.import" => rpc_handlers::handle_context_bundle_import(&rpc_ctx),
         "context.bindings" => rpc_handlers::handle_context_bindings(&rpc_ctx),
@@ -22304,6 +23521,29 @@ fn dispatch_rpc_request_internal(
         "interop.rules.taxonomy" => rpc_handlers::handle_interop_rules_taxonomy(&rpc_ctx),
         "interop.overlap.classify" => rpc_handlers::handle_interop_overlap_classify(&rpc_ctx),
         "constitution.overlay.status" => rpc_handlers::handle_constitution_overlay_status(&rpc_ctx),
+        "health.inspect" | "health.list" => {
+            match execute_health_inspection_rpc(project_root, request) {
+                Ok(report) => Ok(core::rpc::success_response(
+                    request.id.clone(),
+                    request.op.clone(),
+                    request.params.clone(),
+                    Some(report),
+                    vec![],
+                    None,
+                    vec![],
+                    vec![],
+                )),
+                Err((code, message)) => Ok(core::rpc::error_response(
+                    request.id.clone(),
+                    request.op.clone(),
+                    request.params.clone(),
+                    code.to_string(),
+                    message,
+                    None,
+                    vec![],
+                )),
+            }
+        }
         "observe.specs"
         | "observe.timeline"
         | "observe.workspace"
@@ -22441,6 +23681,18 @@ fn run_rpc_command(
     )?;
 
     println!("{}", serde_json::to_string_pretty(&response).unwrap());
+    if request.op == "mentor.obligations"
+        && core::headless::is_headless()
+        && response
+            .result
+            .as_ref()
+            .and_then(|result| result.get("headless_escalation"))
+            .is_some()
+    {
+        return Err(error::DecapodError::DiagnosticExit(
+            core::headless::HEADLESS_ESCALATION_EXIT_CODE,
+        ));
+    }
     rpc_validation_exit_status(&request.op, response.success)
 }
 
@@ -22875,6 +24127,8 @@ fn run_preflight_command(
             if workspace_status.git.is_protected {}
         }
         "workspace.ensure"
+        | "workspace.attach"
+        | "workspace.detach"
         | "workspace.status"
         | "workspace.gc"
         | "workspace.storage"
@@ -23442,6 +24696,16 @@ fn run_infer_orientation(
             ));
         }
         let outcome = crate::core::mentor::reflection::submit(project_root, &request)?;
+        if core::headless::should_escalate_headless(&outcome) {
+            let plan = plan_governance::load_plan(project_root)?.ok_or_else(|| {
+                error::DecapodError::ValidationError("REFLECTION_PLAN_REQUIRED".into())
+            })?;
+            let envelope = core::headless::build_headless_escalation(&plan, &outcome, None)?;
+            println!("{}", serde_json::to_string_pretty(&envelope).unwrap());
+            return Err(error::DecapodError::DiagnosticExit(
+                core::headless::HEADLESS_ESCALATION_EXIT_CODE,
+            ));
+        }
         packet.next_action = outcome.next_action.clone();
         packet.reflection = Some(outcome);
     }

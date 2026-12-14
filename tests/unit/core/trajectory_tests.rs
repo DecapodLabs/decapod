@@ -1229,3 +1229,72 @@ fn trajectory_execution_carries_intent_custody_across_records() {
         artifact
     );
 }
+
+#[test]
+fn issue_2036_trajectory_records_canonical_check_non_coverage_and_env_disclosures() {
+    let temp = tempfile::tempdir().unwrap();
+    init_trajectory(
+        temp.path(),
+        TrajectoryInit {
+            run_id: "run_disclosures_2036".to_string(),
+            task_id: Some("todo-2036".to_string()),
+            intent_id: Some("intent-2036".to_string()),
+            original_intent: "Ship rate-limiter enforcement".to_string(),
+            derived_intent: "Add per-tenant token bucket limiter".to_string(),
+            active_boundaries: vec!["src/limiter.rs".to_string()],
+            repo_scope: vec!["src/limiter.rs".to_string()],
+            destination: None,
+            current_phase: Some("verify".to_string()),
+            next_transitions: vec![],
+            blockers: vec![],
+        },
+    )
+    .unwrap();
+
+    let updated = record_trajectory(
+        temp.path(),
+        "run_disclosures_2036",
+        TrajectoryUpdate {
+            checks: vec![TrajectoryCheck {
+                name: "unit_limiter".to_string(),
+                status: TrajectoryCheckStatus::Passed,
+            }],
+            check_disclosures: vec![TrajectoryCheckDisclosure {
+                check_name: "unit_limiter".to_string(),
+                supports: vec!["obl:burst-cap".to_string(), "obl:burst-cap".to_string()],
+                does_not_establish: vec![
+                    "obl:multi-node-redis-consistency".to_string(),
+                    "obl:fail-closed-under-timeout".to_string(),
+                ],
+                environmental_assumptions: vec![
+                    "single_process_in_memory_clock".to_string(),
+                    "no_clock_skew".to_string(),
+                ],
+                out_of_scope: vec!["billing_dashboard_ui".to_string()],
+                evidence_producer: Some("author_written_check".to_string()),
+            }],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+
+    assert_eq!(updated.check_disclosures.len(), 1);
+    let disc = &updated.check_disclosures[0];
+    assert_eq!(disc.supports, vec!["obl:burst-cap"]);
+    assert_eq!(
+        disc.does_not_establish,
+        vec![
+            "obl:fail-closed-under-timeout",
+            "obl:multi-node-redis-consistency"
+        ]
+    );
+    assert_eq!(
+        disc.environmental_assumptions,
+        vec!["no_clock_skew", "single_process_in_memory_clock"]
+    );
+    assert_eq!(disc.out_of_scope, vec!["billing_dashboard_ui"]);
+    assert_eq!(
+        load_trajectory(temp.path(), "run_disclosures_2036").unwrap(),
+        updated
+    );
+}

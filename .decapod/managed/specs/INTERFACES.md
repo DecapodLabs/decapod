@@ -1,3 +1,14 @@
+## Admitted Observation Publication CLI, RPC, Configuration, and Recovery Contracts (#2405)
+
+- **CLI surface (`src/decapod/cli.rs::CloudCommand::Projection`, `CloudProjectionCommand`, `src/decapod/lib.rs::run_cloud_projection_command`)**:
+  - `decapod cloud projection publish [--stdin | --file <path> | --rev <ref>] [--no-verify-readback] [--dry-run] [--format json|text]`: Validates a bounded composable observation bundle (`darkmatter.structural_projection.bundle.v1`, `<= 262,144` bytes per unit, canonical `overview` -> optional `delta` -> sorted `component` ordering, exact 40-hex Git `commit_sha`/`tree_sha`/`predecessor_sha`, and SHA-256 `content_digest` parity), publishes units sequentially over Dactyl authenticated control transport, optionally verifies independent readback, and persists a machine-local durability receipt. Refuses Local-backend repositories with `OBSERVATION_LOCAL_BACKEND_DENIED` and zero network egress.
+  - `decapod cloud projection status [--format json|text]`: Read-only status reporting effective backend, `[repo.observation_publication]` configuration, durable obligation counts (`required`, `in_flight`, `verified`, `unknown`, `failed`, `recovered`), and pending/last-verified receipts without network side effects.
+  - `decapod cloud projection recover [--rev <ref>] [--limit <n>] [--no-verify-readback] [--format json|text]`: Replays pending/interrupted/unknown obligations from a fresh process by invoking the configured read-only producer command or reconciling `unknown` outcomes via independent persisted readback.
+  - `decapod cloud projection readback [--rev <ref>] [--unit-kind <kind>] [--unit-key <key>] [--limit <n>] [--format json|text]`: Queries independent persisted observation readback over the Dactyl control transport without mutating hosted state; degrades explicitly when the backend has not yet allowlisted readback on the device control seam.
+- **RPC & capability discovery (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**: Registers `cloud.projection.publish`, `cloud.projection.status` (`read_only: true`), `cloud.projection.recover`, and `cloud.projection.readback` (`read_only: true`) in `OP_META`, `static_capabilities()`, `is_read_only_rpc_op()`, and the Cloud-backend RPC allowlist, and documents the surface in embedded agent docs (`src/decapod/core/docs_cli.rs`).
+- **Configuration contract (`src/decapod/cli.rs::RepoContext::observation_publication`, `src/decapod/core/cloud_observation.rs::ObservationPublicationConfig`)**: Adds opt-in `[repo.observation_publication]` (`enabled`, `schema_version`, `coverage_scope`, `producer_command`, `producer_timeout_seconds`, `max_unit_bytes`, `verify_readback`). Disabled by default so Local and unconfigured repositories incur zero egress and unchanged behavior.
+- **Verification suite (`tests/cloud_observation_2405.rs`)**: Exercises positive single/multi-revision publication, idempotent replay, post-commit `unknown` readback reconciliation, fault-injected denials/outages/tampered readbacks/invalid bundle invariants, workspace retirement recoverability guard, fresh-process producer recovery, and Local zero-egress enforcement.
+
 ## Deterministic Verification Lane CLI, RPC, Pilot Adapter, and Common Typed Evidence Contracts (#2380, #2381, #2382)
 
 - **CLI surface (`src/decapod/plugins/verify.rs::VerifyCommand::Lane`, `VerifyLaneCli`, `VerifyLaneCommand`, `run_verify_lane_cli`)**:
@@ -131,6 +142,114 @@
   - Exceeding `event_scan_limit` (`INSPECTION_MAX_PROOFS = 4096`, or caller-configured `max_events_per_claim`) stops scanning early and returns `state = "ASSERTED"`, `reason_code = "PROOF_HISTORY_LIMIT"`, `coverage.status = "partial_bounded_limit"`, `history_complete = false`, `applicable_proof_count = 0`, and `proof_event_ids = []` — never conferring `VERIFIED` from partial history or derived `health_cache`.
 - **Public Rust APIs (`src/decapod/plugins/health.rs`)**: Exports `list_health_bounded(store, options, now_secs)`, `BoundedHealthListOptions`, `BoundedHealthPage`, `BoundedHealthPageCoverage`, `ClaimInspection`, `HealthEvaluation`, `ProofHistoryCoverage`, and `ProofCoverageStatus`; rejects out-of-range limits with `HEALTH_INSPECTION_INVALID_LIMIT` / `HEALTH_INSPECTION_INVALID_EVENT_LIMIT` and Cloud backends with `HEALTH_INSPECTION_CLOUD_UNSUPPORTED`.
 - **Verification (`tests/unit/plugins/health_tests.rs`, `tests/plugins/health.rs`, `tests/health_inspection_2194.rs`, `tests/datastore_contract.rs`)**: Covers `EXPLAIN QUERY PLAN` indexed lookup without temp B-tree, transactional/idempotent migration and wrong-key index refusal, 5,000-case randomized/adversarial reference-evaluator equivalence, non-N+1 `get_all_health` parity with orphan rows, bounded inspection coverage/subject bindings, >4096 fail-closed limit handling, poisoned `health_cache` non-authority, read-only byte-identity, and concurrent WAL writer snapshot consistency.
+
+## Machine-Native Read-Only Claim Health Inspection CLI, RPC & Schema Contract (#2194)
+
+- **CLI surface (`src/decapod/plugins/health.rs::HealthCommand`)**:
+  - `decapod govern health inspect --id <ID> [--scope <SCOPE>]`
+  - `decapod govern health list [--after <ID>] [--kind <KIND>] [--state <ASSERTED|STALE|CONTRADICTED|VERIFIED>] [--subject <SUBJECT>] [--scope <SCOPE>] [--limit <1..=64>]`
+  - Preserves human-readable `decapod govern health get --id <ID>` output (`Claim: ...\nHealth: ...\nReason: ...`) for backward compatibility.
+- **RPC & discovery surfaces (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `src/decapod/plugins/health.rs`)**:
+  - Exposes read-only, session-free `health.inspect` (`HealthInspectParams { id, scope }`) and `health.list` (`HealthListParams { after, kind, state, subject, scope, limit }`, both `#[serde(deny_unknown_fields)]`) over `decapod rpc --op`, `decapod rpc --stdin`, and HTTP RPC (`http_rpc_handler_with_limits`).
+  - Advertised in `decapod capabilities --format json`, `decapod data schema --deterministic` (`health_schema()` v`0.3.0`), `interop.manifest`, and `rpc --op schema.get --params '{"entity":"health_inspection"}'` (`health_inspection_json_schema()`).
+- **Schema `decapod.health.inspection.v1` & typed error contract**:
+  - Additive response fields preserve all `v0.180.0` keys (`schema`, `evaluated_at_epoch_s`, `claim`/`claims`, `truncated`, `next_after`) and add `inspection_status: "ok"`, `read_only: true`, `cache_refreshed: false`, `authoritative_readiness: false`, `snapshot_consistency: "single_read_transaction"`, `scope`, `limit`, `returned`, `scan_limited`, plus per-claim `subject`, `kind`, `matched_by` (`"exact_id" | "subject_alias"`), `verified`, `evidence_present`, and `proof_event_ids_truncated`.
+  - Typed failure codes mapped in `core::rpc::classify_failure`: `HEALTH_INSPECTION_CLOUD_UNSUPPORTED`, `HEALTH_INSPECTION_SCOPE_DENIED`, `HEALTH_INSPECTION_PARAMETERS`, `HEALTH_INSPECTION_INVALID_LIMIT`, `HEALTH_INSPECTION_INVALID_STATE`, `HEALTH_STORE_UNAVAILABLE`, `HEALTH_STORE_UNINITIALIZED`, `HEALTH_STORE_INVALID`, `HEALTH_CLAIM_AMBIGUOUS`, and `HEALTH_CLAIM_NOT_FOUND`.
+- **Verification (`tests/health_inspection_2194.rs`, `tests/unit/plugins/health_tests.rs`)**: Real-binary E2E and unit tests verify discovery/drift, all health states and unknown/malformed evidence, exact-vs-alias resolution, dropped/poisoned `health_cache`, `0444` read-only DB file permissions, corrupted/uninitialized/missing stores, state/kind/subject pagination and bounded scan continuation, scope denials, HTTP RPC parity, and Cloud fail-closed behavior with unchanged DB/WAL bytes.
+
+## Headless Execution Mode & Typed Escalation Interfaces (#2271)
+
+- **Global CLI flag (`src/decapod/cli.rs::Cli`, `src/decapod/core/headless.rs`)**:
+  - `decapod --headless <command>` (global clap flag, equivalent to truthy `DECAPOD_HEADLESS`): disables interactive TTY prompts and browser launches, forces structured JSON diagnostics, and enables typed headless escalation exit code `42` (`HEADLESS_ESCALATION_EXIT_CODE`) on `human_decision` and `blocked` reflection dispositions.
+- **Reflection & Cold-Resume CLI (`src/decapod/cli.rs::PlanCommand::Reflect`, `src/decapod/lib.rs`)**:
+  - `decapod govern plan reflect (--request <JSON> | --stdin | --status [--task-id <ID>]) [--format json|text]`: executes bounded reflection (`mentor::reflection::submit`) or read-only cold status inspection (`core::headless::inspect_persisted_escalation`).
+- **Typed JSON Envelopes (`src/decapod/core/headless.rs`, `src/decapod/core/rpc.rs`)**:
+  - `HeadlessEscalationEnvelope` (`schema = "decapod.headless-escalation.v1"`): `{ schema, disposition, state, reason, reason_code, decision_id, blocker_id, resume_handle, subject, required_authority, human_action_required, execution_blocked, terminal, completion_proven: false, contains_cli_admin_noise: false }`. Emitted at top-level JSON on stdout with exit code `42` for headless `govern plan reflect` and `infer orientation --reflection`, and as optional `result.headless_escalation` (omitted when non-headless) with exit code `42` for headless `rpc --op mentor.obligations`.
+  - `HeadlessResumeStatus` (`schema = "decapod.headless-resume-status.v1"`): `{ schema, has_reflection, task_id, state, disposition, authority_arrived, resume_ready, execution_blocked, terminal, completion_proven: false, resume_handle, escalation, contains_cli_admin_noise: false }` returned with exit code `0` by `govern plan reflect --status`.
+- **Backwards compatibility & qualification (`tests/headless_forge_interop_2216.rs`, `tests/infer_precision.rs`)**:
+  - Non-headless invocations preserve existing exit code `0` and legacy `OrientationPacket` / `MentorObligationsResult` shapes unchanged. Real-binary tests verify `--headless` and `DECAPOD_HEADLESS=1` with `Stdio::null()`, exit code `42`, P0 `#1949/#2294` CLI-noise sanitization, durable cold resume after independent policy approval and plan-question resolution, and legacy non-headless parity.
+
+## Single-Shot Lifecycle Boundary Contract (`decapod.native-boundary.v1`, #2273)
+
+- **Additive `Boundary` variants (`src/decapod/core/interop/native_boundary.rs`, invoked via `decapod infer boundary --input <json>`)**:
+  - `kind: "begin_run"` (`Boundary::BeginRun { prompt, task_id?, query?, host_administered_duties? }`): Runs in-process `agent_eval::evaluate_prompt(&prompt)` before any subprocess dispatch; blocks immediately (`native_exit_success: false`, `kernel_execution_blocked: true`, `blocked_at: "prompt_eval"`, `init: null`, `context: null`) when `status != "allow"`. On `"allow"`, delegates to `agent.init` and `context.resolve` and returns `{ stage: "begin_run", success, blocked_at, prompt_eval, init, context, per_effect_admission_still_required: true, host_administered_duties, host_duties_authority }` with `grants_trust: false`, `grants_approval: false`, `waives_per_effect_admission: false`, and `waives_proof: false`. Rejects non-mechanical or unknown duty labels with `NATIVE_BOUNDARY_UNSUPPORTED_HOST_DUTY`.
+  - `kind: "record_evidence"` (`Boundary::RecordEvidence { run_id, modified_files?, checks?, observations?, observation_sha256? }`): Validates bounded, secret-free inputs (`MAX_BATCH_ITEMS = 64`, relative paths only, `trajectory::parse_check_spec` check syntax, 64-hex optional SHA-256) and delegates in one call to `decapod govern trajectory record` with `--evidence "host_reported_evidence; not independently verified completion"`. Returns `{ stage: "record_evidence", success, run_id, evidence_provenance, per_effect_admission_still_required: true, trajectory }` with `publication_ready: false` and `merge_authorized: false`.
+  - `kind: "finalize"` (`Boundary::Finalize { run_id?, checkpoint_id?, summary?, validate? }`): Composes optional `govern artifacts checkpoint`, optional `govern trajectory status`, and canonical `decapod validate --format json` (default `validate = true`). Returns `{ stage: "finalize", success, verdict, blocked_at, per_effect_admission_bypassed: false, per_effect_admission_still_required: true, proof_fabricated: false, validation_executed, publication_ready, merge_authorized, checkpoint, trajectory_status, validation, recovery }`, setting `publication_ready = true` strictly when canonical full-readiness validation passes with empty blockers and `merge_authorized = true` strictly when forge admission also proves it.
+- **Verification (`tests/unit/core/native_boundary_tests.rs`, `tests/activation_conformance.rs`)**: Covers positive and duplicate invocations, prompt injection blocked pre-dispatch, unknown/authority host duty rejection, secret-bearing/malformed batch rejection, protected-branch and conflicting-actor custody refusal, and non-waivable proof truth checks.
+
+## `workspace.attach` and `workspace.detach` RPC, `interop.manifest`, and `native_boundary` Contracts (#2270)
+
+- **RPC operations (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - `workspace.attach` (`rpc:workspace.attach`, `session_required = true`): accepts `{"task_id": "<id>", "external_ref": "<optional-label>"}` (`deny_unknown_fields`) and returns `{ status, ownership_kind, task_id, agent_id, lease_generation, branch, repository_id, worktree_id, external_ref, worktree_path, can_work, blockers, required_actions }`.
+  - `workspace.detach` (`rpc:workspace.detach`, `session_required = true`): accepts `{}` (`deny_unknown_fields`) and returns `{ status, detached, worktree_path, branch, task_id, ownership_kind, worktree_preserved }`, failing closed with `WORKSPACE_DETACH_MANAGED_REFUSED` on `decapod_managed` worktrees.
+- **Native boundary JSON schema (`src/decapod/core/interop/native_boundary.rs`)**:
+  - `{"kind": "workspace_attach", "task_id": "<id>", "external_ref": "<optional-label>"}` and `{"kind": "workspace_detach"}` under `decapod.native-boundary.v1` (`decapod infer boundary --input <file>`).
+- **Conformance coverage (`tests/external_workspace_2215.rs`, `tests/interop_conformance.rs`, `tests/agent_interop_conformance.rs`)**: `external_workspace_rpc_interop_manifest_and_native_boundary_parity_2270` verifies `interop.manifest` advertisement, clean `interop.drift.check`, RPC attach/detach preserving external worktree files, `decapod infer boundary` round-trip, and fail-closed refusal on managed worktrees.
+
+## Forge-Agnostic Proof Carrier Configuration, CLI, RPC & Evidence Interfaces (#2272)
+
+- **Configuration schema (`src/decapod/core/proof.rs::ProjectProofConfig`, `src/decapod/core/proof_carrier.rs`, `src/decapod/cli.rs::InitConfig`)**:
+  - Adds optional `[proof.carrier]` (`ProofCarrierConfig`, `#[serde(deny_unknown_fields)]`, preserved across `decapod init` via `existing_carrier`) with `schema = "decapod.proof-carrier.v1"`, `forge` (`github|forgejo|gitea|gitlab|self_hosted_git|local_git`), `executor` (`pinned_local_command|pinned_local_container|forgejo_actions|gitea_actions|gitlab_ci|custom_runner`), `[proof.carrier.git_acceptance]`, optional `[proof.carrier.container]`, and optional `[proof.carrier.external_runner]`. Documented in `core::proof::schema()`.
+- **CLI & RPC surfaces (`src/decapod/cli.rs::ValidateCli`, `src/decapod/core/rpc.rs::ValidateRunParams`, `src/decapod/lib.rs`)**:
+  - Adds optional `--carrier-proof <FILE>` on `decapod validate` (and `carrier_proof` on RPC `validate.run`, plus fallback `DECAPOD_CARRIER_PROOF_PATH` or accepted `external_runner.attestation_file`), rejected in partial `ci_local` and `project_prerequisites` scopes.
+  - Exposes `carrier` (`CarrierReadinessSummary`: `schema`, `forge`, `executor`, `policy_digest`, `git_acceptance`, optional `container_measurement`, optional `external_proof`) on `ValidationReport` (omitted when absent) and `decapod validate --format json` alongside `delivery_tier`, `forge`, `publication_ready`, `git_published`, and `forge_admitted`.
+  - Recognizes `FORGEJO_ACTIONS=true`, `GITEA_ACTIONS=true`, and `GITLAB_CI=true` in `ValidationScope::public_validate()` as `scope = "ci_local"` (`publication_ready = false`), and discovers `.forgejo/workflows/*` and `.gitea/workflows/*` in `init_reconciliation::discover_source_inventory`.
+- **Verification suites (`src/decapod/core/proof_carrier.rs`, `src/decapod/validation_scope.rs`, `src/decapod/core/init_reconciliation/tests.rs`, `tests/headless_forge_interop_2216.rs`)**:
+  - Covers config validation, candidate mutation refusal (`CARRIER_POLICY_NOT_ACCEPTED`), real SSH-signed commit verification + rogue-signer rejection, pinned container runtime measurement + in-checkout binary rejection, Ed25519 external `CarrierProofEnvelope` verification + negative controls, Forgejo/Gitea workflow discovery, and real-binary end-to-end `decapod validate --format json` readiness without `gh` or GitHub/Buildkite.
+
+## Tiered `context.resolve` RPC & Native Boundary Contract (#2274)
+
+- **Request parameters (`src/decapod/core/rpc.rs::ContextResolveParams`)**:
+  - Optional `tier: "minimal" | "standard" | "full"` (defaults to `"standard"`; unrecognized tier strings fail closed with `ValidationError`).
+  - Optional `host_administered_duties: string[]` (up to 32 bounded, non-empty, secret-free labels; invalid entries fail closed and never relax mandates or enforcement).
+- **Additive response fields (`src/decapod/core/rpc.rs::ContextResolveResult`)**:
+  - `tier`: active projection tier (`"minimal"`, `"standard"`, or `"full"`).
+  - `omitted_sections`: omitted bulky/duplicated sections for `"minimal"` tier (e.g., `"scoped_fragments"`, `"local_project_specs.prose"`, `"context_capsule.duplicated_prose"`, optional `"authority_chain"` when empty, and `"fragments"` when `limit: 0`).
+  - `drill_down_ops`: canonical `context.resolve` (`standard`/`full`) and `context.capsule.query` commands to expand omitted prose on demand.
+  - `runtime_administered_duties`: deduplicated host-administered lifecycle duties echoed back for model-facing prompt clarity.
+- **Verification suite (`tests/context_capsule_rpc.rs`)**: `rpc_context_resolve_tiered_minimal_projection_reduces_envelope_without_dropping_mandatory_facts` verifies `< 50%` serialized envelope size for `"minimal"` vs `"standard"`, identical `governed_plan`/`mandates`/`allowed_next_ops`/`resolved_authority`/`canonical_paths`/`knowledge`/`security`, `limit: 0` fragment omission, `"full"` parity, deduplicated `host_administered_duties`, and fail-closed rejection of unknown tiers and blank duties.
+
+## Observation-Bound Conditional Mutation CLI, RPC, and Library Interfaces (#2126)
+
+- **CLI flags (`src/decapod/core/todo.rs::TodoCommand`, `src/decapod/cli.rs::KnowledgeCommand`)**:
+  - Adds optional `--expected-revision <i64>` to `decapod todo {edit, comment, done, archive}` (and reflects `expected_revision` + `revision` in `todo::schema()`).
+  - Adds optional `--expected-supersedes-id <ID>` to `decapod data knowledge add` (reflected in `knowledge::schema()` and wired through hosted `cloud_context::run_command`).
+- **RPC & Rust library surfaces (`src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `src/decapod/core/todo.rs`, `src/decapod/plugins/knowledge.rs`)**:
+  - Extends `TodoDoneParams` with `#[serde(default)] pub expected_revision: Option<i64>` and `store.upsert` (`entity: "knowledge"`) with optional `payload.expected_supersedes_id` (and `supersedes_id`/`supersedes`), preserving `interop.drift.check` parity with zero new op names.
+  - Exports `todo::edit_task_with_expected_revision`, `todo::comment_task_with_expected_revision`, `knowledge::add_scoped_knowledge_conditional`, `knowledge::supersede_knowledge_conditional`, `DecapodError::revision_conflict`, and `DecapodError::parse_revision_conflict_details` while preserving existing signatures (`edit_task`, `comment_task`, `update_status`, `add_scoped_knowledge`, `supersede_knowledge`).
+  - Emits typed RPC error `code: "revision_conflict"` with `details.{resource_id, expected_revision, observed_revision, failure_class: "stale_state_reread_required", retry_safe: false}` and fail-closed `CLOUD_CONDITIONAL_REVISION_UNSUPPORTED` on unvalidated Cloud `todo done --expected-revision`.
+- **Verification (`tests/concurrency_state_machine_2174.rs`, `tests/cloud_command_path.rs`)**: Covers barrier-synchronized concurrent conditional todo/knowledge mutations (exactly 1 accepted + 1 `REVISION_CONFLICT`), non-conflicting parallel work, valid re-observation + retry, real-binary CLI/RPC parity, lost-ack `DECAPOD_GROUP_BROKER_REQUEST_ID` idempotent replay vs `BROKER_DEDUPE_PAYLOAD_MISMATCH`, `interop.drift.check`, and Cloud fail-closed refusal.
+
+## Bounded Typed Evidence-Query Plan & Deterministic Replay RPC Contract (#2050)
+
+- **Versioned AST & receipt schemas (`src/decapod/core/evidence_query.rs`)**:
+  - Exports `EVIDENCE_QUERY_PLAN_SCHEMA_VERSION` (`"decapod.evidence-query-plan.v1"`), `EVIDENCE_QUERY_RESULT_SCHEMA_VERSION` (`"decapod.evidence-query-result.v1"`), and `EVIDENCE_TAXONOMY_REVISION` (`"decapod.semantic-taxonomy.v1"`).
+  - Selection AST: `EvidenceQueryPlan` (`#[serde(deny_unknown_fields)]`) over `EvidenceTarget::{Source, Knowledge, Relationship}`, `EvidenceQueryMode::ReadOnly`, bounded `scope`, `topic`, `entity_kinds: Vec<SemanticEntityKind>`, `claim_kinds`, `symbol_codes`, `RelationshipTraversalSpec` (`relation_kind`, `from_entity_kind`, `to_entity_kind`, `edge_types`, `direction: TraversalDirection`, `seed_ids`, `seed_entity_kind`, `max_depth <= 2`, `max_nodes <= 64`, `max_edges <= 128`), `TimeIntervalFilter`, `as_of`, `statuses: Vec<EvidenceStatus>`, `authority_classes: Vec<AuthorityClass>`, `order_by: EvidenceOrder`, `limit` (`1..=32`), `max_bytes` (`1..=65536`), `PinnedSnapshotAnchor`, `EvidenceQueryCursor`, `stages: Vec<DependentStageSpec>` (`<= 2`), and `revoked_grants`.
+  - Replayable read receipt: `EvidenceQueryResult` (`read_only = true`, `authoritative = false`, `status: EvidenceQueryStatus`, `plan_digest`, `normalized_plan`, `snapshot_revision: SnapshotRevision`, `results: Vec<EvidenceRecord>`, `coverage: EvidenceCoverage`, `next_cursor: Option<EvidenceQueryCursor>`, `dispositions: EvidenceDispositions`, and `result_digest`), plus entrypoints `admit_evidence_query_plan`, `admit_evidence_query_plan_value`, `execute_admitted_plan`, `evaluate_evidence_query`, and `evaluate_evidence_query_value`.
+- **Governed RPC & interop surfaces (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/observability_projections/provenance.rs`, `src/decapod/lib.rs`)**:
+  - Registers read-only, session-free `context.evidence.query` (`rpc_handlers::handle_context_evidence_query`) in `RPC_OPS`, `static_capabilities()`, `is_read_only_rpc_op`, `provenance::purpose_for_op` (`"typed_evidence_query_consultation"`), and `lib.rs` read-only/worktree/session/awareness allowlists.
+  - Extends `ContextResolveParams` with optional `evidence_plan: Option<serde_json::Value>` and `ContextResolveResult` with optional `evidence_query: Option<EvidenceQueryResult>` (`skip_serializing_if = "Option::is_none"` for 100% backward compatibility when omitted).
+- **Verification suites (`src/decapod/core/evidence_query.rs`, `tests/context_capsule_rpc.rs`, `tests/interop_conformance.rs`)**: Covers unit and real-binary deterministic replay, cursor pinning, fail-closed rejection of unknown operators/SQL escapes/unbounded limits/mutating intents, cross-scope reachable node denial, time-interval and authority-class provenance preservation, stale-source detection, partial/truncated coverage disclosure, and interop read-only dispatch probing.
+
+## Detector Qualification, Observed Coverage, and Review-Finding Contracts (#2147)
+
+- **Core Rust contract (`src/decapod/core/detector_qualification.rs`)**: Exports `DETECTOR_QUALIFICATION_SCHEMA` (`"decapod.detector-qualification.v1"`), `EvidenceClass` (`deterministic_detector` | `advisory_model_review`), `CandidateBinding`, `ScopeBucket` (`checked` | `unchecked` | `excluded` | `unknown`), `ScopeAccounting`, `DetectorExecutionOutcome` (`clean` | `violation_detected` | `unexpectedly_empty` | `incomplete_scope` | `qualification_failed` | `interrupted` | `unavailable` | `not_applicable`), `QualificationKey`, `QualificationControlReceipt`, `qualify_or_reuse`, `DetectorEvidenceRecord::{evaluate, verify_applicability, to_blockers}`, and `ReviewFindingLedger::{record_rejected_hypothesis, evaluate_challenge, substitutes_for_deterministic_detector_proof}`.
+- **Gatekeeper CLI & library surface (`src/decapod/core/gatekeeper.rs`, `src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `gatekeeper::run_gatekeeper_qualified`, `gatekeeper::qualify_gatekeeper_controls`, `gatekeeper_ruleset_digest`, `gatekeeper_coverage_mode_digest`, and optional `--format text|json` on `decapod govern gatekeeper check`, returning structured `{ passed, violation_count, violations, evidence }` in JSON mode and compact observed-coverage + qualification status in text mode while failing closed whenever `!evidence.permits_clean_readiness`.
+- **Validation runtime & observability projections (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections.rs`)**:
+  - Adds additive `detector_evidence: Vec<DetectorEvidenceRecord>` and `ValidationReport::apply_detector_evidence(&mut self, records, current_binding)` on `ValidationReport`, emitting deterministic blocker codes (`DETECTOR_QUALIFICATION_FAILED`, `DETECTOR_UNEXPECTEDLY_EMPTY`, `DETECTOR_INCOMPLETE_SCOPE`, `DETECTOR_INTERRUPTED`, `DETECTOR_UNAVAILABLE`, `DETECTOR_VIOLATION_DETECTED`, `DETECTOR_STALE_EVIDENCE`).
+  - Adds `DetectorCoverageProjection`, `ValidationPlanProjection.detector_coverage`, and `project_validation_plan_with_detectors` so ordinary agents automatically discover applicable required detectors (`gatekeeper.safety`, `validation.publication_privacy`) through `observe.validation_plan` without manual workflow selection.
+- **Verification suites (`tests/security_guarantee_assurance_1964.rs`, `tests/unit/core/gatekeeper_tests.rs`, `tests/unit/core/publication_privacy_tests.rs`, `src/decapod/core/validation_runtime/tests.rs`)**: Covers positive/clean control qualification, cache reuse and ruleset/version invalidation, misconfigured roots, missing/unreadable files, unexpectedly empty coverage, interrupted execution, authorized staged deletions, candidate staleness withdrawal, ordinary CLI discovery/failure/fix/retest workflow, and review-finding rejected-hypothesis retention.
+
+## Claim Convergence Accountability, Non-Coverage Disclosures, and Retest Contracts (#2036)
+
+- **Governed plan acceptance criteria APIs (`src/decapod/plan_governance.rs`, re-exported via `src/decapod/core/obligation_ledger.rs`)**:
+  - Exports `CriterionAuthority`, `EvidenceProducerClass`, `CriterionRevision`, `AcceptanceCriterion`, `DeclareAcceptanceCriterionInput`, `ReviseAcceptanceCriterionInput`, `CriterionProofRecordInput`, `declare_governed_plan_criterion`, `record_governed_plan_criterion_proof`, and `revise_governed_plan_criterion`.
+  - Adds backward-compatible `#[serde(default, skip_serializing_if = ...)]` fields `accepted_user_outcome`, `candidate_interpretation`, and `acceptance_criteria` to `GovernedPlan`.
+- **Active claim convergence APIs (`src/decapod/core/governance_document.rs`)**:
+  - Exports `ClaimCriterionRevision`, `ClaimChallengeStatus`, `ClaimChallenge`, `ClaimCorrection`, `AccountableClaimInput`, `record_claim_accountable`, `revise_claim_criteria`, `challenge_claim`, `resolve_claim_challenge_with_evidence`, `correct_and_retest_claim`, and `mark_claim_challenge_unresolved`, alongside additive optional fields on `ActiveClaim` (`has_open_challenges`, `open_challenge_ids`, `all_invalidated_proof_refs`). Preserves existing `record_claim` signature while retaining existing challenge/revision history on re-record.
+- **Check non-coverage & readiness projection contracts (`src/decapod/core/trajectory.rs`, `src/decapod/core/obligation_ledger.rs`, `src/decapod/core/observability_projections/validation_plan.rs`, `src/decapod/core/observability_projections.rs`)**:
+  - Exports `TrajectoryCheckDisclosure` on `TrajectoryArtifact`/`TrajectoryUpdate`, `CheckCoverageDisclosure`, `ClaimConvergenceReportInput`, and `build_completion_report_4d_with_convergence` on `CompletionReport4D`, and `ExecutedCheckCoverageDisclosure` on `ValidationPlanQuery` with additive non-coverage, environmental assumption, open challenge, and assumption-change fields on `PlannedCheckProjection`, `RequirementCoverageEntry`, and `ValidationPlanProjection` (`render_validation_plan_human` surfaces open challenges, uncovered mandatory obligations, out-of-scope counts, and unverified environmental assumptions).
+- **Verification (`tests/unit/plan_governance_tests.rs`, `tests/unit/core/governance_document_tests.rs`, `tests/unit/core/trajectory_tests.rs`, `tests/obligation_ledger_tests.rs`, `tests/observability_projections.rs`)**: Covers post-result criterion rewrite proof invalidation, unauthorized rewrite refusal, unaddressed challenge blocking, stale pre-correction proof rejection, correction + fresh retest convergence provenance, green-but-wrong negative-control detection, material unresolved questions, check non-coverage vs out-of-scope separation, and zero-ceremony terse requests.
 
 ## Owning-Boundary Defect Reconciliation, Dependent Proof Invalidation, and Lifecycle Assessment Contracts (#2146)
 
@@ -843,8 +962,30 @@ selection. The RPC continues to return its mandatory context.
 For Local advisory knowledge, `valid_until` includes the earliest future
 effective start or end of an in-scope federation record as well as record
 expiry (#2051). The existing epoch-seconds value bounds temporal freshness.
+`ContextResolveParams` adds optional `as_of` (accepting `<epoch>Z` or RFC3339
+with explicit timezone offset) so `context.resolve` separates point-in-time
+historical queries (`evaluation_mode = "historical_as_of"`) from current
+operative resolution (`evaluation_mode = "current_operative"`). Every
+`KnowledgeContextRecord` preserves distinct `temporal` (`TemporalFacets`:
+`event_time` + `event_time_precision`, `observed_at`, `recorded_at`,
+`source_revision`, `decision_effective_at`, `decision_revoked_at`,
+`uncertainty_flags`), `lineage` (`TemporalLineageRef`: `repository`, `stream`,
+`sequence`, `event_id`, `source_revision`, `task_revision`,
+`custody_generation`), `claim_evolution` (`ClaimEvolutionKind`), and
+`allegation_count`, while `KnowledgeContext::historical_references` surfaces
+bounded (`<= 16`) revoked decisions, late retellings, repeated allegations,
+and subordinate disputes without leaking conflict bodies or cross-task scopes.
+`knowledge::record_temporal_metadata`, `knowledge::revoke_knowledge_decision`,
+`federation::record_node_temporal_metadata`, and `federation::revoke_node_at`
+persist these facets in canonical `events` streams without schema migration.
+`ActivityTimelineProjection` attaches optional `temporal` and `lineage` fields
+per `TimelineEntry` plus `TimelineHistoryMarkers` (`gap_detected`,
+`partial_history`, `compacted_history`, `current_snapshot_only`,
+`independent_coordinates`). Verified in `tests/unit/plugins/knowledge_tests.rs`,
+`tests/derived_replay_1936.rs`, `tests/observability_projections.rs`, and
+`tests/context_capsule_rpc.rs`.
 
-`infer boundary --input` accepts a bounded `decapod.native-boundary.v1` request with a host agent ID. `trace flight-recorder compare --input` reads compact outcome observations and preserves missing metrics and incomplete runs. `trace flight-recorder acceptance --capture` continues to correlate the independently captured observer inputs.
+`infer boundary --input` accepts a bounded `decapod.native-boundary.v1` request with a host agent ID, including the single-shot `begin_run`, `record_evidence`, and `finalize` lifecycle composition variants (`#2273`). `trace flight-recorder compare --input` reads compact outcome observations and preserves missing metrics and incomplete runs. `trace flight-recorder acceptance --capture` continues to correlate the independently captured observer inputs.
 
 `mentor.obligations` accepts authenticated queries before source authoring. The reflection engine verifies workspace and task custody before it updates a continuation. Its result does not grant publication authority.
 
@@ -3246,8 +3387,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `004deaed17d2f624d5e9f8e33c7f45be80797c0bbc12dad805698466211ee8a0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (310 files), `tests/` (324 files)
+- Repository signal fingerprint: `7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3472,3 +3613,9 @@ CLI validation report.
 - `decapod workspace diagnose --json` exposes this object at `active_todo.usable_horizon` (or `null` when unauthenticated, expired, or outside an admitted isolated checkout).
 - `src/decapod/core/todo.rs::attach_local_usable_horizon` attaches `result.usable_horizon` to Local `decapod todo claim`, `decapod todo renew`, and `decapod todo renew --heartbeat` JSON responses inside admitted isolated workspaces so callers immediately observe when checkout session expiry precedes a longer task lease.
 - `src/decapod/lib.rs::validation_session_budget_advisory` emits `VALIDATION_SESSION_TTL_LOW:` on `stderr` with `decapod session renew` guidance when session TTL is shorter than the validation budget, and `src/decapod/plugins/verify.rs::is_non_blocking_advisory_line` filters `VALIDATION_SESSION_TTL_LOW:` alongside `VALIDATION_LEASE_TTL_LOW:` so `qa verify` never misclassifies session TTL advisories as failure blockers.
+
+## Reflexive self-modification adjudication & blocker contracts (#2043)
+
+- **Rust library surface (`decapod::core::reflexive_assurance`)**: Exposes schema `decapod.reflexive-assurance.v1` with typed inputs and verdicts: `IndependentPreChangeReference` (`is_complete`, `provenance_digest`), `ReflexiveSurfaceClass`, `ReflexiveTouchedSurface`, `classify_reflexive_surfaces`, `CriterionProvenanceSource`, `VerifierOrigin`, `ProofOrigin`, `ReflexiveAdjudicationStatus` (`admissible`, `rejected`, `unresolved_blocked`), `ReflexiveAdjudicationInput`, `ReflexiveAdjudicationVerdict`, `adjudicate_reflexive_change`, `IndependentAcceptanceWitness`, `AtomicPromotionRecord`, `AtomicPromotionState` (`new`, `current_reference`, `current_epoch`, `history`, `promote_accepted_candidate`), and `evaluate_reflexive_four_question_audit`.
+- **Typed blocker codes (`ValidationReport::blockers` & `src/decapod/plugins/verify.rs`)**: `REFLEXIVE_REFERENCE_MISSING`, `REFLEXIVE_SELF_AUTHORED_PROOF_SUBSTITUTION`, `REFLEXIVE_WEAKENED_CRITERIA`, `REFLEXIVE_PROVENANCE_MISMATCH`, `REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED`, `REFLEXIVE_STALE_OR_REPLAYED_EVIDENCE`, `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`, and `REFLEXIVE_IN_FLIGHT_SELF_PROMOTION`. Missing independent pre-change references surface as `REFLEXIVE_REFERENCE_MISSING` (`UnresolvedBlocked`, exit code `1`) rather than generic `READINESS_BLOCKED` or silent pass.
+- **Qualification suites**: Executable positive and adversarial negative controls live in existing cataloged test files `tests/consumer_readiness.rs` (`reflexive_2043_*`) and `tests/policy_self_authorization_1776.rs` (`reflexive_2043_*`) plus unit tests in `src/decapod/core/reflexive_assurance.rs`.

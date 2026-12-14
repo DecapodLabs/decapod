@@ -1431,6 +1431,11 @@
       "id": "cp-2400-spec-reviews-e88cb2057",
       "summary": "Bind canonical living-spec reviews for #2400 against master e88cb2057",
       "input_digest": "sha256:5726bda7c48ae66d72ab70196555b75faa29185ea63141a050a5f78dcb8f5aba"
+    },
+    {
+      "id": "cp-merge-master-584888b5c",
+      "summary": "Reconcile accepted master 584888b5c for #2400",
+      "input_digest": "sha256:1cb0f718cd4825dfa436e01dd68a896721f1d75c1b4de739a78bafb0667acc26"
     }
   ],
   "intents": {

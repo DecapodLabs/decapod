@@ -3119,7 +3119,9 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(path.clone()),
+            carrier: None,
             completed_evidence: Some(record.proof),
         };
         crate::archive_workbranch_readiness(&store, dir.path(), Some(&binding), &mut report);
@@ -3287,7 +3289,9 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(evidence_dir.path().to_path_buf()),
+            carrier: None,
             completed_evidence: Some(completed),
         };
         assert!(!report.publication_ready());

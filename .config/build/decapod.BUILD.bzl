@@ -185,7 +185,7 @@ def decapod_targets():
         crate_features = ["supabase-cloud"],
         # The CI setup receipt includes this executable within a 128 MiB member limit.
         rustc_flags = select({
-            "@bazel_tools//src/conditions:linux": ["-Cstrip=debuginfo"],
+            "@bazel_tools//src/conditions:linux": ["-Cstrip=symbols"],
             "//conditions:default": [],
         }),
         deps = [
