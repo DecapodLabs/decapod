@@ -1375,6 +1375,17 @@
     "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-2034-exact-head-recovery": {
+      "statement": "Owned standalone checkouts whose local branch name no longer matches the published PR branch recover exact-head merged PR association only when canonical repo, non-truncated unambiguous result, and exact Git ancestry in the merge commit hold, while ledger-owned active task checkouts are always preserved.",
+      "falsifier": "tests/workspace_gc_storage_2034_2035.rs::owned_standalone_reclamation_recovers_exact_head_after_branch_rename fails or ambiguous/forked PRs or ledger-owned active checkouts are reclaimed.",
+      "status": "open",
+      "proof_refs": [
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-2034-workspace-gc",
@@ -1423,89 +1434,175 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2034-governance-final",
+      "summary": "Record trajectory, claim, and canonical spec reviews for #2034",
+      "input_digest": "sha256:d3b5530cc50410ad602ef38904b13e4b9a8658942850815955832df32da3152a",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9TEW81PBJHJ451PA8XYKYJZ": {
+    "intent:run-2034-exact-head": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated claimed worktree; fail-closed ambiguity, fork, page-truncation, and exact-ancestry checks; zero root mutation."
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/workspace_gc.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/OPERATIONS.md,.decapod/managed/specs/VALIDATION.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9TEW81PBJHJ451PA8XYKYJZ",
+      "id": "intent:run-2034-exact-head",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Recover exact-head standalone workspace PR association and preserve ledger-owned active claims (#2034)",
-      "refined_intent": "Recover exact-head standalone workspace PR association and preserve ledger-owned active claims (#2034)",
+      "raw_intent": "Recover exact-head standalone workspace PR associations after branch renames and preserve ledger-owned active task checkouts (#2034).",
+      "refined_intent": "Add lookup_pr_by_head on PrMergeProvider/GitHubCliMergeProvider with exact ancestry check, head_not_integrated skip reason, ledger-owned active-claim preservation, CLI integration fixture, and authored OPERATIONS.md/VALIDATION.md updates.",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Recover exact-head standalone workspace PR association and preserve ledger-owned active claims (#2034)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architectural boundary changes; extends existing PrMergeProvider and workspace GC controller (#2034).",
+          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
+          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No CLI/RPC wire schema changes; reuses existing decapod workspace gc --json surface (#2034).",
+          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
+          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented exact-head standalone PR association recovery, head_not_integrated skip reason, and ledger-owned active-claim preservation (#2034).",
+          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
+          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
+          "spec_material_hash": "262007e18472ea21798ac8c7647bcb1db9b698adac2ca60327dd62b9dbfdf971"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves fail-closed canonical repo, ambiguity, fork, page-truncation, and exact-ancestry invariants (#2034).",
+          "reviewed_code_fingerprint": "a023d42a7e507360f7383e6010275a03723b44dc270535594c376dcae25de3bb",
+          "reviewed_diff_fingerprint": "148212b629e3d1140ab3580b5c269e2521b9b5c4cb809925887821960a43d935",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Recover exact-head standalone workspace PR association and preserve ledger-owned active claims (#2034)",
       "todo_ids": [
         "bugs_01m9tenw3r18fnrt"
       ],
-      "updated_at": "1797258092Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797258348Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated claimed worktree; fail-closed ambiguity, fork, page-truncation, and exact-ancestry checks; zero root mutation."
       ],
-      "artifact_hash": "sha256:ba74a5b19877a1e0cd97c6f11e29ccf0174062d83e65790e49390391ec070dbf",
+      "artifact_hash": "sha256:34736e04ce198ed543d117e42c822438d95e1264b7a517125e7f7d8bdc63923d",
       "checks": [],
-      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9TEW81PBJHJ451PA8XYKYJZ",
+            "intent_id": "intent:run-2034-exact-head",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9TEW81PBJHJ451PA8XYKYJZ",
+            "intent_id": "intent:run-2034-exact-head",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run-2034-exact-head",
+            "event_id": "event:4",
+            "intent_id": "intent:run-2034-exact-head",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run-2034-exact-head": {
+            "evidence_only": true,
+            "id": "run-2034-exact-head",
+            "intent_id": "intent:run-2034-exact-head",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/workspace_gc.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "src/decapod/core/workspace_gc.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/OPERATIONS.md,.decapod/managed/specs/VALIDATION.md"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9TEW81PBJHJ451PA8XYKYJZ",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "inspected_files": [
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ],
+      "intent_id": "intent:run-2034-exact-head",
+      "modified_files": [
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/workspace_gc.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/core/workspace_gc.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/OPERATIONS.md,.decapod/managed/specs/VALIDATION.md"
       ],
-      "run_id": "branch_01M9TEW863Z0C30VFTS3T19BJJ",
+      "run_id": "run-2034-exact-head",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9tenw3r18fnrt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
