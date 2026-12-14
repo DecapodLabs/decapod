@@ -1439,6 +1439,14 @@
       "proof_refs": [
         "src/decapod/lib.rs"
       ]
+    },
+    {
+      "id": "cp-2394-integration-test",
+      "summary": "Add end-to-end #2394 source-led provenance integration test covering A->B->C rename/copy/path-reuse, multi-actor, revert, policy drift, pagination, selector refusals, CLI parity, and byte-identical read-only guarantee",
+      "input_digest": "sha256:80a42510db90ca547349fdd82b355b6046562e18247862ebcddd03cf5938684b",
+      "proof_refs": [
+        "tests/observability_projections.rs"
+      ]
     }
   ],
   "intents": {
