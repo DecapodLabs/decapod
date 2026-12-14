@@ -19,6 +19,9 @@ use crate::core::observability_projections::provenance::{
     ContextProvenanceQuery, project_context_provenance,
 };
 use crate::core::observability_projections::snapshot::compute_repo_id;
+use crate::core::observability_projections::source_provenance::{
+    DEFAULT_MAX_COMMITS_SCANNED, SourceProvenanceQuery,
+};
 use crate::core::observability_projections::specs::{
     SpecsProjectionQuery, project_specs_and_governance,
 };
@@ -400,6 +403,30 @@ pub fn dispatch_observe_http_request(
                                 .and_then(|v| v.parse::<usize>().ok())
                                 .unwrap_or(0),
                         });
+                let source_trace = params
+                    .get("source_commit")
+                    .zip(params.get("source_path"))
+                    .map(|(commit, path)| SourceProvenanceQuery {
+                        commit: commit.clone(),
+                        path: path.clone(),
+                        content_sha256: params.get("source_content_sha256").cloned(),
+                        line_start: params
+                            .get("source_line_start")
+                            .and_then(|v| v.parse::<usize>().ok()),
+                        line_end: params
+                            .get("source_line_end")
+                            .and_then(|v| v.parse::<usize>().ok()),
+                        expected_repo_id: params
+                            .get("repo_id")
+                            .cloned()
+                            .or_else(|| Some(repo_id.to_string())),
+                        limit,
+                        cursor: params.get("cursor").cloned(),
+                        max_commits_scanned: params
+                            .get("max_commits_scanned")
+                            .and_then(|v| v.parse::<usize>().ok())
+                            .unwrap_or(DEFAULT_MAX_COMMITS_SCANNED),
+                    });
                 let q = EvidenceRefQuery {
                     reference,
                     expected_repo_id: params
@@ -412,6 +439,7 @@ pub fn dispatch_observe_http_request(
                         .unwrap_or(false),
                     kind_filter: params.get("kind_filter").cloned(),
                     limit,
+                    source_trace,
                     ..EvidenceRefQuery::default()
                 };
                 encode_projection_result(project_evidence_ref(repo_root, &q), |p| {
