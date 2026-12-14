@@ -1458,6 +1458,11 @@
       "id": "cp-2386-884cbebc2841-reconcile",
       "summary": "Reconcile accepted master for #2386 against accepted master 884cbebc2841",
       "input_digest": "sha256:b9e68cc3058b762f56fbd2839b6ea2999123afb9bacde734f7b608c5d44ccdfa"
+    },
+    {
+      "id": "cp-2386-884cbebc2841-bind-specs",
+      "summary": "Bind reviewed specifications for #2386 against accepted master 884cbebc2841",
+      "input_digest": "sha256:3a48aff953467b93a2450fec973c5329d609d5d51f95aefb0e2a180c37e7d313"
     }
   ],
   "intents": {
@@ -1501,34 +1506,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented reflexive_assurance core module, validation_runtime/validation_rules pre-change reference integration alongside Layer A/B (#2375), boundary reconciliation (#2377), and CI base-ref isolation (#2379), plus atomic subsequent-candidate-only promotion (#2043).",
-          "reviewed_code_fingerprint": "1e88f89be97abdb46de6199a7779ed23d1d73f7573e590172bbcab4954342add",
-          "reviewed_diff_fingerprint": "11940cf23c85793e6a5dd2c2a740c8c0cc3da128bce4f8e8c5295a345682af9d",
-          "spec_material_hash": "4930a19c6a214bb09441fa6b2b87c1519788f9851baa7aeb471ea49e2825cc51"
+          "reason": "Compared the authored specification additions and removals for #2386 before and after integration with 884cbebc2841. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "38e502d2bef373742a1f9abb035a8827e1864eeb32b9e435f941f69c47148e09",
+          "reviewed_diff_fingerprint": "64a67dedbcb55ece7330a294a81fe99b6ed55c946df34725634f562509435f55",
+          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod.reflexive-assurance.v1 Rust API surface, typed REFLEXIVE_* blocker codes, and cataloged qualification suites in consumer_readiness.rs and policy_self_authorization_1776.rs (#2043).",
-          "reviewed_code_fingerprint": "1e88f89be97abdb46de6199a7779ed23d1d73f7573e590172bbcab4954342add",
-          "reviewed_diff_fingerprint": "11940cf23c85793e6a5dd2c2a740c8c0cc3da128bce4f8e8c5295a345682af9d",
-          "spec_material_hash": "b979726ee7fa1be11d277860089ecc98b1bf85451729e23000a45fa33013b28d"
+          "reason": "Compared the authored specification additions and removals for #2386 before and after integration with 884cbebc2841. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "38e502d2bef373742a1f9abb035a8827e1864eeb32b9e435f941f69c47148e09",
+          "reviewed_diff_fingerprint": "64a67dedbcb55ece7330a294a81fe99b6ed55c946df34725634f562509435f55",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reflexive self-modification adjudication adds no new daemon, background worker, storage migration, or deployment/backup operational procedure; only generated codebase attestation refreshed.",
-          "reviewed_code_fingerprint": "1e88f89be97abdb46de6199a7779ed23d1d73f7573e590172bbcab4954342add",
-          "reviewed_diff_fingerprint": "11940cf23c85793e6a5dd2c2a740c8c0cc3da128bce4f8e8c5295a345682af9d",
-          "spec_material_hash": "87c67c03d27db38bcd5e60f027d1e6beadf754483dfa0917e93761d05f844855"
+          "reason": "Compared the authored specification additions and removals for #2386 before and after integration with 884cbebc2841. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "38e502d2bef373742a1f9abb035a8827e1864eeb32b9e435f941f69c47148e09",
+          "reviewed_diff_fingerprint": "64a67dedbcb55ece7330a294a81fe99b6ed55c946df34725634f562509435f55",
+          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented reflexive self-modification anti-self-authorization boundaries, fail-closed REFLEXIVE_REFERENCE_MISSING blocker, four-way invariant composition (#2047+#2043), and monotonic atomic promotion (#2043).",
-          "reviewed_code_fingerprint": "1e88f89be97abdb46de6199a7779ed23d1d73f7573e590172bbcab4954342add",
-          "reviewed_diff_fingerprint": "11940cf23c85793e6a5dd2c2a740c8c0cc3da128bce4f8e8c5295a345682af9d",
-          "spec_material_hash": "b838d05f33cfb8027568ee4c1a3f1bdbb6f7dc14ac1bfe27874dddca5e7f7ada"
+          "reason": "Compared the authored specification additions and removals for #2386 before and after integration with 884cbebc2841. They match after excluding generated attestations.",
+          "reviewed_code_fingerprint": "38e502d2bef373742a1f9abb035a8827e1864eeb32b9e435f941f69c47148e09",
+          "reviewed_diff_fingerprint": "64a67dedbcb55ece7330a294a81fe99b6ed55c946df34725634f562509435f55",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "APPROVED",
@@ -1539,7 +1544,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796974445Z"
+      "updated_at": "1797208760Z"
     },
     "trajectory": {
       "active_boundaries": [
