@@ -1960,7 +1960,7 @@ mod material_decision_tests {
             "web-app",
             "Select runtime for bounded handoff",
             "Material delegated decision test (#2053)",
-            "agent-handoff-1",
+            "decapod",
         )
         .unwrap();
 
@@ -2067,7 +2067,7 @@ mod material_decision_tests {
             &session.id,
             "runtime",
             "typescript",
-            "agent-handoff-1",
+            "decapod",
             &initial,
         )
         .unwrap();
@@ -2104,7 +2104,7 @@ mod material_decision_tests {
             &session.id,
             "runtime",
             "both",
-            "agent-handoff-2",
+            "operator",
             &successor,
         )
         .unwrap();

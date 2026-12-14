@@ -1425,6 +1425,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2053-test-verified-actors",
+      "summary": "Use built-in verified/core test actors (decapod/operator) for federation-backed decide session and handoff unit test (#2053)",
+      "input_digest": "sha256:6e062a1466dcca54f6add1cda4eb78fcfc7ba4b0ca4d2b244b2afb6e6d58251b",
+      "proof_refs": [
+        "src/decapod/plugins/decide.rs"
+      ]
     }
   ],
   "intents": {
