@@ -1446,6 +1446,11 @@
       "id": "cp-dockerfile-01920",
       "summary": "Refresh 0.192.0 Dockerfile pin for #2400",
       "input_digest": "sha256:e0cf8274451178a421a6959b569dff0b13f73792ea8e7018eda7156933f5d572"
+    },
+    {
+      "id": "cp-bind-specs-01920-dockerfile",
+      "summary": "Bind reviewed specifications for #2400 after Dockerfile pin refresh",
+      "input_digest": "sha256:6238074461f920bcd014cef1f8021d0033ae4cae425269ab89bb1e7a8521b003"
     }
   ],
   "intents": {
@@ -1491,7 +1496,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated ARCHITECTURE.md with #2400 embedded constitution lookup routing and qualification suite.",
           "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
           "spec_material_hash": "2876663714b295559b7e92f2738016599b9eca2765fc64b3aa029c62d83433c2"
         },
         {
@@ -1499,7 +1504,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI, RPC, or schema interface contracts changed; lookup keys stay within existing constitution schema bounds.",
           "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
@@ -1507,7 +1512,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational runbooks or deployment behavior changed.",
           "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
@@ -1515,7 +1520,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security or authority boundaries changed; advisory doctrine nodes remain strictly non-binding.",
           "reviewed_code_fingerprint": "7413609002cf73127b40c74d3df63cbf03a57d1317cba2757c8e83970fa43a5f",
-          "reviewed_diff_fingerprint": "649ec4c9ca7f9967d8b6f5966725dd395296b7ae7a53fed481dfc8149ed6c28f",
+          "reviewed_diff_fingerprint": "a87dc241c3c36543bcb1912a5fd23d8485641f67e88a17196ca45a9aa948b606",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1527,7 +1532,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797242974Z"
+      "updated_at": "1797243212Z"
     },
     "trajectory": {
       "active_boundaries": [
