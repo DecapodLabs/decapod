@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/context_capsule.rs"
       ]
+    },
+    {
+      "id": "cp-2040-spec-arch",
+      "summary": "Document bounded source-bound architectural micrographs and handoff lineage in ARCHITECTURE.md (#2040)",
+      "input_digest": "sha256:0b9e996b993ffd4324685ef5b8c40e389b138c02674ba0da4fc7e4506f4ea0b5",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {

@@ -396,6 +396,11 @@ source catalog. The catalog supplies applicable obligations and proven exclusion
 The importer authenticates the uniquely named job and its custody upload for
 each applicable job.
 
+## Bounded Source-Bound Architectural Micrographs & Cross-Agent Handoff Lineage (#2040)
+
+- **Derived architectural micrographs (`src/decapod/core/context_capsule.rs`)**: Introduces `SubsystemMicrograph` (`decapod.context-micrograph.v1`), `MicrographSourceKind` (`DirectPrimarySource`, `AuthorizedDecision`, `AgentDeclaredExplanation`, `InferredRelationship`), `MicrographNodeStatus` (`Current`, `Superseded`, `Contradicted`, `Unverified`), `PrimarySourceLocator`, `PrimarySourceStatus` (`VerifiedCurrent`, `ChangedSinceCapture`, `Missing`, `Revoked`, `Redacted`, `Inaccessible`), `HandoffLineageEntry`, `build_subsystem_micrograph`, and `handoff_micrograph`.
+- **Primary-source continuity & anti-laundering invariants**: Every micrograph declares `is_derived_projection = true` and `grants_execution_authority = false`, verifies primary-source locators against live checkout digests (refusing traversal `..` and redacting secret-sensitive paths), surfaces changed/missing/revoked/redacted/truncated items explicitly in `known_gaps`, downgrades unverified `DirectPrimarySource` nodes to `Unverified`, enforces hard node/edge/envelope budgets (`<= docs::MAX_CONTEXT_ENVELOPE_BYTES`), preserves bounded primary-source locators across `handoff_micrograph`, and increments `retelling_count` without ever elevating `AgentDeclaredExplanation` or `InferredRelationship` into authoritative proof.
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.
