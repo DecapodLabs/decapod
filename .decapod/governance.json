@@ -1148,6 +1148,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2414-2241-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2414-2241",
+      "input_digest": "sha256:ffd97645d66e15e7a21ca88fb5a555c905f0492372d15ea081c3974377cf37b2",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1192,32 +1200,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Only adds the reviewed prospective source-ci-profile action digest in readiness_profile.rs; carrier architecture is unchanged (#2241).",
-          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
-          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
-          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
+          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
+          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI, RPC, or schema interfaces changed; validation profile contract remains identical (#2241).",
-          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
-          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
+          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
+          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Workflow activation remains gated on releasing this controller prerequisite first; documented rollout in VALIDATION.md (#2241).",
-          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
-          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
+          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
+          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Admits only the exact SHA-256 reviewed retry carrier digest with bounded retries; no permissions or trust boundaries expanded (#2241).",
-          "reviewed_code_fingerprint": "9a571b5ea5ff1cf76198b6cce8d12f97d4ba3de04c3fe6681567b3c3f0b251f2",
-          "reviewed_diff_fingerprint": "20e1b9b239258fce15d001b725fcafe895eb3ae448b83bef0131f2bf285469a2",
+          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
+          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1229,7 +1237,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797245476Z"
+      "updated_at": "1797269047Z"
     },
     "trajectory": {
       "active_boundaries": [
