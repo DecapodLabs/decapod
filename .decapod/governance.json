@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/interop/native_boundary.rs"
       ]
+    },
+    {
+      "id": "cp-2144-host-lifecycle-tests",
+      "summary": "Add unit tests verifying all six read-only project lifecycle states and fail-closed host governance entry in tests/unit/core/native_boundary_tests.rs (#2144)",
+      "input_digest": "sha256:61d4fcd54e38a435f4b59e0eda4ee10057c3a3d43e8b8c6a5b4bb20a1d476a46",
+      "proof_refs": [
+        "tests/unit/core/native_boundary_tests.rs"
+      ]
     }
   ],
   "intents": {
