@@ -1449,6 +1449,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-2136-v2-governance-final-2",
+      "summary": "Re-bind canonical spec reviews after authored ARCHITECTURE.md and VALIDATION.md updates (#2136, #1400)",
+      "input_digest": "sha256:8ea0265f213d66f7f0c11d29c7b3f2a01ccd92d4be39a5fbe416eb3bcd1a9651",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1492,15 +1500,15 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented validate_all is_cloud_backend reuse (#2136, #1400).",
+          "reason": "Authored #2136/#1400 validate_all is_cloud_backend reuse section in ARCHITECTURE.md.",
           "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
           "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
-          "spec_material_hash": "f23f14f97ee0b1a46c2a237311e1eb5707591188becccbe042ee2da9ea6d077e"
+          "spec_material_hash": "d1bb5619c324dd79e4720512b21997ff3c686d6ef3525a2b3dcd97f506a5c3b6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Internal validation gate optimization; no CLI/RPC interface changes (#2136, #1400).",
+          "reason": "Internal validation gate optimization; no CLI/RPC changes (#2136, #1400).",
           "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
           "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
@@ -1508,7 +1516,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserves identical validation gates and execution semantics (#2136, #1400).",
+          "reason": "Preserves identical validation gates and semantics (#2136, #1400).",
           "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
           "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
@@ -1530,7 +1538,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797255156Z"
+      "updated_at": "1797257582Z"
     },
     "trajectory": {
       "active_boundaries": [
