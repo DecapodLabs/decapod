@@ -3387,8 +3387,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b97ac43989c7a6a5867987709bbe2ac6bc788af8343f8c8ff514f6c9de617dc`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (315 files), `tests/` (324 files)
+- Repository signal fingerprint: `38e502d2bef373742a1f9abb035a8827e1864eeb32b9e435f941f69c47148e09`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3613,3 +3613,9 @@ CLI validation report.
 - `decapod workspace diagnose --json` exposes this object at `active_todo.usable_horizon` (or `null` when unauthenticated, expired, or outside an admitted isolated checkout).
 - `src/decapod/core/todo.rs::attach_local_usable_horizon` attaches `result.usable_horizon` to Local `decapod todo claim`, `decapod todo renew`, and `decapod todo renew --heartbeat` JSON responses inside admitted isolated workspaces so callers immediately observe when checkout session expiry precedes a longer task lease.
 - `src/decapod/lib.rs::validation_session_budget_advisory` emits `VALIDATION_SESSION_TTL_LOW:` on `stderr` with `decapod session renew` guidance when session TTL is shorter than the validation budget, and `src/decapod/plugins/verify.rs::is_non_blocking_advisory_line` filters `VALIDATION_SESSION_TTL_LOW:` alongside `VALIDATION_LEASE_TTL_LOW:` so `qa verify` never misclassifies session TTL advisories as failure blockers.
+
+## Reflexive self-modification adjudication & blocker contracts (#2043)
+
+- **Rust library surface (`decapod::core::reflexive_assurance`)**: Exposes schema `decapod.reflexive-assurance.v1` with typed inputs and verdicts: `IndependentPreChangeReference` (`is_complete`, `provenance_digest`), `ReflexiveSurfaceClass`, `ReflexiveTouchedSurface`, `classify_reflexive_surfaces`, `CriterionProvenanceSource`, `VerifierOrigin`, `ProofOrigin`, `ReflexiveAdjudicationStatus` (`admissible`, `rejected`, `unresolved_blocked`), `ReflexiveAdjudicationInput`, `ReflexiveAdjudicationVerdict`, `adjudicate_reflexive_change`, `IndependentAcceptanceWitness`, `AtomicPromotionRecord`, `AtomicPromotionState` (`new`, `current_reference`, `current_epoch`, `history`, `promote_accepted_candidate`), and `evaluate_reflexive_four_question_audit`.
+- **Typed blocker codes (`ValidationReport::blockers` & `src/decapod/plugins/verify.rs`)**: `REFLEXIVE_REFERENCE_MISSING`, `REFLEXIVE_SELF_AUTHORED_PROOF_SUBSTITUTION`, `REFLEXIVE_WEAKENED_CRITERIA`, `REFLEXIVE_PROVENANCE_MISMATCH`, `REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED`, `REFLEXIVE_STALE_OR_REPLAYED_EVIDENCE`, `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`, and `REFLEXIVE_IN_FLIGHT_SELF_PROMOTION`. Missing independent pre-change references surface as `REFLEXIVE_REFERENCE_MISSING` (`UnresolvedBlocked`, exit code `1`) rather than generic `READINESS_BLOCKED` or silent pass.
+- **Qualification suites**: Executable positive and adversarial negative controls live in existing cataloged test files `tests/consumer_readiness.rs` (`reflexive_2043_*`) and `tests/policy_self_authorization_1776.rs` (`reflexive_2043_*`) plus unit tests in `src/decapod/core/reflexive_assurance.rs`.
