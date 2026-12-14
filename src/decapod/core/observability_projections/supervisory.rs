@@ -383,6 +383,64 @@ pub struct NonHumanWorkSummary {
     pub deduplicated_count: usize,
 }
 
+/// Five-way controlling work-progress classification separating autonomous
+/// in-scope engineering from genuine external prerequisites without mandatory
+/// human approval ceremonies (#2054, #2294, #1949).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum AutonomousProgressClass {
+    /// In-scope governed engineering, ordinary proof recovery, policy-transition
+    /// reconciliation, or bounded local reflection — never a human approval gate.
+    AutonomouslyResolvableWork,
+    /// Independent kernel/CI proof is pending; never a human attention obligation
+    /// and never counted as verified completion.
+    IndependentProofPending,
+    /// Kernel-rejected or invalid operation; agent repairs or stops, never routes
+    /// through a synthetic human approval ceremony.
+    RejectedOrInvalidOperation,
+    /// Genuine external prerequisite strictly outside current repository/session
+    /// authority (e.g., external credentials, OAuth, forge ruleset, cross-repo access).
+    GenuineExternalPrerequisite,
+    /// Independently verified completion backed by accepted kernel proof.
+    VerifiedCompletion,
+}
+
+/// Typed external prerequisite blocker strictly distinct from internal approval ceremonies (#2054).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ExternalPrerequisiteBlocker {
+    pub blocker_id: String,
+    pub subject_id: String,
+    pub subject_revision: String,
+    pub reason_code: String,
+    pub required_external_scope: String,
+    pub why_outside_in_scope_session: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evidence_refs: Vec<String>,
+    /// Always `false`: internal approval ceremonies are never emitted as external blockers.
+    pub is_internal_approval_ceremony: bool,
+}
+
+/// Read-only autonomous progress & genuine external blocker summary (#2054, 2026-12-10 correction).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AutonomousProgressReport {
+    /// Always `true`: a valid Decapod session owns in-scope governed engineering with
+    /// independent kernel adjudication and zero mandatory in-scope human approvals.
+    pub no_mandatory_in_scope_human_approvals: bool,
+    pub autonomously_resolvable_count: usize,
+    pub independent_proof_pending_count: usize,
+    pub rejected_or_invalid_operation_count: usize,
+    pub genuine_external_prerequisite_count: usize,
+    pub verified_completion_count: usize,
+    /// Count of policy-transition requests, ordinary proof recovery, or agent uncertainty
+    /// items routed back to autonomous/kernel handling instead of human approval obligations.
+    pub filtered_internal_approval_ceremony_count: usize,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external_prerequisites: Vec<ExternalPrerequisiteBlocker>,
+    /// Optional human controls strictly distinct from internal approval ceremonies.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub optional_human_actions_available: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SupervisoryStatement {
     pub code: String,
@@ -427,6 +485,8 @@ pub struct SupervisoryReentryProjection {
     pub actionable_human_dependencies: Vec<ActionableHumanDependency>,
     pub actionable_human_dependencies_pagination: PaginationMetadata,
     pub non_human_work_summary: NonHumanWorkSummary,
+    #[serde(default)]
+    pub autonomous_progress: AutonomousProgressReport,
     pub epistemic_summary: SupervisoryEpistemicSummary,
 }
 
@@ -2283,6 +2343,12 @@ pub fn project_supervisory_reentry(
         });
     }
 
+    let autonomous_progress = build_autonomous_progress_report(
+        &mid.human_deps,
+        &mid.non_human,
+        &mid.assumption_proof.proof_changes,
+    );
+
     let (decisions_page, decisions_pagination) =
         paginate(&mid.material_decisions, query.offset, query.limit);
     let (human_deps_page, human_deps_pagination) =
@@ -2334,13 +2400,171 @@ pub fn project_supervisory_reentry(
         actionable_human_dependencies: human_deps_page,
         actionable_human_dependencies_pagination: human_deps_pagination,
         non_human_work_summary: mid.non_human,
+        autonomous_progress,
         epistemic_summary: epistemic,
     })
 }
 
+/// Classify a candidate dependency under the 2026-12-10 #2054/#2294/#1949 controlling
+/// product correction: policy-transition requests, ordinary proof recovery, and agent
+/// uncertainty remain autonomously resolvable (or rejected/invalid), NEVER mandatory
+/// human approval ceremonies. Only genuine external prerequisites outside current
+/// repository/session scope classify as `GenuineExternalPrerequisite`.
+pub fn classify_candidate_as_autonomous_or_external(
+    dep: &ActionableHumanDependency,
+) -> AutonomousProgressClass {
+    let combined = format!(
+        "{} {} {} {}",
+        dep.decision_question, dep.why_agent_cannot_settle, dep.required_authority, dep.scope
+    )
+    .to_ascii_lowercase();
+
+    // 1. Explicitly filter internal approval ceremonies / ordinary engineering recovery
+    //    back into autonomous or rejected kernel buckets.
+    let internal_ceremony_markers = [
+        "policy transition",
+        "policy_transition",
+        "ordinary proof recovery",
+        "proof recovery",
+        "agent uncertainty",
+        "local reflection",
+        "routine approval",
+        "internal approval",
+    ];
+    if is_routine_kernel_admin_or_cli_noise(&combined)
+        || internal_ceremony_markers
+            .iter()
+            .any(|m| combined.contains(m))
+    {
+        return if combined.contains("reject")
+            || combined.contains("invalid")
+            || combined.contains("tamper")
+        {
+            AutonomousProgressClass::RejectedOrInvalidOperation
+        } else {
+            AutonomousProgressClass::AutonomouslyResolvableWork
+        };
+    }
+
+    // 2. Genuine external prerequisites strictly outside current in-scope session authority.
+    let external_prereq_markers = [
+        "external credential",
+        "external access",
+        "external_access",
+        "oauth",
+        "ruleset",
+        "branch protection",
+        "billing",
+        "org_admin",
+        "cross-repo",
+        "cross_repo",
+        "third-party",
+        "hosted account",
+        "outside current scope",
+        "external authority",
+    ];
+    if external_prereq_markers.iter().any(|m| combined.contains(m)) {
+        return AutonomousProgressClass::GenuineExternalPrerequisite;
+    }
+
+    // 3. Fallback by existing read-only dependency class.
+    match dep.class {
+        WorkDependencyClass::VerificationPending => {
+            AutonomousProgressClass::IndependentProofPending
+        }
+        WorkDependencyClass::StaleOrFailedEvidence => {
+            AutonomousProgressClass::RejectedOrInvalidOperation
+        }
+        WorkDependencyClass::EligibleCompletion => AutonomousProgressClass::VerifiedCompletion,
+        WorkDependencyClass::AutonomousWorkInProgress
+        | WorkDependencyClass::AutonomousRepairPossible
+        | WorkDependencyClass::BlockedOnAdmittedWork => {
+            AutonomousProgressClass::AutonomouslyResolvableWork
+        }
+        WorkDependencyClass::ExternalEffectUnknown => {
+            AutonomousProgressClass::GenuineExternalPrerequisite
+        }
+        WorkDependencyClass::RequiredHumanDecision
+        | WorkDependencyClass::PolicyRequiredHumanReview => {
+            if dep.admissible_dependency {
+                AutonomousProgressClass::GenuineExternalPrerequisite
+            } else {
+                AutonomousProgressClass::AutonomouslyResolvableWork
+            }
+        }
+    }
+}
+
+/// Derive the five-way autonomous progress and genuine external blocker report (#2054).
+pub fn build_autonomous_progress_report(
+    human_deps: &[ActionableHumanDependency],
+    non_human: &NonHumanWorkSummary,
+    proof_changes: &[ProofApplicabilityDelta],
+) -> AutonomousProgressReport {
+    let mut autonomously_resolvable_count = non_human.autonomous_in_progress_count
+        + non_human.autonomous_repair_possible_count
+        + non_human.blocked_on_admitted_work_count;
+    let mut independent_proof_pending_count = non_human.verification_pending_count;
+    let mut rejected_or_invalid_operation_count = non_human.stale_or_failed_evidence_count
+        + proof_changes
+            .iter()
+            .filter(|p| p.current_applicability == ProofApplicability::Failed)
+            .count();
+    let mut verified_completion_count = non_human.eligible_completion_count;
+    let mut filtered_internal_approval_ceremony_count = non_human.suppressed_routine_admin_count;
+    let mut external_prerequisites: Vec<ExternalPrerequisiteBlocker> = Vec::new();
+
+    for dep in human_deps {
+        match classify_candidate_as_autonomous_or_external(dep) {
+            AutonomousProgressClass::AutonomouslyResolvableWork => {
+                autonomously_resolvable_count += 1;
+                filtered_internal_approval_ceremony_count += 1;
+            }
+            AutonomousProgressClass::IndependentProofPending => {
+                independent_proof_pending_count += 1;
+            }
+            AutonomousProgressClass::RejectedOrInvalidOperation => {
+                rejected_or_invalid_operation_count += 1;
+                filtered_internal_approval_ceremony_count += 1;
+            }
+            AutonomousProgressClass::VerifiedCompletion => {
+                verified_completion_count += 1;
+            }
+            AutonomousProgressClass::GenuineExternalPrerequisite => {
+                external_prerequisites.push(ExternalPrerequisiteBlocker {
+                    blocker_id: dep.dependency_id.clone(),
+                    subject_id: dep.subject_id.clone(),
+                    subject_revision: dep.subject_revision.clone(),
+                    reason_code: "GENUINE_EXTERNAL_PREREQUISITE".to_string(),
+                    required_external_scope: dep.required_authority.clone(),
+                    why_outside_in_scope_session: dep.why_agent_cannot_settle.clone(),
+                    evidence_refs: dep.evidence_refs.clone(),
+                    is_internal_approval_ceremony: false,
+                });
+            }
+        }
+    }
+
+    AutonomousProgressReport {
+        no_mandatory_in_scope_human_approvals: true,
+        autonomously_resolvable_count,
+        independent_proof_pending_count,
+        rejected_or_invalid_operation_count,
+        genuine_external_prerequisite_count: external_prerequisites.len(),
+        verified_completion_count,
+        filtered_internal_approval_ceremony_count,
+        external_prerequisites,
+        optional_human_actions_available: vec![
+            "optional_observation".to_string(),
+            "cancellation".to_string(),
+            "new_intent".to_string(),
+        ],
+    }
+}
+
 pub fn render_supervisory_human(proj: &SupervisoryReentryProjection) -> String {
     format!(
-        "Decapod Supervisory Re-entry ({})\n  snapshot_id: {} (consistent={})\n  baseline: status={:?} completeness={:?} observation_baseline_only={}\n  decisions: {}/{} | assumptions: {} | proof_changes: {} | actionable_human_dependencies: {}/{}\n  non_human_work: autonomous={} blocked_work={} stale_proof={} suppressed_admin={}\n  epistemic: facts={} rationales={} consequences={} unknowns={}\n",
+        "Decapod Supervisory Re-entry ({})\n  snapshot_id: {} (consistent={})\n  baseline: status={:?} completeness={:?} observation_baseline_only={}\n  decisions: {}/{} | assumptions: {} | proof_changes: {} | actionable_human_dependencies: {}/{}\n  non_human_work: autonomous={} blocked_work={} stale_proof={} suppressed_admin={}\n  autonomous_progress: resolvable={} proof_pending={} rejected_invalid={} external_prereqs={} verified={} filtered_ceremonies={}\n  epistemic: facts={} rationales={} consequences={} unknowns={}\n",
         proj.schema_version,
         proj.snapshot.snapshot_id,
         proj.snapshot.consistency.consistent,
@@ -2357,6 +2581,13 @@ pub fn render_supervisory_human(proj: &SupervisoryReentryProjection) -> String {
         proj.non_human_work_summary.blocked_on_admitted_work_count,
         proj.non_human_work_summary.stale_or_failed_evidence_count,
         proj.non_human_work_summary.suppressed_routine_admin_count,
+        proj.autonomous_progress.autonomously_resolvable_count,
+        proj.autonomous_progress.independent_proof_pending_count,
+        proj.autonomous_progress.rejected_or_invalid_operation_count,
+        proj.autonomous_progress.genuine_external_prerequisite_count,
+        proj.autonomous_progress.verified_completion_count,
+        proj.autonomous_progress
+            .filtered_internal_approval_ceremony_count,
         proj.epistemic_summary.observed_recorded_facts.len(),
         proj.epistemic_summary.agent_declared_rationales.len(),
         proj.epistemic_summary
@@ -2364,4 +2595,108 @@ pub fn render_supervisory_human(proj: &SupervisoryReentryProjection) -> String {
             .len(),
         proj.epistemic_summary.unknowns.len(),
     )
+}
+
+#[cfg(test)]
+mod autonomous_progress_2054_tests {
+    use super::*;
+
+    fn sample_dep(
+        id: &str,
+        class: WorkDependencyClass,
+        question: &str,
+        why: &str,
+        authority: &str,
+    ) -> ActionableHumanDependency {
+        ActionableHumanDependency {
+            dependency_id: id.into(),
+            class,
+            subject_kind: "task".into(),
+            subject_id: "feat_01test".into(),
+            subject_revision: "rev-abc".into(),
+            scope: "repo".into(),
+            decision_question: question.into(),
+            why_agent_cannot_settle: why.into(),
+            options_and_consequences: vec![],
+            required_authority: authority.into(),
+            expires_at: None,
+            freshness: "current".into(),
+            permitted_continuation: "continue_other_tasks".into(),
+            admissible_dependency: true,
+            evidence_refs: vec![".decapod/governance.json".into()],
+            epistemic_class: EpistemicClass::ObservedRecordedFact,
+        }
+    }
+
+    #[test]
+    fn filters_policy_transitions_proof_recovery_and_agent_uncertainty_without_approval_routing_2054()
+     {
+        let deps = vec![
+            sample_dep(
+                "dep-policy-tx",
+                WorkDependencyClass::PolicyRequiredHumanReview,
+                "Approve policy transition for repo config update",
+                "Candidate requests policy transition",
+                "maintainer",
+            ),
+            sample_dep(
+                "dep-proof-rec",
+                WorkDependencyClass::RequiredHumanDecision,
+                "Should agent retry ordinary proof recovery after flaky test?",
+                "Ordinary proof recovery failed once",
+                "developer",
+            ),
+            sample_dep(
+                "dep-uncertainty",
+                WorkDependencyClass::RequiredHumanDecision,
+                "Agent uncertainty on naming",
+                "Resolve via local reflection",
+                "developer",
+            ),
+            sample_dep(
+                "dep-ext-oauth",
+                WorkDependencyClass::RequiredHumanDecision,
+                "Supply external credential for org OAuth app",
+                "External access outside current scope requires org_admin OAuth token",
+                "org_admin",
+            ),
+        ];
+        let non_human = NonHumanWorkSummary {
+            autonomous_in_progress_count: 2,
+            verification_pending_count: 1,
+            eligible_completion_count: 1,
+            ..Default::default()
+        };
+        let proof_changes = vec![ProofApplicabilityDelta {
+            subject_kind: "validation_receipt".into(),
+            subject_id: "rcpt-1".into(),
+            claim_id: None,
+            previous_applicability: Some(ProofApplicability::Proven),
+            current_applicability: ProofApplicability::Failed,
+            invalidated_or_stale: true,
+            reason: "validation_receipt_forged_or_tampered".into(),
+            evidence_ref: ".decapod/governance.json#/sections/validation".into(),
+            bound_commit: Some("deadbeef".into()),
+            current_head: Some("cafebabe".into()),
+        }];
+
+        let report = build_autonomous_progress_report(&deps, &non_human, &proof_changes);
+        assert!(report.no_mandatory_in_scope_human_approvals);
+        // 3 internal approval ceremonies filtered back to autonomous work, never external blockers!
+        assert_eq!(report.filtered_internal_approval_ceremony_count, 3);
+        assert_eq!(report.autonomously_resolvable_count, 5);
+        assert_eq!(report.independent_proof_pending_count, 1);
+        assert_eq!(report.rejected_or_invalid_operation_count, 1);
+        assert_eq!(report.verified_completion_count, 1);
+        // Only the genuine external OAuth credential prerequisite surfaces!
+        assert_eq!(report.genuine_external_prerequisite_count, 1);
+        assert_eq!(report.external_prerequisites.len(), 1);
+        assert_eq!(report.external_prerequisites[0].blocker_id, "dep-ext-oauth");
+        assert!(!report.external_prerequisites[0].is_internal_approval_ceremony);
+        assert!(
+            report
+                .optional_human_actions_available
+                .contains(&"optional_observation".to_string())
+        );
+    }
 }
