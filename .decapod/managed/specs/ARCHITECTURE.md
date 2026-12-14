@@ -396,6 +396,11 @@ source catalog. The catalog supplies applicable obligations and proven exclusion
 The importer authenticates the uniquely named job and its custody upload for
 each applicable job.
 
+## Autonomous Progress vs Genuine External Prerequisites Without Approval Routing (#2054)
+
+- **Five-way controlling progress classification (`src/decapod/core/observability_projections/supervisory.rs`)**: Adds `AutonomousProgressClass` (`AutonomouslyResolvableWork`, `IndependentProofPending`, `RejectedOrInvalidOperation`, `GenuineExternalPrerequisite`, `VerifiedCompletion`), `ExternalPrerequisiteBlocker`, `AutonomousProgressReport`, `classify_candidate_as_autonomous_or_external`, and `build_autonomous_progress_report`, attached via additive `#[serde(default)]` field `SupervisoryReentryProjection.autonomous_progress` and rendered in `render_supervisory_human`.
+- **No mandatory in-scope human approval ceremonies (`#2294`/`#1949` 2026-12-10 correction)**: Sets `no_mandatory_in_scope_human_approvals = true`, routes policy-transition requests, ordinary proof recovery, agent uncertainty, and routine kernel admin noise back to autonomous or kernel-rejected buckets (`filtered_internal_approval_ceremony_count`), emits `ExternalPrerequisiteBlocker` entries (`is_internal_approval_ceremony = false`) strictly for genuine external prerequisites outside current repository/session authority (external credentials, OAuth, forge rulesets, cross-repo access), keeps pending proofs distinct from `verified_completion_count`, and separates optional human controls (`optional_observation`, `cancellation`, `new_intent`) from mandatory approval routing.
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.

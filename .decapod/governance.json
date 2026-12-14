@@ -1383,6 +1383,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections/supervisory.rs"
       ]
+    },
+    {
+      "id": "cp-2054-spec-arch",
+      "summary": "Document five-way autonomous progress and genuine external prerequisite classification in ARCHITECTURE.md (#2054)",
+      "input_digest": "sha256:ee95dbfb6ef75df23273731ed54c3140581ca298a167e6cb1c3e514d9d846cb0",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
