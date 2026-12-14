@@ -1213,6 +1213,328 @@ pub fn run(root: &Path, cli: Cli) -> Result<(), DecapodError> {
     Ok(())
 }
 
+// ============================================================================
+// READ-ONLY PROJECT LIFECYCLE DISCOVERY & HOST GOVERNANCE ENTRY (#2144)
+// ============================================================================
+
+pub const HOST_LIFECYCLE_DISCOVERY_SCHEMA_VERSION: &str = "decapod.host-lifecycle-discovery.v1";
+
+/// Six-state read-only project lifecycle classification for independently
+/// implemented agent hosts (#2144).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum ProjectLifecycleState {
+    UntrustedProject,
+    UninitializedProject,
+    ManagedCompatibleLocal,
+    StaleOrIncompatibleInstallation {
+        observed_release: String,
+        expected_release: String,
+    },
+    ReadOnlyEnvironment,
+    RequiresAuthorizedCloudAccess {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cloud_repo: Option<String>,
+    },
+}
+
+/// Strictly read-only project lifecycle discovery report (#2144).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ProjectLifecycleDiscovery {
+    pub schema_version: String,
+    /// Always `true`: discovery never mutates the repository or creates databases.
+    pub discovery_is_read_only: bool,
+    /// Always `false`: discovery never implies permission to initialize or mutate.
+    pub discovery_grants_mutation_permission: bool,
+    pub state: ProjectLifecycleState,
+    pub is_git_repository: bool,
+    pub has_decapod_config: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_release: Option<String>,
+    pub backend_kind: String,
+    pub recommended_host_action: String,
+}
+
+/// Host entry request evaluated fail-closed against read-only discovery (#2144).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HostGovernanceEntryRequest {
+    pub project_trusted: bool,
+    pub expected_release: String,
+    pub explicit_init_permitted: bool,
+    pub cloud_authorization_present: bool,
+}
+
+/// Fail-closed host governance entry verdict preserving CLI/library parity (#2144).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct HostGovernanceEntryOutcome {
+    pub admitted: bool,
+    pub reason_code: String,
+    pub action: String,
+    pub discovery: ProjectLifecycleDiscovery,
+}
+
+fn read_observed_release_readonly(project_root: &Path) -> Option<String> {
+    // Check `.decapod/managed/.manifest.json` first, then `AGENTS.md` release header.
+    let manifest_path = project_root.join(".decapod/managed/.manifest.json");
+    if let Ok(raw) = std::fs::read_to_string(&manifest_path)
+        && let Ok(val) = serde_json::from_str::<Value>(&raw)
+        && let Some(rel) = val
+            .get("decapod_release")
+            .or_else(|| val.get("release"))
+            .or_else(|| val.get("version"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+    {
+        return Some(rel.to_string());
+    }
+    let agents_path = project_root.join("AGENTS.md");
+    if let Ok(raw) = std::fs::read_to_string(&agents_path) {
+        for line in raw.lines().take(8) {
+            if let Some(rest) = line.trim().strip_prefix("<!-- decapod-release:")
+                && let Some(ver) = rest.strip_suffix("-->")
+            {
+                let v = ver.trim();
+                if !v.is_empty() {
+                    return Some(v.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+fn path_is_read_only_dir(path: &Path) -> bool {
+    std::fs::metadata(path)
+        .map(|m| m.permissions().readonly())
+        .unwrap_or(false)
+}
+
+/// Inspect a project directory strictly read-only to classify its Decapod governance
+/// lifecycle state without creating files, directories, or SQLite stores (#2144).
+pub fn discover_project_lifecycle_state(
+    project_root: &Path,
+    expected_release: &str,
+    project_trusted: bool,
+) -> ProjectLifecycleDiscovery {
+    let expected = expected_release.trim().to_string();
+    let is_git_repository = project_root.join(".git").exists();
+
+    if !project_trusted {
+        return ProjectLifecycleDiscovery {
+            schema_version: HOST_LIFECYCLE_DISCOVERY_SCHEMA_VERSION.to_string(),
+            discovery_is_read_only: true,
+            discovery_grants_mutation_permission: false,
+            state: ProjectLifecycleState::UntrustedProject,
+            is_git_repository,
+            has_decapod_config: false,
+            observed_release: None,
+            backend_kind: "none".to_string(),
+            recommended_host_action:
+                "Refuse automatic initialization or governance entry until the user trusts this project."
+                    .to_string(),
+        };
+    }
+
+    let config_path = project_root.join(".decapod/config.toml");
+    let has_decapod_config = config_path.is_file();
+    let observed_release = read_observed_release_readonly(project_root);
+
+    let decapod_dir = project_root.join(".decapod");
+    if path_is_read_only_dir(project_root)
+        || (decapod_dir.exists() && path_is_read_only_dir(&decapod_dir))
+    {
+        return ProjectLifecycleDiscovery {
+            schema_version: HOST_LIFECYCLE_DISCOVERY_SCHEMA_VERSION.to_string(),
+            discovery_is_read_only: true,
+            discovery_grants_mutation_permission: false,
+            state: ProjectLifecycleState::ReadOnlyEnvironment,
+            is_git_repository,
+            has_decapod_config,
+            observed_release,
+            backend_kind: if has_decapod_config {
+                "unknown".to_string()
+            } else {
+                "none".to_string()
+            },
+            recommended_host_action:
+                "Environment is read-only; allow read-only inspection only and refuse initialization/mutations."
+                    .to_string(),
+        };
+    }
+
+    if !has_decapod_config {
+        return ProjectLifecycleDiscovery {
+            schema_version: HOST_LIFECYCLE_DISCOVERY_SCHEMA_VERSION.to_string(),
+            discovery_is_read_only: true,
+            discovery_grants_mutation_permission: false,
+            state: ProjectLifecycleState::UninitializedProject,
+            is_git_repository,
+            has_decapod_config: false,
+            observed_release,
+            backend_kind: "none".to_string(),
+            recommended_host_action:
+                "Project is uninitialized; request explicit initialization permission before running `decapod init`."
+                    .to_string(),
+        };
+    }
+
+    // Parse config read-only to detect Cloud vs Local backend without opening SQLite.
+    let mut is_cloud = false;
+    let mut cloud_repo: Option<String> = None;
+    if let Ok(raw_cfg) = std::fs::read_to_string(&config_path)
+        && let Ok(parsed) = raw_cfg.parse::<toml::Value>()
+    {
+        let backend_val = parsed
+            .get("storage")
+            .and_then(|s| s.get("backend"))
+            .or_else(|| parsed.get("backend").and_then(|b| b.get("mode")))
+            .or_else(|| parsed.get("cloud").and_then(|c| c.get("mode")))
+            .and_then(toml::Value::as_str)
+            .map(|s| s.trim().to_ascii_lowercase());
+        let cloud_enabled = parsed
+            .get("cloud")
+            .and_then(|c| c.get("enabled"))
+            .and_then(toml::Value::as_bool)
+            .unwrap_or(false);
+        if backend_val.as_deref() == Some("cloud") || cloud_enabled {
+            is_cloud = true;
+            cloud_repo = parsed
+                .get("cloud")
+                .and_then(|c| c.get("repository").or_else(|| c.get("project_id")))
+                .and_then(toml::Value::as_str)
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty());
+        }
+    }
+
+    if is_cloud {
+        return ProjectLifecycleDiscovery {
+            schema_version: HOST_LIFECYCLE_DISCOVERY_SCHEMA_VERSION.to_string(),
+            discovery_is_read_only: true,
+            discovery_grants_mutation_permission: false,
+            state: ProjectLifecycleState::RequiresAuthorizedCloudAccess { cloud_repo },
+            is_git_repository,
+            has_decapod_config: true,
+            observed_release,
+            backend_kind: "cloud".to_string(),
+            recommended_host_action:
+                "Repository requires existing authorized Cloud access; never fall back to silent local SQLite."
+                    .to_string(),
+        };
+    }
+
+    if !expected.is_empty()
+        && let Some(obs) = observed_release.as_deref()
+        && obs != expected
+    {
+        return ProjectLifecycleDiscovery {
+            schema_version: HOST_LIFECYCLE_DISCOVERY_SCHEMA_VERSION.to_string(),
+            discovery_is_read_only: true,
+            discovery_grants_mutation_permission: false,
+            state: ProjectLifecycleState::StaleOrIncompatibleInstallation {
+                observed_release: obs.to_string(),
+                expected_release: expected,
+            },
+            is_git_repository,
+            has_decapod_config: true,
+            observed_release,
+            backend_kind: "local".to_string(),
+            recommended_host_action:
+                "Repository release differs from pinned host kernel; reconcile or upgrade through governed session/entrypoints."
+                    .to_string(),
+        };
+    }
+
+    ProjectLifecycleDiscovery {
+        schema_version: HOST_LIFECYCLE_DISCOVERY_SCHEMA_VERSION.to_string(),
+        discovery_is_read_only: true,
+        discovery_grants_mutation_permission: false,
+        state: ProjectLifecycleState::ManagedCompatibleLocal,
+        is_git_repository,
+        has_decapod_config: true,
+        observed_release,
+        backend_kind: "local".to_string(),
+        recommended_host_action:
+            "Enter existing managed local repository via `decapod session acquire` and `decapod rpc --op agent.init`."
+                .to_string(),
+    }
+}
+
+/// Evaluate whether an embedding host may enter or initialize governance for `project_root` (#2144).
+pub fn evaluate_host_governance_entry(
+    project_root: &Path,
+    request: &HostGovernanceEntryRequest,
+) -> HostGovernanceEntryOutcome {
+    let discovery = discover_project_lifecycle_state(
+        project_root,
+        &request.expected_release,
+        request.project_trusted,
+    );
+    match &discovery.state {
+        ProjectLifecycleState::UntrustedProject => HostGovernanceEntryOutcome {
+            admitted: false,
+            reason_code: "HOST_LIFECYCLE_UNTRUSTED_PROJECT".to_string(),
+            action: "refused".to_string(),
+            discovery,
+        },
+        ProjectLifecycleState::ReadOnlyEnvironment => HostGovernanceEntryOutcome {
+            admitted: false,
+            reason_code: "HOST_LIFECYCLE_READ_ONLY_ENV".to_string(),
+            action: "refused".to_string(),
+            discovery,
+        },
+        ProjectLifecycleState::StaleOrIncompatibleInstallation { .. } => {
+            HostGovernanceEntryOutcome {
+                admitted: false,
+                reason_code: "HOST_LIFECYCLE_INCOMPATIBLE_RELEASE".to_string(),
+                action: "refused".to_string(),
+                discovery,
+            }
+        }
+        ProjectLifecycleState::RequiresAuthorizedCloudAccess { .. } => {
+            if request.cloud_authorization_present {
+                HostGovernanceEntryOutcome {
+                    admitted: true,
+                    reason_code: "HOST_LIFECYCLE_CLOUD_ADMITTED".to_string(),
+                    action: "enter_existing_cloud".to_string(),
+                    discovery,
+                }
+            } else {
+                HostGovernanceEntryOutcome {
+                    admitted: false,
+                    reason_code: "HOST_LIFECYCLE_CLOUD_AUTH_REQUIRED".to_string(),
+                    action: "refused".to_string(),
+                    discovery,
+                }
+            }
+        }
+        ProjectLifecycleState::UninitializedProject => {
+            if request.explicit_init_permitted {
+                HostGovernanceEntryOutcome {
+                    admitted: true,
+                    reason_code: "HOST_LIFECYCLE_INIT_PERMITTED".to_string(),
+                    action: "init_required_and_permitted".to_string(),
+                    discovery,
+                }
+            } else {
+                HostGovernanceEntryOutcome {
+                    admitted: false,
+                    reason_code: "HOST_LIFECYCLE_INIT_PERMISSION_REQUIRED".to_string(),
+                    action: "refused".to_string(),
+                    discovery,
+                }
+            }
+        }
+        ProjectLifecycleState::ManagedCompatibleLocal => HostGovernanceEntryOutcome {
+            admitted: true,
+            reason_code: "HOST_LIFECYCLE_LOCAL_ADMITTED".to_string(),
+            action: "enter_existing".to_string(),
+            discovery,
+        },
+    }
+}
+
 #[cfg(test)]
 #[path = "../../../../tests/unit/core/native_boundary_tests.rs"]
 mod tests;
