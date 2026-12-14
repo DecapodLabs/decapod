@@ -396,6 +396,11 @@ source catalog. The catalog supplies applicable obligations and proven exclusion
 The importer authenticates the uniquely named job and its custody upload for
 each applicable job.
 
+## Read-Only Host Project Lifecycle Discovery & Governance Entry (#2144)
+
+- **Six-state read-only discovery (`src/decapod/core/interop/native_boundary.rs`, `tests/unit/core/native_boundary_tests.rs`)**: Introduces `ProjectLifecycleState` (`UntrustedProject`, `UninitializedProject`, `ManagedCompatibleLocal`, `StaleOrIncompatibleInstallation`, `ReadOnlyEnvironment`, `RequiresAuthorizedCloudAccess`), `ProjectLifecycleDiscovery` (`decapod.host-lifecycle-discovery.v1`), `HostGovernanceEntryRequest`, `HostGovernanceEntryOutcome`, `discover_project_lifecycle_state`, and `evaluate_host_governance_entry`.
+- **Fail-closed host entry invariants**: Discovery always sets `discovery_is_read_only = true` and `discovery_grants_mutation_permission = false` without creating directories, files, or SQLite stores; untrusted projects fail closed before reading repository config; uninitialized repositories require explicit `explicit_init_permitted`; stale/incompatible installations and read-only environments refuse automatic mutation; and Cloud-configured repositories require `cloud_authorization_present` without falling back to silent local SQLite.
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.

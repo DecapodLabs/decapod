@@ -1391,6 +1391,14 @@
       "proof_refs": [
         "tests/unit/core/native_boundary_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2144-spec-arch",
+      "summary": "Document six-state read-only host project lifecycle discovery and fail-closed entry in ARCHITECTURE.md (#2144)",
+      "input_digest": "sha256:25f2a69bc6d5a3b8b8949b03e7957963b301369b4ebba4ca80aab89b29647537",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
