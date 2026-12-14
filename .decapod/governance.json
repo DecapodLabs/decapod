@@ -1407,6 +1407,14 @@
       "proof_refs": [
         "src/decapod/core/observability_projections.rs"
       ]
+    },
+    {
+      "id": "cp-2394-evidence-ref-wire",
+      "summary": "Extend observe.evidence_ref query and projection with optional read-only source_trace / source_provenance (#2394)",
+      "input_digest": "sha256:d178c18672b59fc0f189b78907bfb76840a92521fb67b6acb0ef72ff72b8e14f",
+      "proof_refs": [
+        "src/decapod/core/observability_projections/evidence_ref.rs"
+      ]
     }
   ],
   "intents": {
