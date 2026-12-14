@@ -1511,6 +1511,14 @@
       "proof_refs": [
         "tests/cloud_dpop_e2e_1878.rs"
       ]
+    },
+    {
+      "id": "cp-2393-test-cloud-managed",
+      "summary": "test(cloud): assert canonical Darkmatter enrollment URLs in cloud_managed_scenarios (#2393)",
+      "input_digest": "sha256:c66b83d1043c32bf3f4227e2aeba56ce70a7e2d17cf468b91e820f51653c3f39",
+      "proof_refs": [
+        "tests/common/cloud_managed_scenarios.rs"
+      ]
     }
   ],
   "intents": {
