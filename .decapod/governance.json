@@ -1431,6 +1431,14 @@
       "proof_refs": [
         "src/decapod/cli.rs"
       ]
+    },
+    {
+      "id": "cp-2394-lib-cli-wire",
+      "summary": "Wire --source-commit / --source-path flags into ObserveCommand::EvidenceRef handler in lib.rs (#2394)",
+      "input_digest": "sha256:7f90d4f4d9a34d3bedc6b7901cb542af100926bcae8a9b3694ed5610ad53b6cd",
+      "proof_refs": [
+        "src/decapod/lib.rs"
+      ]
     }
   ],
   "intents": {
