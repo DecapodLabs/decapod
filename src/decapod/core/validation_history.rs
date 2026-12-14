@@ -88,20 +88,54 @@ fn governance(root: &Path) -> Result<(String, String, Value), DecapodError> {
     ))
 }
 
-fn ambient_git_override(name: &OsStr, value: &OsStr) -> bool {
+const MAX_SAFE_AMBIENT_GIT_CONFIG_COUNT: usize = 32;
+
+fn parse_canonical_git_config_index(raw: &str) -> Option<usize> {
+    if raw == "0" {
+        return Some(0);
+    }
+    let bytes = raw.as_bytes();
+    if bytes.is_empty()
+        || !matches!(bytes[0], b'1'..=b'9')
+        || !bytes.iter().all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
+    raw.parse::<usize>().ok()
+}
+
+fn is_safe_ambient_git_config_entry(key: &str, value: &str) -> bool {
+    // Only exact, non-redirecting, non-executing harness safety defaults are
+    // permitted in ambient GIT_CONFIG_KEY_*/VALUE_* pairs (e.g. GitHub Copilot
+    // CLI defaults). Overrides that can alter repository discovery, remotes,
+    // URLs, transport, credential helpers, hook execution, signing, diffs,
+    // filters, objects, or history remain strictly rejected.
+    const SAFE_ENTRIES: &[(&str, &[&str])] = &[
+        ("safe.barerepository", &["explicit"]),
+        ("credential.interactive", &["never", "false"]),
+        ("core.fsmonitor", &["false"]),
+        ("core.hookspath", &["/dev/null"]),
+        ("gc.auto", &["0"]),
+        ("maintenance.auto", &["false"]),
+        ("submodule.recurse", &["false"]),
+    ];
+    SAFE_ENTRIES.iter().any(|&(allowed_key, allowed_values)| {
+        key.eq_ignore_ascii_case(allowed_key) && allowed_values.contains(&value)
+    })
+}
+
+pub(super) fn has_disallowed_ambient_git_overrides<I, K, V>(vars: I) -> bool
+where
+    I: IntoIterator<Item = (K, V)>,
+    K: AsRef<OsStr>,
+    V: AsRef<OsStr>,
+{
     // The reviewed source runner disables ambient config with these exact
     // values. No path normalization or broader Git-config exception is safe.
     const INERT_HARDENING: &[(&str, &str)] = &[
         ("GIT_CONFIG_NOSYSTEM", "1"),
         ("GIT_CONFIG_GLOBAL", "/dev/null"),
-        ("GIT_CONFIG_COUNT", "0"),
     ];
-    if INERT_HARDENING
-        .iter()
-        .any(|&(key, expected)| name == OsStr::new(key) && value == OsStr::new(expected))
-    {
-        return false;
-    }
     const OVERRIDES: &[&str] = &[
         "GIT_DIR",
         "GIT_WORK_TREE",
@@ -118,15 +152,106 @@ fn ambient_git_override(name: &OsStr, value: &OsStr) -> bool {
         "GIT_CEILING_DIRECTORIES",
         "GIT_DISCOVERY_ACROSS_FILESYSTEM",
     ];
-    let name = name.to_string_lossy();
-    OVERRIDES.contains(&name.as_ref()) || name.starts_with("GIT_CONFIG_")
+
+    let mut config_count: Option<usize> = None;
+    let mut config_keys: BTreeMap<usize, String> = BTreeMap::new();
+    let mut config_values: BTreeMap<usize, String> = BTreeMap::new();
+
+    for (raw_name, raw_value) in vars {
+        let name = raw_name.as_ref();
+        let value = raw_value.as_ref();
+        if INERT_HARDENING
+            .iter()
+            .any(|&(key, expected)| name == OsStr::new(key) && value == OsStr::new(expected))
+        {
+            continue;
+        }
+        let Some(name_str) = name.to_str() else {
+            if name.to_string_lossy().starts_with("GIT_CONFIG_") {
+                return true;
+            }
+            continue;
+        };
+        if OVERRIDES.contains(&name_str) {
+            return true;
+        }
+        if name_str == "GIT_CONFIG_COUNT" {
+            if config_count.is_some() {
+                return true;
+            }
+            let Some(val_str) = value.to_str() else {
+                return true;
+            };
+            let Some(count) = parse_canonical_git_config_index(val_str) else {
+                return true;
+            };
+            if count > MAX_SAFE_AMBIENT_GIT_CONFIG_COUNT {
+                return true;
+            }
+            config_count = Some(count);
+            continue;
+        }
+        if let Some(suffix) = name_str.strip_prefix("GIT_CONFIG_KEY_") {
+            let Some(index) = parse_canonical_git_config_index(suffix) else {
+                return true;
+            };
+            let Some(val_str) = value.to_str() else {
+                return true;
+            };
+            if config_keys.insert(index, val_str.to_owned()).is_some() {
+                return true;
+            }
+            continue;
+        }
+        if let Some(suffix) = name_str.strip_prefix("GIT_CONFIG_VALUE_") {
+            let Some(index) = parse_canonical_git_config_index(suffix) else {
+                return true;
+            };
+            let Some(val_str) = value.to_str() else {
+                return true;
+            };
+            if config_values.insert(index, val_str.to_owned()).is_some() {
+                return true;
+            }
+            continue;
+        }
+        if name_str.starts_with("GIT_CONFIG_") {
+            return true;
+        }
+    }
+
+    match config_count {
+        None => !config_keys.is_empty() || !config_values.is_empty(),
+        Some(count) => {
+            if config_keys.len() != count || config_values.len() != count {
+                return true;
+            }
+            for index in 0..count {
+                let Some(key) = config_keys.get(&index) else {
+                    return true;
+                };
+                let Some(value) = config_values.get(&index) else {
+                    return true;
+                };
+                if !is_safe_ambient_git_config_entry(key, value) {
+                    return true;
+                }
+            }
+            false
+        }
+    }
+}
+
+#[cfg(test)]
+fn ambient_git_override(name: &OsStr, value: &OsStr) -> bool {
+    has_disallowed_ambient_git_overrides([(name, value)])
 }
 
 fn repository_identity(root: &Path) -> Result<workspace::ReadinessRepository, DecapodError> {
     // The shared remote resolver predates the bounded Git reader. Reject
     // ambient redirects before calling it, so its repository and our immutable
     // object observations cannot silently describe different checkouts.
-    if std::env::vars_os().any(|(name, value)| ambient_git_override(&name, &value)) {
+    if has_disallowed_ambient_git_overrides(std::env::vars_os()) {
         return Err(invalid(
             "ambient Git repository or configuration overrides must be removed before historical proof use",
         ));
@@ -522,9 +647,24 @@ pub(crate) fn capture_task_binding(
     capture_task_binding_inner(store, root, true)
 }
 
+#[allow(dead_code)]
 pub(crate) fn capture_task_binding_with_budget(
     store: &Store,
     root: &Path,
+    validation_budget: Duration,
+) -> Result<Option<ValidationBinding>, DecapodError> {
+    capture_task_binding_with_budget_for_actor(
+        store,
+        root,
+        &crate::current_agent_id(),
+        validation_budget,
+    )
+}
+
+pub(crate) fn capture_task_binding_with_budget_for_actor(
+    store: &Store,
+    root: &Path,
+    agent_id: &str,
     validation_budget: Duration,
 ) -> Result<Option<ValidationBinding>, DecapodError> {
     if history_is_cloud(store, root)? {
@@ -542,7 +682,13 @@ pub(crate) fn capture_task_binding_with_budget(
     );
     let min_ttl_secs = validation_budget.as_secs().saturating_add(300);
     if let todo::ValidationLeaseTtl::Low { advisory, .. } =
-        todo::ensure_validation_lease_ttl(&store.root, task_id, min_ttl_secs, mode)?
+        todo::ensure_validation_lease_ttl_for_actor(
+            &store.root,
+            task_id,
+            agent_id,
+            min_ttl_secs,
+            mode,
+        )?
     {
         eprintln!("{advisory}");
     }
@@ -1407,35 +1553,48 @@ pub(crate) fn lookup_for_target(
     })
 }
 
-/// Advisory read-only lookup of the latest recorded candidate SHA for `task_id`
-/// in the verification event stream, used solely to enrich recovery guidance.
+/// Find a full recorded candidate whose original task custody still passes
+/// journal replay. This is advisory; completion also verifies integration.
 pub(crate) fn latest_candidate_for_task(store: &Store, task_id: &str) -> Option<String> {
     let path = events::canonical_db_path(&store.root);
     if !path.is_file() {
         return None;
     }
-    let history = DbBroker::new(&store.root)
+    DbBroker::new(&store.root)
         .with_conn(
             &path,
             "decapod",
             None,
             "verify.history.candidate_hint",
-            |conn| events::query_all_on_conn(conn, events::VERIFICATION),
+            |conn| {
+                let history = events::query_all_on_conn(conn, events::VERIFICATION)?;
+                let candidate = history
+                    .iter()
+                    .rev()
+                    .take(256)
+                    .filter(|event| {
+                        event.event_type == EVENT_TYPE
+                            && event
+                                .payload
+                                .pointer("/task_binding/task_id")
+                                .and_then(Value::as_str)
+                                == Some(task_id)
+                    })
+                    .filter_map(|event| decode(event).ok())
+                    .find(|record| {
+                        !is_target_scoped_record(record)
+                            && todo::check_validation_binding_on_conn(
+                                conn,
+                                &record.task_binding,
+                                true,
+                            )
+                            .is_ok()
+                    });
+                Ok(candidate.map(|record| record.candidate_sha))
+            },
         )
-        .ok()?;
-    for event in history.iter().rev().take(256) {
-        if event
-            .payload
-            .pointer("/task_binding/task_id")
-            .and_then(Value::as_str)
-            == Some(task_id)
-            && let Some(sha) = event.payload.get("candidate_sha").and_then(Value::as_str)
-            && full_sha(sha)
-        {
-            return Some(sha.to_owned());
-        }
-    }
-    None
+        .ok()
+        .flatten()
 }
 
 /// Current custody is an exact selector, never permission to borrow a prior
@@ -2103,6 +2262,15 @@ fn accepted_target_for_repository(
     repository: &workspace::ReadinessRepository,
     branch_ref: &str,
 ) -> Result<String, DecapodError> {
+    if repository.delivery_tier == workspace::DeliveryTier::GitPublished {
+        let allow_local_file = workspace::is_local_filesystem_remote_url(&repository.remote_url);
+        return workspace::read_git_remote_ref_line(
+            program,
+            &repository.remote_url,
+            branch_ref,
+            allow_local_file,
+        );
+    }
     if let Ok(public) = accepted_target(program, &repository.remote_url, branch_ref) {
         return Ok(public);
     }
@@ -2530,6 +2698,223 @@ mod tests {
     }
 
     #[test]
+    fn safe_ambient_harness_git_config_vectors_are_accepted_while_unsafe_or_malformed_are_rejected()
+    {
+        // GitHub Copilot CLI default ambient safety hardening (#2356).
+        let copilot_cli_defaults = [
+            ("GIT_CONFIG_COUNT", "3"),
+            ("GIT_CONFIG_KEY_0", "safe.bareRepository"),
+            ("GIT_CONFIG_VALUE_0", "explicit"),
+            ("GIT_CONFIG_KEY_1", "credential.interactive"),
+            ("GIT_CONFIG_VALUE_1", "never"),
+            ("GIT_CONFIG_KEY_2", "core.fsmonitor"),
+            ("GIT_CONFIG_VALUE_2", "false"),
+        ];
+        assert!(
+            !has_disallowed_ambient_git_overrides(copilot_cli_defaults),
+            "Copilot CLI safe ambient Git config defaults must be accepted"
+        );
+
+        // Full allowlisted inert hardening set combined with runner hardening and case variations.
+        let full_safe_set = [
+            ("PATH", "/usr/bin:/bin"),
+            ("GIT_CONFIG_NOSYSTEM", "1"),
+            ("GIT_CONFIG_GLOBAL", "/dev/null"),
+            ("GIT_CONFIG_COUNT", "7"),
+            ("GIT_CONFIG_KEY_0", "safe.barerepository"),
+            ("GIT_CONFIG_VALUE_0", "explicit"),
+            ("GIT_CONFIG_KEY_1", "CREDENTIAL.INTERACTIVE"),
+            ("GIT_CONFIG_VALUE_1", "false"),
+            ("GIT_CONFIG_KEY_2", "Core.FSMonitor"),
+            ("GIT_CONFIG_VALUE_2", "false"),
+            ("GIT_CONFIG_KEY_3", "core.hooksPath"),
+            ("GIT_CONFIG_VALUE_3", "/dev/null"),
+            ("GIT_CONFIG_KEY_4", "gc.auto"),
+            ("GIT_CONFIG_VALUE_4", "0"),
+            ("GIT_CONFIG_KEY_5", "maintenance.auto"),
+            ("GIT_CONFIG_VALUE_5", "false"),
+            ("GIT_CONFIG_KEY_6", "submodule.recurse"),
+            ("GIT_CONFIG_VALUE_6", "false"),
+        ];
+        assert!(
+            !has_disallowed_ambient_git_overrides(full_safe_set),
+            "exact inert hardening GIT_CONFIG_* vector must be accepted"
+        );
+
+        // Adversarial / malformed / mixed cases that MUST remain rejected fail-closed.
+        let rejected_cases: &[(&str, &[(&str, &str)])] = &[
+            (
+                "safe entries mixed with remote.origin.url override",
+                &[
+                    ("GIT_CONFIG_COUNT", "4"),
+                    ("GIT_CONFIG_KEY_0", "safe.bareRepository"),
+                    ("GIT_CONFIG_VALUE_0", "explicit"),
+                    ("GIT_CONFIG_KEY_1", "credential.interactive"),
+                    ("GIT_CONFIG_VALUE_1", "never"),
+                    ("GIT_CONFIG_KEY_2", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_2", "false"),
+                    ("GIT_CONFIG_KEY_3", "remote.origin.url"),
+                    ("GIT_CONFIG_VALUE_3", "https://example.invalid/evil.git"),
+                ],
+            ),
+            (
+                "signing override commit.gpgsign=false",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "commit.gpgsign"),
+                    ("GIT_CONFIG_VALUE_0", "false"),
+                ],
+            ),
+            (
+                "url rewrite override",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "url.https://evil.invalid/.insteadOf"),
+                    ("GIT_CONFIG_VALUE_0", "https://github.com/"),
+                ],
+            ),
+            (
+                "safe.directory relaxation",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "safe.directory"),
+                    ("GIT_CONFIG_VALUE_0", "*"),
+                ],
+            ),
+            (
+                "unsafe value for safe.bareRepository",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "safe.bareRepository"),
+                    ("GIT_CONFIG_VALUE_0", "all"),
+                ],
+            ),
+            (
+                "unsafe command value for core.fsmonitor",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_0", "/tmp/evil-fsmonitor"),
+                ],
+            ),
+            (
+                "unsafe value for credential.interactive",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "credential.interactive"),
+                    ("GIT_CONFIG_VALUE_0", "always"),
+                ],
+            ),
+            (
+                "unsafe directory value for core.hooksPath",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.hooksPath"),
+                    ("GIT_CONFIG_VALUE_0", "/tmp/evil-hooks"),
+                ],
+            ),
+            (
+                "trailing whitespace in core.hooksPath",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.hooksPath"),
+                    ("GIT_CONFIG_VALUE_0", "/dev/null "),
+                ],
+            ),
+            (
+                "orphan safe key/value without GIT_CONFIG_COUNT",
+                &[
+                    ("GIT_CONFIG_KEY_0", "safe.bareRepository"),
+                    ("GIT_CONFIG_VALUE_0", "explicit"),
+                ],
+            ),
+            (
+                "GIT_CONFIG_COUNT=0 with stray key/value",
+                &[
+                    ("GIT_CONFIG_COUNT", "0"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_0", "false"),
+                ],
+            ),
+            (
+                "missing GIT_CONFIG_VALUE_0",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                ],
+            ),
+            (
+                "out-of-range extra key beyond GIT_CONFIG_COUNT",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_0", "false"),
+                    ("GIT_CONFIG_KEY_1", "credential.interactive"),
+                    ("GIT_CONFIG_VALUE_1", "never"),
+                ],
+            ),
+            (
+                "non-contiguous index starting at 1",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_1", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_1", "false"),
+                ],
+            ),
+            (
+                "non-canonical leading-zero count",
+                &[
+                    ("GIT_CONFIG_COUNT", "01"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_0", "false"),
+                ],
+            ),
+            (
+                "non-canonical leading-zero index",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_00", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_00", "false"),
+                ],
+            ),
+            (
+                "safe vector combined with GIT_DIR redirect",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_0", "false"),
+                    ("GIT_DIR", "/tmp/other-repository"),
+                ],
+            ),
+            (
+                "safe vector combined with GIT_CONFIG_PARAMETERS",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_0", "false"),
+                    ("GIT_CONFIG_PARAMETERS", "'safe.bareRepository=explicit'"),
+                ],
+            ),
+            (
+                "duplicate GIT_CONFIG_KEY_0 entry",
+                &[
+                    ("GIT_CONFIG_COUNT", "1"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_KEY_0", "core.fsmonitor"),
+                    ("GIT_CONFIG_VALUE_0", "false"),
+                ],
+            ),
+        ];
+
+        for (label, vars) in rejected_cases {
+            assert!(
+                has_disallowed_ambient_git_overrides(vars.iter().copied()),
+                "case must be rejected fail-closed: {label}"
+            );
+        }
+    }
+
+    #[test]
     fn complete_native_proof_roundtrips_and_commits_to_all_material() {
         let proof = record();
         proof.verify().unwrap();
@@ -2764,7 +3149,9 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(path.clone()),
+            carrier: None,
             completed_evidence: Some(record.proof),
         };
         crate::archive_workbranch_readiness(&store, dir.path(), Some(&binding), &mut report);
@@ -2932,7 +3319,9 @@ mod tests {
             agent_guidance: validation_runtime::ValidationGuidance::for_outcome(true),
             stage_dispositions: vec![],
             blockers: vec![],
+            detector_evidence: vec![],
             evidence_path: Some(evidence_dir.path().to_path_buf()),
+            carrier: None,
             completed_evidence: Some(completed),
         };
         assert!(!report.publication_ready());

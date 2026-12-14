@@ -453,7 +453,11 @@ with `decapod govern trajectory reconcile-scope [--task-id <id>] [--run-id <id>]
 which requires the prior journal to be archived in Git (`SCOPE_RECONCILIATION_ARCHIVE_REQUIRED`),
 rejects ambiguous task or scope matches (`SCOPE_RECONCILIATION_AMBIGUOUS`), preserves
 original intent, custody events, checks, and checkpoints, resets plan approval to `DRAFT`,
-and is idempotent once canonical."#
+and is idempotent once canonical.
+
+- `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`: Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034). Defaults to dry-run unless `--apply` is specified. Verifies merge ancestry/patch-equivalence or authenticated PR merge evidence, Cloud custody resolution (fail-closed when unresolved/offline), directory identity `(dev, ino, birth/xattr)` under flock, and full uniqueness preservation (dirty state, hidden index flags `ls-files -v`, submodules, stashes, extra local refs/tags, reflog-only unique commits, ignored non-reproducible assets). `--force` never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work.
+- `decapod workspace storage [--json]`: Reports physical byte accounting (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, never following symlinks), apparent vs physical vs shared/COW bytes, storage amplification ratio, and #2035 category attribution (`git_packs`, `tracked_checkout`, `reproducible_build_outputs`, `ignored_nonreproducible`, `model_assets`, `evidence`, `decapod_state`, `shared_caches`, `container_runtime`).
+- RPC ops `workspace.gc` and `workspace.storage` expose the same contracts structurally."#
 }
 
 pub fn readiness_config_contract() -> &'static str {
@@ -785,6 +789,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
         writeln!(file, "\n{}", todo_handoff_contract().trim_end())?;
         writeln!(file, "\n{}", claim_scope_contract().trim_end())?;
         writeln!(file, "\n{}", legacy_todo_recovery_contract().trim_end())?;
+        writeln!(file, "\n{}", action_security_command_contract().trim_end())?;
     }
 
     if update_schema {
@@ -809,6 +814,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
             "\n{}",
             legacy_todo_recovery_config_contract().trim_end()
         )?;
+        writeln!(file, "\n{}", security_config_contract().trim_end())?;
     }
 
     Ok(())
@@ -826,7 +832,8 @@ fn db_maintenance_command_contract() -> &'static str {
 fn cloud_admin_command_contract() -> &'static str {
     r#"### Decapod Cloud Onboarding & Administration (`decapod cloud ...` / `cloud.*` RPC)
 
-- **Control-plane surface:** `decapod cloud {orgs,members,invites,identity,billing,admins,recovery,policies,upgrades}` plus `decapod cloud project enroll` and matching JSON RPC ops (`cloud.orgs`, `cloud.members`, `cloud.invites`, `cloud.identity`, `cloud.billing`, `cloud.enroll`, `cloud.admins`, `cloud.recovery`, `cloud.policies`, `cloud.upgrades`) route through Dactyl's `AccountOperation::{Register, Status, Manage, Portal, RepositoryEnroll, ResourceLimits, OrgAdmins, OrgRecovery, PolicyTemplates, OrgUpgrades}`. Operational data stays in the selected Cloud service.
+- **Control-plane surface:** `decapod cloud {orgs,members,invites,identity,billing,admins,recovery,policies,upgrades}` plus `decapod cloud project enroll`, `decapod cloud projection {publish,status,recover,readback}` (`#2405`), and matching JSON RPC ops (`cloud.orgs`, `cloud.members`, `cloud.invites`, `cloud.identity`, `cloud.billing`, `cloud.enroll`, `cloud.admins`, `cloud.recovery`, `cloud.policies`, `cloud.upgrades`, `cloud.projection.{publish,status,recover,readback}`) route through Dactyl's authenticated transport. Operational data stays in the selected Cloud service.
+- **Revision-bound observation publication (#2405):** Repositories opting in via `[repo.observation_publication]` under `backend = "cloud"` publish opaque, bounded (`<= 256 KiB` per unit) schema-versioned observations via `decapod cloud projection publish --stdin|--file|--rev` (with `--dry-run`, `--operation-id`, `--scope`), inspect durable revision-bound obligation status via `decapod cloud projection status`, chronologically recover pending/failed/unknown obligations via `decapod cloud projection recover`, and perform independent readback via `decapod cloud projection readback`. Explicit `backend = "local"` repositories refuse hosted observation publication with zero network egress (`OBSERVATION_LOCAL_BACKEND_DENIED`); Cloud mode never silently falls back to local SQLite and never fabricates verified readback when a service readback RPC is unsupported (`readback_status = unsupported_by_service`). Workspace retirement (`workspace gc`) preserves unique unrecovered observation evidence if the merged commit is not yet published or present in accepted Git history.
 - **Repository contributor access:** A Cloud-configured checkout uses its Git remote for repository routing. Dactyl forwards the contributor authentication purpose. Propodus verifies the GitHub identity and activates the existing repository grant. The agent resumes the originating action after authorization.
 - **DPoP device gateway & container signer:** Operational cloud reads/writes/control RPCs auto-enroll Ed25519 device keys, retry `use_dpop_nonce` challenges, cache repository-scoped `dpc_at_`/`dpc_rt_` sidecar sessions, and route through `/functions/v1/decapod-onboarding/cloud-{query,batch,control}` with RFC 9449 DPoP proofs (or host container signer Unix socket), while human-bearer admin operations remain strictly bearer-authenticated without DPoP downgrade.
 - **Orthogonal roles & zero-seat invites (#215):** `orgs` and `admins` explicitly surface `admin` vs `paid_repo_seat_assigned` and `paid_repo_count`; `invites create` / `accept` state explicitly that workspace membership grants zero paid repository seats until an admin assigns a seat via `cloud members assign`.
@@ -867,7 +874,33 @@ fn backend_selection_config_contract() -> &'static str {
 }
 
 fn shared_claim_config_contract() -> &'static str {
-    r#"## Invalid configuration and repair (#1771)
+    r#"## Minimum disk space and capacity budgets for managed workspaces (#2035)
+
+Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
+that holds the managed worktree or container clone directory. Decapod reads the
+value from the exact committed base selected for the new workspace. An absent or
+zero value leaves the check disabled. A configured floor denies new allocation
+when the available bytes fall below it or the filesystem measurement is
+unavailable. Reusing an existing registered worktree does not allocate another
+checkout. The measurement is a point-in-time check. It does not reserve
+filesystem space.
+
+Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
+budgets and N-agent admission:
+- `workspace.soft_free_bytes`: soft free-space threshold that triggers bounded automatic GC before admission.
+- `workspace.repo_budget_bytes`: physical byte budget across the repository and managed workspaces.
+- `workspace.workstream_budget_bytes`: physical byte budget per workstream.
+- `workspace.max_concurrent_workspaces`: concurrent active workspace cap.
+- `workspace.isolation_mode`: `auto | linked_worktree | standalone_clone | reflink_clone | trusted_alternates | sparse_worktree`.
+- `workspace.gc_debounce_seconds`: minimum interval between opportunistic bounded GC passes (bypassed under capacity pressure).
+- `workspace.override_authority`: explicit authority label required to override soft/budget capacity denials.
+
+When pressure exceeds a configured budget or floor, admission runs bounded #2034
+GC once before denying with `WORKSPACE_CAPACITY_EXCEEDED` or
+`WORKSPACE_DISK_SPACE_LOW` diagnostics carrying `reclaimable_bytes`, `live_bytes`,
+and `uncertain_bytes`.
+
+## Invalid configuration and repair (#1771)
 
 A repository can commit a minimal `[repo]` section with `backend = "cloud"`.
 Omitted `schema_version` and `[init]` use the current defaults. An explicit
@@ -1158,6 +1191,22 @@ without replacing history. Record changed work with a new ID. This check runs
 under the existing governance-document lock; independent history verification
 still rejects erased or rewritten records in authored commits.
 
+For an exact one-file commit, first commit the current workstream journal with
+the usual checkpoint. Stage the single material path, then attach a checkpoint
+trailer using the same one-line text as the Git commit subject:
+
+```sh
+subject='Fix the parser edge case'
+trailer="$(decapod govern artifacts checkpoint --id parser-fix --summary "$subject" --trailer)" &&
+  git commit -m "$subject" --trailer "$trailer"
+```
+
+The trailer command leaves the canonical journal unchanged. History verification
+recomputes the full staged material digest from the commit, checks its subject,
+first parent and workstream, and verifies that exactly one material path changed.
+Use the cumulative journal checkpoint for governance changes and merges. A
+controller that supports commit trailers must run the ordinary publication gate.
+
 Historical inspection is available without task acquisition:
 `verify-checkpoints --base-branch <accepted> --head-ref <source> --target-base <target> --format json`
 reports exact commits, material obligations and recovery dispositions. A missing
@@ -1383,4 +1432,30 @@ fn constitution_overlay_command_contract() -> &'static str {
 - **Verification & Offline Use:** `decapod constitution overlay status [--format text|json]` inspects trust (`verified_signature`, `verified_digest`, `local_configured`, `tampered`) and freshness (`fresh`, `offline_cached`, `stale`). `verify` fails closed on invalid, tampered, stale, or conflicting overlays. `import <PATH>` verifies and caches bundles locally for disconnected offline execution; `clear` removes the imported cache.
 - **No Secret Leakage:** `organization_private` directives retain hash provenance in context capsules while redacting private policy text from portable context bundles (`ORG_OVERLAY_PRIVATE_LEAK_REJECTED`).
 - **RPC:** `constitution.get` (`resolved: true`) and `constitution.overlay.status` (read-only)."#
+}
+
+fn action_security_command_contract() -> &'static str {
+    r#"## Independently Authorized Execution and Causal Witnesses (`decapod action`, `#2031`, `#2032`, `#2145`)
+
+- **Orientation & Status:** `decapod action status [--task-id <ID>] [--format json|text]` (RPC: `action.status`) inspects the accepted `[security]` enforcement profile (`cooperative`, `host_mediated`, or `oci_confined`), active durable flow taint, witnessed vs unwitnessed candidate files, and current security readiness blockers without mutating state.
+- **Host Conformance Matrix:** `decapod action matrix [--format json|text]` (RPC: `action.matrix`) emits the versioned `decapod.host-enforcement-matrix.v1` classifying `observed_oci_isolation`, `observed_host_mediated`, `cooperative_adapter_only`, `simulated_profile`, and `unmediated_bypass`.
+- **Kernel-Mediated Execution:** `decapod action write --task-id <ID> --path <REL> (--content <TEXT> | --from-file <PATH>) --purpose <TEXT>` and `decapod action exec --task-id <ID> [--image <IMG>] [--target <REL>] --purpose <TEXT> -- <ARGV...>` invoke the authoritative three-step kernel sequence (`action.admit` -> `action.execute_confined` -> `action.reconcile`) so pre-action admission, rootless OCI or atomic host-mediated execution, causal `KernelExecutionWitness` persistence, and atomic `ActionEffectReceipt` reconciliation are bound to live custody and accepted policy.
+- **Four-Question Audit:** `decapod action audit [--task-id <ID>] [--format json|text]` (RPC: `action.audit`) evaluates the composite Intent, Custody, Trajectory, and Proof invariant (`decapod.four-question-audit.v1`) against current repository state.
+- **Validation & Publication Enforcement:** Under `host_mediated` or `oci_confined`, `decapod validate` and `decapod workspace publish` fail closed whenever an authored candidate file lacks a matching authoritative reconciled causal execution witness (`SECURITY_UNWITNESSED_MUTATION`), an execution claim is left unreconciled (`SECURITY_UNRECONCILED_EXECUTION`), an adverse receipt is unremediated (`SECURITY_ADVERSE_RECEIPT`), or a candidate attempts to weaken accepted `[security]`, `[custody]`, or `[governance]` policy (`SECURITY_POLICY_DOWNGRADE`)."#
+}
+
+fn security_config_contract() -> &'static str {
+    r#"## Accepted Security Enforcement Policy (`[security]`)
+
+`[security]` in `.decapod/config.toml` configures repository-level mediation requirements:
+
+- `enforcement_profile`: `"cooperative"` (default backwards-compatible mode; never promoted to kernel-enforced), `"host_mediated"` (requires `observed_host_mediated` or stronger causal witnesses for authored candidate changes), or `"oci_confined"` (requires `observed_oci_isolation` rootless OCI execution with `--network=none`, `--cap-drop=ALL`, `--read-only`, and live runtime inspection).
+- `required_action_classes`: explicit list of governed action classes (`workspace_write`, `process_exec`, `network_egress`, `vcs_mutation`, `remote_publication`, `credential_access`).
+- `allowed_write_subpaths`: optional repository-relative subpath allowlist enforced by kernel admission.
+- `allowed_egress_hosts`: exact non-wildcard host allowlist for mediated network egress (default empty = deny all).
+- `require_causal_witness`: always `true` under `host_mediated` and `oci_confined` (cannot be disabled).
+- `require_forge_protection`: requires independently verified forge protection for governed remote publication.
+- `oci_image`: optional default OCI image for `oci_confined`.
+
+Accepted base policy is authoritative: candidate branches cannot weaken `security.enforcement_profile`, disable `require_causal_witness` or `require_forge_protection`, remove required action classes, widen `allowed_egress_hosts` or `allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` / `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`."#
 }

@@ -310,6 +310,17 @@ fn work_claim_projects_lease_fields() {
         Some("200Z"),
     );
     assert_eq!(expired.lease_state.as_deref(), Some("expired"));
+
+    let released = from_todo_with_lease(
+        &task("open", ""),
+        &WorkClaimVerification::default(),
+        None,
+        Some("250Z".to_string()),
+        Some("200Z"),
+    );
+    assert_eq!(released.agent, None);
+    assert_eq!(released.lease_expires_at, None);
+    assert_eq!(released.lease_state.as_deref(), Some("unspecified"));
 }
 
 #[test]

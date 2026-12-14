@@ -81,6 +81,36 @@ authority. Unresolved records are never silently evicted. When all slots are
 unresolved, new operations fail before submission and ask for reconciliation.
 An existing operation can still be retried at capacity.
 
+## Temporary Cloud unavailability and recovery
+
+An already authorized Cloud repository keeps its committed backend configuration,
+repository identity, and valid session state through temporary service
+interruptions and maintenance windows. Temporary service failure must not force
+new enrollment, repeat purchase, project re-selection, silent local SQLite
+fallback, or unsafe mutation replay.
+
+CLI (`--format json`) and RPC error envelopes distinguish failure classes with
+portable, machine-readable diagnostics (`failure_class`, bounded
+`retry_after_seconds` capped at 3600s, `request_id`, and `readback_required`):
+
+- `resource_limit`: usage or capacity limit reached; do not blindly retry.
+  Review capacity or account management settings before retrying.
+- `authorization_denied` / `authentication_required`: revoked, expired, or
+  unauthorized authority fails closed immediately with no automatic authority
+  renewal; reauthenticate only when genuinely required.
+- `service_unavailable` / `maintenance`: temporary service interruption before
+  mutation commit; committed Cloud backend and valid saved session are preserved
+  and resume automatically once the service recovers.
+- `retryable_read`: provably read-only operations may retry under Dactyl's
+  bounded jittered `ReadRetryPolicy` honoring bounded `Retry-After` headers and
+  pool-wide retry amplification caps.
+- `state_conflict`: optimistic concurrency or claim conflict fails closed with a
+  fresh-read diagnostic.
+- `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
+  failures set `readback_required: true` and surface the stable request or
+  operation identity. Decapod never blindly replays the mutation or claims
+  completion; operators and agents reconcile via authoritative Cloud readback.
+
 ## Proof boundary
 
 Local SQLite adapter tests prove the client uses a task-plus-event atomic

@@ -53,3 +53,14 @@ Decapod does not assume every failure is recoverable. Decision gates, contradict
 ## Determinism
 
 Decapod strives for deterministic proof. A proof is valid only if it can be re-run or re-verified by another agent or a human at a later date. This ensures that the repository's integrity is not dependent on a single agent's transient state.
+
+## Four-Question Composite Invariant and Security Boundaries
+
+Across Local and Cloud backends, governed completion binds four independent invariants to the same epoch and exact candidate (`decapod action audit`):
+
+1. **Intent:** Accepted intent and obligation revision, not an ad-hoc agent summary.
+2. **Custody:** Live exclusive task lease, active session, and enforced isolation boundary.
+3. **Trajectory:** Independently observed actual effects backed by kernel-persisted causal execution witnesses (`KernelExecutionWitness`) and reconciled receipts (`ActionEffectReceipt`) under `[security] enforcement_profile = "host_mediated"` or `"oci_confined"`.
+4. **Proof:** Independent validation against the exact candidate commit and accepted base policy (candidates cannot weaken accepted `[security]`, `[custody]`, or `[governance]` rules).
+
+When all four questions align on the same epoch, Decapod reports bounded criteria matched. **`semantic_alignment = not_proven`** remains an honest epistemic result whenever unexpressed human intent extends beyond declared criteria; passing tests never certify unspecified preferences. For the full claim-to-enforcement inventory across Local CLI, rootless OCI confinement, Dactyl transport, and hosted Cloud verification, see [Security Guarantee Matrix](../../../security-assurance-matrix.md) and [Trust & Egress Inventory](../../../trust-and-egress-inventory.md).

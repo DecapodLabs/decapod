@@ -230,20 +230,193 @@ fn accepted_executor_fixture() -> Fixture {
             include_bytes!("../../../../.github/workflows/security-audit.yml").as_slice(),
         ),
     ] {
-        assert_eq!(
-            profile::reviewed_workflow_digests()
-                .iter()
-                .find(|(known, _)| *known == path)
-                .unwrap()
-                .1,
-            hash(bytes),
-            "fixture must use the reviewed workflow: {path}",
+        let expected = profile::reviewed_workflow_digests()
+            .iter()
+            .find(|(known, _)| *known == path)
+            .expect("fixture workflow must be in the reviewed catalog")
+            .1;
+        let actual = hash(bytes);
+        assert!(
+            profile::is_reviewed_workflow_digest(path, expected, Some(&actual)),
+            "fixture must use a reviewed workflow: {path} ({actual})",
         );
         write_source(&fixture, path, bytes);
     }
+    write_source(
+        &fixture,
+        profile::RELEASE_IMAGES_WORKFLOW_PATH,
+        include_bytes!("../../../../.github/workflows/release-images.yml"),
+    );
     review_and_commit(&fixture, true, "accepted executor closure");
     accept_current_base(&fixture);
     fixture
+}
+
+fn write_release_cargo(fixture: &Fixture, version: &str) {
+    write_source(
+        fixture,
+        "Cargo.toml",
+        format!("[package]\nname = \"decapod\"\nversion = \"{version}\"\nedition = \"2024\"\n")
+            .as_bytes(),
+    );
+    write_source(
+        fixture,
+        "Cargo.lock",
+        format!("version = 4\n\n[[package]]\nname = \"decapod\"\nversion = \"{version}\"\n\n[[package]]\nname = \"dependency\"\nversion = \"1.0.0\"\n").as_bytes(),
+    );
+}
+
+fn release_review_fixture() -> Fixture {
+    let fixture = accepted_executor_fixture();
+    write_release_cargo(&fixture, "0.171.1");
+    write_source(&fixture, "CHANGELOG.md", b"# Changelog\n");
+    review_and_commit(&fixture, false, "review canonical Cargo sources");
+    let config = fs::read_to_string(fixture.options.root.join(CONFIG)).unwrap();
+    write_source(
+        &fixture,
+        CONFIG,
+        config
+            .replace(
+                "validation_buildkite_preflights=false",
+                "validation_buildkite_preflights=false\nvalidation_github_actions_preflights=true",
+            )
+            .as_bytes(),
+    );
+    run(&fixture.options.root, &["add", CONFIG]);
+    run(
+        &fixture.options.root,
+        &["commit", "-m", "accept GitHub Actions preflight"],
+    );
+    accept_current_base(&fixture);
+    fixture
+}
+
+#[test]
+fn release_review_carries_accepted_metadata_releases_through_github_preflight_admission() {
+    let fixture = release_review_fixture();
+    let root = &fixture.options.root;
+    let original_pin = proof_configuration(&fs::read(root.join(CONFIG)).unwrap())
+        .unwrap()
+        .required_profile
+        .unwrap()
+        .reviewed_sources_digest;
+    let commit_release = |version| {
+        write_release_cargo(&fixture, version);
+        write_source(
+            &fixture,
+            "CHANGELOG.md",
+            format!("# Changelog\n\n{version}\n").as_bytes(),
+        );
+        run(root, &["add", "Cargo.toml", "Cargo.lock", "CHANGELOG.md"]);
+        run(root, &["commit", "-m", "accepted version-only release"]);
+    };
+    commit_release("0.171.2");
+    run(root, &["switch", "-c", "release-plz-v0.171.3"]);
+    commit_release("0.171.3");
+    run(root, &["switch", "work"]);
+    run(
+        root,
+        &[
+            "merge",
+            "--no-ff",
+            "-m",
+            "accept the release PR",
+            "release-plz-v0.171.3",
+        ],
+    );
+    write_source(&fixture, "src/main.rs", b"fn main() {}\n");
+    run(root, &["add", "src/main.rs"]);
+    run(
+        root,
+        &[
+            "commit",
+            "-m",
+            "accepted ordinary source change after release",
+        ],
+    );
+    let base = accept_current_base(&fixture);
+    write_source(
+        &fixture,
+        "src/main.rs",
+        b"fn main() { println!(\"workbranch\"); }\n",
+    );
+    run(root, &["add", "src/main.rs"]);
+    run(root, &["commit", "-m", "ordinary workbranch"]);
+
+    let mut host = host();
+    host.prerequisites = ProjectPrerequisites::ProviderRequired;
+    host.target = Some(base.clone());
+    let report = validate(&fixture.options, &mut host, &Cancellation::default());
+    assert_eq!(
+        report.blockers[0].code, "ADAPTER_SELECTION_REACHED",
+        "{report:?}"
+    );
+    assert!(!report.ready);
+    let selected = host.selected.unwrap();
+    assert_eq!(selected.executor.unwrap().revision(), base);
+    let actual = discover_source_inventory(&fixture.options, &Cancellation::default()).unwrap();
+    assert_ne!(actual.digest().unwrap(), original_pin);
+    assert_eq!(
+        selected.sources, actual,
+        "admission retains the raw candidate inventory"
+    );
+    assert_eq!(
+        selected.facts.changed_paths,
+        BTreeSet::from(["src/main.rs".into()])
+    );
+    assert_eq!(
+        proof_configuration(&fs::read(root.join(CONFIG)).unwrap())
+            .unwrap()
+            .required_profile
+            .unwrap()
+            .reviewed_sources_digest,
+        original_pin,
+    );
+}
+
+#[test]
+fn release_review_does_not_authorize_candidate_cargo_or_other_source_drift() {
+    for change in [
+        "candidate release",
+        "mixed accepted release",
+        "changed release file mode",
+        "new dependency",
+        "changed workflow",
+    ] {
+        let fixture = release_review_fixture();
+        let root = &fixture.options.root;
+        write_release_cargo(&fixture, "0.171.2");
+        match change {
+            "mixed accepted release" => write_source(&fixture, "src/main.rs", b"fn main() {}\n"),
+            "new dependency" => {
+                let lock = fs::read_to_string(root.join("Cargo.lock")).unwrap();
+                write_source(
+                    &fixture,
+                    "Cargo.lock",
+                    lock.replace("\"1.0.0\"", "\"1.0.1\"").as_bytes(),
+                );
+            }
+            _ => {}
+        }
+        run(root, &["add", "."]);
+        if change == "changed release file mode" {
+            run(root, &["update-index", "--chmod=+x", "CHANGELOG.md"]);
+            run(root, &["checkout-index", "--force", "--", "CHANGELOG.md"]);
+        }
+        run(root, &["commit", "-m", "potential release"]);
+        if change != "candidate release" {
+            accept_current_base(&fixture);
+        }
+        if change == "changed workflow" {
+            let path = ".github/workflows/ci.yml";
+            let mut bytes = fs::read(root.join(path)).unwrap();
+            bytes.extend_from_slice(b"\n# unreviewed workflow change\n");
+            write_source(&fixture, path, &bytes);
+            run(root, &["add", path]);
+            run(root, &["commit", "-m", "candidate changes workflow"]);
+        }
+        assert_admission_blocked(&fixture, true, "PROOF_PROFILE_RECONCILIATION_REQUIRED");
+    }
 }
 
 fn change_candidate_helpers(fixture: &Fixture, remote: bool) {
@@ -1699,9 +1872,11 @@ fn late_verdict_write_failure_revokes_readiness_and_pr_instructions() {
         ),
         stage_dispositions: Vec::new(),
         blockers: Vec::new(),
+        detector_evidence: Vec::new(),
         evidence_path: Some(directory.path().to_owned()),
+        carrier: None,
     };
-    let report = report.finish(Ok(()));
+    let report = report.finish(Ok(()), ReadinessGate::Finalization);
     assert!(report.ready);
     assert_eq!(report.exit_code(), 0);
     assert_eq!(report.agent_guidance.next_action, "create_authorized_pr");
@@ -1709,11 +1884,15 @@ fn late_verdict_write_failure_revokes_readiness_and_pr_instructions() {
     // Its failure must dominate the earlier in-memory readiness decision.
     let error = write_new(&verdict, b"new final report").unwrap_err();
     assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
-    let failed = report.finish(Err(error));
+    let failed = report.finish(Err(error), ReadinessGate::Finalization);
     assert!(!failed.ready);
     assert_eq!(failed.exit_code(), 1);
     assert_eq!(failed.agent_guidance.next_action, "repair_and_revalidate");
     assert_eq!(failed.blockers.last().unwrap().code, "READINESS_BLOCKED");
+    assert_eq!(
+        failed.blockers.last().unwrap().failure_gate.as_deref(),
+        Some("READINESS_GATE_FINALIZATION")
+    );
     // Completed proof remains diagnostic information, never publication authority.
     assert!(failed.proof_ready);
     assert_eq!(failed.evidence_path.as_deref(), Some(directory.path()));
@@ -2259,9 +2438,11 @@ fn native_completion_write_failures_never_publish_success_artifacts() {
                 ),
                 stage_dispositions: Vec::new(),
                 blockers: Vec::new(),
+                detector_evidence: Vec::new(),
                 evidence_path: Some(directory.path().to_owned()),
+                carrier: None,
             }
-            .finish(result);
+            .finish(result, ReadinessGate::Finalization);
             assert!(!report.ready);
             assert_eq!(report.exit_code(), 1);
             assert!(!directory.path().join("completion").exists());
@@ -2353,6 +2534,168 @@ fn github_source_ci_requires_an_independent_strict_policy() {
             error
                 .to_string()
                 .contains("GITHUB_SOURCE_CI_POLICY_UNSUPPORTED")
+        );
+    }
+}
+
+#[test]
+fn validation_report_apply_detector_evidence_blocks_false_clean_and_stale_2147() {
+    use crate::core::detector_qualification::{
+        CandidateBinding, ControlRunResult, DetectorEvaluationInput, DetectorEvidenceRecord,
+        DetectorExecutionOutcome, QualificationControlReceipt, QualificationKey, ScopeAccounting,
+    };
+
+    let binding = CandidateBinding {
+        repository: "DecapodLabs/decapod".to_string(),
+        base_revision: "1".repeat(40),
+        head_revision: "2".repeat(40),
+        tree_digest: "sha256:t1".to_string(),
+        configuration_digest: "sha256:c1".to_string(),
+    };
+    let key = QualificationKey::new("gatekeeper.safety", "1.1.0", "sha256:r1", "sha256:m1");
+    let pass_qual = QualificationControlReceipt::from_run(
+        key.clone(),
+        ControlRunResult {
+            positive_control_detected: true,
+            clean_control_clean: true,
+            positive_control_observed_units: 1,
+            clean_control_observed_units: 1,
+            control_summary: "controls passed".to_string(),
+        },
+    );
+    let make_green = || ValidationReport {
+        observed_path: super::super::trajectory::path::Judgment::unavailable(false, "fixture"),
+        completed_evidence: None,
+        ready: true,
+        proof_ready: true,
+        laya_readiness: None,
+        scope: READINESS_SCOPE,
+        target: None,
+        resolved_targets: Vec::new(),
+        agent_guidance: ValidationGuidance::for_outcome(true),
+        stage_dispositions: Vec::new(),
+        blockers: Vec::new(),
+        detector_evidence: Vec::new(),
+        evidence_path: None,
+        carrier: None,
+    };
+
+    // Valid qualified evidence with observed units preserves readiness.
+    let mut good_scope = ScopeAccounting::new("staged:2", 2);
+    good_scope.observed_unit_count = 2;
+    good_scope.observed_bytes = 256;
+    let good = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(pass_qual.clone()),
+        scope: good_scope.clone(),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let mut rep = make_green();
+    assert!(!rep.apply_detector_evidence(std::slice::from_ref(&good), Some(&binding)));
+    assert!(rep.ready);
+    assert!(rep.publication_ready());
+
+    // Changed candidate withdraws stale acceptance.
+    let mut moved = binding.clone();
+    moved.head_revision = "3".repeat(40);
+    let mut rep_stale = make_green();
+    assert!(rep_stale.apply_detector_evidence(std::slice::from_ref(&good), Some(&moved)));
+    assert!(!rep_stale.ready);
+    assert!(!rep_stale.proof_ready);
+    assert!(!rep_stale.publication_ready());
+    assert!(
+        rep_stale
+            .blockers
+            .iter()
+            .any(|b| b.code == "DETECTOR_STALE_EVIDENCE")
+    );
+
+    // Unexpectedly empty coverage, incomplete scope, failed control, and interrupted run all block readiness.
+    let unexpectedly_empty = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(pass_qual.clone()),
+        scope: ScopeAccounting::new("staged:3", 3),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let mut incomplete_scope = good_scope.clone();
+    incomplete_scope.push_unchecked("src/missing.rs", "missing_file", "not found");
+    let incomplete = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(pass_qual),
+        scope: incomplete_scope,
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let bad_ctrl = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: Some(QualificationControlReceipt::from_run(
+            key.clone(),
+            ControlRunResult {
+                positive_control_detected: false,
+                clean_control_clean: true,
+                positive_control_observed_units: 1,
+                clean_control_observed_units: 1,
+                control_summary: "positive control missed".to_string(),
+            },
+        )),
+        scope: good_scope.clone(),
+        raw_outcome: DetectorExecutionOutcome::Clean,
+    });
+    let interrupted = DetectorEvidenceRecord::evaluate(DetectorEvaluationInput {
+        detector_id: key.detector_id.clone(),
+        detector_version: key.detector_version.clone(),
+        ruleset_digest: key.ruleset_digest.clone(),
+        coverage_mode_digest: key.coverage_mode_digest.clone(),
+        required: true,
+        safety_critical: true,
+        candidate_binding: binding.clone(),
+        qualification: None,
+        scope: good_scope,
+        raw_outcome: DetectorExecutionOutcome::Interrupted {
+            reason: "cancelled".to_string(),
+        },
+    });
+
+    for (record, expected_code) in [
+        (unexpectedly_empty, "DETECTOR_UNEXPECTEDLY_EMPTY"),
+        (incomplete, "DETECTOR_INCOMPLETE_SCOPE"),
+        (bad_ctrl, "DETECTOR_QUALIFICATION_FAILED"),
+        (interrupted, "DETECTOR_INTERRUPTED"),
+    ] {
+        let mut r = make_green();
+        assert!(r.apply_detector_evidence(&[record], Some(&binding)));
+        assert!(!r.ready, "expected ready=false for {expected_code}");
+        assert!(
+            !r.publication_ready(),
+            "expected publication_ready=false for {expected_code}"
+        );
+        assert!(
+            r.blockers.iter().any(|b| b.code == expected_code),
+            "missing blocker {expected_code}: {:?}",
+            r.blockers
         );
     }
 }

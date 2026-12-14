@@ -760,3 +760,220 @@ fn test_rpc_failures_return_accurate_recovery_context_and_lawful_repair() {
         "trace must retain original failed observation alongside repaired success"
     );
 }
+
+#[test]
+fn local_correction_is_shared_across_worktrees_and_scoped_to_its_repository() {
+    use serde_json::{Value, json};
+    use std::path::Path;
+
+    let scratch = tempfile::tempdir().unwrap();
+    let binary = resolve_decapod_bin();
+    let invoke =
+        |root: &Path, program: &Path, args: &[&str], actor: &str, password: Option<&str>| {
+            let mut command = Command::new(program);
+            command.current_dir(root).args(args).stdin(Stdio::null());
+            for (key, _) in std::env::vars_os() {
+                let name = key.to_string_lossy();
+                if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+                    command.env_remove(key);
+                }
+            }
+            command
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("DECAPOD_AGENT_ID", actor)
+                .env("DECAPOD_CLAIM_AUTORUN", "0");
+            if let Some(password) = password {
+                command.env("DECAPOD_SESSION_PASSWORD", password);
+            }
+            let output = command.output().unwrap();
+            assert!(
+                output.status.success(),
+                "{args:?}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            output.stdout
+        };
+
+    let prepare = |name: &str| {
+        let root = scratch.path().join(name);
+        let source = root.join("src/delivery/retry.rs");
+        std::fs::create_dir_all(source.parent().unwrap()).unwrap();
+        std::fs::write(&source, "// Scoped retry policy subject.\n").unwrap();
+        let git = |args: &[&str]| invoke(&root, Path::new("git"), args, "knowledge-writer", None);
+        git(&["init", "-q", "-b", "master"]);
+        invoke(
+            &root,
+            &binary,
+            &[
+                "init",
+                "--backend",
+                "local",
+                "--no-ci",
+                "--no-container-workspaces",
+                "--proof",
+                "--product-name",
+                "Scoped advisory fixture",
+            ],
+            "knowledge-writer",
+            None,
+        );
+        for file in [
+            "AGENTS.md",
+            ".gitignore",
+            ".decapod/config.toml",
+            ".decapod/managed/.manifest.json",
+            ".decapod/managed/specs",
+            "src/delivery/retry.rs",
+        ] {
+            if root.join(file).exists() {
+                git(&["add", "-f", "--", file]);
+            }
+        }
+        git(&[
+            "-c",
+            "user.name=Knowledge fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "Accept Local fixture policy",
+        ]);
+        root
+    };
+
+    let claim = |root: &Path, actor: &str, title: &str| {
+        let stdout = invoke(root, &binary, &["session", "acquire"], actor, None);
+        let password = String::from_utf8(stdout)
+            .unwrap()
+            .lines()
+            .find_map(|line| line.strip_prefix("Password: "))
+            .expect("disposable fixture session password")
+            .trim()
+            .to_owned();
+        let call = |args: &[&str]| invoke(root, &binary, args, actor, Some(&password));
+        call(&["rpc", "--op", "agent.init"]);
+        let task: Value =
+            serde_json::from_slice(&call(&["todo", "add", title, "--format", "json"])).unwrap();
+        let id = task["id"].as_str().unwrap();
+        call(&["todo", "claim", "--id", id, "--format", "json"]);
+        let branch = format!("agent/{actor}/{id}-scoped-knowledge");
+        let workspace: Value =
+            serde_json::from_slice(&call(&["workspace", "ensure", "--branch", &branch])).unwrap();
+        assert_eq!(workspace["can_work"], true);
+        (
+            PathBuf::from(workspace["worktree_path"].as_str().unwrap()),
+            password,
+        )
+    };
+
+    let add = |worktree: &Path,
+               actor: &str,
+               password: &str,
+               id: &str,
+               body: &str,
+               supersedes: Option<&str>| {
+        let mut args = vec![
+            "data",
+            "knowledge",
+            "add",
+            "--id",
+            id,
+            "--title",
+            "Tangerine retry convention",
+            "--text",
+            body,
+            "--provenance",
+            "cmd:fixture",
+            "--scope",
+            "path:src/delivery",
+        ];
+        if let Some(previous) = supersedes {
+            args.extend(["--supersedes", previous]);
+        }
+        invoke(worktree, &binary, &args, actor, Some(password));
+    };
+
+    let resolve = |worktree: &Path, password: &str, touched: &str| {
+        let params = json!({"query": "tangerine retry", "touched_paths": [touched]}).to_string();
+        let response: Value = serde_json::from_slice(&invoke(
+            worktree,
+            &binary,
+            &["rpc", "--op", "context.resolve", "--params", &params],
+            "knowledge-reader",
+            Some(password),
+        ))
+        .unwrap();
+        assert_eq!(response["success"], true);
+        response["result"]["knowledge"].clone()
+    };
+
+    let primary = prepare("primary");
+    let writer = claim(&primary, "knowledge-writer", "Record correction");
+    add(
+        &writer.0,
+        "knowledge-writer",
+        &writer.1,
+        "K_OLD",
+        "tangerine retry old value 99",
+        None,
+    );
+    add(
+        &writer.0,
+        "knowledge-writer",
+        &writer.1,
+        "K_CURRENT",
+        "tangerine retry current value 3",
+        Some("K_OLD"),
+    );
+
+    let reader = claim(&primary, "knowledge-reader", "Read a prior correction");
+    assert_ne!(writer.0, reader.0);
+    let old: Value = serde_json::from_slice(&invoke(
+        &reader.0,
+        &binary,
+        &["data", "knowledge", "show", "--id", "K_OLD"],
+        "knowledge-reader",
+        Some(&reader.1),
+    ))
+    .unwrap();
+    assert_eq!(old["status"], "superseded");
+    assert_eq!(old["content"], "tangerine retry old value 99");
+
+    let touched = "src/delivery/retry.rs";
+    let matching = resolve(&reader.0, &reader.1, touched);
+    let records = matching["records"].as_array().unwrap();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0]["id"], "K_CURRENT");
+    assert_eq!(records[0]["supersedes_id"], "K_OLD");
+    assert_eq!(
+        records[0]["authority"],
+        "advisory_below_current_intent_and_policy"
+    );
+    assert_eq!(resolve(&reader.0, &reader.1, touched), matching);
+    assert_eq!(
+        resolve(&reader.0, &reader.1, "src/unrelated.rs")["records"],
+        json!([])
+    );
+
+    let second = prepare("second");
+    let other = claim(
+        &second,
+        "knowledge-reader",
+        "Read local convention in the second repository",
+    );
+    add(
+        &other.0,
+        "knowledge-reader",
+        &other.1,
+        "K_SECOND",
+        "tangerine retry separate value 7",
+        None,
+    );
+    let other_packet = resolve(&other.0, &other.1, touched);
+    let records = other_packet["records"].as_array().unwrap();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0]["id"], "K_SECOND");
+}

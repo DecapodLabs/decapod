@@ -1220,6 +1220,11 @@
       "id": "issue-2046-final-spec-review",
       "summary": "Record the advisory assessment architecture and interface review",
       "input_digest": "sha256:92f1c20e51b4fb682cd9105adca433b7ce37fc86dad07ad5254a26589060705b"
+    },
+    {
+      "id": "cp-merge-master-584888b5c-2046",
+      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2046",
+      "input_digest": "sha256:763dba1ac5b6895cfb84c5d54c69790339d0052935dd7f6b31fdac10b90bfc18"
     }
   ],
   "intents": {

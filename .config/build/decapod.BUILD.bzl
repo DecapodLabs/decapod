@@ -183,6 +183,11 @@ def decapod_targets():
         srcs = ["src/main.rs"],
         edition = "2024",
         crate_features = ["supabase-cloud"],
+        # The CI setup receipt includes this executable within a 128 MiB member limit.
+        rustc_flags = select({
+            "@bazel_tools//src/conditions:linux": ["-Cstrip=symbols"],
+            "//conditions:default": [],
+        }),
         deps = [
             ":decapod_lib",
         ] + all_crate_deps(normal = True),
@@ -258,7 +263,7 @@ def decapod_targets():
                 "tests/group_broker.rs",
                 "tests/validate_termination.rs",
             ] else [],
-            srcs = [path] + [
+            srcs = [path, "tests/concurrency_state_machine_2174.rs"] if path == "tests/gatling.rs" else [path] + [
                 "tests/common/consumer_readiness_fixture.rs",
                 "tests/support/cli_bin.rs",
                 "tests/support/cli_workunit_recovery.rs",
@@ -343,6 +348,7 @@ def decapod_targets():
                 "assets/tools/source_ci_custody.rs",
                 "assets/tools/source_ci_workflow_owned.rs",
                 ".github/workflows/release.yml",
+                ".github/workflows/release-images.yml",
             ] if path == "tests/release_workflow_policy.rs" else [
                 ".github/actions/ci-context/action.yml",
                 ".github/workflows/constitution-sync.yml",
@@ -422,6 +428,7 @@ def decapod_targets():
                 "Cargo.lock",
                 ".github/scripts/release-plan.sh",
                 ".github/workflows/release.yml",
+                ".github/workflows/release-images.yml",
                 ".github/workflows/decapod-validate.yml",
                 ".github/workflows/docs_sync.yml",
                 "assets/Dockerfile.workspace",

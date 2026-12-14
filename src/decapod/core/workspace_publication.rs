@@ -298,11 +298,19 @@ pub(super) fn verify_remote(
     let paths = changed_paths(repo, &base, &head)?;
     require_bundle_paths(&paths)?;
     let proof = RemoteProof { head, base, paths };
-    // Reuse local semantic/material gates against the actual immutable base.
-    if !project_specs::material_specs_change_vs_base(repo, &proof.base)?.has_material_change {
-        return Err(failure(
-            "REMOTE_FINGERPRINT_ONLY_SPECS: actual remote base-to-head diff lacks material authored specs. Review and update the relevant living spec, validate, and retry.",
-        ));
+    // Reuse authoritative materiality evaluator against the actual immutable base and head.
+    if let Err(err) = project_specs::verify_spec_materiality_or_reviewed_attestation(
+        repo,
+        &proof.base,
+        Some(&proof.head),
+    ) {
+        let message = err.to_string();
+        if message.contains("FINGERPRINT_ONLY_SPECS") {
+            return Err(failure(format!(
+                "REMOTE_FINGERPRINT_ONLY_SPECS: actual remote base-to-head diff lacks material authored specs or fresh reviewed unchanged-with-reason attestations. {message}"
+            )));
+        }
+        return Err(failure(message));
     }
     verify_spec_reviews(repo, &proof.base)?;
     verify_remote_unchanged(repo, target, branch, base_branch, &proof)?;
@@ -318,61 +326,8 @@ pub(super) fn verify_spec_reviews(repo: &Path, base: &str) -> Result<(), Decapod
         base_ref_for_branch(repo, base)
             .ok_or_else(|| failure("Cannot resolve publication base for spec review."))?
     };
-    let changed = changed_paths(repo, &base_ref, "HEAD")?;
-    let implementation_changed = changed
-        .iter()
-        .any(|path| project_specs::is_implementation_path(path));
-    if !implementation_changed {
-        return Ok(());
-    }
-    let plan = plan_governance::load_plan(repo)?.ok_or_else(|| failure("SPEC_REVIEW_REQUIRED: initialize the governed plan and review current interfaces, architecture, and security."))?;
-    let fingerprint = project_specs::repo_signal_fingerprint(repo)?;
-    for path in plan_governance::PUBLICATION_REVIEW_SPECS {
-        let body = std::fs::read_to_string(repo.join(path)).map_err(|_| failure(format!("SPEC_REVIEW_REQUIRED: missing {path}. Refresh and explicitly review the current contract.")))?;
-        let hash = project_specs::material_spec_body_hash(&body);
-        let matching: Vec<_> = plan
-            .spec_reviews
-            .iter()
-            .filter(|review| review.path == *path)
-            .collect();
-        if matching.len() != 1 {
-            return Err(failure(format!(
-                "SPEC_REVIEW_REQUIRED: explicitly review {path} against current code; use `decapod govern plan review-spec --path {path} --disposition updated|unchanged-with-reason|requires-decision --reason <review findings>`, then validate. Review does not require unnecessary prose changes."
-            )));
-        }
-        let review = matching[0];
-        if review.disposition == plan_governance::SpecReviewDisposition::Updated {
-            let base_body = Command::new("git")
-                .current_dir(repo)
-                .args(["show", &format!("{base_ref}:{path}")])
-                .bounded_output(CONTROL_TIMEOUT)
-                .map_err(DecapodError::IoError)?;
-            if base_body.status.success()
-                && project_specs::material_spec_body_hash(&String::from_utf8_lossy(
-                    &base_body.stdout,
-                )) == hash
-            {
-                return Err(failure(format!(
-                    "SPEC_REVIEW_DISPOSITION_MISMATCH: {path} has no material update. Record an honest unchanged-with-reason review instead."
-                )));
-            }
-        }
-        if review.disposition == plan_governance::SpecReviewDisposition::RequiresDecision {
-            return Err(failure(format!(
-                "SPEC_REVIEW_DECISION_REQUIRED: {path} records unresolved human judgment. Ask the human before publication; record accepted judgment using `decapod govern plan resolve-spec-review --path <path> --decision-ref <human decision reference> --reason <accepted rationale>`. Do not infer approval."
-            )));
-        }
-        if review.spec_material_hash != hash
-            || review.reviewed_code_fingerprint != fingerprint
-            || review.reason.trim().is_empty()
-        {
-            return Err(failure(format!(
-                "STALE_SPEC_REVIEW: {path} or code changed after review (observed_code_fingerprint={fingerprint}; reviewed_code_fingerprint={}; observed_spec_hash={hash}; reviewed_spec_hash={}). Re-review current bytes through `decapod govern plan review-spec`, refresh projections, and validate.",
-                review.reviewed_code_fingerprint, review.spec_material_hash
-            )));
-        }
-    }
-    Ok(())
+    project_specs::verify_publication_spec_reviews(repo, &base_ref, None)
+        .map_err(|err| failure(err.to_string()))
 }
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
@@ -653,6 +608,13 @@ fn quarantine_pr(
     }
 }
 
+#[derive(Debug)]
+pub(super) struct VerifiedPullRequest {
+    pub(super) url: String,
+    pub(super) reused: bool,
+    pub(super) draft: bool,
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn ensure_and_verify_pr_for_target(
     repo: &Path,
@@ -665,7 +627,7 @@ pub(super) fn ensure_and_verify_pr_for_target(
     title: Option<&str>,
     description: Option<&str>,
     expected_pr: Option<u64>,
-) -> Result<(String, bool), DecapodError> {
+) -> Result<VerifiedPullRequest, DecapodError> {
     let result = ensure_and_verify_pr_with_target(
         &mut |args| gh(repo, args),
         slug,
@@ -712,7 +674,7 @@ pub(super) fn ensure_and_verify_pr(
         description,
         None,
     )
-    .map(|(url, _)| url)
+    .map(|pr| pr.url)
 }
 
 fn metadata_for_create(
@@ -809,7 +771,7 @@ fn ensure_and_verify_pr_with(
     metadata: impl FnOnce() -> Result<(String, String), DecapodError>,
 ) -> Result<String, DecapodError> {
     ensure_and_verify_pr_with_target(call, slug, branch, base, proof, None, admission, metadata)
-        .map(|(url, _)| url)
+        .map(|pr| pr.url)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -822,7 +784,7 @@ fn ensure_and_verify_pr_with_target(
     expected_pr: Option<u64>,
     admission: &mut impl FnMut() -> Result<(), DecapodError>,
     metadata: impl FnOnce() -> Result<(String, String), DecapodError>,
-) -> Result<(String, bool), DecapodError> {
+) -> Result<VerifiedPullRequest, DecapodError> {
     admission()?;
     let (number, reused) = match find_pr(call, slug, branch)? {
         Some(number) => {
@@ -922,7 +884,11 @@ fn ensure_and_verify_pr_with_target(
             ));
         }
         admission()?;
-        Ok((final_pr.html_url, reused))
+        Ok(VerifiedPullRequest {
+            url: final_pr.html_url,
+            reused,
+            draft: final_pr.draft,
+        })
     })();
     result.map_err(|error| {
         let quarantine = match quarantine_pr(call, slug, branch, base, number) {

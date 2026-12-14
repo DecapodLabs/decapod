@@ -26,6 +26,7 @@ use std::time::{Duration, Instant};
 pub struct DbBroker {
     root: PathBuf,
     approval_target: Option<String>,
+    caller_agent_id: Option<String>,
 }
 
 #[derive(Clone)]
@@ -186,7 +187,18 @@ impl DbBroker {
         Self {
             root: root.to_path_buf(),
             approval_target: None,
+            caller_agent_id: None,
         }
+    }
+
+    /// Pin explicit request-scoped caller identity for broker audit attribution
+    /// instead of reading process-global `DECAPOD_AGENT_ID`.
+    pub fn with_caller_agent_id(mut self, agent_id: impl Into<String>) -> Self {
+        let agent_id = agent_id.into();
+        if !agent_id.trim().is_empty() {
+            self.caller_agent_id = Some(agent_id);
+        }
+        self
     }
 
     /// Bind policy checks for every operation on this instance to one resource.
@@ -421,7 +433,10 @@ impl DbBroker {
             event_id,
             actor: actor.to_string(),
             actor_id: actor.to_string(),
-            caller_agent_id: crate::current_agent_id(),
+            caller_agent_id: self
+                .caller_agent_id
+                .clone()
+                .unwrap_or_else(crate::current_agent_id),
             session_id,
             correlation_id,
             causation_id,
@@ -592,7 +607,10 @@ impl DbBroker {
                 ts: time::now_epoch_z(),
                 actor: actor.to_string(),
                 actor_id: actor.to_string(),
-                caller_agent_id: crate::current_agent_id(),
+                caller_agent_id: self
+                    .caller_agent_id
+                    .clone()
+                    .unwrap_or_else(crate::current_agent_id),
                 session_id: env::var("DECAPOD_SESSION_ID").ok(),
                 correlation_id: pending.correlation_id.clone(),
                 causation_id: Some(event_id.to_string()),

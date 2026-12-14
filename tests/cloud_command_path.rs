@@ -190,6 +190,7 @@ fn active_cloud_commands_use_the_storage_adapter_without_local_fallback() {
             validated: false,
             commit: None,
             artifact: vec![],
+            expected_revision: None,
         },
         &store,
     )
@@ -242,4 +243,34 @@ fn cloud_claim_refuses_unsupported_options_before_storage_dispatch() {
     }
     assert!(store.calls().is_empty());
     assert!(!root.path().join(".decapod/data/decapod.db").exists());
+}
+
+#[test]
+fn cloud_unvalidated_done_refuses_expected_revision_fail_closed() {
+    let root = tempdir().expect("tempdir");
+    let store = RecordingStore::default();
+
+    let error = run_cloud_todo_command_with_store(
+        root.path(),
+        &TodoCommand::Done {
+            id: Some("cloud-1".into()),
+            id_positional: None,
+            validated: false,
+            commit: None,
+            artifact: vec![],
+            expected_revision: Some(0),
+        },
+        &store,
+    )
+    .expect_err("cloud unvalidated done with expected_revision must fail closed");
+    assert!(
+        error
+            .to_string()
+            .contains("CLOUD_CONDITIONAL_REVISION_UNSUPPORTED"),
+        "expected CLOUD_CONDITIONAL_REVISION_UNSUPPORTED, got: {error}"
+    );
+    assert!(
+        store.calls().is_empty(),
+        "unsupported cloud conditional done must not dispatch storage write"
+    );
 }

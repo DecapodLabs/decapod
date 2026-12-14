@@ -567,6 +567,14 @@ fn read_only_dispatch_probes() -> Vec<(&'static str, Value)> {
             "context.capsule.query",
             json!({"topic": "interop", "scope": "core"}),
         ),
+        (
+            "context.evidence.query",
+            json!({
+                "schema_version": "decapod.evidence-query-plan.v1",
+                "target": "knowledge",
+                "scope": "repo"
+            }),
+        ),
         ("context.bindings", json!({})),
         ("constitution.get", json!({"section": "core/DECAPOD"})),
         ("schema.get", json!({"entity": "todo"})),
@@ -1047,6 +1055,80 @@ fn authorized_mutation() {
     h.finish();
 }
 
+#[test]
+fn exclusive_todo_claim_rpc_preserves_conflict_and_incumbent() {
+    use decapod::core::bounded_process::BoundedCommand;
+    use std::{ffi::OsStr, time::Duration};
+
+    let h = Harness::new("exclusive_todo_claim_rpc");
+    let primary = add_todo_cli(&h, "Preserve the original parser behavior");
+    let complementary = add_todo_cli(&h, "Document the existing parser contract");
+    let incumbent = "claim-incumbent";
+    let contender = "claim-contender";
+    let incumbent_password =
+        parse_session_password(&h.raw_as(incumbent, None, &["session", "acquire"], &[]));
+    let contender_password =
+        parse_session_password(&h.raw_as(contender, None, &["session", "acquire"], &[]));
+
+    let cli_claim = |actor, password| {
+        let output = h.raw_as(
+            actor,
+            Some(password),
+            &["todo", "claim", "--id", &primary, "--format", "json"],
+            &[],
+        );
+        serde_json::from_slice::<Value>(&output.stdout)
+            .unwrap_or_else(|_| panic!("missing CLI claim outcome: {}", combined(&output)))
+    };
+    assert_eq!(cli_claim(incumbent, &incumbent_password)["status"], "ok");
+    let cli_conflict = cli_claim(contender, &contender_password);
+    assert_eq!(cli_conflict["status"], "conflict");
+
+    let switched = isolated_command(&h.root, OsStr::new("git"))
+        .args(["switch", "master"])
+        .bounded_output(Duration::from_secs(30))
+        .unwrap();
+    assert!(switched.status.success(), "{}", combined(&switched));
+    let rpc_claim = |params: Value| {
+        let output = isolated_command(&h.root, h.bin.as_os_str())
+            .args(["rpc", "--op", "todo.claim", "--params", &params.to_string()])
+            .env("XDG_CONFIG_HOME", h.root.join(".xdg-config"))
+            .env("XDG_DATA_HOME", h.root.join(".xdg-data"))
+            .env("DECAPOD_AGENT_ID", contender)
+            .env("DECAPOD_SESSION_PASSWORD", &contender_password)
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .bounded_output(Duration::from_secs(120))
+            .unwrap();
+        serde_json::from_slice::<Value>(&output.stdout)
+            .unwrap_or_else(|_| panic!("missing RPC claim outcome: {}", combined(&output)))
+    };
+    let conflict = rpc_claim(json!({"id":primary}));
+    assert_eq!(conflict["success"], false);
+    assert_eq!(conflict["error"]["code"], "TASK_CLAIM_CONFLICT");
+    assert_eq!(
+        conflict["error"]["details"]["claim"],
+        cli_conflict["result"]
+    );
+    assert_eq!(conflict["error"]["details"]["retry_safe"], false);
+    assert_eq!(conflict["allowed_next_ops"], json!([]));
+
+    let override_attempt = rpc_claim(json!({"id":complementary,"agent":incumbent}));
+    assert_eq!(override_attempt["success"], false);
+    let read_owner = |id| {
+        let output = h.raw(&["todo", "get", "--id", id, "--format", "json"], &[], true);
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()["item"]["assigned_to"].clone()
+    };
+    assert_eq!(read_owner(&complementary), "");
+    assert_eq!(read_owner(&primary), incumbent);
+
+    let claimed = rpc_claim(json!({"id":complementary}));
+    assert_eq!(claimed["success"], true);
+    assert_eq!(claimed["result"]["status"], "ok");
+    assert_eq!(read_owner(&complementary), contender);
+    assert_eq!(read_owner(&primary), incumbent);
+    h.finish();
+}
+
 // # 3 — Denied mutation leaves canonical state unchanged
 #[test]
 fn denied_mutation() {
@@ -1085,40 +1167,49 @@ fn denied_mutation() {
         vec![format!("todo_id={tid}")],
     );
 
-    // 2. A mutating RPC op (workspace.publish) is refused for the active
-    //    session: the constitutional-awareness gate is bound to the session
-    //    token, and the `unknown` entrypoint funnel rotates the session every
-    //    process, so the mutation fails closed with a typed refusal and no
-    //    success envelope.
-    let (pub_resp, pub_out) = h.rpc_raw(json!({"op": "workspace.publish", "params": {}}));
-    let pub_text = combined(&pub_out);
-    let pub_refused = pub_resp["success"] != true && pub_text.contains("Constitutional awareness");
+    // 2. The authenticated intruder has no constitutional awareness. Publish
+    //    must refuse this actor even when its existing session stays valid.
+    let publish = json!({"op": "workspace.publish", "params": {}});
+    let (pub_resp, _) = h.rpc_payload_raw("intruder", Some(&intruder_pw), publish.clone());
+    let pub_refused = pub_resp["success"] == false
+        && pub_resp["error"]["code"] == "constitutional_awareness_required";
     h.check(
         "denied.mutating_rpc_refused",
-        "rpc-stdin:workspace.publish",
-        "no success envelope; typed constitutional-awareness refusal",
-        pub_text.chars().take(200).collect::<String>(),
+        "rpc-stdin:workspace.publish as authenticated intruder",
+        "failure envelope with constitutional_awareness_required",
+        format!(
+            "success={} code={}",
+            pub_resp["success"], pub_resp["error"]["code"]
+        ),
         pub_refused,
-        Some("mutating op produced a success envelope".into()).filter(|_| !pub_refused),
+        Some("expected a typed constitutional-awareness refusal".into()).filter(|_| !pub_refused),
         vec![format!("head_before={head_before}")],
     );
 
-    // 3. Successful negotiation of a mutating op grants no authority: the
-    //    same publish is still refused afterwards.
-    let neg = h.rpc(
-        "interop.negotiate",
-        json!({"required_ops": ["workspace.publish"]}),
+    // 3. The same actor can negotiate the operation, then gets the same refusal.
+    let (neg, _) = h.rpc_payload_raw(
+        "intruder",
+        Some(&intruder_pw),
+        json!({
+            "op": "interop.negotiate",
+            "params": {"required_ops": ["workspace.publish"]}
+        }),
     );
-    let (pub2_resp, _pub2_out) = h.rpc_raw(json!({"op": "workspace.publish", "params": {}}));
+    let (pub2_resp, _) = h.rpc_payload_raw("intruder", Some(&intruder_pw), publish);
     h.check(
         "denied.negotiation_grants_no_authority",
         "rpc-stdin:interop.negotiate + rpc-stdin:workspace.publish",
-        "negotiated=true yet the publish is still refused",
+        "negotiation succeeds and publish still requires constitutional awareness",
         format!(
-            "negotiated={} publish_success={}",
-            neg["result"]["outcome"]["negotiated"], pub2_resp["success"]
+            "negotiated={} publish_success={} code={}",
+            neg["result"]["outcome"]["negotiated"],
+            pub2_resp["success"],
+            pub2_resp["error"]["code"]
         ),
-        neg["result"]["outcome"]["negotiated"] == true && pub2_resp["success"] != true,
+        neg["success"] == true
+            && neg["result"]["outcome"]["negotiated"] == true
+            && pub2_resp["success"] == false
+            && pub2_resp["error"]["code"] == "constitutional_awareness_required",
         None,
         vec![
             neg["result"]["outcome"]["authority_note"]

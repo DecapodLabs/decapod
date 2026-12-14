@@ -627,9 +627,26 @@ fn run_raw(repo_root: &Path, args: &[&str]) -> std::process::Output {
     run_raw_as(repo_root, args, "unknown")
 }
 
-fn run_raw_as(repo_root: &Path, args: &[&str], actor: &str) -> std::process::Output {
-    Command::new(resolve_decapod_bin())
-        .current_dir(repo_root)
+fn extract_session_password(output: &std::process::Output) -> String {
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    stdout
+        .lines()
+        .find_map(|line| {
+            line.trim()
+                .strip_prefix("Password:")
+                .map(|pw| pw.trim().to_string())
+        })
+        .unwrap_or_else(|| panic!("expected Password: in session acquire stdout:\n{stdout}"))
+}
+
+fn run_raw_as_with_password(
+    repo_root: &Path,
+    args: &[&str],
+    actor: &str,
+    password: Option<&str>,
+) -> std::process::Output {
+    let mut cmd = Command::new(resolve_decapod_bin());
+    cmd.current_dir(repo_root)
         .args(args)
         .env("DECAPOD_AGENT_ID", actor)
         .stdin(std::process::Stdio::null())
@@ -640,11 +657,18 @@ fn run_raw_as(repo_root: &Path, args: &[&str], actor: &str) -> std::process::Out
         .env("GIT_AUTHOR_NAME", "Decapod Test")
         .env("GIT_AUTHOR_EMAIL", "decapod-test@example.com")
         .env("GIT_COMMITTER_NAME", "Decapod Test")
-        .env("GIT_COMMITTER_EMAIL", "decapod-test@example.com")
-        .bounded_output(Duration::from_secs(120))
+        .env("GIT_COMMITTER_EMAIL", "decapod-test@example.com");
+    if let Some(pw) = password {
+        cmd.env("DECAPOD_SESSION_PASSWORD", pw);
+    }
+    cmd.bounded_output(Duration::from_secs(120))
         .unwrap_or_else(|error| {
             panic!("decapod {args:?} did not finish within the plugin command budget: {error}")
         })
+}
+
+fn run_raw_as(repo_root: &Path, args: &[&str], actor: &str) -> std::process::Output {
+    run_raw_as_with_password(repo_root, args, actor, None)
 }
 
 fn bootstrap_repo(repo: &Path) {
@@ -766,10 +790,33 @@ fn test_risk_zones_and_trust_tiers_enforced() {
     let repo = tmp.path();
     // Keep one actual caller throughout this isolated CLI session, including
     // bootstrap; --from is only the expected previous owner.
-    let run_raw = |repo: &Path, args: &[&str]| run_raw_as(repo, args, "agent-b");
-    let run_cmd = |repo: &Path, args: &[&str]| run_cmd_as(repo, args, "agent-b");
-    assert!(run_raw(repo, &["init", "--force"]).status.success());
-    assert!(run_raw(repo, &["session", "acquire"]).status.success());
+    assert!(
+        run_raw_as(repo, &["init", "--force"], "agent-b")
+            .status
+            .success()
+    );
+    let acquired = run_raw_as(repo, &["session", "acquire"], "agent-b");
+    assert!(
+        acquired.status.success(),
+        "{}",
+        String::from_utf8_lossy(&acquired.stderr)
+    );
+    let session_pw = extract_session_password(&acquired);
+    let run_raw = |repo: &Path, args: &[&str]| {
+        run_raw_as_with_password(repo, args, "agent-b", Some(&session_pw))
+    };
+    let run_cmd = |repo: &Path, args: &[&str]| {
+        let output = run_raw(repo, args);
+        assert!(
+            output.status.success(),
+            "command failed: {:?}\nstderr: {}",
+            args,
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let json_start = stdout.find('{').expect("json output start");
+        serde_json::from_str::<Value>(&stdout[json_start..]).expect("parse json")
+    };
 
     let added = run_cmd(
         repo,
@@ -2048,9 +2095,9 @@ fn operator_recovery_requires_exact_one_use_authority() {
 fn cli_handoff_without_from_uses_active_caller() {
     let tmp = tempdir().unwrap();
     let repo = tmp.path();
-    let run = |args: &[&str]| {
-        Command::new(resolve_decapod_bin())
-            .current_dir(repo)
+    let run = |args: &[&str], password: Option<&str>| {
+        let mut cmd = Command::new(resolve_decapod_bin());
+        cmd.current_dir(repo)
             .args(args)
             .env("GIT_AUTHOR_NAME", "Decapod Test")
             .env("GIT_AUTHOR_EMAIL", "decapod-test@example.com")
@@ -2059,16 +2106,25 @@ fn cli_handoff_without_from_uses_active_caller() {
             .env("DECAPOD_AGENT_ID", "active-owner")
             .env("DECAPOD_CLAIM_AUTORUN", "0")
             .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
-            .stdin(std::process::Stdio::null())
-            .output()
-            .unwrap()
+            .stdin(std::process::Stdio::null());
+        if let Some(pw) = password {
+            cmd.env("DECAPOD_SESSION_PASSWORD", pw);
+        }
+        cmd.output().unwrap()
     };
-    let init = run(&["init", "--force"]);
+    let init = run(&["init", "--force"], None);
     assert!(
         init.status.success(),
         "{}",
         String::from_utf8_lossy(&init.stderr)
     );
+    let acquired = run(&["session", "acquire"], None);
+    assert!(
+        acquired.status.success(),
+        "{}",
+        String::from_utf8_lossy(&acquired.stderr)
+    );
+    let session_pw = extract_session_password(&acquired);
     let root = repo.join(".decapod/data");
     initialize_todo_db(&root).unwrap();
     let id = add_scoped_task(
@@ -2085,18 +2141,21 @@ fn cli_handoff_without_from_uses_active_caller() {
         root: root.clone(),
     };
     policy::approve_action(&store, "todo.handoff", Some(&id), "operator", "global").unwrap();
-    let output = run(&[
-        "todo",
-        "--format",
-        "json",
-        "handoff",
-        "--id",
-        &id,
-        "--to",
-        "receiver",
-        "--summary",
-        "ordinary handoff",
-    ]);
+    let output = run(
+        &[
+            "todo",
+            "--format",
+            "json",
+            "handoff",
+            "--id",
+            &id,
+            "--to",
+            "receiver",
+            "--summary",
+            "ordinary handoff",
+        ],
+        Some(&session_pw),
+    );
     assert!(
         output.status.success(),
         "{}",
@@ -3161,4 +3220,127 @@ fn shared_resource_reservations_gate_release_and_publish_without_blocking_source
         "workspace.publish",
     )
     .unwrap();
+}
+
+#[test]
+fn task_creation_commitment_failure_rolls_back_the_canonical_task() {
+    let temp = tempdir().unwrap();
+    let migration_root = temp.path().join(".decapod");
+    let data = migration_root.join("data");
+    let root = data.as_path();
+    decapod::plugins::federation::initialize_federation_db(root).unwrap();
+
+    let store = root.join(schemas::LOCAL_DB_NAME);
+    let db = decapod::core::db::db_connect(&store.to_string_lossy()).unwrap();
+    db.execute(
+        "CREATE TRIGGER refuse_commitment_fixture BEFORE INSERT ON nodes
+         WHEN NEW.node_type='commitment'
+         BEGIN SELECT RAISE(ABORT,'fixture refuses commitment'); END;",
+        [],
+    )
+    .unwrap();
+
+    // The task title is valid at the shared limit even though the graph's
+    // optional display prefix would make it too long.
+    let title = "é".repeat(decapod::core::storage_contracts::MAX_TITLE_BYTES / 2);
+    let add = TodoCommand::Add {
+        title: title.clone(),
+        description: "atomic task fixture".to_string(),
+        priority: "medium".to_string(),
+        tags: "".to_string(),
+        owner: "".to_string(),
+        due: None,
+        r#ref: "".to_string(),
+        scope: "".to_string(),
+        dir: Some(root.to_string_lossy().to_string()),
+        depends_on: "".to_string(),
+        blocks: "".to_string(),
+        parent: None,
+        one_shot: 0,
+    };
+    let error = add_task(root, &add).expect_err("the commitment refusal must abort task creation");
+    assert!(error.to_string().contains("fixture refuses commitment"));
+    for query in [
+        "SELECT COUNT(*) FROM tasks",
+        "SELECT COUNT(*) FROM events WHERE stream='todo' AND event_type='task.add'",
+        "SELECT COUNT(*) FROM events WHERE stream='federation' AND event_type='node.create'",
+    ] {
+        assert_eq!(db.query_row(query, [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+    }
+
+    db.execute("DROP TRIGGER refuse_commitment_fixture;", [])
+        .unwrap();
+    let created = add_task(root, &add).unwrap();
+    let task_id = created["id"].as_str().unwrap();
+    assert_eq!(get_task(root, task_id).unwrap().unwrap().title, title);
+    let fact: (i64, String) = db
+        .query_row(
+            "SELECT COUNT(*),MIN(n.title) FROM nodes n JOIN node_edges e ON e.source_id=n.id
+             WHERE n.node_type='commitment' AND e.edge_type='source'
+               AND json_extract(e.metadata,'$.source')=?1",
+            [format!("event:{task_id}")],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(fact, (1, title.clone()));
+
+    let migration = decapod::core::migration::all_migrations()
+        .into_iter()
+        .find(|migration| migration.id == "todo.commitment_lineage.recover.v001")
+        .expect("the lineage recovery belongs to the compiled migration catalog");
+    assert!(migration_root.ends_with(".decapod"));
+
+    // Remove the projection in this disposable store. Existing canonical
+    // evidence must refer to projection rebuild instead of a second event.
+    let node_id: String = db
+        .query_row(
+            "SELECT n.id FROM nodes n JOIN node_edges e ON e.source_id=n.id
+             WHERE n.node_type='commitment' AND e.edge_type='source'
+               AND json_extract(e.metadata,'$.source')=?1",
+            [format!("event:{task_id}")],
+            |row| row.get(0),
+        )
+        .unwrap();
+    db.execute("DELETE FROM node_edges WHERE source_id=?1", [&node_id])
+        .unwrap();
+    db.execute("DELETE FROM nodes WHERE id=?1", [&node_id])
+        .unwrap();
+    (migration.up)(&migration_root).unwrap();
+    let existing: (i64, i64) = db
+        .query_row(
+            "SELECT (SELECT COUNT(*) FROM nodes WHERE node_type='commitment'),
+                    (SELECT COUNT(*) FROM events WHERE stream='federation' AND event_type='node.create')",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        existing,
+        (0, 1),
+        "projection loss preserves the canonical fact"
+    );
+
+    // This is the older split-commit shape. Keep the authoritative task.add
+    // event and remove only the fixture's separate federation write.
+    db.execute(
+        "DELETE FROM events WHERE stream='federation' AND event_type='node.create' AND subject_id=?1",
+        [&node_id],
+    )
+    .unwrap();
+    for _ in 0..2 {
+        (migration.up)(&migration_root).unwrap();
+    }
+    let repaired: (i64, i64, String) = db
+        .query_row(
+            "SELECT COUNT(*),
+                    (SELECT COUNT(*) FROM events WHERE stream='federation' AND event_type='node.create'),
+                    MIN(n.title)
+             FROM nodes n JOIN node_edges e ON e.source_id=n.id
+             WHERE n.node_type='commitment' AND e.edge_type='source'
+               AND json_extract(e.metadata,'$.source')=?1",
+            [format!("event:{task_id}")],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(repaired, (1, 1, title));
 }

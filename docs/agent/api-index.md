@@ -159,7 +159,8 @@ Proceed only when the command exits successfully and returns `"status": "allow"`
 - **Respect the Schema:** Consult Decapod configuration to understand the current repo's policy (e.g., if container isolation is required).
 - **Maintain Custody:** Update `specs/INTENT.md` if your research reveals that the original task intent needs refinement.
 - **Preserve State:** Do not rely on chat history as the only record. Use Decapod todos, workspaces, specs, context capsules, validation, and proof artifacts so future agents and reviewers can recover the work from the repository.
-- **Continue After Recoverable Failure:** Validation failure means a required condition remains unsatisfied. Inspect the result, identify the violated invariant, perform the sanctioned remediation, update the affected artifact, re-run validation, and continue toward publication. Stop when remediation is unsupported or a decision gate requires human judgment.
+- **Continue After Recoverable Failure:** Validation failure means a required condition remains unsatisfied. Inspect the result, identify the violated invariant, perform the sanctioned remediation, update the affected artifact, re-run validation, and continue toward publication. Stop only when remediation is unsupported, an externally enforced access boundary blocks action, or irreducible requirement conflict requires human judgment.
+- **Foundational Authority Model (#2294, #1949):** Session establishes operational authority. Intent establishes purpose. Custody establishes ownership of execution. Trajectory establishes continuity. Proof establishes admissibility. Kernel enforces invariants. Zero mandatory human authorization ceremonies exist in the governed engineering lifecycle; repository contract transitions are deterministically machine-adjudicated via Layer A monotonic non-weakening checks and Layer B dual-root local verification.
 
 ## Documentation Index
 
@@ -178,5 +179,13 @@ The human book remains a separate index in `llms.txt`.
 | [Contribution Conventions](contribution-conventions.md) | Project tooling standard, source layout, and per-PR governance artifact rules. |
 | [MCP Integration](mcp.md) | Using Decapod via Model Context Protocol. |
 | [Repository Readiness](repository-readiness.md) | Repository proof profiles and readiness contracts. |
+
+### Independently Authorized Execution and Security Boundaries (`#2031`, `#2032`, `#2145`)
+
+During orientation (`agent.init`, `context.resolve`, `decapod infer orientation`, `decapod action status`), Decapod reports the repository's accepted `[security]` enforcement profile (`cooperative`, `host_mediated`, or `oci_confined`), active durable flow taint labels, and causal execution witness coverage.
+
+- **Under `host_mediated` or `oci_confined`:** Authored candidate changes must run through kernel-mediated execution (`decapod action write` / `decapod action exec`, or the underlying RPC sequence `action.admit` -> `action.execute_confined` -> `action.reconcile`) so persisted `KernelExecutionWitness` and `ActionEffectReceipt` records satisfy `decapod validate` and `decapod workspace publish`.
+- **Under `cooperative` (default):** Existing compatibility workflows remain usable without claiming kernel-enforced mediation; candidate policy downgrades and forbidden bypass flags remain blocked.
+- **No self-authorization:** An agent cannot weaken accepted `[security]`, `[custody]`, or `[governance]` settings in `.decapod/config.toml`, manufacture its own authority, or satisfy readiness with unmediated host edits.
 
 Do not attempt to bypass Decapod boundaries. If you encounter a block, resolve it through the governed policy path or ask the human operator.

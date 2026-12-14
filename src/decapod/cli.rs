@@ -22,6 +22,12 @@ use std::path::{Component, Path, PathBuf};
     disable_version_flag = true
 )]
 pub(crate) struct Cli {
+    /// Run in first-class headless / non-interactive mode (equivalent to DECAPOD_HEADLESS=1):
+    /// disables TTY prompts, forces structured JSON diagnostics, and emits typed
+    /// `decapod.headless-escalation.v1` envelopes with exit code 42 on `human_decision` / `blocked`.
+    #[clap(long, global = true)]
+    pub headless: bool,
+
     #[clap(subcommand)]
     pub command: Command,
 }
@@ -60,6 +66,9 @@ pub(crate) struct ValidateCli {
     /// Raw provider artifacts for independent ID, digest and execution verification.
     #[clap(long, value_name = "DIRECTORY", requires = "snapshot_resume")]
     pub provider_artifacts: Option<std::path::PathBuf>,
+    /// Independently signed external proof carrier envelope outside the checkout (#2272).
+    #[clap(long, value_name = "FILE")]
+    pub carrier_proof: Option<std::path::PathBuf>,
     /// Explicitly decline local validation under a reviewed repository RBAC
     /// exception. Does not create a passing proof or publication readiness.
     #[clap(long, requires = "bypass_reason")]
@@ -212,6 +221,68 @@ pub(crate) enum WorkspaceCommand {
         #[clap(long)]
         force: bool,
     },
+    /// Attach an externally provisioned Git worktree into Decapod authoring custody (#2215)
+    Attach {
+        /// Actively claimed Decapod task ID to bind to this worktree
+        #[clap(long = "task-id")]
+        task_id: String,
+        /// Optional non-authoritative external correlation reference (never confers authority)
+        #[clap(long = "external-ref")]
+        external_ref: Option<String>,
+    },
+    /// Release Decapod authoring custody for an externally provisioned worktree without deleting files or branches (#2215)
+    Detach,
+    /// Garbage-collect merged workspaces and expired build scratch (#2034)
+    Gc {
+        /// Compute exact reclamation decisions without mutating disk or ledger
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Apply eligible reclamations (default is dry-run unless --apply is set)
+        #[clap(long)]
+        apply: bool,
+        /// Only consider candidates modified on or before YYYY-MM-DD (UTC)
+        #[clap(long, value_name = "YYYY-MM-DD")]
+        before: Option<String>,
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+        /// Include explicit operator review plan for pre-receipt LegacyUnverified directories
+        #[clap(long = "legacy-plan")]
+        legacy_plan: bool,
+        /// Include finished task-scoped BuildScratch directories
+        #[clap(long = "include-scratch")]
+        include_scratch: bool,
+        /// Force flag (never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work)
+        #[clap(long)]
+        force: bool,
+    },
+    /// Report physical byte accounting and storage amplification by category (#2035)
+    Storage {
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+    },
+    /// Preview or deterministically recover managed spec projection and governance conflicts against the accepted base (#2108)
+    Reconcile {
+        /// Preview reconciliation conflicts without mutating Git objects, index, or working tree (default unless --apply is set)
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Apply deterministic projection-only reconciliation against the accepted base
+        #[clap(long)]
+        apply: bool,
+        /// Record a governed merge checkpoint and create the merge commit after --apply succeeds
+        #[clap(long, requires = "apply")]
+        commit: bool,
+        /// Explicit base branch or ref to reconcile against (defaults to configured repo base branch)
+        #[clap(long = "base-branch")]
+        base_branch: Option<String>,
+        /// Optional explicit checkpoint ID to use with --commit
+        #[clap(long = "checkpoint-id", requires = "commit")]
+        checkpoint_id: Option<String>,
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -336,6 +407,9 @@ pub(crate) struct InitGroupCli {
     /// Configure the local isolation mode: worktree or container.
     #[clap(long, value_enum)]
     pub isolation_mode: Option<IsolationMode>,
+    /// Configure accepted security enforcement profile: cooperative, host_mediated, or oci_confined.
+    #[clap(long, value_enum)]
+    pub security_profile: Option<SecurityEnforcementProfile>,
     /// External tracker provider metadata (for example, beads).
     #[clap(long)]
     pub tracker_provider: Option<String>,
@@ -481,6 +555,9 @@ pub(crate) struct InitWithCli {
     /// Configure the local isolation mode: worktree or container.
     #[clap(long, value_enum)]
     pub isolation_mode: Option<IsolationMode>,
+    /// Configure accepted security enforcement profile: cooperative, host_mediated, or oci_confined.
+    #[clap(long, value_enum)]
+    pub security_profile: Option<SecurityEnforcementProfile>,
     /// External tracker provider metadata (for example, beads).
     #[clap(long)]
     pub tracker_provider: Option<String>,
@@ -514,6 +591,8 @@ pub(crate) struct InitWithCli {
     #[clap(skip)]
     pub existing_ci_attested: Option<crate::core::validation_runtime::CiAttestedPolicy>,
     #[clap(skip)]
+    pub existing_carrier: Option<crate::core::proof_carrier::ProofCarrierConfig>,
+    #[clap(skip)]
     pub existing_github_actions_preflights: bool,
     /// Preserve the configured shared-claim policy during reinitialization.
     #[clap(skip)]
@@ -539,6 +618,9 @@ pub(crate) struct InitWithCli {
     /// Preserve reviewed post-proof Laya configuration during init refresh.
     #[clap(skip)]
     pub existing_laya: crate::core::laya_readiness::Configuration,
+    /// Preserve reviewed security enforcement policy during init refresh.
+    #[clap(skip)]
+    pub existing_security: SecurityConfig,
     /// Require optional Laya readiness decisions after deterministic validation passes.
     /// Omission preserves the existing setting; runtime/model setup is separate.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
@@ -612,6 +694,124 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::laya_readiness::Configuration::is_default"
     )]
     pub laya: crate::core::laya_readiness::Configuration,
+    /// Repository-accepted security enforcement profile and mediation policy (#2031, #2032, #2145).
+    #[serde(default, skip_serializing_if = "SecurityConfig::is_default")]
+    pub security: SecurityConfig,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    Serialize,
+    Deserialize,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    clap::ValueEnum,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum SecurityEnforcementProfile {
+    /// Existing cooperative compatibility mode; does not assert kernel-enforced mediation.
+    #[default]
+    #[clap(name = "cooperative")]
+    Cooperative,
+    /// Mandatory host-mediated workspace writes with kernel-recorded causal execution witnesses.
+    #[clap(name = "host_mediated", alias = "host-mediated")]
+    HostMediated,
+    /// Mandatory rootless OCI container isolation with live runtime inspection and causal witnesses.
+    #[clap(name = "oci_confined", alias = "oci-confined")]
+    OciConfined,
+}
+
+impl SecurityEnforcementProfile {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Cooperative => "cooperative",
+            Self::HostMediated => "host_mediated",
+            Self::OciConfined => "oci_confined",
+        }
+    }
+
+    pub const fn rank(self) -> u8 {
+        match self {
+            Self::Cooperative => 0,
+            Self::HostMediated => 1,
+            Self::OciConfined => 2,
+        }
+    }
+
+    pub const fn requires_mandatory_mediation(self) -> bool {
+        !matches!(self, Self::Cooperative)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SecurityConfig {
+    /// Accepted enforcement profile: cooperative (default), host_mediated, or oci_confined.
+    #[serde(default)]
+    pub enforcement_profile: SecurityEnforcementProfile,
+    /// Action classes requiring independent admission + causal witnesses under enforced profiles.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub required_action_classes: Vec<String>,
+    /// Optional repository-relative write subpath allowlist enforced by kernel admission.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub allowed_write_subpaths: Vec<String>,
+    /// Explicit network egress host allowlist for mediated egress requests (empty = deny all).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub allowed_egress_hosts: Vec<String>,
+    /// Require verified causal execution witnesses for authored candidate mutations.
+    /// Defaults to true when `enforcement_profile` is `host_mediated` or `oci_confined`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub require_causal_witness: Option<bool>,
+    /// Require independently verified remote forge protection before governed remote publication.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub require_forge_protection: bool,
+    /// Optional default OCI image reference used under `oci_confined` profile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_image: Option<String>,
+}
+
+impl SecurityConfig {
+    pub fn is_default(&self) -> bool {
+        self.enforcement_profile == SecurityEnforcementProfile::Cooperative
+            && self.required_action_classes.is_empty()
+            && self.allowed_write_subpaths.is_empty()
+            && self.allowed_egress_hosts.is_empty()
+            && self.require_causal_witness.is_none()
+            && !self.require_forge_protection
+            && self.oci_image.is_none()
+    }
+
+    pub fn effective_require_causal_witness(&self) -> bool {
+        if self.enforcement_profile.requires_mandatory_mediation() {
+            // Mandatory mediation profiles always require causal witnesses; cannot be opted out.
+            true
+        } else {
+            self.require_causal_witness.unwrap_or(false)
+        }
+    }
+
+    pub fn effective_required_action_classes(&self) -> Vec<String> {
+        if !self.required_action_classes.is_empty() {
+            let mut classes = self.required_action_classes.clone();
+            classes.sort();
+            classes.dedup();
+            return classes;
+        }
+        if self.enforcement_profile.requires_mandatory_mediation() {
+            vec![
+                "network_egress".to_string(),
+                "process_exec".to_string(),
+                "workspace_write".to_string(),
+            ]
+        } else {
+            Vec::new()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
@@ -622,11 +822,43 @@ pub struct WorkspaceConfigSection {
         skip_serializing_if = "crate::core::container_signer::WorkspaceCredentialsConfig::is_default"
     )]
     pub credentials: crate::core::container_signer::WorkspaceCredentialsConfig,
+    /// Minimum available bytes on the local worktree/clone destination filesystem (hard floor).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_free_bytes: Option<u64>,
+    /// Soft free-space threshold that triggers bounded automatic GC before admission.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soft_free_bytes: Option<u64>,
+    /// Maximum physical byte budget across the repository and its managed workspaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repo_budget_bytes: Option<u64>,
+    /// Maximum physical byte budget per workstream.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workstream_budget_bytes: Option<u64>,
+    /// Maximum number of concurrent active managed workspaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_concurrent_workspaces: Option<usize>,
+    /// Preferred workspace isolation mode (`auto|linked_worktree|standalone_clone|reflink_clone|trusted_alternates|sparse_worktree`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub isolation_mode: Option<crate::core::workspace_ledger::IsolationMode>,
+    /// Minimum seconds between opportunistic bounded GC passes (bypassed under capacity pressure).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gc_debounce_seconds: Option<u64>,
+    /// Explicit authority role/token required to override soft/budget capacity denials.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub override_authority: Option<String>,
 }
 
 impl WorkspaceConfigSection {
     pub fn is_default(&self) -> bool {
         self.credentials.is_default()
+            && self.min_free_bytes.is_none()
+            && self.soft_free_bytes.is_none()
+            && self.repo_budget_bytes.is_none()
+            && self.workstream_budget_bytes.is_none()
+            && self.max_concurrent_workspaces.is_none()
+            && self.isolation_mode.is_none()
+            && self.gc_debounce_seconds.is_none()
+            && self.override_authority.is_none()
     }
 }
 
@@ -1051,6 +1283,22 @@ pub struct RepoContext {
     /// release is only reported (#1533).
     #[serde(default, skip_serializing_if = "is_false")]
     pub session_auto_update: bool,
+    /// Optional explicit forge-independent Git delivery remote URL (e.g. non-GitHub
+    /// SSH/HTTPS remote or explicitly opted-in bare Git delivery remote). Must match
+    /// accepted base policy; candidate-only edits cannot redirect delivery (#2216).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_remote_url: Option<String>,
+    /// Explicit opt-in permitting a verified bare local filesystem Git repository
+    /// (never a non-bare local worktree parent) as a Tier 2 (`git_published`)
+    /// delivery endpoint under accepted `repo.pr-readiness.v1` local proof (#2216).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub allow_local_git_delivery_remote: bool,
+    /// Opt-in configuration for durable, recoverable revision-bound hosted
+    /// observation publication obligations (#2405). Ignored with zero egress
+    /// on explicit Local repositories.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observation_publication:
+        Option<crate::core::cloud_observation::ObservationPublicationConfig>,
 }
 
 impl RepoContext {
@@ -1150,6 +1398,7 @@ impl Default for DecapodProjectConfig {
             maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
             agent_maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
             laya: crate::core::laya_readiness::Configuration::default(),
+            security: SecurityConfig::default(),
         }
     }
 }
@@ -1281,6 +1530,71 @@ pub(crate) enum CloudCommand {
         #[clap(subcommand)]
         command: CloudProofCommand,
     },
+    /// Publish, inspect, recover, or independently read back revision-bound hosted observations (#2405).
+    Projection {
+        #[clap(subcommand)]
+        command: CloudProjectionCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum CloudProjectionCommand {
+    /// Publish a bounded, schema-versioned observation bundle from stdin, a file, or the configured producer.
+    Publish {
+        /// Read observation bundle JSON from stdin.
+        #[clap(long)]
+        stdin: bool,
+        /// Read observation bundle JSON from a file path.
+        #[clap(long)]
+        file: Option<std::path::PathBuf>,
+        /// Target accepted Git revision (invokes configured `[repo.observation_publication].producer_command` when neither `--stdin` nor `--file` is supplied).
+        #[clap(long)]
+        rev: Option<String>,
+        /// Declared traversal coverage scope (`first_parent` or `reachable_dag`).
+        #[clap(long)]
+        scope: Option<String>,
+        /// Caller-supplied idempotent operation identifier.
+        #[clap(long)]
+        operation_id: Option<String>,
+        /// Skip independent server readback verification after receiving publish receipts.
+        #[clap(long)]
+        no_verify_readback: bool,
+        /// Validate bundle structure, bounds, and digests locally without performing network I/O.
+        #[clap(long)]
+        dry_run: bool,
+    },
+    /// Inspect durable revision-bound observation publication obligations, lag, and freshness.
+    Status,
+    /// Recover pending, failed, or unknown observation obligations chronologically within bounded limits.
+    Recover {
+        /// Skip independent server readback verification after receiving publish receipts.
+        #[clap(long)]
+        no_verify_readback: bool,
+    },
+    /// Strictly read-only independent readback of persisted hosted observations.
+    Readback {
+        /// Read the latest persisted revision overview and bounded revision list.
+        #[clap(long)]
+        latest: bool,
+        /// Specific unit kind (`overview`, `delta`, `component`) for single-unit readback.
+        #[clap(long)]
+        unit_kind: Option<String>,
+        /// Exact 40-char commit SHA for single-unit readback.
+        #[clap(long)]
+        commit: Option<String>,
+        /// Unit key (`overview`, `<prev7>..<head7>`, or component ID) for single-unit readback.
+        #[clap(long)]
+        unit_key: Option<String>,
+        /// Optional expected 40-char tree SHA pinning single-unit readback generation.
+        #[clap(long)]
+        tree: Option<String>,
+        /// Optional pagination cursor for `--latest` revision history.
+        #[clap(long)]
+        cursor: Option<String>,
+        /// Optional page size limit for `--latest` revision history.
+        #[clap(long)]
+        limit: Option<u32>,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -1389,14 +1703,23 @@ pub(crate) enum CloudProjectCommand {
     },
     /// Enroll a repository project into Decapod Cloud (`AccountOperation::RepositoryEnroll`).
     Enroll {
-        /// Optional managed project identifier (defaults to the current checkout repository).
-        #[clap(long)]
-        project_id: Option<String>,
+        /// Target repository `<owner>/<repo>` slug (defaults to the current checkout repository).
+        #[clap(long, alias = "project-id")]
+        repository: Option<String>,
         /// Target cloud organization identifier.
         #[clap(long, alias = "org")]
         organization_id: Option<String>,
-        /// Optional target plan tier for enrollment.
+        /// SCM provider (`github` or `gitlab`; inferred from git origin when omitted).
         #[clap(long)]
+        provider: Option<String>,
+        /// Read the verified SCM provider token strictly from standard input (never via argv).
+        #[clap(long = "provider-token-stdin", alias = "secret-stdin")]
+        provider_token_stdin: bool,
+        /// Optional canonical UUID request identifier for idempotent enrollment retries.
+        #[clap(long)]
+        request_id: Option<String>,
+        /// Deprecated compatibility flag; ignored on wire (Propodus rejects `plan_tier`).
+        #[clap(long, hide = true)]
         plan_tier: Option<String>,
     },
 }
@@ -1562,9 +1885,12 @@ pub(crate) enum CloudBillingCommand {
         #[clap(long, alias = "org")]
         organization_id: Option<String>,
     },
-    /// Inspect live included usage and spend-cap warning state for a cloud project.
+    /// Inspect live included usage and spend-cap warning state for a cloud organization or project.
     Limits {
-        /// Optional managed project identifier (uses the routed project when omitted).
+        /// Target cloud organization identifier (queries `/resource-limits` directly when provided or resolved).
+        #[clap(long, alias = "org")]
+        organization_id: Option<String>,
+        /// Optional managed project identifier (queries `/account-status` with `operation="resource_limits"` when given without `--org`).
         #[clap(long)]
         project_id: Option<String>,
     },
@@ -1721,7 +2047,32 @@ pub(crate) enum CloudUpgradesCommand {
 #[derive(Subcommand, Debug)]
 pub(crate) enum SessionCommand {
     /// Acquire a new session token (required before using other commands)
-    Acquire,
+    Acquire {
+        /// Read caller-provided session password from stdin (refuses empty/oversized secrets; never echoed)
+        #[clap(long, conflicts_with = "password_file")]
+        password_stdin: bool,
+        /// Write generated session password atomically (mode 0600 on Unix) to this file and suppress stdout secret
+        #[clap(long, value_name = "PATH", conflicts_with = "password_stdin")]
+        password_file: Option<PathBuf>,
+        /// Output format: 'text' or 'json'. JSON output never includes plaintext password.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Renew an active authenticated session's TTL (and optionally rotate its secret)
+    Renew {
+        /// Read session password from stdin instead of DECAPOD_SESSION_PASSWORD (never echoed)
+        #[clap(long)]
+        password_stdin: bool,
+        /// Rotate the session password atomically while renewing TTL
+        #[clap(long)]
+        rotate: bool,
+        /// Write rotated session password atomically (mode 0600 on Unix) to this file and suppress stdout secret
+        #[clap(long, value_name = "PATH", requires = "rotate")]
+        password_file: Option<PathBuf>,
+        /// Output format: 'text' or 'json'. JSON output never includes plaintext password.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
     /// Show current session status
     Status,
     /// Release the current session token
@@ -1857,6 +2208,9 @@ pub(crate) enum ArtifactsCommand {
         summary: String,
         #[clap(long = "proof-ref")]
         proof_refs: Vec<String>,
+        /// Print a Git commit trailer for exactly one staged material path
+        #[clap(long)]
+        trailer: bool,
     },
     /// Record a falsifiable claim scoped to the active PR
     Claim {
@@ -2240,6 +2594,24 @@ pub(crate) enum PlanCommand {
         human_decision_scope: Option<String>,
         #[clap(long)]
         resumes_after: Option<String>,
+    },
+    /// Run bounded pre-execution reflection / escalation or inspect persisted headless resume state (#2271)
+    Reflect {
+        /// Bounded reflection request JSON (task_id, submission_id, op, touched_paths, escalation, etc.)
+        #[clap(long, conflicts_with_all = ["stdin", "status"])]
+        request: Option<String>,
+        /// Read the bounded reflection request JSON from stdin
+        #[clap(long, conflicts_with_all = ["request", "status"])]
+        stdin: bool,
+        /// Inspect persisted reflection / headless escalation state and resume handle without mutating
+        #[clap(long, conflicts_with_all = ["request", "stdin"])]
+        status: bool,
+        /// Optional task ID filter when inspecting persisted state with --status
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Output format: 'json' or 'text' (headless mode forces 'json')
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
     },
 }
 
@@ -3140,6 +3512,89 @@ pub(crate) enum Command {
     /// Strictly read-only observability projections and optional authenticated loopback HTTP server
     #[clap(name = "observe")]
     Observe(ObserveCli),
+
+    /// Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
+    #[clap(name = "action")]
+    Action(ActionCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ActionCli {
+    #[clap(subcommand)]
+    pub command: ActionCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ActionCommand {
+    /// Inspect the versioned host enforcement matrix without mutating state.
+    Matrix {
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect accepted security policy, durable flow taint, causal witnesses, and readiness status for this workspace.
+    Status {
+        /// Claimed task ID for custody and witness binding.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Evaluate the four-question Intent · Custody · Trajectory · Proof security audit for the active task (#2047).
+    Audit {
+        /// Claimed task ID for audit binding.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Admit, execute through the required confined boundary, and reconcile a workspace file write with a causal witness.
+    Write {
+        /// Claimed task ID providing live execution custody.
+        #[clap(long)]
+        task_id: String,
+        /// Repository-relative path to write inside the isolated worktree.
+        #[clap(long)]
+        path: String,
+        /// UTF-8 file content to write (mutually exclusive with --from-file).
+        #[clap(long, conflicts_with = "from_file")]
+        content: Option<String>,
+        /// Path to a local file whose UTF-8 content will be written atomically (mutually exclusive with --content).
+        #[clap(long, conflicts_with = "content")]
+        from_file: Option<PathBuf>,
+        /// Stated engineering purpose bound to the admission decision and receipt.
+        #[clap(long)]
+        purpose: String,
+        /// Optional OCI image reference when running under oci_confined profile.
+        #[clap(long)]
+        oci_image: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Admit, execute a command inside a rootless OCI container (--network=none, --cap-drop=ALL, --read-only), and reconcile causal witnesses.
+    Exec {
+        /// Claimed task ID providing live execution custody.
+        #[clap(long)]
+        task_id: String,
+        /// OCI container image reference (falls back to accepted security.oci_image if configured).
+        #[clap(long)]
+        image: Option<String>,
+        /// Repository-relative target paths expected to be written or observed (repeatable).
+        #[clap(long = "target")]
+        targets: Vec<String>,
+        /// Stated engineering purpose bound to the admission decision and receipt.
+        #[clap(long)]
+        purpose: String,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+        /// Command and arguments to execute inside the confined OCI container.
+        #[clap(last = true, required = true)]
+        argv: Vec<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3330,12 +3785,30 @@ pub(crate) enum ObserveCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
-    /// Read-only validation-plan applicability, requirement coverage, and joint checks (#1730)
+    /// Read-only validation-plan applicability, requirement coverage, and joint checks (#1730, #2239)
     ValidationPlan {
         #[clap(short, long)]
         dir: Option<PathBuf>,
         #[clap(long = "require")]
         accepted_requirements: Vec<String>,
+        #[clap(long)]
+        subject_sha: Option<String>,
+        #[clap(long)]
+        expected_repo_id: Option<String>,
+        #[clap(long)]
+        expected_task_id: Option<String>,
+        #[clap(long)]
+        expected_policy_revision: Option<String>,
+        #[clap(long)]
+        expected_custody_holder: Option<String>,
+        #[clap(long)]
+        expected_lease_generation: Option<i64>,
+        #[clap(long)]
+        expected_grant_ref: Option<String>,
+        #[clap(long)]
+        backend_profile: Option<String>,
+        #[clap(long)]
+        schema_version: Option<String>,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
@@ -3379,6 +3852,62 @@ pub(crate) enum ObserveCommand {
         repo_id: Option<String>,
         #[clap(long)]
         expected_head_sha: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Read-only supervisory re-entry revision-relative delta and bounded actionable human dependencies (#2053, #2054)
+    Supervisory {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        baseline_ref: Option<String>,
+        #[clap(long)]
+        since_seq: Option<u64>,
+        #[clap(long)]
+        since_revision: Option<String>,
+        #[clap(long)]
+        task_id: Option<String>,
+        #[clap(long)]
+        intent_id: Option<String>,
+        #[clap(long)]
+        scope_filter: Option<String>,
+        #[clap(long, default_value_t = 0)]
+        offset: usize,
+        #[clap(long, default_value_t = 64)]
+        limit: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Read-only bounded logical evidence reference and historical accepted-branch revision resolution (#2127)
+    EvidenceRef {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        #[clap(long)]
+        kind: Option<String>,
+        #[clap(long)]
+        subject_id: Option<String>,
+        #[clap(long)]
+        repo_id: Option<String>,
+        #[clap(long)]
+        scope: Option<String>,
+        #[clap(long)]
+        revision: Option<String>,
+        #[clap(long)]
+        digest: Option<String>,
+        #[clap(long)]
+        expected_ref: Option<String>,
+        #[clap(long)]
+        purpose: Option<String>,
+        #[clap(long)]
+        max_bytes: Option<usize>,
+        #[clap(long)]
+        include_excerpt: bool,
+        #[clap(long, default_value_t = true)]
+        include_relations: bool,
+        #[clap(long)]
+        list_available: bool,
+        #[clap(long, default_value_t = 32)]
+        limit: usize,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
@@ -3669,6 +4198,9 @@ pub(crate) enum KnowledgeCommand {
         on_conflict: String,
         #[clap(long)]
         supersedes: Option<String>,
+        /// Require the currently active entry (or active merge_key entry) to match this observed ID (#2126).
+        #[clap(long)]
+        expected_supersedes_id: Option<String>,
         #[clap(long, default_value = "root")]
         scope: String,
     },
@@ -3778,6 +4310,9 @@ pub(crate) enum GatekeeperCommand {
         /// Disable dangerous pattern scanning
         #[clap(long)]
         no_dangerous: bool,
+        /// Output format: text (default) or json
+        #[clap(long, default_value = "text")]
+        format: String,
     },
 }
 
@@ -3798,6 +4333,12 @@ pub enum ProofSubCommand {
     },
     /// Show proof configuration and results
     List,
+    /// Reconcile executed proof observations from the verification journal into authoritative health evidence
+    Reconcile {
+        /// Optional specific operation/event ID to reconcile
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]

@@ -525,31 +525,46 @@ pub fn initialize_federation_db(root: &Path) -> Result<(), error::DecapodError> 
     todo::initialize_todo_db(root)?;
     let db_path = federation_db_path(root);
     let broker = DbBroker::new(root);
-    broker.with_conn(&db_path, "decapod", None, "federation.init", |conn| {
-        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_META)?;
-        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODES)?;
-        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODE_EDGES)?;
-        crate::core::events::ensure_tables(conn)?;
+    broker.with_conn(
+        &db_path,
+        "decapod",
+        None,
+        "federation.init",
+        init_federation_on_conn,
+    )
+}
 
-        // Indexes (node_edges indexes are part of MEMORY_DB_SCHEMA_NODE_EDGES)
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_TYPE)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_STATUS)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_SCOPE)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_PRIORITY)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_UPDATED)?;
+pub(crate) fn ensure_federation_schema_on_conn(
+    conn: &Connection,
+) -> Result<(), error::DecapodError> {
+    if !conn.has_table("nodes")? || !conn.has_table("node_edges")? {
+        init_federation_on_conn(conn)?;
+    }
+    Ok(())
+}
 
-        // Version tracking
-        conn.execute(
-            "INSERT INTO meta(namespace, key, value) VALUES(?1, 'schema_version', ?2)
-             ON CONFLICT(namespace, key) DO UPDATE SET value=excluded.value",
-            params![
-                schemas::FEDERATION_META_NAMESPACE,
-                schemas::MEMORY_SCHEMA_VERSION.to_string()
-            ],
-        )?;
-        Ok(())
-    })?;
+fn init_federation_on_conn(conn: &Connection) -> Result<(), error::DecapodError> {
+    conn.execute_batch(schemas::MEMORY_DB_SCHEMA_META)?;
+    conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODES)?;
+    conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODE_EDGES)?;
+    crate::core::events::ensure_tables(conn)?;
 
+    // Indexes (node_edges indexes are part of MEMORY_DB_SCHEMA_NODE_EDGES)
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_TYPE)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_STATUS)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_SCOPE)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_PRIORITY)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_UPDATED)?;
+
+    // Version tracking
+    conn.execute(
+        "INSERT INTO meta(namespace, key, value) VALUES(?1, 'schema_version', ?2)
+         ON CONFLICT(namespace, key) DO UPDATE SET value=excluded.value",
+        params![
+            schemas::FEDERATION_META_NAMESPACE,
+            schemas::MEMORY_SCHEMA_VERSION.to_string()
+        ],
+    )?;
     Ok(())
 }
 
@@ -558,6 +573,71 @@ pub fn initialize_federation_db(root: &Path) -> Result<(), error::DecapodError> 
 #[allow(clippy::too_many_arguments)]
 pub fn add_node(
     store: &Store,
+    title: &str,
+    node_type: &str,
+    priority: &str,
+    confidence: &str,
+    body: &str,
+    sources_str: &str,
+    tags: &str,
+    scope: &str,
+    effective_from: Option<&str>,
+    actor: &str,
+) -> Result<FederationNode, error::DecapodError> {
+    add_node_with_connection(
+        store,
+        None,
+        title,
+        node_type,
+        priority,
+        confidence,
+        body,
+        sources_str,
+        tags,
+        scope,
+        effective_from,
+        actor,
+    )
+}
+
+/// Materialize a task's system-authored commitment in its canonical transaction.
+/// The ordinary federation operation retains its separate authorization path.
+pub(crate) fn record_task_commitment_on_conn(
+    conn: &Connection,
+    store: &Store,
+    task_id: &str,
+    title: &str,
+    description: &str,
+    priority: &str,
+    tags: &str,
+) -> Result<FederationNode, error::DecapodError> {
+    ensure_federation_schema_on_conn(conn)?;
+    let display = format!("Task: {title}");
+    let display = if display.len() <= crate::core::storage_contracts::MAX_TITLE_BYTES {
+        &display
+    } else {
+        title
+    };
+    add_node_with_connection(
+        store,
+        Some(conn),
+        display,
+        "commitment",
+        "notable",
+        "agent_inferred",
+        &format!("Task {task_id} created with priority {priority}. Description: {description}"),
+        &format!("event:{task_id}"),
+        tags,
+        "repo",
+        None,
+        "decapod",
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn add_node_with_connection(
+    store: &Store,
+    conn: Option<&Connection>,
     title: &str,
     node_type: &str,
     priority: &str,
@@ -607,8 +687,6 @@ pub fn add_node(
         )));
     }
 
-    let broker = DbBroker::new(&store.root);
-    let db_path = federation_db_path(&store.root);
     let now = now_ts();
     let node_id = format!("F_{}", crate::core::ulid::new_ulid());
     let event_id = crate::core::ulid::new_ulid();
@@ -626,7 +704,7 @@ pub fn add_node(
         "dir_path": store.root.to_string_lossy().to_string(),
     });
 
-    let node = broker.with_transaction(&db_path, actor, None, "federation.add", |conn| {
+    let write = |conn: &Connection| {
         conn.execute(
             "INSERT INTO nodes(id, node_type, status, priority, confidence, title, body, scope, tags, created_at, updated_at, effective_from, dir_path, actor)
              VALUES(?1, ?2, 'active', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
@@ -657,7 +735,6 @@ pub fn add_node(
             actor,
         )?;
 
-
         Ok(FederationNode {
             id: node_id.clone(),
             node_type: node_type.to_string(),
@@ -676,9 +753,17 @@ pub fn add_node(
             sources: Some(sources.clone()),
             edges: Some(vec![]),
         })
-    })?;
-
-    Ok(node)
+    };
+    match conn {
+        Some(conn) => write(conn),
+        None => DbBroker::new(&store.root).with_transaction(
+            &federation_db_path(&store.root),
+            actor,
+            None,
+            "federation.add",
+            write,
+        ),
+    }
 }
 
 pub fn edit_node(
@@ -894,6 +979,129 @@ pub fn transition_node_status(
     })?;
 
     Ok(())
+}
+
+/// Revoke an active or disputed federation node at an explicit effective end
+/// boundary (`decision_revoked_at`), preserving the node for historical
+/// point-in-time audit while removing operative authority at and after the
+/// revocation instant (#2051).
+pub fn revoke_node_at(
+    store: &Store,
+    id: &str,
+    revoked_at: Option<&str>,
+    reason: &str,
+    actor: &str,
+) -> Result<(), error::DecapodError> {
+    if actor.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "revocation actor cannot be empty".into(),
+        ));
+    }
+    if let Some(ts) = revoked_at {
+        let valid_rfc3339 = crate::core::time::parse_rfc3339(ts).is_ok();
+        let valid_epoch_z = ts
+            .strip_suffix('Z')
+            .and_then(|digits| digits.parse::<u64>().ok())
+            .is_some();
+        if !valid_rfc3339 && !valid_epoch_z {
+            return Err(error::DecapodError::ValidationError(format!(
+                "invalid decision_revoked_at timestamp '{ts}'; expected RFC3339 with offset or <epoch>Z"
+            )));
+        }
+    }
+
+    let broker = DbBroker::new(&store.root);
+    let db_path = federation_db_path(&store.root);
+    let now = now_ts();
+    let effective_to = revoked_at.unwrap_or(&now).to_string();
+
+    broker.with_transaction(&db_path, actor, None, "federation.node.revoke", |conn| {
+        let old_status = get_node_status(conn, id)?;
+        if !matches!(old_status.as_str(), "active" | "disputed") {
+            return Err(error::DecapodError::ValidationError(format!(
+                "Cannot revoke node '{id}' with status '{old_status}'. Only active or disputed nodes can be revoked."
+            )));
+        }
+
+        conn.execute(
+            "UPDATE nodes SET status = 'deprecated', updated_at = ?1, effective_to = ?2 WHERE id = ?3",
+            params![now, effective_to, id],
+        )?;
+
+        let event_id = crate::core::ulid::new_ulid();
+        let payload_json = serde_json::json!({
+            "new_status": "deprecated",
+            "decision_revoked_at": effective_to,
+            "authorized_by": actor,
+            "reason": reason,
+        });
+        append_federation_event(
+            conn,
+            &event_id,
+            &now,
+            Some(id),
+            "node.revoke",
+            &payload_json,
+            actor,
+        )?;
+        Ok(())
+    })?;
+
+    Ok(())
+}
+
+/// Attach separated temporal and evolution lineage metadata (`event_time`,
+/// `observed_at`, `source_revision`, `repository`, `task_revision`,
+/// `custody_generation`, `claim_evolution`, `claim_identity`) to an existing
+/// federation node via the canonical `events` stream without schema migration
+/// (#2051).
+pub fn record_node_temporal_metadata(
+    store: &Store,
+    id: &str,
+    metadata: &JsonValue,
+    actor: &str,
+) -> Result<String, error::DecapodError> {
+    if actor.trim().is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "temporal metadata actor cannot be empty".into(),
+        ));
+    }
+    if !metadata.is_object() {
+        return Err(error::DecapodError::ValidationError(
+            "temporal metadata payload must be a JSON object".into(),
+        ));
+    }
+
+    let broker = DbBroker::new(&store.root);
+    let db_path = federation_db_path(&store.root);
+    let now = now_ts();
+    let event_id = crate::core::ulid::new_ulid();
+
+    broker.with_transaction(
+        &db_path,
+        actor,
+        None,
+        "federation.node.temporal_metadata",
+        |conn| {
+            if !node_exists(conn, id)? {
+                return Err(error::DecapodError::NotFound(format!(
+                    "Node '{id}' not found"
+                )));
+            }
+            append_federation_event(
+                conn,
+                &event_id,
+                &now,
+                Some(id),
+                "node.temporal_metadata",
+                metadata,
+                actor,
+            )?;
+            Ok(())
+        },
+    )?;
+
+    Ok(event_id)
 }
 
 pub fn add_edge(
@@ -1657,6 +1865,21 @@ fn replay_event(conn: &Connection, event: &FederationEvent) -> Result<(), error:
                 "UPDATE nodes SET status = 'deprecated', updated_at = ?1 WHERE id = ?2",
                 params![event.ts, node_id],
             )?;
+        }
+        "node.revoke" => {
+            let node_id = require_nonempty_field(event, "node_id", event.node_id.as_deref())?;
+            let revoked_at = event
+                .payload
+                .get("decision_revoked_at")
+                .and_then(|v| v.as_str())
+                .unwrap_or(&event.ts);
+            conn.execute(
+                "UPDATE nodes SET status = 'deprecated', updated_at = ?1, effective_to = ?2 WHERE id = ?3",
+                params![event.ts, revoked_at, node_id],
+            )?;
+        }
+        "node.temporal_metadata" => {
+            let _ = require_nonempty_field(event, "node_id", event.node_id.as_deref())?;
         }
         "node.dispute" => {
             let node_id = require_nonempty_field(event, "node_id", event.node_id.as_deref())?;

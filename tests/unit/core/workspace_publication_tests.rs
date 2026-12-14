@@ -1685,9 +1685,21 @@ fn provider_material_fixture() -> TempDir {
     );
     crate::core::governance_document::begin_pr(dir.path(), "provider-material", "master").unwrap();
     let _ = current_receipt_fixture(dir.path());
+    write(
+        dir.path(),
+        plan_governance::OPERATIONAL_REVIEW_SPEC,
+        "# Operations\nBuildkite preflight proof enabled.\n",
+    );
     write(dir.path(), "api/contract.rs", "pub fn contract() {}\n");
     git(dir.path(), &["add", "."]);
     review_all(dir.path());
+    plan_governance::review_spec(
+        dir.path(),
+        plan_governance::OPERATIONAL_REVIEW_SPEC,
+        plan_governance::SpecReviewDisposition::Updated,
+        "Documented Buildkite preflight configuration in OPERATIONS.md",
+    )
+    .unwrap();
     git(dir.path(), &["add", "."]);
     crate::core::governance_document::checkpoint(
         dir.path(),
@@ -1867,32 +1879,40 @@ fn target_pr_resolution_reuses_exact_pr_and_rejects_mismatch_or_absent_pr() {
     let pr_json = pr(&proof);
     let files_json = files(&proof);
 
-    // 1. Matching --pr #7 reuses the existing open PR and reports reused = true.
-    let mut step = 0usize;
-    let (url, reused) = ensure_and_verify_pr_with_target(
-        &mut |args| {
-            step += 1;
-            match step {
-                1 => {
-                    assert!(args.contains(&"repos/owner/repo/pulls"));
-                    Ok(bytes(serde_json::json!([[{"number": 7}]])))
+    // Matching --pr #7 reuses the open PR and reports the final observed draft state.
+    for final_draft in [true, false] {
+        let mut initial_pr = pr_json.clone();
+        initial_pr["draft"] = serde_json::json!(!final_draft);
+        let mut final_pr = pr_json.clone();
+        final_pr["draft"] = serde_json::json!(final_draft);
+        let mut step = 0;
+        let verified = ensure_and_verify_pr_with_target(
+            &mut |args| {
+                step += 1;
+                match step {
+                    1 => {
+                        assert!(args.contains(&"repos/owner/repo/pulls"));
+                        Ok(bytes(serde_json::json!([[{"number": 7}]])))
+                    }
+                    2 => Ok(bytes(initial_pr.clone())),
+                    3 => Ok(bytes(files_json.clone())),
+                    4 => Ok(bytes(final_pr.clone())),
+                    _ => panic!("unexpected gh call {step}: {args:?}"),
                 }
-                2 | 4 => Ok(bytes(pr_json.clone())),
-                3 => Ok(bytes(files_json.clone())),
-                _ => panic!("unexpected gh call {step}: {args:?}"),
-            }
-        },
-        "owner/repo",
-        "feature",
-        "master",
-        &proof,
-        Some(7),
-        &mut || Ok(()),
-        || panic!("must not create new PR when reusing existing --pr #7"),
-    )
-    .expect("exact --pr #7 reuse succeeds");
-    assert_eq!(url, "https://github.com/owner/repo/pull/7");
-    assert!(reused);
+            },
+            "owner/repo",
+            "feature",
+            "master",
+            &proof,
+            Some(7),
+            &mut || Ok(()),
+            || panic!("must not create new PR when reusing existing --pr #7"),
+        )
+        .expect("exact --pr #7 reuse succeeds");
+        assert_eq!(verified.url, "https://github.com/owner/repo/pull/7");
+        assert!(verified.reused);
+        assert_eq!(verified.draft, final_draft);
+    }
 
     // 2. Requesting --pr #99 when branch already has open PR #7 fails closed with PR_TARGET_MISMATCH.
     let err = ensure_and_verify_pr_with_target(

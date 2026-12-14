@@ -39,7 +39,10 @@ mod legacy_todo_recovery;
 #[path = "task_journal.rs"]
 mod task_journal;
 pub use authoring::{
-    admit_authoring, check_authoring, enforce_shared_resource_available, release_authoring_binding,
+    AuthoringBindingInfo, OWNERSHIP_KIND_DECAPOD_MANAGED, OWNERSHIP_KIND_EXTERNALLY_PROVISIONED,
+    admit_authoring, admit_external_authoring, check_authoring, detach_external_authoring,
+    enforce_shared_resource_available, is_externally_provisioned_worktree,
+    list_externally_provisioned_bindings, lookup_authoring_binding, release_authoring_binding,
 };
 pub(crate) use authoring::{authoring_actor_required_error, is_missing_or_unknown_actor};
 #[cfg(test)]
@@ -173,19 +176,35 @@ pub(crate) enum ValidationLeaseTtl {
 /// Guard against mid-validation `VALIDATION_HISTORY_TASK_STALE` by checking the
 /// remaining exclusive lease TTL before expensive validation starts. Only the
 /// explicit `Renew` mode mutates custody.
+#[allow(dead_code)]
 pub(crate) fn ensure_validation_lease_ttl(
     store_root: &Path,
     task_id: &str,
     min_remaining_secs: u64,
     mode: ValidationLeaseTtlMode,
 ) -> Result<ValidationLeaseTtl, error::DecapodError> {
-    let broker = DbBroker::new(store_root);
+    ensure_validation_lease_ttl_for_actor(
+        store_root,
+        task_id,
+        &crate::current_agent_id(),
+        min_remaining_secs,
+        mode,
+    )
+}
+
+pub(crate) fn ensure_validation_lease_ttl_for_actor(
+    store_root: &Path,
+    task_id: &str,
+    agent_id: &str,
+    min_remaining_secs: u64,
+    mode: ValidationLeaseTtlMode,
+) -> Result<ValidationLeaseTtl, error::DecapodError> {
+    let broker = DbBroker::new(store_root).with_caller_agent_id(agent_id);
     if broker.is_cloud() {
         return Err(error::DecapodError::NotImplemented(
             "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: historical task proof requires the local canonical journal".into(),
         ));
     }
-    let agent_id = crate::current_agent_id();
     let now_ts = now_iso();
     let now_secs = parse_epoch_z(&now_ts).unwrap_or_else(now_unix_secs);
     let required_secs = min_remaining_secs.clamp(1, MAX_CLAIM_LEASE_SECS);
@@ -268,7 +287,14 @@ pub(crate) fn ensure_validation_lease_ttl(
         ValidationLeaseTtlMode::Renew => {}
     }
     let renew_secs = required_secs.clamp(DEFAULT_CLAIM_LEASE_SECS, MAX_CLAIM_LEASE_SECS);
-    heartbeat_claim_lease(store_root, task_id, &agent_id, Some(renew_secs), Some(lease_generation))
+    heartbeat_claim_lease_for_authenticated_actor_at(
+        store_root,
+        task_id,
+        agent_id,
+        Some(renew_secs),
+        Some(lease_generation),
+        &now_iso(),
+    )
         .map_err(|detail| error::DecapodError::ValidationError(format!(
             "VALIDATION_LEASE_TTL_INSUFFICIENT: remaining task claim lease ({remaining_secs}s) for '{task_id}' is shorter than validation budget ({required_secs}s) and explicit renewal failed: {detail}"
         )))?;
@@ -326,6 +352,10 @@ pub(crate) enum TaskJournalSelection {
     Ids(Vec<String>),
     NewTasks,
     OwnedBy(Vec<String>),
+    CheckoutOwnedBy {
+        actors: Vec<String>,
+        checkout: crate::core::workspace::CheckoutIdentity,
+    },
 }
 
 pub(crate) fn with_task_journal<F, R>(
@@ -359,6 +389,12 @@ where
                     if ids.len() > 10_000 { return Err(error::DecapodError::ValidationError("TASK_JOURNAL_LIMIT: cleanup task selection exceeds bounded limit".into())); }
                 }
                 ids
+            }
+            TaskJournalSelection::CheckoutOwnedBy { actors, checkout } => {
+                checkout_session_task(conn, checkout)?
+                    .filter(|(_, owner)| actors.contains(owner))
+                    .map(|(id, _)| vec![id])
+                    .unwrap_or_default()
             }
         };
         ids.sort(); ids.dedup();
@@ -904,6 +940,9 @@ pub enum TodoCommand {
         /// File path(s) to hash for drift detection. Defaults to AGENTS.md when --validated is set.
         #[clap(long = "artifact")]
         artifact: Vec<String>,
+        /// Require the task to be at this exact authoritative revision before completing (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Archive a task (keeps audit trail).
     Archive {
@@ -913,6 +952,9 @@ pub enum TodoCommand {
         /// Task ID positional fallback.
         #[clap(value_name = "ID")]
         id_positional: Option<String>,
+        /// Require the task to be at this exact authoritative revision before archiving (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Add a comment to a task (audit-only event).
     Comment {
@@ -920,6 +962,9 @@ pub enum TodoCommand {
         id: String,
         #[clap(long)]
         comment: String,
+        /// Require the task to be at this exact authoritative revision before commenting (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Edit a task's title, description, owner, or category.
     Edit {
@@ -933,6 +978,9 @@ pub enum TodoCommand {
         owner: Option<String>,
         #[clap(long)]
         category: Option<String>,
+        /// Require the task to be at this exact authoritative revision before editing (#2126).
+        #[clap(long)]
+        expected_revision: Option<i64>,
     },
     /// Claim a task for active work (prevents other agents from interfering).
     Claim {
@@ -1446,7 +1494,9 @@ fn ensure_schema(conn: &Connection) -> Result<(), error::DecapodError> {
         "CREATE TABLE IF NOT EXISTS authoring_bindings (
         worktree_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, agent_id TEXT NOT NULL,
         lease_generation INTEGER NOT NULL, branch TEXT NOT NULL,
-        repository_id TEXT NOT NULL, updated_at TEXT NOT NULL);
+        repository_id TEXT NOT NULL, updated_at TEXT NOT NULL,
+        ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed',
+        external_ref TEXT);
         DELETE FROM authoring_bindings
         WHERE rowid NOT IN (
             SELECT MAX(rowid) FROM authoring_bindings GROUP BY task_id
@@ -1454,6 +1504,15 @@ fn ensure_schema(conn: &Connection) -> Result<(), error::DecapodError> {
         CREATE UNIQUE INDEX IF NOT EXISTS idx_authoring_bindings_task_id
         ON authoring_bindings(task_id);",
     )?;
+    // Idempotent column migrations for existing authoring_bindings schemas (#2215).
+    let _ = conn.execute(
+        "ALTER TABLE authoring_bindings ADD COLUMN ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed'",
+        [],
+    );
+    let _ = conn.execute(
+        "ALTER TABLE authoring_bindings ADD COLUMN external_ref TEXT",
+        [],
+    );
     conn.execute_batch(schemas::STORAGE_COMPONENTS_SCHEMA)
         .map_err(error::DecapodError::StorageError)?;
     conn.execute_batch(schemas::STORAGE_COMPONENT_REFS_SCHEMA)
@@ -2393,6 +2452,45 @@ pub fn cleanup_stale_agent_assignments(
     stale_agents: &[String],
     reason: &str,
 ) -> Result<usize, error::DecapodError> {
+    cleanup_session_assignments(root, stale_agents, reason, None)
+}
+
+pub(crate) fn cleanup_expired_checkout_assignments(
+    root: &Path,
+    stale_agents: &[String],
+    checkout: &crate::core::workspace::CheckoutIdentity,
+) -> Result<usize, error::DecapodError> {
+    cleanup_session_assignments(root, stale_agents, "session.expired", Some(checkout))
+}
+
+fn checkout_session_task(
+    conn: &Connection,
+    checkout: &crate::core::workspace::CheckoutIdentity,
+) -> Result<Option<(String, String)>, error::DecapodError> {
+    Ok(conn
+        .query_row(
+            "SELECT t.id, t.assigned_to FROM tasks t
+             JOIN authoring_bindings b ON b.task_id = t.id
+             WHERE b.worktree_id = ?1
+               AND b.repository_id = ?2
+               AND b.agent_id = t.assigned_to
+               AND b.lease_generation = t.lease_generation
+               AND t.status NOT IN ('done', 'archived')",
+            crate::core::db::params![
+                checkout.worktree_id.as_str(),
+                checkout.repository_id.as_str()
+            ],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?)
+}
+
+fn cleanup_session_assignments(
+    root: &Path,
+    stale_agents: &[String],
+    reason: &str,
+    checkout: Option<&crate::core::workspace::CheckoutIdentity>,
+) -> Result<usize, error::DecapodError> {
     if stale_agents.is_empty() {
         return Ok(0);
     }
@@ -2400,6 +2498,18 @@ pub fn cleanup_stale_agent_assignments(
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
     let ts = now_iso();
+    let lifecycle = if reason == "session.expired" {
+        LeaseLifecycle::Expired
+    } else {
+        LeaseLifecycle::Released
+    };
+    let selection = match checkout {
+        Some(checkout) => TaskJournalSelection::CheckoutOwnedBy {
+            actors: stale_agents.to_vec(),
+            checkout: checkout.clone(),
+        },
+        None => TaskJournalSelection::OwnedBy(stale_agents.to_vec()),
+    };
 
     with_task_journal(
         &broker,
@@ -2407,14 +2517,24 @@ pub fn cleanup_stale_agent_assignments(
         "decapod",
         None,
         "todo.session.cleanup",
-        TaskJournalSelection::OwnedBy(stale_agents.to_vec()),
+        selection,
         |conn| {
             ensure_schema(conn)?;
             let mut released_count = 0usize;
+            let bound_task = checkout
+                .map(|identity| checkout_session_task(conn, identity))
+                .transpose()?
+                .flatten();
 
             for agent_id in stale_agents {
                 let mut task_ids = Vec::new();
-                {
+                if checkout.is_some() {
+                    if let Some((id, owner)) = &bound_task
+                        && owner == agent_id
+                    {
+                        task_ids.push(id.clone());
+                    }
+                } else {
                     let mut stmt = conn
                         .prepare(
                             "SELECT id FROM tasks
@@ -2436,12 +2556,12 @@ pub fn cleanup_stale_agent_assignments(
                     let changed = conn
                         .execute(
                             "UPDATE tasks
-                             SET assigned_to = '', assigned_at = NULL, updated_at = ?1,
-                                 revision = revision + 1
-                             WHERE id = ?2
-                               AND assigned_to = ?3
+                             SET assigned_to = '', assigned_at = NULL, lease_expires_at = NULL,
+                                 lease_lifecycle = ?1, updated_at = ?2, revision = revision + 1
+                             WHERE id = ?3
+                               AND assigned_to = ?4
                                AND status NOT IN ('done', 'archived')",
-                            crate::core::db::params![ts, task_id, agent_id],
+                            crate::core::db::params![lifecycle.as_str(), ts, task_id, agent_id],
                         )
                         .map_err(error::DecapodError::StorageError)?;
                     if changed > 0 {
@@ -2471,19 +2591,29 @@ pub fn cleanup_stale_agent_assignments(
                     }
                 }
 
-                conn.execute(
-                    "DELETE FROM task_owners WHERE agent_id = ?1",
-                    crate::core::db::params![agent_id],
-                )
-                .map_err(error::DecapodError::StorageError)?;
-                clear_agent_category_claims(conn, agent_id, &ts)?;
-                conn.execute(
-                    "UPDATE agents
-                     SET status = 'expired', updated_at = ?1
-                     WHERE agent_id = ?2",
-                    crate::core::db::params![ts, agent_id],
-                )
-                .map_err(error::DecapodError::StorageError)?;
+                if checkout.is_none() {
+                    conn.execute(
+                        "DELETE FROM task_owners WHERE agent_id = ?1",
+                        crate::core::db::params![agent_id],
+                    )
+                    .map_err(error::DecapodError::StorageError)?;
+                    clear_agent_category_claims(conn, agent_id, &ts)?;
+                    conn.execute(
+                        "UPDATE agents
+                         SET status = 'expired', updated_at = ?1
+                         WHERE agent_id = ?2",
+                        crate::core::db::params![ts, agent_id],
+                    )
+                    .map_err(error::DecapodError::StorageError)?;
+                }
+
+                let mut payload = serde_json::json!({
+                    "agent_id": agent_id,
+                    "reason": reason,
+                });
+                if checkout.is_some() {
+                    payload["scope"] = serde_json::json!("checkout");
+                }
 
                 let ev = TodoEvent {
                     ts: ts.clone(),
@@ -2491,10 +2621,7 @@ pub fn cleanup_stale_agent_assignments(
                     event_type: "agent.session.cleanup".to_string(),
                     status: "success".to_string(),
                     task_id: None,
-                    payload: serde_json::json!({
-                        "agent_id": agent_id,
-                        "reason": reason,
-                    }),
+                    payload,
                     actor: "decapod".to_string(),
                 };
                 append_event(conn, &ev)?;
@@ -2734,6 +2861,7 @@ fn run_worker_loop(
                     "task.done",
                     serde_json::json!({"reason":"worker_loop_execution", "actor":agent_id}),
                     Some(&proof),
+                    None,
                 )?;
                 let passed = done.get("status").and_then(|v| v.as_str()) == Some("ok");
                 (done, if passed { "ok" } else { "error" }, None)
@@ -3705,6 +3833,14 @@ fn set_task_owners(
 }
 
 pub fn add_task(root: &Path, args: &TodoCommand) -> Result<serde_json::Value, error::DecapodError> {
+    add_task_for_actor(root, args, None)
+}
+
+pub fn add_task_for_actor(
+    root: &Path,
+    args: &TodoCommand,
+    explicit_actor: Option<&str>,
+) -> Result<serde_json::Value, error::DecapodError> {
     if let Some((cloud, identity)) = cloud_runtime(root)? {
         let project_root = project_root_from_store_root(root)?;
         let factory = inline_cloud_todo_factory(&project_root);
@@ -3719,12 +3855,20 @@ pub fn add_task(root: &Path, args: &TodoCommand) -> Result<serde_json::Value, er
             Some(&journal),
         );
     }
-    add_task_local(root, args)
+    add_task_local_for_actor(root, args, explicit_actor)
 }
 
 pub(crate) fn add_task_local(
     root: &Path,
     args: &TodoCommand,
+) -> Result<serde_json::Value, error::DecapodError> {
+    add_task_local_for_actor(root, args, None)
+}
+
+pub(crate) fn add_task_local_for_actor(
+    root: &Path,
+    args: &TodoCommand,
+    explicit_actor: Option<&str>,
 ) -> Result<serde_json::Value, error::DecapodError> {
     let TodoCommand::Add {
         title,
@@ -3816,11 +3960,20 @@ pub(crate) fn add_task_local(
     let normalized_depends_on = validated_collections.depends_on_csv;
     let normalized_blocks = validated_collections.blocks_csv;
 
-    let broker = DbBroker::new(root);
+    let actor = explicit_actor
+        .filter(|value| !value.trim().is_empty())
+        .map(str::to_owned)
+        .unwrap_or_else(|| mutation_actor(None));
+    let broker = match explicit_actor.filter(|value| !value.trim().is_empty()) {
+        Some(caller) => DbBroker::new(root).with_caller_agent_id(caller),
+        None => DbBroker::new(root),
+    };
     let db_path = todo_db_path(root);
-
-    let actor = mutation_actor(None);
-    let (task_id, task_hash, effective_tags, consolidation) = with_task_journal(
+    let store = Store {
+        kind: crate::core::store::StoreKind::Repo,
+        root: root.to_path_buf(),
+    };
+    let (task_id, task_hash, consolidation) = with_task_journal(
         &broker,
         &db_path,
         &actor,
@@ -3924,6 +4077,15 @@ pub(crate) fn add_task_local(
             };
             append_event(conn, &ev)?;
             insert_event(conn, &ev).map_err(error::DecapodError::StorageError)?;
+            federation::record_task_commitment_on_conn(
+                conn,
+                &store,
+                &task_id,
+                title,
+                description,
+                priority,
+                &effective_tags,
+            )?;
 
             for (idx, owner_agent) in owner_list.iter().enumerate() {
                 let claim_type = if idx == 0 { "primary" } else { "secondary" };
@@ -3942,12 +4104,7 @@ pub(crate) fn add_task_local(
                 )?;
             }
             sync_legacy_owner_column(conn, &task_id)?;
-            Ok((
-                task_id,
-                task_hash,
-                effective_tags.clone(),
-                None::<serde_json::Value>,
-            ))
+            Ok((task_id, task_hash, None::<serde_json::Value>))
         },
     )?;
 
@@ -3965,29 +4122,7 @@ pub(crate) fn add_task_local(
         }));
     }
 
-    // Create federation node for intent→change→proof chain
-    let store = Store {
-        kind: crate::core::store::StoreKind::Repo,
-        root: root.to_path_buf(),
-    };
-    if let Err(e) = federation::add_node(
-        &store,
-        &format!("Task: {title}"),
-        "commitment",
-        "notable",
-        "agent_inferred",
-        &format!("Task {task_id} created with priority {priority}. Description: {description}"),
-        &format!("event:{task_id}"),
-        &effective_tags,
-        "repo",
-        None,
-        "decapod",
-    ) {
-        eprintln!("Warning: failed to create federation node: {e}");
-    } else {
-        // Refresh derived files after adding a node
-        let _ = federation::refresh_derived_files(&store);
-    }
+    let _ = federation::refresh_derived_files(&store);
 
     Ok(serde_json::json!({
         "ts": ts,
@@ -4017,6 +4152,7 @@ pub fn update_status(
         event_type,
         payload,
         None,
+        None,
     )
 }
 
@@ -4035,6 +4171,7 @@ pub(crate) fn complete_prepared_task_for_test(
         "task.done",
         serde_json::json!({}),
         Some(proof),
+        None,
     )
 }
 
@@ -4048,7 +4185,16 @@ fn update_status_with_verification(
     event_type: &str,
     payload: JsonValue,
     verification: Option<&verify::PreparedTodoVerification>,
+    caller_expected_revision: Option<i64>,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(exp) = caller_expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
+    let effective_expected_revision = caller_expected_revision.unwrap_or(expected_revision);
     let ts = now_iso();
     let intent_ref = format!("intent:{}:{}", event_type, crate::core::ulid::new_ulid());
     let root = &store.root;
@@ -4076,7 +4222,7 @@ fn update_status_with_verification(
         );
         obj.insert(
             "expected_revision".to_string(),
-            serde_json::json!(expected_revision),
+            serde_json::json!(effective_expected_revision),
         );
         obj.insert(
             "expected_status".to_string(),
@@ -4118,14 +4264,24 @@ fn update_status_with_verification(
                     "id": id,
                 }));
             };
-            if actual_status != expected_status || actual_revision != expected_revision {
+            if let Some(exp) = caller_expected_revision
+                && actual_revision != exp
+            {
+                return Err(error::DecapodError::revision_conflict(
+                    id,
+                    exp,
+                    actual_revision,
+                    "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                ));
+            }
+            if actual_status != expected_status || actual_revision != effective_expected_revision {
                 return Ok(serde_json::json!({
                     "status": "conflict",
                     "reason": "stale_task_revision",
                     "id": id,
                     "expected_status": expected_status,
                     "actual_status": actual_status,
-                    "expected_revision": expected_revision,
+                    "expected_revision": effective_expected_revision,
                     "actual_revision": actual_revision,
                 }));
             }
@@ -4137,6 +4293,16 @@ fn update_status_with_verification(
                     return Ok(gate);
                 }
                 if let Some(proof) = verification {
+                    if let Some(exp) = caller_expected_revision
+                        && proof.expected_revision() != exp
+                    {
+                        return Err(error::DecapodError::revision_conflict(
+                            id,
+                            exp,
+                            proof.expected_revision(),
+                            "completion proof was prepared against a different revision; re-read task state and re-verify",
+                        ));
+                    }
                     if !proof.matches_task(id, actual_revision, &actual_status) {
                         return Ok(serde_json::json!({
                             "status": "conflict", "reason": "stale_completion_proof", "id": id
@@ -4160,15 +4326,37 @@ fn update_status_with_verification(
                  completed_at = CASE WHEN ?1 = 'done' THEN ?2 ELSE completed_at END,
                  closed_at = CASE WHEN ?1 = 'archived' THEN ?2 ELSE closed_at END
              WHERE id = ?3 AND status = ?4 AND revision = ?5",
-                crate::core::db::params![new_status, ts, id, expected_status, expected_revision],
+                crate::core::db::params![
+                    new_status,
+                    ts,
+                    id,
+                    expected_status,
+                    effective_expected_revision
+                ],
             )?;
             if changed != 1 {
+                if let Some(exp) = caller_expected_revision {
+                    let observed: Option<i64> = conn
+                        .query_row("SELECT revision FROM tasks WHERE id = ?1", [id], |row| {
+                            row.get(0)
+                        })
+                        .optional()
+                        .map_err(error::DecapodError::StorageError)?;
+                    return Err(error::DecapodError::revision_conflict(
+                        id,
+                        exp,
+                        observed
+                            .map(|v| v.to_string())
+                            .unwrap_or_else(|| "concurrent_update".to_string()),
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
                 return Ok(serde_json::json!({
                     "status": "conflict",
                     "reason": "stale_task_revision",
                     "id": id,
                     "expected_status": expected_status,
-                    "expected_revision": expected_revision,
+                    "expected_revision": effective_expected_revision,
                 }));
             }
 
@@ -4196,7 +4384,7 @@ fn update_status_with_verification(
                 )?;
             }
 
-            let new_revision = expected_revision + 1;
+            let new_revision = effective_expected_revision + 1;
             if let Some(obj) = payload.as_object_mut() {
                 obj.insert(
                     "previous_status".to_string(),
@@ -4326,30 +4514,78 @@ pub fn comment_task(
     id: &str,
     comment: &str,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    comment_task_with_expected_revision(root, id, comment, None)
+}
+
+pub fn comment_task_with_expected_revision(
+    root: &Path,
+    id: &str,
+    comment: &str,
+    expected_revision: Option<i64>,
+) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(exp) = expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
     let ts = now_iso();
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
 
-    broker.with_conn(&db_path, "decapod", None, "todo.comment", |conn| {
-        ensure_schema(conn)?;
-        write_task_comment_event(
-            root,
-            conn,
-            id,
-            "decapod",
-            comment,
-            serde_json::json!({}),
-            &ts,
-        )
-    })?;
+    let observed_revision =
+        broker.with_transaction(&db_path, "decapod", None, "todo.comment", |conn| {
+            ensure_schema(conn)?;
+            let mut payload_extra = serde_json::json!({});
+            let observed = if let Some(exp) = expected_revision {
+                let current_rev: Option<i64> = conn
+                    .query_row("SELECT revision FROM tasks WHERE id = ?1", [id], |row| {
+                        row.get(0)
+                    })
+                    .optional()
+                    .map_err(error::DecapodError::StorageError)?;
+                let Some(observed_rev) = current_rev else {
+                    return Err(error::DecapodError::NotFound(format!(
+                        "Task {id} not found"
+                    )));
+                };
+                if observed_rev != exp {
+                    return Err(error::DecapodError::revision_conflict(
+                        id,
+                        exp,
+                        observed_rev,
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
+                payload_extra = serde_json::json!({ "expected_revision": exp });
+                Some(observed_rev)
+            } else {
+                None
+            };
+            write_task_comment_event(
+                root,
+                conn,
+                id,
+                "decapod",
+                comment,
+                payload_extra,
+                &ts,
+            )?;
+            Ok(observed)
+        })?;
 
-    Ok(serde_json::json!({
+    let mut out = serde_json::json!({
         "ts": ts,
         "cmd": "todo.comment",
         "status": "ok",
         "root": root.to_string_lossy(),
         "id": id,
-    }))
+    });
+    if let Some(rev) = observed_revision {
+        out["revision"] = serde_json::json!(rev);
+    }
+    Ok(out)
 }
 
 pub fn edit_task(
@@ -4360,6 +4596,25 @@ pub fn edit_task(
     owner: Option<&str>,
     category: Option<&str>,
 ) -> Result<serde_json::Value, error::DecapodError> {
+    edit_task_with_expected_revision(root, id, title, description, owner, category, None)
+}
+
+pub fn edit_task_with_expected_revision(
+    root: &Path,
+    id: &str,
+    title: Option<&str>,
+    description: Option<&str>,
+    owner: Option<&str>,
+    category: Option<&str>,
+    expected_revision: Option<i64>,
+) -> Result<serde_json::Value, error::DecapodError> {
+    if let Some(exp) = expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
     let parsed_owners = owner.map(parse_owners_input);
     if parsed_owners.as_ref().is_some_and(|owners| {
         owners
@@ -4382,7 +4637,7 @@ pub fn edit_task(
     let db_path = todo_db_path(root);
     let actor = mutation_actor(None);
 
-    let changed = with_task_journal(
+    let (changed, new_revision) = with_task_journal(
         &broker,
         &db_path,
         &actor,
@@ -4410,6 +4665,32 @@ pub fn edit_task(
                 }
             }
 
+            // Read authoritative revision inside the same SQLite transaction boundary (#2126).
+            let current_rev: Option<i64> = conn
+                .query_row("SELECT revision FROM tasks WHERE id = ?1", [id], |row| {
+                    row.get(0)
+                })
+                .optional()
+                .map_err(error::DecapodError::StorageError)?;
+            let Some(observed_rev) = current_rev else {
+                if expected_revision.is_some() {
+                    return Err(error::DecapodError::NotFound(format!(
+                        "Task {id} not found"
+                    )));
+                }
+                return Ok((0usize, None));
+            };
+            if let Some(exp) = expected_revision
+                && observed_rev != exp
+            {
+                return Err(error::DecapodError::revision_conflict(
+                    id,
+                    exp,
+                    observed_rev,
+                    "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                ));
+            }
+
             // Build update fields and track what changed
             let mut updates = vec![];
             let mut params: Vec<Box<dyn ToSql>> = vec![];
@@ -4430,31 +4711,41 @@ pub fn edit_task(
             }
 
             if updates.is_empty() && owner.is_none() {
-                return Ok(0usize);
+                return Ok((0usize, None));
             }
 
             let changed = if updates.is_empty() {
                 conn.execute(
-                    "UPDATE tasks SET updated_at = ?, revision = revision + 1 WHERE id = ?",
-                    crate::core::db::params![ts, id],
+                    "UPDATE tasks SET updated_at = ?, revision = revision + 1 WHERE id = ? AND revision = ?",
+                    crate::core::db::params![ts, id, observed_rev],
                 )?
             } else {
-                // Always update updated_at
+                // Always update updated_at and enforce revision CAS predicate
                 let sql = format!(
-                    "UPDATE tasks SET {}, updated_at = ?, revision = revision + 1 WHERE id = ?",
+                    "UPDATE tasks SET {}, updated_at = ?, revision = revision + 1 WHERE id = ? AND revision = ?",
                     updates.join(", ")
                 );
                 params.push(Box::new(ts.clone()));
                 params.push(Box::new(id.to_string()));
+                params.push(Box::new(observed_rev));
                 conn.execute(
                     &sql,
                     crate::core::db::params_from_iter(params.iter().map(|p| p.as_ref())),
                 )?
             };
             if changed == 0 {
-                return Ok(0usize);
+                if let Some(exp) = expected_revision {
+                    return Err(error::DecapodError::revision_conflict(
+                        id,
+                        exp,
+                        "concurrent_update",
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
+                return Ok((0usize, None));
             }
 
+            let updated_rev = observed_rev + 1;
             // Create edit event
             let mut payload = serde_json::Map::new();
             if let Some(t) = title {
@@ -4469,6 +4760,10 @@ pub fn edit_task(
             if let Some(c) = category {
                 payload.insert("category".to_string(), serde_json::json!(c));
             }
+            if let Some(exp) = expected_revision {
+                payload.insert("expected_revision".to_string(), serde_json::json!(exp));
+            }
+            payload.insert("revision".to_string(), serde_json::json!(updated_rev));
 
             let ev = TodoEvent {
                 ts: ts.clone(),
@@ -4487,17 +4782,21 @@ pub fn edit_task(
                 set_task_owners(root, conn, id, &owner_list, &actor, &ts)?;
             }
 
-            Ok(changed)
+            Ok((changed, Some(updated_rev)))
         },
     )?;
 
-    Ok(serde_json::json!({
+    let mut out = serde_json::json!({
         "ts": ts,
         "cmd": "todo.edit",
         "status": if changed > 0 { "ok" } else { "not_found" },
         "root": root.to_string_lossy(),
         "id": id,
-    }))
+    });
+    if let Some(rev) = new_revision {
+        out["revision"] = serde_json::json!(rev);
+    }
+    Ok(out)
 }
 
 fn cache_put_claim_status(
@@ -4558,18 +4857,43 @@ fn claim_status(root: &Path, id: &str) -> Result<serde_json::Value, error::Decap
     }
 
     let broker = DbBroker::new(root);
-    let result = broker.with_conn(&db_path, "decapod", None, "todo.claim.status", |conn| {
-        ensure_schema(conn)?;
-        let row: Option<(String, String, String)> = conn
-            .query_row(
-                "SELECT status, assigned_to, updated_at FROM tasks WHERE id = ?1",
-                crate::core::db::params![id],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-            )
-            .optional()
-            .map_err(error::DecapodError::StorageError)?;
-        Ok(row)
-    })?;
+    let result = if broker.is_cloud() {
+        broker.with_conn(&db_path, "decapod", None, "todo.claim.status", |conn| {
+            ensure_schema(conn)?;
+            let row: Option<(String, String, String)> = conn
+                .query_row(
+                    "SELECT status, assigned_to, updated_at FROM tasks WHERE id = ?1",
+                    crate::core::db::params![id],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .optional()
+                .map_err(error::DecapodError::StorageError)?;
+            Ok(row)
+        })?
+    } else if !db_path.exists() {
+        None
+    } else {
+        crate::core::db::with_local_readonly_bounded(
+            &db_path,
+            crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+            "todo.claim-status",
+            "Retry `decapod todo claim-status --id <id> --format json` once concurrent Local datastore transactions finish.",
+            |conn| {
+                if !conn.has_table("tasks")? {
+                    return Ok(None);
+                }
+                let row: Option<(String, String, String)> = conn
+                    .query_row(
+                        "SELECT status, assigned_to, updated_at FROM tasks WHERE id = ?1",
+                        crate::core::db::params![id],
+                        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                    )
+                    .optional()
+                    .map_err(error::DecapodError::StorageError)?;
+                Ok(row)
+            },
+        )?
+    };
     if let Some((status, assigned_to, updated_at)) = result {
         cache_put_claim_status(&db_path, id, &status, &assigned_to, &updated_at);
         return Ok(serde_json::json!({
@@ -4679,7 +5003,7 @@ pub(crate) fn claim_task_with_lease_local(
         .filter(|s| !s.trim().is_empty())
         .or_else(|| resolve_default_intent_anchor(root, id))
         .unwrap_or_else(|| fleet_coord::default_intent_anchor(id));
-    let broker = DbBroker::new(root);
+    let broker = DbBroker::new(root).with_caller_agent_id(agent_id);
     let db_path = todo_db_path(root);
 
     // Snapshot the opt-in before the ownership write transaction so a slow or
@@ -5308,7 +5632,28 @@ pub(crate) fn heartbeat_claim_lease_at(
     if authoring::is_missing_or_unknown_actor(agent_id) || agent_id != crate::current_agent_id() {
         return Err(authoring::authoring_actor_required_error());
     }
-    let broker = DbBroker::new(root);
+    heartbeat_claim_lease_for_authenticated_actor_at(
+        root,
+        id,
+        agent_id,
+        lease_seconds,
+        expected_generation,
+        now_ts,
+    )
+}
+
+fn heartbeat_claim_lease_for_authenticated_actor_at(
+    root: &Path,
+    id: &str,
+    agent_id: &str,
+    lease_seconds: Option<u64>,
+    expected_generation: Option<i64>,
+    now_ts: &str,
+) -> Result<JsonValue, error::DecapodError> {
+    if authoring::is_missing_or_unknown_actor(agent_id) {
+        return Err(authoring::authoring_actor_required_error());
+    }
+    let broker = DbBroker::new(root).with_caller_agent_id(agent_id);
     if broker.is_cloud() {
         return cloud_heartbeat_or_renew_lease(
             root,
@@ -5814,6 +6159,19 @@ fn exclusive_lease_proof_gate_on_conn(
         }
         return Ok(None);
     }
+    let requires_delegated_grant =
+        crate::core::effective_grant::task_requires_delegated_grant_on_conn(conn, task_id)?;
+    let message = if requires_delegated_grant {
+        format!(
+            "Task {task_id} holds an exclusive lease ({}) on a scoped or delegated task; complete with --validated after proof while holding custody (yielding the lease denies plain completion)",
+            lifecycle.as_str()
+        )
+    } else {
+        format!(
+            "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof, or yield the lease first",
+            lifecycle.as_str()
+        )
+    };
     Ok(Some(serde_json::json!({
         "ts": now_iso(),
         "cmd": "todo.done",
@@ -5823,15 +6181,32 @@ fn exclusive_lease_proof_gate_on_conn(
         "result": {
             "status": "conflict",
             "resolution": "proof_required",
-            "message": format!(
-                "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof, or yield the lease first",
-                lifecycle.as_str()
-            ),
+            "message": message,
             "lease_lifecycle": lifecycle.as_str(),
             "assigned_to": assigned_to,
             "last_verified_status": effective
         }
     })))
+}
+
+fn map_todo_done_grant_denial(task_id: &str, error: error::DecapodError) -> error::DecapodError {
+    match error {
+        error::DecapodError::ValidationError(reason)
+        | error::DecapodError::PolicyDenied(reason) => {
+            let detail = if reason.starts_with("GRANT_CUSTODY_NOT_HELD:")
+                || reason.starts_with("GRANT_LEASE_UNSPECIFIED:")
+                || reason.starts_with("GRANT_LEASE_EXPIRED:")
+            {
+                format!(
+                    "{reason}; scoped or delegated tasks require active exclusive custody to complete — reclaim custody with `decapod todo claim --id {task_id}` and complete with `decapod todo done --id {task_id} --validated` after proof (or `decapod todo done --id {task_id} --validated --commit <sha>` for historical proof)"
+                )
+            } else {
+                reason
+            };
+            error::DecapodError::MutationRejectedBeforeWrite(detail)
+        }
+        other => other,
+    }
 }
 
 #[cfg(test)]
@@ -7215,37 +7590,91 @@ pub fn get_work_claim(
     root: &Path,
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
+    if !DbBroker::new(root).is_cloud() {
+        return get_work_claim_local(root, id);
+    }
     if let Some(task) = get_task(root, id)? {
-        if DbBroker::new(root).is_cloud() {
-            return Ok(Some(work_claim::from_todo_with_lease(
-                &task,
-                &WorkClaimVerification::default(),
-                None,
-                None,
-                Some(&now_iso()),
-            )));
-        }
-        return get_work_claim_local_with_task(root, id, task);
+        return Ok(Some(work_claim::from_todo_with_lease(
+            &task,
+            &WorkClaimVerification::default(),
+            None,
+            None,
+            Some(&now_iso()),
+        )));
     }
     Ok(None)
+}
+
+fn load_task_on_conn(
+    conn: &crate::core::db::Connection,
+    id: &str,
+) -> Result<Option<Task>, error::DecapodError> {
+    if !conn.has_table("tasks")? {
+        return Ok(None);
+    }
+    let mut stmt = conn.prepare("SELECT id,hash,title,description,tags,owner,due,ref,status,created_at,updated_at,completed_at,closed_at,dir_path,scope,parent_task_id,priority,depends_on,blocks,category,component,assigned_to,assigned_at,one_shot,revision FROM tasks WHERE id = ?1")?;
+    let mut rows = stmt.query(crate::core::db::params![id])?;
+    if let Some(row) = rows.next()? {
+        let task_id: String = row.get(0)?;
+        let owners = if conn.has_table("task_owners")? {
+            fetch_task_owners(conn, &task_id)?
+        } else {
+            Vec::new()
+        };
+        let comments = if conn.has_table("task_comments")? {
+            fetch_task_comments(conn, &task_id)?
+        } else {
+            Vec::new()
+        };
+        let tags_fallback: String = row.get(4)?;
+        let tags = if conn.has_table("task_tags")? {
+            load_task_tags(conn, &task_id, &tags_fallback)?
+        } else {
+            tags_fallback
+        };
+        Ok(Some(Task {
+            id: task_id,
+            hash: row.get(1)?,
+            title: row.get(2)?,
+            description: row.get(3)?,
+            tags,
+            owner: primary_owner_from_owners(&owners)
+                .unwrap_or_else(|| row.get(5).unwrap_or_default()),
+            due: row.get(6)?,
+            r#ref: row.get(7)?,
+            status: row.get(8)?,
+            created_at: row.get(9)?,
+            updated_at: row.get(10)?,
+            completed_at: row.get(11)?,
+            closed_at: row.get(12)?,
+            dir_path: row.get(13)?,
+            scope: row.get(14)?,
+            parent_task_id: row.get(15)?,
+            priority: row.get(16)?,
+            depends_on: row.get(17)?,
+            blocks: row.get(18)?,
+            category: row.get(19)?,
+            component: row.get(20)?,
+            assigned_to: row.get(21).unwrap_or_default(),
+            assigned_at: row.get(22)?,
+            owners,
+            comments,
+            one_shot: row.get(23).unwrap_or(0),
+            revision: row.get(24).unwrap_or(0),
+        }))
+    } else {
+        Ok(None)
+    }
 }
 
 pub(crate) fn get_work_claim_local(
     root: &Path,
     id: &str,
 ) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
-    let Some(task) = get_task_local(root, id)? else {
+    let db_path = todo_db_path(root);
+    if !db_path.exists() {
         return Ok(None);
-    };
-    get_work_claim_local_with_task(root, id, task)
-}
-
-fn get_work_claim_local_with_task(
-    root: &Path,
-    id: &str,
-    task: Task,
-) -> Result<Option<work_claim::WorkClaim>, error::DecapodError> {
-    let verification = get_work_claim_verification_local(root, id)?;
+    }
     let trajectory_id = std::env::current_dir()
         .ok()
         .and_then(|dir| crate::core::store::find_decapod_project_root(&dir).ok())
@@ -7257,78 +7686,59 @@ fn get_work_claim_local_with_task(
             (trajectory.task_id.as_deref() == Some(id)).then_some(trajectory.run_id)
         });
     let ts = now_iso();
-    let lease_expires_at = get_task_lease_expires_at_local(root, id)?;
-    let mut claim = work_claim::from_todo_with_lease(
-        &task,
-        &verification,
-        trajectory_id,
-        lease_expires_at,
-        Some(&ts),
-    );
-    let broker = DbBroker::new(root);
-    let db_path = todo_db_path(root);
-    let dependency_readiness = broker.with_conn(
+    crate::core::db::with_local_readonly_bounded(
         &db_path,
-        "decapod",
-        None,
-        "todo.work-claim.dependencies",
+        crate::core::db::DEFAULT_LOCAL_READ_CONTENTION_TIMEOUT,
+        "todo.work-claim",
+        "Retry `decapod todo work-claim --id <id> --format json` after concurrent Local datastore transactions finish.",
         |conn| {
-            ensure_schema(conn)?;
-            load_dependency_readiness(conn, id)
+            let Some(task) = load_task_on_conn(conn, id)? else {
+                return Ok(None);
+            };
+            let verification = if conn.has_table("task_verification")? {
+                let row: Option<(Option<String>, Option<String>)> = conn
+                    .query_row(
+                        "SELECT last_verified_status, verification_artifacts
+                         FROM task_verification WHERE todo_id = ?1",
+                        crate::core::db::params![id],
+                        |row| Ok((row.get(0)?, row.get(1)?)),
+                    )
+                    .optional()
+                    .map_err(error::DecapodError::StorageError)?;
+                match row {
+                    Some((last_verified_status, artifacts)) => WorkClaimVerification {
+                        last_verified_status,
+                        verification_artifacts: artifacts
+                            .as_deref()
+                            .filter(|raw| !raw.trim().is_empty())
+                            .and_then(|raw| serde_json::from_str(raw).ok()),
+                    },
+                    None => WorkClaimVerification::default(),
+                }
+            } else {
+                WorkClaimVerification::default()
+            };
+            let lease_expires_at = conn
+                .query_row(
+                    "SELECT lease_expires_at FROM tasks WHERE id = ?1",
+                    crate::core::db::params![id],
+                    |row| row.get::<_, Option<String>>(0),
+                )
+                .optional()
+                .map(|opt| opt.flatten())
+                .map_err(error::DecapodError::StorageError)?;
+            let mut claim = work_claim::from_todo_with_lease(
+                &task,
+                &verification,
+                trajectory_id.clone(),
+                lease_expires_at,
+                Some(&ts),
+            );
+            let dependency_readiness = load_dependency_readiness(conn, id)?;
+            work_claim::apply_dependency_readiness(&mut claim, dependency_readiness);
+            Ok(Some(claim))
         },
-    )?;
-    work_claim::apply_dependency_readiness(&mut claim, dependency_readiness);
-    Ok(Some(claim))
-}
-
-fn get_work_claim_verification_local(
-    root: &Path,
-    id: &str,
-) -> Result<WorkClaimVerification, error::DecapodError> {
-    let broker = DbBroker::new(root);
-    let db_path = todo_db_path(root);
-    broker.with_conn(&db_path, "decapod", None, "todo.work-claim", |conn| {
-        ensure_schema(conn)?;
-        let row: Option<(Option<String>, Option<String>)> = conn
-            .query_row(
-                "SELECT last_verified_status, verification_artifacts
-                 FROM task_verification WHERE todo_id = ?1",
-                crate::core::db::params![id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()
-            .map_err(error::DecapodError::StorageError)?;
-        let Some((last_verified_status, artifacts)) = row else {
-            return Ok(WorkClaimVerification::default());
-        };
-        let verification_artifacts = artifacts
-            .as_deref()
-            .filter(|raw| !raw.trim().is_empty())
-            .and_then(|raw| serde_json::from_str(raw).ok());
-        Ok(WorkClaimVerification {
-            last_verified_status,
-            verification_artifacts,
-        })
-    })
-}
-
-fn get_task_lease_expires_at_local(
-    root: &Path,
-    id: &str,
-) -> Result<Option<String>, error::DecapodError> {
-    let broker = DbBroker::new(root);
-    let db_path = todo_db_path(root);
-    broker.with_conn(&db_path, "decapod", None, "todo.lease", |conn| {
-        ensure_schema(conn)?;
-        conn.query_row(
-            "SELECT lease_expires_at FROM tasks WHERE id = ?",
-            [id],
-            |row| row.get::<_, Option<String>>(0),
-        )
-        .optional()
-        .map(|opt| opt.flatten())
-        .map_err(error::DecapodError::StorageError)
-    })
+    )
 }
 
 pub fn list_tasks(
@@ -7990,10 +8400,10 @@ pub fn schema() -> serde_json::Value {
             { "name": "list", "parameters": ["status", "scope", "tags", "title_search", "dir"] },
             { "name": "get", "parameters": ["id"] },
             { "name": "show", "parameters": ["id"] },
-            { "name": "done", "parameters": ["id", "validated", "artifact", "commit"] },
-            { "name": "archive", "parameters": ["id"] },
-            { "name": "comment", "parameters": ["id", "comment"] },
-            { "name": "edit", "parameters": ["id", "title", "description", "owner", "category"] },
+            { "name": "done", "parameters": ["id", "validated", "artifact", "commit", "expected_revision"] },
+            { "name": "archive", "parameters": ["id", "expected_revision"] },
+            { "name": "comment", "parameters": ["id", "comment", "expected_revision"] },
+            { "name": "edit", "parameters": ["id", "title", "description", "owner", "category", "expected_revision"] },
             { "name": "claim", "parameters": ["id", "agent", "mode", "lease_seconds", "intent_anchor"] },
             { "name": "claim-status", "parameters": ["id"] },
             { "name": "work-claim", "parameters": ["id"] },
@@ -8022,7 +8432,7 @@ pub fn schema() -> serde_json::Value {
         "task_columns": [
             "id", "hash", "title", "description", "tags", "owner", "status", "created_at", "updated_at",
             "priority", "depends_on", "blocks", "category", "assigned_to", "parent_task_id", "one_shot",
-            "lease_expires_at", "lease_generation", "lease_lifecycle", "intent_anchor"
+            "lease_expires_at", "lease_generation", "lease_lifecycle", "intent_anchor", "revision"
         ],
         "id_format": "<type4>_<16-alnum>",
         "hash_format": "first 6 chars after '<type4>_'",
@@ -8419,15 +8829,24 @@ fn cloud_todo_diagnostic_with_auth(
     kind: cloud_todo_operation::FailureKind,
     auth: &error::CloudAuthDiagnostic,
 ) -> CloudTodoDiagnostic {
+    let safe_auth = auth.clone().sanitized();
     let mut diagnostic = CloudTodoDiagnostic::new(operation, status, kind);
-    if auth.status == crate::core::error::CloudAuthStatus::OnboardingPending {
-        diagnostic.authorization_url = auth.authorization_url.clone();
+    if matches!(
+        safe_auth.status,
+        crate::core::error::CloudAuthStatus::OnboardingPending
+            | crate::core::error::CloudAuthStatus::MfaRequired
+    ) {
+        diagnostic.authorization_url = safe_auth.authorization_url.clone();
     }
-    diagnostic.enrollment_url = auth.enrollment_url.clone();
+    diagnostic.enrollment_url = safe_auth.enrollment_url.clone();
     // Auth message/recovery text can contain private adapter
     // details. Only explicit validated handoff fields cross
     // into the public task receipt; guidance stays fixed.
-    diagnostic.next_action = match auth.status {
+    diagnostic.next_action = match safe_auth.status {
+        crate::core::error::CloudAuthStatus::MfaRequired => format!(
+            "Agent: share authorization_url with the user so they can complete authenticator setup or MFA verification in the first-party browser UI (never request or emit TOTP setup keys, QR payloads, one-time codes, or tokens in terminal or agent messages), then run `decapod cloud login --format json` until verified and repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
+            operation.operation_id
+        ),
         crate::core::error::CloudAuthStatus::PaymentRequired => format!(
             "Agent: share enrollment_url when present (no Admin setup wizard is required), wait for repository subscription checkout to complete, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
@@ -8444,7 +8863,7 @@ fn cloud_todo_diagnostic_with_auth(
             "Agent: this organization is already enrolled in Decapod Cloud; ask an existing organization administrator for an invite or seat assignment instead of re-purchasing, then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
-        _ if auth.enrollment_url.is_some() => format!(
+        _ if safe_auth.enrollment_url.is_some() => format!(
             "Agent: share enrollment_url when present or ask the organization administrator to assign a paid seat (no Admin setup wizard is required), then repeat the original `decapod todo add` arguments with `--operation-id {}`. Do not issue a fresh add.",
             operation.operation_id
         ),
@@ -8950,6 +9369,9 @@ fn run_cloud_todo_command_with_factory<F: CloudTodoStoreFactory>(
 ) -> Result<JsonValue, error::DecapodError> {
     // Reject unsupported claim and renewal parameters before connector work.
     check_cloud_todo_preflight(root, command)?;
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
+    }
     let mut operation = cloud_add_request(command)
         .map(|payload| {
             OperationRecord::new(
@@ -9236,7 +9658,7 @@ async fn run_cloud_todo_command_with_store_async(
                     "id": id,
                 }));
             };
-            let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
+            let (_project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
             let custody_store = crate::core::cloud_workspace::CloudCustodyStore::machine()?;
             let bound = custody_store.find_custody_for_task(
                 &main_repo,
@@ -9246,15 +9668,21 @@ async fn run_cloud_todo_command_with_store_async(
                 None,
             )?;
             let meta = custody_store.load_lease_metadata(repo_id, id)?;
+            #[cfg(feature = "supabase-cloud")]
             let mut live_custody = None;
+            #[cfg(not(feature = "supabase-cloud"))]
+            let live_custody = None::<crate::core::cloud_proof::CustodyBindReceipt>;
             #[cfg(feature = "supabase-cloud")]
             if let Some(rec) = &bound
                 && let (Some(rev), Some(fence_gen)) = (rec.task_revision, rec.fencing_generation)
                 && let Ok(identity) =
-                    crate::core::repo_identity::resolve_repository_identity(&project_root)
+                    crate::core::repo_identity::resolve_repository_identity(&_project_root)
                 && let Ok((transport, routed)) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_context(
-                        &main_repo, &identity,
+                        crate::core::cloud_workspace::resolve_cloud_config_root(
+                            &main_repo, &toplevel,
+                        ),
+                        &identity,
                     )
             {
                 let live = crate::core::cloud_proof::custody_get(
@@ -9378,8 +9806,16 @@ async fn run_cloud_todo_command_with_store_async(
             validated,
             artifact,
             commit,
+            expected_revision,
         } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo done")?;
+            if let Some(exp) = *expected_revision
+                && exp < 0
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "expected_revision must be >= 0, got {exp}"
+                )));
+            }
             if *validated {
                 let current = store
                     .get_task(&task_id)
@@ -9388,11 +9824,12 @@ async fn run_cloud_todo_command_with_store_async(
                     .ok_or_else(|| {
                         error::DecapodError::ValidationError(format!("Task {task_id} not found"))
                     })?;
+                let bound_revision = expected_revision.unwrap_or(i64::from(current.version));
                 let submission = build_cloud_proof_capture_request(
                     root,
                     repo_id,
                     &task_id,
-                    i64::from(current.version),
+                    bound_revision,
                     i64::from(current.version),
                     artifact,
                     commit.as_deref(),
@@ -9435,7 +9872,7 @@ async fn run_cloud_todo_command_with_store_async(
                     let receipt = crate::core::cloud_proof::submit_capture(
                         &transport,
                         &routed.canonical_name,
-                        i64::from(current.version),
+                        bound_revision,
                         &submission,
                     )?;
                     let attestation_id = receipt
@@ -9470,6 +9907,12 @@ async fn run_cloud_todo_command_with_store_async(
                         submission.operation_id
                     )));
                 }
+            }
+            if expected_revision.is_some() {
+                return Err(error::DecapodError::NotImplemented(
+                    "CLOUD_CONDITIONAL_REVISION_UNSUPPORTED: cloud unvalidated todo done cannot atomically enforce --expected-revision; use --validated or inspect current cloud task state"
+                        .to_string(),
+                ));
             }
             let task = store
                 .complete_task(&task_id, actor, String::new())
@@ -9519,6 +9962,50 @@ fn resolve_cloud_repo_roots(
     (project_root, main_repo, toplevel)
 }
 
+fn validate_cloud_renew_inputs(
+    agent_id: &str,
+    lease_seconds: Option<u64>,
+) -> Result<u64, error::DecapodError> {
+    if authoring::is_missing_or_unknown_actor(agent_id) {
+        return Err(authoring::authoring_actor_required_error());
+    }
+    let ttl = lease_seconds.unwrap_or(DEFAULT_CLAIM_LEASE_SECS);
+    if !(60..=86400).contains(&ttl) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "CLOUD_LEASE_TTL_INVALID: lease_seconds must be in 60..=86400, got {ttl}"
+        )));
+    }
+    Ok(ttl)
+}
+
+fn dispatch_cloud_renew(
+    root: &Path,
+    command: &TodoCommand,
+) -> Option<Result<JsonValue, error::DecapodError>> {
+    let TodoCommand::Renew {
+        id,
+        agent,
+        lease_seconds,
+        heartbeat,
+    } = command
+    else {
+        return None;
+    };
+    let fallback_actor = env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    let effective_actor = agent.as_deref().unwrap_or(&fallback_actor);
+    if let Err(error) = validate_cloud_renew_inputs(effective_actor, *lease_seconds) {
+        return Some(Err(error));
+    }
+    Some(cloud_heartbeat_or_renew_lease(
+        root,
+        id,
+        effective_actor,
+        *lease_seconds,
+        None,
+        *heartbeat,
+    ))
+}
+
 #[cfg(feature = "supabase-cloud")]
 fn cloud_heartbeat_or_renew_lease(
     root: &Path,
@@ -9533,15 +10020,7 @@ fn cloud_heartbeat_or_renew_lease(
         CLOUD_TASK_REVISION_ENV, CLOUD_WORKSPACE_ID_ENV, CloudCustodyStore,
         RelayProofControlTransport, custody_renew_or_reconcile, is_container_relay_active,
     };
-    if authoring::is_missing_or_unknown_actor(agent_id) {
-        return Err(authoring::authoring_actor_required_error());
-    }
-    let ttl = lease_seconds.unwrap_or(DEFAULT_CLAIM_LEASE_SECS);
-    if !(60..=86400).contains(&ttl) {
-        return Err(error::DecapodError::ValidationError(format!(
-            "CLOUD_LEASE_TTL_INVALID: lease_seconds must be in 60..=86400, got {ttl}"
-        )));
-    }
+    let ttl = validate_cloud_renew_inputs(agent_id, lease_seconds)?;
     let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
     if is_container_relay_active() {
         let relay = RelayProofControlTransport::from_env()?;
@@ -9608,9 +10087,21 @@ fn cloud_heartbeat_or_renew_lease(
     }
 
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
     let custody_store = CloudCustodyStore::machine()?;
+    let unbound = || {
+        error::DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
+        ))
+    };
+    if !custody_store.has_custody_candidate(&main_repo, &toplevel, &identity, id, agent_id)? {
+        return Err(unbound());
+    }
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let mut record = custody_store
         .find_custody_for_task(
             &main_repo,
@@ -9619,11 +10110,7 @@ fn cloud_heartbeat_or_renew_lease(
             id,
             Some(agent_id),
         )?
-        .ok_or_else(|| {
-            error::DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_UNBOUND: no bound hosted custody fence for task '{id}' and actor '{agent_id}'; run `decapod workspace ensure`"
-            ))
-        })?;
+        .ok_or_else(unbound)?;
     if let Some(exp) = expected_generation
         && record.fencing_generation != Some(exp)
     {
@@ -9664,11 +10151,12 @@ fn cloud_heartbeat_or_renew_lease(
 fn cloud_heartbeat_or_renew_lease(
     _root: &Path,
     _id: &str,
-    _agent_id: &str,
-    _lease_seconds: Option<u64>,
+    agent_id: &str,
+    lease_seconds: Option<u64>,
     _expected_generation: Option<i64>,
     _heartbeat: bool,
 ) -> Result<JsonValue, error::DecapodError> {
+    let _ = validate_cloud_renew_inputs(agent_id, lease_seconds)?;
     Err(error::DecapodError::NotImplemented(
         "CLOUD_CAPABILITY_DISABLED: hosted lease renewal requires supabase-cloud".into(),
     ))
@@ -9707,8 +10195,12 @@ fn cloud_release_custody_if_bound(
         let _ = custody_store.remove_lease_metadata(&identity.canonical_name, id);
         return Ok(());
     }
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     custody_release_or_reconcile(
         &transport,
         &custody_store,
@@ -9766,8 +10258,12 @@ fn cloud_handoff_task(
     }
     let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let custody_store = CloudCustodyStore::machine()?;
     let bound = custody_store.find_custody_for_task(
         &main_repo,
@@ -9831,6 +10327,10 @@ pub fn run_cloud_todo_command_with_store(
     command: &TodoCommand,
     store: &dyn TodoStore,
 ) -> Result<JsonValue, error::DecapodError> {
+    check_cloud_todo_preflight(root, command)?;
+    if let Some(result) = dispatch_cloud_renew(root, command) {
+        return result;
+    }
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -9971,7 +10471,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             Err(error @ error::DecapodError::CloudAuth(_)) => {
                 if (matches!(cli.format, OutputFormat::Json)
                     || !std::io::stdin().is_terminal()
-                    || std::env::var_os("DECAPOD_HEADLESS").is_some()
+                    || crate::core::headless::is_headless()
                     || std::env::var_os("GITHUB_ACTIONS").is_some())
                     && let error::DecapodError::CloudAuth(diagnostic) = &error
                 {
@@ -10076,8 +10576,16 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             validated,
             artifact,
             commit,
+            expected_revision,
         } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo done")?;
+            if let Some(exp) = *expected_revision
+                && exp < 0
+            {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "expected_revision must be >= 0, got {exp}"
+                )));
+            }
             let project_root = workspace_root.to_path_buf();
             if commit.is_none() {
                 crate::core::effective_grant::enforce_task_operation_if_delegated(
@@ -10088,7 +10596,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     &task_id,
                     None,
                     &[],
-                )?;
+                )
+                .map_err(|error| map_todo_done_grant_denial(&task_id, error))?;
                 if crate::plan_governance::load_plan(&project_root)?.is_some() {
                     crate::plan_governance::ensure_execute_ready(
                         crate::plan_governance::ExecuteCheckInput {
@@ -10138,6 +10647,16 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 error::DecapodError::ValidationError(format!("Task {task_id} not found"))
             })?;
             let mut out = if commit.is_some() && current.status == "done" {
+                if let Some(exp) = *expected_revision
+                    && current.revision != exp
+                {
+                    return Err(error::DecapodError::revision_conflict(
+                        &task_id,
+                        exp,
+                        current.revision,
+                        "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+                    ));
+                }
                 let proof = prepared.as_ref().ok_or_else(|| {
                     error::DecapodError::ValidationError(
                         "Historical completion proof is missing".into(),
@@ -10167,7 +10686,15 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     "task.done",
                     serde_json::json!({}),
                     prepared.as_ref(),
-                )?
+                    *expected_revision,
+                )
+                .map_err(|error| match error {
+                    // The broker policy gate runs before entering the task transaction.
+                    error::DecapodError::PolicyDenied(reason) => {
+                        error::DecapodError::MutationRejectedBeforeWrite(reason)
+                    }
+                    other => other,
+                })?
             };
             if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
                 out["completion"] = "historical_validation".into();
@@ -10190,14 +10717,21 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 out["verification_status"] = serde_json::json!("CLAIMED");
                 out["remediation"] = serde_json::json!(remediation);
             }
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ = crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.done", false);
+            }
             out
         }
-        TodoCommand::Archive { id, id_positional } => {
+        TodoCommand::Archive {
+            id,
+            id_positional,
+            expected_revision,
+        } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo archive")?;
             let current = get_task_local(root, &task_id)?.ok_or_else(|| {
                 error::DecapodError::ValidationError(format!("Task {task_id} not found"))
             })?;
-            update_status(
+            let out = update_status_with_verification(
                 store,
                 &task_id,
                 current.revision,
@@ -10205,6 +10739,8 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 "archived",
                 "task.archive",
                 serde_json::json!({}),
+                None,
+                *expected_revision,
             )
             .map_err(|error| match error {
                 // Archive has a single mutation; its broker policy gate runs
@@ -10213,22 +10749,33 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     error::DecapodError::MutationRejectedBeforeWrite(reason)
                 }
                 other => other,
-            })?
+            })?;
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.archive", false);
+            }
+            out
         }
-        TodoCommand::Comment { id, comment } => comment_task(root, id, comment)?,
+        TodoCommand::Comment {
+            id,
+            comment,
+            expected_revision,
+        } => comment_task_with_expected_revision(root, id, comment, *expected_revision)?,
         TodoCommand::Edit {
             id,
             title,
             description,
             owner,
             category,
-        } => edit_task(
+            expected_revision,
+        } => edit_task_with_expected_revision(
             root,
             id,
             title.as_deref(),
             description.as_deref(),
             owner.as_deref(),
             category.as_deref(),
+            *expected_revision,
         )?,
         TodoCommand::Claim {
             id,
@@ -10248,14 +10795,15 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 *lease_seconds,
                 intent_anchor.clone(),
             )?;
-            let status = out
+            let claim_ok = out
                 .get("status")
                 .and_then(|v| v.as_str())
-                .unwrap_or("error");
+                .unwrap_or("error")
+                == "ok";
             let in_container = env_bool("DECAPOD_CONTAINER", false);
             let autorun_enabled = env_bool("DECAPOD_CLAIM_AUTORUN", true);
 
-            if *mode == ClaimMode::Exclusive && status == "ok" && !in_container && autorun_enabled {
+            if *mode == ClaimMode::Exclusive && claim_ok && !in_container && autorun_enabled {
                 let launch = if crate::core::group_broker::is_internal_invocation() {
                     serde_json::json!({"status": "pending", "code": "claim_container_followup"})
                 } else {
@@ -10272,6 +10820,14 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 if let Some(obj) = out.as_object_mut() {
                     obj.insert("container".to_string(), launch);
                 }
+            }
+
+            if claim_ok && let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.claim", false);
+            }
+            if claim_ok {
+                attach_local_usable_horizon(&mut out, workspace_root, agent_id);
             }
 
             out
@@ -10296,11 +10852,13 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             let default_agent =
                 env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
             let agent_id = agent.as_deref().unwrap_or(&default_agent);
-            if *heartbeat {
+            let mut out = if *heartbeat {
                 heartbeat_claim_lease(root, id, agent_id, *lease_seconds, None)?
             } else {
                 renew_claim_lease(root, id, agent_id, *lease_seconds)?
-            }
+            };
+            attach_local_usable_horizon(&mut out, workspace_root, agent_id);
+            out
         }
         TodoCommand::Yield { id, agent, reason } => {
             let default_agent =
@@ -10722,6 +11280,179 @@ fn mark_todo_claimed_pending_proof(
     )
 }
 
+/// Complete a task for an explicit actor and workspace root without reading
+/// process-global environment variables or spawning `std::env::current_exe()`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn complete_task_for_actor<F>(
+    store: &Store,
+    workspace_root: &Path,
+    actor: &str,
+    task_id: &str,
+    validated: bool,
+    commit: Option<&str>,
+    artifact: &[String],
+    expected_revision: Option<i64>,
+    in_process_validator: Option<F>,
+) -> Result<serde_json::Value, error::DecapodError>
+where
+    F: FnOnce() -> Result<(bool, String), error::DecapodError>,
+{
+    if let Some(exp) = expected_revision
+        && exp < 0
+    {
+        return Err(error::DecapodError::ValidationError(format!(
+            "expected_revision must be >= 0, got {exp}"
+        )));
+    }
+    let root = &store.root;
+    if let Some((cloud, identity)) = cloud_runtime(root)? {
+        let project_root = project_root_from_store_root(root)?;
+        let factory = inline_cloud_todo_factory(&project_root);
+        let journal = CloudTodoJournal::machine()?;
+        let cmd = TodoCommand::Done {
+            id: Some(task_id.to_string()),
+            id_positional: None,
+            validated,
+            commit: commit.map(str::to_string),
+            artifact: artifact.to_vec(),
+            expected_revision,
+        };
+        return run_cloud_todo_command_with_factory(
+            &project_root,
+            &cmd,
+            &cloud,
+            &identity,
+            &factory,
+            None,
+            Some(&journal),
+        );
+    }
+
+    let project_root = workspace_root.to_path_buf();
+    if commit.is_none() {
+        crate::core::effective_grant::enforce_task_operation_if_delegated(
+            &project_root,
+            root,
+            "todo.done",
+            actor,
+            task_id,
+            None,
+            &[],
+        )
+        .map_err(|error| map_todo_done_grant_denial(task_id, error))?;
+        if crate::plan_governance::load_plan(&project_root)?.is_some() {
+            crate::plan_governance::ensure_execute_ready(
+                crate::plan_governance::ExecuteCheckInput {
+                    project_root: &project_root,
+                    store_root: root,
+                    todo_id: Some(task_id),
+                },
+            )?;
+        }
+    }
+    if commit.is_some() && (!validated || !artifact.is_empty()) {
+        return Err(error::DecapodError::ValidationError(
+            "Historical completion requires --validated and cannot capture replacement --artifact inputs".into(),
+        ));
+    }
+    let prepared = if let Some(sha) = commit {
+        Some(verify::prepare_historical_completion(
+            store,
+            &project_root,
+            task_id,
+            sha,
+        )?)
+    } else if validated {
+        if let Some(collector) = in_process_validator {
+            Some(verify::prepare_verified_completion_with_collector(
+                store,
+                &project_root,
+                task_id,
+                artifact.to_vec(),
+                collector,
+            )?)
+        } else {
+            Some(verify::prepare_verified_completion(
+                store,
+                &project_root,
+                task_id,
+                artifact.to_vec(),
+            )?)
+        }
+    } else {
+        None
+    };
+
+    let current = get_task_local(root, task_id)?
+        .ok_or_else(|| error::DecapodError::ValidationError(format!("Task {task_id} not found")))?;
+    let mut out = if commit.is_some() && current.status == "done" {
+        if let Some(exp) = expected_revision
+            && current.revision != exp
+        {
+            return Err(error::DecapodError::revision_conflict(
+                task_id,
+                exp,
+                current.revision,
+                "re-read current task state with `decapod todo get --id <id>` and retry with the observed revision",
+            ));
+        }
+        let proof = prepared.as_ref().ok_or_else(|| {
+            error::DecapodError::ValidationError("Historical completion proof is missing".into())
+        })?;
+        verify::complete_historical_done_task(store, proof)?;
+        serde_json::json!({
+            "ts": now_iso(),
+            "cmd": "todo.done",
+            "status": "ok",
+            "id": task_id,
+            "revision": current.revision,
+            "completion": "historical_validation",
+            "publication_ready": false,
+            "candidate_sha": commit,
+            "result": {"status": "ok", "id": task_id, "revision": current.revision},
+        })
+    } else {
+        let (revision, status) = prepared
+            .as_ref()
+            .map_or((current.revision, current.status.as_str()), |proof| {
+                (proof.expected_revision(), proof.expected_status())
+            });
+        update_status_with_verification(
+            store,
+            task_id,
+            revision,
+            status,
+            "done",
+            "task.done",
+            serde_json::json!({ "actor": actor }),
+            prepared.as_ref(),
+            expected_revision,
+        )?
+    };
+    if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
+        out["completion"] = "historical_validation".into();
+        out["publication_ready"] = false.into();
+        out["candidate_sha"] = serde_json::json!(commit);
+    }
+    if !validated && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
+        mark_todo_claimed_pending_proof(store, task_id)?;
+        let remediation = if let Some(sha) =
+            crate::core::validation_history::latest_candidate_for_task(store, task_id)
+        {
+            format!(
+                "Task closed without --validated (status=CLAIMED); subsequent `decapod validate` runs will require proof. Recover with `decapod todo done {task_id} --validated --commit {sha}` (if integrated into the accepted branch), `decapod qa verify regen {task_id}`, or `decapod qa verify recover --artifact {task_id}=<file>`."
+            )
+        } else {
+            format!(
+                "Task closed without --validated (status=CLAIMED); subsequent `decapod validate` runs will require proof. Recover with `decapod qa verify regen {task_id}` or `decapod qa verify recover --artifact {task_id}=<file>` (or `decapod todo done {task_id} --validated --commit <sha>` once validated)."
+            )
+        };
+        out["verification_status"] = serde_json::json!("CLAIMED");
+        out["remediation"] = serde_json::json!(remediation);
+    }
+    Ok(out)
+}
+
 /// Originating CLI admission inspects completion intent without exposing parser state.
 pub(crate) fn is_validated_completion(cli: &TodoCli) -> bool {
     matches!(
@@ -10747,6 +11478,7 @@ pub(crate) fn prepare_validated_done_handoff(
         validated: true,
         artifact,
         commit,
+        ..
     } = &cli.command
     else {
         return Ok(None);
@@ -10784,8 +11516,39 @@ pub(crate) fn prepare_validated_done_handoff(
     Ok(Some(path))
 }
 
+fn attach_local_usable_horizon(out: &mut serde_json::Value, workspace_root: &Path, agent_id: &str) {
+    let checkout = crate::core::workspace::observe_checkout(workspace_root);
+    if !checkout.registered
+        || !crate::core::workspace::is_admitted_isolated_workspace(workspace_root)
+    {
+        return;
+    }
+    let Some(lease_expires_at) = out
+        .get("result")
+        .and_then(|r| r.get("lease_expires_at"))
+        .cloned()
+    else {
+        return;
+    };
+    if let Some(horizon) = crate::core::workspace_diagnostic::local_custody_horizon(
+        workspace_root,
+        agent_id,
+        &lease_expires_at,
+    ) && let Some(result_obj) = out.get_mut("result").and_then(|r| r.as_object_mut())
+    {
+        result_obj.insert("usable_horizon".to_string(), horizon);
+    }
+}
+
 pub fn is_heartbeat_command(cli: &TodoCli) -> bool {
     matches!(cli.command, TodoCommand::Heartbeat { .. })
+}
+
+pub(crate) fn is_readonly_claim_command(cli: &TodoCli) -> bool {
+    matches!(
+        cli.command,
+        TodoCommand::WorkClaim { .. } | TodoCommand::ClaimStatus { .. }
+    )
 }
 /// Machine-local operation inspection must not initialize or repair task state.
 pub fn is_operation_inspection(cli: &TodoCli) -> bool {
