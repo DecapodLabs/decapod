@@ -1682,4 +1682,39 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
         build_catalog(&mut declaration, &split),
         Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
     ));
+
+    // Issue #2258: reviewed native amd64/arm64 release-images.yml digest is admitted
+    // alongside the current split release-images workflow without changing PR obligations.
+    split.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let native_images = build_catalog(&mut declaration, &split).unwrap();
+    assert_eq!(original.obligations().len(), native_images.obligations().len());
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(native_images.obligations())
+            .all(|(before, after)| {
+                before.key == after.key && before.kind == after.kind && before.role == after.role
+            })
+    );
+    assert_eq!(original.exclusions(), native_images.exclusions());
+
+    // Native release-images.yml remains rejected without the matching split release.yml.
+    let mut native_without_split = split.clone();
+    native_without_split.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        reviewed_workflow_digests()
+            .iter()
+            .find(|(path, _)| *path == RELEASE_WORKFLOW_PATH)
+            .unwrap()
+            .1
+            .into(),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &native_without_split),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
 }

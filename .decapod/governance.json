@@ -1397,6 +1397,11 @@
       "id": "cp-2258-readiness-profile",
       "summary": "Admit reviewed native amd64/arm64 release-images.yml digest (#2258) in readiness_profile.rs",
       "input_digest": "sha256:060949d9c4da156052253949dfc9a8415e69343ecf5bd4956442b636d157933e"
+    },
+    {
+      "id": "cp-2258-readiness-profile-tests",
+      "summary": "Add unit tests for native amd64/arm64 release-images.yml digest admission (#2258)",
+      "input_digest": "sha256:1da01ef5119a03929f383ac9a4f65f65e7d1c4128b0259c2caee6512c691b7d8"
     }
   ],
   "intents": {
