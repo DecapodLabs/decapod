@@ -124,6 +124,7 @@ pub mod rpc;
 pub mod scaffold;
 pub mod schemas;
 pub mod snapshot_provider;
+pub mod gnu_libc_floor;
 pub mod standards;
 pub mod state_commit;
 pub mod storage;

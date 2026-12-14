@@ -1397,6 +1397,11 @@
       "id": "cp-2159-gnu-libc-floor",
       "summary": "Add fail-closed GNU Linux glibc compatibility floor contract and verifier (#2159)",
       "input_digest": "sha256:4fc2fb855083674524b455d3e64868255010bf4f5715a3b140bb9efa8668ca8b"
+    },
+    {
+      "id": "cp-2159-core-mod",
+      "summary": "Export core::gnu_libc_floor module (#2159)",
+      "input_digest": "sha256:b490447d94781ed55a7a61557bcf4d9605e3ddb146ac58fd1720b9d45eb523f5"
     }
   ],
   "intents": {
