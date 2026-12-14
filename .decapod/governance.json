@@ -1467,6 +1467,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2064-bind-trajectory-task",
+      "summary": "Bind run-2064-2071-ci-admission trajectory to claimed task bugs_01m9tpnbmsw7q551 (#2064/#2071)",
+      "input_digest": "sha256:fe570641dad53fcd86c88c19f31d7d88ba89ed048d2150bb4ba5fb99ed6a38ff"
     }
   ],
   "intents": {
@@ -1554,7 +1559,7 @@
       "active_boundaries": [
         "Isolated claimed worktree; Step-1 controller prerequisite only (no live .github/workflows/ci.yml mutation in this PR); zero root mutation."
       ],
-      "artifact_hash": "sha256:fddcaaef6da7a1a769c5993e574630d5cf6f2468e8c6349429a29bfeb4a707f5",
+      "artifact_hash": "sha256:257a60dddddc76b7f9d1a126b36252f7b4baa5f26f7a78186537eae3f79c0a55",
       "checks": [],
       "custody": {
         "events": [
@@ -1630,6 +1635,7 @@
       "run_id": "run-2064-2071-ci-admission",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
+      "task_id": "bugs_01m9tpnbmsw7q551",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
