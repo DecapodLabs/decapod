@@ -1525,33 +1525,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2390 same-owner expired-lease re-claim continuity, intent_anchor preservation, and offline integrated-candidate remediation in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "6338afed319472a90ada7e3e5ee1a0bf3a6b4d1582b0548473db2a18087baf06",
-          "reviewed_diff_fingerprint": "6991ad968be25469665f55f64340f98d2ab98fa4f61347296799d83cbf910ed9",
+          "reason": "Re-bound ARCHITECTURE.md after #2390 test helper fix.",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
           "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI flags, RPC schemas, or wire protocols changed; existing todo done --validated --commit and workspace status surfaces remain backwards-compatible.",
-          "reviewed_code_fingerprint": "6338afed319472a90ada7e3e5ee1a0bf3a6b4d1582b0548473db2a18087baf06",
-          "reviewed_diff_fingerprint": "6991ad968be25469665f55f64340f98d2ab98fa4f61347296799d83cbf910ed9",
+          "reason": "No CLI/RPC interface changes (#2390).",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, migration, or operational runbook procedures changed.",
-          "reviewed_code_fingerprint": "6338afed319472a90ada7e3e5ee1a0bf3a6b4d1582b0548473db2a18087baf06",
-          "reviewed_diff_fingerprint": "6991ad968be25469665f55f64340f98d2ab98fa4f61347296799d83cbf910ed9",
+          "reason": "No operational workflow changes (#2390).",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Custody invariants remain fail-closed: different assignees, explicit release/yield reacquisition, active-lease re-claims, explicit generation renewals, contract mutations, and live-validation archival still reject.",
-          "reviewed_code_fingerprint": "6338afed319472a90ada7e3e5ee1a0bf3a6b4d1582b0548473db2a18087baf06",
-          "reviewed_diff_fingerprint": "6991ad968be25469665f55f64340f98d2ab98fa4f61347296799d83cbf910ed9",
+          "reason": "All negative controls preserved (#2390).",
+          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
+          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1563,7 +1563,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797246948Z"
+      "updated_at": "1797249850Z"
     },
     "trajectory": {
       "active_boundaries": [
