@@ -1422,6 +1422,11 @@
       "id": "cp-2159-specs-refresh",
       "summary": "Refresh managed spec projections and manifest (#2159)",
       "input_digest": "sha256:02e451318def077ea81f0bc8cdec9c570f2d18a4ccc2f7a3792bed5c10aa01ea"
+    },
+    {
+      "id": "cp-2159-spec-reviews",
+      "summary": "Bind canonical spec reviews for #2159",
+      "input_digest": "sha256:8baae08f519f7f6c6c2df246a052293ec923e13e5da6bbbf5eab5d6dd8fc55e9"
     }
   ],
   "intents": {
@@ -1449,18 +1454,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Issue #2159: Declare and verify GNU Linux glibc compatibility floor",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architectural boundary change; core::gnu_libc_floor is a self-contained release metadata verifier.",
+          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
+          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No public CLI/RPC command surface change for #2159.",
+          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
+          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented Debian 12 GLIBC_2.36 compatibility floor, older-distro fallback, and Step-1 release.yml digest admission for #2159.",
+          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
+          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "spec_material_hash": "3194226f538ef9c1e25b23522174f874d13a705def6168bb00dd910613e4b8f7"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Fail-closed floor verification and pinned workflow digest coupling preserved.",
+          "reviewed_code_fingerprint": "aaecf5ff7e8826f3f934c2a94211a91645ff733d29f4b3dbb47d67a9bbce09dc",
+          "reviewed_diff_fingerprint": "a69b47b502330568960a19a014413971316b561cc94e2e61040a2eead26b5fa5",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Issue #2159: Declare and verify GNU Linux glibc compatibility floor",
       "todo_ids": [
         "bugs_01m9tzrf865ry2t5"
       ],
-      "updated_at": "1797276013Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797276352Z"
     },
     "trajectory": {
       "active_boundaries": [
