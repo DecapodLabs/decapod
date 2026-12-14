@@ -1410,6 +1410,11 @@
       "id": "cp-workspace-lookup-path",
       "summary": "Use todo::lookup_authoring_binding in workspace AUTHORING_CUSTODY_STALE hint (#2390)",
       "input_digest": "sha256:b74e5a2ad503639e2599b61c40506db783c7bf7e267f9bae56d017c0884866e1"
+    },
+    {
+      "id": "cp-test-verify-historical-2390-fix",
+      "summary": "Use claim_task_with_lease_local and query lease_generation/intent_anchor directly in #2390 test",
+      "input_digest": "sha256:5590b6fc67ab13b093c2ae5454839c3d8a16289d65c938e1c919d855de81cc9c"
     }
   ],
   "intents": {

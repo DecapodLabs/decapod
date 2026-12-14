@@ -799,8 +799,17 @@ fn same_owner_reclaim_after_lease_expiry_completes_merged_task_2390() {
 
     // Same owner re-claims after expiry without specifying --intent-anchor;
     // existing intent_anchor and lease_generation stay intact while revision bumps.
-    let before = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
-    let claim = todo::claim_task_with_options(
+    let (before_rev, before_gen, before_intent): (i64, i64, String) =
+        connection(&fixture.store, |conn| {
+            conn.query_row(
+                "SELECT revision, COALESCE(lease_generation, 0), COALESCE(intent_anchor, '')
+                 FROM tasks WHERE id = ?1",
+                [ID],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap()
+        });
+    let claim = todo::claim_task_with_lease_local(
         &fixture.store.root,
         ID,
         &actor,
@@ -810,10 +819,19 @@ fn same_owner_reclaim_after_lease_expiry_completes_merged_task_2390() {
     )
     .unwrap();
     assert_eq!(claim["status"], "ok", "{claim}");
-    let after_claim = todo::get_task(&fixture.store.root, ID).unwrap().unwrap();
-    assert_eq!(after_claim.revision, before.revision + 1);
-    assert_eq!(after_claim.lease_generation, before.lease_generation);
-    assert_eq!(after_claim.intent_anchor, before.intent_anchor);
+    let (after_rev, after_gen, after_intent): (i64, i64, String) =
+        connection(&fixture.store, |conn| {
+            conn.query_row(
+                "SELECT revision, COALESCE(lease_generation, 0), COALESCE(intent_anchor, '')
+                 FROM tasks WHERE id = ?1",
+                [ID],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap()
+        });
+    assert_eq!(after_rev, before_rev + 1);
+    assert_eq!(after_gen, before_gen);
+    assert_eq!(after_intent, before_intent);
 
     // Historical completion succeeds for the merged validated candidate.
     let prepared = prepare(&fixture);
