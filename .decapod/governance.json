@@ -1473,6 +1473,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2419-2136-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2419-2136",
+      "input_digest": "sha256:fb6aed635998c0ca7c07ab30e413bad36945caeaede6c494af2dab20a6e5f72d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1517,32 +1525,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Authored #2136/#1400 validate_all is_cloud_backend reuse section in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
-          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
-          "spec_material_hash": "d1bb5619c324dd79e4720512b21997ff3c686d6ef3525a2b3dcd97f506a5c3b6"
+          "reviewed_code_fingerprint": "ae81d24e627742ed40f5a392122a29cb7527dc4373905003c6854eed2b791d81",
+          "reviewed_diff_fingerprint": "0b8dd395dfcd245340e00b5053d6477a8cb7b2f718673a3d5ccd9638840bbbcc",
+          "spec_material_hash": "f1c937dee5dc8c7daf2397abfbe74d88e3b0c9d7e7cf71a435b33a56f6b0bc9c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Internal validation gate optimization; no CLI/RPC changes (#2136, #1400).",
-          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
-          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "reviewed_code_fingerprint": "ae81d24e627742ed40f5a392122a29cb7527dc4373905003c6854eed2b791d81",
+          "reviewed_diff_fingerprint": "0b8dd395dfcd245340e00b5053d6477a8cb7b2f718673a3d5ccd9638840bbbcc",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Preserves identical validation gates and semantics (#2136, #1400).",
-          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
-          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "reviewed_code_fingerprint": "ae81d24e627742ed40f5a392122a29cb7527dc4373905003c6854eed2b791d81",
+          "reviewed_diff_fingerprint": "0b8dd395dfcd245340e00b5053d6477a8cb7b2f718673a3d5ccd9638840bbbcc",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves Cloud zero-SQLite boundary while eliminating redundant local probes (#2136, #1400).",
-          "reviewed_code_fingerprint": "aa3bb907283c8ac1a91196db8874c5e5e78e3e5dba1124729296158d7f6d2166",
-          "reviewed_diff_fingerprint": "79876a3df1483aecdf2efbbbb32c1fc1a6a57497e17277dec1d88c55dd521a5c",
+          "reviewed_code_fingerprint": "ae81d24e627742ed40f5a392122a29cb7527dc4373905003c6854eed2b791d81",
+          "reviewed_diff_fingerprint": "0b8dd395dfcd245340e00b5053d6477a8cb7b2f718673a3d5ccd9638840bbbcc",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1554,7 +1562,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797257582Z"
+      "updated_at": "1797268141Z"
     },
     "trajectory": {
       "active_boundaries": [
