@@ -1089,6 +1089,14 @@
       "proof_refs": [
         "tests/causal_graph_inquisition_2446_2447.rs"
       ]
+    },
+    {
+      "id": "h1-wave2-rebind-spec-reviews-1",
+      "summary": "Re-bind canonical spec reviews against committed merge diff on accepted origin/master (e24e42c67)",
+      "input_digest": "sha256:5d20856e09c5e0950631eb0cfbfb24b4a3f6e65610488472b85342a4a43ca986",
+      "proof_refs": [
+        "tests/causal_graph_inquisition_2446_2447.rs"
+      ]
     }
   ],
   "intents": {
@@ -1132,33 +1140,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Material authored living-spec prose updated for #2446/#2447 and reconciled with accepted origin/master e24e42c67.",
+          "reason": "Re-bound canonical ARCHITECTURE.md spec review against final committed merge diff for #2446/#2447 on accepted origin/master.",
           "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
-          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
+          "reviewed_diff_fingerprint": "6c7ce750d3d7a9023573736a31a099c9203d923dfa53f3948b4f28946694a708",
           "spec_material_hash": "7ce8a7d14319e5403e6a6e7884b41c2fc5e9bfb83e30423bbfed5f6b5a733975"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Material authored living-spec prose updated for CLI/RPC/MCP/capsule inquisition and observation interfaces (#2446/#2447) and reconciled with accepted origin/master e24e42c67.",
+          "reason": "Re-bound canonical INTERFACES.md spec review against final committed merge diff for #2446/#2447 on accepted origin/master.",
           "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
-          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
+          "reviewed_diff_fingerprint": "6c7ce750d3d7a9023573736a31a099c9203d923dfa53f3948b4f28946694a708",
           "spec_material_hash": "17b23690ee59c3cb847d132e7a7a1164fefaad2e96d0de5981e04720b804f4a6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserved accepted origin/master e24e42c67 authored OPERATIONS.md prose unchanged for #2446/#2447; generated metadata refreshed via specs.refresh.",
+          "reason": "Re-bound canonical OPERATIONS.md spec review against final committed merge diff; preserved origin/master authored prose unchanged for #2446/#2447.",
           "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
-          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
+          "reviewed_diff_fingerprint": "6c7ce750d3d7a9023573736a31a099c9203d923dfa53f3948b4f28946694a708",
           "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change required in SECURITY.md for #2446/#2447; generated metadata refreshed against merged tree e24e42c67.",
+          "reason": "Re-bound canonical SECURITY.md spec review against final committed merge diff; no authored prose change required for #2446/#2447.",
           "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
-          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
+          "reviewed_diff_fingerprint": "6c7ce750d3d7a9023573736a31a099c9203d923dfa53f3948b4f28946694a708",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1170,7 +1178,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797375195Z"
+      "updated_at": "1797377403Z"
     },
     "trajectory": {
       "active_boundaries": [
