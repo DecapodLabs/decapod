@@ -1077,6 +1077,11 @@
       "id": "merge-pr-2419",
       "summary": "Consolidate PR #2419 (#2136/#1400 validate cloud check)",
       "input_digest": "sha256:efd97de893f09c327f720035d11fbc0218c9c85b37dac07a9dd27947ae0de5e9"
+    },
+    {
+      "id": "merge-pr-2420",
+      "summary": "Consolidate PR #2420 (#2401 reusable lessons)",
+      "input_digest": "sha256:e518ebeda3ccfc5b9b0d44f04ebe3b067497bdf21896447dc6b68b1c20b0a096"
     }
   ],
   "intents": {

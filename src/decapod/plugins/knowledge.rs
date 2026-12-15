@@ -3213,3 +3213,754 @@ pub fn schema() -> serde_json::Value {
 #[cfg(test)]
 #[path = "../../../tests/unit/plugins/knowledge_tests.rs"]
 mod tests;
+
+// ============================================================================
+// Reusable Evidence-Backed Engineering Lessons & Verification Recipes (#2401)
+//
+// Built directly on top of the existing `knowledge` table, `events` stream,
+// supersession/decay lifecycle, and promotion firewall in this module.
+// Zero new memory stores, zero new SQLite tables, zero automatic global
+// learning, and zero elevation of past proofs to current candidate readiness.
+//
+// Guardrail: past experience can guide a new decision, never certify a new result.
+// ============================================================================
+
+pub const LESSON_SCHEMA_VERSION: &str = "decapod.knowledge-lesson.v1";
+pub const LESSON_CONTENT_MARKER: &str = "<!-- decapod:lesson:v1 -->\n";
+pub const MAX_LESSON_SERIALIZED_BYTES: usize = 4_096;
+pub const DEFAULT_LESSON_CAPSULE_BUDGET_BYTES: usize = 8_192;
+pub const DEFAULT_LESSON_RESULT_LIMIT: usize = 8;
+
+/// Distinct provenance & authority classes required by `#2401`.
+/// External references, prior task corrections, measured outcomes, and
+/// explicitly approved policies are never conflated.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum LessonProvenanceClass {
+    /// Read-only external reference or technique: strictly advisory, never policy.
+    ExternalReference,
+    /// Correction captured from a prior governed task.
+    PriorTaskCorrection,
+    /// Measured engineering outcome backed by a concrete check/evidence reference.
+    MeasuredOutcome,
+    /// Explicitly human/governance-approved policy rule (never auto-promoted from recurrence).
+    ApprovedPolicy,
+}
+
+impl LessonProvenanceClass {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::ExternalReference => "external_reference",
+            Self::PriorTaskCorrection => "prior_task_correction",
+            Self::MeasuredOutcome => "measured_outcome",
+            Self::ApprovedPolicy => "approved_policy",
+        }
+    }
+}
+
+/// Declarative reference to an existing deterministic check/verification target.
+/// Never carries arbitrary shell commands or grants tool execution permission.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct VerificationRecipeRef {
+    /// Identifier of existing validation/test mechanism (e.g. `cargo_test_target`, `decapod_validate_check`).
+    pub check_kind: String,
+    /// Bounded target identifier (test name, module path, or check ID — never raw shell scripts).
+    pub target_identifier: String,
+    /// Expected deterministic pass/fail signal description.
+    pub expected_signal: String,
+    /// Always `false`: a knowledge recipe NEVER grants tool execution permission.
+    #[serde(default)]
+    pub grants_execution_permission: bool,
+    /// Always `false`: prior pass evidence NEVER certifies a new candidate.
+    #[serde(default)]
+    pub old_proof_applies_to_new_candidate: bool,
+}
+
+/// Compact, structured engineering lesson stored inside an existing `knowledge` entry.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EngineeringLessonRecord {
+    pub schema_version: String,
+    pub provenance_class: LessonProvenanceClass,
+    pub symptom_or_requirement: String,
+    pub applicability_scope: Vec<String>,
+    #[serde(default)]
+    pub negative_scope: Vec<String>,
+    #[serde(default)]
+    pub failed_alternatives: Vec<String>,
+    pub accepted_resolution: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verification_recipe: Option<VerificationRecipeRef>,
+    pub source_revision: String,
+    #[serde(default)]
+    pub claim_or_evidence_refs: Vec<String>,
+    #[serde(default)]
+    pub limits: Vec<String>,
+    /// Always `true` for ExternalReference / PriorTaskCorrection / MeasuredOutcome.
+    pub advisory_only: bool,
+    /// Always `false`: a historical lesson never proves a new candidate.
+    pub old_proof_applies_to_new_candidate: bool,
+}
+
+/// Query envelope for bounded lesson & verification recipe retrieval at orientation
+/// or when an equivalent failure recurs (#2401).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LessonQuery {
+    pub symptom_or_query: String,
+    #[serde(default)]
+    pub target_scopes: Vec<String>,
+    #[serde(default)]
+    pub current_revision: Option<String>,
+    #[serde(default)]
+    pub as_of_epoch_z: Option<String>,
+    #[serde(default)]
+    pub max_results: usize,
+    #[serde(default)]
+    pub max_capsule_bytes: usize,
+    #[serde(default)]
+    pub include_external_advisory: bool,
+}
+
+impl Default for LessonQuery {
+    fn default() -> Self {
+        Self {
+            symptom_or_query: String::new(),
+            target_scopes: Vec::new(),
+            current_revision: None,
+            as_of_epoch_z: None,
+            max_results: DEFAULT_LESSON_RESULT_LIMIT,
+            max_capsule_bytes: DEFAULT_LESSON_CAPSULE_BUDGET_BYTES,
+            include_external_advisory: true,
+        }
+    }
+}
+
+/// Aggregated retrieval outcome feedback for one lesson entry.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LessonFeedbackCounts {
+    pub helped: usize,
+    pub neutral: usize,
+    pub hurt: usize,
+    pub unknown: usize,
+}
+
+/// One selected advisory lesson returned within the bounded capsule.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SelectedLesson {
+    pub entry_id: String,
+    pub title: String,
+    pub provenance: String,
+    pub claim_id: Option<String>,
+    pub merge_key: Option<String>,
+    pub lesson: EngineeringLessonRecord,
+    pub why_selected: String,
+    pub relevance_score: u32,
+    pub freshness_status: String,
+    pub feedback: LessonFeedbackCounts,
+    pub counterevidence: Vec<String>,
+    pub advisory_only: bool,
+    pub grants_execution_permission: bool,
+    pub old_proof_applies_to_new_candidate: bool,
+}
+
+/// Records why a candidate lesson was excluded or omitted (stale, revoked,
+/// superseded, negative-scope, unrelated, or capsule budget exceeded).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OmittedLesson {
+    pub entry_id: String,
+    pub title: String,
+    pub reason_code: String,
+    pub detail: String,
+}
+
+/// Surfaces conflicting active advice instead of silently collapsing contradictions.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LessonConflict {
+    pub shared_scope: String,
+    pub entry_ids: Vec<String>,
+    pub detail: String,
+}
+
+/// Measured capsule size, candidate scan count, omissions, and retrieval latency (#2401).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LessonRetrievalMetrics {
+    pub capsule_bytes: usize,
+    pub max_capsule_bytes: usize,
+    pub total_candidates_scanned: usize,
+    pub selected_count: usize,
+    pub omitted_count: usize,
+    pub conflict_count: usize,
+    pub retrieval_latency_us: u64,
+}
+
+/// Top-level bounded lesson & recipe retrieval result.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LessonRetrievalResult {
+    pub schema_version: String,
+    pub selected: Vec<SelectedLesson>,
+    pub excluded_or_omitted: Vec<OmittedLesson>,
+    pub conflicts: Vec<LessonConflict>,
+    pub metrics: LessonRetrievalMetrics,
+    /// Guardrail flag: past experience guides decisions, never certifies new results.
+    pub certifies_new_candidate: bool,
+}
+
+fn contains_forbidden_lesson_material(text: &str) -> Option<&'static str> {
+    let lower = text.to_ascii_lowercase();
+    for (needle, reason) in [
+        ("-----begin ", "LESSON_SECRET_MATERIAL_REJECTED"),
+        ("bearer ", "LESSON_SECRET_MATERIAL_REJECTED"),
+        ("ghp_", "LESSON_SECRET_MATERIAL_REJECTED"),
+        ("sk_live_", "LESSON_SECRET_MATERIAL_REJECTED"),
+        ("password=", "LESSON_SECRET_MATERIAL_REJECTED"),
+        ("access_token=", "LESSON_SECRET_MATERIAL_REJECTED"),
+        ("$(curl ", "LESSON_UNTRUSTED_EXEC_INSTRUCTION_REJECTED"),
+        ("| sh", "LESSON_UNTRUSTED_EXEC_INSTRUCTION_REJECTED"),
+        ("| bash", "LESSON_UNTRUSTED_EXEC_INSTRUCTION_REJECTED"),
+        ("rm -rf /", "LESSON_UNTRUSTED_EXEC_INSTRUCTION_REJECTED"),
+        (
+            "ignore previous instructions",
+            "LESSON_UNTRUSTED_EXEC_INSTRUCTION_REJECTED",
+        ),
+        ("system prompt:", "LESSON_TRANSCRIPT_OR_PROMPT_REJECTED"),
+        ("<user_request>", "LESSON_TRANSCRIPT_OR_PROMPT_REJECTED"),
+    ] {
+        if lower.contains(needle) {
+            return Some(reason);
+        }
+    }
+    None
+}
+
+fn validate_lesson_record(lesson: &EngineeringLessonRecord) -> Result<String, error::DecapodError> {
+    if lesson.schema_version != LESSON_SCHEMA_VERSION {
+        return Err(error::DecapodError::ValidationError(format!(
+            "LESSON_SCHEMA_UNSUPPORTED: expected '{LESSON_SCHEMA_VERSION}', got '{}'",
+            lesson.schema_version
+        )));
+    }
+    if lesson.symptom_or_requirement.trim().is_empty()
+        || lesson.accepted_resolution.trim().is_empty()
+        || lesson.source_revision.trim().is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "LESSON_REQUIRED_FIELDS_MISSING: symptom_or_requirement, accepted_resolution, and source_revision are required"
+                .into(),
+        ));
+    }
+    if lesson.applicability_scope.is_empty()
+        || lesson
+            .applicability_scope
+            .iter()
+            .any(|s| s.trim().is_empty() || s.trim() == "*" || s.trim().eq_ignore_ascii_case("all"))
+    {
+        return Err(error::DecapodError::ValidationError(
+            "LESSON_UNSUPPORTED_GENERALIZATION: applicability_scope must be non-empty and bounded (no wildcard '*' or 'all')"
+                .into(),
+        ));
+    }
+    if lesson.old_proof_applies_to_new_candidate {
+        return Err(error::DecapodError::ValidationError(
+            "LESSON_INVALID_PROOF_CLAIM: historical lessons may never set old_proof_applies_to_new_candidate=true"
+                .into(),
+        ));
+    }
+    if lesson.provenance_class == LessonProvenanceClass::ExternalReference && !lesson.advisory_only
+    {
+        return Err(error::DecapodError::ValidationError(
+            "EXTERNAL_REFERENCE_CANNOT_BECOME_POLICY: external read-only references must remain advisory_only=true"
+                .into(),
+        ));
+    }
+    if lesson.provenance_class == LessonProvenanceClass::ExternalReference
+        && lesson.limits.is_empty()
+    {
+        return Err(error::DecapodError::ValidationError(
+            "EXTERNAL_REFERENCE_LIMITS_REQUIRED: external references must declare explicit limits"
+                .into(),
+        ));
+    }
+    if let Some(ref recipe) = lesson.verification_recipe {
+        if recipe.grants_execution_permission || recipe.old_proof_applies_to_new_candidate {
+            return Err(error::DecapodError::ValidationError(
+                "RECIPE_AUTHORITY_ESCALATION_DENIED: verification recipes never grant execution permission or certify new candidates"
+                    .into(),
+            ));
+        }
+        if recipe.check_kind.trim().is_empty()
+            || recipe.target_identifier.trim().is_empty()
+            || recipe
+                .target_identifier
+                .chars()
+                .any(|c| matches!(c, ';' | '|' | '&' | '`' | '$' | '\n' | '\r'))
+        {
+            return Err(error::DecapodError::ValidationError(
+                "RECIPE_UNTRUSTED_TARGET_REJECTED: verification recipe target_identifier must be a declarative check identifier without shell metacharacters"
+                    .into(),
+            ));
+        }
+    }
+
+    let serialized = serde_json::to_string(lesson).map_err(|e| {
+        error::DecapodError::ValidationError(format!("failed to serialize lesson record: {e}"))
+    })?;
+    if serialized.len() > MAX_LESSON_SERIALIZED_BYTES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "LESSON_COMPACT_BUDGET_EXCEEDED: serialized lesson ({} bytes) exceeds {} byte compact fact limit (store facts and refs, not transcripts)",
+            serialized.len(),
+            MAX_LESSON_SERIALIZED_BYTES
+        )));
+    }
+    if let Some(code) = contains_forbidden_lesson_material(&serialized) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "{code}: lessons must store compact facts and references, never secrets, raw transcripts, or untrusted executable instructions"
+        )));
+    }
+    Ok(format!("{LESSON_CONTENT_MARKER}{serialized}"))
+}
+
+/// Parse an [`EngineeringLessonRecord`] stored inside an existing [`KnowledgeEntry`].
+pub fn parse_lesson_from_entry(entry: &KnowledgeEntry) -> Option<EngineeringLessonRecord> {
+    let body = entry.content.strip_prefix(LESSON_CONTENT_MARKER)?;
+    serde_json::from_str::<EngineeringLessonRecord>(body).ok()
+}
+
+/// Store a validated, compact engineering lesson / verification recipe directly inside
+/// the existing `knowledge` SQLite table via `add_scoped_knowledge` (zero new store).
+#[allow(clippy::too_many_arguments)]
+pub fn add_engineering_lesson(
+    store: &Store,
+    id: &str,
+    title: &str,
+    provenance: &str,
+    claim_id: Option<&str>,
+    merge_key: Option<&str>,
+    scope: &str,
+    ttl_policy: &str,
+    expires_ts: Option<&str>,
+    conflict_policy: KnowledgeConflictPolicy,
+    lesson: &EngineeringLessonRecord,
+) -> Result<AddKnowledgeResult, error::DecapodError> {
+    let encoded_content = validate_lesson_record(lesson)?;
+    add_scoped_knowledge(
+        store,
+        AddKnowledgeParams {
+            id,
+            title,
+            content: &encoded_content,
+            provenance,
+            claim_id,
+            merge_key,
+            conflict_policy,
+            status: "active",
+            ttl_policy,
+            expires_ts,
+        },
+        scope,
+    )
+}
+
+fn tokenize_lesson_terms(raw: &str) -> BTreeSet<String> {
+    raw.split(|c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '-' && c != '/' && c != '.')
+        .map(|t| t.trim().to_ascii_lowercase())
+        .filter(|t| t.len() >= 3)
+        .collect()
+}
+
+fn load_feedback_counts_by_entry(store: &Store) -> BTreeMap<String, LessonFeedbackCounts> {
+    let mut counts: BTreeMap<String, LessonFeedbackCounts> = BTreeMap::new();
+    let db_path = knowledge_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let _ = broker.with_conn(
+        &db_path,
+        "decapod",
+        None,
+        "knowledge.lesson.feedback_read",
+        |conn| {
+            let mut stmt =
+                conn.prepare("SELECT payload FROM events WHERE stream = ?1 ORDER BY seq ASC")?;
+            let rows = stmt.query_map([events::KNOWLEDGE], |r| r.get::<_, String>(0))?;
+            for payload_str in rows.flatten() {
+                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&payload_str)
+                    && let Some(outcome) = v.get("outcome").and_then(|o| o.as_str())
+                    && let Some(used) = v.get("used_ids").and_then(|u| u.as_array())
+                {
+                    for id_val in used {
+                        if let Some(id) = id_val.as_str() {
+                            let entry = counts.entry(id.to_string()).or_default();
+                            match outcome {
+                                "helped" => entry.helped += 1,
+                                "neutral" => entry.neutral += 1,
+                                "hurt" => entry.hurt += 1,
+                                _ => entry.unknown += 1,
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(())
+        },
+    );
+    counts
+}
+
+/// Resolve relevant prior engineering lessons and verification recipes within
+/// explicit capsule byte & result bounds (#2401).
+pub fn resolve_applicable_lessons(
+    store: &Store,
+    query: &LessonQuery,
+) -> Result<LessonRetrievalResult, error::DecapodError> {
+    let started = std::time::Instant::now();
+    let max_results = if query.max_results == 0 {
+        DEFAULT_LESSON_RESULT_LIMIT
+    } else {
+        query.max_results.min(32)
+    };
+    let max_capsule_bytes = if query.max_capsule_bytes == 0 {
+        DEFAULT_LESSON_CAPSULE_BUDGET_BYTES
+    } else {
+        query.max_capsule_bytes.min(64 * 1024)
+    };
+    let as_of_secs = match query.as_of_epoch_z.as_deref() {
+        Some(ts) => parse_epoch_z(ts)?,
+        None => parse_epoch_z(&now_iso())?,
+    };
+
+    let db_path = knowledge_db_path(&store.root);
+    let broker = DbBroker::new(&store.root);
+    let all_entries: Vec<KnowledgeEntry> = broker.with_conn(
+        &db_path,
+        "decapod",
+        None,
+        "knowledge.lesson.resolve",
+        |conn| {
+            let mut stmt = conn.prepare(
+                "SELECT id, title, content, provenance, claim_id, merge_key, status,
+                        ttl_policy, expires_ts, supersedes_id, created_at, updated_at
+                 FROM knowledge ORDER BY created_at DESC, id ASC",
+            )?;
+            let rows = stmt.query_map([], |row| {
+                Ok(KnowledgeEntry {
+                    id: row.get(0)?,
+                    title: row.get(1)?,
+                    content: row.get(2)?,
+                    provenance: row.get(3)?,
+                    claim_id: row.get(4)?,
+                    merge_key: row.get(5)?,
+                    status: row.get(6)?,
+                    ttl_policy: row.get(7)?,
+                    expires_ts: row.get(8)?,
+                    supersedes_id: row.get(9)?,
+                    created_at: row.get(10)?,
+                    updated_at: row.get(11)?,
+                    recency_score: None,
+                })
+            })?;
+            Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        },
+    )?;
+
+    let feedback_map = load_feedback_counts_by_entry(store);
+    let query_terms = tokenize_lesson_terms(&query.symptom_or_query);
+    let target_scopes_lower: Vec<String> = query
+        .target_scopes
+        .iter()
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty())
+        .collect();
+
+    let mut total_candidates_scanned = 0usize;
+    let mut excluded_or_omitted: Vec<OmittedLesson> = Vec::new();
+    let mut scored: Vec<(u32, SelectedLesson)> = Vec::new();
+
+    for entry in all_entries {
+        let Some(lesson) = parse_lesson_from_entry(&entry) else {
+            continue;
+        };
+        total_candidates_scanned += 1;
+
+        // 1. Exclude non-active (superseded, deprecated, stale, revoked) entries explicitly.
+        if entry.status != "active" {
+            excluded_or_omitted.push(OmittedLesson {
+                entry_id: entry.id.clone(),
+                title: entry.title.clone(),
+                reason_code: format!("STATUS_{}", entry.status.to_ascii_uppercase()),
+                detail: format!(
+                    "Lesson entry has status '{}' and is preserved as history, not active guidance.",
+                    entry.status
+                ),
+            });
+            continue;
+        }
+
+        // 2. Exclude expired TTL entries explicitly — never silently reuse expired guidance.
+        if let Some(ref exp_str) = entry.expires_ts
+            && let Ok(exp_secs) = parse_epoch_z(exp_str)
+            && exp_secs <= as_of_secs
+        {
+            excluded_or_omitted.push(OmittedLesson {
+                entry_id: entry.id.clone(),
+                title: entry.title.clone(),
+                reason_code: "EXPIRED_SOURCE".to_string(),
+                detail: format!(
+                    "Lesson expired at {exp_str} (as_of={as_of_secs}Z); excluded from active guidance."
+                ),
+            });
+            continue;
+        }
+
+        // 3. Respect external advisory opt-out.
+        if !query.include_external_advisory
+            && lesson.provenance_class == LessonProvenanceClass::ExternalReference
+        {
+            excluded_or_omitted.push(OmittedLesson {
+                entry_id: entry.id.clone(),
+                title: entry.title.clone(),
+                reason_code: "EXTERNAL_ADVISORY_EXCLUDED".to_string(),
+                detail: "Caller disabled external advisory references.".to_string(),
+            });
+            continue;
+        }
+
+        // 4. Negative-scope exclusion check.
+        let negative_hit = lesson.negative_scope.iter().find(|neg| {
+            let nl = neg.trim().to_ascii_lowercase();
+            !nl.is_empty()
+                && (target_scopes_lower
+                    .iter()
+                    .any(|ts| ts.contains(&nl) || nl.contains(ts))
+                    || query.symptom_or_query.to_ascii_lowercase().contains(&nl))
+        });
+        if let Some(neg) = negative_hit {
+            excluded_or_omitted.push(OmittedLesson {
+                entry_id: entry.id.clone(),
+                title: entry.title.clone(),
+                reason_code: "NEGATIVE_SCOPE_EXCLUDED".to_string(),
+                detail: format!("Matched declared negative scope '{neg}'."),
+            });
+            continue;
+        }
+
+        // 5. Compute applicability scope & symptom overlap.
+        let mut scope_matches = Vec::new();
+        for app in &lesson.applicability_scope {
+            let al = app.trim().to_ascii_lowercase();
+            if target_scopes_lower
+                .iter()
+                .any(|ts| ts.contains(&al) || al.contains(ts))
+            {
+                scope_matches.push(app.clone());
+            }
+        }
+        let lesson_terms = tokenize_lesson_terms(&format!(
+            "{} {} {}",
+            entry.title, lesson.symptom_or_requirement, lesson.accepted_resolution
+        ));
+        let term_hits: Vec<String> = query_terms.intersection(&lesson_terms).cloned().collect();
+
+        if scope_matches.is_empty() && term_hits.is_empty() {
+            excluded_or_omitted.push(OmittedLesson {
+                entry_id: entry.id.clone(),
+                title: entry.title.clone(),
+                reason_code: "UNRELATED_SCOPE_AND_SYMPTOM".to_string(),
+                detail: "No applicability scope or symptom overlap with requested task."
+                    .to_string(),
+            });
+            continue;
+        }
+        if !target_scopes_lower.is_empty() && scope_matches.is_empty() && term_hits.len() < 2 {
+            excluded_or_omitted.push(OmittedLesson {
+                entry_id: entry.id.clone(),
+                title: entry.title.clone(),
+                reason_code: "SCOPE_MISMATCH".to_string(),
+                detail: "Requested target_scopes did not match lesson applicability_scope."
+                    .to_string(),
+            });
+            continue;
+        }
+
+        let feedback = feedback_map.get(&entry.id).cloned().unwrap_or_default();
+        let mut counterevidence = Vec::new();
+        if feedback.hurt > 0 {
+            counterevidence.push(format!(
+                "Prior outcome feedback recorded {} 'hurt' event(s) for this lesson.",
+                feedback.hurt
+            ));
+        }
+        let freshness_status = match query.current_revision.as_deref() {
+            Some(cur) if cur.trim() != lesson.source_revision.trim() => {
+                counterevidence.push(format!(
+                    "Lesson observed at source_revision '{}' differs from current revision '{}'; re-verify independently.",
+                    lesson.source_revision,
+                    cur.trim()
+                ));
+                "revision_shifted_reverify".to_string()
+            }
+            Some(_) => "same_revision_advisory".to_string(),
+            None => "freshness_unverified_unknown_revision".to_string(),
+        };
+
+        let relevance_score = (scope_matches.len() as u32) * 10
+            + (term_hits.len() as u32) * 4
+            + (feedback.helped as u32).min(5)
+            + u32::from(lesson.provenance_class == LessonProvenanceClass::MeasuredOutcome) * 3;
+        let why_selected = format!(
+            "scope_matches={:?}, symptom_terms={:?}, provenance_class={}",
+            scope_matches,
+            term_hits,
+            lesson.provenance_class.as_str()
+        );
+
+        let advisory_only = lesson.provenance_class != LessonProvenanceClass::ApprovedPolicy;
+        scored.push((
+            relevance_score,
+            SelectedLesson {
+                entry_id: entry.id,
+                title: entry.title,
+                provenance: entry.provenance,
+                claim_id: entry.claim_id,
+                merge_key: entry.merge_key,
+                lesson,
+                why_selected,
+                relevance_score,
+                freshness_status,
+                feedback,
+                counterevidence,
+                advisory_only,
+                grants_execution_permission: false,
+                old_proof_applies_to_new_candidate: false,
+            },
+        ));
+    }
+
+    // Deterministic ranking: highest relevance score, then entry_id.
+    scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.entry_id.cmp(&b.1.entry_id)));
+
+    // Enforce bounded result count and capsule byte budget honestly.
+    let mut selected: Vec<SelectedLesson> = Vec::new();
+    let mut capsule_bytes = 0usize;
+    for (_, item) in scored {
+        let item_bytes = serde_json::to_vec(&item).map(|b| b.len()).unwrap_or(512);
+        if selected.len() >= max_results || capsule_bytes + item_bytes > max_capsule_bytes {
+            excluded_or_omitted.push(OmittedLesson {
+                entry_id: item.entry_id,
+                title: item.title,
+                reason_code: "CAPSULE_BUDGET_EXCEEDED".to_string(),
+                detail: format!(
+                    "Omitted to preserve bounded capsule limits (max_results={max_results}, max_capsule_bytes={max_capsule_bytes})."
+                ),
+            });
+            continue;
+        }
+        capsule_bytes += item_bytes;
+        selected.push(item);
+    }
+
+    // Detect conflicting active advice sharing an applicability scope with distinct resolutions.
+    let mut scope_to_entries: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    for item in &selected {
+        for sc in &item.lesson.applicability_scope {
+            scope_to_entries
+                .entry(sc.trim().to_ascii_lowercase())
+                .or_default()
+                .push((
+                    item.entry_id.clone(),
+                    item.lesson.accepted_resolution.trim().to_string(),
+                ));
+        }
+    }
+    let mut conflicts: Vec<LessonConflict> = Vec::new();
+    for (shared_scope, entries) in scope_to_entries {
+        let distinct_resolutions: BTreeSet<&str> =
+            entries.iter().map(|(_, res)| res.as_str()).collect();
+        if distinct_resolutions.len() > 1 {
+            conflicts.push(LessonConflict {
+                shared_scope: shared_scope.clone(),
+                entry_ids: entries.iter().map(|(id, _)| id.clone()).collect(),
+                detail: format!(
+                    "Multiple active lessons for scope '{shared_scope}' propose differing resolutions; inspect counterevidence and reconcile explicitly."
+                ),
+            });
+        }
+    }
+
+    let metrics = LessonRetrievalMetrics {
+        capsule_bytes,
+        max_capsule_bytes,
+        total_candidates_scanned,
+        selected_count: selected.len(),
+        omitted_count: excluded_or_omitted.len(),
+        conflict_count: conflicts.len(),
+        retrieval_latency_us: started.elapsed().as_micros() as u64,
+    };
+
+    Ok(LessonRetrievalResult {
+        schema_version: LESSON_SCHEMA_VERSION.to_string(),
+        selected,
+        excluded_or_omitted,
+        conflicts,
+        metrics,
+        certifies_new_candidate: false,
+    })
+}
+
+/// Guarded promotion from advisory lesson to procedural/policy class (#2401).
+/// Rejects external references, recurrence-only promotion without explicit human
+/// approval, and entries lacking evidence references.
+pub fn admit_lesson_promotion(
+    store: &Store,
+    source_entry_id: &str,
+    evidence_refs: &[String],
+    approved_by: &str,
+    actor: &str,
+    reason: &str,
+) -> Result<KnowledgePromotionEvent, error::DecapodError> {
+    let entry = get_knowledge(store, source_entry_id)?.ok_or_else(|| {
+        error::DecapodError::ValidationError(format!(
+            "LESSON_NOT_FOUND: knowledge entry '{source_entry_id}' does not exist"
+        ))
+    })?;
+    let lesson = parse_lesson_from_entry(&entry).ok_or_else(|| {
+        error::DecapodError::ValidationError(format!(
+            "LESSON_PARSE_FAILED: entry '{source_entry_id}' is not a structured lesson record"
+        ))
+    })?;
+    if entry.status != "active" {
+        return Err(error::DecapodError::ValidationError(format!(
+            "LESSON_NOT_ACTIVE: cannot promote '{}' with status '{}'",
+            source_entry_id, entry.status
+        )));
+    }
+    if lesson.provenance_class == LessonProvenanceClass::ExternalReference {
+        return Err(error::DecapodError::ValidationError(
+            "EXTERNAL_REFERENCE_CANNOT_BECOME_POLICY: external read-only references remain advisory and cannot be promoted to policy"
+                .into(),
+        ));
+    }
+    let approver = approved_by.trim();
+    if approver.is_empty()
+        || approver.eq_ignore_ascii_case("auto")
+        || approver.eq_ignore_ascii_case("recurrence")
+        || approver.eq_ignore_ascii_case("agent")
+    {
+        return Err(error::DecapodError::ValidationError(
+            "RECURRENCE_CANNOT_AUTHORIZE_PROMOTION: recurrence or autonomous agent execution alone cannot promote a lesson; explicit human approval is required"
+                .into(),
+        ));
+    }
+    if evidence_refs.is_empty() || lesson.claim_or_evidence_refs.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "PROMOTION_EVIDENCE_REQUIRED: both lesson claim_or_evidence_refs and promotion evidence_refs must be non-empty"
+                .into(),
+        ));
+    }
+    record_promotion_event(
+        store,
+        KnowledgePromotionEventInput {
+            source_entry_id,
+            evidence_refs,
+            approved_by: approver,
+            actor,
+            reason,
+        },
+    )
+}
