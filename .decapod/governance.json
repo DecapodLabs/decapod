@@ -1432,6 +1432,14 @@
       "id": "cp-2258-spec-reviews-v2",
       "summary": "Re-bind canonical spec reviews after rustfmt fix (#2258)",
       "input_digest": "sha256:fde52313089a374d17b87ba0a6e9bfdd302714c28ccee79bb8370b78f01695a8"
+    },
+    {
+      "id": "cp-reconcile-pr2433-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2433",
+      "input_digest": "sha256:f216d2a3f86e6453cf1555d133a6ccb72287664ff062e0bbd3c50f7f298bef18",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
