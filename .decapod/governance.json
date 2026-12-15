@@ -1224,6 +1224,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2413-align-spec-reviews",
+      "summary": "Align canonical spec review dispositions with material diffs vs origin/master (PR #2413 / #2073)",
+      "input_digest": "sha256:7b720af78991075f0284a8e4ccec6bf9b0b1cb5cbb38ba0a1f362e3be79ad15b"
     }
   ],
   "intents": {
@@ -1267,7 +1272,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented controller prerequisite digest admission for scheduled docs auto-sync recovery in ARCHITECTURE.md (#2073).",
+          "reason": "Material prose update in ARCHITECTURE.md for #2073 docs report controller prerequisite.",
           "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
           "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
           "spec_material_hash": "1ae74176271517c76a85af0d33aa6e4c5e4fdffadc112d176c437cf08366668e"
@@ -1275,7 +1280,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented scheduled documentation drift report contract (no_drift, recovery_required, verified_pr) in INTERFACES.md (#2073).",
+          "reason": "Material prose update in INTERFACES.md for #2073 docs report controller prerequisite.",
           "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
           "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
           "spec_material_hash": "c66239d7f1f0e042c188e31a8ce81493383727c594f686509353916e27452460"
@@ -1283,7 +1288,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Workflow activation remains gated on releasing this controller prerequisite first.",
+          "reason": "No material prose update to OPERATIONS.md; only managed projection fingerprint/footer refreshed.",
           "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
           "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
@@ -1291,7 +1296,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Prospective workflow uses read-only GitHub access and preserves remote branch history without widening permissions.",
+          "reason": "No material prose update to SECURITY.md; only managed projection fingerprint/footer refreshed.",
           "reviewed_code_fingerprint": "ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26",
           "reviewed_diff_fingerprint": "58a27668d1ab44ab09a580110c3e25c8075654938a99f25cd5bd0fdfda94d267",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
@@ -1305,7 +1310,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797268939Z"
+      "updated_at": "1797315274Z"
     },
     "trajectory": {
       "active_boundaries": [
