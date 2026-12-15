@@ -1067,6 +1067,11 @@
       "id": "merge-pr-2410",
       "summary": "Consolidate PR #2410 (#2046 calibrated advisory assessment)",
       "input_digest": "sha256:cd24bdbf8b517c4114769e66c722fd19b22cf03cfd1fb4dacac4eb11e8813dea"
+    },
+    {
+      "id": "merge-pr-2417",
+      "summary": "Consolidate PR #2417 (#2045 correction conventions)",
+      "input_digest": "sha256:6ae69222ef60f700e6922612da0b235b4baa700669804c51b96cc53120fa5aab"
     }
   ],
   "intents": {
