@@ -5,6 +5,14 @@
 - **Offline integrated-candidate remediation (`src/decapod/core/validation_history.rs`, `src/decapod/core/workspace.rs`)**: `latest_integrated_candidate_for_task` inspects recorded full validation events passing journal replay and checks local ancestry against `refs/remotes/origin/<base_branch>` and `refs/heads/<base_branch>` via hardened offline `git_output` (`protocol.allow=never`). `workspace_status` consults `todo::lookup_authoring_binding` on `AUTHORING_CUSTODY_STALE` to recommend `decapod todo done --id <task-id> --validated --commit <sha>` before re-claim or renewal when an integrated passing record exists.
 - **Regression & negative-control coverage (`tests/unit/core/task_journal_historical_tests.rs`, `tests/unit/plugins/verify_historical_tests.rs`)**: Verifies expired-lease same-owner re-claim completion, `latest_integrated_candidate_for_task` detection, and negative controls refusing active-lease re-claims, different-owner re-claims, post-release re-claims, and contract mutations.
 
+## MCP schema selection and cursor identity (#2033)
+
+The stdio adapter in `core::agent_interop::mcp` validates an optional
+exact-name selection before serializing tool schemas in registry order.
+A versioned digest binds the complete registry and effective session policy
+context. Each continuation authenticates the selected names, byte limit and
+offset under a fresh per-initialization HMAC key.
+
 ## Darkmatter repository backend (#2397)
 
 The shared BackendType parser accepts darkmatter and the older cloud spelling for the same hosted route. Hosted workspaces continue through Dactyl without local fallback. Existing capability IDs, cloud RPC methods, device identities and project bindings stay stable.
@@ -2763,7 +2771,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7b96bde31c0b15ca5c4dde63379fa985efa5f3e98c8b918e7e6f480026fae47`
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

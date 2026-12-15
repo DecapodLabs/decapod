@@ -1167,6 +1167,14 @@
       "id": "cp-2411-align-spec-reviews",
       "summary": "Align canonical spec review dispositions with material diffs vs origin/master (PR #2411 / #2397)",
       "input_digest": "sha256:752d0b857cd5906f1e507035441a97ab46a69b1dfd02bea16d07e3baac7eacf9"
+    },
+    {
+      "id": "cp-reconcile-pr2411-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2411",
+      "input_digest": "sha256:54049487c1ec3e03c526487ce2f1cb9a94b127e4fc844ff342a0d2524d32076e",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
