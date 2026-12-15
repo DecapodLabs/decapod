@@ -1472,6 +1472,14 @@
       "id": "cp-2130-spec-reviews-v2",
       "summary": "Re-bind canonical spec reviews after #2121 test fix",
       "input_digest": "sha256:5094f257a386b817a48eb6cc20d4d1a4fc80e265ed40d3db8ae039c0dd9bfa56"
+    },
+    {
+      "id": "cp-reconcile-pr2435-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2435",
+      "input_digest": "sha256:766b26ac75b912a013e00dea363f88ff7cfc002ff599f4b6b9085df8d1119dca",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
