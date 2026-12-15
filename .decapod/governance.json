@@ -1424,6 +1424,11 @@
       "id": "chk-rebind-specs-a433d8c8d",
       "summary": "Re-bind canonical spec reviews after reconciling origin/master a433d8c8d (#2443) into #2415 (#2426)",
       "input_digest": "sha256:6d3fa8dfeb20b7b653b6e9120fe22b9824470a2851f9410259a9448e6fd93d83"
+    },
+    {
+      "id": "chk-reconcile-30a1cf26b",
+      "summary": "Reconcile origin/master 30a1cf26b (v0.193.0) into #2415 (#2426)",
+      "input_digest": "sha256:f60810f2e001a3d9d81d52379fc4c2d380c7a629ce0417967e20e134220113cc"
     }
   ],
   "intents": {
