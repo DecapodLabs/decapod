@@ -1471,6 +1471,11 @@
       "id": "cp-2144-fix-toml-table-parse",
       "summary": "Parse config.toml as TOML table via toml::from_str and inspect [repo].backend (#2144)",
       "input_digest": "sha256:fd23d5927daa82254b8e2c5dc4c82cd380fe205e2722732c1554e7fa05805d36"
+    },
+    {
+      "id": "cp-2144-fix-permissions-clippy",
+      "summary": "Use Unix PermissionsExt::from_mode(0o755) to restore read-only test dir cleanly under clippy (#2144)",
+      "input_digest": "sha256:7f1a86bb955f3f8f6b6c62e3b41d3759c31046077d4ebebfbd980bba559ce4e9"
     }
   ],
   "intents": {

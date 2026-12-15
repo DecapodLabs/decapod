@@ -605,11 +605,25 @@ fn issue_2144_host_lifecycle_discovery_classifies_all_six_states_read_only_and_f
     );
 
     // Restore write bit immediately so tempdir cleanup succeeds on all platforms.
-    let mut restore = std::fs::metadata(ro_dir.path().join(".decapod"))
-        .unwrap()
-        .permissions();
-    restore.set_readonly(false);
-    std::fs::set_permissions(ro_dir.path().join(".decapod"), restore).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(
+            ro_dir.path().join(".decapod"),
+            std::fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+    }
+    #[cfg(not(unix))]
+    {
+        #[allow(clippy::permissions_set_readonly_false)]
+        let mut restore = std::fs::metadata(ro_dir.path().join(".decapod"))
+            .unwrap()
+            .permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        restore.set_readonly(false);
+        std::fs::set_permissions(ro_dir.path().join(".decapod"), restore).unwrap();
+    }
 
     assert!(!e_ro.admitted);
     assert_eq!(e_ro.reason_code, "HOST_LIFECYCLE_READ_ONLY_ENV");
