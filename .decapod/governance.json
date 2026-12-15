@@ -1127,6 +1127,11 @@
       "id": "merge-pr-2438",
       "summary": "Consolidate PR #2438 (#2214 embedding guidance)",
       "input_digest": "sha256:faa30163e193d63b46ea92539496df3792d16efdc380a0500394cff1be05b184"
+    },
+    {
+      "id": "merge-pr-2441",
+      "summary": "Consolidate PR #2441 (#2035 worker disk volume reserve)",
+      "input_digest": "sha256:c9b3fb2ac5150121f787e01824a691c043c3f0009e2ef3380256a6f929ab1fcd"
     }
   ],
   "intents": {

@@ -2043,6 +2043,12 @@ assessment. This repository has no mandatory external Rust worker recipe.
 Optional inference, numerical qualification and hosted authorization need their
 own actual evidence; source tests do not establish them.
 
+Supplemental Cargo builds and worker programs use synchronous free-space checks
+in the bounded native process owner. The locked Rust fixture verifies that a
+candidate cannot lower the accepted reserve and that an accepted zero allows the
+same worker to compile. The subprocess fixture crosses a simulated reserve while
+running and verifies that the child is terminated and reaped.
+
 ## Immutable CI and version-only release command proof (#1397)
 
 The strict workbranch regression exercises provider admission after two
@@ -3096,6 +3102,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397

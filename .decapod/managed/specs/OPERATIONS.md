@@ -328,6 +328,14 @@ uses the recorded Docker/Podman backend and immutable container identities; an
 unavailable runtime preserves the resource for later recovery. Process mocks do
 not establish real container-interruption behavior.
 
+Managed supplemental Rust workers read `workspace.min_free_bytes` from the
+accepted Git revision. If it is unspecified, the host reserve is 5% of each
+volume's capacity, with a 512 MiB minimum and 32 GiB maximum. The controller
+checks the proof and owned Cargo target volumes before launch and while the
+native worker runs. An exhausted reserve stops the owned process group and
+reports the measured free bytes, required reserve and affected path. This
+supervision applies to supplemental workers started by validation.
+
 Checkout retirement preserves populated or unreadable checkout-local governance
 stores, any database sidecars, and nested managed workspaces. The collector
 checks again immediately before removal. An empty state directory, a zero-byte
@@ -728,6 +736,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
