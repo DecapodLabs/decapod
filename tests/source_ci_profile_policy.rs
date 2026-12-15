@@ -561,10 +561,12 @@ fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() 
     );
     let images = include_str!("../.github/workflows/release-images.yml");
     assert!(!jobs(release).contains(&"publish-decapod-image"));
-    assert!(
-        job(images, "publish-decapod-image")
-            .contains("github.event_name == 'push' && github.ref != 'refs/heads/master'")
-    );
+    for image_job_name in ["build-decapod-image", "merge-decapod-image"] {
+        assert!(
+            job(images, image_job_name)
+                .contains("github.event_name == 'push' && github.ref != 'refs/heads/master'")
+        );
+    }
     let archive_events = release
         .split_once("\non:\n")
         .unwrap()
@@ -2116,6 +2118,9 @@ fn measured_dual_root_execution_binds_subject_and_never_runs_candidate_recipe() 
 
 fn source_profile_compile_recipe() -> String {
     PREPARE
+        .split_once("    - name: Compile shared source-CI profile\n")
+        .unwrap()
+        .1
         .split_once("      run: |\n")
         .unwrap()
         .1

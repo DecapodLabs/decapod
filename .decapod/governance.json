@@ -1081,6 +1081,14 @@
         "tests/datastore_contract.rs",
         "tests/observability_projections.rs"
       ]
+    },
+    {
+      "id": "h1-wave2-merge-master-e24e42c67",
+      "summary": "Merge accepted origin/master (e24e42c67) preserving #2446/#2447 and Step-2 Wave 1 specs, refresh projections, and re-bind canonical spec reviews",
+      "input_digest": "sha256:1e6c2e5f400cadbcb16c3f71f734fadbc6866d058d27d4f57ba052a047a2505b",
+      "proof_refs": [
+        "tests/causal_graph_inquisition_2446_2447.rs"
+      ]
     }
   ],
   "intents": {
@@ -1124,33 +1132,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Material authored living-spec prose updated for Commit-Throughline Causal Graph (#2446) and 5 Native Zero-Write Inquisitions (#2447).",
-          "reviewed_code_fingerprint": "9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e",
-          "reviewed_diff_fingerprint": "9722649e843d606e77b6a7064e143f8ab60e50108ff50bf25a6b66fca0037a9e",
+          "reason": "Material authored living-spec prose updated for #2446/#2447 and reconciled with accepted origin/master e24e42c67.",
+          "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
+          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
           "spec_material_hash": "7ce8a7d14319e5403e6a6e7884b41c2fc5e9bfb83e30423bbfed5f6b5a733975"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Material authored living-spec prose updated for CLI, RPC, MCP, HTTP observe, and DeterministicContextCapsule inquisition/observation interfaces (#2446, #2447).",
-          "reviewed_code_fingerprint": "9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e",
-          "reviewed_diff_fingerprint": "9722649e843d606e77b6a7064e143f8ab60e50108ff50bf25a6b66fca0037a9e",
+          "reason": "Material authored living-spec prose updated for CLI/RPC/MCP/capsule inquisition and observation interfaces (#2446/#2447) and reconciled with accepted origin/master e24e42c67.",
+          "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
+          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
           "spec_material_hash": "17b23690ee59c3cb847d132e7a7a1164fefaad2e96d0de5981e04720b804f4a6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No authored semantic prose change required in OPERATIONS.md for #2446/#2447; generated metadata refreshed via specs.refresh.",
-          "reviewed_code_fingerprint": "9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e",
-          "reviewed_diff_fingerprint": "9722649e843d606e77b6a7064e143f8ab60e50108ff50bf25a6b66fca0037a9e",
-          "spec_material_hash": "6203f7666ee4fd7d10ba758696e3d75acfdba314a48684273b9f00761ade04fd"
+          "reason": "Preserved accepted origin/master e24e42c67 authored OPERATIONS.md prose unchanged for #2446/#2447; generated metadata refreshed via specs.refresh.",
+          "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
+          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
+          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change required in SECURITY.md for #2446/#2447; read-only zero-write and secret-redaction enforcement stay within existing security boundary and generated metadata was refreshed.",
-          "reviewed_code_fingerprint": "9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e",
-          "reviewed_diff_fingerprint": "9722649e843d606e77b6a7064e143f8ab60e50108ff50bf25a6b66fca0037a9e",
+          "reason": "No authored semantic prose change required in SECURITY.md for #2446/#2447; generated metadata refreshed against merged tree e24e42c67.",
+          "reviewed_code_fingerprint": "81579599ff677357a81373f750608dde54662ee5340066d66475449fef400b3a",
+          "reviewed_diff_fingerprint": "352035669187116a5d4a79cc7ad3c2684eae17d60903b1a486afad0dce979d9e",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1162,7 +1170,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797375096Z"
+      "updated_at": "1797375195Z"
     },
     "trajectory": {
       "active_boundaries": [

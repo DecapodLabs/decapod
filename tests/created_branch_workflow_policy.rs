@@ -352,7 +352,9 @@ fn no_change_workflow_checks_the_same_recipe_and_brackets_it_with_verified_conte
     }
     assert!(step("Recheck accepted branch after schema validation").contains("if: always()"));
     assert!(step(CONFIRM_STEP).contains("if: always()"));
-    assert!(step(SCHEMA_STEP).contains("NO_CHANGE: ${{ steps.context.outputs.no_change }}"));
+    assert!(step(SCHEMA_STEP).contains(
+        "NO_CHANGE: ${{ steps.context.outputs.no_change || steps.replacement.outputs.no_change }}"
+    ));
     assert!(
         step(SCHEMA_STEP)
             .contains("RECHECK_NO_CHANGE: ${{ steps.before-schema.outputs.no_change }}")
