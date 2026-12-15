@@ -1187,6 +1187,11 @@
       "id": "merge-pr-2432",
       "summary": "Consolidate PR #2432 (#2064/#2071 Step-1 attempt-scoped CI controller admission)",
       "input_digest": "sha256:09589218f405e00d9f3410becfe9eaabb4619ffa73fb0133c07929c4af67535d"
+    },
+    {
+      "id": "merge-pr-2433",
+      "summary": "Consolidate PR #2433 (#2258 Step-1 native amd64/arm64 release-images controller admission)",
+      "input_digest": "sha256:7e3cb8ba892a4c5e9ca7599e6c7365e1ecc7cb0005bd2b5d0f35099269e33ae0"
     }
   ],
   "intents": {

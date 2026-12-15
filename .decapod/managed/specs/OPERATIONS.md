@@ -1,5 +1,10 @@
 # Operations
 
+## Native AMD64 & ARM64 GHCR Release Container Builds — Controller Prerequisite (#2258)
+
+- **Two-step readiness rollout**: To eliminate multi-hour QEMU `linux/arm64` emulation on GHCR container releases (`v0.179.0` Debian/glibc `1h 28m 41s`, Alpine/musl `2h 22m 18s`), `src/decapod/core/readiness_profile.rs::validate_release_workflow_pair` now admits the reviewed Step-1 successor `.github/workflows/release-images.yml` digest `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST` (`sha256:b131a41bc7fe9a7a7526001686f3e6567175d08b48e8f02c30819c008cb5fc4d`) alongside the existing split `RELEASE_IMAGES_WORKFLOW_DIGEST`, strictly coupled to `SPLIT_RELEASE_WORKFLOW_DIGEST`.
+- **Reviewed native image contract**: The admitted successor workflow builds `linux/amd64` natively on `ubuntu-latest` and `linux/arm64` natively on `ubuntu-24.04-arm` (zero QEMU emulation), publishes each platform image by digest (`push-by-digest=true`), assembles the existing `<tag>-debian` (glibc, `rust:1.96.1-slim-bookworm` / `debian:bookworm-slim`) and `<tag>-alpine` (musl, `rust:1.96.1-alpine` / `alpine:3.20`) multi-arch OCI indexes via `docker buildx imagetools create`, and verifies anonymous GHCR pull plus both `linux/amd64` and `linux/arm64` manifest entries. PR-readiness obligations, exclusions, and unreviewed-workflow rejection remain unchanged (`src/decapod/core/readiness_profile/tests.rs`).
+
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
 
 - **Zero-impact local-first default**: Repositories without explicit verification-lane configuration experience zero change to `decapod init`, `decapod validate`, CI discovery, or release readiness. `decapod qa verify lane capabilities --json` (and RPC `verify.lane.capabilities`) executes completely offline with live adapter probes (`anneal_pilot::discover_anneal_capability`, `tear_pilot::discover_tear_capability`), performs no tool installation, creates no database on unconfigured repos, and reports `ordinary_validate_impact = "none"` and `grants_validation_or_release_readiness = false`.
@@ -768,6 +773,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
