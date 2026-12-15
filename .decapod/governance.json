@@ -1110,6 +1110,15 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "wave3-release-pin-v01931",
+      "summary": "Refresh managed Dockerfile pin, spec projections, and canonical spec reviews for Decapod 0.193.1",
+      "input_digest": "sha256:0985c0123e5e1cbf61db036229f6d7933aaa0e519fee1440e25f379faa955aad",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
@@ -1158,33 +1167,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified architecture spec after reconciling origin/master v0.193.1; Wave 3 modules secret_registry, infra_taxonomy, extension_sdk, crypto_agility, compliance_pack intact.",
+          "reason": "Re-verified architecture spec under Decapod 0.193.1 after Dockerfile pin and spec projection refresh.",
           "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
+          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
           "spec_material_hash": "207f64eac146b351f36021b8671000eb0e3b5d39f93d90374b67b697a4f05eac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified interfaces spec after reconciling origin/master v0.193.1; Wave 3 CLI/RPC/schema contracts intact.",
+          "reason": "Re-verified interfaces spec under Decapod 0.193.1 after Dockerfile pin and spec projection refresh.",
           "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
+          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
           "spec_material_hash": "01088f54f7895ab05833891b7578f71f3ca6f71dcd18ba3a62fb60335867f4c6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified operations spec after reconciling origin/master v0.193.1; Wave 3 adds strictly read-only/offline surfaces without changing operations.",
+          "reason": "Re-verified operations spec under Decapod 0.193.1; Wave 3 adds strictly read-only/offline surfaces.",
           "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
+          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
           "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified security spec after reconciling origin/master v0.193.1; INV-ZERO-PLAINTEXT-SECRETS, extension confinement, and PQC compliance invariants intact.",
+          "reason": "Re-verified security spec under Decapod 0.193.1 after Dockerfile pin and spec projection refresh.",
           "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
-          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
+          "reviewed_diff_fingerprint": "771717b67d566af7744fdfbf8f2207207c857515073756bc59c29a7d1d687821",
           "spec_material_hash": "90b2905392ff3893a9abeec9927dc9fe72814f6909c8c762da6141fe4d64eb2b"
         }
       ],
@@ -1196,7 +1205,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797378573Z"
+      "updated_at": "1797378746Z"
     },
     "trajectory": {
       "active_boundaries": [
