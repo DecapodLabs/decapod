@@ -1383,11 +1383,12 @@ pub fn discover_project_lifecycle_state(
     let mut is_cloud = false;
     let mut cloud_repo: Option<String> = None;
     if let Ok(raw_cfg) = std::fs::read_to_string(&config_path)
-        && let Ok(parsed) = raw_cfg.parse::<toml::Value>()
+        && let Ok(parsed) = toml::from_str::<toml::Value>(&raw_cfg)
     {
         let backend_val = parsed
-            .get("storage")
-            .and_then(|s| s.get("backend"))
+            .get("repo")
+            .and_then(|r| r.get("backend"))
+            .or_else(|| parsed.get("storage").and_then(|s| s.get("backend")))
             .or_else(|| parsed.get("backend").and_then(|b| b.get("mode")))
             .or_else(|| parsed.get("cloud").and_then(|c| c.get("mode")))
             .and_then(toml::Value::as_str)

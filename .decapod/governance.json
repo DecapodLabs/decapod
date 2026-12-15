@@ -1466,6 +1466,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2144-fix-toml-table-parse",
+      "summary": "Parse config.toml as TOML table via toml::from_str and inspect [repo].backend (#2144)",
+      "input_digest": "sha256:fd23d5927daa82254b8e2c5dc4c82cd380fe205e2722732c1554e7fa05805d36"
     }
   ],
   "intents": {
