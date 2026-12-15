@@ -1462,6 +1462,11 @@
       "id": "cp-2130-fix-claimed-list-assertion",
       "summary": "Verify cold client B claimed task ownership via unfiltered todo list JSON (#2121)",
       "input_digest": "sha256:e424dd6e95b779c6a7440baeeb1203905577167fa39d469b6ff5e3b1e7ad07b4"
+    },
+    {
+      "id": "cp-2130-specs-refresh-v2",
+      "summary": "Refresh managed spec projections after #2121 test assertion fix",
+      "input_digest": "sha256:451022822f027fc3c312c14f47127aa2ae5908337e93a8cd3606fa36f23c5a3d"
     }
   ],
   "intents": {
