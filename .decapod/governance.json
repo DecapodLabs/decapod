@@ -1077,6 +1077,11 @@
       "id": "step2-w1-2241",
       "summary": "Activate reviewed Rustup transient download recovery in source-ci-profile/action.yml (#2241)",
       "input_digest": "sha256:6cf3ea511ad7a92beb8685372aebe02df5a9be951c1d7b77aaa012060dddb4a6"
+    },
+    {
+      "id": "step2-w1-2258",
+      "summary": "Activate reviewed native amd64/arm64 release-images.yml workflow (#2258)",
+      "input_digest": "sha256:80a17e7a5817fd8258b741b68921851630d9b8b6ca5b78cbf58a557fcbb73d5d"
     }
   ],
   "intents": {
