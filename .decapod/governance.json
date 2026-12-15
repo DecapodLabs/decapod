@@ -1197,6 +1197,11 @@
       "id": "merge-pr-2434",
       "summary": "Consolidate PR #2434 (#2159 GNU Linux GLIBC_2.36 floor and Step-1 release controller admission)",
       "input_digest": "sha256:b9498b84153e345c3649ba034b045365553988d151eefb0fc108de3d8c9a3f32"
+    },
+    {
+      "id": "train-specs-consolidate",
+      "summary": "Consolidate authored living-spec prose from all 28 PRs outside generated boundaries",
+      "input_digest": "sha256:6bb5c9567ac9bf46f3969678b05c55e3eaa464f19a276d20594d5a6d9c946767"
     }
   ],
   "intents": {
