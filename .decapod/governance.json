@@ -1162,6 +1162,11 @@
       "id": "refresh-specs-after-test-fixes",
       "summary": "Refresh generated spec projections and manifest after test fixes",
       "input_digest": "sha256:e008c90fc63670452a232a6198ec0f8e9c2829ab05c5402e329c64f3edb4a6c3"
+    },
+    {
+      "id": "rebind-spec-reviews-final",
+      "summary": "Re-bind all 4 canonical spec reviews to final Step-2 Wave 1 diff fingerprint",
+      "input_digest": "sha256:2a8b14dc51b8c07bb64d8a35d991c76079df51fbff7a9c43259cae21adb23172"
     }
   ],
   "intents": {
@@ -1206,32 +1211,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No authored semantic prose change in ARCHITECTURE.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
-          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
           "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No authored semantic prose change in INTERFACES.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
-          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
           "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Authored operational documentation updated for Step-2 Wave 1 activations (#2073, #2080, #2241, #2258) and Wave-2 admissions (#2159, #2314, #2064, #2071).",
-          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
-          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
           "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No authored semantic prose change in SECURITY.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
-          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1243,7 +1248,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797361473Z"
+      "updated_at": "1797363492Z"
     },
     "trajectory": {
       "active_boundaries": [
