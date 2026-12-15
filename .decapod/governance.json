@@ -1112,6 +1112,11 @@
       "id": "merge-pr-2435",
       "summary": "Consolidate PR #2435 (#2130/#2121 daemonless interop)",
       "input_digest": "sha256:c82d79430a24215ccab11957e469802300d597e08dbc28c5f8b0cddc0b66080c"
+    },
+    {
+      "id": "merge-pr-2436",
+      "summary": "Consolidate PR #2436 (#1367 cold continuation)",
+      "input_digest": "sha256:40820052ccf7874f723af12ac4811e997ce2731d96161effb19f50bcc6a54bbc"
     }
   ],
   "intents": {

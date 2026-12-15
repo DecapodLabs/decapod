@@ -16,6 +16,11 @@ pub mod constitution;
 pub mod core;
 mod onboarding;
 pub(crate) mod plan_governance;
+pub use plan_governance::{
+    COLD_CONTINUATION_SCHEMA_VERSION, ColdContinuationRequest, ColdContinuationSnapshot,
+    ContinuationDisposition, ContinuationProofApplicability, PlanState,
+    reconstruct_cold_continuation_snapshot,
+};
 pub mod plugins;
 pub(crate) mod subsystems;
 mod validation_scope;

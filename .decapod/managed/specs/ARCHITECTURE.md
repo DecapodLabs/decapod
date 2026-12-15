@@ -440,6 +440,11 @@ each applicable job.
 
 - **Provider-independent offline daemonless lifecycle (`tests/daemonless_lifecycle.rs::provider_independent_daemonless_full_lifecycle_without_keys_or_cloud_2130`)**: Strips all model-provider, forge, proxy, and Cloud environment variables and isolates `HOME`/`XDG_*` to an empty temporary directory, verifying that `decapod init`, `docs ingest`, `session acquire`, `rpc --op agent.init`, `todo add`, and `todo claim` complete offline against repository-local `.decapod/data/decapod.db` with zero resident background `decapod` processes.
 - **Unregistered independent-client parity & cold handoff (`tests/daemonless_lifecycle.rs::independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121`)**: Exercises previously unregistered clients (`unregistered-independent-alpha` and `unregistered-independent-beta`), verifies CLI `workspace status` and RPC `workspace.status` agree on canonical `branch` and `is_protected`, proves spoofed basic-trust caller labels (`admin-super-spoof`) fail closed on `govern policy approve`, and verifies cold release/re-claim handoff preserves canonical task identity across clients without prior chat history.
+||||||| a6bb6d397
+## Session-Native Cold-Replacement Continuation Recovery (#1367)
+
+- **Canonical cold-continuation snapshot (`src/decapod/plan_governance.rs`, `tests/unit/plan_governance_tests.rs`)**: Introduces `ColdContinuationRequest`, `ContinuationProofApplicability` (`CurrentProven`, `StaleHeadMoved`, `InvalidatedByOpenDefect`, `Unproven`), `ContinuationDisposition` (`SessionRequired`, `ExternalAuthorityBlocked`, `AutonomousRecoveryRequired`, `EligibleForValidation`), `ColdContinuationSnapshot` (`decapod.cold-continuation.v1`), and `reconstruct_cold_continuation_snapshot`.
+- **Session-native continuity & stale-proof invariants (`#2294`/`#1949`/`#2043`)**: Reconstructs immutable original request, refined intent, active todo IDs, protected external acceptance criteria, unproven criteria, open structural defects, unresolved contradictions, and incomplete phases strictly from `.decapod/governance.json` without originating chat history; keeps `predecessor_narrative_is_non_authoritative = true` and `no_mandatory_intermediate_human_approval = true`; flags stale proof commits when `HEAD` moves (`StaleHeadMoved`); requires a valid session fail-closed (`SessionRequired`); and preserves genuine external authority failures as typed `ExternalAuthorityBlocked` records without lowering criteria or fabricating synthetic approval.
 
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
@@ -2819,6 +2824,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
