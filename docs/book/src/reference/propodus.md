@@ -9,9 +9,9 @@ owns the system interface, repository binding, and private session custody.
 Dactyl owns public discovery, the physical connector, sign-in and session
 transport, and subsequent data requests. The service decides who may access a
 repository; initial workspace setup happens in
-[Cloud Signup](https://decapodlabs.ai/signup), and subscriptions, repository
-enrollment, seat assignments, teammate access policies, and billing are managed
-in [Organization Admin](https://decapodlabs.ai/admin).
+[Darkmatter](https://decapodlabs.ai/darkmatter/), where subscriptions, repository
+enrollment, seat assignments, teammate access policies, and billing are managed.
+Existing contributors reuse their authorized identity and repository access.
 
 Project configuration needs only the logical choice:
 

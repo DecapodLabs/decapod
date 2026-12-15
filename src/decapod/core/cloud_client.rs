@@ -18,8 +18,13 @@ const LOCK_TIMEOUT: Duration = Duration::from_secs(3);
 #[cfg(feature = "supabase-cloud")]
 const REFRESH_LEAD_SECONDS: i64 = 60;
 const RESTART: &str = "Agent: preserve the interrupted task and operation ID, then run `decapod cloud login --restart` to start a fresh sign-in without replaying the interrupted exchange. Share its browser link with the user, resume the saved flow, and retry the original task. The user does not need another CLI command.";
-pub const CLOUD_PRICING_URL: &str = "https://decapodlabs.ai/pricing";
-pub const CLOUD_SIGNUP_URL: &str = "https://decapodlabs.ai/signup/";
+/// Canonical customer-facing Darkmatter destination for Cloud enrollment,
+/// account management, and billing. Decapod Local remains account-free.
+pub const CLOUD_DARKMATTER_URL: &str = "https://decapodlabs.ai/darkmatter/";
+/// Canonical browser destination for Cloud enrollment and billing (alias of [`CLOUD_DARKMATTER_URL`]).
+pub const CLOUD_PRICING_URL: &str = CLOUD_DARKMATTER_URL;
+/// Canonical browser destination for Cloud enrollment and sign-up (alias of [`CLOUD_DARKMATTER_URL`]).
+pub const CLOUD_SIGNUP_URL: &str = CLOUD_DARKMATTER_URL;
 
 fn valid_repo_segment(segment: &str) -> bool {
     !segment.is_empty()
@@ -51,22 +56,42 @@ pub(crate) fn is_valid_repo_slug(slug: &str) -> bool {
     valid_repo_segment(owner) && valid_repo_segment(repo)
 }
 
-/// Build the repository-scoped Darkmatter enrollment URL when `repo_slug` is
-/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_PRICING_URL`].
-pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
-    let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) else {
-        return CLOUD_PRICING_URL.to_string();
-    };
-    format!("{CLOUD_PRICING_URL}?repo={}", encode_rfc3986(slug))
+fn valid_destination_step(step: &str) -> bool {
+    !step.is_empty()
+        && step.len() <= 32
+        && step
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'))
 }
 
-/// Build the repository-scoped browser signup enrollment URL when `repo_slug` is
-/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_SIGNUP_URL`].
+/// Build the canonical customer-facing Darkmatter browser destination URL,
+/// preserving an optional validated `step` and RFC 3986 encoded `<owner>/<repo>`
+/// slug without guessing query separators or admitting arbitrary destinations.
+pub fn darkmatter_destination_url(repo_slug: Option<&str>, step: Option<&str>) -> String {
+    let mut params: Vec<String> = Vec::with_capacity(2);
+    if let Some(valid_step) = step.filter(|s| valid_destination_step(s)) {
+        params.push(format!("step={}", encode_rfc3986(valid_step)));
+    }
+    if let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) {
+        params.push(format!("repo={}", encode_rfc3986(slug)));
+    }
+    if params.is_empty() {
+        CLOUD_DARKMATTER_URL.to_string()
+    } else {
+        format!("{CLOUD_DARKMATTER_URL}?{}", params.join("&"))
+    }
+}
+
+/// Build the repository-scoped Darkmatter Cloud enrollment URL when `repo_slug` is
+/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_DARKMATTER_URL`].
+pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
+    darkmatter_destination_url(repo_slug, None)
+}
+
+/// Build the repository-scoped Darkmatter browser signup enrollment URL when `repo_slug` is
+/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_DARKMATTER_URL`].
 pub fn signup_enrollment_url(repo_slug: Option<&str>) -> String {
-    let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) else {
-        return CLOUD_SIGNUP_URL.to_string();
-    };
-    format!("{CLOUD_SIGNUP_URL}?repo={}", encode_rfc3986(slug))
+    darkmatter_destination_url(repo_slug, None)
 }
 
 fn diagnostic(
@@ -3800,7 +3825,7 @@ mod cloud_admin_client_tests {
         assert_eq!(binding.error_code_str(), Some("billing_binding_required"));
         assert_eq!(
             binding.enrollment_url.as_deref(),
-            Some("https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod")
+            Some("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod")
         );
         assert_ne!(binding.status, CloudAuthStatus::RepositoryDenied);
 
@@ -3837,9 +3862,39 @@ mod cloud_admin_client_tests {
 
         assert_eq!(
             signup_enrollment_url(Some("DecapodLabs/decapod")),
-            "https://decapodlabs.ai/signup/?repo=DecapodLabs%2Fdecapod"
+            "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
         );
-        assert_eq!(signup_enrollment_url(None), CLOUD_SIGNUP_URL);
-        assert_eq!(signup_enrollment_url(Some("../bad")), CLOUD_SIGNUP_URL);
+        assert_eq!(signup_enrollment_url(None), CLOUD_DARKMATTER_URL);
+        assert_eq!(signup_enrollment_url(Some("../bad")), CLOUD_DARKMATTER_URL);
+        assert_eq!(
+            darkmatter_destination_url(Some("DecapodLabs/decapod"), Some("mfa")),
+            "https://decapodlabs.ai/darkmatter/?step=mfa&repo=DecapodLabs%2Fdecapod"
+        );
+        assert_eq!(
+            darkmatter_destination_url(None, Some("mfa")),
+            "https://decapodlabs.ai/darkmatter/?step=mfa"
+        );
+        assert_eq!(
+            darkmatter_destination_url(Some("DecapodLabs/decapod"), Some("bad/step?x=1")),
+            "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
+        );
+        for generated in [
+            pricing_enrollment_url(Some("DecapodLabs/decapod")),
+            signup_enrollment_url(Some("DecapodLabs/decapod")),
+            darkmatter_destination_url(Some("DecapodLabs/decapod"), Some("mfa")),
+        ] {
+            assert!(
+                !generated.contains("/pricing"),
+                "retired /pricing in {generated}"
+            );
+            assert!(
+                !generated.contains("/signup"),
+                "retired /signup in {generated}"
+            );
+            assert!(
+                !generated.contains("/admin"),
+                "retired /admin in {generated}"
+            );
+        }
     }
 }

@@ -1159,7 +1159,7 @@ fn cloud_mfa_first_time_browser_handoff_refreshes_aal2_and_resumes_with_zero_sql
     assert_eq!(diag["error_code"], "mfa_step_up_required");
     assert_eq!(
         diag["authorization_url"],
-        "https://decapodlabs.ai/signup/?step=mfa&repo=DecapodLabs%2Fdpop-proof-repo"
+        "https://decapodlabs.ai/darkmatter/?step=mfa&repo=DecapodLabs%2Fdpop-proof-repo"
     );
     assert!(!repo.join(".decapod/data/decapod.db").exists());
     assert!(!repo.join(".decapod/data/todo.db").exists());
@@ -1257,7 +1257,7 @@ fn cloud_mfa_agent_config_first_todo_handoff_and_resume_with_zero_sqlite() {
     let diag: Value = serde_json::from_str(&blocked_out).expect("todo diagnostic json");
     assert_eq!(
         diag["authorization_url"],
-        "https://decapodlabs.ai/signup/?step=mfa&repo=DecapodLabs%2Fdpop-proof-repo"
+        "https://decapodlabs.ai/darkmatter/?step=mfa&repo=DecapodLabs%2Fdpop-proof-repo"
     );
     let operation_id = diag["operation_id"]
         .as_str()

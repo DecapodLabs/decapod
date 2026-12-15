@@ -1568,7 +1568,7 @@ fn p0_pay_and_use_payment_required_surfacing_preserves_session_and_resumes() {
     let blocked = f.run(&["todo", "list", "--format", "json"]);
     failed(&blocked, "payment_required");
     assert!(
-        output(&blocked).contains("https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod"),
+        output(&blocked).contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"),
         "{}",
         output(&blocked)
     );
@@ -1587,7 +1587,7 @@ fn p0_pay_and_use_payment_required_surfacing_preserves_session_and_resumes() {
     assert_eq!(add_diag["retryable"], false);
     assert_eq!(
         add_diag["enrollment_url"],
-        "https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod"
+        "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
     );
     assert!(
         add_diag["next_action"]
@@ -1764,7 +1764,10 @@ fn unauthorized_teammate_auto_reconcile_surfaces_admin_contact_without_purchase_
         ),
         "{text}"
     );
-    assert!(!text.contains("decapodlabs.ai/pricing"), "{text}");
+    assert!(
+        !text.contains("decapodlabs.ai/pricing") && !text.contains("decapodlabs.ai/darkmatter/"),
+        "{text}"
+    );
     assert_eq!(f.count(QUERY), 0);
     f.assert_no_fallback();
 }
@@ -1879,7 +1882,8 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
     let signup = new_cust.run(&["todo", "list", "--format", "json"]);
     failed(&signup, "payment_required");
     assert!(
-        output(&signup).contains("https://decapodlabs.ai/pricing?repo=DecapodLabs%2FFreshSignup"),
+        output(&signup)
+            .contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2FFreshSignup"),
         "{}",
         output(&signup)
     );
@@ -1905,7 +1909,7 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
         "{admin_text}"
     );
     assert!(
-        admin_text.contains("https://decapodlabs.ai/pricing?repo=DecapodLabs%2FNewOrgRepo"),
+        admin_text.contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2FNewOrgRepo"),
         "{admin_text}"
     );
     assert_eq!(existing_admin.count(QUERY), 0);

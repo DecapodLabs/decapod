@@ -41,8 +41,7 @@ decapod init --backend darkmatter
 Interactive terminal setup steps through **Project → Preferences → Review** to generate `.decapod/config.toml`, `.decapod/governance.json`, living spec templates under `.decapod/managed/specs/`, and agent entrypoints. Scripted setups use `decapod init with` or `--proof` (for config-only preparation without signing in or claiming readiness). Existing repo upgrades and legacy JSONL imports are documented in [Configuration: Legacy Upgrades](configuration.md#legacy-upgrades-and-config-backups).
 
 For **Darkmatter** teams:
-- Start a personal or team workspace at [Cloud Signup](https://decapodlabs.ai/signup) and review [Cloud project routing](reference/cloud-projects.md).
-- Manage repository enrollment, seats, access policies, and organization administration in [Organization Admin](https://decapodlabs.ai/admin).
+- Start a personal or team workspace and manage repository enrollment, seats, billing, and access policies in [Darkmatter](https://decapodlabs.ai/darkmatter/), and review [Cloud project routing](reference/cloud-projects.md). Existing authorized contributors reuse their identity and repository access without a new signup or purchase.
 - Each teammate signs in per machine with `decapod cloud login`; credentials stay private, and missing authorization (`action_required` or `repository_denied`) fails closed without falling back to local SQLite (see [Darkmatter Boundary](reference/propodus.md)).
 
 ---

@@ -1795,7 +1795,7 @@ mod cloud_admin_proofs {
         assert_eq!(enroll_diag["status"], "action_required");
         assert_eq!(
             enroll_diag["enrollment_url"],
-            "https://decapodlabs.ai/signup/?repo=example%2Fsupabase-proof"
+            "https://decapodlabs.ai/darkmatter/?repo=example%2Fsupabase-proof"
         );
         assert!(
             server
@@ -1992,7 +1992,7 @@ mod cloud_admin_proofs {
         assert_eq!(mfa_diag["error_code"], "mfa_step_up_required");
         assert_eq!(
             mfa_diag["authorization_url"],
-            "https://decapodlabs.ai/signup/?step=mfa&repo=example%2Fsupabase-proof"
+            "https://decapodlabs.ai/darkmatter/?step=mfa&repo=example%2Fsupabase-proof"
         );
         assert_no_sqlite_created(root.path());
 

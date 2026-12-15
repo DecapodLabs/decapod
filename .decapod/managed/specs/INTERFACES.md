@@ -3433,6 +3433,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3679,3 +3681,9 @@ repository separately. Recovering an older host for a migrated store requires
 compatibility with the resulting state or restoration of a consistent
 pre-upgrade repository and store snapshot. The interoperability guide records
 the pinned Rust example, release evidence, and the scope of the Local proof.
+||||||| a6bb6d397
+## Canonical Darkmatter browser destinations for Cloud enrollment, account, and billing (#2393)
+
+- **Canonical browser destination contract (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_mfa.rs`)**: Defines `CLOUD_DARKMATTER_URL = "https://decapodlabs.ai/darkmatter/"` and `darkmatter_destination_url(repo_slug, step)` as the single RFC 3986-encoded browser URL producer, aliasing `CLOUD_PRICING_URL`, `CLOUD_SIGNUP_URL`, and `CLOUD_MFA_SETUP_URL` to `CLOUD_DARKMATTER_URL`. `pricing_enrollment_url`, `signup_enrollment_url`, and `mfa_handoff_url` emit `https://decapodlabs.ai/darkmatter/` (with validated `?repo=...` and/or `?step=mfa&repo=...` parameters) rather than retired `/pricing`, `/signup`, or `/admin` paths.
+- **Released-client & protocol compatibility**: Preserves `https://api.decapodlabs.ai`, first-party CLI OAuth callback/exchange routes, sender-bound DPoP sessions, zero-SQLite Cloud isolation, and `validate_mfa_handoff_url` acceptance of legacy `/signup/` handoff URLs alongside canonical `/darkmatter/` URLs. Decapod Local remains account-free and unchanged.
+- **CLI wording, book navigation & regression enforcement (`src/decapod/onboarding.rs`, `src/decapod/lib.rs`, `docs/book/src/*`, `docs/book/theme/index.hbs`, `tests/doc_alignment.rs`)**: Updates active onboarding notes and all customer-facing book pages to link `https://decapodlabs.ai/darkmatter/` (confirmed live `HTTP/2 200`, noting reachability is distinct from authenticated/paid access), clarifies that existing authorized contributors reuse their identity without a new signup or purchase, and adds regression assertions forbidding retired `/pricing`, `/signup`, and `/admin` links in new producers and docs.

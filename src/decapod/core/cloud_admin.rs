@@ -3151,11 +3151,11 @@ mod tests {
                 assert_eq!(diag.status, CloudAuthStatus::ActionRequired);
                 assert_eq!(
                     diag.enrollment_url.as_deref(),
-                    Some("https://decapodlabs.ai/signup/?repo=DecapodLabs%2Fdecapod")
+                    Some("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod")
                 );
                 assert!(
                     diag.next_action
-                        .contains("https://decapodlabs.ai/signup/?repo=")
+                        .contains("https://decapodlabs.ai/darkmatter/?repo=")
                 );
             }
             other => panic!("expected CloudAuth ActionRequired, got {other:?}"),
