@@ -1217,6 +1217,11 @@
       "id": "train-docs-build-config-schema",
       "summary": "Sync docs/agent/config-schema.md via source-built decapod docs build for consolidated 28-PR train",
       "input_digest": "sha256:a6ac2daff850f974c2c6079d8a0dfafa371cd5469fbca9f80751d4d38dfe2806"
+    },
+    {
+      "id": "train-darkmatter-review-wrap",
+      "summary": "Remove redundant Darkmatter phrasing in setup_review_rows so 80/88-col PTY preserves unbroken line",
+      "input_digest": "sha256:a4ecec74dd9cc5ff25d232db425b4b434ab72fcbd7ef58e8c631dc22cb642c9c"
     }
   ],
   "intents": {

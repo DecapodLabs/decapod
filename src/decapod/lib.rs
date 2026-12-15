@@ -3562,7 +3562,7 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
     if init.backend.is_cloud() {
         rows.push((
             "Darkmatter setup",
-            "Sign in and enroll in Darkmatter at decapodlabs.ai/darkmatter/ if prompted; the service confirms repository access and resumes automatically (no Admin setup wizard)".into(),
+            "Sign in and enroll at decapodlabs.ai/darkmatter/ if prompted; the service confirms repository access and resumes automatically (no Admin setup wizard)".into(),
         ));
     }
     let selected = config_from_init_with(init, repo.clone());
