@@ -1,3 +1,7 @@
+## Rollout for shared Rustup download recovery (#2241)
+
+The controller recognizes the exact reviewed retry action at its registered GitHub Actions carrier path. The controller release precedes activation. Required checks, exclusions, stages, and tracked carrier modes remain bound to the accepted validation contract.
+
 ## Sender-Bound Cloud Consent Request and Readback Verification (#2322)
 
 - **Unit tests (`src/decapod/core/repository_policy_approval.rs`, `cargo test --lib transition_approval`, `7/7` passed)**: Covers `validate_consent_url` rejection of HTTP, userinfo, fragments, oversized URLs, credential/grant query parameters, and mismatched `request_id`; `extract_live_decision` attribution (`actor_account_id` and `approved_by`) and fail-closed checks on expiry, generation mismatch, and candidate commit mismatch; and `evaluate_poll_response` across `pending`, client-detected `expired`, `denied`, `superseded`, `authorized` (requiring independent live resolution), revoked authority (`live_valid = false`), and `uncertain`.
@@ -3108,6 +3112,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
