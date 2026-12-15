@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
+    "accepted_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -118,6 +118,11 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-merge-train-28prs": {
+        "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
+        "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1041,218 +1046,80 @@
     }
   },
   "change": {
-    "id": "change_01M9WPFPNSSAGS9D24PAGMQ8WW",
-    "base_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
+    "id": "change_01M9XY5XCXEVK5WD1CR0ACF5JX",
+    "base_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-merge-train-28prs": {
-      "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
-      "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
-      "status": "open"
+    "claim:pqc-agility-cbom-merkle-compliance": {
+      "statement": "decapod.crypto-agility.v1 versions explicit (sig_alg, hash_alg, kem_alg) hybrid envelopes with FIPS 202 SHA3-256 and dual-hash Git anchors, decapod crypto cbom performs zero-write posture classification, and decapod.compliance_pack.v1 verifies Merkle roots, inclusion proofs, and honest 5-state verdicts offline.",
+      "falsifier": "SHA-1 is accepted for custody digests, SHA3-256 diverges from NIST FIPS 202 KAT vectors, CBOM mutates scanned directories, missing compliance evidence is reported Satisfied, or a tampered Merkle leaf/verdict passes offline verification.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/compliance_pack.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs"
+      ]
+    },
+    "claim:provider-neutral-infra-ext-sdk": {
+      "statement": "decapod.infra.graph.v1 anchors 8 zero-secret primitives to dual-hash Git revisions, decapod.delivery.action.v1 gates governed delivery classes on Enforced mode plus commit-anchored validate proof and approval, and decapod ext verify enforces grants_readiness=false and default-deny SSRF/IMDS egress.",
+      "falsifier": "An extension with grants_readiness=true, raw WASM sockets/FS/env, or IMDS/redirect egress passes ext verify; partial infra coverage reports clean delta; or a non-Enforced/unvalidated delivery action is admitted.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/extension_sdk.rs",
+        "src/decapod/core/infra_taxonomy.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs"
+      ]
+    },
+    "claim:zero-plaintext-secret-custody": {
+      "statement": "decapod.secret.ref.v1 rejects embedded plaintext credentials, enforces confined OCI tmpfs 0400/FD leases with RAII auto-revocation and volatile zeroization, scrubs stdout/workspace canaries, and classifies all 7 static-vs-target drift states.",
+      "falsifier": "Any DSN, PEM, JWT, static token, or raw value field is admitted; an unconfined sandbox acquires a lease; a canary escapes redaction without emergency revocation; or auth-unavailable drift is reported clean.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/secret_registry.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "train-init",
-      "summary": "Initialize consolidated merge-train governance journal for PRs #2409-#2442",
-      "input_digest": "sha256:2e29e3100f6cea371f4871f4ba952d489d5f57addaf9d718cb1b5a25f0504b2b"
-    },
-    {
-      "id": "merge-pr-2409",
-      "summary": "Consolidate PR #2409 (#2400 falsifiable doctrine)",
-      "input_digest": "sha256:cdf78996e58b17e2fac3bcdff3954fc5807d29b111d0b025f2235370890c88a3"
-    },
-    {
-      "id": "merge-pr-2410",
-      "summary": "Consolidate PR #2410 (#2046 calibrated advisory assessment)",
-      "input_digest": "sha256:cd24bdbf8b517c4114769e66c722fd19b22cf03cfd1fb4dacac4eb11e8813dea"
-    },
-    {
-      "id": "merge-pr-2417",
-      "summary": "Consolidate PR #2417 (#2045 correction conventions)",
-      "input_digest": "sha256:6ae69222ef60f700e6922612da0b235b4baa700669804c51b96cc53120fa5aab"
-    },
-    {
-      "id": "merge-pr-2419",
-      "summary": "Consolidate PR #2419 (#2136/#1400 validate cloud check)",
-      "input_digest": "sha256:efd97de893f09c327f720035d11fbc0218c9c85b37dac07a9dd27947ae0de5e9"
-    },
-    {
-      "id": "merge-pr-2420",
-      "summary": "Consolidate PR #2420 (#2401 reusable lessons)",
-      "input_digest": "sha256:e518ebeda3ccfc5b9b0d44f04ebe3b067497bdf21896447dc6b68b1c20b0a096"
-    },
-    {
-      "id": "merge-pr-2422",
-      "summary": "Consolidate PR #2422 (#2054 autonomous progress blockers)",
-      "input_digest": "sha256:386d8ea73f6fa1543d9f2f4c6c63c363604ff720f0ff255dbde7004cbb0e2129"
-    },
-    {
-      "id": "merge-pr-2424",
-      "summary": "Consolidate PR #2424 (#2382 tear composed seam)",
-      "input_digest": "sha256:a91fc3fc695c0e60b6f20f2cc1d53627cffcffcd98e114adc7f23751cab83433"
-    },
-    {
-      "id": "merge-pr-2425",
-      "summary": "Consolidate PR #2425 (#2040 bounded micrographs)",
-      "input_digest": "sha256:c31a192086e431f220a1449f14efe4f12b49690c835ba77d7de761a2834870d3"
-    },
-    {
-      "id": "merge-pr-2427",
-      "summary": "Consolidate PR #2427 (#2053 material decision accounting)",
-      "input_digest": "sha256:f1ff65899944a885a74b92c222636e6f365fba4585e94c0882785ce82f18d1b8"
-    },
-    {
-      "id": "merge-pr-2429",
-      "summary": "Consolidate PR #2429 (#2394 source provenance)",
-      "input_digest": "sha256:b755626441a4cce5a285e4b9636b4cc931f5940d1cceef80e21e4f7aefcdf338"
-    },
-    {
-      "id": "merge-pr-2435",
-      "summary": "Consolidate PR #2435 (#2130/#2121 daemonless interop)",
-      "input_digest": "sha256:c82d79430a24215ccab11957e469802300d597e08dbc28c5f8b0cddc0b66080c"
-    },
-    {
-      "id": "merge-pr-2436",
-      "summary": "Consolidate PR #2436 (#1367 cold continuation)",
-      "input_digest": "sha256:40820052ccf7874f723af12ac4811e997ce2731d96161effb19f50bcc6a54bbc"
-    },
-    {
-      "id": "merge-pr-2437",
-      "summary": "Consolidate PR #2437 (#2144 host lifecycle discovery)",
-      "input_digest": "sha256:f106242c4c8ef977b4a226cc75977cb17fbe0b2331ac7754f62b4d2b271263f6"
-    },
-    {
-      "id": "merge-pr-2438",
-      "summary": "Consolidate PR #2438 (#2214 embedding guidance)",
-      "input_digest": "sha256:faa30163e193d63b46ea92539496df3792d16efdc380a0500394cff1be05b184"
-    },
-    {
-      "id": "merge-pr-2441",
-      "summary": "Consolidate PR #2441 (#2035 worker disk volume reserve)",
-      "input_digest": "sha256:c9b3fb2ac5150121f787e01824a691c043c3f0009e2ef3380256a6f929ab1fcd"
-    },
-    {
-      "id": "merge-pr-2411",
-      "summary": "Consolidate PR #2411 (#2397 canonical darkmatter selector)",
-      "input_digest": "sha256:fb3404bc205b81ef65f42a02c24b7b4ba8524057b715a036d86c925b0bc882af"
-    },
-    {
-      "id": "merge-pr-2428",
-      "summary": "Consolidate PR #2428 (#2393 canonical darkmatter URLs merged cleanly with #2397 darkmatter selector)",
-      "input_digest": "sha256:59a86205c1d3f249697dc1f4d556b2ceb28e0ee2fcecbdf6de61ba71dea7b131"
-    },
-    {
-      "id": "merge-pr-2430",
-      "summary": "Consolidate PR #2430 (#2034 exact-head workspace GC)",
-      "input_digest": "sha256:567afaa903c81042d312c683267b78ddac1acb45d80bd3b6a025594e2c9e2175"
-    },
-    {
-      "id": "merge-pr-2439",
-      "summary": "Consolidate PR #2439 (#1989 cloud sign-in priority with Darkmatter copy)",
-      "input_digest": "sha256:9061ecec2c408e47ac0fedae27b01d5ff8b370cd122fb899b4de17752764bc87"
-    },
-    {
-      "id": "merge-pr-2440",
-      "summary": "Consolidate PR #2440 (#2168 hosted workspace retirement fence)",
-      "input_digest": "sha256:84fda73e32d0ea4927429e10c78820ba958ff68019b78e2ed86ef5e623f8dfdf"
-    },
-    {
-      "id": "merge-pr-2442",
-      "summary": "Consolidate PR #2442 (#2035 coordinated workspace admission lease)",
-      "input_digest": "sha256:174b1c96975b7df362195ff4b735ea7d15b2831a557757a89160f677e2016553"
-    },
-    {
-      "id": "merge-pr-2413",
-      "summary": "Consolidate PR #2413 (#2073 Step-1 docs_autosync controller admission)",
-      "input_digest": "sha256:9e727ab58405d56f4a2c2f886e5a9cad2ef740c2f5e57c936288f1e19b0d18fa"
-    },
-    {
-      "id": "merge-pr-2414",
-      "summary": "Consolidate PR #2414 (#2241 Step-1 rustup controller admission)",
-      "input_digest": "sha256:822618ebe86d9d8f99351ec654ff6df38cd7d7ff60cce4dde7129282194e3858"
-    },
-    {
-      "id": "merge-pr-2416",
-      "summary": "Consolidate PR #2416 (#2080 Step-1 constitution-sync controller admission)",
-      "input_digest": "sha256:830ada446c301725f5a568df63b9638c58c7a6769195335ce9f1fd5b4b2a66d1"
-    },
-    {
-      "id": "merge-pr-2431",
-      "summary": "Consolidate PR #2431 (#2314 Step-1 Bash 3.2 source-ci-profile controller admission)",
-      "input_digest": "sha256:8e90a81df39da015caaccc46e5e8262c3aa556e7db8df88fa87a2a67d1726e61"
-    },
-    {
-      "id": "merge-pr-2432",
-      "summary": "Consolidate PR #2432 (#2064/#2071 Step-1 attempt-scoped CI controller admission)",
-      "input_digest": "sha256:09589218f405e00d9f3410becfe9eaabb4619ffa73fb0133c07929c4af67535d"
-    },
-    {
-      "id": "merge-pr-2433",
-      "summary": "Consolidate PR #2433 (#2258 Step-1 native amd64/arm64 release-images controller admission)",
-      "input_digest": "sha256:7e3cb8ba892a4c5e9ca7599e6c7365e1ecc7cb0005bd2b5d0f35099269e33ae0"
-    },
-    {
-      "id": "merge-pr-2434",
-      "summary": "Consolidate PR #2434 (#2159 GNU Linux GLIBC_2.36 floor and Step-1 release controller admission)",
-      "input_digest": "sha256:b9498b84153e345c3649ba034b045365553988d151eefb0fc108de3d8c9a3f32"
-    },
-    {
-      "id": "train-specs-consolidate",
-      "summary": "Consolidate authored living-spec prose from all 28 PRs outside generated boundaries",
-      "input_digest": "sha256:6bb5c9567ac9bf46f3969678b05c55e3eaa464f19a276d20594d5a6d9c946767"
-    },
-    {
-      "id": "train-specs-refresh",
-      "summary": "Refresh managed living-spec projections for consolidated 28-PR merge train",
-      "input_digest": "sha256:e57fc1ab420ebc395412bb485116aec4cd5d5a10bdf7b1a099b7b2375e57c6a0"
-    },
-    {
-      "id": "train-spec-reviews",
-      "summary": "Bind canonical spec reviews for consolidated 28-PR merge train",
-      "input_digest": "sha256:a02e67f86c46042288bd16ea0602e8cd2d490ccc66adc0f1d48a6ce3db2a4d4a"
-    },
-    {
-      "id": "train-docs-build-config-schema",
-      "summary": "Sync docs/agent/config-schema.md via source-built decapod docs build for consolidated 28-PR train",
-      "input_digest": "sha256:a6ac2daff850f974c2c6079d8a0dfafa371cd5469fbca9f80751d4d38dfe2806"
-    },
-    {
-      "id": "train-darkmatter-review-wrap",
-      "summary": "Remove redundant Darkmatter phrasing in setup_review_rows so 80/88-col PTY preserves unbroken line",
-      "input_digest": "sha256:a4ecec74dd9cc5ff25d232db425b4b434ab72fcbd7ef58e8c631dc22cb642c9c"
-    },
-    {
-      "id": "train-specs-refresh-2",
-      "summary": "Refresh managed living-spec projections after docs/onboarding sync",
-      "input_digest": "sha256:055366d14ff3d95c1d85aad263eabbe13b4e7ce97b920b52eb97c15f745a0a9b"
-    },
-    {
-      "id": "train-spec-reviews-2",
-      "summary": "Re-bind canonical spec reviews after docs and onboarding sync",
-      "input_digest": "sha256:0104d167e9ce8ce0e82c4586385f99337e349149b892b82a2ecee96f19496e97"
+      "id": "wave3-secrets-ext-pqc-v1",
+      "summary": "Implement Horizon-1 Wave 3 open-source contracts: zero-plaintext secret registry & confined leases (#2449), infra taxonomy & Universal Extension SDK (#2450), and PQC crypto-agility, CBOM & offline Merkle compliance packs (#2454)",
+      "input_digest": "sha256:51b80e08c4e8a36d3644240fe3699b79518ba0b2f5dc82b14e98a56a0bc7435c",
+      "proof_refs": [
+        "src/decapod/core/compliance_pack.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/extension_sdk.rs",
+        "src/decapod/core/infra_taxonomy.rs",
+        "src/decapod/core/secret_registry.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW": {
+    "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/compliance_pack.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/extension_sdk.rs",
+        "src/decapod/core/infra_taxonomy.rs",
+        "src/decapod/core/secret_registry.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+      "id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
-      "refined_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "raw_intent": "Horizon-1 Wave 3: Secret Reference Registry (#2449), Infra Taxonomy & Extension SDK (#2450), and PQC Crypto-Agility & Merkle Compliance Packs (#2454)\n\nImplement open-source decapod.secret.ref.v1, decapod.infra.graph.v1 + Universal Extension SDK, and decapod.crypto-agility.v1 + CBOM + Merkle compliance pack compiler with CLI/RPC surfaces and adversarial tests.",
+      "refined_intent": "Horizon-1 Wave 3: Secret Reference Registry (#2449), Infra Taxonomy & Extension SDK (#2450), and PQC Crypto-Agility & Merkle Compliance Packs (#2454)\n\nImplement open-source decapod.secret.ref.v1, decapod.infra.graph.v1 + Universal Extension SDK, and decapod.crypto-agility.v1 + CBOM + Merkle compliance pack compiler with CLI/RPC surfaces and adversarial tests.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1265,7 +1132,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "intent": "Horizon-1 Wave 3: Secret Reference Registry (#2449), Infra Taxonomy & Extension SDK (#2450), and PQC Crypto-Agility & Merkle Compliance Packs (#2454)\n\nImplement open-source decapod.secret.ref.v1, decapod.infra.graph.v1 + Universal Extension SDK, and decapod.crypto-agility.v1 + CBOM + Merkle compliance pack compiler with CLI/RPC surfaces and adversarial tests.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1275,89 +1142,210 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
+          "reason": "Documented architecture and module boundaries for secret_registry, infra_taxonomy, extension_sdk, crypto_agility, and compliance_pack.",
+          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
+          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
+          "spec_material_hash": "207f64eac146b351f36021b8671000eb0e3b5d39f93d90374b67b697a4f05eac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "6203f7666ee4fd7d10ba758696e3d75acfdba314a48684273b9f00761ade04fd"
+          "reason": "Documented new CLI commands (secret, ext, crypto, compliance), 7 read-only RPC ops, additive ActionClass/ConfinementDenialCode/envelope fields, and test suite.",
+          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
+          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
+          "spec_material_hash": "01088f54f7895ab05833891b7578f71f3ca6f71dcd18ba3a62fb60335867f4c6"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No runtime daemon, deployment topology, or storage migration operations changed; new commands are read-only and offline.",
+          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
+          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
+          "spec_material_hash": "6203f7666ee4fd7d10ba758696e3d75acfdba314a48684273b9f00761ade04fd"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md relative to origin/master (a6bb6d397); only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+          "reason": "Documented INV-ZERO-PLAINTEXT-SECRETS, confined OCI tmpfs 0400 leases, canary redaction, grants_readiness=false, default-deny SSRF egress, Enforced delivery gates, PQC honesty, and offline Merkle tamper checks.",
+          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
+          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
+          "spec_material_hash": "90b2905392ff3893a9abeec9927dc9fe72814f6909c8c762da6141fe4d64eb2b"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "title": "Horizon-1 Wave 3: Secret Reference Registry (#2449), Infra Taxonomy & Extension SDK (#2450), and PQC Crypto-Agility & Merkle Compliance Packs (#2454)",
       "todo_ids": [
-        "code_01m9wp98tk1fbqkj"
+        "secu_01m9xxjz0y1xjzwz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797335145Z"
+      "updated_at": "1797378436Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cd4154857315bcf01ddff170c8030cb0a1c0d32f42bc47c33bf1486de4f4948d",
-      "checks": [],
+      "artifact_hash": "sha256:a0194ef41a1be47160d6004a3b3185e0d85b1f2bf0890a1c7c39f5bbbc123917",
+      "checks": [
+        {
+          "name": "agent-interop-conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "wave3-integration-tests",
+          "status": "passed"
+        },
+        {
+          "name": "wave3-unit-tests",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+            "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+            "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9XY5XJQBTTQVZWA37PKGE30",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9XY5XJQBTTQVZWA37PKGE30": {
+            "evidence_only": true,
+            "id": "branch_01M9XY5XJQBTTQVZWA37PKGE30",
+            "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/confinement_assurance.rs",
+                  "src/decapod/core/org_overlay.rs",
+                  "src/decapod/core/proof_carrier.rs",
+                  "src/decapod/core/cloud_dpop.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/secret_registry.rs",
+                  "src/decapod/core/infra_taxonomy.rs",
+                  "src/decapod/core/extension_sdk.rs",
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/compliance_pack.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/confinement_assurance.rs",
+                  "src/decapod/core/org_overlay.rs",
+                  "src/decapod/core/proof_carrier.rs",
+                  "src/decapod/core/cloud_dpop.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/command-contracts.md",
+                  "tests/horizon1_wave3_secrets_ext_pqc.rs",
+                  "14/14 unit tests, 4/4 integration/CLI/RPC tests, 15/15 agent_interop_conformance tests, cargo fmt --check, and cargo clippy -D warnings passed cleanly"
+                ],
+                "proof_refs": [
+                  "cargo-fmt",
+                  "wave3-unit-tests",
+                  "wave3-integration-tests",
+                  "agent-interop-conformance",
+                  "cargo-clippy"
+                ],
+                "scope": [
+                  "src/decapod/core/compliance_pack.rs",
+                  "src/decapod/core/crypto_agility.rs",
+                  "src/decapod/core/extension_sdk.rs",
+                  "src/decapod/core/infra_taxonomy.rs",
+                  "src/decapod/core/secret_registry.rs",
+                  "tests/horizon1_wave3_secrets_ext_pqc.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
-      "modified_files": [],
+      "evidence": [
+        "14/14 unit tests, 4/4 integration/CLI/RPC tests, 15/15 agent_interop_conformance tests, cargo fmt --check, and cargo clippy -D warnings passed cleanly"
+      ],
+      "inspected_files": [
+        "src/decapod/cli.rs",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_dpop.rs",
+        "src/decapod/core/confinement_assurance.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/org_overlay.rs",
+        "src/decapod/core/proof_carrier.rs",
+        "src/decapod/core/rpc.rs"
+      ],
+      "intent_id": "intent:change_01M9XY5XCXEVK5WD1CR0ACF5JX",
+      "modified_files": [
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/cloud_dpop.rs",
+        "src/decapod/core/compliance_pack.rs",
+        "src/decapod/core/confinement_assurance.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/extension_sdk.rs",
+        "src/decapod/core/infra_taxonomy.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/org_overlay.rs",
+        "src/decapod/core/proof_carrier.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/secret_registry.rs",
+        "src/decapod/lib.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/core/compliance_pack.rs",
+        "src/decapod/core/crypto_agility.rs",
+        "src/decapod/core/extension_sdk.rs",
+        "src/decapod/core/infra_taxonomy.rs",
+        "src/decapod/core/secret_registry.rs",
+        "tests/horizon1_wave3_secrets_ext_pqc.rs"
       ],
-      "run_id": "branch_01M9WPFPSYPWJV925VGBH85Q60",
+      "run_id": "branch_01M9XY5XJQBTTQVZWA37PKGE30",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9wp98tk1fbqkj",
+      "task_id": "secu_01m9xxjz0y1xjzwz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

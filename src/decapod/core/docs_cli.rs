@@ -755,6 +755,36 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "cloud" => {
                     writeln!(file, "\n{}", cloud_admin_command_contract())?;
                 }
+                "secret" => {
+                    writeln!(
+                        file,
+                        "\n### Zero-Plaintext Secret Reference Registry (`decapod secret ref ...`, `#2449`)\n\n\
+                         - Enforces `INV-ZERO-PLAINTEXT-SECRETS` across `decapod.secret.ref.v1` registries (rejects raw secret values, credential-bearing DSNs, PEM private keys, JWTs, and static tokens).\n\
+                         - `decapod secret ref list|inspect|drift` (RPC: `secret.ref.list`, `secret.ref.inspect`, `secret.ref.drift`) operate strictly read-only on metadata and classify all 7 drift states (`undeclared`, `orphaned`, `missing_in_target`, `unrotated`, `expired`, `over_scoped`, `auth_unavailable`)."
+                    )?;
+                }
+                "ext" => {
+                    writeln!(
+                        file,
+                        "\n### Universal Extension SDK & Target Infrastructure Taxonomy (`decapod ext ...`, `#2450`)\n\n\
+                         - `decapod ext verify --manifest <PATH> [--artifact <PATH>]` (RPC: `ext.verify`) runs the adversarial conformance harness enforcing `grants_readiness: false`, `wasm32-wasip2` / scrubbed stdio JSON-RPC (`decapod.plugin.rpc.v1`) confinement bounds, default-deny HTTPS egress (SSRF/IP-literal/IMDS/redirect negative vectors), secret-canary redaction, and deterministic canonical digests.\n\
+                         - `decapod ext providers` lists the open-source Tier-1 and Tier-2 read-only reference infrastructure providers anchored to `decapod.infra.graph.v1`."
+                    )?;
+                }
+                "crypto" => {
+                    writeln!(
+                        file,
+                        "\n### Post-Quantum Crypto-Agility & CBOM (`decapod crypto cbom`, `#2454`)\n\n\
+                         - `decapod crypto cbom [--path <DIR>] [--max-files <N>]` (RPC: `crypto.cbom`) executes a deterministic, zero-write static scan producing `decapod.cbom.v1` posture classifications (`weak_deprecated`, `classical`, `hybrid_post_quantum`, `post_quantum`) aligned with `decapod.crypto-agility.v1` (NIST FIPS 203/204/205 + SHA3-256 + dual-hash Git anchors)."
+                    )?;
+                }
+                "compliance" => {
+                    writeln!(
+                        file,
+                        "\n### Deterministic Merkle Compliance Packs (`decapod compliance ...`, `#2454`)\n\n\
+                         - `decapod compliance check|compile-pack|verify-pack` (RPC: `compliance.check`, `compliance.verify_pack`) evaluates open declarative mappings (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`), emits honest 5-state verdicts (`satisfied | partial | unsatisfied | unobserved | not_applicable` without fabricating satisfied on missing evidence), and compiles/verifies canonical Merkle roots and inclusion proofs completely offline."
+                    )?;
+                }
                 _ => {}
             }
             writeln!(file)?;

@@ -3518,6 +3518,22 @@ pub(crate) enum Command {
     /// Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
     #[clap(name = "action")]
     Action(ActionCli),
+
+    /// Zero-plaintext secret reference registry (decapod.secret.ref.v1) and static-vs-target drift inspection (#2449)
+    #[clap(name = "secret")]
+    Secret(SecretCli),
+
+    /// Universal Extension SDK manifest verification and provider-neutral infra catalog (#2450)
+    #[clap(name = "ext")]
+    Ext(ExtCli),
+
+    /// Post-Quantum crypto-agility descriptors and zero-write repository CBOM scanner (#2454)
+    #[clap(name = "crypto")]
+    Crypto(CryptoCli),
+
+    /// Deterministic Merkle compliance pack compiler and offline verifier (#2454)
+    #[clap(name = "compliance")]
+    Compliance(ComplianceCli),
 }
 
 #[derive(clap::Args, Debug)]
@@ -3596,6 +3612,172 @@ pub(crate) enum ActionCommand {
         /// Command and arguments to execute inside the confined OCI container.
         #[clap(last = true, required = true)]
         argv: Vec<String>,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct SecretCli {
+    #[clap(subcommand)]
+    pub command: SecretCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum SecretCommand {
+    /// Zero-plaintext secret reference registry operations (`decapod.secret.ref.v1`).
+    Ref(SecretRefCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct SecretRefCli {
+    #[clap(subcommand)]
+    pub command: SecretRefCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum SecretRefCommand {
+    /// List validated zero-plaintext secret references from a registry JSON file.
+    List {
+        /// Path to a `decapod.secret.ref.v1` registry JSON file.
+        #[clap(long)]
+        registry: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect one validated secret reference by ID (metadata only; zero plaintext).
+    Inspect {
+        /// Path to a `decapod.secret.ref.v1` registry JSON file.
+        #[clap(long)]
+        registry: PathBuf,
+        /// Secret reference ID (`secret_ref_id`).
+        #[clap(long)]
+        id: String,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Classify deterministic static-vs-target secret drift without storing secret values.
+    Drift {
+        /// Path to a `decapod.secret.ref.v1` registry JSON file.
+        #[clap(long)]
+        registry: PathBuf,
+        /// Optional path to JSON array of target metadata observations.
+        #[clap(long)]
+        observations: Option<PathBuf>,
+        /// Optional repeatable secret_ref_id values referenced in code/IaC.
+        #[clap(long = "referenced")]
+        referenced: Vec<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ExtCli {
+    #[clap(subcommand)]
+    pub command: ExtCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ExtCommand {
+    /// Run the adversarial conformance harness against a `decapod.extension-manifest.v1` file.
+    Verify {
+        /// Path to a `decapod.extension-manifest.v1` JSON manifest.
+        #[clap(long)]
+        manifest: PathBuf,
+        /// Optional path to the extension artifact bytes for SHA-256 verification.
+        #[clap(long)]
+        artifact: Option<PathBuf>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// List open-source Tier-1 and Tier-2 reference read-only infrastructure providers.
+    Providers {
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct CryptoCli {
+    #[clap(subcommand)]
+    pub command: CryptoCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum CryptoCommand {
+    /// Run a deterministic zero-write Cryptographic Bill of Materials (`decapod.cbom.v1`) scan.
+    Cbom {
+        /// Target directory to scan (defaults to current working directory).
+        #[clap(long)]
+        path: Option<PathBuf>,
+        /// Optional bounded file limit.
+        #[clap(long)]
+        max_files: Option<usize>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ComplianceCli {
+    #[clap(subcommand)]
+    pub command: ComplianceCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ComplianceCommand {
+    /// Evaluate declarative control mappings (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`).
+    Check {
+        /// Compliance framework identifier.
+        #[clap(long, default_value = "soc2.v1")]
+        framework: String,
+        /// Optional path to JSON array of `ComplianceEvidenceItem` records.
+        #[clap(long)]
+        evidence: Option<PathBuf>,
+        /// Repository identifier anchored into the pack.
+        #[clap(long, default_value = "local/repository")]
+        repo_id: String,
+        /// Commit SHA (40-hex SHA-1 or 64-hex SHA-256) anchored into the pack.
+        #[clap(long)]
+        commit_sha: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Compile a deterministic Merkle-rooted `decapod.compliance_pack.v1` bundle.
+    CompilePack {
+        /// Compliance framework identifier.
+        #[clap(long, default_value = "soc2.v1")]
+        framework: String,
+        /// Optional path to JSON array of `ComplianceEvidenceItem` records.
+        #[clap(long)]
+        evidence: Option<PathBuf>,
+        /// Repository identifier anchored into the pack.
+        #[clap(long, default_value = "local/repository")]
+        repo_id: String,
+        /// Commit SHA (40-hex SHA-1 or 64-hex SHA-256) anchored into the pack.
+        #[clap(long)]
+        commit_sha: Option<String>,
+        /// Hash algorithm for Merkle tree: 'sha256' or 'sha3_256'.
+        #[clap(long, default_value = "sha3_256", value_parser = ["sha256", "sha3_256"])]
+        hash_alg: String,
+        /// Optional output path to write the compiled compliance pack JSON.
+        #[clap(long)]
+        output: Option<PathBuf>,
+    },
+    /// Verify a compiled `decapod.compliance_pack.v1` bundle completely offline.
+    VerifyPack {
+        /// Path to the compiled compliance pack JSON file.
+        #[clap(long)]
+        pack: PathBuf,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
     },
 }
 

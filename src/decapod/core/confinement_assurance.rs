@@ -82,6 +82,8 @@ pub enum ConfinementDenialCode {
     SandboxDegradedToRlimits,
     SandboxRequirementUnmet,
     SecretEnvNotScrubbed,
+    SecretCanaryLeakedInOutput,
+    SecretCanaryLeakedInWorkspace,
     UnobservedExecutionPromotion,
     ValidationResultNotIndependent,
 }

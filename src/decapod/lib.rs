@@ -4362,6 +4362,18 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Action(action_cli) => {
             return run_action_command(action_cli);
         }
+        Command::Secret(secret_cli) => {
+            return run_secret_command(secret_cli);
+        }
+        Command::Ext(ext_cli) => {
+            return run_ext_command(ext_cli);
+        }
+        Command::Crypto(crypto_cli) => {
+            return run_crypto_command(crypto_cli);
+        }
+        Command::Compliance(compliance_cli) => {
+            return run_compliance_command(compliance_cli);
+        }
         command => command,
     };
 
@@ -5466,6 +5478,10 @@ fn is_cloud_file_only_command(
         | Command::Analyze(_)
         | Command::Observe(_)
         | Command::Action(_)
+        | Command::Secret(_)
+        | Command::Ext(_)
+        | Command::Crypto(_)
+        | Command::Compliance(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -5544,6 +5560,13 @@ fn is_cloud_file_only_command(
                     | "action.matrix"
                     | "action.status"
                     | "action.audit"
+                    | "secret.ref.list"
+                    | "secret.ref.inspect"
+                    | "secret.ref.drift"
+                    | "ext.verify"
+                    | "crypto.cbom"
+                    | "compliance.check"
+                    | "compliance.verify_pack"
                     | "verify.lane.capabilities"
                     | "verify.lane.run"
                     | "verify.lane.inspect"
@@ -5678,6 +5701,10 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Houseboat(_)
         | Command::Observe(_)
         | Command::Action(_)
+        | Command::Secret(_)
+        | Command::Ext(_)
+        | Command::Crypto(_)
+        | Command::Compliance(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -5715,6 +5742,10 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::System(_)
             | Command::Observe(_)
             | Command::Action(_)
+            | Command::Secret(_)
+            | Command::Ext(_)
+            | Command::Crypto(_)
+            | Command::Compliance(_)
             | Command::Qa(_)
     )
 }
@@ -5737,6 +5768,10 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::System(_)
             | Command::Observe(_)
             | Command::Action(_)
+            | Command::Secret(_)
+            | Command::Ext(_)
+            | Command::Crypto(_)
+            | Command::Compliance(_)
             | Command::Qa(_)
     )
 }
@@ -5866,6 +5901,13 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "secret.ref.list"
+            | "secret.ref.inspect"
+            | "secret.ref.drift"
+            | "ext.verify"
+            | "crypto.cbom"
+            | "compliance.check"
+            | "compliance.verify_pack"
             | "verify.lane.capabilities"
             | "verify.lane.run"
             | "verify.lane.inspect"
@@ -5995,6 +6037,13 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "secret.ref.list"
+            | "secret.ref.inspect"
+            | "secret.ref.drift"
+            | "ext.verify"
+            | "crypto.cbom"
+            | "compliance.check"
+            | "compliance.verify_pack"
             | "verify.lane.capabilities"
             | "verify.lane.run"
             | "verify.lane.inspect"
@@ -6078,7 +6127,11 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Mcp(_)
         | Command::A2a(_)
         | Command::Observe(_)
-        | Command::Action(_) => false,
+        | Command::Action(_)
+        | Command::Secret(_)
+        | Command::Ext(_)
+        | Command::Crypto(_)
+        | Command::Compliance(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -12333,6 +12386,13 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "action.matrix"
             | "action.status"
             | "action.audit"
+            | "secret.ref.list"
+            | "secret.ref.inspect"
+            | "secret.ref.drift"
+            | "ext.verify"
+            | "crypto.cbom"
+            | "compliance.check"
+            | "compliance.verify_pack"
             | "verify.lane.capabilities"
             | "verify.lane.run"
             | "verify.lane.inspect"
@@ -15927,6 +15987,374 @@ fn resolve_active_agent_session_token(
         return Ok(Some(rec.token));
     }
     Ok(None)
+}
+
+fn run_secret_command(cli: SecretCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        SecretCommand::Ref(ref_cli) => match ref_cli.command {
+            SecretRefCommand::List { registry, format } => {
+                let raw = fs::read_to_string(&registry).map_err(error::DecapodError::IoError)?;
+                let reg = core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "schema": core::secret_registry::SECRET_REF_SCHEMA,
+                            "count": reg.refs.len(),
+                            "refs": reg.list(),
+                        }))
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!("Secret references ({}):", reg.refs.len());
+                    for sref in reg.list() {
+                        println!(
+                            "- {} [{} | {} | {}]",
+                            sref.secret_ref_id,
+                            sref.provider_kind.as_str(),
+                            sref.environment,
+                            sref.owning_component
+                        );
+                    }
+                }
+                Ok(())
+            }
+            SecretRefCommand::Inspect {
+                registry,
+                id,
+                format,
+            } => {
+                let raw = fs::read_to_string(&registry).map_err(error::DecapodError::IoError)?;
+                let reg = core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                let item = reg.inspect(&id).ok_or_else(|| {
+                    error::DecapodError::NotFound(format!("SECRET_REF_NOT_FOUND: `{id}`"))
+                })?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(item)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!(
+                        "SecretRef: {}\nProvider: {}\nLocator: {}\nEnvironment: {}\nComponent: {}\nKeys: {}",
+                        item.secret_ref_id,
+                        item.provider_kind.as_str(),
+                        item.locator_uri,
+                        item.environment,
+                        item.owning_component,
+                        item.expected_key_names.join(", ")
+                    );
+                }
+                Ok(())
+            }
+            SecretRefCommand::Drift {
+                registry,
+                observations,
+                referenced,
+                format,
+            } => {
+                let raw = fs::read_to_string(&registry).map_err(error::DecapodError::IoError)?;
+                let reg = core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                let obs: Vec<core::secret_registry::TargetSecretObservation> = match observations {
+                    Some(path) => {
+                        let obs_raw =
+                            fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                        serde_json::from_str(&obs_raw)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    }
+                    None => Vec::new(),
+                };
+                let now = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0);
+                let ref_set: std::collections::BTreeSet<String> = referenced.into_iter().collect();
+                let report =
+                    core::secret_registry::classify_secret_drift(&reg, &ref_set, &obs, now)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+                if format == "json" {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&report)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                } else {
+                    println!(
+                        "Secret Drift Report (clean={}, findings={}, auth_unavailable={}):",
+                        report.clean,
+                        report.findings.len(),
+                        report.auth_unavailable_count
+                    );
+                    for f in &report.findings {
+                        println!("- [{}] {:?}: {}", f.secret_ref_id, f.drift_class, f.detail);
+                    }
+                }
+                Ok(())
+            }
+        },
+    }
+}
+
+fn run_ext_command(cli: ExtCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        ExtCommand::Verify {
+            manifest,
+            artifact,
+            format,
+        } => {
+            let raw = fs::read_to_string(&manifest).map_err(error::DecapodError::IoError)?;
+            let parsed: core::extension_sdk::ExtensionManifest = serde_json::from_str(&raw)
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("EXT_MANIFEST_PARSE_ERROR: {e}"))
+                })?;
+            let artifact_bytes = match artifact {
+                Some(p) => Some(fs::read(&p).map_err(error::DecapodError::IoError)?),
+                None => None,
+            };
+            let report =
+                core::extension_sdk::verify_extension_manifest(&parsed, artifact_bytes.as_deref());
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Extension Verify: {}@{} (passed={}, grants_readiness={})",
+                    report.extension_id, report.version, report.passed, report.grants_readiness
+                );
+                for c in &report.checks {
+                    println!(
+                        "- [{}] {}: {}",
+                        if c.passed { "PASS" } else { "FAIL" },
+                        c.check_id,
+                        c.detail
+                    );
+                }
+            }
+            if !report.passed {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "EXT_VERIFY_FAILED: extension `{}` failed adversarial conformance checks",
+                    report.extension_id
+                )));
+            }
+            Ok(())
+        }
+        ExtCommand::Providers { format } => {
+            let catalog = core::infra_taxonomy::reference_infra_provider_catalog();
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&serde_json::json!({
+                        "schema": core::infra_taxonomy::INFRA_GRAPH_SCHEMA,
+                        "providers": catalog,
+                    }))
+                    .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                for p in &catalog {
+                    println!(
+                        "- [Tier {}] {} ({}) mode={} grants_readiness={}",
+                        p.tier,
+                        p.provider_id,
+                        p.display_name,
+                        p.default_execution_mode,
+                        p.grants_readiness
+                    );
+                }
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_crypto_command(cli: CryptoCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        CryptoCommand::Cbom {
+            path,
+            max_files,
+            format,
+        } => {
+            let target = match path {
+                Some(p) => p,
+                None => std::env::current_dir()?,
+            };
+            let report = core::crypto_agility::scan_repository_cbom(&target, max_files, None)
+                .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "CBOM ({}): scanned={} assets={} weak={} classical={} hybrid={} pq={} readiness={:?}",
+                    report.root_label,
+                    report.summary.files_scanned,
+                    report.summary.total_assets,
+                    report.summary.weak_deprecated_count,
+                    report.summary.classical_count,
+                    report.summary.hybrid_post_quantum_count,
+                    report.summary.post_quantum_count,
+                    report.summary.pqc_migration_readiness
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn parse_commit_anchor_for_cli(
+    repo_id: String,
+    commit_sha: Option<String>,
+) -> Result<core::crypto_agility::DualGitCommitAnchor, error::DecapodError> {
+    let sha = commit_sha.unwrap_or_else(|| "a".repeat(40));
+    let alg = if sha.len() == 64 {
+        core::crypto_agility::GitHashAlgorithm::Sha256
+    } else {
+        core::crypto_agility::GitHashAlgorithm::Sha1
+    };
+    core::crypto_agility::DualGitCommitAnchor::from_commit(repo_id, &sha, alg, None, None)
+        .map_err(error::DecapodError::ValidationError)
+}
+
+fn run_compliance_command(cli: ComplianceCli) -> Result<(), error::DecapodError> {
+    match cli.command {
+        ComplianceCommand::Check {
+            framework,
+            evidence,
+            repo_id,
+            commit_sha,
+            format,
+        } => {
+            let anchor = parse_commit_anchor_for_cli(repo_id, commit_sha)?;
+            let ev_items: Vec<core::compliance_pack::ComplianceEvidenceItem> = match evidence {
+                Some(path) => {
+                    let raw = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                    serde_json::from_str(&raw)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                }
+                None => Vec::new(),
+            };
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let pack = core::compliance_pack::compile_compliance_pack(
+                &framework,
+                anchor,
+                core::crypto_agility::CryptoAgilityDescriptor::hybrid_ed25519_mldsa65_sha3_256(),
+                ev_items,
+                now,
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&pack)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Compliance Check [{}] root={} satisfied={} partial={} unsatisfied={} unobserved={} n/a={}",
+                    pack.framework_id,
+                    pack.merkle_root_hex,
+                    pack.summary.satisfied,
+                    pack.summary.partial,
+                    pack.summary.unsatisfied,
+                    pack.summary.unobserved,
+                    pack.summary.not_applicable
+                );
+                for c in &pack.controls {
+                    println!(
+                        "- {} {:?} ({:?}): {}",
+                        c.control_id, c.verdict, c.detailed_state, c.rationale
+                    );
+                }
+            }
+            Ok(())
+        }
+        ComplianceCommand::CompilePack {
+            framework,
+            evidence,
+            repo_id,
+            commit_sha,
+            hash_alg,
+            output,
+        } => {
+            let anchor = parse_commit_anchor_for_cli(repo_id, commit_sha)?;
+            let ev_items: Vec<core::compliance_pack::ComplianceEvidenceItem> = match evidence {
+                Some(path) => {
+                    let raw = fs::read_to_string(&path).map_err(error::DecapodError::IoError)?;
+                    serde_json::from_str(&raw)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                }
+                None => Vec::new(),
+            };
+            let alg = match hash_alg.as_str() {
+                "sha256" => core::crypto_agility::HashAlgorithm::Sha256,
+                _ => core::crypto_agility::HashAlgorithm::Sha3_256,
+            };
+            let descriptor = core::crypto_agility::CryptoAgilityDescriptor::new(
+                core::crypto_agility::SignatureAlgorithm::HybridEd25519MlDsa65,
+                alg,
+                core::crypto_agility::KemAlgorithm::HybridX25519MlKem768,
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let pack = core::compliance_pack::compile_compliance_pack(
+                &framework, anchor, descriptor, ev_items, now,
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            let rendered = serde_json::to_string_pretty(&pack)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+            if let Some(out_path) = output {
+                fs::write(&out_path, &rendered).map_err(error::DecapodError::IoError)?;
+            }
+            println!("{rendered}");
+            Ok(())
+        }
+        ComplianceCommand::VerifyPack { pack, format } => {
+            let raw = fs::read_to_string(&pack).map_err(error::DecapodError::IoError)?;
+            let parsed: core::compliance_pack::CompliancePack = serde_json::from_str(&raw)
+                .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+            let result = core::compliance_pack::verify_compliance_pack_offline(&parsed, None, None);
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Compliance Pack Offline Verify: valid={} merkle_root_verified={} proofs={} honesty={}",
+                    result.valid,
+                    result.merkle_root_verified,
+                    result.proofs_verified_count,
+                    result.verdict_honesty_verified
+                );
+                for err in &result.errors {
+                    println!("- ERROR: {err}");
+                }
+            }
+            if !result.valid {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "COMPLIANCE_PACK_VERIFY_FAILED: {}",
+                    result.errors.join("; ")
+                )));
+            }
+            Ok(())
+        }
+    }
 }
 
 fn run_action_command(cli: ActionCli) -> Result<(), error::DecapodError> {
@@ -20747,6 +21175,219 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_secret_ref_list(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::SecretRefListParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid secret.ref.list params: {e}"))
+            })?;
+        let raw =
+            fs::read_to_string(&params.registry_path).map_err(error::DecapodError::IoError)?;
+        let registry = crate::core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let payload = serde_json::json!({
+            "schema": crate::core::secret_registry::SECRET_REF_SCHEMA,
+            "count": registry.refs.len(),
+            "refs": registry.list(),
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_secret_ref_inspect(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::SecretRefInspectParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid secret.ref.inspect params: {e}"
+                ))
+            })?;
+        let raw =
+            fs::read_to_string(&params.registry_path).map_err(error::DecapodError::IoError)?;
+        let registry = crate::core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let item = registry.inspect(&params.secret_ref_id).ok_or_else(|| {
+            error::DecapodError::NotFound(format!(
+                "SECRET_REF_NOT_FOUND: `{}`",
+                params.secret_ref_id
+            ))
+        })?;
+        let payload = serde_json::to_value(item)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_secret_ref_drift(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::SecretRefDriftParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid secret.ref.drift params: {e}"
+                ))
+            })?;
+        let raw =
+            fs::read_to_string(&params.registry_path).map_err(error::DecapodError::IoError)?;
+        let registry = crate::core::secret_registry::SecretRefRegistry::from_json_str(&raw)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let now = params.now_epoch.unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0)
+        });
+        let referenced: std::collections::BTreeSet<String> =
+            params.referenced_ids.into_iter().collect();
+        let report = crate::core::secret_registry::classify_secret_drift(
+            &registry,
+            &referenced,
+            &params.observations,
+            now,
+        )
+        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_ext_verify(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ExtVerifyParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid ext.verify params: {e}"))
+            })?;
+        let report = crate::core::extension_sdk::verify_extension_manifest(&params.manifest, None);
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_crypto_cbom(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::CryptoCbomParams = if ctx.request.params.is_null() {
+            crate::core::rpc::CryptoCbomParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid crypto.cbom params: {e}"))
+            })?
+        };
+        let target = params
+            .path
+            .as_deref()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| ctx.project_root.to_path_buf());
+        let report =
+            crate::core::crypto_agility::scan_repository_cbom(&target, params.max_files, None)
+                .map_err(error::DecapodError::ValidationError)?;
+        let payload = serde_json::to_value(&report)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_compliance_check(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ComplianceCheckParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid compliance.check params: {e}"
+                ))
+            })?;
+        let now = params.compiled_at_epoch.unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0)
+        });
+        let pack = crate::core::compliance_pack::compile_compliance_pack(
+            &params.framework_id,
+            params.revision_anchor,
+            crate::core::crypto_agility::CryptoAgilityDescriptor::hybrid_ed25519_mldsa65_sha3_256(),
+            params.evidence,
+            now,
+        )
+        .map_err(error::DecapodError::ValidationError)?;
+        let payload = serde_json::to_value(&pack)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_compliance_verify_pack(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ComplianceVerifyPackParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid compliance.verify_pack params: {e}"
+                ))
+            })?;
+        let verdict =
+            crate::core::compliance_pack::verify_compliance_pack_offline(&params.pack, None, None);
+        let payload = serde_json::to_value(&verdict)
+            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_verify_lane_capabilities(
         ctx: &RpcCtx,
     ) -> Result<RpcResponse, error::DecapodError> {
@@ -23602,6 +24243,13 @@ fn dispatch_rpc_request_internal(
         "action.matrix" => rpc_handlers::handle_action_matrix(&rpc_ctx),
         "action.status" => rpc_handlers::handle_action_status(&rpc_ctx),
         "action.audit" => rpc_handlers::handle_action_audit(&rpc_ctx),
+        "secret.ref.list" => rpc_handlers::handle_secret_ref_list(&rpc_ctx),
+        "secret.ref.inspect" => rpc_handlers::handle_secret_ref_inspect(&rpc_ctx),
+        "secret.ref.drift" => rpc_handlers::handle_secret_ref_drift(&rpc_ctx),
+        "ext.verify" => rpc_handlers::handle_ext_verify(&rpc_ctx),
+        "crypto.cbom" => rpc_handlers::handle_crypto_cbom(&rpc_ctx),
+        "compliance.check" => rpc_handlers::handle_compliance_check(&rpc_ctx),
+        "compliance.verify_pack" => rpc_handlers::handle_compliance_verify_pack(&rpc_ctx),
         "verify.lane.capabilities" => rpc_handlers::handle_verify_lane_capabilities(&rpc_ctx),
         "verify.lane.run" => rpc_handlers::handle_verify_lane_run(&rpc_ctx),
         "verify.lane.inspect" => rpc_handlers::handle_verify_lane_inspect(&rpc_ctx),

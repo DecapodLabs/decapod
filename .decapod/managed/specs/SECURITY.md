@@ -1,3 +1,16 @@
+## Zero-Plaintext Secret Custody, Extension Confinement, and Post-Quantum Compliance Integrity Boundaries (#2449, #2450, #2454)
+
+- **Non-negotiable zero-plaintext & canary-leak boundaries (`src/decapod/core/secret_registry.rs`, `src/decapod/core/action_admission.rs`, `src/decapod/core/confinement_assurance.rs`)**:
+  - `SecretRefRegistry::from_json_str`, `SecretRef::validate`, `InfraNode::validate`, `ComplianceEvidenceItem::validate`, and `admit_action` enforce `INV-ZERO-PLAINTEXT-SECRETS` fail-closed: raw secret fields (`value`, `password`, `private_key`, `dsn`, `api_key`, `jwt`, etc.), PEM private keys, credential-bearing DSNs, JWTs, and static token prefixes are rejected before storage or admission (`INV_ZERO_PLAINTEXT_SECRETS_VIOLATION` / `AdmissionCauseCode::SecretCollectionRefused`).
+  - `LeaseRequest::validate_against` refuses `ObservedSandboxLevel::Unconfined` and `PosixRlimitsOnly`, restricts `OciTmpfs0400` (`/run/decapod-secrets/*`, mode `0400`) to `ObservedSandboxLevel::OsContainer`, enforces TTL and least-privilege scope ceilings, binds `"credential_material"` flow taint, and guarantees volatile zeroization + RAII auto-revocation via `ActiveSecretLease`. Any raw, hex, or Base64 canary match in child output or workspace diffs emits `ConfinementDenialCode::SecretCanaryLeakedInOutput` / `SecretCanaryLeakedInWorkspace` and triggers immediate emergency lease revocation.
+- **Extension non-authority, default-deny egress, and Enforced delivery gates (`src/decapod/core/extension_sdk.rs`, `src/decapod/core/infra_taxonomy.rs`)**:
+  - Extensions unconditionally carry `grants_readiness: false`; any manifest declaring `grants_readiness: true` fails `verify_extension_manifest` (`EXT_GRANTS_READINESS_FORBIDDEN`). Both carriers enforce strict confinement (`wasm32-wasip2` denies raw sockets/FS/env and bounds fuel/memory; `decapod.plugin.rpc.v1` enforces scrubbed env, OS/container sandbox, read-only method allowlist, and wall/payload caps).
+  - `ExtensionEgressPolicy` enforces `default_deny: true`, `allow_redirects: false`, and HTTPS-only canonical FQDNs, rejecting HTTP, IP literals, IPv6 brackets, non-443 ports, loopback (`127.0.0.1`, `[::1]`, `localhost`), RFC1918, cloud IMDS/metadata (`169.254.169.254`, `fd00:ec2::254`, `metadata.google.internal`), userinfo, fragments, and redirect targets.
+  - Governed delivery action classes (`DeliveryRollback`, `FeatureFlagKillSwitch`, `SecretRotationTrigger`, `ReleaseTrainPromote`) fail closed unless `EnforcementMode::Enforced` is active and backed by a commit-anchored `publication_ready = true` `CommitValidationProofReceipt` and matching non-expired `DeliveryApprovalRef`; reconciliation requires an independent `ObservationCoverage::Observed` readback receipt.
+- **Post-Quantum agility honesty & anti-fabrication compliance verification (`src/decapod/core/crypto_agility.rs`, `src/decapod/core/compliance_pack.rs`)**:
+  - `CryptoAgilityDescriptor` rejects `Sha1LegacyGitOnly` for custody digests and Merkle trees while preserving dual-hash Git commit anchoring (`sha1` 40-hex and `sha256` 64-hex, rejecting all-zero or non-lowercase OIDs). `HybridCustodyEnvelope::verify` never claims cryptographic PQ verification without an explicit `PqSignatureBackend` (truthfully distinguishing `FullHybridCryptoVerified` from `ClassicalVerifiedPqStructurallyBound`).
+  - `verify_compliance_pack_offline` independently recomputes every domain-separated Merkle leaf and inclusion proof and rejects fabricated `Satisfied` verdicts lacking matched fresh, passing, independently observed evidence (`COMPLIANCE_VERDICT_FABRICATION_DETECTED`), while `scan_repository_cbom` guarantees zero repository mutations and skips symlinks and secret-sensitive files.
+
 ## Deterministic Verification Lane Anti-Self-Authorization, Provider Fail-Closed & Non-Conflation Boundaries (#2380, #2381, #2382)
 
 - **Fail-closed anti-self-authorization (`src/decapod/core/deterministic_verification.rs::evaluate_verification_run`, `run_verification_obligation_with_provider`)**:
@@ -1872,8 +1885,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (323 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,16 @@
+## Secret Reference, Extension Verification, PQC CBOM, and Merkle Compliance CLI/RPC Contracts (#2449, #2450, #2454)
+
+- **CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/docs_cli.rs`, `docs/agent/command-contracts.md`)**:
+  - `decapod secret ref list --registry <PATH> [--format json|text]` / `inspect --registry <PATH> --id <ID>` / `drift --registry <PATH> [--observations <PATH>] [--referenced <ID>...]`: Strictly read-only, sessionless metadata operations enforcing `INV-ZERO-PLAINTEXT-SECRETS` and returning `decapod.secret.ref.v1` or `decapod.secret.drift.v1` JSON.
+  - `decapod ext verify --manifest <PATH> [--artifact <PATH>] [--format json|text]` / `decapod ext providers [--format json|text]`: Executes the adversarial conformance harness (`decapod.ext-verify-report.v1`, nonzero exit on any failed check) and exposes the open Tier-1/Tier-2 read-only reference provider catalog (`grants_readiness: false`).
+  - `decapod crypto cbom [--path <DIR>] [--max-files <N>] [--format json|text]`: Deterministic zero-write repository CBOM scan emitting `decapod.cbom.v1`.
+  - `decapod compliance check --framework <ID> [--evidence <PATH>] [--repo-id <ID>] [--commit-sha <SHA>]` / `compile-pack --framework <ID> [--hash-alg sha256|sha3_256] [--output <PATH>]` / `verify-pack --pack <PATH>`: Evaluates declarative framework controls (`soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, `eu_ai_act.v1`), compiles Merkle-rooted `decapod.compliance_pack.v1` bundles, and verifies them completely offline (exiting nonzero on tampering or verdict fabrication).
+- **RPC & capability discovery (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers 7 strictly read-only, sessionless operations (`secret.ref.list`, `secret.ref.inspect`, `secret.ref.drift`, `ext.verify`, `crypto.cbom`, `compliance.check`, `compliance.verify_pack`) in `interop::OP_META` / `RPC_OPS`, `rpc::static_capabilities()`, `rpc::is_read_only_rpc_op()`, `lib.rs` session/worktree/cloud allowlists, and `docs/agent/command-contracts.md`, preserving zero `interop.drift.check` drift.
+- **Additive envelope contracts (`src/decapod/core/action_admission.rs`, `src/decapod/core/confinement_assurance.rs`, `src/decapod/core/org_overlay.rs`, `src/decapod/core/proof_carrier.rs`, `src/decapod/core/cloud_dpop.rs`)**:
+  - Extends `ActionClass` with `DeliveryRollback`, `FeatureFlagKillSwitch`, `SecretRotationTrigger`, and `ReleaseTrainPromote`; extends `ActionAdmissionRequest` with optional `secret_ref_ids: Vec<String>` and `ActionEffectReceipt` with optional metadata-only `lease_receipts` and `crypto_agility`; extends `ConfinementDenialCode` with `SecretCanaryLeakedInOutput` and `SecretCanaryLeakedInWorkspace`; and adds optional `crypto_agility: Option<CryptoAgilityDescriptor>` onto `OrganizationOverlayBundle` and `CarrierProofEnvelope` plus `PublicEd25519Jwk::crypto_agility_descriptor()`.
+- **Verification suite (`tests/horizon1_wave3_secrets_ext_pqc.rs`)**: Exercises plaintext rejection (DSNs, PEMs, JWTs, static tokens, raw `value` keys), unconfined lease denial, OCI tmpfs `0400` lease + hex/UTF-8 canary redaction + emergency/RAII revocation, all 7 secret drift classes, `decapod.infra.graph.v1` fixtures & partial-coverage drift, `decapod.delivery.action.v1` enforcement, `grants_readiness: true` and SSRF/IMDS/redirect refusal, NIST FIPS 202 SHA3-256 KAT vectors, hybrid Ed25519+ML-DSA-65 / SLH-DSA / ML-KEM-768 custody round-trips, zero-write CBOM scans, offline Merkle compliance tamper/fabrication detection across all 5 frameworks, and real compiled CLI end-to-end execution.
+
 ## Bounded MCP tool schemas (#2033)
 
 `mcp serve --tool-list-bytes` caps successful `tools/list` JSON-RPC payloads.
@@ -3395,8 +3408,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (323 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

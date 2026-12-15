@@ -701,6 +701,48 @@ rpc_catalog![
         description: "Evaluate the four-question Intent, Custody, Trajectory, and Proof composite invariant against current repository state (#2047, #2145)",
     },
     OpMeta {
+        op: "secret.ref.list",
+        read_only: true,
+        session_required: false,
+        description: "List validated zero-plaintext decapod.secret.ref.v1 references from a registry file (#2449)",
+    },
+    OpMeta {
+        op: "secret.ref.inspect",
+        read_only: true,
+        session_required: false,
+        description: "Inspect metadata of one validated zero-plaintext secret reference without exposing secret bytes (#2449)",
+    },
+    OpMeta {
+        op: "secret.ref.drift",
+        read_only: true,
+        session_required: false,
+        description: "Classify deterministic static-vs-target secret drift across all 7 drift classes (#2449)",
+    },
+    OpMeta {
+        op: "ext.verify",
+        read_only: true,
+        session_required: false,
+        description: "Run the adversarial Universal Extension SDK verifier against a decapod.extension-manifest.v1 manifest (#2450)",
+    },
+    OpMeta {
+        op: "crypto.cbom",
+        read_only: true,
+        session_required: false,
+        description: "Run a zero-write deterministic repository Cryptographic Bill of Materials (decapod.cbom.v1) scan (#2454)",
+    },
+    OpMeta {
+        op: "compliance.check",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate declarative compliance controls and compile an honest 5-state Merkle pack (#2454)",
+    },
+    OpMeta {
+        op: "compliance.verify_pack",
+        read_only: true,
+        session_required: false,
+        description: "Verify a decapod.compliance_pack.v1 Merkle root, inclusion proofs, and verdict honesty offline (#2454)",
+    },
+    OpMeta {
         op: "cloud.orgs",
         read_only: true,
         session_required: false,

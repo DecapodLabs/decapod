@@ -1,3 +1,11 @@
+## Zero-Plaintext Secret Custody, Provider-Neutral Infrastructure Extensions, and Post-Quantum Compliance Packs (#2449, #2450, #2454)
+
+Establishes Decapod's open-source security, infrastructure-extension, and post-quantum compliance custody contracts without locking the kernel to any cloud vendor, legacy secret vault, or unverified self-attested readiness claim:
+
+- **Zero-plaintext secret reference registry and ephemeral confined leases (`src/decapod/core/secret_registry.rs`, `#2449`)**: Enforces `INV-ZERO-PLAINTEXT-SECRETS` across `decapod.secret.ref.v1` metadata registries so repositories carry only opaque locators, component/IaC/workload bindings, rotation/expiry rules, and least-privilege lease policies while rejecting embedded credentials, DSNs, PEM private keys, JWTs, static tokens, and raw `value` fields fail-closed. Confined `ActionClass::CredentialAccess` leases require OS container or Seatbelt/Seccomp isolation, tag `"credential_material"` flow taint, deliver bytes strictly via `oci_tmpfs0400` (`/run/decapod-secrets/*`, mode `0400`) or private inherited FDs with volatile zeroization and RAII auto-revocation, and run `CanaryRedactor` over stdout/stderr and workspace diffs to emit `ConfinementDenialCode::SecretCanaryLeakedInOutput` / `SecretCanaryLeakedInWorkspace` plus immediate emergency revocation on match.
+- **Provider-neutral infrastructure taxonomy, Universal Extension SDK, and governed delivery actions (`src/decapod/core/infra_taxonomy.rs`, `src/decapod/core/extension_sdk.rs`, `#2450`)**: Defines `decapod.infra.graph.v1` (8 canonical zero-secret primitives across compute, datastore, queue, edge/CDN, network, identity, secret-store, observability, and CI/CD anchored to dual-hash Git revisions), `decapod.infra.delta.v1`, `decapod.delivery-state.v1`, `decapod.release-train.v1`, and `decapod.delivery.action.v1` requiring `EnforcementMode::Enforced`, commit-anchored `decapod validate` proof, explicit approval, and independent post-action readback for `DeliveryRollback`, `FeatureFlagKillSwitch`, `SecretRotationTrigger`, and `ReleaseTrainPromote`. Ships `decapod.extension-manifest.v1`, `decapod.plugin.rpc.v1`, `wasm32-wasip2` and scrubbed stdio carrier contracts, default-deny HTTPS egress, unconditional `grants_readiness: false`, open Tier-1/Tier-2 read-only reference fixtures, and the `decapod ext verify` adversarial conformance harness.
+- **Post-Quantum crypto-agility, zero-write CBOM, and offline Merkle compliance packs (`src/decapod/core/crypto_agility.rs`, `src/decapod/core/compliance_pack.rs`, `#2454`)**: Adds explicit `(sig_alg, hash_alg, kem_alg)` `decapod.crypto-agility.v1` descriptors across receipts, `org_overlay.rs`, `proof_carrier.rs`, `cloud_dpop.rs`, and extension manifests, native dual-hash Git commit anchors (`sha1` 40-hex and `sha256` 64-hex), pure-Rust NIST FIPS 202 `sha3_256`, hybrid classical + NIST FIPS 203/204/205 custody envelopes with an honest `PqSignatureBackend` boundary, deterministic zero-write `decapod.cbom.v1` repository posture inventory, and offline-verifiable RFC-6962-style Merkle `decapod.compliance_pack.v1` bundles across `soc2.v1`, `iso27001.v1`, `hipaa.v1`, `dora.v1`, and `eu_ai_act.v1` preserving truthful 5-state control verdicts (`satisfied | partial | unsatisfied | unobserved | not_applicable`) without fabricating satisfied controls on missing evidence.
+
 ## Bound MCP schema discovery (#2033)
 
 A host may request only the known tool schemas relevant to its current task.
@@ -1804,16 +1812,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
-- Core modules: 177 | Workflows: 10 | Integration targets: 207
+- Tracked significant codebase files: 724 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (323), `tests/` (327)
+- Core modules: 182 | Workflows: 10 | Integration targets: 208
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (323 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
