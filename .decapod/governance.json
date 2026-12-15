@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
+    "accepted_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -118,6 +118,11 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-merge-train-28prs": {
+        "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
+        "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1041,201 +1046,50 @@
     }
   },
   "change": {
-    "id": "change_01M9WPFPNSSAGS9D24PAGMQ8WW",
-    "base_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
+    "id": "change_01M9XGJ5AXE3ASTVEWDZ68172M",
+    "base_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-merge-train-28prs": {
-      "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
-      "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
-      "status": "open"
+    "claim:horizon1-intent-intake-2464": {
+      "statement": "decapod.intent.intake.v1 validates canonical external intent URIs across all seven schemes, enforces agent_eval prompt safety fail-closed before any Local or remote task mutation, preserves external_intent_uri via task ref across CLI/RPC/observe.timeline, and keeps decapod.intent.proof-projection.v1 strictly read-only without automatic forge writes.",
+      "falsifier": "A malformed or unsupported external URI is accepted, a prompt-injection payload creates a task before rejection, external_intent_uri is lost across todo add/show/list or observe.timeline, or build_verified_status_projection mutates state or emits verified status without a passed receipt.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/horizon1_parity_discover_intake.rs::issue_2464_intent_intake_uri_parsing_prompt_safety_and_cli_rpc_timeline",
+        "tests/interop_conformance.rs"
+      ]
+    },
+    "claim:horizon1-remote-todo-parity-2445": {
+      "statement": "Remote Dactyl todo storage round-trips ref, component, depends_on, blocks, and intent_anchor losslessly with REMOTE_TODO_SCHEMA_INCOMPATIBLE fail-closed rejection on missing columns, and remote observe.* reads use a strictly read-only bounded adapter returning BackendUnavailable or ScopeMismatch without ever falling back to local SQLite.",
+      "falsifier": "Any remote Dactyl task add/get/claim/list drops ref, component, depends_on, blocks, or intent_anchor; a missing remote column succeeds silently; or Cloud observe.* silently reads local SQLite or returns an undiagnosed empty list when offline or scope-mismatched.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_supabase_boundary.rs",
+        "tests/datastore_contract.rs::logical_schema_inventory_is_structurally_valid_and_matches_runtime_core",
+        "tests/horizon1_parity_discover_intake.rs::issue_2445_remote_todo_parity_and_missing_schema_fail_closed",
+        "tests/observability_projections.rs"
+      ]
+    },
+    "claim:horizon1-zero-config-discover-2458": {
+      "statement": "decapod discover and allowlisted read-only RPC observe.discover scan committed Git trees deterministically with zero filesystem mutation, zero network egress, explicit (repo_id, commit_sha, hash_alg, branch, tag) anchoring, key-name-only .env.example parsing, and exclusion of sensitive files.",
+      "falsifier": "Discovery creates .decapod/ or mutates any file, reads untracked working-tree files or sensitive committed files (.env, *.pem), emits any secret value, produces non-deterministic reports across identical committed trees, or diverges between CLI and observe.discover RPC.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/doc_alignment.rs::test_agent_docs_command_contracts_alignment",
+        "tests/horizon1_parity_discover_intake.rs::issue_2458_discover_committed_tree_determinism_zero_secrets_and_observe_rpc"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "train-init",
-      "summary": "Initialize consolidated merge-train governance journal for PRs #2409-#2442",
-      "input_digest": "sha256:2e29e3100f6cea371f4871f4ba952d489d5f57addaf9d718cb1b5a25f0504b2b"
-    },
-    {
-      "id": "merge-pr-2409",
-      "summary": "Consolidate PR #2409 (#2400 falsifiable doctrine)",
-      "input_digest": "sha256:cdf78996e58b17e2fac3bcdff3954fc5807d29b111d0b025f2235370890c88a3"
-    },
-    {
-      "id": "merge-pr-2410",
-      "summary": "Consolidate PR #2410 (#2046 calibrated advisory assessment)",
-      "input_digest": "sha256:cd24bdbf8b517c4114769e66c722fd19b22cf03cfd1fb4dacac4eb11e8813dea"
-    },
-    {
-      "id": "merge-pr-2417",
-      "summary": "Consolidate PR #2417 (#2045 correction conventions)",
-      "input_digest": "sha256:6ae69222ef60f700e6922612da0b235b4baa700669804c51b96cc53120fa5aab"
-    },
-    {
-      "id": "merge-pr-2419",
-      "summary": "Consolidate PR #2419 (#2136/#1400 validate cloud check)",
-      "input_digest": "sha256:efd97de893f09c327f720035d11fbc0218c9c85b37dac07a9dd27947ae0de5e9"
-    },
-    {
-      "id": "merge-pr-2420",
-      "summary": "Consolidate PR #2420 (#2401 reusable lessons)",
-      "input_digest": "sha256:e518ebeda3ccfc5b9b0d44f04ebe3b067497bdf21896447dc6b68b1c20b0a096"
-    },
-    {
-      "id": "merge-pr-2422",
-      "summary": "Consolidate PR #2422 (#2054 autonomous progress blockers)",
-      "input_digest": "sha256:386d8ea73f6fa1543d9f2f4c6c63c363604ff720f0ff255dbde7004cbb0e2129"
-    },
-    {
-      "id": "merge-pr-2424",
-      "summary": "Consolidate PR #2424 (#2382 tear composed seam)",
-      "input_digest": "sha256:a91fc3fc695c0e60b6f20f2cc1d53627cffcffcd98e114adc7f23751cab83433"
-    },
-    {
-      "id": "merge-pr-2425",
-      "summary": "Consolidate PR #2425 (#2040 bounded micrographs)",
-      "input_digest": "sha256:c31a192086e431f220a1449f14efe4f12b49690c835ba77d7de761a2834870d3"
-    },
-    {
-      "id": "merge-pr-2427",
-      "summary": "Consolidate PR #2427 (#2053 material decision accounting)",
-      "input_digest": "sha256:f1ff65899944a885a74b92c222636e6f365fba4585e94c0882785ce82f18d1b8"
-    },
-    {
-      "id": "merge-pr-2429",
-      "summary": "Consolidate PR #2429 (#2394 source provenance)",
-      "input_digest": "sha256:b755626441a4cce5a285e4b9636b4cc931f5940d1cceef80e21e4f7aefcdf338"
-    },
-    {
-      "id": "merge-pr-2435",
-      "summary": "Consolidate PR #2435 (#2130/#2121 daemonless interop)",
-      "input_digest": "sha256:c82d79430a24215ccab11957e469802300d597e08dbc28c5f8b0cddc0b66080c"
-    },
-    {
-      "id": "merge-pr-2436",
-      "summary": "Consolidate PR #2436 (#1367 cold continuation)",
-      "input_digest": "sha256:40820052ccf7874f723af12ac4811e997ce2731d96161effb19f50bcc6a54bbc"
-    },
-    {
-      "id": "merge-pr-2437",
-      "summary": "Consolidate PR #2437 (#2144 host lifecycle discovery)",
-      "input_digest": "sha256:f106242c4c8ef977b4a226cc75977cb17fbe0b2331ac7754f62b4d2b271263f6"
-    },
-    {
-      "id": "merge-pr-2438",
-      "summary": "Consolidate PR #2438 (#2214 embedding guidance)",
-      "input_digest": "sha256:faa30163e193d63b46ea92539496df3792d16efdc380a0500394cff1be05b184"
-    },
-    {
-      "id": "merge-pr-2441",
-      "summary": "Consolidate PR #2441 (#2035 worker disk volume reserve)",
-      "input_digest": "sha256:c9b3fb2ac5150121f787e01824a691c043c3f0009e2ef3380256a6f929ab1fcd"
-    },
-    {
-      "id": "merge-pr-2411",
-      "summary": "Consolidate PR #2411 (#2397 canonical darkmatter selector)",
-      "input_digest": "sha256:fb3404bc205b81ef65f42a02c24b7b4ba8524057b715a036d86c925b0bc882af"
-    },
-    {
-      "id": "merge-pr-2428",
-      "summary": "Consolidate PR #2428 (#2393 canonical darkmatter URLs merged cleanly with #2397 darkmatter selector)",
-      "input_digest": "sha256:59a86205c1d3f249697dc1f4d556b2ceb28e0ee2fcecbdf6de61ba71dea7b131"
-    },
-    {
-      "id": "merge-pr-2430",
-      "summary": "Consolidate PR #2430 (#2034 exact-head workspace GC)",
-      "input_digest": "sha256:567afaa903c81042d312c683267b78ddac1acb45d80bd3b6a025594e2c9e2175"
-    },
-    {
-      "id": "merge-pr-2439",
-      "summary": "Consolidate PR #2439 (#1989 cloud sign-in priority with Darkmatter copy)",
-      "input_digest": "sha256:9061ecec2c408e47ac0fedae27b01d5ff8b370cd122fb899b4de17752764bc87"
-    },
-    {
-      "id": "merge-pr-2440",
-      "summary": "Consolidate PR #2440 (#2168 hosted workspace retirement fence)",
-      "input_digest": "sha256:84fda73e32d0ea4927429e10c78820ba958ff68019b78e2ed86ef5e623f8dfdf"
-    },
-    {
-      "id": "merge-pr-2442",
-      "summary": "Consolidate PR #2442 (#2035 coordinated workspace admission lease)",
-      "input_digest": "sha256:174b1c96975b7df362195ff4b735ea7d15b2831a557757a89160f677e2016553"
-    },
-    {
-      "id": "merge-pr-2413",
-      "summary": "Consolidate PR #2413 (#2073 Step-1 docs_autosync controller admission)",
-      "input_digest": "sha256:9e727ab58405d56f4a2c2f886e5a9cad2ef740c2f5e57c936288f1e19b0d18fa"
-    },
-    {
-      "id": "merge-pr-2414",
-      "summary": "Consolidate PR #2414 (#2241 Step-1 rustup controller admission)",
-      "input_digest": "sha256:822618ebe86d9d8f99351ec654ff6df38cd7d7ff60cce4dde7129282194e3858"
-    },
-    {
-      "id": "merge-pr-2416",
-      "summary": "Consolidate PR #2416 (#2080 Step-1 constitution-sync controller admission)",
-      "input_digest": "sha256:830ada446c301725f5a568df63b9638c58c7a6769195335ce9f1fd5b4b2a66d1"
-    },
-    {
-      "id": "merge-pr-2431",
-      "summary": "Consolidate PR #2431 (#2314 Step-1 Bash 3.2 source-ci-profile controller admission)",
-      "input_digest": "sha256:8e90a81df39da015caaccc46e5e8262c3aa556e7db8df88fa87a2a67d1726e61"
-    },
-    {
-      "id": "merge-pr-2432",
-      "summary": "Consolidate PR #2432 (#2064/#2071 Step-1 attempt-scoped CI controller admission)",
-      "input_digest": "sha256:09589218f405e00d9f3410becfe9eaabb4619ffa73fb0133c07929c4af67535d"
-    },
-    {
-      "id": "merge-pr-2433",
-      "summary": "Consolidate PR #2433 (#2258 Step-1 native amd64/arm64 release-images controller admission)",
-      "input_digest": "sha256:7e3cb8ba892a4c5e9ca7599e6c7365e1ecc7cb0005bd2b5d0f35099269e33ae0"
-    },
-    {
-      "id": "merge-pr-2434",
-      "summary": "Consolidate PR #2434 (#2159 GNU Linux GLIBC_2.36 floor and Step-1 release controller admission)",
-      "input_digest": "sha256:b9498b84153e345c3649ba034b045365553988d151eefb0fc108de3d8c9a3f32"
-    },
-    {
-      "id": "train-specs-consolidate",
-      "summary": "Consolidate authored living-spec prose from all 28 PRs outside generated boundaries",
-      "input_digest": "sha256:6bb5c9567ac9bf46f3969678b05c55e3eaa464f19a276d20594d5a6d9c946767"
-    },
-    {
-      "id": "train-specs-refresh",
-      "summary": "Refresh managed living-spec projections for consolidated 28-PR merge train",
-      "input_digest": "sha256:e57fc1ab420ebc395412bb485116aec4cd5d5a10bdf7b1a099b7b2375e57c6a0"
-    },
-    {
-      "id": "train-spec-reviews",
-      "summary": "Bind canonical spec reviews for consolidated 28-PR merge train",
-      "input_digest": "sha256:a02e67f86c46042288bd16ea0602e8cd2d490ccc66adc0f1d48a6ce3db2a4d4a"
-    },
-    {
-      "id": "train-docs-build-config-schema",
-      "summary": "Sync docs/agent/config-schema.md via source-built decapod docs build for consolidated 28-PR train",
-      "input_digest": "sha256:a6ac2daff850f974c2c6079d8a0dfafa371cd5469fbca9f80751d4d38dfe2806"
-    },
-    {
-      "id": "train-darkmatter-review-wrap",
-      "summary": "Remove redundant Darkmatter phrasing in setup_review_rows so 80/88-col PTY preserves unbroken line",
-      "input_digest": "sha256:a4ecec74dd9cc5ff25d232db425b4b434ab72fcbd7ef58e8c631dc22cb642c9c"
-    },
-    {
-      "id": "train-specs-refresh-2",
-      "summary": "Refresh managed living-spec projections after docs/onboarding sync",
-      "input_digest": "sha256:055366d14ff3d95c1d85aad263eabbe13b4e7ce97b920b52eb97c15f745a0a9b"
-    },
-    {
-      "id": "train-spec-reviews-2",
-      "summary": "Re-bind canonical spec reviews after docs and onboarding sync",
-      "input_digest": "sha256:0104d167e9ce8ce0e82c4586385f99337e349149b892b82a2ecee96f19496e97"
+      "id": "horizon1-wave1-2445-2458-2464",
+      "summary": "Implement Horizon-1 foundations: remote todo parity & read-only remote observe.* bridge (#2445), zero-config committed-tree repo discovery (#2458), and prompt-safe external intent intake (#2464)",
+      "input_digest": "sha256:4ea924de56b4f0a01b4f18cadc33b27e1211c5dfd53f5f086e15906dc4836ed6"
     }
   ],
   "intents": {
-    "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW": {
+    "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1245,14 +1099,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+      "id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
-      "refined_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "raw_intent": "Horizon-1 Wave 1: remote todo parity and observe bridge (#2445), zero-config repo discovery (#2458), and intent intake contract (#2464)",
+      "refined_intent": "Horizon-1 Wave 1: remote todo parity and observe bridge (#2445), zero-config repo discovery (#2458), and intent intake contract (#2464)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1261,103 +1115,240 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "src/decapod/plugins/eval.rs",
+          "src/decapod/core/workspace.rs"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "intent": "Implement public Horizon-1 foundations in one cohesive PR: lossless remote todo metadata parity and strictly read-only remote observe.* bridge without SQLite fallback (#2445), zero-config read-only committed-tree repository discovery via CLI and observe.discover (#2458), and fail-closed prompt-safe external intent intake decapod.intent.intake.v1 bound to task ref (#2464).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "cargo test --all-features --test horizon1_parity_discover_intake",
+        "cargo test --all-features --test datastore_contract --test observability_projections --test doc_alignment --test interop_conformance --test contract_conformance",
+        "CLIPPY_CONF_DIR=.config cargo clippy --all-targets --all-features -- -D warnings"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
+          "reason": "Documented Horizon-1 remote todo parity, read-only remote observe.* bridge, zero-config committed-tree discovery, and intent intake architecture (#2445, #2458, #2464).",
+          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
+          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "spec_material_hash": "ab027dc9999ac9f4eeed8fffc1eb1de0a5bc4400dc28317b891574bde550473d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
+          "reason": "Documented new CLI (decapod discover, todo --external-intent-uri), RPC (observe.discover, intent.intake), HTTP (GET /observe/v1/discover), and remote readback seam contracts (#2445, #2458, #2464).",
+          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
+          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "spec_material_hash": "2e59acf70b5d50410a74f785a8c645d8bcee935363213d58b0e41b8f41a03c26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "6203f7666ee4fd7d10ba758696e3d75acfdba314a48684273b9f00761ade04fd"
+          "reason": "Documented remote readback diagnostics, bounded discovery budgets, and intent intake sync_policy operational boundaries (#2445, #2458, #2464).",
+          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
+          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "spec_material_hash": "7504fba5cc87dd1cfc3f68b6b23f990eb65441f397fea585b219998252b22722"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md relative to origin/master (a6bb6d397); only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+          "reason": "Documented zero-SQLite Cloud observation fencing, zero-secret/zero-egress discovery exclusions, fail-closed prompt-safety intake gate, and source_provenance digest fix (#2445, #2458, #2464).",
+          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
+          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "spec_material_hash": "f7c30ce43c97c1026e6775bc83d2c46702e0fc990704174e0a36070dc4ee07a6"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "title": "Horizon-1 Wave 1: remote todo parity and observe bridge (#2445), zero-config repo discovery (#2458), and intent intake contract (#2464)",
       "todo_ids": [
-        "code_01m9wp98tk1fbqkj"
+        "code_01m9xgaj8knbwkbs"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797335145Z"
+      "updated_at": "1797370285Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cd4154857315bcf01ddff170c8030cb0a1c0d32f42bc47c33bf1486de4f4948d",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:07396b9146f33fb4c094181c98f40783bd3cea12c7a0ce871e9bf53887aedf90",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_supabase_boundary",
+          "status": "passed"
+        },
+        {
+          "name": "core_todo_and_dactyl_unit_tests",
+          "status": "passed"
+        },
+        {
+          "name": "datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "horizon1_parity_discover_intake",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "observability_projections",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+            "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+            "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA": {
+            "evidence_only": true,
+            "id": "branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA",
+            "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
+            "steps": [
+              {
+                "action": "verification",
+                "command": "cargo fmt --all -- --check",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/dactyl_todo.rs",
+                  "src/decapod/core/storage.rs",
+                  "src/decapod/core/cloud_parity_matrix.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/dactyl_todo.rs",
+                  "src/decapod/core/storage.rs",
+                  "src/decapod/core/cloud_parity_matrix.rs",
+                  "src/decapod/core/observability_projections/snapshot.rs",
+                  "src/decapod/core/observability_projections/source_provenance.rs",
+                  "src/decapod/core/discover.rs",
+                  "src/decapod/core/intent_intake.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/lib.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "docs/agent/command-contracts.md",
+                  "tests/horizon1_parity_discover_intake.rs",
+                  "All targeted local tests (horizon1_parity_discover_intake 3/3, datastore_contract 6/6, observability_projections 20/20, doc_alignment 5/5, interop_conformance 13/13, contract_conformance 12/12, constitution_claims 4/4, spec_conformance 15/15, substrate_integrity 9/9, agent_rpc_suite 7/7, rpc_golden_vectors 6/6, trajectory_docs 5/5, cloud_supabase_boundary 57/57, cloud_cutover_2176 3/3, core::todo 99/99, core::dactyl_todo 6/6, core::interop 30/30), rustfmt, and clippy -D warnings passed; full decapod validate pending commit."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets_all_features",
+                  "horizon1_parity_discover_intake",
+                  "datastore_contract",
+                  "observability_projections",
+                  "doc_alignment",
+                  "interop_conformance",
+                  "cloud_supabase_boundary",
+                  "core_todo_and_dactyl_unit_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "CLIPPY_CONF_DIR=.config cargo clippy --all-targets --all-features -- -D warnings",
+        "cargo fmt --all -- --check",
+        "cargo test --all-features --lib core::dactyl_todo core::cloud_parity_matrix core::todo core::interop core::library_seam core::rpc core::observability_projections",
+        "cargo test --all-features --test cloud_supabase_boundary --test cloud_cli_boundary --test cloud_command_path --test cloud_cutover_2176 --test cloud_dactyl_boundary --test cloud_dpop_e2e_1878 --test cloud_tenancy_parity_1895 --test cloud_todo_resume_wire --test shared_state_semantics_1247",
+        "cargo test --all-features --test horizon1_parity_discover_intake --test datastore_contract --test observability_projections --test doc_alignment --test interop_conformance --test contract_conformance"
+      ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
-      "modified_files": [],
+      "evidence": [
+        "All targeted local tests (horizon1_parity_discover_intake 3/3, datastore_contract 6/6, observability_projections 20/20, doc_alignment 5/5, interop_conformance 13/13, contract_conformance 12/12, constitution_claims 4/4, spec_conformance 15/15, substrate_integrity 9/9, agent_rpc_suite 7/7, rpc_golden_vectors 6/6, trajectory_docs 5/5, cloud_supabase_boundary 57/57, cloud_cutover_2176 3/3, core::todo 99/99, core::dactyl_todo 6/6, core::interop 30/30), rustfmt, and clippy -D warnings passed; full decapod validate pending commit."
+      ],
+      "inspected_files": [
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "src/decapod/core/dactyl_todo.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/storage.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
+      "modified_files": [
+        "docs/agent/command-contracts.md",
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "src/decapod/core/dactyl_todo.rs",
+        "src/decapod/core/discover.rs",
+        "src/decapod/core/intent_intake.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/observability_projections/snapshot.rs",
+        "src/decapod/core/observability_projections/source_provenance.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/storage.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/lib.rs",
+        "tests/horizon1_parity_discover_intake.rs"
+      ],
       "next_transitions": [
+        "Checkpoint and commit candidate, push branch, and run plain decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9WPFPSYPWJV925VGBH85Q60",
+      "run_id": "branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9wp98tk1fbqkj",
+      "task_id": "code_01m9xgaj8knbwkbs",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

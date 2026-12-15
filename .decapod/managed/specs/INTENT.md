@@ -1804,16 +1804,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
-- Core modules: 177 | Workflows: 10 | Integration targets: 207
+- Tracked significant codebase files: 721 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (320), `tests/` (327)
+- Core modules: 179 | Workflows: 10 | Integration targets: 208
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (320 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1962,3 +1962,11 @@ accepted source history determine which commit range the check can use.
 ## Cloud sign-in priority in workspace status
 
 A fresh Cloud checkout presents sign-in as the prerequisite to claiming a task or creating a governed worktree.
+
+## Horizon-1 Foundations: Remote Todo Parity, Zero-Config Discovery, and Intent Intake (#2445, #2458, #2464)
+
+Three foundational open-source capabilities strengthen Decapod's local-and-remote portability, zero-friction repository onboarding, and external work-item traceability without expanding kernel authority or weakening fail-closed boundaries:
+
+- **Remote Todo Metadata Parity & Read-Only Remote `observe.*` Bridge (`#2445`)**: Tasks persisted through the Dactyl remote datastore preserve the full task metadata contract (`ref`, `component`, `depends_on`, `blocks`, `intent_anchor`) losslessly instead of dropping fields on remote backends, fail closed when a remote schema lacks those columns, and allow `observe.*` projections to inspect remote tasks through a bounded, strictly read-only remote adapter seam that emits explicit `BackendUnavailable` or `ScopeMismatch` diagnostics rather than returning silent empty vectors or falling back to local SQLite.
+- **Zero-Config Committed-Tree Repository Discovery (`#2458`)**: Teams evaluating or onboarding any Git repository can run `decapod discover` (or read-only RPC `observe.discover`) with zero prior initialization, zero filesystem mutation, zero network egress, and zero execution of repository code. Discovery emits a deterministic, revision-anchored inventory (`decapod.discover.v1`) of languages, build systems, package manifests, CI workflows, IaC/deployment definitions, database migrations, API specs, declared `.env.example` key names (never secret values), and baseline static CBOM cryptographic algorithm occurrences, alongside non-destructive bootstrap configuration suggestions and an initial `decapod.causal-graph.v1` baseline seed.
+- **Human-in-a-Pipeline Intent Intake & External Ticket Binding (`#2464`)**: External work items from GitHub, Jira, Linear, GitLab, Shortcut, ServiceNow, or direct prompt digests (`prompt:<sha256>`) bind into Decapod tasks via a canonical `decapod.intent.intake.v1` envelope carried on the task's `ref` field across both Local SQLite and remote backends. Every intake request passes through the mandatory prompt-safety gate fail-closed before any task is created, and outward verified status projection (`decapod.intent.proof-projection.v1`) remains a strictly read-only, non-authoritative artifact that requires explicit human-controlled publication rather than automatic forge writes.

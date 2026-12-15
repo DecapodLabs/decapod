@@ -6,8 +6,8 @@ use crate::core::governance_document::{self, GOVERNANCE_PATH, GovernanceDocument
 use crate::core::observability_projections::qualification::{
     AuthorityEvidenceClass, BoundedCoverage, EndpointSemantics, ExactReceiptBinding,
     HistoricalValidity, PublicationDisposition, ScopedEntityRef, TotalsSemantics,
-    TypedRelationshipEdge, build_bounded_coverage, build_endpoint_semantics,
-    build_typed_relationship_paths, load_qualification_db_state_readonly,
+    TypedRelationshipEdge, apply_remote_task_read_outcome, build_bounded_coverage,
+    build_endpoint_semantics, build_typed_relationship_paths, load_qualification_db_state_readonly,
     resolve_and_validate_backend_profile, validate_requested_schema_version,
 };
 use crate::core::observability_projections::snapshot::{
@@ -668,8 +668,9 @@ pub fn project_specs_and_governance(
             Err(err) => (None, Some(err.to_string())),
         };
 
-        // 4. Objectives (read-only tasks; never falls back to local SQLite in cloud mode)
-        let objectives = read_tasks_readonly_for_backend(data_root, is_cloud, 256);
+        // 4. Objectives (read-only tasks; bounded remote adapter in cloud mode, zero SQLite fallback)
+        let objectives_outcome = read_tasks_readonly_for_backend(root, data_root, is_cloud, 256);
+        let objectives = objectives_outcome.tasks.clone();
         let db_state =
             load_qualification_db_state_readonly(data_root, is_cloud, objectives.clone(), 0);
 
@@ -681,12 +682,22 @@ pub fn project_specs_and_governance(
             doc_opt,
             schema_error,
             objectives,
+            objectives_outcome,
             db_state,
         ))
     })?;
 
-    let (manifest, all_specs, gov_present, gov_sha, doc_opt, schema_error, objectives, db_state) =
-        inner;
+    let (
+        manifest,
+        all_specs,
+        gov_present,
+        gov_sha,
+        doc_opt,
+        schema_error,
+        objectives,
+        objectives_outcome,
+        db_state,
+    ) = inner;
     let plan_opt: Option<GovernedPlan> = doc_opt
         .as_ref()
         .and_then(|d| d.sections.get("plan"))
@@ -984,13 +995,18 @@ pub fn project_specs_and_governance(
         "decapod::core::project_specs + governance_document",
         AuthorityEvidenceClass::RecordedObservation,
     );
-    let coverage = build_bounded_coverage(
+    let mut coverage = build_bounded_coverage(
         &snapshot,
         "specs_and_governance",
         paged_specs.len(),
         Some(total_specs),
         TotalsSemantics::Exact,
         end < total_specs,
+    );
+    apply_remote_task_read_outcome(
+        &mut coverage,
+        &objectives_outcome,
+        &snapshot.repository.repo_id,
     );
 
     Ok(SpecsGovernanceProjection {

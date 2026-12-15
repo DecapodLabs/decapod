@@ -2758,7 +2758,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (177): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+161 more)
+- Core modules (179): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+163 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2767,8 +2767,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (320 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3092,3 +3092,19 @@ immutable context verifier for the new release's parent and checkout.
 ## Cloud sign-in priority in workspace status
 
 Workspace status orders the existing local Cloud session readiness blocker ahead of branch and task custody diagnostics. The same check reports protected branch restrictions, and Local workspaces retain their custody guidance.
+
+## Remote Todo Metadata Parity & Read-Only Remote `observe.*` Bridge (#2445)
+
+- **Lossless remote task persistence (`src/decapod/core/storage.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/cloud_parity_matrix.rs`)**: `storage::Task` carries `r#ref` (`#[serde(rename = "ref")]`), `component`, `depends_on`, `blocks`, and `intent_anchor`. `DactylTodoStore` extends `TASK_COLUMNS` (ANSI-quoting `"ref"` for PostgreSQL and SQLite compatibility), `INSERT INTO tasks`, retry request-fingerprint serialization, `claim_task_with_lease_inner` (binding `$1..$4` in ascending positional order when `intent_anchor` is supplied), and `task_from_row` decoding. Missing parity columns in remote SQL errors or returned row shapes fail closed with `REMOTE_TODO_SCHEMA_INCOMPATIBLE` without falling back to local SQLite.
+- **Bounded strictly read-only remote `observe.*` seam (`src/decapod/core/observability_projections/snapshot.rs`, `qualification.rs`, `specs.rs`, `timeline.rs`, `workspace.rs`, `validation_plan.rs`, `supervisory.rs`)**: Introduces `RemoteTaskReadAdapter`, `DactylRemoteTaskReadAdapter` (`AccessMode::ReadOnly` via `DactylTodoStore::read_bridge` and `list_tasks_readonly_bounded`), `RemoteReadDiagnosticKind` (`BackendUnavailable | ScopeMismatch`), `RemoteReadDiagnostic`, `ReadonlyTaskReadOutcome`, `read_tasks_readonly_with_remote_adapter`, and `apply_remote_task_read_outcome`. Cloud-configured repositories resolve identity through `repo_identity::resolve_repository_identity`, attach non-interactively via `cloud_client::connect_existing_read_only`, and surface explicit diagnostics when offline, unauthenticated, schema-incompatible, or scope-mismatched—never consulting local SQLite (`implicit_fallback_occurred == false`).
+- **Datastore logical contract alignment (`docs/datastore-v2/logical_contract_v1.json`)**: Registers `observe.remote.read_bridge` in `local_cloud_coverage_matrix.supported_operations`, registers `observe.evidence_ref` and `observe.discover` in `read_side_observation_operations.operations` (matching `ALLOWLISTED_OBSERVE_RPC_OPS` and `build_observation_capability_matrix()` 1-to-1 without overclaiming hosted operational parity), and updates `inventory_digest`.
+
+## Zero-Config Committed-Tree Repository Discovery (`src/decapod/core/discover.rs`, #2458)
+
+- **Read-only, zero-egress committed-tree scanner**: `discover_repository` and `project_discover` inspect committed Git trees via `git --no-optional-locks` with `GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`, `ls-tree -r --full-tree -z`, and batched `cat-file --batch` under bounded file (`max_files`), content-file (`max_content_files`), and byte (`max_content_bytes`) budgets. Discovery executes before startup migrations, sessions, or storage locks, skips symlinks (`120000`) and submodules (`160000`), ignores untracked working-tree files, and performs zero filesystem mutations (`read_only = true`, `zero_egress = true`, `mutations_performed = 0`).
+- **Anchored detection & baseline seed**: Anchors every `DiscoverReport` (`decapod.discover.v1`) to `(repo_id, commit_sha, tree_sha, hash_alg, branch, tag)`. Classifies languages, build systems and manifests (parsing Cargo workspace members via `toml::from_str::<toml::Value>` and npm scripts), CI workflows (GitHub Actions, Buildkite, GitLab CI, Jenkins, CircleCI, Azure Pipelines), IaC/deployment definitions (Terraform, OpenTofu, Pulumi, Helm, Kustomize, Docker, Docker Compose, Cloudflare Workers, Vercel, Fly.io, Serverless, CloudFormation, Kubernetes, ArgoCD), database migrations, API specs (OpenAPI, Protobuf, GraphQL, AsyncAPI), `.env.example`-style declared key names only (`parse_env_template_key_names`), and static CBOM cryptographic algorithm occurrences. Emits non-destructive `.decapod/config.toml` / `decapod-group.toml` suggestions (`written_to_disk = false`) and a `decapod.causal-graph.v1` baseline node/edge seed.
+
+## Human-in-a-Pipeline Intent Intake & External Ticket Binding (`src/decapod/core/intent_intake.rs`, #2464)
+
+- **Canonical intake contract (`decapod.intent.intake.v1`)**: `parse_external_intent_uri` validates and canonicalizes `github:`, `jira:`, `linear:`, `gitlab:`, `shortcut:`, `servicenow:`, and `prompt:<64-hex-sha256>` URIs while rejecting whitespace, control characters, path traversal, and unsupported schemes. `admit_intent_intake` hashes the canonical intent prompt (`intent_prompt_sha256`), invokes `agent_eval::evaluate_prompt` fail-closed (`INTENT_INTAKE_PROMPT_SAFETY_BLOCKED` on non-allow verdict), and records `submitted_by_principal`, `prompt_safety_verdict`, `sync_policy` (`intake_only | mirror_verified_status`), and `bound_task_id`.
+- **Zero-migration carrier & read-only outward projection**: Persists `external_intent_uri` in the existing task `ref` column across Local SQLite and remote Dactyl backends without adding database tables, surfaces `external_intent_uri` in `todo add/list/show` and `observe.timeline` (`TimelineEntry.external_intent_uri` and `ActivityTimelineProjection.task_external_intent_uris`), and constructs read-only `decapod.intent.proof-projection.v1` status summaries via `build_verified_status_projection` (`outbound_mutation_performed = false`, `requires_human_approval = true`).

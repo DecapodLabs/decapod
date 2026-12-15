@@ -709,8 +709,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (320 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -857,3 +857,9 @@ allocation. If another process holds the lease, the new allocation
 returns `WORKSPACE_ADMISSION_BUSY` and can retry. Existing registered
 checkouts can still be reused. Runtime startup and compilation occur
 after the allocation lease is released.
+
+### Horizon-1 Operational Behavior: Remote Readback Diagnostics, Discovery Budgets, and Intake Sync Policy (#2445, #2458, #2464)
+
+- **Remote `observe.*` readback diagnostics (`#2445`)**: In Cloud-configured checkouts without an active read-only remote session, `observe.*` projections return explicit `CLOUD_DATASTORE_READBACK_UNAVAILABLE` diagnostics with `implicit_fallback_occurred = false` rather than hanging on interactive login or silently reading local `.decapod/data/decapod.db`. Operators remediate missing remote schema columns by applying the remote `tasks` parity migration (`ref`, `component`, `depends_on`, `blocks`, `intent_anchor`) before retrying writes or reads.
+- **Bounded `decapod discover` resource limits (`#2458`)**: Discovery runs daemonless with per-command Git timeouts (`12s`), default caps (`max_files = 50_000`, `max_content_files = 1_024`, `max_content_bytes = 8 MiB`, `64 KiB` per blob), prioritized manifest/template blob reads before general CBOM source scans, and explicit `bounds.truncated` / `bounds.truncation_reasons` reporting so large monorepos remain deterministic and bounded without mutating working trees or Git locks (`GIT_OPTIONAL_LOCKS=0`).
+- **Intent intake operational boundary (`#2464`)**: `sync_policy = "intake_only"` (default) binds external URIs on task creation without emitting status projections; `sync_policy = "mirror_verified_status"` enables read-only `decapod.intent.proof-projection.v1` generation from verified proof receipts for operator/pipeline consumption while keeping outbound forge mutations outside the Decapod kernel.

@@ -47,7 +47,7 @@ fn local_store() -> Option<(DactylTodoStore, tempfile::TempDir)> {
     };
     bridge
             .write(
-                "CREATE TABLE tasks (repo_id TEXT NOT NULL DEFAULT 'DecapodLabs/decapod', id TEXT PRIMARY KEY, hash TEXT NOT NULL, title TEXT NOT NULL, description TEXT, status TEXT NOT NULL, assigned_to TEXT, scope TEXT NOT NULL, dir_path TEXT NOT NULL, priority TEXT NOT NULL, category TEXT NOT NULL, tags TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, version INTEGER NOT NULL DEFAULT 1, owner TEXT, assigned_at TEXT, completed_at TEXT)",
+                "CREATE TABLE tasks (repo_id TEXT NOT NULL DEFAULT 'DecapodLabs/decapod', id TEXT PRIMARY KEY, hash TEXT NOT NULL, title TEXT NOT NULL, description TEXT, status TEXT NOT NULL, assigned_to TEXT, scope TEXT NOT NULL, dir_path TEXT NOT NULL, priority TEXT NOT NULL, category TEXT NOT NULL, tags TEXT, \"ref\" TEXT DEFAULT '', component TEXT DEFAULT '', depends_on TEXT DEFAULT '', blocks TEXT DEFAULT '', intent_anchor TEXT DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, version INTEGER NOT NULL DEFAULT 1, owner TEXT, assigned_at TEXT, completed_at TEXT)",
                 &[],
             )
             .expect("task schema");
@@ -83,6 +83,11 @@ fn task(title: &str) -> Task {
         priority: "medium".to_string(),
         category: "bugs".to_string(),
         tags: vec!["dactyl".to_string()],
+        r#ref: String::new(),
+        component: String::new(),
+        depends_on: Vec::new(),
+        blocks: Vec::new(),
+        intent_anchor: String::new(),
         created_at: now,
         updated_at: now,
         version: 1,

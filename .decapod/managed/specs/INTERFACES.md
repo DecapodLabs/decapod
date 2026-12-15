@@ -3395,8 +3395,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (320 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3680,3 +3680,20 @@ the pinned Rust example, release evidence, and the scope of the Local proof.
 ## Cloud sign-in priority in workspace status
 
 Workspace status returns cloud_auth_required as the first blocker for a signed-out Cloud checkout. Its first required action is Cloud sign-in. The protected branch blocker remains available with follow-on worktree guidance.
+
+## Horizon-1 CLI, RPC, HTTP, and Contract Interfaces (#2445, #2458, #2464)
+
+- **Remote todo parity & read-only remote `observe.*` bridge (`#2445`)**:
+  - `storage::Task` and `TaskRecordView` (`src/decapod/core/storage.rs`, `src/decapod/core/observability_projections/snapshot.rs`) expose `ref`, `component`, `depends_on`, `blocks`, and `intent_anchor` (with `ref` and `component` projected on `TaskRecordView`).
+  - `DactylTodoStore::read_bridge()` and `DactylTodoStore::list_tasks_readonly_bounded(limit)` (`src/decapod/core/dactyl_todo.rs`) provide bounded read-only task listing; schema drift emits `REMOTE_TODO_SCHEMA_INCOMPATIBLE`.
+  - `read_tasks_readonly_for_backend` and `read_tasks_readonly_with_remote_adapter` return `ReadonlyTaskReadOutcome` carrying `tasks`, `source` (`local_sqlite | remote_dactyl | unavailable`), `implicit_fallback_occurred: false`, and typed `RemoteReadDiagnostic` (`BackendUnavailable | ScopeMismatch`, e.g., `CLOUD_DATASTORE_READBACK_UNAVAILABLE`, `REMOTE_OBSERVE_SCOPE_MISMATCH`).
+  - `cloud_parity_matrix::build_parity_matrix()` records `INV-TODO-METADATA-PARITY` and `observe.remote.read_bridge`, aligned 1-to-1 with `docs/datastore-v2/logical_contract_v1.json`.
+- **Zero-config discovery CLI, RPC, and loopback HTTP (`#2458`)**:
+  - CLI: `decapod discover [--format text|json] [--rev <REV>] [--max-files N] [--max-bytes N] [PATH]` (`src/decapod/cli.rs`, `src/decapod/core/discover.rs`, `docs/agent/command-contracts.md`), admitted before startup migrations, sessions, and worktree creation.
+  - Allowlisted read-only RPC: `observe.discover` (`src/decapod/core/observability_projections/server.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`) returning `DiscoverProjection` (`schema_version = "decapod.observe.v1"`, `projection_schema_version = "decapod.discover.v1"`, `read_only = true`, `authoritative = false`).
+  - Loopback HTTP: `GET /observe/v1/discover` accepting optional `rev`, `max_files`, `max_bytes`, `expected_repo_id`, and `schema_version` query parameters.
+- **Intent intake CLI, RPC, and timeline projection (`#2464`)**:
+  - CLI: `decapod todo --external-intent-uri <URI> [--sync-policy intake_only|mirror_verified_status] add ...` (`src/decapod/core/todo.rs`), attaching the validated canonical URI to the task's `ref` field and returning `external_intent_uri` and `intent_intake` (`decapod.intent.intake.v1`) in JSON output; `todo show` and `todo list` surface `external_intent_uri` whenever `ref` holds a recognized external intent URI.
+  - Mutating RPC: `intent.intake` (`IntentIntakeParams`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`) and additive optional `external_intent_uri` / `sync_policy` parameters on `todo.add`.
+  - Read-only timeline projection: `observe.timeline` (`src/decapod/core/observability_projections/timeline.rs`) projects `TimelineEntry.external_intent_uri` and `ActivityTimelineProjection.task_external_intent_uris` without mutating task or event state.
+  - Outward proof projection helper: `intent_intake::build_verified_status_projection` produces `VerifiedStatusProjection` (`decapod.intent.proof-projection.v1`) strictly read-only.
