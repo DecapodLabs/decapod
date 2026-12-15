@@ -1182,6 +1182,11 @@
       "id": "merge-pr-2431",
       "summary": "Consolidate PR #2431 (#2314 Step-1 Bash 3.2 source-ci-profile controller admission)",
       "input_digest": "sha256:8e90a81df39da015caaccc46e5e8262c3aa556e7db8df88fa87a2a67d1726e61"
+    },
+    {
+      "id": "merge-pr-2432",
+      "summary": "Consolidate PR #2432 (#2064/#2071 Step-1 attempt-scoped CI controller admission)",
+      "input_digest": "sha256:09589218f405e00d9f3410becfe9eaabb4619ffa73fb0133c07929c4af67535d"
     }
   ],
   "intents": {

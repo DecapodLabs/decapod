@@ -772,6 +772,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -890,3 +892,8 @@ after the allocation lease is released.
 
 - `src/decapod/core/readiness_profile.rs::required_source_catalog_for_provider` admits the path-bound reviewed next-hop GitHub Actions carrier digest `sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b` strictly for `.github/actions/source-ci-profile/action.yml` under `Provider::GithubActions` (corresponding to reviewed commit `d78561dde`, which replaces the bare `[[ ... ]]` check with an explicit `if ! [[ ... ]]; then ... exit 1; fi` rejection path so all 60 `source_ci_profile_policy` tests pass on both stock macOS Bash 3.2 and Homebrew Bash 5).
 - Unregistered paths and non-reviewed carrier bytes continue to fail closed with `ControllerContractUnsupported`; live activation of `.github/actions/source-ci-profile/action.yml` follows in Step 2 after this controller prerequisite is released.
+||||||| a6bb6d397
+### Attempt-scoped integration artifacts and bounded dependency-download retries Step-1 admission (#2064, #2071)
+
+- `assets/tools/source_ci_profile.rs::ATTEMPT_SCOPED_WORKFLOW_DIGEST` (`sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403`) and `src/decapod/core/readiness_profile.rs::reviewed_next_hop_workflow_digests` admit the reviewed next-hop `.github/workflows/ci.yml` combining bounded retries for pinned dependency downloads (`#2064`) and 17 attempt-scoped integration artifact names (`#2071`) while keeping `ConsumerProof::Separate` and the full required check plan intact.
+- Unreviewed `.github/workflows/ci.yml` edits and non-matching paths continue to fail closed with `ControllerContractUnsupported`; live workflow activation follows in Step 2 after this controller prerequisite is released.

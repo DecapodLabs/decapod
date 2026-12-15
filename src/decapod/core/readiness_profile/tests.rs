@@ -509,6 +509,56 @@ fn constitution_release_replacement_workflow_admits_only_the_reviewed_patch() {
 }
 
 #[test]
+fn reviewed_attempt_scoped_ci_preserves_the_independent_check_plan() {
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    sources.files.insert(
+        ".github/workflows/ci.yml".into(),
+        source::SEPARATE_CONSUMER_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let baseline = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    let prospective = ATTEMPT_SCOPED_WORKFLOW_DIGEST;
+    assert!(is_reviewed_workflow_digest(
+        ".github/workflows/ci.yml",
+        "prior",
+        Some(prospective)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/docs.yml",
+        "prior",
+        Some(prospective)
+    ));
+    sources
+        .files
+        .insert(".github/workflows/ci.yml".into(), prospective.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let candidate = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(candidate.obligations().len(), baseline.obligations().len());
+    assert!(
+        candidate
+            .obligations()
+            .iter()
+            .zip(baseline.obligations())
+            .all(|(after, before)| after.key == before.key
+                && after.kind == before.kind
+                && after.role == before.role)
+    );
+}
+
+#[test]
 fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound() {
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
