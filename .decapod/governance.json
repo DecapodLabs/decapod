@@ -1452,6 +1452,11 @@
       "id": "cp-2159-rustfmt-mod-sort",
       "summary": "Sort pub mod gnu_libc_floor alphabetically in core/mod.rs per rustfmt (#2159)",
       "input_digest": "sha256:fa3036a4264d792b8f5548478a5fb7ab6b7ab66fdfbcc86b6e60bda4960bae60"
+    },
+    {
+      "id": "cp-2159-specs-refresh-v3",
+      "summary": "Refresh managed spec projections after mod.rs sort fix (#2159)",
+      "input_digest": "sha256:6c77e32e62f376df67a6ee656c7155370a2b2b3295886f1128595b23ad42b5d8"
     }
   ],
   "intents": {
