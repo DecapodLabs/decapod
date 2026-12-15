@@ -1147,6 +1147,11 @@
       "id": "fix-created-branch-policy-test",
       "summary": "Align NO_CHANGE env assertion with activated #2080 constitution-sync.yml replacement fallback",
       "input_digest": "sha256:b1e10f0c60399d5db38e9149d8ba469caee9cacdf73d3e6869d9c84846a753bb"
+    },
+    {
+      "id": "fix-release-workflow-needs-test",
+      "summary": "Recognize multi-item needs list containing release-owner in release_workflow_policy test for #2258 merge-decapod-image",
+      "input_digest": "sha256:d9bda9e2725222cb6a729710ae680919b5f503611229300a8fabb79f625178ce"
     }
   ],
   "intents": {
