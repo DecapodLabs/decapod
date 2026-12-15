@@ -1132,6 +1132,11 @@
       "id": "step2-w1-spec-reviews-0193",
       "summary": "Re-bind canonical spec reviews after v0.193.0 Dockerfile pin refresh",
       "input_digest": "sha256:f6a90a7314db6753a5d51d98f9c4f93aeda5e10945b1c4e27efb78df8727c95b"
+    },
+    {
+      "id": "step2-w1-dockerfile-0193",
+      "summary": "Update .decapod/managed/Dockerfile.decapod pin to Decapod v0.193.0",
+      "input_digest": "sha256:d9592ffabfd26bbb12d19b8d9a788060930ca53e0e344779c38f2cc84de4cb2c"
     }
   ],
   "intents": {
