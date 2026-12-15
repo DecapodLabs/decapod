@@ -1457,6 +1457,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2442-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2442",
+      "input_digest": "sha256:b2b3533903ed0c4962fdf6d90bdb775f398703c99438a618818357fbdc37c99d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1670,32 +1678,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No material prose update to ARCHITECTURE.md; only managed projection fingerprint refreshed.",
-          "reviewed_code_fingerprint": "862ba32c425d9869109a8c2544e19dfa033e2d9da6a0c41bae3ad08f0be417a5",
-          "reviewed_diff_fingerprint": "58c596ecffb1805f2a3981e3ca5fab1700296aa7425b8d4a9f875932a540686a",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "ed996f55d93c90272b853224b9cd37fd664925e36cd93a3ddcfe2b8115b775cc",
+          "reviewed_diff_fingerprint": "688c59886b4d4719b860b76cc188aab6f3b54e278232b7992383fbc0df5d3a4c",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No material prose update to INTERFACES.md; only managed projection fingerprint refreshed.",
-          "reviewed_code_fingerprint": "862ba32c425d9869109a8c2544e19dfa033e2d9da6a0c41bae3ad08f0be417a5",
-          "reviewed_diff_fingerprint": "58c596ecffb1805f2a3981e3ca5fab1700296aa7425b8d4a9f875932a540686a",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "ed996f55d93c90272b853224b9cd37fd664925e36cd93a3ddcfe2b8115b775cc",
+          "reviewed_diff_fingerprint": "688c59886b4d4719b860b76cc188aab6f3b54e278232b7992383fbc0df5d3a4c",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Material prose update in OPERATIONS.md for #2035 coordinated workspace admission lease.",
-          "reviewed_code_fingerprint": "862ba32c425d9869109a8c2544e19dfa033e2d9da6a0c41bae3ad08f0be417a5",
-          "reviewed_diff_fingerprint": "58c596ecffb1805f2a3981e3ca5fab1700296aa7425b8d4a9f875932a540686a",
+          "reviewed_code_fingerprint": "ed996f55d93c90272b853224b9cd37fd664925e36cd93a3ddcfe2b8115b775cc",
+          "reviewed_diff_fingerprint": "688c59886b4d4719b860b76cc188aab6f3b54e278232b7992383fbc0df5d3a4c",
           "spec_material_hash": "416bc7f997fe830f8bc6bf9a850e71ee4562dae06ef21b5c6f16beb382aa3ab0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No material prose update to SECURITY.md; only managed projection fingerprint refreshed.",
-          "reviewed_code_fingerprint": "862ba32c425d9869109a8c2544e19dfa033e2d9da6a0c41bae3ad08f0be417a5",
-          "reviewed_diff_fingerprint": "58c596ecffb1805f2a3981e3ca5fab1700296aa7425b8d4a9f875932a540686a",
+          "reviewed_code_fingerprint": "ed996f55d93c90272b853224b9cd37fd664925e36cd93a3ddcfe2b8115b775cc",
+          "reviewed_diff_fingerprint": "688c59886b4d4719b860b76cc188aab6f3b54e278232b7992383fbc0df5d3a4c",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1707,7 +1715,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797307844Z"
+      "updated_at": "1797324979Z"
     },
     "trajectory": {
       "active_boundaries": [
