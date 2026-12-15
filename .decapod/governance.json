@@ -1401,6 +1401,11 @@
       "id": "chk-2415-clean-v2",
       "summary": "Fix P0 #2415: persist judge timeout/malformed verdicts and retry history, compute complete evaluation denominators, enforce fail-closed eval gates across gate/validate/publish and linked worktrees, add regression suites, and update living specs.",
       "input_digest": "sha256:9a7d905ee5a4e452e2dc4662342a0f14fae5a110a8aa04536311052f97915e61"
+    },
+    {
+      "id": "chk-reconcile-a6bb6d397",
+      "summary": "Reconcile origin/master a6bb6d397 into #2415 (#2426)",
+      "input_digest": "sha256:ea9b9ad9975e76f3120b225e79b1d3904a25814a523b1f7e58b8c69e96a5267f"
     }
   ],
   "intents": {
