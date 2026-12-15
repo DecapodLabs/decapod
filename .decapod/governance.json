@@ -1102,6 +1102,11 @@
       "id": "step2-w1-source-ci-policy-test",
       "summary": "Update source_ci_profile_policy.rs for build-decapod-image and merge-decapod-image (#2258)",
       "input_digest": "sha256:2a6c221f6b5dd6da8ad778cfec134d89084544d44610f67925f033915796e611"
+    },
+    {
+      "id": "step2-w1-bazel-cache-test",
+      "summary": "Align bazel_repository_cache_test.py with Rustup retry step in source-ci-profile/action.yml (#2241)",
+      "input_digest": "sha256:75093c799041612ce1d51ab98fc51c24a23aad18aabf7818ed44ce7de48f98ac"
     }
   ],
   "intents": {
