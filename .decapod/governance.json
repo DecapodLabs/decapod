@@ -1471,6 +1471,11 @@
       "id": "cp-1367-export-cold-continuation-api",
       "summary": "Publicly re-export cold-replacement continuation recovery API from decapod crate root (#1367)",
       "input_digest": "sha256:08510c720a3499f1c5bcb118f9ab43620d2302d406557af79f858fffb67132dd"
+    },
+    {
+      "id": "cp-1367-specs-refresh-v2",
+      "summary": "Refresh managed spec projections after crate root re-export (#1367)",
+      "input_digest": "sha256:e07aacfe4bcded4e7514381822f826a579ed2a94a179624b6e5c4b03024b1d4f"
     }
   ],
   "intents": {
