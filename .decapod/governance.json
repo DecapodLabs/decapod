@@ -1502,6 +1502,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2437-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2437",
+      "input_digest": "sha256:7f1b0f7d1ae7c87baf5f34a1c02678eb792083b6478b4093ab760b02ae1df79d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1546,32 +1554,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "ARCHITECTURE.md reflects six-state read-only host lifecycle discovery for #2144.",
-          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
-          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
-          "spec_material_hash": "e0c953e29416cfb1d84ebf0d32e11a9bf4cc9c625d95a3a1e0378f0319256ff1"
+          "reviewed_code_fingerprint": "fd729ab6ada0f025363517de47d06dd5c2e91479288f530a1b01e6b9ba474333",
+          "reviewed_diff_fingerprint": "a93e07897ba3b138584e3ec56a60376db9725b4eb5570a3f81b4ddf238e365a4",
+          "spec_material_hash": "20390405ed8a14ceaf4f3a3d53eb62e555f383afb61267f0e8aeea0f83b35d9f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Bugfix in config.toml TOML table parsing and test permissions cleanup only.",
-          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
-          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "fd729ab6ada0f025363517de47d06dd5c2e91479288f530a1b01e6b9ba474333",
+          "reviewed_diff_fingerprint": "a93e07897ba3b138584e3ec56a60376db9725b4eb5570a3f81b4ddf238e365a4",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational procedure change.",
-          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
-          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
+          "reviewed_code_fingerprint": "fd729ab6ada0f025363517de47d06dd5c2e91479288f530a1b01e6b9ba474333",
+          "reviewed_diff_fingerprint": "a93e07897ba3b138584e3ec56a60376db9725b4eb5570a3f81b4ddf238e365a4",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Cloud fail-closed detection fixed so [repo].backend/[storage].backend=cloud is always detected.",
-          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
-          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
+          "reviewed_code_fingerprint": "fd729ab6ada0f025363517de47d06dd5c2e91479288f530a1b01e6b9ba474333",
+          "reviewed_diff_fingerprint": "a93e07897ba3b138584e3ec56a60376db9725b4eb5570a3f81b4ddf238e365a4",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1583,7 +1591,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797300122Z"
+      "updated_at": "1797324336Z"
     },
     "trajectory": {
       "active_boundaries": [
