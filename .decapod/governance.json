@@ -1526,6 +1526,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2439-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2439",
+      "input_digest": "sha256:61e43070649dd5c692e2409c152916d0aade8724a668d3d842c6924974e871a8",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1573,32 +1581,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "ARCHITECTURE.md documents Cloud sign-in priority in workspace status (#1989).",
-          "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
-          "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
-          "spec_material_hash": "adc68c6d4146c9be36a839fb626362df43aa28ea613a5dfa4dfe47d7e2d96611"
+          "reviewed_code_fingerprint": "57b262e14aa112e395e907282b786c9d88ea1080fedc727d842af69b0266cb1b",
+          "reviewed_diff_fingerprint": "cfeff7cb89998eb503587816547c92994228036ccfb27655fb576a9ff1ae4bf5",
+          "spec_material_hash": "32aaa2372795f7686d404e6250515af674a1758bcb06cd16080fff83d8be7781"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "INTERFACES.md documents workspace status Cloud sign-in priority output (#1989).",
-          "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
-          "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
-          "spec_material_hash": "775094626e9987b48dde2748951ab4faa2724986c7305ca6c3e4017a6c26df3c"
+          "reviewed_code_fingerprint": "57b262e14aa112e395e907282b786c9d88ea1080fedc727d842af69b0266cb1b",
+          "reviewed_diff_fingerprint": "cfeff7cb89998eb503587816547c92994228036ccfb27655fb576a9ff1ae4bf5",
+          "spec_material_hash": "2229a4c1b2610d328ad3ef10980119a6b112506e121306dd52273bc3cdb24f24"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No material prose update to OPERATIONS.md; only managed projection fingerprint refreshed.",
-          "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
-          "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
+          "reviewed_code_fingerprint": "57b262e14aa112e395e907282b786c9d88ea1080fedc727d842af69b0266cb1b",
+          "reviewed_diff_fingerprint": "cfeff7cb89998eb503587816547c92994228036ccfb27655fb576a9ff1ae4bf5",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No material prose update to SECURITY.md; Cloud auth priority preserves existing fail-closed security boundaries.",
-          "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
-          "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
+          "reviewed_code_fingerprint": "57b262e14aa112e395e907282b786c9d88ea1080fedc727d842af69b0266cb1b",
+          "reviewed_diff_fingerprint": "cfeff7cb89998eb503587816547c92994228036ccfb27655fb576a9ff1ae4bf5",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1610,7 +1618,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797303979Z"
+      "updated_at": "1797324564Z"
     },
     "trajectory": {
       "active_boundaries": [
