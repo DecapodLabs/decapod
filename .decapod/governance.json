@@ -1479,6 +1479,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2431-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2431",
+      "input_digest": "sha256:c9d6f74b9e5e851a1fe811a3f4cb9b0a66bd62ed334a6f78c66a8427cb435fcd",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1523,32 +1531,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No architectural boundary change; adds one path-bound next-hop carrier digest in readiness_profile.rs (#2314).",
-          "reviewed_code_fingerprint": "49872f92e7f585b3af682a4c9ecbce4079e0e7de3b693b6c788435c7bbd675b9",
-          "reviewed_diff_fingerprint": "867fde681f3492c43453db93a3f20e4e0eff93f3da6948a1b6b64e42c45d7557",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "e182780902288e9ce8e4f96dbb7fc3e13a88da140c64e36b27637f5d0e213fc1",
+          "reviewed_diff_fingerprint": "ca029c0733c837e7e3850fe146e270d40ff60f01406d4b972cc7f04e8a40abd3",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI/RPC wire changes (#2314).",
-          "reviewed_code_fingerprint": "49872f92e7f585b3af682a4c9ecbce4079e0e7de3b693b6c788435c7bbd675b9",
-          "reviewed_diff_fingerprint": "867fde681f3492c43453db93a3f20e4e0eff93f3da6948a1b6b64e42c45d7557",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "e182780902288e9ce8e4f96dbb7fc3e13a88da140c64e36b27637f5d0e213fc1",
+          "reviewed_diff_fingerprint": "ca029c0733c837e7e3850fe146e270d40ff60f01406d4b972cc7f04e8a40abd3",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented Step-1 Bash 3.2 source-ci-profile/action.yml carrier digest admission (#2314).",
-          "reviewed_code_fingerprint": "49872f92e7f585b3af682a4c9ecbce4079e0e7de3b693b6c788435c7bbd675b9",
-          "reviewed_diff_fingerprint": "867fde681f3492c43453db93a3f20e4e0eff93f3da6948a1b6b64e42c45d7557",
+          "reviewed_code_fingerprint": "e182780902288e9ce8e4f96dbb7fc3e13a88da140c64e36b27637f5d0e213fc1",
+          "reviewed_diff_fingerprint": "ca029c0733c837e7e3850fe146e270d40ff60f01406d4b972cc7f04e8a40abd3",
           "spec_material_hash": "8a2b2b171c6fafdf842ffc9940d866d5861349ec32242ad8ed1233e5e99d35f0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves exact SHA-256 path-bound carrier verification and fail-closed rejection of unknown carrier bytes (#2314).",
-          "reviewed_code_fingerprint": "49872f92e7f585b3af682a4c9ecbce4079e0e7de3b693b6c788435c7bbd675b9",
-          "reviewed_diff_fingerprint": "867fde681f3492c43453db93a3f20e4e0eff93f3da6948a1b6b64e42c45d7557",
+          "reviewed_code_fingerprint": "e182780902288e9ce8e4f96dbb7fc3e13a88da140c64e36b27637f5d0e213fc1",
+          "reviewed_diff_fingerprint": "ca029c0733c837e7e3850fe146e270d40ff60f01406d4b972cc7f04e8a40abd3",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1560,7 +1568,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797270062Z"
+      "updated_at": "1797323598Z"
     },
     "trajectory": {
       "active_boundaries": [
