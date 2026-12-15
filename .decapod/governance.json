@@ -1157,6 +1157,11 @@
       "id": "merge-pr-2440",
       "summary": "Consolidate PR #2440 (#2168 hosted workspace retirement fence)",
       "input_digest": "sha256:84fda73e32d0ea4927429e10c78820ba958ff68019b78e2ed86ef5e623f8dfdf"
+    },
+    {
+      "id": "merge-pr-2442",
+      "summary": "Consolidate PR #2442 (#2035 coordinated workspace admission lease)",
+      "input_digest": "sha256:174b1c96975b7df362195ff4b735ea7d15b2831a557757a89160f677e2016553"
     }
   ],
   "intents": {

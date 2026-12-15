@@ -3128,6 +3128,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3350,3 +3352,12 @@ The native execution integration fixture advances an unrelated remote-tracking r
 ### Exact-head workspace association fixture (#2034)
 
 `tests/workspace_gc_storage_2034_2035.rs::owned_standalone_reclamation_recovers_exact_head_after_branch_rename` drives `decapod workspace gc --json` through a local GitHub CLI fixture covering a missing branch association (`pr list -> []`), an exact-head association via `commits/{head}/pulls?per_page=100`, ambiguity rejection (two matching PRs), foreign fork-repo rejection, and ledger-owned active-task preservation when the claimed task ID appears in neither the checkout path nor the branch name.
+||||||| a6bb6d397
+### Concurrent workspace allocation
+
+Hold the repository admission lease and exercise both the linked
+worktree and standalone clone creation paths. Neither contender creates
+a checkout while the lease is held. Releasing it permits a retry.
+The linked worktree control also verifies reuse while another allocation
+holds the lease, and the standalone control checks independent Git
+object storage.
