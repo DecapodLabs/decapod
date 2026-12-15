@@ -1082,6 +1082,11 @@
       "id": "merge-pr-2420",
       "summary": "Consolidate PR #2420 (#2401 reusable lessons)",
       "input_digest": "sha256:e518ebeda3ccfc5b9b0d44f04ebe3b067497bdf21896447dc6b68b1c20b0a096"
+    },
+    {
+      "id": "merge-pr-2422",
+      "summary": "Consolidate PR #2422 (#2054 autonomous progress blockers)",
+      "input_digest": "sha256:386d8ea73f6fa1543d9f2f4c6c63c363604ff720f0ff255dbde7004cbb0e2129"
     }
   ],
   "intents": {
