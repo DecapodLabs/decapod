@@ -1435,6 +1435,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2168-fix-spec-review-dispositions",
+      "summary": "Record honest unchanged-with-reason review dispositions for ARCHITECTURE.md, INTERFACES.md, and SECURITY.md (#2168)",
+      "input_digest": "sha256:bc0f158e667911123fa0019cf87f00dd0cdf39c2d75ed8ac265b1c58d3d353ca"
     }
   ],
   "intents": {
@@ -1643,9 +1648,9 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md against 584888b5c for #2168.",
+          "reason": "No material prose update to ARCHITECTURE.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
           "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
           "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
@@ -1653,7 +1658,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md against 584888b5c for #2168.",
+          "reason": "No material prose update to INTERFACES.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
           "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
@@ -1661,15 +1666,15 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md against 584888b5c for #2168.",
+          "reason": "OPERATIONS.md documents exact hosted workspace retirement fencing (#2168).",
           "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
           "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
           "spec_material_hash": "384c415c6f1050d53d49cb5ff49788e39b85b00723ec66a89edbaddf6e8cc240"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound SECURITY.md against 584888b5c for #2168.",
+          "reason": "No material prose update to SECURITY.md; retirement fence preserves fail-closed custody boundaries.",
           "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
           "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
@@ -1683,7 +1688,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797270587Z"
+      "updated_at": "1797305481Z"
     },
     "trajectory": {
       "active_boundaries": [
