@@ -1493,6 +1493,14 @@
       "id": "cp-2409-fix-spec-reviews-v2",
       "summary": "Record honest unchanged-with-reason dispositions for fingerprint-only specs on PR #2409 (#2400)",
       "input_digest": "sha256:2975c55c8518eb140d6ce2d648da95378b0649723e8ccc8565987de751602aa7"
+    },
+    {
+      "id": "cp-reconcile-pr2409-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2409",
+      "input_digest": "sha256:dd1f4c80b8d1c09b023d0ae4d6d8a413aefabcfea91279d818cbe2b5de376510",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
