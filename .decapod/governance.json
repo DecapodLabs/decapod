@@ -1072,6 +1072,11 @@
       "id": "merge-pr-2417",
       "summary": "Consolidate PR #2417 (#2045 correction conventions)",
       "input_digest": "sha256:6ae69222ef60f700e6922612da0b235b4baa700669804c51b96cc53120fa5aab"
+    },
+    {
+      "id": "merge-pr-2419",
+      "summary": "Consolidate PR #2419 (#2136/#1400 validate cloud check)",
+      "input_digest": "sha256:efd97de893f09c327f720035d11fbc0218c9c85b37dac07a9dd27947ae0de5e9"
     }
   ],
   "intents": {

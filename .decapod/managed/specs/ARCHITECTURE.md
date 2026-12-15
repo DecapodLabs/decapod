@@ -421,6 +421,10 @@ each applicable job.
 - **Authority-tiered correction records on aptitude's shared `meta` store (`src/decapod/plugins/aptitude.rs`)**: Introduces `CorrectionAuthorityTier` (`EnforceablePolicy`, `AuthorizedConvention`, `CandidateLesson`, `OneOffTaskPreference`), `CorrectionLifecycleState` (`Active`, `Superseded`, `Revoked`), `CorrectionConventionRecord`, `record_correction_convention`, `get_correction_convention`, `record_agent_agreement`, `promote_correction_authority`, `revoke_correction_convention`, and `record_correction_outcome` persisted in the existing `meta` table under namespace `aptitude` (`correction_convention:<id>`) with zero new SQLite tables.
 - **Non-promotion & verifier-custody invariants**: `OneOffTaskPreference` requires a concrete `task_id` and cannot inherit across repositories; `AuthorizedConvention` and `EnforceablePolicy` require explicit `approval_receipt_id` and `approver_actor`; repeated `record_agent_agreement` calls record telemetry only and never promote authority; unauthorized/agent callers cannot promote authority or modify a bound `verifier_ref` (`#2043`).
 - **Deterministic host-parity resolution (`resolve_task_conventions_for_host`)**: Resolves matching guidance strictly from `(org_id, repo_id, task_id, target_paths, task_tags, budget_limit)` independent of `host_name` (Claude Code, Codex, and other hosts observe identical ranked results), enforces explicit same-org `cross_repo_inheritable` boundaries with repo-local override/revocation precedence, never silently omits `EnforceablePolicy` items under tight budgets (`mandatory_overflow`), surfaces contradictory active instructions explicitly (`conflict_resolution_required`, `conflicts`), retains negative false-applicability outcomes alongside recurrence avoidances, and guarantees `grants_execution_permission = false`.
+||||||| a6bb6d397
+## Precomputed `is_cloud_backend` Reuse Across Local Validation Gates (#2136, #1400)
+
+- **Elimination of redundant per-gate backend probes (`src/decapod/core/validate.rs`)**: `validate_all` already computes `is_cloud_backend` once per invocation and passes it into each local SQLite-only validation gate. Thirteen gates previously still evaluated `|| DbBroker::new(&store.root).is_cloud()`, spawning `resolve_accepted_project_config` Git subprocesses repeatedly on every local `decapod govern project-check` / `decapod validate` call (~80 ms per gate). Reusing the precomputed `is_cloud_backend` boolean eliminates those redundant subprocess probes while preserving Cloud zero-SQLite isolation and resolving PR runner prerequisite smoke timeouts (`#2136`, `#1400`).
 
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
@@ -2783,6 +2787,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 - Repository signal fingerprint: `4efbe96f0d81a34a5a3dff0c63eb50b58fd2127391488fdf269ab56bcc0a842d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
