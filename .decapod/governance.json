@@ -1478,6 +1478,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2434-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2434",
+      "input_digest": "sha256:26d1bea4162913848e124b03a4f9eefd6b17ae828267378712601441ed140a8f",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1519,35 +1527,35 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Module declaration ordering fix in core/mod.rs.",
-          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
-          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "0d3979f0a2da28204c94cfde5bf5e437604bcc60feb03757cf0c55333e5ef866",
+          "reviewed_diff_fingerprint": "c4c96dc30fb88e0a913bf867c070e501d5a401098bd197e5985ff7a75bcc0475",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Formatting-only fix.",
-          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
-          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "0d3979f0a2da28204c94cfde5bf5e437604bcc60feb03757cf0c55333e5ef866",
+          "reviewed_diff_fingerprint": "c4c96dc30fb88e0a913bf867c070e501d5a401098bd197e5985ff7a75bcc0475",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "OPERATIONS.md reflects Debian 12 GLIBC_2.36 floor and Step-1 release.yml admission for #2159.",
-          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
-          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
+          "reviewed_code_fingerprint": "0d3979f0a2da28204c94cfde5bf5e437604bcc60feb03757cf0c55333e5ef866",
+          "reviewed_diff_fingerprint": "c4c96dc30fb88e0a913bf867c070e501d5a401098bd197e5985ff7a75bcc0475",
           "spec_material_hash": "3194226f538ef9c1e25b23522174f874d13a705def6168bb00dd910613e4b8f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Formatting-only fix; security boundary unchanged.",
-          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
-          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
+          "reviewed_code_fingerprint": "0d3979f0a2da28204c94cfde5bf5e437604bcc60feb03757cf0c55333e5ef866",
+          "reviewed_diff_fingerprint": "c4c96dc30fb88e0a913bf867c070e501d5a401098bd197e5985ff7a75bcc0475",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1559,7 +1567,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797293402Z"
+      "updated_at": "1797323897Z"
     },
     "trajectory": {
       "active_boundaries": [
