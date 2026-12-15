@@ -2811,6 +2811,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3049,3 +3051,9 @@ Native bundle preparation captures the reviewed HEAD, accepted target and tag in
 
 - **Custody + dedupe receipt seam (`src/decapod/core/tear_pilot.rs`)**: Adds `ComposedContractSpecification`, `TearAssuranceMethodKind` / `TearAssuranceMethodTaxonomy`, `TearSeamImplementation` (`FencedDecapodSeam` vs `BuggyUnfencedReceiptReplay`), `SeamOperation`, `SeamReplayToken` (`tpbt1_decapod_seam_`), `SeamCounterexample`, `ComposedSeamExplorationResult`, `run_composed_seam_exploration`, and `replay_composed_seam_token` over real Local SQLite custody (`tasks`, `task_owners`, `claim_task_with_lease`) and `request_dedupe` tables in disposable `TempDir` stores.
 - **Compositional failure separation**: Standalone Component A (`INV-COMPONENT-A-SINGLE-OWNER-MONOTONIC-GEN`) and Component B (`INV-COMPONENT-B-RECEIPT-PAYLOAD-INTEGRITY`) checks are evaluated independently from the composed seam obligation (`INV-SEAM-RECEIPT-GENERATION-BOUND`), proving that component-level green checks do not imply seam-level safety across custody generation takeovers while preserving bounded-exploration honesty (`asserts_universal_production_correctness = false`, `grants_validation_readiness = false`).
+||||||| a6bb6d397
+## Material Delegated Decision Accounting & Handoff Lineage (`src/decapod/plugins/decide.rs`, #2053)
+
+- **Zero new SQLite tables or stores**: Persists structured `MaterialDecisionAccount` (`decapod.material-decision.v1`) payloads directly inside the existing `decisions.rationale` column via `record_material_decision` -> `record_decision`, keeping routine edits in Git while accounting for consequential delegated choices.
+- **Provenance, reversibility & proposal boundaries**: Enforces distinct `DecisionProvenanceClass` (`Observed | Inferred | Unknown`, refusing `unknown + verified=true`), requires non-empty `alternatives_considered` and `falsifier_or_evidence`, admits `BoundedReversibleAlternative` strictly when `within_accepted_scope && reversible_within_accepted_scope` (refusing out-of-scope or irreversible deviations fail-closed), and enforces `followups_are_proposals_only = true` (`followups_auto_authorized = false`).
+- **Immutable handoff supersession**: `reconstruct_material_decision_lineage` links `supersedes_decision_id` within the same session (refusing cross-session supersession), separates active decisions from immutable superseded/abandoned history, surfaces unresolved assumptions, and carries proposal-only follow-ups across agent handoffs.

@@ -1097,6 +1097,11 @@
       "id": "merge-pr-2425",
       "summary": "Consolidate PR #2425 (#2040 bounded micrographs)",
       "input_digest": "sha256:c31a192086e431f220a1449f14efe4f12b49690c835ba77d7de761a2834870d3"
+    },
+    {
+      "id": "merge-pr-2427",
+      "summary": "Consolidate PR #2427 (#2053 material decision accounting)",
+      "input_digest": "sha256:f1ff65899944a885a74b92c222636e6f365fba4585e94c0882785ce82f18d1b8"
     }
   ],
   "intents": {
