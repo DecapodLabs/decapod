@@ -430,6 +430,11 @@ each applicable job.
 
 - **Five-way controlling progress classification (`src/decapod/core/observability_projections/supervisory.rs`)**: Adds `AutonomousProgressClass` (`AutonomouslyResolvableWork`, `IndependentProofPending`, `RejectedOrInvalidOperation`, `GenuineExternalPrerequisite`, `VerifiedCompletion`), `ExternalPrerequisiteBlocker`, `AutonomousProgressReport`, `classify_candidate_as_autonomous_or_external`, and `build_autonomous_progress_report`, attached via additive `#[serde(default)]` field `SupervisoryReentryProjection.autonomous_progress` and rendered in `render_supervisory_human`.
 - **No mandatory in-scope human approval ceremonies (`#2294`/`#1949` 2026-12-10 correction)**: Sets `no_mandatory_in_scope_human_approvals = true`, routes policy-transition requests, ordinary proof recovery, agent uncertainty, and routine kernel admin noise back to autonomous or kernel-rejected buckets (`filtered_internal_approval_ceremony_count`), emits `ExternalPrerequisiteBlocker` entries (`is_internal_approval_ceremony = false`) strictly for genuine external prerequisites outside current repository/session authority (external credentials, OAuth, forge rulesets, cross-repo access), keeps pending proofs distinct from `verified_completion_count`, and separates optional human controls (`optional_observation`, `cancellation`, `new_intent`) from mandatory approval routing.
+||||||| a6bb6d397
+## Bounded Source-Bound Architectural Micrographs & Cross-Agent Handoff Lineage (#2040)
+
+- **Derived architectural micrographs (`src/decapod/core/context_capsule.rs`)**: Introduces `SubsystemMicrograph` (`decapod.context-micrograph.v1`), `MicrographSourceKind` (`DirectPrimarySource`, `AuthorizedDecision`, `AgentDeclaredExplanation`, `InferredRelationship`), `MicrographNodeStatus` (`Current`, `Superseded`, `Contradicted`, `Unverified`), `PrimarySourceLocator`, `PrimarySourceStatus` (`VerifiedCurrent`, `ChangedSinceCapture`, `Missing`, `Revoked`, `Redacted`, `Inaccessible`), `HandoffLineageEntry`, `build_subsystem_micrograph`, and `handoff_micrograph`.
+- **Primary-source continuity & anti-laundering invariants**: Every micrograph declares `is_derived_projection = true` and `grants_execution_authority = false`, verifies primary-source locators against live checkout digests (refusing traversal `..` and redacting secret-sensitive paths), surfaces changed/missing/revoked/redacted/truncated items explicitly in `known_gaps`, downgrades unverified `DirectPrimarySource` nodes to `Unverified`, enforces hard node/edge/envelope budgets (`<= docs::MAX_CONTEXT_ENVELOPE_BYTES`), preserves bounded primary-source locators across `handoff_micrograph`, and increments `retelling_count` without ever elevating `AgentDeclaredExplanation` or `InferredRelationship` into authoritative proof.
 
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
@@ -2792,6 +2797,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 - Repository signal fingerprint: `4efbe96f0d81a34a5a3dff0c63eb50b58fd2127391488fdf269ab56bcc0a842d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397

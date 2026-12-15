@@ -1092,6 +1092,11 @@
       "id": "merge-pr-2424",
       "summary": "Consolidate PR #2424 (#2382 tear composed seam)",
       "input_digest": "sha256:a91fc3fc695c0e60b6f20f2cc1d53627cffcffcd98e114adc7f23751cab83433"
+    },
+    {
+      "id": "merge-pr-2425",
+      "summary": "Consolidate PR #2425 (#2040 bounded micrographs)",
+      "input_digest": "sha256:c31a192086e431f220a1449f14efe4f12b49690c835ba77d7de761a2834870d3"
     }
   ],
   "intents": {
