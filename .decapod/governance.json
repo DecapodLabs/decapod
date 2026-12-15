@@ -1127,6 +1127,11 @@
       "id": "step2-w1-spec-reviews",
       "summary": "Bind canonical spec reviews for Step-2 Wave 1",
       "input_digest": "sha256:43423d543286a3d9718c1942a553012dd87f0c9ee6cc85f53652900b1e3b4c43"
+    },
+    {
+      "id": "step2-w1-spec-reviews-0193",
+      "summary": "Re-bind canonical spec reviews after v0.193.0 Dockerfile pin refresh",
+      "input_digest": "sha256:f6a90a7314db6753a5d51d98f9c4f93aeda5e10945b1c4e27efb78df8727c95b"
     }
   ],
   "intents": {
@@ -1208,7 +1213,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797361390Z"
+      "updated_at": "1797361473Z"
     },
     "trajectory": {
       "active_boundaries": [
