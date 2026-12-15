@@ -1481,6 +1481,11 @@
       "id": "cp-2144-specs-refresh-v2",
       "summary": "Refresh managed spec projections after #2144 toml & clippy fixes",
       "input_digest": "sha256:c21d8a8a4d60c3246bb2308a1531157a38c4e2985378e663e30500052b9f62de"
+    },
+    {
+      "id": "cp-2144-spec-reviews-v2",
+      "summary": "Re-bind canonical spec reviews after #2144 fixes",
+      "input_digest": "sha256:d745f459fd0dcf0bc9050b71cf619a868285a9136c5059c3054dab3e0b19291e"
     }
   ],
   "intents": {
@@ -1524,33 +1529,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md after 0.192.0 Dockerfile pin (#2144).",
-          "reviewed_code_fingerprint": "391c53dc674c4183b3160b6002176ba9ea3d2bba5fddce58d625d080435f0422",
-          "reviewed_diff_fingerprint": "1ff856666d3412a923dc4750dff9fe4ed32ba52798629e4c46e562aebfedaf15",
+          "reason": "ARCHITECTURE.md reflects six-state read-only host lifecycle discovery for #2144.",
+          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
+          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
           "spec_material_hash": "e0c953e29416cfb1d84ebf0d32e11a9bf4cc9c625d95a3a1e0378f0319256ff1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md after 0.192.0 Dockerfile pin (#2144).",
-          "reviewed_code_fingerprint": "391c53dc674c4183b3160b6002176ba9ea3d2bba5fddce58d625d080435f0422",
-          "reviewed_diff_fingerprint": "1ff856666d3412a923dc4750dff9fe4ed32ba52798629e4c46e562aebfedaf15",
+          "reason": "Bugfix in config.toml TOML table parsing and test permissions cleanup only.",
+          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
+          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md after 0.192.0 Dockerfile pin (#2144).",
-          "reviewed_code_fingerprint": "391c53dc674c4183b3160b6002176ba9ea3d2bba5fddce58d625d080435f0422",
-          "reviewed_diff_fingerprint": "1ff856666d3412a923dc4750dff9fe4ed32ba52798629e4c46e562aebfedaf15",
+          "reason": "No operational procedure change.",
+          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
+          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound SECURITY.md after 0.192.0 Dockerfile pin (#2144).",
-          "reviewed_code_fingerprint": "391c53dc674c4183b3160b6002176ba9ea3d2bba5fddce58d625d080435f0422",
-          "reviewed_diff_fingerprint": "1ff856666d3412a923dc4750dff9fe4ed32ba52798629e4c46e562aebfedaf15",
+          "reason": "Cloud fail-closed detection fixed so [repo].backend/[storage].backend=cloud is always detected.",
+          "reviewed_code_fingerprint": "53860e5809d59b06ceb753c57d669f65547a13af54e8cb0c313cf97e80b65a3b",
+          "reviewed_diff_fingerprint": "cfdfbc38bbb4f13ed9bbc5c03a08ebfc9aa1487ec18c3fe515bc21addb0901ff",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1562,7 +1567,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797269898Z"
+      "updated_at": "1797300122Z"
     },
     "trajectory": {
       "active_boundaries": [
