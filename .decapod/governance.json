@@ -1157,6 +1157,11 @@
       "id": "fix-source-ci-profile-compile-step-extract",
       "summary": "Anchor source_profile_compile_recipe on Compile shared source-CI profile step after #2241 added pinned Rust toolchain install step",
       "input_digest": "sha256:690e9a4451bc05a9dc1e1068d28b10d5152a97d7532438126ccbaa2aca3878c2"
+    },
+    {
+      "id": "refresh-specs-after-test-fixes",
+      "summary": "Refresh generated spec projections and manifest after test fixes",
+      "input_digest": "sha256:e008c90fc63670452a232a6198ec0f8e9c2829ab05c5402e329c64f3edb4a6c3"
     }
   ],
   "intents": {
