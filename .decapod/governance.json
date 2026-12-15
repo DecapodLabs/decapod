@@ -1082,6 +1082,11 @@
       "id": "step2-w1-2258",
       "summary": "Activate reviewed native amd64/arm64 release-images.yml workflow (#2258)",
       "input_digest": "sha256:80a17e7a5817fd8258b741b68921851630d9b8b6ca5b78cbf58a557fcbb73d5d"
+    },
+    {
+      "id": "step2-w1-readiness-profile",
+      "summary": "Admit Wave-2 reviewed digests (#2159 fixed release.yml, #2314+#2241 carrier, #2064/#2071 current ci.yml)",
+      "input_digest": "sha256:43a4253835c85db78d44914b77866205d6fa93d8239d4cf939223b3ccb5e6a8d"
     }
   ],
   "intents": {
