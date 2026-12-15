@@ -1117,6 +1117,11 @@
       "id": "step2-w1-config-digest",
       "summary": "Update reviewed_sources_digest in .decapod/config.toml for Step-2 Wave 1 activations",
       "input_digest": "sha256:611f71637bb63ff99a6eb0c7b0f16bf155413dfbd691c8d7e89b902316818158"
+    },
+    {
+      "id": "step2-w1-specs-refresh",
+      "summary": "Refresh managed projections and Dockerfile pin for decapod v0.193.0",
+      "input_digest": "sha256:14489ca87835ee2a7ff6bcd50382d0e827e1e60c47f3272bf4e2c03689b3b1e0"
     }
   ],
   "intents": {
