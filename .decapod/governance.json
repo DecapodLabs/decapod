@@ -1102,6 +1102,11 @@
       "id": "merge-pr-2427",
       "summary": "Consolidate PR #2427 (#2053 material decision accounting)",
       "input_digest": "sha256:f1ff65899944a885a74b92c222636e6f365fba4585e94c0882785ce82f18d1b8"
+    },
+    {
+      "id": "merge-pr-2429",
+      "summary": "Consolidate PR #2429 (#2394 source provenance)",
+      "input_digest": "sha256:b755626441a4cce5a285e4b9636b4cc931f5940d1cceef80e21e4f7aefcdf338"
     }
   ],
   "intents": {

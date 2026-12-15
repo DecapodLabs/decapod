@@ -3911,6 +3911,27 @@ pub(crate) enum ObserveCommand {
         list_available: bool,
         #[clap(long, default_value_t = 32)]
         limit: usize,
+        /// Full immutable commit OID for source-led provenance tracing (#2394)
+        #[clap(long)]
+        source_commit: Option<String>,
+        /// Exact repo-relative file path at --source-commit (#2394)
+        #[clap(long)]
+        source_path: Option<String>,
+        /// Optional expected sha256:<64hex> content digest of --source-commit:--source-path (#2394)
+        #[clap(long)]
+        source_content_sha256: Option<String>,
+        /// Optional 1-based inclusive start line (reported honestly as file-level-only when unsupported)
+        #[clap(long)]
+        source_line_start: Option<usize>,
+        /// Optional 1-based inclusive end line
+        #[clap(long)]
+        source_line_end: Option<usize>,
+        /// Opaque pagination cursor returned by a prior source-provenance query
+        #[clap(long)]
+        cursor: Option<String>,
+        /// Maximum commits scanned along --source-commit history (clamped to 1..=256)
+        #[clap(long, default_value_t = 64)]
+        max_commits_scanned: usize,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
