@@ -1097,6 +1097,11 @@
       "id": "step2-w1-release-policy-test",
       "summary": "Update release_workflow_policy.rs expected jobs for native split release-images.yml (#2258)",
       "input_digest": "sha256:52a7ee8992a3c00148769086a46907db841dbc8e5243ddd76fc89628ac416246"
+    },
+    {
+      "id": "step2-w1-source-ci-policy-test",
+      "summary": "Update source_ci_profile_policy.rs for build-decapod-image and merge-decapod-image (#2258)",
+      "input_digest": "sha256:2a6c221f6b5dd6da8ad778cfec134d89084544d44610f67925f033915796e611"
     }
   ],
   "intents": {
