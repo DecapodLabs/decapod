@@ -1463,6 +1463,14 @@
       "id": "cp-2314-bind-trajectory-task",
       "summary": "Bind run-2314-bash32-carrier trajectory to claimed task bugs_01m9tp9eemp6m3ek (#2314)",
       "input_digest": "sha256:32d804b8babe2a1e2558f8090809ab958712808682b796f7d3f040c56dcc1d15"
+    },
+    {
+      "id": "cp-reconcile-pr2431-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2431",
+      "input_digest": "sha256:ba10de2f2bf9a3313cd37001e8cd9f11646a87a15347ef3e79e4083b8f47461b",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
