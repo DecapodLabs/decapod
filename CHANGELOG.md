@@ -7,6 +7,658 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.193.0](https://github.com/DecapodLabs/decapod/compare/v0.192.0...v0.193.0) - 2026-12-15
+
+### Added
+
+- *(#1367)* re-export cold-replacement continuation API from crate root
+- *(#2159)* export core::gnu_libc_floor module
+- *(#2159)* add GNU Linux glibc compatibility floor contract and verifier
+- *(ci)* admit reviewed attempt-scoped and bounded-retry ci.yml digest (#2064, #2071)
+- *(ci)* define ATTEMPT_SCOPED_WORKFLOW_DIGEST in source_ci_profile.rs (#2064, #2071)
+- *(ci)* admit reviewed Bash 3.2 source-ci-profile carrier digest in readiness controller ([#2314](https://github.com/DecapodLabs/decapod/pull/2314))
+- *(workspace-gc)* recover exact-head standalone PR association and preserve ledger-owned active claims ([#2034](https://github.com/DecapodLabs/decapod/pull/2034))
+- *(observe)* apply #2394 source-led provenance tracing to .decapod/managed/specs/INTERFACES.md
+- *(observe)* apply #2394 source-led provenance tracing to .decapod/managed/specs/ARCHITECTURE.md
+- *(observe)* apply #2394 source-led provenance tracing to tests/observability_projections.rs
+- *(observe)* apply #2394 source-led provenance tracing to src/decapod/lib.rs
+- *(observe)* apply #2394 source-led provenance tracing to src/decapod/cli.rs
+- *(observe)* apply #2394 source-led provenance tracing to src/decapod/core/observability_projections.rs
+- *(observe)* apply #2394 source-led provenance tracing to src/decapod/core/observability_projections/server.rs
+- *(observe)* apply #2394 source-led provenance tracing to src/decapod/core/observability_projections/evidence_ref.rs
+- *(observe)* apply #2394 source-led provenance tracing to src/decapod/core/observability_projections/source_provenance.rs
+- *(verification)* add composed-contract seam exploration, buggy unfenced fixture, and exact replay token checks to Tear pilot ([#2382](https://github.com/DecapodLabs/decapod/pull/2382))
+- *(interop)* add read-only project lifecycle discovery and host governance entry ([#2144](https://github.com/DecapodLabs/decapod/pull/2144))
+- *(plan)* add session-native cold-replacement continuation recovery ([#1367](https://github.com/DecapodLabs/decapod/pull/1367))
+- *(observe)* classify autonomous progress vs genuine external prerequisites without approval routing ([#2054](https://github.com/DecapodLabs/decapod/pull/2054))
+- *(context)* add bounded source-bound architectural micrographs and handoff lineage ([#2040](https://github.com/DecapodLabs/decapod/pull/2040))
+- *(aptitude)* govern correction-derived team conventions with host-parity resolution ([#2045](https://github.com/DecapodLabs/decapod/pull/2045))
+- *(decide)* add material delegated decision accounting and handoff supersession lineage ([#2053](https://github.com/DecapodLabs/decapod/pull/2053))
+- *(knowledge)* add reusable evidence-backed engineering lessons and verification recipes ([#2401](https://github.com/DecapodLabs/decapod/pull/2401))
+- *(constitution)* strengthen falsifiable outcome-first doctrine and targeted retrieval fixtures ([#2400](https://github.com/DecapodLabs/decapod/pull/2400))
+
+### Fixed
+
+- *(onboarding)* deduplicate Darkmatter setup review copy for clean PTY wrap
+- *(#2144)* parse config.toml via toml::from_str and check repo.backend
+- *(decide)* allow explicit same-question supersession in record_material_decision ([#2053](https://github.com/DecapodLabs/decapod/pull/2053))
+- *(aptitude)* iterate by_prop.values() to satisfy clippy::for_kv_map ([#2045](https://github.com/DecapodLabs/decapod/pull/2045))
+- *(workspace)* preserve same-owner authoring continuity after reclaim ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+- *(validation)* carry same-owner reclaim continuity in validation history ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+- *(todo)* preserve same-owner historical reclaim metadata across lease expiry ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+- *(custody)* admit same-owner reclaim after lease expiry in task_journal ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+
+### Other
+
+- *(governance)* re-bind canonical spec reviews after docs and onboarding sync
+- *(specs)* refresh managed projections after docs and onboarding sync
+- *(agent)* sync config-schema.md for consolidated 28-PR merge train
+- *(governance)* bind canonical spec reviews for consolidated 28-PR merge train
+- *(specs)* refresh managed projections for consolidated 28-PR merge train
+- *(specs)* consolidate authored living-spec updates from PRs #2409-#2442
+- consolidate PR #2434 (#2159 GNU Linux GLIBC_2.36 floor and Step-1 release admission)
+- consolidate PR #2433 (#2258 Step-1 native amd64/arm64 release-images controller admission)
+- consolidate PR #2432 (#2064/#2071 Step-1 attempt-scoped CI admission)
+- consolidate PR #2431 (#2314 Step-1 Bash 3.2 controller admission)
+- consolidate PR #2416 (#2080 Step-1 constitution-sync controller admission)
+- consolidate PR #2414 (#2241 Step-1 rustup controller admission)
+- consolidate PR #2413 (#2073 Step-1 docs_autosync controller admission)
+- consolidate PR #2442 (#2035 coordinated workspace admission lease)
+- consolidate PR #2440 (#2168 hosted workspace retirement fence)
+- consolidate PR #2439 (#1989 cloud sign-in priority)
+- consolidate PR #2430 (#2034 exact-head workspace GC)
+- consolidate PR #2428 (#2393 canonical darkmatter URLs)
+- consolidate PR #2411 (#2397 canonical darkmatter selector)
+- consolidate PR #2441 (#2035 worker disk volume reserve)
+- consolidate PR #2438 (#2214 embedding guidance)
+- consolidate PR #2437 (#2144 host lifecycle discovery)
+- consolidate PR #2436 (#1367 cold continuation)
+- consolidate PR #2435 (#2130/#2121 daemonless interop)
+- consolidate PR #2429 (#2394 source provenance)
+- consolidate PR #2427 (#2053 material decision accounting)
+- consolidate PR #2425 (#2040 bounded micrographs)
+- consolidate PR #2424 (#2382 tear composed seam)
+- consolidate PR #2422 (#2054 autonomous progress blockers)
+- consolidate PR #2420 (#2401 reusable lessons)
+- consolidate PR #2419 (#2136/#1400 validate cloud check)
+- consolidate PR #2417 (#2045 correction conventions)
+- consolidate PR #2410 (#2046 calibrated advisory assessment)
+- consolidate PR #2409 (#2400 falsifiable engineering doctrine)
+- *(governance)* initialize consolidated merge-train journal for PRs #2409-#2442
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2442
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2441
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2440
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2439
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2438
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2437
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2436
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2435
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2434
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2433
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2432
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2431
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2430
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2429
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2428
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2427
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2425
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2424
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2422
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2420
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2419
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2417
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2416
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2414
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2413
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2411
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2410
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a6bb6d397)
+- *(specs)* refresh managed projections after reconciling origin/master (a6bb6d397)
+- reconcile origin/master (a6bb6d397) into pr2409
+- *(#2073)* align canonical spec review dispositions for PR #2413
+- *(#2033)* align canonical spec review dispositions for PR #2412
+- *(#2397)* align canonical spec review dispositions for PR #2411
+- *(#2400)* record unchanged-with-reason dispositions for fingerprint-only specs
+- *(#2046)* align canonical spec review dispositions for PR #2410
+- *(#2400)* align canonical spec review dispositions for PR #2409
+- *(#2035)* align canonical spec review dispositions
+- *(#2035)* align canonical spec review dispositions
+- *(#2168)* record unchanged-with-reason spec review dispositions
+- *(#1989)* record unchanged-with-reason spec review dispositions
+- *(#2144)* re-bind canonical spec reviews
+- *(#2144)* refresh managed spec projections
+- *(#2144)* restore test dir permissions via PermissionsExt::from_mode(0o755)
+- *(#1367)* re-bind canonical spec reviews
+- *(#1367)* refresh managed spec projections
+- *(#2130)* re-bind canonical spec reviews
+- *(#2130)* refresh managed spec projections
+- *(#2121)* assert cold client B owns claimed task in todo list JSON
+- *(#2159)* re-bind canonical spec reviews
+- *(#2159)* refresh managed spec projections
+- *(#2159)* sort pub mod gnu_libc_floor in core/mod.rs per rustfmt
+- *(#2159)* re-bind canonical spec reviews
+- *(#2159)* refresh managed spec projections
+- *(#2159)* format assert_eq! in readiness_profile tests per rustfmt
+- *(#2159)* wrap long line in gnu_libc_floor.rs per rustfmt
+- *(#2258)* re-bind canonical spec reviews
+- *(#2258)* refresh managed spec projections
+- *(#2258)* format assert_eq! in readiness_profile tests per rustfmt
+- *(#2064)* re-bind canonical spec reviews
+- *(#2064)* refresh managed spec projections
+- *(#2064)* format ATTEMPT_SCOPED_WORKFLOW_DIGEST tuple per rustfmt
+- *(#2064)* re-bind canonical spec reviews
+- *(#2064)* refresh managed spec projections
+- *(#2064)* reference readiness_profile::ATTEMPT_SCOPED_WORKFLOW_DIGEST
+- *(#2064)* host ATTEMPT_SCOPED_WORKFLOW_DIGEST in readiness_profile.rs
+- *(#2064)* keep pinned source_ci_profile.rs unchanged for Step-1 admission
+- *(#2314)* bind trajectory run-2314-bash32-carrier to task bugs_01m9tp9eemp6m3ek
+- *(#2064)* bind trajectory run-2064-2071-ci-admission to task bugs_01m9tpnbmsw7q551
+- *(#2034)* bind trajectory run-2034-exact-head to task bugs_01m9tenw3r18fnrt
+- *(#2159)* bind canonical spec reviews
+- *(#2159)* refresh managed spec projections
+- *(#2159)* document GNU Linux glibc compatibility floor in OPERATIONS.md
+- *(#2159)* cover glibc-floor release.yml digest admission
+- *(#2159)* admit glibc-floor release.yml digest in readiness_profile
+- *(#2258)* bind canonical spec reviews
+- *(#2258)* refresh managed spec projections
+- *(#2258)* document native amd64/arm64 release-images.yml admission in OPERATIONS.md
+- *(#2258)* cover native amd64/arm64 release-images.yml digest admission
+- *(#2258)* admit native amd64/arm64 release-images.yml digest in readiness_profile
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2035-admission
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-1989
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2168
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2035-reserve
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2214
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2064-2071
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2314
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2034
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2144
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-1367
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2130
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2394
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2382
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2393
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2040
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2416-2080
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2414-2241
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2413-2073
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2412-2033
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2411-2397
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2410-2046
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master ([#2400](https://github.com/DecapodLabs/decapod/pull/2400))
+- *(specs)* refresh managed projections after reconciling origin/master ([#2400](https://github.com/DecapodLabs/decapod/pull/2400))
+- *(specs)* remove diff3 marker in ARCHITECTURE.md after reconciling origin/master ([#2400](https://github.com/DecapodLabs/decapod/pull/2400))
+- reconcile origin/master (a4cc20a35) into pr2409-2400
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into issue-2053
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2422-2054
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2420-2401
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2419-2136
+- *(governance)* re-bind canonical spec reviews after reconciling origin/master (a4cc20a35)
+- *(specs)* refresh managed projections after reconciling origin/master (a4cc20a35)
+- reconcile origin/master (a4cc20a35) into pr2417-2045
+- *(governance)* re-bind canonical spec reviews for #2394
+- *(specs)* refresh managed projections after test helper fix ([#2394](https://github.com/DecapodLabs/decapod/pull/2394))
+- *(observe)* use existing git/bin helpers and decide schema in #2394 integration test
+- *(governance)* record trajectory, claim, and spec reviews for #2064/#2071
+- *(specs)* refresh managed projections for #2064/#2071
+- *(release)* pin Dockerfile.decapod to 0.192.0 (#2064, #2071)
+- *(specs)* document #2064/#2071 ci.yml Step-1 admission in OPERATIONS.md
+- *(ci)* verify attempt-scoped and bounded-retry ci.yml admission preserves check plan (#2064, #2071)
+- *(governance)* record trajectory, claim, and spec reviews for #2314
+- *(specs)* refresh managed projections for #2314
+- *(release)* pin Dockerfile.decapod to 0.192.0 ([#2314](https://github.com/DecapodLabs/decapod/pull/2314))
+- *(specs)* document #2314 Bash 3.2 carrier Step-1 admission in OPERATIONS.md
+- *(ci)* verify path-bound Bash 3.2 source-ci-profile carrier admission ([#2314](https://github.com/DecapodLabs/decapod/pull/2314))
+- *(governance)* re-bind canonical spec reviews for #2053
+- *(specs)* refresh managed projections after supersession fix ([#2053](https://github.com/DecapodLabs/decapod/pull/2053))
+- *(governance)* record trajectory, claim, and spec reviews for #2034
+- *(specs)* refresh managed projections for #2034
+- *(release)* pin Dockerfile.decapod to 0.192.0 ([#2034](https://github.com/DecapodLabs/decapod/pull/2034))
+- *(specs)* document exact-head workspace GC fixture in VALIDATION.md ([#2034](https://github.com/DecapodLabs/decapod/pull/2034))
+- *(specs)* document exact-head standalone PR recovery in OPERATIONS.md ([#2034](https://github.com/DecapodLabs/decapod/pull/2034))
+- *(workspace-gc)* verify exact-head standalone PR recovery and ledger-owned active-claim preservation ([#2034](https://github.com/DecapodLabs/decapod/pull/2034))
+- *(governance)* re-bind canonical spec reviews for #2401
+- *(specs)* refresh managed projections after provenance fix ([#2401](https://github.com/DecapodLabs/decapod/pull/2401))
+- *(knowledge)* use valid hex commit provenance strings in #2401 test
+- *(governance)* re-bind canonical spec reviews for #2136/#1400
+- *(specs)* refresh managed projections for #2136/#1400
+- *(specs)* document #2136/#1400 local validation latency reduction in VALIDATION.md
+- *(specs)* add authored #2136/#1400 is_cloud_backend reuse section to ARCHITECTURE.md
+- *(governance)* record #2394 claim, trajectory, and canonical spec reviews
+- *(governance)* re-bind canonical spec reviews after 0.192.0 pin ([#2144](https://github.com/DecapodLabs/decapod/pull/2144))
+- *(governance)* re-bind canonical spec reviews after 0.192.0 pin ([#1367](https://github.com/DecapodLabs/decapod/pull/1367))
+- *(specs)* refresh managed projections for #2394
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2394](https://github.com/DecapodLabs/decapod/pull/2394))
+- *(governance)* re-bind canonical spec reviews after 0.192.0 pin (#2130-2121)
+- *(governance)* re-bind canonical spec reviews after 0.192.0 pin ([#2040](https://github.com/DecapodLabs/decapod/pull/2040))
+- *(governance)* re-bind canonical spec reviews after 0.192.0 pin ([#2054](https://github.com/DecapodLabs/decapod/pull/2054))
+- *(governance)* record #2382 claim, trajectory, and canonical spec reviews
+- *(specs)* refresh managed projections for #2382
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2382](https://github.com/DecapodLabs/decapod/pull/2382))
+- *(specs)* document composed-contract Tear seam architecture in ARCHITECTURE.md ([#2382](https://github.com/DecapodLabs/decapod/pull/2382))
+- *(specs)* document Tear composed-contract seam verification in VALIDATION.md ([#2382](https://github.com/DecapodLabs/decapod/pull/2382))
+- *(verification)* verify Tear composed-contract seam counterexample and exact replay token ([#2382](https://github.com/DecapodLabs/decapod/pull/2382))
+- *(governance)* re-bind canonical spec reviews for #2053
+- *(specs)* refresh managed projections after test actor fix ([#2053](https://github.com/DecapodLabs/decapod/pull/2053))
+- *(decide)* use verified actors for federation-backed handoff decision test ([#2053](https://github.com/DecapodLabs/decapod/pull/2053))
+- *(governance)* record #2393 claim, trajectory, and canonical spec reviews
+- *(specs)* refresh managed projections for #2393
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update .decapod/managed/specs/INTERFACES.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update tests/unit/core/propodus_tests.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update tests/unit/core/cloud_project_tests.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update tests/doc_alignment.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update tests/common/cloud_managed_scenarios.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update tests/cloud_dpop_e2e_1878.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update tests/cloud_admin_boundary.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/trust-and-egress-inventory.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/theme/index.hbs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/src/workflows/multi-agent.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/src/reference/propodus.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/src/reference/cloud-projects.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/src/quickstart.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/src/introduction.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/src/index.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update docs/book/src/concepts/faq.md for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update src/decapod/lib.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update src/decapod/onboarding.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update src/decapod/core/cloud_admin.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update src/decapod/core/cloud_mfa.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(cloud)* update src/decapod/core/cloud_client.rs for canonical Darkmatter destination URL ([#2393](https://github.com/DecapodLabs/decapod/pull/2393))
+- *(governance)* re-bind canonical spec reviews for #2401
+- *(specs)* refresh managed projections after test fix ([#2401](https://github.com/DecapodLabs/decapod/pull/2401))
+- *(governance)* re-bind canonical spec reviews for #2045
+- *(knowledge)* qualify crate::db::initialize_knowledge_db in reusable lessons test ([#2401](https://github.com/DecapodLabs/decapod/pull/2401))
+- *(specs)* refresh managed projections after clippy fix ([#2045](https://github.com/DecapodLabs/decapod/pull/2045))
+- *(governance)* record #2390 claim, trajectory, and canonical spec reviews
+- *(specs)* refresh managed projections for #2390
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+- *(specs)* document same-owner reclaim after lease expiry in ARCHITECTURE.md ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+- *(verify)* cover same-owner reclaim historical completion with complete_prepared_task_for_test ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+- *(custody)* cover same-owner reclaim after lease expiry and negative controls ([#2390](https://github.com/DecapodLabs/decapod/pull/2390))
+- *(governance)* record #2136/#1400 claim, trajectory, and canonical spec reviews
+- *(specs)* refresh managed projections for #2136/#1400
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 (#2136, #1400)
+- *(specs)* document validate_all is_cloud_backend reuse (#2136, #1400)
+- *(validate)* reuse precomputed is_cloud_backend across local validation gates (#2136, #1400)
+- *(governance)* bind reviewed specifications for #2035-admission against 584888b5c
+- *(merge)* reconcile accepted origin/master 584888b5c for #2035-admission
+- *(governance)* bind reviewed specifications for #1989 against 584888b5c
+- *(merge)* reconcile accepted origin/master 584888b5c for #1989
+- *(governance)* bind reviewed specifications for #2168 against 584888b5c
+- *(merge)* reconcile accepted origin/master 584888b5c for #2168
+- *(governance)* bind reviewed specifications for #2035-reserve against 584888b5c
+- *(merge)* reconcile accepted origin/master 584888b5c for #2035-reserve
+- *(governance)* bind reviewed specifications for #2214 against 584888b5c
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2144](https://github.com/DecapodLabs/decapod/pull/2144))
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#1367](https://github.com/DecapodLabs/decapod/pull/1367))
+- *(merge)* reconcile accepted origin/master 584888b5c for #2214
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 (#2130-2121)
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2054](https://github.com/DecapodLabs/decapod/pull/2054))
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2040](https://github.com/DecapodLabs/decapod/pull/2040))
+- *(specs)* pin managed Dockerfile.decapod to 0.192.0 ([#2045](https://github.com/DecapodLabs/decapod/pull/2045))
+- *(governance)* record #2144 claim, trajectory, and canonical spec reviews
+- *(governance)* record #1367 claim, trajectory, and canonical spec reviews
+- *(governance)* record #2130-2121 claim, trajectory, and canonical spec reviews
+- *(governance)* record #2054 claim, trajectory, and canonical spec reviews
+- *(governance)* record #2040 claim, trajectory, and canonical spec reviews
+- *(governance)* record #2045 claim, trajectory, and canonical spec reviews
+- *(governance)* record #2053 claim, trajectory, and canonical spec reviews
+- *(governance)* record #2401 claim, trajectory, and canonical spec reviews
+- *(specs)* refresh managed projections for #2144
+- *(specs)* document read-only host project lifecycle discovery ([#2144](https://github.com/DecapodLabs/decapod/pull/2144))
+- *(interop)* verify six-state read-only host lifecycle discovery and fail-closed entry ([#2144](https://github.com/DecapodLabs/decapod/pull/2144))
+- *(specs)* refresh managed projections for #1367
+- *(specs)* document session-native cold-replacement continuation recovery ([#1367](https://github.com/DecapodLabs/decapod/pull/1367))
+- *(plan)* verify cold-replacement continuation recovery, stale proofs, and external blockers ([#1367](https://github.com/DecapodLabs/decapod/pull/1367))
+- *(specs)* refresh managed projections for #2130/#2121
+- *(specs)* document provider-independent daemonless and independent-client conformance (#2130, #2121)
+- *(interop)* prove provider-independent daemonless lifecycle and independent client handoff (#2130, #2121)
+- *(specs)* refresh managed projections for #2054
+- *(specs)* document autonomous progress vs genuine external prerequisites ([#2054](https://github.com/DecapodLabs/decapod/pull/2054))
+- *(specs)* refresh managed projections for #2040
+- *(specs)* document bounded source-bound architectural micrographs ([#2040](https://github.com/DecapodLabs/decapod/pull/2040))
+- *(specs)* refresh managed projections for #2045
+- *(specs)* document correction-derived team conventions and host-parity guidance ([#2045](https://github.com/DecapodLabs/decapod/pull/2045))
+- *(specs)* refresh managed projections for #2053 material decision accounting
+- *(specs)* document material delegated decision accounting in ARCHITECTURE.md ([#2053](https://github.com/DecapodLabs/decapod/pull/2053))
+- *(governance)* initialize #2053 material decision accounting workspace
+- *(specs)* refresh managed projections for #2401 reusable lessons
+- *(specs)* document reusable engineering lessons and verification recipes in ARCHITECTURE.md ([#2401](https://github.com/DecapodLabs/decapod/pull/2401))
+- *(knowledge)* cover reusable lessons, external advisory, controls, and promotion guard ([#2401](https://github.com/DecapodLabs/decapod/pull/2401))
+- *(governance)* initialize #2401 reusable lessons workspace
+- *(governance)* bind reviewed specifications for #2080 against 584888b5c
+- *(merge)* reconcile accepted master 584888b5c for #2080
+- *(governance)* bind reviewed specifications for #2241 against 584888b5c
+- *(merge)* reconcile accepted master 584888b5c for #2241
+- *(governance)* bind reviewed specifications for #2073 against 584888b5c
+- *(merge)* reconcile accepted master 584888b5c for #2073
+- *(governance)* bind reviewed specifications for #2033 against 584888b5c
+- *(merge)* reconcile accepted master 584888b5c for #2033
+- *(governance)* bind reviewed specifications for #2397 against 584888b5c
+- *(merge)* reconcile accepted master 584888b5c for #2397
+- *(governance)* bind reviewed specifications for #2046 against 584888b5c
+- *(merge)* reconcile accepted master 584888b5c for #2046
+- *(governance)* bind reviewed specifications for #2400 after 0.192.0 Dockerfile pin
+- *(specs)* refresh 0.192.0 Dockerfile pin for #2400
+- *(governance)* bind reviewed specifications for #2400 against 584888b5c
+- *(merge)* reconcile accepted master 584888b5c for #2400
+- *(governance)* bind reviewed specifications for #2400 against e88cb2057
+- *(merge)* reconcile accepted master e88cb2057 for #2400
+- *(governance)* bind reviewed specifications for #2400
+- *(merge)* reconcile accepted master d9035d4c2 for #2400
+- *(governance)* record falsifiable PR claim for #2400
+- *(specs)* refresh manifest config_input_hash after config digest reconciliation ([#2400](https://github.com/DecapodLabs/decapod/pull/2400))
+- *(config)* reconcile reviewed_sources_digest for v0.189.0 ([#2400](https://github.com/DecapodLabs/decapod/pull/2400))
+- *(governance)* restore v0.189.0 managed Dockerfile pin and refresh specs ([#2400](https://github.com/DecapodLabs/decapod/pull/2400))
+- Accept darkmatter as the canonical hosted backend and retain cloud compatibility
+- Accept darkmatter as the canonical hosted backend and retain cloud compatibility
+- Refresh .manifest.json for exact hosted retirement
+- Refresh VALIDATION.md for exact hosted retirement
+- Refresh SEMANTICS.md for exact hosted retirement
+- Refresh SECURITY.md for exact hosted retirement
+- Refresh README.md for exact hosted retirement
+- Refresh OPERATIONS.md for exact hosted retirement
+- Refresh INTERFACES.md for exact hosted retirement
+- Refresh INTENT.md for exact hosted retirement
+- Refresh ARCHITECTURE.md for exact hosted retirement
+- Refresh Dockerfile.decapod for exact hosted retirement
+- Record exact Cloud retirement fence verification
+- Measure the checkout reclaimed by an exact custody fence
+- Bind hosted retirement to the current custody in VALIDATION.md
+- Bind hosted retirement to the current custody in OPERATIONS.md
+- Bind hosted retirement to the current custody in cloud_workspace.rs
+- Bind hosted retirement to the current custody in workspace_gc.rs
+- Reproduce Cloud retirement of an unmatched custody fence
+- Record managed Rust worker disk reserve scope
+- Refresh .manifest.json for managed Rust worker reserve
+- Refresh VALIDATION.md for managed Rust worker reserve
+- Refresh SEMANTICS.md for managed Rust worker reserve
+- Refresh SECURITY.md for managed Rust worker reserve
+- Refresh README.md for managed Rust worker reserve
+- Refresh OPERATIONS.md for managed Rust worker reserve
+- Refresh INTERFACES.md for managed Rust worker reserve
+- Refresh INTENT.md for managed Rust worker reserve
+- Refresh ARCHITECTURE.md for managed Rust worker reserve
+- Record managed worker volume reserve verification
+- Accept the fixture reserve independently of Rust recipes
+- Read the accepted worker policy through validation Git
+- Enforce managed Rust worker disk reserve in VALIDATION.md
+- Enforce managed Rust worker disk reserve in OPERATIONS.md
+- Enforce managed Rust worker disk reserve in tests.rs
+- Enforce managed Rust worker disk reserve in rust_worker.rs
+- Enforce managed Rust worker disk reserve in workspace_capacity.rs
+- Enforce managed Rust worker disk reserve in native_proof.rs
+- Enforce managed Rust worker disk reserve in bounded_process.rs
+- Record managed Rust worker disk reserve scope
+- Refresh .manifest.json for coordinated workspace admission
+- Refresh VALIDATION.md for coordinated workspace admission
+- Refresh SEMANTICS.md for coordinated workspace admission
+- Refresh SECURITY.md for coordinated workspace admission
+- Refresh README.md for coordinated workspace admission
+- Refresh OPERATIONS.md for coordinated workspace admission
+- Refresh INTERFACES.md for coordinated workspace admission
+- Refresh INTENT.md for coordinated workspace admission
+- Refresh ARCHITECTURE.md for coordinated workspace admission
+- Record verified linked and standalone allocation behavior
+- Compare checkout inventory before and after denied clone admission
+- Describe coordinated workspace admission in VALIDATION.md
+- Describe coordinated workspace admission in OPERATIONS.md
+- Coordinate new workspace admission in container_tests.rs
+- Coordinate new workspace admission in workspace_tests.rs
+- Coordinate new workspace admission in container.rs
+- Coordinate new workspace admission in workspace.rs
+- Coordinate new workspace admission in workspace_lifecycle.rs
+- Record the concurrent workspace admission scope
+- Bind the independently tested workspace diagnostic claim
+- Bind the Cloud workspace review to the exact source
+- Refresh the Cloud workspace diagnostic evidence in VALIDATION.md
+- Refresh the Cloud workspace diagnostic evidence in SEMANTICS.md
+- Refresh the Cloud workspace diagnostic evidence in SECURITY.md
+- Refresh the Cloud workspace diagnostic evidence in README.md
+- Refresh the Cloud workspace diagnostic evidence in OPERATIONS.md
+- Refresh the Cloud workspace diagnostic evidence in INTERFACES.md
+- Refresh the Cloud workspace diagnostic evidence in INTENT.md
+- Refresh the Cloud workspace diagnostic evidence in ARCHITECTURE.md
+- Refresh the Cloud workspace diagnostic evidence in .manifest.json
+- Document Cloud sign-in priority in INTERFACES
+- Document Cloud sign-in priority in ARCHITECTURE
+- Document Cloud sign-in priority in INTENT
+- Show Cloud sign-in before task custody actions
+- Test sign-in priority in a signed-out Cloud workspace
+- Refresh .manifest.json for v0.181.9
+- Refresh VALIDATION.md for v0.181.9
+- Refresh SEMANTICS.md for v0.181.9
+- Refresh SECURITY.md for v0.181.9
+- Refresh README.md for v0.181.9
+- Refresh OPERATIONS.md for v0.181.9
+- Refresh INTERFACES.md for v0.181.9
+- Refresh INTENT.md for v0.181.9
+- Refresh ARCHITECTURE.md for v0.181.9
+- Refresh Dockerfile.decapod for v0.181.9
+- Record verified Rust host guidance and specification review
+- Document reviewed linked Rust host compatibility boundary
+- Document pinned Rust host deployment and compatible rollback ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- Record the approved pinned Rust host guidance plan
+- Refresh .manifest.json after the signed TOML materiality release
+- Refresh VALIDATION.md after the signed TOML materiality release
+- Refresh SEMANTICS.md after the signed TOML materiality release
+- Refresh SECURITY.md after the signed TOML materiality release
+- Refresh README.md after the signed TOML materiality release
+- Refresh OPERATIONS.md after the signed TOML materiality release
+- Refresh INTERFACES.md after the signed TOML materiality release
+- Refresh INTENT.md after the signed TOML materiality release
+- Refresh ARCHITECTURE.md after the signed TOML materiality release
+- Refresh Dockerfile.decapod after the signed TOML materiality release
+- Record verified Rustup controller evidence
+- Restore the reviewed Rustup controller specification
+- Record current-base review for the Rustup controller prerequisite
+- Integrate signed master after the signed TOML materiality release
+- Refresh .manifest.json for the Rustup controller
+- Refresh VALIDATION.md for the Rustup controller
+- Refresh SEMANTICS.md for the Rustup controller
+- Refresh SECURITY.md for the Rustup controller
+- Refresh README.md for the Rustup controller
+- Refresh OPERATIONS.md for the Rustup controller
+- Refresh INTERFACES.md for the Rustup controller
+- Refresh INTENT.md for the Rustup controller
+- Refresh ARCHITECTURE.md for the Rustup controller
+- Refresh Dockerfile.decapod for the Rustup controller
+- Record the verified Rustup controller scope and catalog
+- Document the release order for the reviewed Rustup retry
+- Verify the reviewed Rustup carrier remains scoped to its path
+- Admit the reviewed GitHub Actions Rustup carrier digest
+- Scope the controller prerequisite for shared Rustup retries
+- Refresh .manifest.json for v0.174.1
+- Refresh VALIDATION.md for v0.174.1
+- Refresh SEMANTICS.md for v0.174.1
+- Refresh SECURITY.md for v0.174.1
+- Refresh README.md for v0.174.1
+- Refresh OPERATIONS.md for v0.174.1
+- Refresh INTERFACES.md for v0.174.1
+- Refresh INTENT.md for v0.174.1
+- Refresh ARCHITECTURE.md for v0.174.1
+- Refresh Dockerfile.decapod for v0.174.1
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Verify the scheduled docs admission is exact and path scoped
+- Admit the reviewed scheduled docs recovery workflow
+- Integrate current signed master
+- Refresh the managed spec manifest
+- Refresh the VALIDATION.md projection
+- Refresh the SEMANTICS.md projection
+- Refresh the SECURITY.md projection
+- Refresh the README.md projection
+- Refresh the OPERATIONS.md projection
+- Define the MCP tool discovery extension
+- Describe MCP discovery registry and cursor identity
+- Specify bounded task-scoped MCP schema discovery
+- Document the MCP tool list byte limit
+- Document exact MCP schema discovery
+- Verify MCP discovery limits and session scope over stdio
+- Pass the MCP byte budget to the stdio server
+- Page MCP tools and serve exact schema selections
+- Expose the MCP tool list byte budget
+- Refresh the managed spec manifest
+- Refresh the VALIDATION.md projection
+- Refresh the SEMANTICS.md projection
+- Refresh the SECURITY.md projection
+- Refresh the README.md projection
+- Refresh the OPERATIONS.md projection
+- Document the scheduled docs drift report
+- Record the scheduled docs controller prerequisite
+- Specify scheduled docs drift recovery outcomes
+- Verify the exact scheduled docs workflow digest and path
+- Admit the prospective scheduled docs recovery workflow
+- Refresh the managed spec manifest
+- Refresh the VALIDATION.md projection
+- Refresh the SEMANTICS.md projection
+- Refresh the SECURITY.md projection
+- Refresh the README.md projection
+- Refresh the OPERATIONS.md projection
+- Document Constitution Sync replacement subjects and outputs
+- Describe the independently reviewed release replacement workflow
+- Capture intent for release replacement verification
+- Verify Constitution Sync digest path and check catalog
+- Admit the reviewed Constitution Sync workflow digest
+- Prove release replacement and ordinary fast-forward verification
+- Stage exact Constitution Sync release replacement workflow
+- Record the advisory Laya specification review
+- Refresh the generated VALIDATION.md projection
+- Refresh the generated SEMANTICS.md projection
+- Refresh the generated SECURITY.md projection
+- Refresh the generated README.md projection
+- Refresh the generated OPERATIONS.md projection
+- Refresh the generated INTERFACES.md projection
+- Refresh the generated INTENT.md projection
+- Refresh the generated ARCHITECTURE.md projection
+- Refresh the generated .manifest.json projection
+- Document the advisory Laya mode and typed dispositions
+- Describe independent proof rechecks after Laya execution
+- Record the intent of advisory post-proof assessment
+- Explain advisory assessment in the project config reference
+- Document the advisory Laya configuration and receipts
+- Verify advisory outage, omission, and required policy controls
+- Preserve advisory mode across project configuration refresh
+- Verify retained advisory assessment history
+- Preserve current proof when the advisory worker cannot run
+- Record advisory Laya unavailability and omission explicitly
+- Separate advisory assessment from required proof decisions
+
 ## [0.192.0](https://github.com/DecapodLabs/decapod/compare/v0.191.0...v0.192.0) - 2026-12-14
 
 ### Added
