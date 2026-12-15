@@ -1096,6 +1096,11 @@
       "id": "horizon1-wave1-merge-origin-master",
       "summary": "Merge origin/master e24e42c67 (PR #2465), reconcile governance journal, refresh managed specs, and re-bind spec reviews",
       "input_digest": "sha256:38da43a437f3e25b33b6373471f4b15286439e9e2437d41b16c8a15e15eaf276"
+    },
+    {
+      "id": "horizon1-wave1-merge-v0193-1",
+      "summary": "Merge origin/master 7b806557b (v0.193.1 release metadata)",
+      "input_digest": "sha256:1e55c277cbe459f7d18a5e4a48b62276d377191d4ccaaeaaf1703fcad8255553"
     }
   ],
   "intents": {
