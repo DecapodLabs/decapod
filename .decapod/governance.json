@@ -1212,6 +1212,11 @@
       "id": "train-spec-reviews",
       "summary": "Bind canonical spec reviews for consolidated 28-PR merge train",
       "input_digest": "sha256:a02e67f86c46042288bd16ea0602e8cd2d490ccc66adc0f1d48a6ce3db2a4d4a"
+    },
+    {
+      "id": "train-docs-build-config-schema",
+      "summary": "Sync docs/agent/config-schema.md via source-built decapod docs build for consolidated 28-PR train",
+      "input_digest": "sha256:a6ac2daff850f974c2c6079d8a0dfafa371cd5469fbca9f80751d4d38dfe2806"
     }
   ],
   "intents": {
