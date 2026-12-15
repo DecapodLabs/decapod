@@ -1106,6 +1106,11 @@
       "id": "horizon1-wave1-rebind-post-merge",
       "summary": "Refresh managed projections and re-bind canonical spec reviews post-merge against origin/master 7b806557b",
       "input_digest": "sha256:60f17575e3b79db8a20f9731bd7dd1cb9f999e6be04c5d0318cd06096b88d9d0"
+    },
+    {
+      "id": "horizon1-wave1-v0193-1-projections",
+      "summary": "Refresh managed specs manifest and Dockerfile pin to decapod v0.193.1 and re-bind canonical spec reviews",
+      "input_digest": "sha256:be427aaf889226f74949eb0f2e6ab4e0d8f4f4681d4f6e5b6cf2ff3fb995f8d3"
     }
   ],
   "intents": {
@@ -1155,33 +1160,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound post-merge against origin/master 7b806557b.",
+          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
           "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "7ad7c70aa74f5f63bb9af4878e4f5308f124a1f6be3cfa04aac0ff05c8b8fde6",
+          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
           "spec_material_hash": "ab027dc9999ac9f4eeed8fffc1eb1de0a5bc4400dc28317b891574bde550473d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound post-merge against origin/master 7b806557b.",
+          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
           "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "7ad7c70aa74f5f63bb9af4878e4f5308f124a1f6be3cfa04aac0ff05c8b8fde6",
+          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
           "spec_material_hash": "2e59acf70b5d50410a74f785a8c645d8bcee935363213d58b0e41b8f41a03c26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound post-merge against origin/master 7b806557b.",
+          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
           "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "7ad7c70aa74f5f63bb9af4878e4f5308f124a1f6be3cfa04aac0ff05c8b8fde6",
+          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
           "spec_material_hash": "18c8a4ce5d4befb8ecf02e68e62176ba4106b8bc2699f3d90347012506de6c03"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound post-merge against origin/master 7b806557b.",
+          "reason": "Re-bound after refreshing managed projections and Dockerfile pin for decapod v0.193.1.",
           "reviewed_code_fingerprint": "a46e432fda31d5836df97e93a3944cf0f6b8b32e843961d86c0269db260d36ba",
-          "reviewed_diff_fingerprint": "7ad7c70aa74f5f63bb9af4878e4f5308f124a1f6be3cfa04aac0ff05c8b8fde6",
+          "reviewed_diff_fingerprint": "0143ea8039e23b9aa72dced69ff57f1f47ecd07cf76f9caec792b4b4b05bfdee",
           "spec_material_hash": "f7c30ce43c97c1026e6775bc83d2c46702e0fc990704174e0a36070dc4ee07a6"
         }
       ],
@@ -1193,7 +1198,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797377584Z"
+      "updated_at": "1797378951Z"
     },
     "trajectory": {
       "active_boundaries": [
