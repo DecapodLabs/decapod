@@ -1254,6 +1254,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2410-align-spec-reviews",
+      "summary": "Align canonical spec review dispositions with material diffs vs origin/master (PR #2410 / #2046)",
+      "input_digest": "sha256:cfc779da063d30b73a14cfbeec6749a51ddb0743edba970e7c3c91de6c82df90"
     }
   ],
   "intents": {
@@ -1298,7 +1303,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for advisory Laya mode receipts and non-blocking deterministic proof authority (#2046).",
+          "reason": "Material prose update in ARCHITECTURE.md for #2046 advisory Laya post-completion calibration.",
           "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
           "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
           "spec_material_hash": "4132ff7abba4f942ee388624ff37f181b3584e9cf762525f1952ca621148abce"
@@ -1306,7 +1311,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for [laya] mode = advisory dispositions and init --laya-decisions preservation (#2046).",
+          "reason": "Material prose update in INTERFACES.md for #2046 advisory Laya post-completion calibration.",
           "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
           "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
           "spec_material_hash": "89618178e2a9b7c8ef2ff142df10bf98249e0a867f53d7bdb445adcbbecf0a1d"
@@ -1314,7 +1319,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment or operational runbooks changed; advisory Laya remains opt-in and non-blocking.",
+          "reason": "No material prose update to OPERATIONS.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
           "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
@@ -1322,7 +1327,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Advisory model scores remain strictly non-authoritative and cannot weaken or substitute for deterministic proof.",
+          "reason": "No material prose update to SECURITY.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "33b448d27ad4c9ece810c9bb097c4ddcb7fca3f758a2488bc34855014900c03a",
           "reviewed_diff_fingerprint": "97e3290cea070d26d7a3a9a8669edf37788df5f48c9dcf1458046d7b70290bcf",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
@@ -1336,7 +1341,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797268617Z"
+      "updated_at": "1797309815Z"
     },
     "trajectory": {
       "active_boundaries": [
