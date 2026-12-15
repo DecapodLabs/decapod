@@ -9,6 +9,14 @@ registry digest. Empty, repeated, or unknown names and stale cursors produce
 ## Darkmatter repository backend (#2397)
 
 New hosted configurations serialize `[repo].backend` as `"darkmatter"`. Both `--backend darkmatter` and `--backend cloud` are valid. `DECAPOD_INIT_BACKEND` follows the same spelling rules. Upgrade older readers before migrating a shared config. The CLI also accepts `darkmatter` as an alias of the `cloud` command.
+||||||| a6bb6d397
+## Scheduled documentation drift report (#2073)
+
+The prospective report distinguishes `no_drift`, `recovery_required`, and
+`verified_pr`. A recovery report retains the patch for application from the
+reported accepted base. A matching PR must come from the same repository and
+cover the same generated docs changes at the reported base and head. The
+reporter uses read-only GitHub access and preserves remote branch history.
 
 ## Admitted Observation Publication CLI, RPC, Configuration, and Recovery Contracts (#2405)
 
@@ -3421,6 +3429,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397

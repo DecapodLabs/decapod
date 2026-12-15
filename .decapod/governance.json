@@ -1162,6 +1162,11 @@
       "id": "merge-pr-2442",
       "summary": "Consolidate PR #2442 (#2035 coordinated workspace admission lease)",
       "input_digest": "sha256:174b1c96975b7df362195ff4b735ea7d15b2831a557757a89160f677e2016553"
+    },
+    {
+      "id": "merge-pr-2413",
+      "summary": "Consolidate PR #2413 (#2073 Step-1 docs_autosync controller admission)",
+      "input_digest": "sha256:9e727ab58405d56f4a2c2f886e5a9cad2ef740c2f5e57c936288f1e19b0d18fa"
     }
   ],
   "intents": {

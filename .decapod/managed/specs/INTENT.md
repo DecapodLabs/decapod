@@ -14,6 +14,13 @@ Strengthens Decapod's embedded engineering Constitution (`assets/constitution.js
 ## Darkmatter repository backend (#2397)
 
 Name the hosted Decapod backend Darkmatter in configuration, onboarding, CLI guidance and documentation. Local workspaces retain the existing default.
+||||||| a6bb6d397
+## Recover documentation drift after a scheduled PR denial (#2073)
+
+Scheduled documentation checks should measure drift from the accepted revision
+even when an earlier sync branch has diverged. Report a clean result, an
+apply-ready patch needing governed recovery, or a same-repository PR covering
+the exact drift. Preserve the orphan branch and the ordinary PR review path.
 
 ## Physically Read-Only Observability RPCs and Zero-Write SQLite WAL Snapshots (#2247)
 
@@ -1848,6 +1855,8 @@ These declarations select authoring and proof obligations; they do not attest im
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397

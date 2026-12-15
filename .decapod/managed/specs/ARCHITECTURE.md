@@ -21,6 +21,15 @@ offset under a fresh per-initialization HMAC key.
 ## Darkmatter repository backend (#2397)
 
 The shared BackendType parser accepts darkmatter and the older cloud spelling for the same hosted route. Hosted workspaces continue through Dactyl without local fallback. Existing capability IDs, cloud RPC methods, device identities and project bindings stay stable.
+||||||| a6bb6d397
+## Controller prerequisite for scheduled docs recovery (#2073)
+
+The readiness controller lists the exact prospective
+`.github/workflows/docs_autosync.yml` digest. That workflow runs the report-only
+path of `assets/tools/docs_autosync_governed.sh` with read-only contents and PR
+permissions. The reporter measures docs from its accepted checkout, then
+compares the generated patch with an open PR's exact base and head. Released
+controller support must be available before the workflow activation.
 
 ## Generic Admitted Observation Publication & Durable Recovery Lifecycle (#2405)
 
@@ -2833,6 +2842,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
