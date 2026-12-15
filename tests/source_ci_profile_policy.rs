@@ -2118,6 +2118,9 @@ fn measured_dual_root_execution_binds_subject_and_never_runs_candidate_recipe() 
 
 fn source_profile_compile_recipe() -> String {
     PREPARE
+        .split_once("    - name: Compile shared source-CI profile\n")
+        .unwrap()
+        .1
         .split_once("      run: |\n")
         .unwrap()
         .1

@@ -1152,6 +1152,11 @@
       "id": "fix-release-workflow-needs-test",
       "summary": "Recognize multi-item needs list containing release-owner in release_workflow_policy test for #2258 merge-decapod-image",
       "input_digest": "sha256:d9bda9e2725222cb6a729710ae680919b5f503611229300a8fabb79f625178ce"
+    },
+    {
+      "id": "fix-source-ci-profile-compile-step-extract",
+      "summary": "Anchor source_profile_compile_recipe on Compile shared source-CI profile step after #2241 added pinned Rust toolchain install step",
+      "input_digest": "sha256:690e9a4451bc05a9dc1e1068d28b10d5152a97d7532438126ccbaa2aca3878c2"
     }
   ],
   "intents": {
