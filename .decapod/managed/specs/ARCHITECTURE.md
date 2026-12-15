@@ -5,6 +5,14 @@
 - **Offline integrated-candidate remediation (`src/decapod/core/validation_history.rs`, `src/decapod/core/workspace.rs`)**: `latest_integrated_candidate_for_task` inspects recorded full validation events passing journal replay and checks local ancestry against `refs/remotes/origin/<base_branch>` and `refs/heads/<base_branch>` via hardened offline `git_output` (`protocol.allow=never`). `workspace_status` consults `todo::lookup_authoring_binding` on `AUTHORING_CUSTODY_STALE` to recommend `decapod todo done --id <task-id> --validated --commit <sha>` before re-claim or renewal when an integrated passing record exists.
 - **Regression & negative-control coverage (`tests/unit/core/task_journal_historical_tests.rs`, `tests/unit/plugins/verify_historical_tests.rs`)**: Verifies expired-lease same-owner re-claim completion, `latest_integrated_candidate_for_task` detection, and negative controls refusing active-lease re-claims, different-owner re-claims, post-release re-claims, and contract mutations.
 
+## MCP schema selection and cursor identity (#2033)
+
+The stdio adapter in `core::agent_interop::mcp` validates an optional
+exact-name selection before serializing tool schemas in registry order.
+A versioned digest binds the complete registry and effective session policy
+context. Each continuation authenticates the selected names, byte limit and
+offset under a fresh per-initialization HMAC key.
+
 ## Generic Admitted Observation Publication & Durable Recovery Lifecycle (#2405)
 
 - **Core observation publication & obligation ledger (`src/decapod/core/cloud_observation.rs`, exported from `src/decapod/core/mod.rs`)**:
@@ -2765,7 +2773,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6f8df2fca5084ee192f5e53a5d52084b23f5d8cb8a20946ea13742d797e6602f`
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
