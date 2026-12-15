@@ -1165,6 +1165,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2412-align-spec-reviews",
+      "summary": "Align canonical spec review dispositions with material diffs vs origin/master (PR #2412 / #2033)",
+      "input_digest": "sha256:7be6231c97b6366d12690e3eac9454529215f7ece43229c2dadabb32721f0ddf"
     }
   ],
   "intents": {
@@ -1208,7 +1213,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented MCP exact-name tool schema selection, versioned registry digest, and per-initialization HMAC cursor authentication in ARCHITECTURE.md (#2033).",
+          "reason": "Material prose update in ARCHITECTURE.md for #2033 bounded exact MCP schemas.",
           "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
           "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
@@ -1216,7 +1221,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented mcp serve --tool-list-bytes and _meta toolNames exact-name retrieval contract in INTERFACES.md (#2033).",
+          "reason": "Material prose update in INTERFACES.md for #2033 bounded exact MCP schemas.",
           "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
           "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
@@ -1224,7 +1229,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment, migration, or operational runbooks changed.",
+          "reason": "No material prose update to OPERATIONS.md; only managed projection fingerprint/footer refreshed.",
           "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
           "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
@@ -1232,7 +1237,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Tool discovery remains strictly read-only and never expands session or custody execution authority; tampered or stale cursors fail closed with -32602.",
+          "reason": "No material prose update to SECURITY.md; only managed projection fingerprint/footer refreshed.",
           "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
           "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
@@ -1246,7 +1251,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797268828Z"
+      "updated_at": "1797314512Z"
     },
     "trajectory": {
       "active_boundaries": [
