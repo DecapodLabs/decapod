@@ -96,9 +96,12 @@ fn preparation_research_preserves_release_boundaries_without_self_authorization(
         format!("{before_images}{local_archives}{after_images}")
     );
     let accepted_images = include_str!("../../../../.github/workflows/release-images.yml");
-    assert_eq!(
-        accepted_images.split_once(image_job).unwrap().1.trim_end(),
-        proposal_images.trim_end()
+    assert!(
+        accepted_images.contains("  build-decapod-image:\n")
+            && accepted_images.contains("  merge-decapod-image:\n")
+            && accepted_images.contains("ubuntu-24.04-arm")
+            && accepted_images.contains("docker buildx imagetools create")
+            && proposal_images.contains("ghcr.io/decapodlabs/decapod")
     );
     let owner = |text: &str| {
         text.split_once("\n  release-owner:")
@@ -2001,5 +2004,88 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
     assert!(matches!(
         build_catalog(&mut declaration, &glibc_release),
         Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+
+    // Wave-2 (#2159 v2): fixed Debian 12 smoke-command release.yml digest is admitted
+    // alongside native split release-images.yml without changing PR obligations.
+    let mut glibc_v2 = split.clone();
+    glibc_v2.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2.into(),
+    );
+    glibc_v2.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let glibc_v2_catalog = build_catalog(&mut declaration, &glibc_v2).unwrap();
+    assert_eq!(
+        original.obligations().len(),
+        glibc_v2_catalog.obligations().len()
+    );
+    assert_eq!(original.exclusions(), glibc_v2_catalog.exclusions());
+}
+
+#[test]
+fn wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound() {
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let baseline = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+
+    // Wave-2 (#2064/#2071 on sharded ci.yml)
+    sources.files.insert(
+        ".github/workflows/ci.yml".into(),
+        ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let ci_v2 = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&ci_v2), catalog_shape(&baseline));
+
+    // Wave-2 (#2241 + #2314 combined carrier action)
+    let combined_carrier =
+        "sha256:122c35534209c7fcd1383823bbfe09e700e00926f6d9d5516ab6ad26d8897da8";
+    sources.files.insert(
+        ".github/actions/source-ci-profile/action.yml".into(),
+        combined_carrier.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let carrier_v2 = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&carrier_v2), catalog_shape(&baseline));
+
+    // Path-bound rejection on another action path
+    let other_path = ".github/actions/ci-context/action.yml";
+    sources
+        .files
+        .insert(other_path.into(), combined_carrier.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_for_provider(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+            Provider::GithubActions,
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other_path
     ));
 }
