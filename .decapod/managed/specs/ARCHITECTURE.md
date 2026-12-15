@@ -435,6 +435,11 @@ each applicable job.
 
 - **Derived architectural micrographs (`src/decapod/core/context_capsule.rs`)**: Introduces `SubsystemMicrograph` (`decapod.context-micrograph.v1`), `MicrographSourceKind` (`DirectPrimarySource`, `AuthorizedDecision`, `AgentDeclaredExplanation`, `InferredRelationship`), `MicrographNodeStatus` (`Current`, `Superseded`, `Contradicted`, `Unverified`), `PrimarySourceLocator`, `PrimarySourceStatus` (`VerifiedCurrent`, `ChangedSinceCapture`, `Missing`, `Revoked`, `Redacted`, `Inaccessible`), `HandoffLineageEntry`, `build_subsystem_micrograph`, and `handoff_micrograph`.
 - **Primary-source continuity & anti-laundering invariants**: Every micrograph declares `is_derived_projection = true` and `grants_execution_authority = false`, verifies primary-source locators against live checkout digests (refusing traversal `..` and redacting secret-sensitive paths), surfaces changed/missing/revoked/redacted/truncated items explicitly in `known_gaps`, downgrades unverified `DirectPrimarySource` nodes to `Unverified`, enforces hard node/edge/envelope budgets (`<= docs::MAX_CONTEXT_ENVELOPE_BYTES`), preserves bounded primary-source locators across `handoff_micrograph`, and increments `retelling_count` without ever elevating `AgentDeclaredExplanation` or `InferredRelationship` into authoritative proof.
+||||||| a6bb6d397
+## Provider-Independent Daemonless & Independent-Client Interop Conformance (#2130, #2121)
+
+- **Provider-independent offline daemonless lifecycle (`tests/daemonless_lifecycle.rs::provider_independent_daemonless_full_lifecycle_without_keys_or_cloud_2130`)**: Strips all model-provider, forge, proxy, and Cloud environment variables and isolates `HOME`/`XDG_*` to an empty temporary directory, verifying that `decapod init`, `docs ingest`, `session acquire`, `rpc --op agent.init`, `todo add`, and `todo claim` complete offline against repository-local `.decapod/data/decapod.db` with zero resident background `decapod` processes.
+- **Unregistered independent-client parity & cold handoff (`tests/daemonless_lifecycle.rs::independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121`)**: Exercises previously unregistered clients (`unregistered-independent-alpha` and `unregistered-independent-beta`), verifies CLI `workspace status` and RPC `workspace.status` agree on canonical `branch` and `is_protected`, proves spoofed basic-trust caller labels (`admin-super-spoof`) fail closed on `govern policy approve`, and verifies cold release/re-claim handoff preserves canonical task identity across clients without prior chat history.
 
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
@@ -2814,6 +2819,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)

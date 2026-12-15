@@ -1107,6 +1107,11 @@
       "id": "merge-pr-2429",
       "summary": "Consolidate PR #2429 (#2394 source provenance)",
       "input_digest": "sha256:b755626441a4cce5a285e4b9636b4cc931f5940d1cceef80e21e4f7aefcdf338"
+    },
+    {
+      "id": "merge-pr-2435",
+      "summary": "Consolidate PR #2435 (#2130/#2121 daemonless interop)",
+      "input_digest": "sha256:c82d79430a24215ccab11957e469802300d597e08dbc28c5f8b0cddc0b66080c"
     }
   ],
   "intents": {
