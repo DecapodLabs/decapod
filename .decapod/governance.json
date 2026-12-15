@@ -1482,6 +1482,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2424-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2424",
+      "input_digest": "sha256:21fb362fea451d00d5305037b40ca79920527e2e01f4bc25eaed1215d52348c9",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1526,32 +1534,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented Tear composed-contract seam exploration and assurance taxonomy in ARCHITECTURE.md (#2382).",
-          "reviewed_code_fingerprint": "e5b39d46806088f50adee23b072d5b098cf126f2d06a6ecc6bc5df0f0c288cdb",
-          "reviewed_diff_fingerprint": "d15cd2bee6ca0fb0ebfda24705956177f60484eea22b1b4511c8fe7c55d923ab",
-          "spec_material_hash": "ffa32bc6421d8ad75107b57e8bcd2efca27f43eb219a7d1ec740dbfd94509ad0"
+          "reviewed_code_fingerprint": "b21b159169f6301a00d63541707db5d69b455f3ede8c6e6a53f8d396555d4d29",
+          "reviewed_diff_fingerprint": "03940e22faa6535adc04c3c256eaada0349d62cac0141ba8c54b979bebc0cbfa",
+          "spec_material_hash": "8446ed065a74273016668af8c282cb7b81da902f66acf1e72351d8d2500da27c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI/RPC/wire schema changes (#2382).",
-          "reviewed_code_fingerprint": "e5b39d46806088f50adee23b072d5b098cf126f2d06a6ecc6bc5df0f0c288cdb",
-          "reviewed_diff_fingerprint": "d15cd2bee6ca0fb0ebfda24705956177f60484eea22b1b4511c8fe7c55d923ab",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "b21b159169f6301a00d63541707db5d69b455f3ede8c6e6a53f8d396555d4d29",
+          "reviewed_diff_fingerprint": "03940e22faa6535adc04c3c256eaada0349d62cac0141ba8c54b979bebc0cbfa",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational workflow or CI gate changes (#2382).",
-          "reviewed_code_fingerprint": "e5b39d46806088f50adee23b072d5b098cf126f2d06a6ecc6bc5df0f0c288cdb",
-          "reviewed_diff_fingerprint": "d15cd2bee6ca0fb0ebfda24705956177f60484eea22b1b4511c8fe7c55d923ab",
+          "reviewed_code_fingerprint": "b21b159169f6301a00d63541707db5d69b455f3ede8c6e6a53f8d396555d4d29",
+          "reviewed_diff_fingerprint": "03940e22faa6535adc04c3c256eaada0349d62cac0141ba8c54b979bebc0cbfa",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves fail-closed TearDeterminismBoundary::validate_exact_replay_claim checks (#2382).",
-          "reviewed_code_fingerprint": "e5b39d46806088f50adee23b072d5b098cf126f2d06a6ecc6bc5df0f0c288cdb",
-          "reviewed_diff_fingerprint": "d15cd2bee6ca0fb0ebfda24705956177f60484eea22b1b4511c8fe7c55d923ab",
+          "reviewed_code_fingerprint": "b21b159169f6301a00d63541707db5d69b455f3ede8c6e6a53f8d396555d4d29",
+          "reviewed_diff_fingerprint": "03940e22faa6535adc04c3c256eaada0349d62cac0141ba8c54b979bebc0cbfa",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1563,7 +1571,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797269482Z"
+      "updated_at": "1797322944Z"
     },
     "trajectory": {
       "active_boundaries": [
