@@ -1476,6 +1476,11 @@
       "id": "cp-1367-specs-refresh-v2",
       "summary": "Refresh managed spec projections after crate root re-export (#1367)",
       "input_digest": "sha256:e07aacfe4bcded4e7514381822f826a579ed2a94a179624b6e5c4b03024b1d4f"
+    },
+    {
+      "id": "cp-1367-spec-reviews-v2",
+      "summary": "Re-bind canonical spec reviews after #1367 crate root re-export",
+      "input_digest": "sha256:97edc986e39c81ad9b6ca1663ab034b857c8b1a792fccd9a44f3ca57e917c620"
     }
   ],
   "intents": {
@@ -1519,33 +1524,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md after 0.192.0 Dockerfile pin (#1367).",
-          "reviewed_code_fingerprint": "ae05ea8495a7fde10270813c975f4226507677748002d525a4d13c8b40c07416",
-          "reviewed_diff_fingerprint": "7f40c7b636078347677b667c131ffa07f5329c585a2b1244925f4f5140cacdbf",
+          "reason": "ARCHITECTURE.md reflects session-native cold-replacement continuation recovery for #1367.",
+          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
+          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
           "spec_material_hash": "caad2a1913c8d359c938c2ea0ce782e0a3af923e597a7e0d6ce09e3864ef9665"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md after 0.192.0 Dockerfile pin (#1367).",
-          "reviewed_code_fingerprint": "ae05ea8495a7fde10270813c975f4226507677748002d525a4d13c8b40c07416",
-          "reviewed_diff_fingerprint": "7f40c7b636078347677b667c131ffa07f5329c585a2b1244925f4f5140cacdbf",
+          "reason": "Re-exported existing cold-continuation Rust library types at decapod crate root.",
+          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
+          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md after 0.192.0 Dockerfile pin (#1367).",
-          "reviewed_code_fingerprint": "ae05ea8495a7fde10270813c975f4226507677748002d525a4d13c8b40c07416",
-          "reviewed_diff_fingerprint": "7f40c7b636078347677b667c131ffa07f5329c585a2b1244925f4f5140cacdbf",
+          "reason": "No operational procedure change.",
+          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
+          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound SECURITY.md after 0.192.0 Dockerfile pin (#1367).",
-          "reviewed_code_fingerprint": "ae05ea8495a7fde10270813c975f4226507677748002d525a4d13c8b40c07416",
-          "reviewed_diff_fingerprint": "7f40c7b636078347677b667c131ffa07f5329c585a2b1244925f4f5140cacdbf",
+          "reason": "Session-native custody and non-authoritative predecessor narrative isolation preserved.",
+          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
+          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1557,7 +1562,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797269769Z"
+      "updated_at": "1797297017Z"
     },
     "trajectory": {
       "active_boundaries": [
