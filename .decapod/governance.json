@@ -1062,6 +1062,11 @@
       "id": "step2-w1-init",
       "summary": "Initialize Step-2 Wave 1 governance journal and claim",
       "input_digest": "sha256:5ab31402051cde4278d2df372e791fcf71ee4503d3a86851183da577643869c4"
+    },
+    {
+      "id": "step2-w1-2073",
+      "summary": "Activate reviewed docs_autosync.yml recovery workflow (#2073)",
+      "input_digest": "sha256:dad7f1c1efdb0c4704997e2b5e1b416b9974653385728343ed96b81c09b6e4a8"
     }
   ],
   "intents": {
