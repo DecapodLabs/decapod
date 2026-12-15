@@ -1067,6 +1067,11 @@
       "id": "step2-w1-2073",
       "summary": "Activate reviewed docs_autosync.yml recovery workflow (#2073)",
       "input_digest": "sha256:dad7f1c1efdb0c4704997e2b5e1b416b9974653385728343ed96b81c09b6e4a8"
+    },
+    {
+      "id": "step2-w1-2080",
+      "summary": "Activate reviewed constitution-sync.yml release-replacement push parent check (#2080)",
+      "input_digest": "sha256:2eb9b84fbdacbaedd155d2e32aa31e3ff10c275b2806287638dde6d0c97cbb1e"
     }
   ],
   "intents": {
