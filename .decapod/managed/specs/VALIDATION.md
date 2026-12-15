@@ -2030,6 +2030,12 @@ executed Rust tests. Actual loader fallback, native worker compilation, Metal
 probe/model inference, independent backbone parity and readiness holdout proof
 remain outstanding and must run through the accepted released controller.
 
+The workspace retirement regression exercises the Propodus v1 response shape
+with an exact current fence, an older fence, a foreign project, a missing or
+ambiguous fence, an unrevoked reclaimed row, and an unreadable local record.
+The hosted receipt is submitted only after the exact eligible checkout is
+removed, and the Cloud fixture verifies that no shadow SQLite store is created.
+
 The checkout retirement fixture uses real linked and standalone Git checkouts.
 It preserves populated and corrupt databases, sidecars, nested checkouts and
 symlinked state. A zero-byte placeholder and a pristine SQLite shell allow
@@ -3102,6 +3108,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397

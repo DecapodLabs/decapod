@@ -145,16 +145,19 @@ impl CloudCustodyStore {
         worktree_path: &Path,
     ) -> Result<Option<CloudCustodyRecord>, DecapodError> {
         let path = self.record_path(main_root, worktree_path);
-        if !path.exists() {
-            return Ok(None);
-        }
-        let bytes = fs::read(&path).map_err(DecapodError::IoError)?;
-        let record: CloudCustodyRecord = serde_json::from_slice(&bytes).map_err(|e| {
-            DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_RECORD_INVALID: unreadable custody state {}: {e}",
-                path.display()
-            ))
-        })?;
+        let file = match fs_permissions::open_private_file(&path, fs::OpenOptions::new().read(true))
+        {
+            Ok(file) => file,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(DecapodError::IoError(error)),
+        };
+        let record: CloudCustodyRecord = serde_json::from_reader(std::io::BufReader::new(file))
+            .map_err(|e| {
+                DecapodError::ValidationError(format!(
+                    "CLOUD_CUSTODY_RECORD_INVALID: unreadable custody state {}: {e}",
+                    path.display()
+                ))
+            })?;
         if record.version != CUSTODY_RECORD_VERSION {
             return Err(DecapodError::ValidationError(format!(
                 "CLOUD_CUSTODY_RECORD_INVALID: unsupported custody record version {}",

@@ -163,7 +163,7 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
     fn resolve_custody(
         &self,
         _main_repo: &Path,
-        _workspace_path: &Path,
+        workspace_path: &Path,
         record: Option<&CloudCustodyRecord>,
     ) -> CloudCustodyStatus {
         let Some(rec) = record else {
@@ -182,6 +182,22 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
             };
         }
 
+        let Some(fencing_generation) = rec.fencing_generation.filter(|generation| *generation > 0)
+        else {
+            return CloudCustodyStatus::Unresolved(
+                "cloud_state_unresolved: local custody requires a verified fencing generation"
+                    .into(),
+            );
+        };
+        if rec.project_id != self.project_id
+            || normalize_path_for_compare(&rec.worktree_path)
+                != normalize_path_for_compare(workspace_path)
+        {
+            return CloudCustodyStatus::Unresolved(
+                "cloud_state_unresolved: local custody does not bind this project and checkout"
+                    .into(),
+            );
+        }
         let payload = serde_json::json!({
             "version": 1,
             "action": "list_gc_candidates",
@@ -203,19 +219,32 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
                 ));
             }
         };
+        if resp.get("version").and_then(|value| value.as_u64()) != Some(1)
+            || resp.get("project_id").and_then(|value| value.as_str())
+                != Some(self.project_id.as_str())
+        {
+            return CloudCustodyStatus::Unresolved(
+                "cloud_state_unresolved: Propodus retirement response does not bind this project and protocol".into(),
+            );
+        }
         let Some(items) = resp.get("items").and_then(|v| v.as_array()) else {
             return CloudCustodyStatus::Unresolved(format!(
                 "cloud_state_unresolved: malformed {WORKSPACE_RETIREMENT_READ_OP} response"
             ));
         };
-        let matching = items.iter().find(|item| {
-            item.get("workspace_id").and_then(|v| v.as_str()) == Some(rec.workspace_id.as_str())
+        let mut matching = items.iter().filter(|item| {
+            item.get("version").and_then(|value| value.as_u64()) == Some(1)
+                && item.get("project_id").and_then(|v| v.as_str()) == Some(self.project_id.as_str())
+                && item.get("workspace_id").and_then(|v| v.as_str())
+                    == Some(rec.workspace_id.as_str())
                 && item.get("task_id").and_then(|v| v.as_str()) == Some(rec.task_id.as_str())
                 && item.get("custody_id").and_then(|v| v.as_str()) == Some(rec.custody_id.as_str())
+                && item.get("fencing_generation").and_then(|v| v.as_i64())
+                    == Some(fencing_generation)
         });
-        let Some(row) = matching else {
+        let (Some(row), None) = (matching.next(), matching.next()) else {
             return CloudCustodyStatus::Unresolved(format!(
-                "cloud_state_unresolved: no Propodus retirement record exists for workspace {} custody {}",
+                "cloud_state_unresolved: expected one Propodus retirement record for workspace {} custody {} fence {fencing_generation}",
                 rec.workspace_id, rec.custody_id
             ));
         };
@@ -234,13 +263,14 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
                 custody_id: format!("successor_workstream_active:{}", rec.workspace_id),
             };
         }
-        if state == "reclaimed" {
+        if state == "reclaimed" && eligibility == "reclaimed" && fence_revoked {
             return CloudCustodyStatus::Released;
         }
         if state == "reclaim_eligible" && eligibility == "eligible" && fence_revoked {
             let Some(retirement_id) = row
                 .get("retirement_id")
                 .and_then(|v| v.as_str())
+                .filter(|id| !id.trim().is_empty())
                 .map(str::to_string)
             else {
                 return CloudCustodyStatus::Unresolved(
@@ -248,7 +278,11 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
                         .to_string(),
                 );
             };
-            let Some(record_version) = row.get("record_version").and_then(|v| v.as_i64()) else {
+            let Some(record_version) = row
+                .get("record_version")
+                .and_then(|v| v.as_i64())
+                .filter(|version| *version > 0)
+            else {
                 return CloudCustodyStatus::Unresolved(
                     "cloud_state_unresolved: record_version missing from Propodus response"
                         .to_string(),
@@ -1604,10 +1638,14 @@ fn collect_workspaces(
                         })
                         .collect();
                     let cloud_store = if is_cloud {
-                        match options.cloud_custody_store.clone() {
-                            Some(s) => Some(s),
-                            None => CloudCustodyStore::machine().ok(),
-                        }
+                        Some(match options.cloud_custody_store.clone() {
+                            Some(store) => store,
+                            None => CloudCustodyStore::machine().map_err(|error| {
+                                DecapodError::ValidationError(format!(
+                                    "CLOUD_CUSTODY_STORE_UNAVAILABLE: could not resolve the machine custody store: {error}"
+                                ))
+                            })?,
+                        })
                     } else {
                         None
                     };
@@ -1818,12 +1856,23 @@ fn evaluate_checkout_candidate(
 
     // Cloud mode custody safety (fixes Cloud blind spot + Propodus #299 reconciliation!)
     let mut cloud_retirement_target: Option<CloudRetirementReceiptTarget> = None;
-    if is_cloud {
+    if let Some(store) = cloud_store {
         if deadline_expired(deadline) {
             return Ok(CandidateOutcome::BudgetExpired);
         }
-        let custody_record =
-            cloud_store.and_then(|store| store.load(canonical_main, dir_path).ok().flatten());
+        let custody_record = match store.load(canonical_main, dir_path) {
+            Ok(record) => record,
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "cloud_custody_unreadable".into(),
+                    detail: format!(
+                        "repair the local Cloud custody record before retirement: {error}"
+                    ),
+                });
+                return Ok(CandidateOutcome::Completed);
+            }
+        };
         match effective_cloud_resolver.resolve_custody(
             canonical_main,
             dir_path,

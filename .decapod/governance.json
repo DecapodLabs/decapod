@@ -1152,6 +1152,11 @@
       "id": "merge-pr-2439",
       "summary": "Consolidate PR #2439 (#1989 cloud sign-in priority with Darkmatter copy)",
       "input_digest": "sha256:9061ecec2c408e47ac0fedae27b01d5ff8b370cd122fb899b4de17752764bc87"
+    },
+    {
+      "id": "merge-pr-2440",
+      "summary": "Consolidate PR #2440 (#2168 hosted workspace retirement fence)",
+      "input_digest": "sha256:84fda73e32d0ea4927429e10c78820ba958ff68019b78e2ed86ef5e623f8dfdf"
     }
   ],
   "intents": {
