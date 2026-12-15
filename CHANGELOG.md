@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.193.1](https://github.com/DecapodLabs/decapod/compare/v0.193.0...v0.193.1) - 2026-12-15
+
+### Added
+
+- *(ci)* admit Wave-2 reviewed workflow/carrier digests (#2159, #2314, #2064, #2071)
+
+### Other
+
+- *(governance)* rebind canonical spec reviews for final Step-2 Wave 1 candidate
+- *(specs)* refresh generated spec projections after Step-2 Wave 1 test fixes
+- *(ci)* anchor compile recipe extraction on Compile shared source-CI profile step
+- *(release)* accept multi-item needs list containing release-owner for #2258
+- *(ci)* align NO_CHANGE env assertion with #2080 constitution-sync workflow
+- *(readiness)* seed separate-consumer baseline in Wave-2 CI digest test
+- *(release-pin)* pin .decapod/managed/Dockerfile.decapod to decapod v0.193.0
+- *(governance)* re-bind canonical spec reviews for decapod v0.193.0
+- *(governance)* bind canonical spec reviews for Step-2 Wave 1
+- *(specs)* refresh managed projections and Dockerfile pin for decapod v0.193.0
+- *(config)* update reviewed_sources_digest for Step-2 Wave 1 workflow activations
+- *(specs)* document Step-2 Wave 1 workflow activations and Wave-2 admissions in OPERATIONS.md
+- *(#2241)* align bazel_repository_cache_test split boundary with Rustup retry step
+- *(#2258)* update source_ci_profile_policy for split native image build and merge jobs
+- *(#2258)* update release_workflow_policy for native amd64/arm64 build and merge jobs
+- *(ci)* align readiness_profile tests for native release-images.yml and Wave-2 admissions
+- *(#2258)* build and publish release container images natively for amd64 and arm64
+- *(#2241)* activate bounded Rustup transient download recovery in source-ci-profile action
+- *(#2080)* verify release-branch replacement push parents in constitution-sync.yml
+- *(#2073)* activate report-only governed docs_autosync.yml recovery workflow
+- *(governance)* initialize Step-2 Wave 1 journal for CI/Release workflow activations
+
 ## [0.193.0](https://github.com/DecapodLabs/decapod/compare/v0.192.0...v0.193.0) - 2026-12-15
 
 ### Added

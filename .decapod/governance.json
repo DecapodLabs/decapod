@@ -1097,6 +1097,14 @@
       "proof_refs": [
         "tests/causal_graph_inquisition_2446_2447.rs"
       ]
+    },
+    {
+      "id": "h1-wave2-merge-master-7b806557b",
+      "summary": "Merge accepted origin/master (7b806557b, v0.193.1 release-plz) and refresh managed spec projections",
+      "input_digest": "sha256:24993b65fe5b030ab8cf5712f6a94a7f307103fdcf6be225384bc605c2ecb2ab",
+      "proof_refs": [
+        "tests/causal_graph_inquisition_2446_2447.rs"
+      ]
     }
   ],
   "intents": {
