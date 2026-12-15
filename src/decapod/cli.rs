@@ -3515,6 +3515,10 @@ pub(crate) enum Command {
     #[clap(name = "observe")]
     Observe(ObserveCli),
 
+    /// Physically zero-write causal, epistemic, and delivery interrogation engine over decapod.causal-graph.v1 (#2446, #2447)
+    #[clap(name = "inquisition")]
+    Inquisition(InquisitionCli),
+
     /// Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
     #[clap(name = "action")]
     Action(ActionCli),
@@ -3968,6 +3972,146 @@ pub(crate) enum ObserveCommand {
         /// Explicitly revoked token IDs (`X-Decapod-Token-Id`).
         #[clap(long = "revoked-token-id")]
         revoked_token_ids: Vec<String>,
+    },
+    /// Read-only Commit-Throughline 22-entity 6-stratum Causal Graph projection (decapod.causal-graph.v1, #2446)
+    Graph {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional validated SHA-1 or SHA-256 commit anchor.
+        #[clap(long)]
+        commit: Option<String>,
+        /// Optional stratum filter (repeatable).
+        #[clap(long = "stratum")]
+        strata: Vec<String>,
+        /// Optional entity kind filter (repeatable).
+        #[clap(long = "entity-kind")]
+        entity_kinds: Vec<String>,
+        #[clap(long, default_value_t = 512)]
+        max_nodes: usize,
+        #[clap(long, default_value_t = 1024)]
+        max_edges: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Local-first, zero-egress ingestion of non-authoritative external SDLC observations (#2446)
+    Ingest {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Read JSON observation envelope from a local file.
+        #[clap(long, conflicts_with = "stdin")]
+        file: Option<PathBuf>,
+        /// Read JSON observation envelope from stdin.
+        #[clap(long, conflicts_with = "file")]
+        stdin: bool,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Physically zero-write causal, epistemic, and delivery inquisition queries (#2447)
+    Inquisition(InquisitionCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct InquisitionCli {
+    #[clap(subcommand)]
+    pub command: InquisitionCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum InquisitionCommand {
+    /// Bounded multi-hop blast-radius interrogation across specs, claims, proof gates, IaC, environments, and SLOs (#2447)
+    Impact {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Target commit, file path, symbol, component, IaC unit, or entity ID (repeatable).
+        #[clap(long = "target")]
+        targets: Vec<String>,
+        /// Optional base Git ref/SHA for base..head diff impact.
+        #[clap(long)]
+        base: Option<String>,
+        /// Optional head Git ref/SHA for base..head diff impact.
+        #[clap(long)]
+        head: Option<String>,
+        #[clap(long, default_value_t = 2)]
+        max_hops: usize,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages (#2447)
+    Coverage {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional stratum filter (repeatable).
+        #[clap(long = "stratum")]
+        strata: Vec<String>,
+        /// Optional entity kind filter (repeatable).
+        #[clap(long = "entity-kind")]
+        entity_kinds: Vec<String>,
+        /// Optional target commit SHA (40-hex SHA-1 or 64-hex SHA-256).
+        #[clap(long)]
+        commit: Option<String>,
+        /// Optional repository scope path filter (repeatable).
+        #[clap(long = "scope-path")]
+        scope_paths: Vec<String>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Domain-agnostic SDLC causal attribution with ranked competing hypotheses and CauseUnknown abstention (#2447)
+    RootCause {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Baseline known-good Git ref or commit anchor.
+        #[clap(long)]
+        baseline: Option<String>,
+        /// Failure/incident Git ref or commit anchor.
+        #[clap(long)]
+        failure: Option<String>,
+        /// Subject identifier for the observed failure, alert, or incident.
+        #[clap(long)]
+        subject: Option<String>,
+        #[clap(long)]
+        baseline_epoch: Option<i64>,
+        #[clap(long)]
+        failure_epoch: Option<i64>,
+        /// Claimed conclusion scope (symbol|file|module|commit|service|iac_stack|environment|fleet).
+        #[clap(long, default_value = "service")]
+        scope: String,
+        /// Claimed conclusion metric (build_success|test_pass_rate|error_rate|latency_slo|availability_slo|drift_state|security_posture|proof_freshness).
+        #[clap(long, default_value = "error_rate")]
+        metric: String,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Trace the 8-link end-to-end custody chain and pin first_broken_link (#2447)
+    DeliveryChain {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional target commit SHA (40-hex SHA-1 or 64-hex SHA-256).
+        #[clap(long)]
+        commit: Option<String>,
+        /// Optional claimed task ID to verify custody linkage.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Optional deployment environment filter.
+        #[clap(long)]
+        environment: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Compose a zero-transcript PortableContextBundle v2 handoff envelope (#2447)
+    Handoff {
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Optional claimed task ID to focus active custody.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Optional decide session ID to include ADR rejected alternatives.
+        #[clap(long)]
+        session_id: Option<String>,
+        /// Optional deployment environment filter.
+        #[clap(long)]
+        environment: Option<String>,
+        #[clap(long, default_value = "json", value_parser = ["text", "json"])]
+        format: String,
     },
 }
 

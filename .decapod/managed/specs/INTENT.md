@@ -1804,16 +1804,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
-- Core modules: 177 | Workflows: 10 | Integration targets: 207
+- Tracked significant codebase files: 726 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (325), `tests/` (327)
+- Core modules: 179 | Workflows: 10 | Integration targets: 208
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (325 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1962,3 +1962,13 @@ accepted source history determine which commit range the check can use.
 ## Cloud sign-in priority in workspace status
 
 A fresh Cloud checkout presents sign-in as the prerequisite to claiming a task or creating a governed worktree.
+
+## Commit-Throughline Causal SDLC Evidence Graph and Native Zero-Write Inquisition Engine (#2446, #2447)
+
+Elevates Decapod's read-only evidence layer into a unified, bounded, commit-anchored causal graph (`decapod.causal-graph.v1`) and a physically zero-write 5-query Inquisition Engine (`impact`, `coverage`, `root_cause`, `delivery_chain`, `handoff`) serving autonomous agents and human reviewers without introducing a competing authority or secondary daemon:
+
+- **One kernel, zero competing authority**: Every read-only causal graph projection, external observation row, and inquisition receipt sets `grants_current_readiness = false` (`CHECK(grants_readiness = 0)` enforced in SQLite DDL for `causal_edges` and `external_observations`). Observations describe context and provenance; only `decapod validate` establishes publication readiness.
+- **Dual-hash commit-throughline anchoring**: `RevisionAnchor` supports both 40-hex SHA-1 and 64-hex SHA-256 commit anchors alongside optional `branch` and `tag`, rejecting malformed, abbreviated, or all-zero SHAs fail-closed and marking unanchored external runtime signals explicitly as `unanchored_sha`.
+- **Epistemic honesty and zero fabrication**: `inquisition.impact` surfaces `unmapped_changed_paths` and `STRUCTURAL_OBSERVATION_ABSENT` blind spots rather than certifying zero impact; `inquisition.coverage` partitions targets into 6 explicit epistemic buckets with exact integer denominators and zero synthetic summary percentages; `inquisition.root_cause` enforces temporal feasibility, scope/metric discipline, traceable warrants, and explicit `CauseUnknown` abstention on missing or contradictory evidence; `inquisition.delivery_chain` grades all 8 end-to-end custody links independently and pins `first_broken_link`; and `inquisition.handoff` emits a zero-transcript `PortableContextBundle` v2 carrying intent, commit anchor, verified claims, open obligations, structured ADR rejected alternatives, unresolved assumptions, `lesson -> regression_task` closures, and LCM summary handles.
+- **Local-first zero-egress boundary**: `decapod observe ingest` and `observe.ingest` RPC persist bounded, secret-redacted external observations locally with zero network egress, while hosted remote backends fail closed without silent SQLite fallback (delegating remote transport to the v2 observation transport contract in `DecapodLabs/dactyl#201`).
+

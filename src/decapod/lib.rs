@@ -4359,6 +4359,9 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Observe(observe_cli) => {
             return run_observe_command(observe_cli);
         }
+        Command::Inquisition(inquisition_cli) => {
+            return run_inquisition_command(inquisition_cli);
+        }
         Command::Action(action_cli) => {
             return run_action_command(action_cli);
         }
@@ -5465,6 +5468,7 @@ fn is_cloud_file_only_command(
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Observe(_)
+        | Command::Inquisition(_)
         | Command::Action(_)
         | Command::Validate(_)
         | Command::Session(_)
@@ -5575,6 +5579,12 @@ fn is_cloud_file_only_command(
                     | "observe.telemetry"
                     | "observe.supervisory"
                     | "observe.evidence_ref"
+                    | "observe.causal_graph"
+                    | "inquisition.impact"
+                    | "inquisition.coverage"
+                    | "inquisition.root_cause"
+                    | "inquisition.delivery_chain"
+                    | "inquisition.handoff"
                     | "cloud.orgs"
                     | "cloud.members"
                     | "cloud.invites"
@@ -5677,6 +5687,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Integration(_)
         | Command::Houseboat(_)
         | Command::Observe(_)
+        | Command::Inquisition(_)
         | Command::Action(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
@@ -5714,6 +5725,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Capabilities(_)
             | Command::System(_)
             | Command::Observe(_)
+            | Command::Inquisition(_)
             | Command::Action(_)
             | Command::Qa(_)
     )
@@ -5736,6 +5748,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Capabilities(_)
             | Command::System(_)
             | Command::Observe(_)
+            | Command::Inquisition(_)
             | Command::Action(_)
             | Command::Qa(_)
     )
@@ -5891,6 +5904,12 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.causal_graph"
+            | "inquisition.impact"
+            | "inquisition.coverage"
+            | "inquisition.root_cause"
+            | "inquisition.delivery_chain"
+            | "inquisition.handoff"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6020,6 +6039,12 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.causal_graph"
+            | "inquisition.impact"
+            | "inquisition.coverage"
+            | "inquisition.root_cause"
+            | "inquisition.delivery_chain"
+            | "inquisition.handoff"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -6078,6 +6103,7 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Mcp(_)
         | Command::A2a(_)
         | Command::Observe(_)
+        | Command::Inquisition(_)
         | Command::Action(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
@@ -12358,6 +12384,12 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "observe.telemetry"
             | "observe.supervisory"
             | "observe.evidence_ref"
+            | "observe.causal_graph"
+            | "inquisition.impact"
+            | "inquisition.coverage"
+            | "inquisition.root_cause"
+            | "inquisition.delivery_chain"
+            | "inquisition.handoff"
             | "cloud.orgs"
             | "cloud.members"
             | "cloud.invites"
@@ -16520,6 +16552,294 @@ fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
             obs::serve_observe_http(&root, options)?;
             Ok(())
         }
+        ObserveCommand::Graph {
+            dir,
+            commit,
+            strata,
+            entity_kinds,
+            max_nodes,
+            max_edges,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let mut parsed_strata = Vec::new();
+            for s in strata {
+                let st =
+                    core::evidence_query::CausalStratum::from_str_loose(&s).ok_or_else(|| {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_STRATUM: unknown causal stratum '{s}'"
+                        ))
+                    })?;
+                parsed_strata.push(st);
+            }
+            let mut parsed_kinds = Vec::new();
+            for k in entity_kinds {
+                let ek = core::evidence_query::SemanticEntityKind::from_str_loose(&k).ok_or_else(
+                    || {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_ENTITY_KIND: unknown semantic entity kind '{k}'"
+                        ))
+                    },
+                )?;
+                parsed_kinds.push(ek);
+            }
+            let (_snap, graph) = core::causal_graph::project_causal_graph_readonly(
+                &root,
+                &core::causal_graph::CausalGraphQuery {
+                    target_commit: commit,
+                    strata: parsed_strata,
+                    entity_kinds: parsed_kinds,
+                    max_nodes,
+                    max_edges,
+                    ..Default::default()
+                },
+            )?;
+            if format == "text" {
+                print!("{}", core::causal_graph::render_causal_graph_human(&graph));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&graph).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::Ingest {
+            dir,
+            file,
+            stdin,
+            format,
+        } => {
+            use std::io::Read;
+            let root = resolve_observe_root(dir)?;
+            let raw = if let Some(path) = file {
+                fs::read_to_string(&path).map_err(error::DecapodError::IoError)?
+            } else if stdin {
+                let mut buf = String::new();
+                io::stdin()
+                    .read_to_string(&mut buf)
+                    .map_err(error::DecapodError::IoError)?;
+                buf
+            } else {
+                return Err(error::DecapodError::ValidationError(
+                    "OBSERVATION_INPUT_REQUIRED: specify --file <PATH> or --stdin".to_string(),
+                ));
+            };
+            let data_root = obs::resolve_data_root_readonly(&root);
+            let actor = std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "cli".to_string());
+            let receipt = core::cloud_observation::ingest_local_observation_json(
+                &root, &data_root, &raw, &actor,
+            )?;
+            if format == "text" {
+                println!(
+                    "Ingested external observation {} (domain={} kind={} anchor={} grants_readiness={})",
+                    receipt.observation_id,
+                    receipt.domain,
+                    receipt.entity_kind.as_str(),
+                    receipt.revision_anchor.anchor_status.as_str(),
+                    receipt.grants_readiness,
+                );
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&receipt).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        ObserveCommand::Inquisition(inquisition_cli) => run_inquisition_command(inquisition_cli),
+    }
+}
+
+fn run_inquisition_command(cli: InquisitionCli) -> Result<(), error::DecapodError> {
+    use core::inquisition as inq;
+
+    match cli.command {
+        InquisitionCommand::Impact {
+            dir,
+            targets,
+            base,
+            head,
+            max_hops,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let query = inq::ImpactInquisitionQuery {
+                targets,
+                base_ref: base,
+                head_ref: head,
+                max_hops,
+                ..Default::default()
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.impact",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::Coverage {
+            dir,
+            strata,
+            entity_kinds,
+            commit,
+            scope_paths,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let mut parsed_strata = Vec::new();
+            for s in strata {
+                let st =
+                    core::evidence_query::CausalStratum::from_str_loose(&s).ok_or_else(|| {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_STRATUM: unknown causal stratum '{s}'"
+                        ))
+                    })?;
+                parsed_strata.push(st);
+            }
+            let mut parsed_kinds = Vec::new();
+            for k in entity_kinds {
+                let ek = core::evidence_query::SemanticEntityKind::from_str_loose(&k).ok_or_else(
+                    || {
+                        error::DecapodError::ValidationError(format!(
+                            "INVALID_ENTITY_KIND: unknown semantic entity kind '{k}'"
+                        ))
+                    },
+                )?;
+                parsed_kinds.push(ek);
+            }
+            let query = inq::CoverageInquisitionQuery {
+                strata: parsed_strata,
+                entity_kinds: parsed_kinds,
+                target_commit: commit,
+                scope_paths,
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.coverage",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::RootCause {
+            dir,
+            baseline,
+            failure,
+            subject,
+            baseline_epoch,
+            failure_epoch,
+            scope,
+            metric,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let claimed_scope = core::causal_attribution::SdlcAttributionScope::from_str_loose(
+                &scope,
+            )
+            .ok_or_else(|| {
+                error::DecapodError::ValidationError(format!(
+                    "INVALID_CAUSAL_SCOPE: unknown SDLC scope '{scope}'"
+                ))
+            })?;
+            let claimed_metric =
+                core::causal_attribution::SdlcAttributionMetric::from_str_loose(&metric);
+            let query = inq::RootCauseInquisitionQuery {
+                baseline_ref: baseline,
+                failure_ref: failure,
+                failure_subject: subject,
+                baseline_epoch,
+                failure_epoch,
+                claimed_scope,
+                claimed_metric,
+                ..Default::default()
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.root_cause",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::DeliveryChain {
+            dir,
+            commit,
+            task_id,
+            environment,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let query = inq::DeliveryChainInquisitionQuery {
+                target_commit: commit,
+                task_id,
+                environment,
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.delivery_chain",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
+        InquisitionCommand::Handoff {
+            dir,
+            task_id,
+            session_id,
+            environment,
+            format,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let query = inq::HandoffInquisitionQuery {
+                task_id,
+                session_id,
+                environment,
+            };
+            let env = inq::dispatch_inquisition_rpc_op(
+                &root,
+                "inquisition.handoff",
+                &serde_json::to_value(&query).map_err(io::Error::other)?,
+            )?;
+            if format == "text" {
+                print!("{}", inq::render_inquisition_human(&env));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&env).map_err(io::Error::other)?
+                );
+            }
+            Ok(())
+        }
     }
 }
 
@@ -18647,6 +18967,16 @@ mod rpc_handlers {
             )
         };
 
+        let inquisition_results = match params.inquisition_queries.as_deref() {
+            Some(queries) if !queries.is_empty() => {
+                crate::core::inquisition::execute_bounded_inquisition_batch(
+                    ctx.project_root,
+                    queries,
+                )?
+            }
+            _ => Vec::new(),
+        };
+
         let result = ContextResolveResult {
             tier: Some(tier),
             governed_plan: governed_plan_context(ctx.project_root, params.task_id.as_deref())?,
@@ -18665,6 +18995,7 @@ mod rpc_handlers {
             resolved_authority,
             authority_chain: result_authority_chain,
             evidence_query,
+            inquisition_results,
             omitted_sections,
             drill_down_ops,
             runtime_administered_duties,
@@ -20894,6 +21225,50 @@ mod rpc_handlers {
         }
     }
 
+    pub(crate) fn handle_observe_ingest(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let input: crate::core::cloud_observation::ExternalObservationIngestInput =
+            match serde_json::from_value(ctx.request.params.clone()) {
+                Ok(v) => v,
+                Err(e) => {
+                    return Ok(error_response(
+                        ctx.request.id.clone(),
+                        ctx.request.op.clone(),
+                        ctx.request.params.clone(),
+                        "invalid_params".to_string(),
+                        format!("Invalid observe.ingest params: {e}"),
+                        None,
+                        ctx.mandates.clone(),
+                    ));
+                }
+            };
+        match crate::core::cloud_observation::ingest_local_observation(
+            ctx.project_root,
+            &ctx.store.root,
+            &input,
+            ctx.agent_id,
+        ) {
+            Ok(receipt) => Ok(success_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                Some(serde_json::to_value(receipt).unwrap()),
+                vec![],
+                None,
+                vec![],
+                ctx.mandates.clone(),
+            )),
+            Err(err) => Ok(error_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                "observe_ingest_error".to_string(),
+                err.to_string(),
+                None,
+                ctx.mandates.clone(),
+            )),
+        }
+    }
+
     pub(crate) fn handle_interop_manifest(
         ctx: &RpcCtx,
     ) -> Result<RpcResponse, error::DecapodError> {
@@ -22681,6 +23056,7 @@ fn emit_rpc_error_response(
 
 fn is_allowlisted_readonly_observe_rpc(op: &str) -> bool {
     core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS.contains(&op)
+        || core::observability_projections::ALLOWLISTED_INQUISITION_RPC_OPS.contains(&op)
 }
 
 pub use core::library_seam::{
@@ -23590,7 +23966,14 @@ fn dispatch_rpc_request_internal(
         | "observe.context_provenance"
         | "observe.telemetry"
         | "observe.supervisory"
-        | "observe.evidence_ref" => rpc_handlers::handle_observe(&rpc_ctx),
+        | "observe.evidence_ref"
+        | "observe.causal_graph"
+        | "inquisition.impact"
+        | "inquisition.coverage"
+        | "inquisition.root_cause"
+        | "inquisition.delivery_chain"
+        | "inquisition.handoff" => rpc_handlers::handle_observe(&rpc_ctx),
+        "observe.ingest" => rpc_handlers::handle_observe_ingest(&rpc_ctx),
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),

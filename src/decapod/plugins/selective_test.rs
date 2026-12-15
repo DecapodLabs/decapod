@@ -178,11 +178,22 @@ fn add_tests_for_file(file: &str, tests_to_run: &mut HashMap<String, bool>) {
                     "schema" => {
                         tests_to_run.insert("context_capsule_schema".to_string(), true);
                     }
+                    "causal_graph" | "causal_attribution" | "evidence_query"
+                    | "cloud_observation" => {
+                        tests_to_run.insert("causal_graph_inquisition_2446_2447".to_string(), true);
+                    }
                     _ => {
                         tests_to_run.insert("entrypoint_correctness".to_string(), true);
                     }
                 }
             }
+        }
+        s if s.starts_with("src/decapod/core/inquisition/") => {
+            tests_to_run.insert("causal_graph_inquisition_2446_2447".to_string(), true);
+        }
+        s if s.starts_with("src/decapod/core/observability_projections/") => {
+            tests_to_run.insert("observability_projections".to_string(), true);
+            tests_to_run.insert("causal_graph_inquisition_2446_2447".to_string(), true);
         }
         s if s.starts_with("tests/") && s.ends_with(".rs") => {
             if let Some(rest) = s.strip_prefix("tests/") {
@@ -192,6 +203,20 @@ fn add_tests_for_file(file: &str, tests_to_run: &mut HashMap<String, bool>) {
         }
         _ => {}
     }
+}
+
+/// Deterministic read-only helper mapping a repository-relative source path to
+/// known proof-gate integration test targets (consumed by `inquisition.impact`).
+/// Returns an empty list for unmapped paths rather than fabricating test coverage.
+pub fn map_path_to_selective_tests(file: &str) -> Vec<String> {
+    if is_ignored_path(file) {
+        return Vec::new();
+    }
+    let mut map = HashMap::new();
+    add_tests_for_file(file, &mut map);
+    let mut out: Vec<String> = map.into_keys().collect();
+    out.sort();
+    out
 }
 
 fn run_cargo_test(test: &str, threads: &str) -> bool {

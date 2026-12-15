@@ -3395,8 +3395,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (325 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3680,3 +3680,17 @@ the pinned Rust example, release evidence, and the scope of the Local proof.
 ## Cloud sign-in priority in workspace status
 
 Workspace status returns cloud_auth_required as the first blocker for a signed-out Cloud checkout. Its first required action is Cloud sign-in. The protected branch blocker remains available with follow-on worktree guidance.
+
+## Causal SDLC Evidence Graph (`decapod.causal-graph.v1`) and Inquisition Engine (`decapod.inquisition.v1`) (#2446, #2447)
+
+- **CLI surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - `decapod inquisition {impact, coverage, root-cause, delivery-chain, handoff} [--format json|text]` and equivalent `decapod observe inquisition ...` execute strictly read-only before startup migrations, session acquisition, or trace appends.
+  - `decapod observe graph [--commit <SHA>] [--stratum <STRATUM>] [--entity-kind <KIND>] [--format json|text]` projects `decapod.causal-graph.v1` strictly read-only.
+  - `decapod observe ingest (--file <PATH> | --stdin) [--format json|text]` ingests bounded (`<= 256 KiB`), secret-redacted, non-authoritative external SDLC observations locally with zero network egress, composite `(extension_id, subject_key)` idempotency, TTL bounds (`1..=31536000` seconds), and automatic `storage_components` externalization for payloads exceeding 4 KiB.
+- **RPC, HTTP observe, Capabilities & MCP surfaces (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/observability_projections/server.rs`, `src/decapod/core/observability_projections/qualification.rs`, `src/decapod/core/agent_interop/mcp.rs`)**:
+  - Registers and advertises read-only `observe.causal_graph`, `inquisition.impact`, `inquisition.coverage`, `inquisition.root_cause`, `inquisition.delivery_chain`, and `inquisition.handoff` across `RPC_OPS`, `ALLOWLISTED_OBSERVE_RPC_OPS`, `generate_capabilities()`, `build_observation_capability_matrix()`, and 5 read-only MCP stdio tools (`decapod_inquisition_impact`, `decapod_inquisition_coverage`, `decapod_inquisition_root_cause`, `decapod_inquisition_delivery_chain`, `decapod_inquisition_handoff`), plus session-gated `observe.ingest` RPC.
+  - Extends `ContextResolveParams` / `ContextResolveResult` and `DeterministicContextCapsule` (`query_embedded_capsule_with_inquisitions`) with optional bounded `inquisition_queries` / `inquisition_results` (omitted when absent to preserve legacy capsule canonical hashes).
+- **Receipts & schemas (`src/decapod/core/causal_graph.rs`, `src/decapod/core/inquisition/*`, `src/decapod/core/context_bundle.rs`)**:
+  - Every inquisition returns an `InquisitionEnvelope` (`decapod.inquisition.v1`) pairing an `InquisitionReceipt` (`query_digest`, `snapshot_id`, `snapshot_revision`, `revision_anchor`, `BoundedCoverage`, `SnapshotBudgetTelemetry`, `result_digest`, `blind_spots`, `abstentions`, `grants_current_readiness: false`) with its typed payload.
+  - `inquisition.handoff` produces `PortableContextBundleV2` (`decapod.portable-context-bundle.v2`, `transcript_included: false`, `grants_current_readiness: false`) with canonical `bundle_hash`.
+

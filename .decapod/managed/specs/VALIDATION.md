@@ -3070,15 +3070,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (207): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+191 more)
+- Integration test targets (208): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/causal_graph_inquisition_2446_2447.rs`, `tests/chaos_replay.rs`, (+192 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (325 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3325,3 +3325,12 @@ a checkout while the lease is held. Releasing it permits a retry.
 The linked worktree control also verifies reuse while another allocation
 holds the lease, and the standalone control checks independent Git
 object storage.
+
+### Causal Graph (`#2446`) and Zero-Write Inquisition (`#2447`) Verification
+
+`tests/causal_graph_inquisition_2446_2447.rs` verifies end-to-end deterministic behavior and epistemic invariants:
+- **Dual-hash anchoring & rejection**: `dual_hash_revision_anchor_sha1_sha256_and_unanchored_sha_rejection` validates 40-hex SHA-1 and 64-hex SHA-256 anchors, rejects abbreviated/uppercase/all-zero/mismatched SHAs explicitly as `unanchored_sha`, and verifies explicit unanchored runtime signal honesty.
+- **6-stratum taxonomy & observation ingest security**: `taxonomy_covers_all_entities_and_six_strata_with_bitemporal_facets` and `observation_ingest_seam_enforces_security_authority_externalization_ttl_and_unanchored_honesty` verify all 6 strata and canonical causal entities, bi-temporal `TemporalFacets`, `CryptographicBinding`/`ExternalObservation` relation bases, secret-redaction rejection (`OBSERVATION_SECRET_DETECTED`), `grants_readiness = 1` rejection in both Rust (`OBSERVATION_AUTHORITY_VIOLATION`) and SQLite DDL (`CHECK(grants_readiness = 0)` on `external_observations` and `causal_edges`), TTL/payload bounds, and `storage_components` externalization.
+- **5 Native Inquisitions & epistemic honesty**: `causal_graph_and_all_five_inquisitions_cover_honesty_abstention_and_first_broken_link` validates `inquisition.impact` blast-radius rings + `STRUCTURAL_OBSERVATION_ABSENT` + `unmapped_changed_paths`, `inquisition.coverage` 6-bucket partition + exact integer denominators + zero synthetic percentages + zero-denominator abstention, `inquisition.root_cause` temporal/scope/metric invariants + counterevidence retraction + `CauseUnknown` abstention, `inquisition.delivery_chain` 8-link independent grading + deterministic `first_broken_link` pinning, and `inquisition.handoff` zero-transcript `PortableContextBundleV2` carrying ADR `rejected_alternatives` and `lesson -> regression_task` closures.
+- **Physical zero-write & deterministic replay proof**: `strict_zero_write_invariance_across_cli_rpc_mcp_capabilities_and_capsule` asserts byte-for-byte SHA-256 identity across every repository file, `.decapod/governance.json`, and SQLite/WAL/SHM file before and after executing all 5 inquisitions through CLI (`decapod inquisition` & `decapod observe inquisition`), RPC (`inquisition.*` & `observe.causal_graph`), MCP stdio (`decapod_inquisition_*`), `decapod capabilities --format json`, and `DeterministicContextCapsule` embedding, plus identical `result_digest` on replay.
+

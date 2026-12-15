@@ -2758,7 +2758,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (177): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+161 more)
+- Core modules (179): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+163 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2767,8 +2767,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
+- Repository signal fingerprint: `9193521e809bf11363152d209cbd050946b55ec64923fa45960288ead039a10e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (325 files), `tests/` (327 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3092,3 +3092,15 @@ immutable context verifier for the new release's parent and checkout.
 ## Cloud sign-in priority in workspace status
 
 Workspace status orders the existing local Cloud session readiness blocker ahead of branch and task custody diagnostics. The same check reports protected branch restrictions, and Local workspaces retain their custody guidance.
+
+## Commit-Throughline Causal SDLC Graph & Zero-Write Inquisition Architecture (#2446, #2447)
+
+- **Closed-loop 6-stratum taxonomy & dual-hash revision anchoring (`src/decapod/core/evidence_query.rs`, `src/decapod/core/causal_graph.rs`, `src/decapod/core/schemas.rs`, `src/decapod/core/events.rs`)**:
+  - Extends `SemanticEntityKind` with 6 closed-loop strata (`IntentAndGovernance`, `WorkAndCustody`, `CodeAndStructure`, `EpistemicAndProof`, `BuildProvenanceAndInfra`, `DeliveryRuntimeAndFeedback`), adds `CryptographicBinding` and `ExternalObservation` `RelationshipBasis` variants, bi-temporal `TemporalFacets`, dual SHA-1 (40-hex) / SHA-256 (64-hex) `RevisionAnchor`, and the `OBSERVATIONS` unified event stream.
+  - Defines lazy SQLite projection/observation DDL (`CAUSAL_EDGES_TABLE_SCHEMA`, `EXTERNAL_OBSERVATIONS_TABLE_SCHEMA`) enforcing `CHECK(grants_readiness = 0)`, payload bounds (`<= 262144` bytes), TTL bounds (`1..=31536000` seconds), composite `(extension_id, subject_key)` keying, and content-addressed `storage_components` externalization for payloads exceeding 4 KiB without altering the pinned `docs/datastore-v2/logical_contract_v1.json` startup catalog.
+  - Generalizes `src/decapod/core/cloud_observation.rs` with local-first zero-egress observation ingestion (`ingest_local_observation`, `ingest_local_observation_json`) enforcing fail-closed secret detection (`OBSERVATION_SECRET_DETECTED`), explicit `unanchored_sha` honesty, and fail-closed `OBSERVATION_REMOTE_TRANSPORT_DELEGATED` refusal on hosted remote backends without silent SQLite fallback.
+- **Physically zero-write 5-query Inquisition Engine (`src/decapod/core/inquisition/{mod,impact,coverage,root_cause,delivery_chain,handoff}.rs`, `src/decapod/core/causal_attribution.rs`, `src/decapod/plugins/decide.rs`, `src/decapod/plugins/selective_test.rs`)**:
+  - Executes exclusively over `capture_observation_with` and temporary WAL-copied `open_sqlite_readonly` (`PRAGMA query_only = ON`) snapshots, reusing the `#2247` zero-write RPC bypass (`ALLOWLISTED_OBSERVE_RPC_OPS`) so CLI (`decapod inquisition ...`, `decapod observe inquisition ...`, `decapod observe graph`), RPC (`inquisition.*`, `observe.causal_graph`), HTTP read-only observe server, MCP tools (`decapod_inquisition_*`), and bounded `context.resolve` / `DeterministicContextCapsule` queries leave every repository file, SQLite database, WAL/SHM sidecar, and trace log byte-identical.
+  - Generalizes `src/decapod/core/causal_attribution.rs` with domain-agnostic `SdlcAttributionScope`, `SdlcAttributionMetric`, and `evaluate_sdlc_causal_attribution` preserving temporal feasibility, scope/metric separation, traceable case-specific warrants, and `CauseUnknown` abstention + counterevidence retraction.
+  - Extends `src/decapod/plugins/decide.rs` with structured ADR `RejectedAlternative` records inside `MaterialDecisionAccount` (preserving `decisions` table DDL) and `link_lesson_to_regression_task` / read-only `read_lesson_regression_bindings_readonly` loop closure consumed by `inquisition.handoff`'s zero-transcript `PortableContextBundleV2`.
+

@@ -50,9 +50,9 @@ pub use qualification::{
     validate_requested_schema_version,
 };
 pub use server::{
-    ALLOWLISTED_OBSERVE_RPC_OPS, ObserveServeOptions, ReadProjectionAccessPolicy,
-    dispatch_observe_http_request, dispatch_observe_rpc_op, serve_observe_http,
-    serve_observe_on_listener,
+    ALLOWLISTED_INQUISITION_RPC_OPS, ALLOWLISTED_OBSERVE_RPC_OPS, ObserveServeOptions,
+    ReadProjectionAccessPolicy, dispatch_observe_http_request, dispatch_observe_rpc_op,
+    serve_observe_http, serve_observe_on_listener,
 };
 pub use snapshot::{
     AnchorFreshness, DEFAULT_MAX_ANCHOR_BYTES, DEFAULT_MAX_INVENTORY_FILES, HARD_MAX_ANCHOR_BYTES,

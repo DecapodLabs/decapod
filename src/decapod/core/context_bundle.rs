@@ -10,6 +10,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const PORTABLE_CONTEXT_BUNDLE_SCHEMA_VERSION: &str = "1.0.0";
+pub use crate::core::inquisition::handoff::{
+    ActiveCustodySummary, ClaimSummaryItem, ConvergedIntentSummary, DeliveryStateSummary,
+    LcmSummaryHandle, ObligationSummaryItem, PORTABLE_CONTEXT_BUNDLE_V2_SCHEMA_VERSION,
+    PortableContextBundleV2,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ContextBundleEnvironment {

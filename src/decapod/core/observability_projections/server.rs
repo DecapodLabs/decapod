@@ -46,8 +46,8 @@ use std::net::{SocketAddr, TcpListener};
 use std::path::Path;
 use std::time::Duration;
 
-/// Strictly allowlisted read-only RPC operations permitted on the observability
-/// HTTP surface (#1719, #1720).
+/// Strictly allowlisted read-only `decapod.observe.v1` RPC operations permitted
+/// on the observability HTTP surface (#1719, #1720).
 pub const ALLOWLISTED_OBSERVE_RPC_OPS: &[&str] = &[
     "observe.specs",
     "observe.timeline",
@@ -58,6 +58,17 @@ pub const ALLOWLISTED_OBSERVE_RPC_OPS: &[&str] = &[
     "observe.telemetry",
     "observe.supervisory",
     "observe.evidence_ref",
+];
+
+/// Strictly allowlisted read-only causal graph (`decapod.causal-graph.v1`) and
+/// native inquisition (`decapod.inquisition.v1`) RPC operations (#2446, #2447).
+pub const ALLOWLISTED_INQUISITION_RPC_OPS: &[&str] = &[
+    "observe.causal_graph",
+    "inquisition.impact",
+    "inquisition.coverage",
+    "inquisition.root_cause",
+    "inquisition.delivery_chain",
+    "inquisition.handoff",
 ];
 
 /// Data contract and least-privilege authorization policy for optional
@@ -145,6 +156,7 @@ fn build_transport_config(repo_root: &Path, options: &ObserveServeOptions) -> Ht
     cfg.read_only_only = true;
     cfg.allowed_read_ops = ALLOWLISTED_OBSERVE_RPC_OPS
         .iter()
+        .chain(ALLOWLISTED_INQUISITION_RPC_OPS.iter())
         .map(|s| (*s).to_string())
         .collect();
     cfg.required_tenant_id = options.policy.tenant_id.clone();
@@ -639,8 +651,29 @@ pub fn dispatch_observe_rpc_op(
                 snap,
             ))
         }
+        "observe.causal_graph" => {
+            let q: crate::core::causal_graph::CausalGraphQuery =
+                serde_json::from_value(params.clone()).unwrap_or_default();
+            let (_snap, graph) =
+                crate::core::causal_graph::project_causal_graph_readonly(repo_root, &q)?;
+            let snap = graph.snapshot_id.clone();
+            Ok((
+                serde_json::to_value(graph)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                snap,
+            ))
+        }
+        op if crate::core::inquisition::is_inquisition_rpc_op(op) => {
+            let env = crate::core::inquisition::dispatch_inquisition_rpc_op(repo_root, op, params)?;
+            let snap = env.receipt.snapshot_id.clone();
+            Ok((
+                serde_json::to_value(env)
+                    .map_err(|e| DecapodError::ValidationError(e.to_string()))?,
+                snap,
+            ))
+        }
         other => Err(DecapodError::ValidationError(format!(
-            "READ_ONLY_ENFORCED: operation '{other}' is not an allowlisted read-only observe.* projection"
+            "READ_ONLY_ENFORCED: operation '{other}' is not an allowlisted read-only observe.*/inquisition.* projection"
         ))),
     }
 }

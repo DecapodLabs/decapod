@@ -635,6 +635,48 @@ rpc_catalog![
         description: "Read-only bounded logical evidence reference and historical accepted-branch revision resolution without granting authority or proof (#2127)",
     },
     OpMeta {
+        op: "observe.causal_graph",
+        read_only: true,
+        session_required: false,
+        description: "Read-only Commit-Throughline 22-entity 6-stratum Causal SDLC Evidence Graph projection (decapod.causal-graph.v1, #2446)",
+    },
+    OpMeta {
+        op: "observe.ingest",
+        read_only: false,
+        session_required: true,
+        description: "Local-first, zero-egress ingestion of bounded, secret-redacted non-authoritative external SDLC observations (#2446)",
+    },
+    OpMeta {
+        op: "inquisition.impact",
+        read_only: true,
+        session_required: false,
+        description: "Zero-write bounded multi-hop blast-radius inquisition with explicit unmapped-path and structural blind-spot reporting (#2447)",
+    },
+    OpMeta {
+        op: "inquisition.coverage",
+        read_only: true,
+        session_required: false,
+        description: "Zero-write 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages (#2447)",
+    },
+    OpMeta {
+        op: "inquisition.root_cause",
+        read_only: true,
+        session_required: false,
+        description: "Zero-write domain-agnostic SDLC causal attribution with ranked competing hypotheses and CauseUnknown abstention (#2447)",
+    },
+    OpMeta {
+        op: "inquisition.delivery_chain",
+        read_only: true,
+        session_required: false,
+        description: "Zero-write 8-link end-to-end custody chain grading with deterministic first_broken_link pinning (#2447)",
+    },
+    OpMeta {
+        op: "inquisition.handoff",
+        read_only: true,
+        session_required: false,
+        description: "Zero-write, zero-transcript PortableContextBundle v2 handoff composition (#2447)",
+    },
+    OpMeta {
         op: "state.resolve",
         read_only: true,
         session_required: false,

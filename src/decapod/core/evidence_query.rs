@@ -55,37 +55,268 @@ pub const MAX_SCAN_CANDIDATES: usize = 256;
 pub const MAX_PLAN_JSON_DEPTH: usize = 16;
 
 // ---------------------------------------------------------------------------
-// Versioned Semantic Entity & Relation Descriptors (#2277 / #2239)
+// Versioned Semantic Entity & Relation Descriptors (#2277 / #2239 / #2446)
 // ---------------------------------------------------------------------------
+
+/// The 6 closed-loop SDLC strata of `decapod.causal-graph.v1` (#2446).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum CausalStratum {
+    IntentAndGovernance,
+    WorkAndCustody,
+    CodeAndStructure,
+    EpistemicAndProof,
+    BuildProvenanceAndInfra,
+    DeliveryRuntimeAndFeedback,
+}
+
+impl CausalStratum {
+    pub const ALL: [Self; 6] = [
+        Self::IntentAndGovernance,
+        Self::WorkAndCustody,
+        Self::CodeAndStructure,
+        Self::EpistemicAndProof,
+        Self::BuildProvenanceAndInfra,
+        Self::DeliveryRuntimeAndFeedback,
+    ];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::IntentAndGovernance => "intent_and_governance",
+            Self::WorkAndCustody => "work_and_custody",
+            Self::CodeAndStructure => "code_and_structure",
+            Self::EpistemicAndProof => "epistemic_and_proof",
+            Self::BuildProvenanceAndInfra => "build_provenance_and_infra",
+            Self::DeliveryRuntimeAndFeedback => "delivery_runtime_and_feedback",
+        }
+    }
+
+    pub fn from_str_loose(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().replace('-', "_").as_str() {
+            "intent_and_governance" | "intent_governance" | "intent" | "governance" => {
+                Some(Self::IntentAndGovernance)
+            }
+            "work_and_custody" | "work_custody" | "work" | "custody" => Some(Self::WorkAndCustody),
+            "code_and_structure" | "code_structure" | "code" | "structure" => {
+                Some(Self::CodeAndStructure)
+            }
+            "epistemic_and_proof" | "epistemic_proof" | "epistemic" | "proof" => {
+                Some(Self::EpistemicAndProof)
+            }
+            "build_provenance_and_infra"
+            | "build_provenance_infra"
+            | "build"
+            | "provenance"
+            | "infra" => Some(Self::BuildProvenanceAndInfra),
+            "delivery_runtime_and_feedback"
+            | "delivery_runtime_feedback"
+            | "delivery"
+            | "runtime"
+            | "feedback" => Some(Self::DeliveryRuntimeAndFeedback),
+            _ => None,
+        }
+    }
+}
+
+/// Bi-temporal coordinates separating domain validity from observation/recording
+/// time and explicit freshness/TTL bounds (#2446).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct TemporalFacets {
+    /// When the represented fact became valid in the domain (RFC3339 or `<epoch>Z`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub valid_from: Option<String>,
+    /// When the represented fact ceased to be valid in the domain (if bounded).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub valid_until: Option<String>,
+    /// When the fact or external signal was observed at its source.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observed_at: Option<String>,
+    /// When Decapod recorded or projected the item locally.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recorded_at: Option<String>,
+    /// Optional freshness horizon beyond which the observation must be treated as stale.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fresh_until: Option<String>,
+    /// Optional hard TTL expiry timestamp for external observations.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_at: Option<String>,
+}
+
+impl TemporalFacets {
+    pub fn observed_now(observed_at: impl Into<String>, recorded_at: impl Into<String>) -> Self {
+        let obs = observed_at.into();
+        Self {
+            valid_from: Some(obs.clone()),
+            valid_until: None,
+            observed_at: Some(obs),
+            recorded_at: Some(recorded_at.into()),
+            fresh_until: None,
+            expires_at: None,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "snake_case")]
 pub enum SemanticEntityKind {
+    // --- Stratum 1: Intent & Governance ---
+    Intent,
+    Requirement,
+    Decision,
+    SpecDocument,
+    Invariant,
+    ConstitutionFragment,
+    // --- Stratum 2: Work & Custody ---
+    Task,
+    WorkUnit,
+    Obligation,
+    Handoff,
+    // --- Stratum 3: Code & Structure ---
+    Commit,
+    SourceFile,
+    Component,
+    // --- Stratum 4: Epistemic & Proof ---
+    HealthClaim,
+    ProofEvent,
+    Counterexample,
     KnowledgeEntry,
     FederationNode,
-    Decision,
-    HealthClaim,
-    Task,
-    Obligation,
-    ProofEvent,
     Event,
-    SourceFile,
-    ConstitutionFragment,
+    // --- Stratum 5: Build, Provenance & Infra ---
+    CiRun,
+    BuildArtifact,
+    IacUnit,
+    // --- Stratum 6: Delivery, Runtime & Feedback ---
+    Environment,
+    Rollout,
+    RuntimeSignal,
+    Incident,
+    InstitutionalLesson,
 }
 
 impl SemanticEntityKind {
+    /// All canonical closed-loop SDLC causal entity kinds across the 6 strata (#2446).
+    /// Covers all 22 core closed-loop causal entity families (24 distinct typed variants
+    /// when `WorkUnit` and `InstitutionalLesson` are represented explicitly, plus
+    /// legacy `FederationNode`, `Event`, and `ConstitutionFragment` retained for v1 parity).
+    pub const CAUSAL_TAXONOMY: [Self; 24] = [
+        Self::Intent,
+        Self::Requirement,
+        Self::Decision,
+        Self::SpecDocument,
+        Self::Invariant,
+        Self::Task,
+        Self::WorkUnit,
+        Self::Obligation,
+        Self::Handoff,
+        Self::Commit,
+        Self::SourceFile,
+        Self::Component,
+        Self::HealthClaim,
+        Self::ProofEvent,
+        Self::Counterexample,
+        Self::KnowledgeEntry,
+        Self::CiRun,
+        Self::BuildArtifact,
+        Self::IacUnit,
+        Self::Environment,
+        Self::Rollout,
+        Self::RuntimeSignal,
+        Self::Incident,
+        Self::InstitutionalLesson,
+    ];
+
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::Intent => "intent",
+            Self::Requirement => "requirement",
+            Self::Decision => "decision",
+            Self::SpecDocument => "spec_document",
+            Self::Invariant => "invariant",
+            Self::ConstitutionFragment => "constitution_fragment",
+            Self::Task => "task",
+            Self::WorkUnit => "work_unit",
+            Self::Obligation => "obligation",
+            Self::Handoff => "handoff",
+            Self::Commit => "commit",
+            Self::SourceFile => "source_file",
+            Self::Component => "component",
+            Self::HealthClaim => "health_claim",
+            Self::ProofEvent => "proof_event",
+            Self::Counterexample => "counterexample",
             Self::KnowledgeEntry => "knowledge_entry",
             Self::FederationNode => "federation_node",
-            Self::Decision => "decision",
-            Self::HealthClaim => "health_claim",
-            Self::Task => "task",
-            Self::Obligation => "obligation",
-            Self::ProofEvent => "proof_event",
             Self::Event => "event",
-            Self::SourceFile => "source_file",
-            Self::ConstitutionFragment => "constitution_fragment",
+            Self::CiRun => "ci_run",
+            Self::BuildArtifact => "build_artifact",
+            Self::IacUnit => "iac_unit",
+            Self::Environment => "environment",
+            Self::Rollout => "rollout",
+            Self::RuntimeSignal => "runtime_signal",
+            Self::Incident => "incident",
+            Self::InstitutionalLesson => "institutional_lesson",
+        }
+    }
+
+    pub const fn stratum(self) -> CausalStratum {
+        match self {
+            Self::Intent
+            | Self::Requirement
+            | Self::Decision
+            | Self::SpecDocument
+            | Self::Invariant
+            | Self::ConstitutionFragment => CausalStratum::IntentAndGovernance,
+            Self::Task | Self::WorkUnit | Self::Obligation | Self::Handoff => {
+                CausalStratum::WorkAndCustody
+            }
+            Self::Commit | Self::SourceFile | Self::Component => CausalStratum::CodeAndStructure,
+            Self::HealthClaim
+            | Self::ProofEvent
+            | Self::Counterexample
+            | Self::KnowledgeEntry
+            | Self::FederationNode
+            | Self::Event => CausalStratum::EpistemicAndProof,
+            Self::CiRun | Self::BuildArtifact | Self::IacUnit => {
+                CausalStratum::BuildProvenanceAndInfra
+            }
+            Self::Environment
+            | Self::Rollout
+            | Self::RuntimeSignal
+            | Self::Incident
+            | Self::InstitutionalLesson => CausalStratum::DeliveryRuntimeAndFeedback,
+        }
+    }
+
+    pub fn from_str_loose(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().replace('-', "_").as_str() {
+            "intent" => Some(Self::Intent),
+            "requirement" | "req" => Some(Self::Requirement),
+            "decision" | "adr" => Some(Self::Decision),
+            "spec_document" | "spec" | "living_spec" => Some(Self::SpecDocument),
+            "invariant" => Some(Self::Invariant),
+            "constitution_fragment" => Some(Self::ConstitutionFragment),
+            "task" | "todo" => Some(Self::Task),
+            "work_unit" | "workunit" => Some(Self::WorkUnit),
+            "obligation" => Some(Self::Obligation),
+            "handoff" => Some(Self::Handoff),
+            "commit" => Some(Self::Commit),
+            "source_file" | "file" => Some(Self::SourceFile),
+            "component" | "symbol" => Some(Self::Component),
+            "health_claim" | "claim" => Some(Self::HealthClaim),
+            "proof_event" | "eval_run" | "proof" => Some(Self::ProofEvent),
+            "counterexample" => Some(Self::Counterexample),
+            "knowledge_entry" | "knowledge" => Some(Self::KnowledgeEntry),
+            "federation_node" | "federation" => Some(Self::FederationNode),
+            "event" => Some(Self::Event),
+            "ci_run" | "ci" => Some(Self::CiRun),
+            "build_artifact" | "artifact" | "sbom" | "slsa" => Some(Self::BuildArtifact),
+            "iac_unit" | "iac" | "stack" => Some(Self::IacUnit),
+            "environment" | "env" => Some(Self::Environment),
+            "rollout" | "deployment" | "canary" | "feature_flag" => Some(Self::Rollout),
+            "runtime_signal" | "alert" | "slo" | "telemetry" => Some(Self::RuntimeSignal),
+            "incident" | "postmortem" => Some(Self::Incident),
+            "institutional_lesson" | "lesson" => Some(Self::InstitutionalLesson),
+            _ => None,
         }
     }
 }
@@ -98,6 +329,8 @@ pub enum RelationshipBasis {
     RecordedAssertion,
     AdvisoryLink,
     WitnessedEffect,
+    CryptographicBinding,
+    ExternalObservation,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -196,6 +429,116 @@ pub fn semantic_relation_descriptors() -> &'static [SemanticRelationDescriptor] 
             relationship_basis: RelationshipBasis::ExplicitFk,
             cross_namespace_auto_link: false,
             authority_semantics: "Immutable historical proof evidence bound to a health claim.",
+        },
+        SemanticRelationDescriptor {
+            id: "intent_to_requirement_derivation",
+            from_entity: SemanticEntityKind::Requirement,
+            to_entity: SemanticEntityKind::Intent,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::RecordedAssertion,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Requirement derived from an explicit governed intent anchor; read-only projection does not grant readiness.",
+        },
+        SemanticRelationDescriptor {
+            id: "task_to_intent_custody",
+            from_entity: SemanticEntityKind::Task,
+            to_entity: SemanticEntityKind::Intent,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ValidatedRef,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Task custody bound to canonical intent anchor without waiving execution proof.",
+        },
+        SemanticRelationDescriptor {
+            id: "commit_revision_anchor",
+            from_entity: SemanticEntityKind::WorkUnit,
+            to_entity: SemanticEntityKind::Commit,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::CryptographicBinding,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Cryptographic SHA-1 or SHA-256 commit anchoring for workunit custody; never substitutes for current validation.",
+        },
+        SemanticRelationDescriptor {
+            id: "commit_to_source_file_impact",
+            from_entity: SemanticEntityKind::Commit,
+            to_entity: SemanticEntityKind::SourceFile,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::CryptographicBinding,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Git-anchored file modification edge from commit to repository source path.",
+        },
+        SemanticRelationDescriptor {
+            id: "spec_to_source_file_coverage",
+            from_entity: SemanticEntityKind::SpecDocument,
+            to_entity: SemanticEntityKind::SourceFile,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ValidatedRef,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Authored living-spec reference to repository source file; coverage is descriptive, not proof.",
+        },
+        SemanticRelationDescriptor {
+            id: "ci_run_commit_observation",
+            from_entity: SemanticEntityKind::CiRun,
+            to_entity: SemanticEntityKind::Commit,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ExternalObservation,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Read-only external CI observation anchored to commit SHA; grants_readiness is strictly false.",
+        },
+        SemanticRelationDescriptor {
+            id: "build_artifact_provenance_binding",
+            from_entity: SemanticEntityKind::BuildArtifact,
+            to_entity: SemanticEntityKind::Commit,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::CryptographicBinding,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Digest-bound SBOM/SLSA build artifact provenance anchored to commit SHA; grants_readiness is strictly false.",
+        },
+        SemanticRelationDescriptor {
+            id: "iac_unit_environment_impact",
+            from_entity: SemanticEntityKind::IacUnit,
+            to_entity: SemanticEntityKind::Environment,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ExternalObservation,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Read-only external IaC stack/plan/drift observation targeting a deployment environment; grants_readiness is strictly false.",
+        },
+        SemanticRelationDescriptor {
+            id: "rollout_environment_delivery",
+            from_entity: SemanticEntityKind::Rollout,
+            to_entity: SemanticEntityKind::Environment,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ExternalObservation,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Read-only external rollout/canary/feature-flag observation targeting an environment; grants_readiness is strictly false.",
+        },
+        SemanticRelationDescriptor {
+            id: "runtime_signal_incident_correlation",
+            from_entity: SemanticEntityKind::Incident,
+            to_entity: SemanticEntityKind::RuntimeSignal,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ExternalObservation,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Read-only external correlation between an incident/postmortem and an observed runtime alert/SLO signal.",
+        },
+        SemanticRelationDescriptor {
+            id: "lesson_regression_task_closure",
+            from_entity: SemanticEntityKind::InstitutionalLesson,
+            to_entity: SemanticEntityKind::Task,
+            admissible_directions: OUTBOUND_AND_INBOUND,
+            cycles_allowed: false,
+            relationship_basis: RelationshipBasis::ValidatedRef,
+            cross_namespace_auto_link: false,
+            authority_semantics: "Closed-loop feedback edge binding an institutional lesson or postmortem finding to a governed regression task.",
         },
     ]
 }

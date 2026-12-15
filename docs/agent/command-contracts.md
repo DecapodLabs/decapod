@@ -319,6 +319,25 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod observe`
 - **Intent:** Strictly read-only observability projections and optional authenticated loopback HTTP server
 
+### Causal SDLC Graph & Local Observation Ingestion (`decapod observe {graph,ingest}`, `#2446`)
+
+- **Read-only graph projection:** `decapod observe graph [--commit <SHA>] [--stratum <STRATUM>] [--format json|text]` (RPC `observe.causal_graph`) projects `decapod.causal-graph.v1` with dual SHA-1 (40-hex) / SHA-256 (64-hex) `(repo_id, commit_sha, hash_alg, branch, tag)` anchoring, bi-temporal `TemporalFacets`, explicit `unanchored_sha` diagnostics for malformed/missing SHAs, and `grants_current_readiness = false`.
+- **Local-first zero-egress observation ingestion:** `decapod observe ingest (--file <PATH> | --stdin)` (RPC `observe.ingest`) ingests bounded (`<= 256 KiB`, TTL `1..=31536000` seconds) external observations keyed by `(extension_id, subject_key)` into lazily initialized local tables enforcing SQLite `CHECK(grants_readiness = 0)`, externalizing payloads `> 4 KiB` to `storage_components`, rejecting raw secrets/credentials (`OBSERVATION_SECRET_DETECTED`), performing zero network egress, and failing closed (`OBSERVATION_REMOTE_TRANSPORT_DELEGATED`) on hosted remote backends.
+
+## `decapod inquisition`
+- **Intent:** Physically zero-write causal, epistemic, and delivery interrogation engine over decapod.causal-graph.v1 (#2446, #2447)
+
+### Native Zero-Write Causal Inquisitions (`decapod inquisition ...`, `#2447`)
+
+- **Commands & RPCs:** `decapod inquisition {impact,coverage,root-cause,delivery-chain,handoff}` (and `decapod observe inquisition ...`, RPC `inquisition.{impact,coverage,root_cause,delivery_chain,handoff}`, MCP `decapod_inquisition_*`) execute strictly read-only causal queries over the 22-entity, 6-stratum `decapod.causal-graph.v1` evidence model.
+- **Physical zero-write invariant:** Runs against a consistent WAL snapshot (`PRAGMA query_only = ON`) with zero mutations to SQLite, WAL/SHM, traces, files, or Git; receipts unconditionally assert `read_only = true`, `authoritative = false`, and `grants_current_readiness = false`.
+- **Epistemic zero-fabrication honesty:**
+  - `impact`: deterministic blast-radius rings (`direct_code`, `transitive_code`, `governance_and_spec`, `verification_and_release`) plus explicit `unmapped_changed_paths` and `STRUCTURAL_OBSERVATION_ABSENT` disclosure when code-graph observations are absent.
+  - `coverage`: 6-bucket partition (`covered_verified`, `covered_unverified`, `uncovered_in_scope`, `unmapped_evidence`, `stale_evidence`, `unknown_scope`) with exact integer denominators (`ratio_numerator`, `ratio_denominator`) and zero synthetic percentages when the denominator is zero or unobserved.
+  - `root-cause`: ranked competing causal hypotheses bound to temporal, scope, and metric evidence; retracts contradicted claims and emits explicit `cause_unknown` abstention when evidence is missing, stale, or contradictory.
+  - `delivery-chain`: deterministic 8-link custody grading (`intent -> task -> workspace -> code_change -> checkpoint -> validation -> artifact -> release_deployment`) pinning `first_broken_link` on the earliest broken, missing, or stale link.
+  - `handoff`: emits zero-transcript `PortableContextBundleV2` (`decapod.portable-context-bundle.v2`) carrying commit anchor, active intent, verified vs unverified claims, ADR `RejectedAlternative` records, `lesson -> regression_task` bindings, open obligations, unresolved assumptions, and abstention signals.
+
 ## `decapod action`
 - **Intent:** Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
 

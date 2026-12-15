@@ -794,3 +794,421 @@ pub fn record_causal_correction_event(
     events::append_on_conn(conn, events::BROKER, &payload)?;
     Ok(event_id)
 }
+
+// ---------------------------------------------------------------------------
+// Domain-Agnostic SDLC Causal Attribution Engine (#2447, generalizing #2024)
+// ---------------------------------------------------------------------------
+
+pub const SDLC_CAUSAL_ATTRIBUTION_SCHEMA_VERSION: &str = "decapod.sdlc-causal-attribution.v1";
+
+/// Domain-agnostic SDLC causal scope hierarchy (never extrapolating upward).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SdlcAttributionScope {
+    Symbol,
+    File,
+    Module,
+    Commit,
+    Service,
+    IacStack,
+    Environment,
+    Fleet,
+}
+
+impl SdlcAttributionScope {
+    pub fn from_str_loose(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().replace('-', "_").as_str() {
+            "symbol" => Some(Self::Symbol),
+            "file" | "source_file" => Some(Self::File),
+            "module" | "component" => Some(Self::Module),
+            "commit" | "revision" => Some(Self::Commit),
+            "service" | "app" => Some(Self::Service),
+            "iac_stack" | "iac" | "stack" => Some(Self::IacStack),
+            "environment" | "env" => Some(Self::Environment),
+            "fleet" | "global" => Some(Self::Fleet),
+            _ => None,
+        }
+    }
+
+    /// Returns true if `observation_scope` is broad enough to cover `claimed_scope`
+    /// without upward scope escalation.
+    pub fn covers_without_escalation(self, claimed_scope: Self) -> bool {
+        if self == claimed_scope {
+            return true;
+        }
+        match self {
+            Self::Fleet => true,
+            Self::Environment => matches!(
+                claimed_scope,
+                Self::Environment
+                    | Self::IacStack
+                    | Self::Service
+                    | Self::Commit
+                    | Self::Module
+                    | Self::File
+                    | Self::Symbol
+            ),
+            Self::IacStack => matches!(claimed_scope, Self::IacStack | Self::Service),
+            Self::Service => matches!(
+                claimed_scope,
+                Self::Service | Self::Commit | Self::Module | Self::File | Self::Symbol
+            ),
+            Self::Commit => matches!(
+                claimed_scope,
+                Self::Commit | Self::Module | Self::File | Self::Symbol
+            ),
+            Self::Module => matches!(claimed_scope, Self::Module | Self::File | Self::Symbol),
+            Self::File => matches!(claimed_scope, Self::File | Self::Symbol),
+            Self::Symbol => false,
+        }
+    }
+}
+
+/// Domain-agnostic SDLC metric family preventing metric conflation.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SdlcAttributionMetric {
+    BuildSuccess,
+    TestPassRate,
+    ErrorRate,
+    LatencySlo,
+    AvailabilitySlo,
+    DriftState,
+    SecurityPosture,
+    ProofFreshness,
+    Custom(String),
+}
+
+impl SdlcAttributionMetric {
+    pub fn from_str_loose(raw: &str) -> Self {
+        match raw.trim().to_ascii_lowercase().replace('-', "_").as_str() {
+            "build_success" | "build" => Self::BuildSuccess,
+            "test_pass_rate" | "test" | "tests" => Self::TestPassRate,
+            "error_rate" | "errors" => Self::ErrorRate,
+            "latency_slo" | "latency" => Self::LatencySlo,
+            "availability_slo" | "availability" | "slo" => Self::AvailabilitySlo,
+            "drift_state" | "drift" => Self::DriftState,
+            "security_posture" | "security" => Self::SecurityPosture,
+            "proof_freshness" | "proof" => Self::ProofFreshness,
+            other => Self::Custom(other.to_string()),
+        }
+    }
+}
+
+/// Domain-agnostic SDLC cause or effect reference.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SdlcCausalEventRef {
+    pub event_id: String,
+    pub subject_id: String,
+    pub scope: SdlcAttributionScope,
+    pub metric: SdlcAttributionMetric,
+    pub window: ObservationWindow,
+    pub timestamp_provenance: TimestampProvenance,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verified_source_epoch: Option<i64>,
+}
+
+/// Domain-agnostic traceable causal warrant.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SdlcCausalWarrant {
+    pub warrant_id: String,
+    pub kind: WarrantKind,
+    pub receipt_ref: String,
+    pub observed_at_epoch: i64,
+    pub fresh_until_epoch: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subject_id: Option<String>,
+    pub scope: SdlcAttributionScope,
+    pub metric: SdlcAttributionMetric,
+    pub independently_verified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retroactive_applies_back_to_epoch: Option<i64>,
+    pub summary: String,
+}
+
+/// Competing SDLC explanation for the observed failure/alert/incident.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SdlcCompetingExplanation {
+    pub explanation_id: String,
+    pub description: String,
+    pub scope: SdlcAttributionScope,
+    pub metric: SdlcAttributionMetric,
+    pub status: ExplanationStatus,
+}
+
+/// Domain-agnostic SDLC causal attribution request enforcing all 4 #2024 invariants.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SdlcCausalAttributionRequest {
+    pub claim_id: String,
+    pub cause_key: String,
+    pub evaluation_now_epoch: i64,
+    pub cause: SdlcCausalEventRef,
+    pub effect: SdlcCausalEventRef,
+    pub claimed_conclusion_scope: SdlcAttributionScope,
+    pub claimed_conclusion_metric: SdlcAttributionMetric,
+    pub warrants: Vec<SdlcCausalWarrant>,
+    pub competing_explanations: Vec<SdlcCompetingExplanation>,
+    pub missing_observations: Vec<MissingObservation>,
+    #[serde(default)]
+    pub superseded_causes: BTreeMap<String, i64>,
+}
+
+/// Deterministic evaluation verdict for a domain-agnostic SDLC causal attribution claim.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SdlcCausalAttributionVerdict {
+    pub schema_version: String,
+    pub claim_id: String,
+    pub cause_key: String,
+    pub verdict: AttributionVerdictKind,
+    pub findings: Vec<CausalFindingCode>,
+    pub admitted_warrant_ids: Vec<String>,
+    pub unresolved_competing_explanations: Vec<String>,
+    pub decisive_missing_observations: Vec<MissingObservation>,
+    pub recommended_next_verification_steps: Vec<String>,
+    pub provenance_digest: String,
+}
+
+fn sdlc_event_timestamps_tampered(ev: &SdlcCausalEventRef) -> bool {
+    if ev.timestamp_provenance == TimestampProvenance::TamperedOrReordered {
+        return true;
+    }
+    if let Some(verified_epoch) = ev.verified_source_epoch
+        && (verified_epoch < ev.window.start_epoch || verified_epoch > ev.window.end_epoch)
+    {
+        return true;
+    }
+    false
+}
+
+/// Evaluate a domain-agnostic SDLC causal attribution claim while enforcing all
+/// four #2024 invariants: temporal feasibility, scope/metric separation, traceable
+/// case-specific warrants, and counterfactual humility (`CauseUnknown` + retraction).
+pub fn evaluate_sdlc_causal_attribution(
+    req: &SdlcCausalAttributionRequest,
+) -> SdlcCausalAttributionVerdict {
+    let mut findings = BTreeSet::new();
+    let mut admitted_warrant_ids = Vec::new();
+    let mut recommended_steps = Vec::new();
+
+    if !req.cause.window.is_valid() || !req.effect.window.is_valid() {
+        findings.insert(CausalFindingCode::InvalidObservationWindow);
+    }
+    if sdlc_event_timestamps_tampered(&req.cause) || sdlc_event_timestamps_tampered(&req.effect) {
+        findings.insert(CausalFindingCode::TamperedOrReorderedTimestamp);
+        recommended_steps.push(
+            "Verify canonical commit, rollout, and telemetry timestamps against immutable logs before attributing cause."
+                .to_string(),
+        );
+    }
+
+    let cause_is_later = req.cause.window.start_epoch > req.effect.window.end_epoch;
+    let mut has_verified_retroactive = false;
+    let mut has_unverified_retroactive = false;
+    for w in &req.warrants {
+        if let Some(back_to) = w.retroactive_applies_back_to_epoch
+            && back_to <= req.effect.window.end_epoch
+        {
+            if w.independently_verified && !w.receipt_ref.trim().is_empty() {
+                has_verified_retroactive = true;
+            } else {
+                has_unverified_retroactive = true;
+            }
+        }
+    }
+    if cause_is_later && !has_verified_retroactive {
+        findings.insert(CausalFindingCode::LaterCauseCannotExplainEarlierEffect);
+        if has_unverified_retroactive {
+            findings.insert(CausalFindingCode::UnverifiedRetroactiveClaim);
+        }
+        recommended_steps.push(
+            "Collect dated evidence of a change preceding the failure window rather than attributing to a later event."
+                .to_string(),
+        );
+    }
+
+    if req.effect.metric != req.claimed_conclusion_metric {
+        findings.insert(CausalFindingCode::MetricConflationRejected);
+        recommended_steps.push(format!(
+            "Measure {:?} directly instead of conflating it with {:?}.",
+            req.claimed_conclusion_metric, req.effect.metric
+        ));
+    }
+
+    let mut has_fresh_scope_covering_proof = false;
+    let mut has_mechanism_only = false;
+    let mut has_aggregate_only = false;
+    let mut has_qualified_inference = false;
+    let mut has_stale_snapshot = false;
+    let mut has_scope_escalation_warrant = false;
+    let mut has_subject_mismatch = false;
+
+    for w in &req.warrants {
+        if req.evaluation_now_epoch > w.fresh_until_epoch
+            || w.observed_at_epoch > w.fresh_until_epoch
+        {
+            has_stale_snapshot = true;
+            continue;
+        }
+        if w.metric != req.claimed_conclusion_metric {
+            continue;
+        }
+        match w.kind {
+            WarrantKind::GeneralRulesDocument => has_mechanism_only = true,
+            WarrantKind::AggregateStatistics => has_aggregate_only = true,
+            WarrantKind::QualifiedInference => {
+                if w.scope
+                    .covers_without_escalation(req.claimed_conclusion_scope)
+                {
+                    has_qualified_inference = true;
+                } else {
+                    has_scope_escalation_warrant = true;
+                }
+            }
+            WarrantKind::DirectObservation
+            | WarrantKind::ControlledTest
+            | WarrantKind::Intervention => {
+                let subject_ok = w
+                    .subject_id
+                    .as_deref()
+                    .is_some_and(|s| s == req.effect.subject_id || s == req.cause.subject_id);
+                if !subject_ok {
+                    has_subject_mismatch = true;
+                    continue;
+                }
+                if !w
+                    .scope
+                    .covers_without_escalation(req.claimed_conclusion_scope)
+                {
+                    has_scope_escalation_warrant = true;
+                    continue;
+                }
+                if !w.receipt_ref.trim().is_empty() {
+                    has_fresh_scope_covering_proof = true;
+                    admitted_warrant_ids.push(w.warrant_id.clone());
+                }
+            }
+        }
+    }
+
+    if !req
+        .effect
+        .scope
+        .covers_without_escalation(req.claimed_conclusion_scope)
+        && !has_fresh_scope_covering_proof
+    {
+        findings.insert(CausalFindingCode::ScopeEscalationBlocked);
+    }
+    if has_scope_escalation_warrant && !has_fresh_scope_covering_proof {
+        findings.insert(CausalFindingCode::ScopeEscalationBlocked);
+    }
+    if has_stale_snapshot && !has_fresh_scope_covering_proof {
+        findings.insert(CausalFindingCode::StaleSourceSnapshot);
+    }
+    if has_subject_mismatch && !has_fresh_scope_covering_proof {
+        findings.insert(CausalFindingCode::WarrantSubjectMismatch);
+    }
+    if has_mechanism_only && !has_fresh_scope_covering_proof {
+        findings.insert(CausalFindingCode::MechanismOnlyNotIndividualProof);
+    }
+    if has_aggregate_only && !has_fresh_scope_covering_proof {
+        findings.insert(CausalFindingCode::AggregateCorrelationNotIndividualProof);
+    }
+
+    if let Some(&superseded_epoch) = req.superseded_causes.get(&req.cause_key) {
+        let has_newer_proof = req.warrants.iter().any(|w| {
+            w.kind.is_case_specific_proof()
+                && w.independently_verified
+                && w.observed_at_epoch > superseded_epoch
+                && w.observed_at_epoch <= w.fresh_until_epoch
+                && req.evaluation_now_epoch <= w.fresh_until_epoch
+                && !w.receipt_ref.trim().is_empty()
+        });
+        if !has_newer_proof {
+            findings.insert(CausalFindingCode::SupersededCauseReversionBlocked);
+            admitted_warrant_ids.clear();
+            has_fresh_scope_covering_proof = false;
+        }
+    }
+
+    let unresolved_competing: Vec<String> = req
+        .competing_explanations
+        .iter()
+        .filter(|c| c.status == ExplanationStatus::PlausibleUnresolved)
+        .map(|c| c.explanation_id.clone())
+        .collect();
+    if !unresolved_competing.is_empty() {
+        findings.insert(CausalFindingCode::CompetingExplanationsUnresolved);
+    }
+
+    let decisive_missing: Vec<MissingObservation> = req
+        .missing_observations
+        .iter()
+        .filter(|m| m.decisive)
+        .cloned()
+        .collect();
+    if !decisive_missing.is_empty() {
+        findings.insert(CausalFindingCode::DecisiveObservationMissing);
+        for m in &decisive_missing {
+            recommended_steps.push(m.falsifiable_verification_step.clone());
+        }
+    }
+
+    if !has_fresh_scope_covering_proof {
+        findings.insert(CausalFindingCode::MissingCaseSpecificWarrant);
+    }
+
+    let verdict = if findings.contains(&CausalFindingCode::SupersededCauseReversionBlocked) {
+        AttributionVerdictKind::RetractedOrNarrowed
+    } else if findings.contains(&CausalFindingCode::LaterCauseCannotExplainEarlierEffect)
+        || findings.contains(&CausalFindingCode::TamperedOrReorderedTimestamp)
+        || findings.contains(&CausalFindingCode::InvalidObservationWindow)
+    {
+        AttributionVerdictKind::RefutedTemporalViolation
+    } else if findings.contains(&CausalFindingCode::MetricConflationRejected) {
+        AttributionVerdictKind::RefutedMetricConflation
+    } else if findings.contains(&CausalFindingCode::ScopeEscalationBlocked) {
+        AttributionVerdictKind::RefutedScopeEscalation
+    } else if has_fresh_scope_covering_proof
+        && unresolved_competing.is_empty()
+        && decisive_missing.is_empty()
+    {
+        AttributionVerdictKind::SupportedCausalClaim
+    } else if (has_fresh_scope_covering_proof || has_qualified_inference)
+        && decisive_missing.is_empty()
+        && unresolved_competing.is_empty()
+    {
+        AttributionVerdictKind::QualifiedHypothesis
+    } else {
+        AttributionVerdictKind::CauseUnknown
+    };
+
+    admitted_warrant_ids.sort();
+    admitted_warrant_ids.dedup();
+    let findings_vec: Vec<CausalFindingCode> = findings.into_iter().collect();
+    let canonical = json!({
+        "schema_version": SDLC_CAUSAL_ATTRIBUTION_SCHEMA_VERSION,
+        "claim_id": req.claim_id,
+        "cause_key": req.cause_key,
+        "evaluation_now_epoch": req.evaluation_now_epoch,
+        "verdict": verdict,
+        "findings": findings_vec,
+        "admitted_warrant_ids": admitted_warrant_ids,
+    });
+    let provenance_digest = format!(
+        "sha256:{:x}",
+        Sha256::digest(serde_json::to_vec(&canonical).unwrap_or_default())
+    );
+
+    SdlcCausalAttributionVerdict {
+        schema_version: SDLC_CAUSAL_ATTRIBUTION_SCHEMA_VERSION.to_string(),
+        claim_id: req.claim_id.clone(),
+        cause_key: req.cause_key.clone(),
+        verdict,
+        findings: findings_vec,
+        admitted_warrant_ids,
+        unresolved_competing_explanations: unresolved_competing,
+        decisive_missing_observations: decisive_missing,
+        recommended_next_verification_steps: recommended_steps,
+        provenance_digest,
+    }
+}

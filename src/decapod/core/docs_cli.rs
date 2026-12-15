@@ -755,6 +755,12 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
                 "cloud" => {
                     writeln!(file, "\n{}", cloud_admin_command_contract())?;
                 }
+                "inquisition" => {
+                    writeln!(file, "\n{}", inquisition_command_contract())?;
+                }
+                "observe" => {
+                    writeln!(file, "\n{}", observe_causal_graph_contract())?;
+                }
                 _ => {}
             }
             writeln!(file)?;
@@ -1443,6 +1449,26 @@ fn action_security_command_contract() -> &'static str {
 - **Kernel-Mediated Execution:** `decapod action write --task-id <ID> --path <REL> (--content <TEXT> | --from-file <PATH>) --purpose <TEXT>` and `decapod action exec --task-id <ID> [--image <IMG>] [--target <REL>] --purpose <TEXT> -- <ARGV...>` invoke the authoritative three-step kernel sequence (`action.admit` -> `action.execute_confined` -> `action.reconcile`) so pre-action admission, rootless OCI or atomic host-mediated execution, causal `KernelExecutionWitness` persistence, and atomic `ActionEffectReceipt` reconciliation are bound to live custody and accepted policy.
 - **Four-Question Audit:** `decapod action audit [--task-id <ID>] [--format json|text]` (RPC: `action.audit`) evaluates the composite Intent, Custody, Trajectory, and Proof invariant (`decapod.four-question-audit.v1`) against current repository state.
 - **Validation & Publication Enforcement:** Under `host_mediated` or `oci_confined`, `decapod validate` and `decapod workspace publish` fail closed whenever an authored candidate file lacks a matching authoritative reconciled causal execution witness (`SECURITY_UNWITNESSED_MUTATION`), an execution claim is left unreconciled (`SECURITY_UNRECONCILED_EXECUTION`), an adverse receipt is unremediated (`SECURITY_ADVERSE_RECEIPT`), or a candidate attempts to weaken accepted `[security]`, `[custody]`, or `[governance]` policy (`SECURITY_POLICY_DOWNGRADE`)."#
+}
+
+fn inquisition_command_contract() -> &'static str {
+    r#"### Native Zero-Write Causal Inquisitions (`decapod inquisition ...`, `#2447`)
+
+- **Commands & RPCs:** `decapod inquisition {impact,coverage,root-cause,delivery-chain,handoff}` (and `decapod observe inquisition ...`, RPC `inquisition.{impact,coverage,root_cause,delivery_chain,handoff}`, MCP `decapod_inquisition_*`) execute strictly read-only causal queries over the 22-entity, 6-stratum `decapod.causal-graph.v1` evidence model.
+- **Physical zero-write invariant:** Runs against a consistent WAL snapshot (`PRAGMA query_only = ON`) with zero mutations to SQLite, WAL/SHM, traces, files, or Git; receipts unconditionally assert `read_only = true`, `authoritative = false`, and `grants_current_readiness = false`.
+- **Epistemic zero-fabrication honesty:**
+  - `impact`: deterministic blast-radius rings (`direct_code`, `transitive_code`, `governance_and_spec`, `verification_and_release`) plus explicit `unmapped_changed_paths` and `STRUCTURAL_OBSERVATION_ABSENT` disclosure when code-graph observations are absent.
+  - `coverage`: 6-bucket partition (`covered_verified`, `covered_unverified`, `uncovered_in_scope`, `unmapped_evidence`, `stale_evidence`, `unknown_scope`) with exact integer denominators (`ratio_numerator`, `ratio_denominator`) and zero synthetic percentages when the denominator is zero or unobserved.
+  - `root-cause`: ranked competing causal hypotheses bound to temporal, scope, and metric evidence; retracts contradicted claims and emits explicit `cause_unknown` abstention when evidence is missing, stale, or contradictory.
+  - `delivery-chain`: deterministic 8-link custody grading (`intent -> task -> workspace -> code_change -> checkpoint -> validation -> artifact -> release_deployment`) pinning `first_broken_link` on the earliest broken, missing, or stale link.
+  - `handoff`: emits zero-transcript `PortableContextBundleV2` (`decapod.portable-context-bundle.v2`) carrying commit anchor, active intent, verified vs unverified claims, ADR `RejectedAlternative` records, `lesson -> regression_task` bindings, open obligations, unresolved assumptions, and abstention signals."#
+}
+
+fn observe_causal_graph_contract() -> &'static str {
+    r#"### Causal SDLC Graph & Local Observation Ingestion (`decapod observe {graph,ingest}`, `#2446`)
+
+- **Read-only graph projection:** `decapod observe graph [--commit <SHA>] [--stratum <STRATUM>] [--format json|text]` (RPC `observe.causal_graph`) projects `decapod.causal-graph.v1` with dual SHA-1 (40-hex) / SHA-256 (64-hex) `(repo_id, commit_sha, hash_alg, branch, tag)` anchoring, bi-temporal `TemporalFacets`, explicit `unanchored_sha` diagnostics for malformed/missing SHAs, and `grants_current_readiness = false`.
+- **Local-first zero-egress observation ingestion:** `decapod observe ingest (--file <PATH> | --stdin)` (RPC `observe.ingest`) ingests bounded (`<= 256 KiB`, TTL `1..=31536000` seconds) external observations keyed by `(extension_id, subject_key)` into lazily initialized local tables enforcing SQLite `CHECK(grants_readiness = 0)`, externalizing payloads `> 4 KiB` to `storage_components`, rejecting raw secrets/credentials (`OBSERVATION_SECRET_DETECTED`), performing zero network egress, and failing closed (`OBSERVATION_REMOTE_TRANSPORT_DELEGATED`) on hosted remote backends."#
 }
 
 fn security_config_contract() -> &'static str {

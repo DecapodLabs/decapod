@@ -321,6 +321,9 @@ pub struct ContextResolveParams {
     pub as_of: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_plan: Option<serde_json::Value>,
+    /// Optional bounded zero-write inquisition queries evaluated and embedded in the context result (#2447).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inquisition_queries: Option<Vec<crate::core::inquisition::InquisitionQuerySpec>>,
     #[serde(default)]
     pub tier: Option<ContextProjectionTier>,
     #[serde(default)]
@@ -344,6 +347,9 @@ pub struct ContextResolveResult {
     pub authority_chain: Option<crate::core::org_overlay::AuthorityChainProvenance>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_query: Option<crate::core::evidence_query::EvidenceQueryResult>,
+    /// Optional bounded zero-write inquisition envelopes embedded when `inquisition_queries` is requested (#2447).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inquisition_results: Vec<crate::core::inquisition::InquisitionEnvelope>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub omitted_sections: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -2222,6 +2228,48 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "observe.causal_graph".to_string(),
+                description: "Read-only Commit-Throughline 22-entity 6-stratum Causal SDLC Evidence Graph projection (decapod.causal-graph.v1, #2446)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "observe.ingest".to_string(),
+                description: "Local-first, zero-egress ingestion of bounded, secret-redacted non-authoritative external SDLC observations keyed by (extension_id, subject_key) (#2446)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.impact".to_string(),
+                description: "Zero-write bounded multi-hop blast-radius interrogation across specs, requirements, claims, proof gates, IaC, environments, and SLOs (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.coverage".to_string(),
+                description: "Zero-write 6-bucket epistemic coverage matrix with exact integer denominators and zero synthetic percentages (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.root_cause".to_string(),
+                description: "Zero-write domain-agnostic SDLC causal attribution correlating baseline A to failure B with competing hypotheses and CauseUnknown abstention (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.delivery_chain".to_string(),
+                description: "Zero-write 8-link end-to-end custody chain grading with deterministic first_broken_link pinning (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "inquisition.handoff".to_string(),
+                description: "Zero-write, zero-transcript PortableContextBundle v2 handoff composition carrying intent, anchor, claims, rejected alternatives, assumptions, delivery state, and LCM summary handles (#2447)".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "cloud.orgs".to_string(),
                 description: "List verified cloud organizations, org-admin roles vs paid repository seat access (#215), and paid repo counts".to_string(),
                 stability: "beta".to_string(),
@@ -2901,7 +2949,8 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
 }
 
 fn is_read_only_rpc_op(op: &str) -> bool {
-    op.starts_with("observe.")
+    (op.starts_with("observe.") && op != "observe.ingest")
+        || op.starts_with("inquisition.")
         || matches!(
             op,
             "workspace.status"
