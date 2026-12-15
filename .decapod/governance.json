@@ -1457,6 +1457,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-reconcile-pr2425-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2425",
+      "input_digest": "sha256:272c9ed6144b3c3a983e423f8c4be38aa1519aaed7f316616962a02e51971097",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
