@@ -1122,6 +1122,11 @@
       "id": "merge-pr-2437",
       "summary": "Consolidate PR #2437 (#2144 host lifecycle discovery)",
       "input_digest": "sha256:f106242c4c8ef977b4a226cc75977cb17fbe0b2331ac7754f62b4d2b271263f6"
+    },
+    {
+      "id": "merge-pr-2438",
+      "summary": "Consolidate PR #2438 (#2214 embedding guidance)",
+      "input_digest": "sha256:faa30163e193d63b46ea92539496df3792d16efdc380a0500394cff1be05b184"
     }
   ],
   "intents": {

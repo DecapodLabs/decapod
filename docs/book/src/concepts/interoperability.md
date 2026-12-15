@@ -15,6 +15,50 @@ decapod rpc --op interop.negotiate --params '{"profile_version":"v1","required_e
 
 The manifest (`src/decapod/core/interop.rs`) separates **implementation status** from **verification state**: static source coverage maps default to `not_run`, and `interop.manifest` explicitly declares that it describes capabilities rather than authorizing actions or proving live conformance.
 
+## Link Decapod into a Rust host
+
+Pin the reviewed Decapod release in the host's Cargo manifest and commit the
+host's `Cargo.lock`. Build with `cargo build --locked`. Record the published
+crate checksum, signed release source, toolchain, and resulting host binary
+digest alongside each host build. Build the v0.181.9 example with the exact
+dependency shown below.
+[Example source](https://github.com/DecapodLabs/decapod/blob/1cdac9aa5ebd591f8f2846c48093240fff207c04/examples/embedded_host.rs)
+
+```toml
+[dependencies]
+decapod = "=0.181.9"
+```
+
+The host calls `negotiate_library_compatibility` with its independently
+reviewed kernel version range, required operations and profiles. Require a
+compatible verdict before enabling those operations. Then call
+`discover_project_library` read-only to establish the repository's state.
+For a new trusted Local repository, explicit host approval can authorize
+`initialize_project_library`. Use `LibraryRpcRequest` with the caller's
+explicit repository path and actor identity. The host owns credentials,
+execution policy and handling of any uncertain effect.
+
+For a rollout or rollback, quiesce writers and take a consistent backup with
+the repository's storage backend before testing a version change. Preserve
+the matching repository/worktree state and required durable evidence. Keep
+credentials and machine-private runtime files out of Git. On a disposable
+copy, run compatibility negotiation and discovery, then verify the Local
+operations the host intends to expose. Keep the previous locked host
+artifact available. Before rolling back, recheck its compatibility with the
+current repository and storage. If an upgrade migrated the repository or its
+store past what that host supports, preserve any subsequent durable work and
+recover from the matching pre-upgrade snapshot through the backend's supported
+procedure. Resume writes only after discovery, custody and proof have been
+verified on the recovered state.
+
+The v0.181.9 example was separately built against the registry package and
+exercised on a clean Local fixture with no Decapod executable on `PATH`.
+For a read-only `schema.get(todo)` probe on macOS arm64, the warmed linked
+call measured 49 microseconds median and the standalone CLI RPC measured
+10.17 milliseconds median with process startup and output transport.
+Both returned the same result. The sample measures one operation on one
+machine.
+
 ## Bounded protocol and host adapters (MCP, A2A, Integration CLI)
 
 In addition to the CLI and `decapod rpc`, the current binary ships three bounded, daemonless interoperability adapters that preserve repository-local authority:
