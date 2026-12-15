@@ -1419,6 +1419,11 @@
       "id": "chk-reconcile-a433d8c8d",
       "summary": "Reconcile origin/master a433d8c8d (#2443) into #2415 (#2426)",
       "input_digest": "sha256:c5a908363a4d0b9fd814376bbb4c979ae4639fb0aad195bbe65f3b84c4bdf6cf"
+    },
+    {
+      "id": "chk-rebind-specs-a433d8c8d",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master a433d8c8d (#2443) into #2415 (#2426)",
+      "input_digest": "sha256:6d3fa8dfeb20b7b653b6e9120fe22b9824470a2851f9410259a9448e6fd93d83"
     }
   ],
   "intents": {
@@ -1463,32 +1468,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated ARCHITECTURE.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement.",
-          "reviewed_code_fingerprint": "63ff11431c2c691d1b2e1112efd0eac83d2bda40f229e9a314979c1f3277f6e0",
-          "reviewed_diff_fingerprint": "e223d900ecefd7956eb48146db8b078c6b91b9a7cf4520062b0a1822d80aa106",
-          "spec_material_hash": "9efbe9530579761606b1a73677c2898dc3f0520c215ad6a08833ccf602137845"
+          "reviewed_code_fingerprint": "109884bdcbc08bf17f9ad819ae8257af2f95e840aa6082cbac20bbbf07ecb97f",
+          "reviewed_diff_fingerprint": "5b548b2f2c34f8152a82d1a15fbc843d57a9d25ffe038a3c8a62f42f41151e4e",
+          "spec_material_hash": "21278d7b95c767b4c682ccf0002c744a035a06ecf6a90ae71a6ace0e551c5cfc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated INTERFACES.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement.",
-          "reviewed_code_fingerprint": "63ff11431c2c691d1b2e1112efd0eac83d2bda40f229e9a314979c1f3277f6e0",
-          "reviewed_diff_fingerprint": "e223d900ecefd7956eb48146db8b078c6b91b9a7cf4520062b0a1822d80aa106",
-          "spec_material_hash": "273dd40872f1989417207ee47deed8cad5a42f15d6edf3757c818fd6e7e91e8b"
+          "reviewed_code_fingerprint": "109884bdcbc08bf17f9ad819ae8257af2f95e840aa6082cbac20bbbf07ecb97f",
+          "reviewed_diff_fingerprint": "5b548b2f2c34f8152a82d1a15fbc843d57a9d25ffe038a3c8a62f42f41151e4e",
+          "spec_material_hash": "e2f35566558690094f4d9b8a25ac85c50ec07f43c194398572fb2a6152ba77b9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Reviewed OPERATIONS.md: #2415 changes are scoped to eval plugin/workspace gate contracts documented in INTENT, ARCHITECTURE, INTERFACES, SECURITY, and VALIDATION; generated projections refreshed cleanly.",
-          "reviewed_code_fingerprint": "63ff11431c2c691d1b2e1112efd0eac83d2bda40f229e9a314979c1f3277f6e0",
-          "reviewed_diff_fingerprint": "e223d900ecefd7956eb48146db8b078c6b91b9a7cf4520062b0a1822d80aa106",
-          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
+          "reviewed_code_fingerprint": "109884bdcbc08bf17f9ad819ae8257af2f95e840aa6082cbac20bbbf07ecb97f",
+          "reviewed_diff_fingerprint": "5b548b2f2c34f8152a82d1a15fbc843d57a9d25ffe038a3c8a62f42f41151e4e",
+          "spec_material_hash": "6203f7666ee4fd7d10ba758696e3d75acfdba314a48684273b9f00761ade04fd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated SECURITY.md for #2415: durable judge failure verdicts and attempt history, complete variant denominators, unified fail-closed gate re-verification, and linked-worktree governance-root gate enforcement.",
-          "reviewed_code_fingerprint": "63ff11431c2c691d1b2e1112efd0eac83d2bda40f229e9a314979c1f3277f6e0",
-          "reviewed_diff_fingerprint": "e223d900ecefd7956eb48146db8b078c6b91b9a7cf4520062b0a1822d80aa106",
+          "reviewed_code_fingerprint": "109884bdcbc08bf17f9ad819ae8257af2f95e840aa6082cbac20bbbf07ecb97f",
+          "reviewed_diff_fingerprint": "5b548b2f2c34f8152a82d1a15fbc843d57a9d25ffe038a3c8a62f42f41151e4e",
           "spec_material_hash": "ee486fe5708f16bc0beda066f65ab02038dde9e2723a9af998736421dc8fc8b4"
         }
       ],
@@ -1500,7 +1505,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797338215Z"
+      "updated_at": "1797358991Z"
     },
     "trajectory": {
       "active_boundaries": [
