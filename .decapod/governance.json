@@ -1481,6 +1481,14 @@
       "id": "cp-1367-spec-reviews-v2",
       "summary": "Re-bind canonical spec reviews after #1367 crate root re-export",
       "input_digest": "sha256:97edc986e39c81ad9b6ca1663ab034b857c8b1a792fccd9a44f3ca57e917c620"
+    },
+    {
+      "id": "cp-reconcile-pr2436-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2436",
+      "input_digest": "sha256:a066f84bb606d3a48110970fb639475237ff5ea6ed18de30ca361fb002e3465d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
