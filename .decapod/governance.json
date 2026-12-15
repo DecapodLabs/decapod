@@ -1172,6 +1172,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2414-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2414",
+      "input_digest": "sha256:7bb62364021ddb37727a2f85c27b689d2e8bc2a621d9986f01612682a58cb46c",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1216,32 +1224,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Only adds the reviewed prospective source-ci-profile action digest in readiness_profile.rs; carrier architecture is unchanged (#2241).",
-          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
-          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "519183a196df582f2c57d3faab4e7ca26dcb4ce8199106d4077c28e2c58e1ff7",
+          "reviewed_diff_fingerprint": "845da439766c00a804371fe8806383547984e4a7ef0d582f96bd5e4479fa9eec",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI, RPC, or schema interfaces changed; validation profile contract remains identical (#2241).",
-          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
-          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "519183a196df582f2c57d3faab4e7ca26dcb4ce8199106d4077c28e2c58e1ff7",
+          "reviewed_diff_fingerprint": "845da439766c00a804371fe8806383547984e4a7ef0d582f96bd5e4479fa9eec",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Workflow activation remains gated on releasing this controller prerequisite first; documented rollout in VALIDATION.md (#2241).",
-          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
-          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
+          "reviewed_code_fingerprint": "519183a196df582f2c57d3faab4e7ca26dcb4ce8199106d4077c28e2c58e1ff7",
+          "reviewed_diff_fingerprint": "845da439766c00a804371fe8806383547984e4a7ef0d582f96bd5e4479fa9eec",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Admits only the exact SHA-256 reviewed retry carrier digest with bounded retries; no permissions or trust boundaries expanded (#2241).",
-          "reviewed_code_fingerprint": "1395186c372c8a20352fe4fd7af9bfbd79ad2885bee66ba5e45cefe7182bc2bd",
-          "reviewed_diff_fingerprint": "bd5253a344b929bbaaa59cb98e803f56221aae1c086ae790afa7b11f603dec34",
+          "reviewed_code_fingerprint": "519183a196df582f2c57d3faab4e7ca26dcb4ce8199106d4077c28e2c58e1ff7",
+          "reviewed_diff_fingerprint": "845da439766c00a804371fe8806383547984e4a7ef0d582f96bd5e4479fa9eec",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1253,7 +1261,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797269047Z"
+      "updated_at": "1797322149Z"
     },
     "trajectory": {
       "active_boundaries": [
