@@ -1142,6 +1142,11 @@
       "id": "fix-wave2-baseline-test",
       "summary": "Seed separate-consumer ci.yml baseline in wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound",
       "input_digest": "sha256:251e09d41f8e50021b1dd085d8152bc8f17607d03efed34dba708d8e6dbf7f9e"
+    },
+    {
+      "id": "fix-created-branch-policy-test",
+      "summary": "Align NO_CHANGE env assertion with activated #2080 constitution-sync.yml replacement fallback",
+      "input_digest": "sha256:b1e10f0c60399d5db38e9149d8ba469caee9cacdf73d3e6869d9c84846a753bb"
     }
   ],
   "intents": {
