@@ -1087,6 +1087,11 @@
       "id": "merge-pr-2422",
       "summary": "Consolidate PR #2422 (#2054 autonomous progress blockers)",
       "input_digest": "sha256:386d8ea73f6fa1543d9f2f4c6c63c363604ff720f0ff255dbde7004cbb0e2129"
+    },
+    {
+      "id": "merge-pr-2424",
+      "summary": "Consolidate PR #2424 (#2382 tear composed seam)",
+      "input_digest": "sha256:a91fc3fc695c0e60b6f20f2cc1d53627cffcffcd98e114adc7f23751cab83433"
     }
   ],
   "intents": {

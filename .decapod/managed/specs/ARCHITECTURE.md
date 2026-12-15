@@ -2802,6 +2802,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3035,3 +3037,8 @@ Native bundle preparation captures the reviewed HEAD, accepted target and tag in
 - **Zero new memory stores or tables**: Stores structured compact `EngineeringLessonRecord` (`decapod.knowledge-lesson.v1`) payloads directly inside the existing `knowledge` SQLite table via `add_scoped_knowledge`, reusing existing entry IDs, scopes, `claim_id`, `merge_key`, `status`, `ttl_policy`, `expires_ts`, `supersedes_id`, `log_retrieval_feedback`, and `record_promotion_event`.
 - **Provenance & authority separation**: `LessonProvenanceClass` keeps `ExternalReference`, `PriorTaskCorrection`, `MeasuredOutcome`, and `ApprovedPolicy` strictly distinct; `add_engineering_lesson` rejects secrets, raw transcripts, untrusted shell commands, wildcard generalizations (`*`/`all`), and >4 KiB payloads; `admit_lesson_promotion` refuses external-to-policy and recurrence-only promotions fail-closed.
 - **Bounded retrieval with honest omissions & conflicts**: `resolve_applicable_lessons` enforces explicit `max_results` and `max_capsule_bytes` limits, explicitly reports expired/superseded/negative-scope/over-budget omissions in `excluded_or_omitted`, surfaces conflicting active resolutions on shared scopes in `conflicts`, aggregates prior `helped`/`neutral`/`hurt`/`unknown` feedback, and always sets `certifies_new_candidate = false`, `grants_execution_permission = false`, and `old_proof_applies_to_new_candidate = false`.
+||||||| a6bb6d397
+## Composed-Contract Seam Exploration in Tear Pilot (#2382 follow-up, coordinated with #2400 and #2147)
+
+- **Custody + dedupe receipt seam (`src/decapod/core/tear_pilot.rs`)**: Adds `ComposedContractSpecification`, `TearAssuranceMethodKind` / `TearAssuranceMethodTaxonomy`, `TearSeamImplementation` (`FencedDecapodSeam` vs `BuggyUnfencedReceiptReplay`), `SeamOperation`, `SeamReplayToken` (`tpbt1_decapod_seam_`), `SeamCounterexample`, `ComposedSeamExplorationResult`, `run_composed_seam_exploration`, and `replay_composed_seam_token` over real Local SQLite custody (`tasks`, `task_owners`, `claim_task_with_lease`) and `request_dedupe` tables in disposable `TempDir` stores.
+- **Compositional failure separation**: Standalone Component A (`INV-COMPONENT-A-SINGLE-OWNER-MONOTONIC-GEN`) and Component B (`INV-COMPONENT-B-RECEIPT-PAYLOAD-INTEGRITY`) checks are evaluated independently from the composed seam obligation (`INV-SEAM-RECEIPT-GENERATION-BOUND`), proving that component-level green checks do not imply seam-level safety across custody generation takeovers while preserving bounded-exploration honesty (`asserts_universal_production_correctness = false`, `grants_validation_readiness = false`).
