@@ -857,3 +857,15 @@ allocation. If another process holds the lease, the new allocation
 returns `WORKSPACE_ADMISSION_BUSY` and can retry. Existing registered
 checkouts can still be reused. Runtime startup and compilation occur
 after the allocation lease is released.
+
+### Step-2 CI and Release Workflow Activations (#2073, #2080, #2241, #2258) & Wave-2 Admissions (#2159, #2314, #2064, #2071)
+
+- **Activated under released `v0.193.0` controller admission:**
+  - `.github/workflows/docs_autosync.yml` (`#2073`): switched to report-only governed drift projection (`DOCS_AUTOSYNC_REPORT_ONLY: 'true'`) with `contents: read` / `pull-requests: read` and artifact upload (`docs-autosync-drift-report-*`), preventing scheduled PR-creation denial failures.
+  - `.github/workflows/constitution-sync.yml` (`#2080`): verifies release-branch replacement push parents against accepted `origin/master` before schema validation.
+  - `.github/actions/source-ci-profile/action.yml` (`#2241`): bounded 3-attempt Rustup transient download/checksum retry with fallback bootstrap via `dtolnay/rust-toolchain@master`.
+  - `.github/workflows/release-images.yml` (`#2258`): builds `linux/amd64` natively on `ubuntu-latest` and `linux/arm64` natively on `ubuntu-24.04-arm` (`build-decapod-image`), pushes per-platform digests without QEMU, and assembles `-debian` and `-alpine` multi-arch OCI indexes via `docker buildx imagetools create` (`merge-decapod-image`) with anonymous GHCR pull verification.
+- **Wave-2 controller admissions (`src/decapod/core/readiness_profile.rs`):**
+  - `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST_V2` (`#2159`): admits `.github/workflows/release.yml` pinning `ubuntu-22.04` and running `readelf -Ws` + `debian:bookworm-slim` smoke checks using `"$bin" --help >/dev/null` and `"$bin" capabilities --format json` (correcting the earlier invalid `--version` flag).
+  - `ATTEMPT_SCOPED_WORKFLOW_DIGEST_V2` (`#2064`, `#2071`): admits current sharded `.github/workflows/ci.yml` with `--retry-all-errors` on pinned dependency downloads and `-attempt-${{ github.run_attempt }}` across all 17 integration artifacts.
+  - Combined `#2241` + `#2314` carrier digest (`sha256:122c3553…`) for `.github/actions/source-ci-profile/action.yml`: layers the stock macOS Bash 3.2 regex-rejection fix onto the active Rustup retry action.

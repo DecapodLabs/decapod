@@ -1107,6 +1107,11 @@
       "id": "step2-w1-bazel-cache-test",
       "summary": "Align bazel_repository_cache_test.py with Rustup retry step in source-ci-profile/action.yml (#2241)",
       "input_digest": "sha256:75093c799041612ce1d51ab98fc51c24a23aad18aabf7818ed44ce7de48f98ac"
+    },
+    {
+      "id": "step2-w1-ops-spec",
+      "summary": "Document Step-2 Wave 1 workflow activations (#2073, #2080, #2241, #2258) and Wave-2 admissions in OPERATIONS.md",
+      "input_digest": "sha256:166272f5257fa9656c99968f124ba58f4e515b2a88d1040687252417d4bc3fcf"
     }
   ],
   "intents": {
