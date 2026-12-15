@@ -1086,6 +1086,11 @@
       "id": "horizon1-wave1-2445-2458-2464",
       "summary": "Implement Horizon-1 foundations: remote todo parity & read-only remote observe.* bridge (#2445), zero-config committed-tree repo discovery (#2458), and prompt-safe external intent intake (#2464)",
       "input_digest": "sha256:4ea924de56b4f0a01b4f18cadc33b27e1211c5dfd53f5f086e15906dc4836ed6"
+    },
+    {
+      "id": "horizon1-wave1-sql-context-fix",
+      "summary": "Use raw SQL literals and direct Operation::write sink in dactyl_todo.rs for gatekeeper::sql_context verification",
+      "input_digest": "sha256:4b658ad4eb187e6a289ae5f85f030eaff10bc3a33bc1c769eb8ce9e5f1ad5108"
     }
   ],
   "intents": {
@@ -1135,33 +1140,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Horizon-1 remote todo parity, read-only remote observe.* bridge, zero-config committed-tree discovery, and intent intake architecture (#2445, #2458, #2464).",
-          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
-          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "reason": "Re-bound after dactyl_todo.rs sql_context raw-literal/direct-sink fix (core::gatekeeper::sql_context 16/16 passed).",
+          "reviewed_code_fingerprint": "905a47113fcef68a4f9c11a3ef545adb1fd801c0458203af77eeb5b71625c39d",
+          "reviewed_diff_fingerprint": "e4b015393dc40e408285e196139bcc921029928103fb51f44c26e4cfb7cb6e6c",
           "spec_material_hash": "ab027dc9999ac9f4eeed8fffc1eb1de0a5bc4400dc28317b891574bde550473d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented new CLI (decapod discover, todo --external-intent-uri), RPC (observe.discover, intent.intake), HTTP (GET /observe/v1/discover), and remote readback seam contracts (#2445, #2458, #2464).",
-          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
-          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "reason": "Re-bound after dactyl_todo.rs sql_context raw-literal/direct-sink fix.",
+          "reviewed_code_fingerprint": "905a47113fcef68a4f9c11a3ef545adb1fd801c0458203af77eeb5b71625c39d",
+          "reviewed_diff_fingerprint": "e4b015393dc40e408285e196139bcc921029928103fb51f44c26e4cfb7cb6e6c",
           "spec_material_hash": "2e59acf70b5d50410a74f785a8c645d8bcee935363213d58b0e41b8f41a03c26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented remote readback diagnostics, bounded discovery budgets, and intent intake sync_policy operational boundaries (#2445, #2458, #2464).",
-          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
-          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "reason": "Re-bound after dactyl_todo.rs sql_context raw-literal/direct-sink fix.",
+          "reviewed_code_fingerprint": "905a47113fcef68a4f9c11a3ef545adb1fd801c0458203af77eeb5b71625c39d",
+          "reviewed_diff_fingerprint": "e4b015393dc40e408285e196139bcc921029928103fb51f44c26e4cfb7cb6e6c",
           "spec_material_hash": "7504fba5cc87dd1cfc3f68b6b23f990eb65441f397fea585b219998252b22722"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented zero-SQLite Cloud observation fencing, zero-secret/zero-egress discovery exclusions, fail-closed prompt-safety intake gate, and source_provenance digest fix (#2445, #2458, #2464).",
-          "reviewed_code_fingerprint": "50563021e08912eb6dde9cc53b65667a1d01a7e4c582f024d1d4cd2e4665ef4d",
-          "reviewed_diff_fingerprint": "341ab7d3a77c78f617cb4f66e670f22131af95ce761e93bd90156be1df160292",
+          "reason": "Re-bound after dactyl_todo.rs sql_context raw-literal/direct-sink fix.",
+          "reviewed_code_fingerprint": "905a47113fcef68a4f9c11a3ef545adb1fd801c0458203af77eeb5b71625c39d",
+          "reviewed_diff_fingerprint": "e4b015393dc40e408285e196139bcc921029928103fb51f44c26e4cfb7cb6e6c",
           "spec_material_hash": "f7c30ce43c97c1026e6775bc83d2c46702e0fc990704174e0a36070dc4ee07a6"
         }
       ],
@@ -1173,13 +1178,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797370285Z"
+      "updated_at": "1797374287Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:07396b9146f33fb4c094181c98f40783bd3cea12c7a0ce871e9bf53887aedf90",
+      "artifact_hash": "sha256:4d25c93211f2c781e9171619d87efd85f2339c228cd7ab71a8ddfd042676f113",
       "checks": [
         {
           "name": "cargo_clippy_all_targets_all_features",
@@ -1191,6 +1196,10 @@
         },
         {
           "name": "cloud_supabase_boundary",
+          "status": "passed"
+        },
+        {
+          "name": "core_gatekeeper_sql_context",
           "status": "passed"
         },
         {
@@ -1239,10 +1248,17 @@
             "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9XGJ5AXE3ASTVEWDZ68172M",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9XGJ5FFB7Y6FQMFFCSFAHCA": {
@@ -1295,6 +1311,21 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Converted dactyl_todo.rs SQL literals with quoted ref column to raw strings and passed Operation::write directly into Self::atomic_mutation; core::gatekeeper::sql_context::tests 16/16 passed."
+                ],
+                "proof_refs": [
+                  "core_gatekeeper_sql_context"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1309,7 +1340,8 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "All targeted local tests (horizon1_parity_discover_intake 3/3, datastore_contract 6/6, observability_projections 20/20, doc_alignment 5/5, interop_conformance 13/13, contract_conformance 12/12, constitution_claims 4/4, spec_conformance 15/15, substrate_integrity 9/9, agent_rpc_suite 7/7, rpc_golden_vectors 6/6, trajectory_docs 5/5, cloud_supabase_boundary 57/57, cloud_cutover_2176 3/3, core::todo 99/99, core::dactyl_todo 6/6, core::interop 30/30), rustfmt, and clippy -D warnings passed; full decapod validate pending commit."
+        "All targeted local tests (horizon1_parity_discover_intake 3/3, datastore_contract 6/6, observability_projections 20/20, doc_alignment 5/5, interop_conformance 13/13, contract_conformance 12/12, constitution_claims 4/4, spec_conformance 15/15, substrate_integrity 9/9, agent_rpc_suite 7/7, rpc_golden_vectors 6/6, trajectory_docs 5/5, cloud_supabase_boundary 57/57, cloud_cutover_2176 3/3, core::todo 99/99, core::dactyl_todo 6/6, core::interop 30/30), rustfmt, and clippy -D warnings passed; full decapod validate pending commit.",
+        "Converted dactyl_todo.rs SQL literals with quoted ref column to raw strings and passed Operation::write directly into Self::atomic_mutation; core::gatekeeper::sql_context::tests 16/16 passed."
       ],
       "inspected_files": [
         "src/decapod/core/cloud_parity_matrix.rs",

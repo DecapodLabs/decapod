@@ -14,7 +14,7 @@ use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use time::{OffsetDateTime, PlainDateTime};
 
-pub(crate) const TASK_COLUMNS: &str = "repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, \"ref\", component, depends_on, blocks, intent_anchor, created_at, updated_at, version";
+pub(crate) const TASK_COLUMNS: &str = r#"repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, "ref", component, depends_on, blocks, intent_anchor, created_at, updated_at, version"#;
 
 const PARITY_TASK_COLUMNS: &[&str] = &["ref", "component", "depends_on", "blocks", "intent_anchor"];
 
@@ -346,7 +346,7 @@ impl DactylTodoStore {
         let result = Self::atomic_mutation(
             &bridge,
             Operation::write(
-                "INSERT INTO tasks (repo_id, id, hash, title, description, tags, owner, status, dir_path, scope, priority, category, \"ref\", component, depends_on, blocks, intent_anchor, assigned_to, created_at, updated_at, version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $19, 1)",
+                r#"INSERT INTO tasks (repo_id, id, hash, title, description, tags, owner, status, dir_path, scope, priority, category, "ref", component, depends_on, blocks, intent_anchor, assigned_to, created_at, updated_at, version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $19, 1)"#,
                 vec![
                     task.repo_id.clone().into(),
                     task.id.clone().into(),
@@ -533,35 +533,46 @@ impl DactylTodoStore {
         }
         let payload = payload_obj.to_string();
         let bridge = self.bridge()?;
-        let claim_write = if let Some(anchor) = trimmed_anchor {
-            Operation::write(
-                "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, intent_anchor = $3, version = COALESCE(version, 1) + 1 WHERE id = $4 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)",
+        let result = if let Some(anchor) = trimmed_anchor {
+            Self::atomic_mutation(
+                &bridge,
+                Operation::write(
+                    "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, intent_anchor = $3, version = COALESCE(version, 1) + 1 WHERE id = $4 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)",
+                    vec![
+                        actor.clone().into(),
+                        ts.clone().into(),
+                        anchor.into(),
+                        id.into(),
+                    ],
+                ),
                 vec![
-                    actor.clone().into(),
+                    event_id.into(),
                     ts.clone().into(),
-                    anchor.into(),
                     id.into(),
+                    "task.claim".into(),
+                    payload.into(),
+                    actor.clone().into(),
                 ],
-            )
-        } else {
-            Operation::write(
-                "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, version = COALESCE(version, 1) + 1 WHERE id = $3 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)",
-                vec![actor.clone().into(), ts.clone().into(), id.into()],
-            )
-        };
-        let result = Self::atomic_mutation(
-            &bridge,
-            claim_write,
-            vec![
-                event_id.into(),
-                ts.clone().into(),
                 id.into(),
-                "task.claim".into(),
-                payload.into(),
-                actor.clone().into(),
-            ],
-            id.into(),
-        )?;
+            )?
+        } else {
+            Self::atomic_mutation(
+                &bridge,
+                Operation::write(
+                    "UPDATE tasks SET status = 'in_progress', assigned_to = $1, assigned_at = $2, updated_at = $2, version = COALESCE(version, 1) + 1 WHERE id = $3 AND status IN ('open', 'pending') AND (assigned_to = '' OR assigned_to IS NULL)",
+                    vec![actor.clone().into(), ts.clone().into(), id.into()],
+                ),
+                vec![
+                    event_id.into(),
+                    ts.clone().into(),
+                    id.into(),
+                    "task.claim".into(),
+                    payload.into(),
+                    actor.clone().into(),
+                ],
+                id.into(),
+            )?
+        };
         let mut results = result.results;
         let observation = results
             .pop()
