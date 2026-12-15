@@ -1466,6 +1466,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-1367-export-cold-continuation-api",
+      "summary": "Publicly re-export cold-replacement continuation recovery API from decapod crate root (#1367)",
+      "input_digest": "sha256:08510c720a3499f1c5bcb118f9ab43620d2302d406557af79f858fffb67132dd"
     }
   ],
   "intents": {
