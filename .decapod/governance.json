@@ -1486,6 +1486,14 @@
       "id": "cp-2144-spec-reviews-v2",
       "summary": "Re-bind canonical spec reviews after #2144 fixes",
       "input_digest": "sha256:d745f459fd0dcf0bc9050b71cf619a868285a9136c5059c3054dab3e0b19291e"
+    },
+    {
+      "id": "cp-reconcile-pr2437-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2437",
+      "input_digest": "sha256:0b94df274c825b94772dd80bf9178769a7acf9e35a13e0ff623c048e1a910715",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
