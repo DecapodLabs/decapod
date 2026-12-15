@@ -1172,6 +1172,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2416-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2416",
+      "input_digest": "sha256:65d3ebc2fc74fa4fa2070586e021269deaf23b91824b07eeea8e93fb79e1a126",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1217,32 +1225,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented controller prerequisite digest admission for Constitution Sync release-replacement verification in ARCHITECTURE.md (#2080).",
-          "reviewed_code_fingerprint": "6fcdd54eccf14139094cfe9525b1c3dc96631fa9751c031d004b6d209ed19768",
-          "reviewed_diff_fingerprint": "f97008fd5080707f47f14ad9c47c7ecd30ea202f28abe5090c7331ab5d49b2b4",
-          "spec_material_hash": "16d2f5a2d6d6307cb53c711ee199926d088f87be5cbdc56a120cefdc2a9cdad2"
+          "reviewed_code_fingerprint": "c24d4ecde2b7c4f5bc7079f367eff13fd384d0758fe5119bc462ca5c60585db0",
+          "reviewed_diff_fingerprint": "eb3579fd15a9792fac30dbd1d83eb2d037fd7a0a2cc547462e50a453ab0cadbd",
+          "spec_material_hash": "8e3bdfdce1d9495fc38b2cfc6bd3fe839a538a1ae0622173a96ce711ecc47adb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented Constitution Sync release-replacement step output and verified parent/head/tree contract in INTERFACES.md (#2080).",
-          "reviewed_code_fingerprint": "6fcdd54eccf14139094cfe9525b1c3dc96631fa9751c031d004b6d209ed19768",
-          "reviewed_diff_fingerprint": "f97008fd5080707f47f14ad9c47c7ecd30ea202f28abe5090c7331ab5d49b2b4",
-          "spec_material_hash": "aebb0c6db6b4a304cfa4401655279deed3d75cc2e0d6bfd6d324f85f4b890f54"
+          "reviewed_code_fingerprint": "c24d4ecde2b7c4f5bc7079f367eff13fd384d0758fe5119bc462ca5c60585db0",
+          "reviewed_diff_fingerprint": "eb3579fd15a9792fac30dbd1d83eb2d037fd7a0a2cc547462e50a453ab0cadbd",
+          "spec_material_hash": "1803095bbc2f04b3814d1dcc3782c6b554010ff77646c89aa5eaf30fe3e87720"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Workflow activation remains gated on releasing this controller prerequisite first (#2080).",
-          "reviewed_code_fingerprint": "6fcdd54eccf14139094cfe9525b1c3dc96631fa9751c031d004b6d209ed19768",
-          "reviewed_diff_fingerprint": "f97008fd5080707f47f14ad9c47c7ecd30ea202f28abe5090c7331ab5d49b2b4",
+          "reviewed_code_fingerprint": "c24d4ecde2b7c4f5bc7079f367eff13fd384d0758fe5119bc462ca5c60585db0",
+          "reviewed_diff_fingerprint": "eb3579fd15a9792fac30dbd1d83eb2d037fd7a0a2cc547462e50a453ab0cadbd",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Admits only the exact SHA-256 reviewed Constitution Sync workflow digest bound to its path; rejects mismatched paths or unverified parents (#2080).",
-          "reviewed_code_fingerprint": "6fcdd54eccf14139094cfe9525b1c3dc96631fa9751c031d004b6d209ed19768",
-          "reviewed_diff_fingerprint": "f97008fd5080707f47f14ad9c47c7ecd30ea202f28abe5090c7331ab5d49b2b4",
+          "reviewed_code_fingerprint": "c24d4ecde2b7c4f5bc7079f367eff13fd384d0758fe5119bc462ca5c60585db0",
+          "reviewed_diff_fingerprint": "eb3579fd15a9792fac30dbd1d83eb2d037fd7a0a2cc547462e50a453ab0cadbd",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1254,7 +1262,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797269161Z"
+      "updated_at": "1797322275Z"
     },
     "trajectory": {
       "active_boundaries": [
