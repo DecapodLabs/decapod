@@ -1528,6 +1528,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2432-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2432",
+      "input_digest": "sha256:e599e9b3a85443a2ccfff1b90994e26a3925e2264669b78931ec11f5248c9aeb",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1572,32 +1580,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Formatting-only fix in readiness_profile.rs.",
-          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
-          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "c15965ea51df272183fdca188d471b01e0a51c46c0e764f24580678457512c35",
+          "reviewed_diff_fingerprint": "66d4b6ef1608b2ba2afb830a5b35952c8f72103e6412d2142d242a86807230af",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Formatting-only fix.",
-          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
-          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "c15965ea51df272183fdca188d471b01e0a51c46c0e764f24580678457512c35",
+          "reviewed_diff_fingerprint": "66d4b6ef1608b2ba2afb830a5b35952c8f72103e6412d2142d242a86807230af",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "OPERATIONS.md reflects Step-1 attempt-scoped ci.yml admission for #2064/#2071.",
-          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
-          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
+          "reviewed_code_fingerprint": "c15965ea51df272183fdca188d471b01e0a51c46c0e764f24580678457512c35",
+          "reviewed_diff_fingerprint": "66d4b6ef1608b2ba2afb830a5b35952c8f72103e6412d2142d242a86807230af",
           "spec_material_hash": "782c35db5917739d6254281089b15009b86f51f015207aaced3cd577f019cec0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Formatting-only fix; security boundary unchanged.",
-          "reviewed_code_fingerprint": "7c0ca3976a1ece30a47ea2ea2240e7ac54f95eb28904d50790e2d959cda87291",
-          "reviewed_diff_fingerprint": "c9408ca14cddcf2db12169fb9e1450c230af4900ee817d8a2de2e23040706419",
+          "reviewed_code_fingerprint": "c15965ea51df272183fdca188d471b01e0a51c46c0e764f24580678457512c35",
+          "reviewed_diff_fingerprint": "66d4b6ef1608b2ba2afb830a5b35952c8f72103e6412d2142d242a86807230af",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1609,7 +1617,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797289737Z"
+      "updated_at": "1797323657Z"
     },
     "trajectory": {
       "active_boundaries": [
