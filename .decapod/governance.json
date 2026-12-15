@@ -1112,6 +1112,11 @@
       "id": "step2-w1-ops-spec",
       "summary": "Document Step-2 Wave 1 workflow activations (#2073, #2080, #2241, #2258) and Wave-2 admissions in OPERATIONS.md",
       "input_digest": "sha256:166272f5257fa9656c99968f124ba58f4e515b2a88d1040687252417d4bc3fcf"
+    },
+    {
+      "id": "step2-w1-config-digest",
+      "summary": "Update reviewed_sources_digest in .decapod/config.toml for Step-2 Wave 1 activations",
+      "input_digest": "sha256:611f71637bb63ff99a6eb0c7b0f16bf155413dfbd691c8d7e89b902316818158"
     }
   ],
   "intents": {
