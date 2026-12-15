@@ -1440,6 +1440,14 @@
       "id": "cp-2168-fix-spec-review-dispositions",
       "summary": "Record honest unchanged-with-reason review dispositions for ARCHITECTURE.md, INTERFACES.md, and SECURITY.md (#2168)",
       "input_digest": "sha256:bc0f158e667911123fa0019cf87f00dd0cdf39c2d75ed8ac265b1c58d3d353ca"
+    },
+    {
+      "id": "cp-reconcile-pr2440-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2440",
+      "input_digest": "sha256:3964301f49055935a90fb85ea592796803082fee588e9eb6cd171641aa22e9e1",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
