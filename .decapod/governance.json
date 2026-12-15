@@ -1142,6 +1142,11 @@
       "id": "merge-pr-2428",
       "summary": "Consolidate PR #2428 (#2393 canonical darkmatter URLs merged cleanly with #2397 darkmatter selector)",
       "input_digest": "sha256:59a86205c1d3f249697dc1f4d556b2ceb28e0ee2fcecbdf6de61ba71dea7b131"
+    },
+    {
+      "id": "merge-pr-2430",
+      "summary": "Consolidate PR #2430 (#2034 exact-head workspace GC)",
+      "input_digest": "sha256:567afaa903c81042d312c683267b78ddac1acb45d80bd3b6a025594e2c9e2175"
     }
   ],
   "intents": {

@@ -750,6 +750,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -850,3 +852,7 @@ can inspect the checkout directly.
 - Operators and agents running long validations or concurrent Local worktrees inspect `usable_horizon` (`decapod workspace diagnose --json`, `decapod todo claim`, `decapod todo renew --heartbeat`) and run `decapod session renew` before expiry to extend checkout session TTL without rotating task `lease_generation` or `revision`.
 - `src/decapod/lib.rs::verify_local_session_before_archive` rechecks checkout session authority and triggers scoped `cleanup_expired_sessions` before `core::validation_history::finish_archive` can persist a completion record. If a checkout session expires or is revoked mid-validation, archival refuses with `VALIDATION_HISTORY_PERSIST_FAILED` / `TASK_LEASE_EXPIRED_OR_RELEASED` while preserving `proof_ready`, worktree commits, and active peer-worktree claims.
 - Recovery after session expiry follows the documented path in `docs/agent/error-recovery.md`: re-establish the session (`decapod session acquire`), reclaim task custody (`decapod todo claim --id <task-id>`), and revalidate the exact candidate commit and accepted base under current custody before publication.
+
+### Recovering an association after a standalone branch rename (#2034)
+
+When an owned standalone checkout has no matching merged pull request by branch name, `core::workspace_gc::verify_merge_checked` asks `PrMergeProvider::lookup_pr_by_head` (`GitHubCliMergeProvider::lookup_pr_by_head`) for pull requests associated with the exact local commit via `repos/{repo}/commits/{head_oid}/pulls?per_page=100`. The head and base repositories must match the same canonical repository ID and slug, the page must be non-truncated (`< 100`) and unambiguous, and the protected base must contain an accepted merge commit whose exact Git ancestry contains the local head (`pr_exact_head_ancestry_required` fails closed otherwise). Unintegrated checkouts report explicit `head_not_integrated` skip reasons, and `run_gc_with_providers` preserves any checkout whose ledger owner `task_id` or `workstream_id` references an active claimed task even when the task ID does not appear in the checkout path or branch name.
