@@ -1483,6 +1483,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2409-align-spec-reviews",
+      "summary": "Align canonical spec review dispositions with material diffs vs origin/master (PR #2409 / #2400)",
+      "input_digest": "sha256:0d4dd3582bdce9f6529c18eda33329ebbbe6b36e23337e29e7f832bf445a0fe8"
     }
   ],
   "intents": {
@@ -1526,31 +1531,31 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with #2400 embedded constitution lookup and doctrine fixtures alongside reconciled origin/master.",
+          "reason": "Material prose update in ARCHITECTURE.md for #2400 constitution methodology doctrine.",
           "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
           "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
           "spec_material_hash": "57a07411e6baccba701b3e3497ff2731ce46433a4910a4d9f5926d3babea9932"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI, RPC, or schema interface contracts changed (#2400).",
+          "reason": "Material prose update in INTERFACES.md for #2400 constitution methodology doctrine.",
           "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
           "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational runbooks or deployment behavior changed (#2400).",
+          "reason": "Material prose update in OPERATIONS.md for #2400 constitution methodology doctrine.",
           "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
           "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security or authority boundaries changed (#2400).",
+          "reason": "Material prose update in SECURITY.md for #2400 constitution methodology doctrine.",
           "reviewed_code_fingerprint": "a693e8660a7de67da3f0a044670a8dd9591654ce57ae42b98bf38bdcc2b5c823",
           "reviewed_diff_fingerprint": "46c9192c5e03b524f6b4b55092b74c98abd00f1005a9921597377a6eab1fc840",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
@@ -1564,7 +1569,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797268524Z"
+      "updated_at": "1797308912Z"
     },
     "trajectory": {
       "active_boundaries": [
