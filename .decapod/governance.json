@@ -1476,6 +1476,11 @@
       "id": "cp-2144-fix-permissions-clippy",
       "summary": "Use Unix PermissionsExt::from_mode(0o755) to restore read-only test dir cleanly under clippy (#2144)",
       "input_digest": "sha256:7f1a86bb955f3f8f6b6c62e3b41d3759c31046077d4ebebfbd980bba559ce4e9"
+    },
+    {
+      "id": "cp-2144-specs-refresh-v2",
+      "summary": "Refresh managed spec projections after #2144 toml & clippy fixes",
+      "input_digest": "sha256:c21d8a8a4d60c3246bb2308a1531157a38c4e2985378e663e30500052b9f62de"
     }
   ],
   "intents": {
