@@ -1487,6 +1487,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2430-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2430",
+      "input_digest": "sha256:550d6d3d1a0fbbbef9aae339e1aba84e685cd2c2a245582e24ffcc07c2bfd3f0",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1531,32 +1539,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No architectural boundary changes; extends existing PrMergeProvider and workspace GC controller (#2034).",
-          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
-          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "bd53bcdc06b500499d2b86763532e99093423c44a86b997b2299b4b6c572b4ae",
+          "reviewed_diff_fingerprint": "e16dc8c1c33969670715ea2d4783dcaccc898795de4da08cc63dc25599070e1e",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No CLI/RPC wire schema changes; reuses existing decapod workspace gc --json surface (#2034).",
-          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
-          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "bd53bcdc06b500499d2b86763532e99093423c44a86b997b2299b4b6c572b4ae",
+          "reviewed_diff_fingerprint": "e16dc8c1c33969670715ea2d4783dcaccc898795de4da08cc63dc25599070e1e",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented exact-head standalone PR association recovery, head_not_integrated skip reason, and ledger-owned active-claim preservation (#2034).",
-          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
-          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
+          "reviewed_code_fingerprint": "bd53bcdc06b500499d2b86763532e99093423c44a86b997b2299b4b6c572b4ae",
+          "reviewed_diff_fingerprint": "e16dc8c1c33969670715ea2d4783dcaccc898795de4da08cc63dc25599070e1e",
           "spec_material_hash": "262007e18472ea21798ac8c7647bcb1db9b698adac2ca60327dd62b9dbfdf971"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves fail-closed canonical repo, ambiguity, fork, page-truncation, and exact-ancestry invariants (#2034).",
-          "reviewed_code_fingerprint": "3c309fd18e4166dbd7507b96334fd5450b8e724a1690cd8b9e435498669ecfe1",
-          "reviewed_diff_fingerprint": "7dabe9d30f7b070772e98160c5b2f6a980d71c9f5dcbe2b8768188bfea8f7089",
+          "reviewed_code_fingerprint": "bd53bcdc06b500499d2b86763532e99093423c44a86b997b2299b4b6c572b4ae",
+          "reviewed_diff_fingerprint": "e16dc8c1c33969670715ea2d4783dcaccc898795de4da08cc63dc25599070e1e",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1568,7 +1576,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797270000Z"
+      "updated_at": "1797323474Z"
     },
     "trajectory": {
       "active_boundaries": [
