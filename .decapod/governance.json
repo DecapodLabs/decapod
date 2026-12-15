@@ -1462,6 +1462,14 @@
       "id": "cp-2159-spec-reviews-v3",
       "summary": "Re-bind canonical spec reviews after mod.rs sort fix (#2159)",
       "input_digest": "sha256:d1feb6431431c2aeaef701f5832e9af26b6c47ed9116e3896cc3dcc195e761d2"
+    },
+    {
+      "id": "cp-reconcile-pr2434-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2434",
+      "input_digest": "sha256:71ec89036e8ff26eedbc3879eb9c0a6b3f3ea45532f4decf2e7ff7c7a1945db3",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
