@@ -1618,6 +1618,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2428-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2428",
+      "input_digest": "sha256:f473dc3072f14a418ddd8a50b25df6fc80a5d72dd50154e82c60d8b291622126",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1662,32 +1670,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "URL destination normalization only; architecture unchanged (#2393).",
-          "reviewed_code_fingerprint": "d6cebcd0ad5dc4b6d91a90c4a69c9edfca52ed585efa291357335610d416e8e3",
-          "reviewed_diff_fingerprint": "aa03947922881c49b092b3251de1fb29ea283a6ca27f988835d2a614285bdd39",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "cc9f59f1592264e5f8cdcabc6aa47af0169ee9920253fb72833d3d2e9c3343fd",
+          "reviewed_diff_fingerprint": "7eab3f020f0551ad5778d8ab50d663de5cdf017c17147835d9bdfb6608da9e7f",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented canonical CLOUD_DARKMATTER_URL and darkmatter_destination_url in INTERFACES.md (#2393).",
-          "reviewed_code_fingerprint": "d6cebcd0ad5dc4b6d91a90c4a69c9edfca52ed585efa291357335610d416e8e3",
-          "reviewed_diff_fingerprint": "aa03947922881c49b092b3251de1fb29ea283a6ca27f988835d2a614285bdd39",
-          "spec_material_hash": "3f0c349d6870c1e117f4c1f5b1fd92c6e2bf8405e987bd097fc6d9333f8364b2"
+          "reviewed_code_fingerprint": "cc9f59f1592264e5f8cdcabc6aa47af0169ee9920253fb72833d3d2e9c3343fd",
+          "reviewed_diff_fingerprint": "7eab3f020f0551ad5778d8ab50d663de5cdf017c17147835d9bdfb6608da9e7f",
+          "spec_material_hash": "d06c2fac53c0028a649efa8fc2906127f6bfd9360afa60583bbaac6577a52c4e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational gate changes (#2393).",
-          "reviewed_code_fingerprint": "d6cebcd0ad5dc4b6d91a90c4a69c9edfca52ed585efa291357335610d416e8e3",
-          "reviewed_diff_fingerprint": "aa03947922881c49b092b3251de1fb29ea283a6ca27f988835d2a614285bdd39",
+          "reviewed_code_fingerprint": "cc9f59f1592264e5f8cdcabc6aa47af0169ee9920253fb72833d3d2e9c3343fd",
+          "reviewed_diff_fingerprint": "7eab3f020f0551ad5778d8ab50d663de5cdf017c17147835d9bdfb6608da9e7f",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Preserves exact first-party API/OAuth host/path allowlists (#2393).",
-          "reviewed_code_fingerprint": "d6cebcd0ad5dc4b6d91a90c4a69c9edfca52ed585efa291357335610d416e8e3",
-          "reviewed_diff_fingerprint": "aa03947922881c49b092b3251de1fb29ea283a6ca27f988835d2a614285bdd39",
+          "reviewed_code_fingerprint": "cc9f59f1592264e5f8cdcabc6aa47af0169ee9920253fb72833d3d2e9c3343fd",
+          "reviewed_diff_fingerprint": "7eab3f020f0551ad5778d8ab50d663de5cdf017c17147835d9bdfb6608da9e7f",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1699,7 +1707,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797269380Z"
+      "updated_at": "1797323236Z"
     },
     "trajectory": {
       "active_boundaries": [
