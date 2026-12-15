@@ -1505,6 +1505,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-1989-fix-spec-review-dispositions",
+      "summary": "Record honest unchanged-with-reason review dispositions for SECURITY.md and OPERATIONS.md (#1989)",
+      "input_digest": "sha256:69bb546bbd1cb612f8910dfc7451105acfa4dee8d898ca2310039ef63a49cd08"
     }
   ],
   "intents": {
@@ -1551,7 +1556,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md against 584888b5c for #1989.",
+          "reason": "ARCHITECTURE.md documents Cloud sign-in priority in workspace status (#1989).",
           "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
           "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
           "spec_material_hash": "adc68c6d4146c9be36a839fb626362df43aa28ea613a5dfa4dfe47d7e2d96611"
@@ -1559,7 +1564,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md against 584888b5c for #1989.",
+          "reason": "INTERFACES.md documents workspace status Cloud sign-in priority output (#1989).",
           "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
           "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
           "spec_material_hash": "775094626e9987b48dde2748951ab4faa2724986c7305ca6c3e4017a6c26df3c"
@@ -1567,15 +1572,15 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md against 584888b5c for #1989.",
+          "reason": "No material prose update to OPERATIONS.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
           "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound SECURITY.md against 584888b5c for #1989.",
+          "reason": "No material prose update to SECURITY.md; Cloud auth priority preserves existing fail-closed security boundaries.",
           "reviewed_code_fingerprint": "06446e6ac2e6d8d53fcf81032574c2a5217d53596ee5b95c135c3f785fa9154b",
           "reviewed_diff_fingerprint": "3964eb34892089154d1470ff8363b115d4c32109126ed729caaa81f80bf66bb6",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
@@ -1589,7 +1594,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797270693Z"
+      "updated_at": "1797303979Z"
     },
     "trajectory": {
       "active_boundaries": [
