@@ -2973,6 +2973,292 @@ pub fn record_plan_defect_disposition(
     })
 }
 
+// ============================================================================
+// SESSION-NATIVE COLD-REPLACEMENT CONTINUATION RECOVERY (#1367)
+// ============================================================================
+
+pub const COLD_CONTINUATION_SCHEMA_VERSION: &str = "decapod.cold-continuation.v1";
+
+/// Proof applicability observed during cold replacement (#1367).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum ContinuationProofApplicability {
+    CurrentProven {
+        bound_commit: String,
+    },
+    StaleHeadMoved {
+        bound_commit: String,
+        current_head: String,
+    },
+    InvalidatedByOpenDefect {
+        defect_ids: Vec<String>,
+    },
+    Unproven,
+}
+
+/// Session-native continuation disposition without mandatory intermediate human
+/// approval ceremonies (#1367, #2294, #1949).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(tag = "disposition", rename_all = "snake_case")]
+pub enum ContinuationDisposition {
+    SessionRequired,
+    ExternalAuthorityBlocked { blockers: Vec<String> },
+    AutonomousRecoveryRequired { reasons: Vec<String> },
+    EligibleForValidation,
+}
+
+/// Caller context for reconstructing cold-replacement continuation state from
+/// canonical repository artifacts without requiring the originating chat (#1367).
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ColdContinuationRequest {
+    pub replacement_agent_id: String,
+    pub active_session_valid: bool,
+    pub current_head_commit: String,
+    #[serde(default)]
+    pub recorded_proof_commit: Option<String>,
+    /// Genuine external authority blockers outside current repo/session scope.
+    #[serde(default)]
+    pub external_authority_blockers: Vec<String>,
+    /// Optional predecessor handoff narrative; strictly isolated as non-authoritative.
+    #[serde(default)]
+    pub predecessor_narrative: Option<String>,
+}
+
+/// Reconstructed cold-replacement continuation snapshot strictly anchored to
+/// canonical `.decapod/governance.json` artifacts (#1367).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ColdContinuationSnapshot {
+    pub schema_version: String,
+    pub replacement_agent_id: String,
+    pub current_head_commit: String,
+    /// Always `true`: valid sessions own in-scope recovery without mandatory human approval gates.
+    pub no_mandatory_intermediate_human_approval: bool,
+    /// Always `true`: predecessor narrative never establishes acceptance, custody, or proof.
+    pub predecessor_narrative_is_non_authoritative: bool,
+    /// Preserved immutable original user outcome request where recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accepted_original_request: Option<String>,
+    pub current_refined_intent: String,
+    pub plan_state: PlanState,
+    pub active_todo_ids: Vec<String>,
+    pub accepted_criteria_count: usize,
+    pub protected_external_criteria_ids: Vec<String>,
+    pub unproven_criteria_ids: Vec<String>,
+    pub unresolved_obligations: Vec<String>,
+    pub proof_applicability: ContinuationProofApplicability,
+    pub disposition: ContinuationDisposition,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub predecessor_narrative_unverified: Option<String>,
+    pub continuation_digest: String,
+}
+
+/// Reconstruct exact canonical intent, pre-change acceptance criteria (#2043),
+/// unresolved obligations, and proof applicability for a cold replacement agent (#1367).
+///
+/// Never treats `predecessor_narrative` as operative acceptance or proof, never lowers
+/// criteria or manufactures synthetic approval for external authority failures, and
+/// routes in-scope recovery autonomously under a valid session.
+pub fn reconstruct_cold_continuation_snapshot(
+    project_root: &Path,
+    request: &ColdContinuationRequest,
+) -> Result<ColdContinuationSnapshot, error::DecapodError> {
+    if request.replacement_agent_id.trim().is_empty()
+        || request.current_head_commit.trim().is_empty()
+    {
+        return Err(marker_error(
+            "CONTINUATION_INVALID_REQUEST",
+            "Cold continuation requires non-empty replacement_agent_id and current_head_commit.",
+            None,
+        ));
+    }
+
+    let plan = load_plan(project_root)?.ok_or_else(|| {
+        marker_error(
+            "CONTINUATION_PLAN_MISSING",
+            "Canonical plan is missing in .decapod/governance.json; initialize or recover plan before continuation.",
+            None,
+        )
+    })?;
+
+    let mut protected_external_criteria_ids: Vec<String> = plan
+        .acceptance_criteria
+        .iter()
+        .filter(|c| c.authority.is_protected_external_authority())
+        .map(|c| c.criterion_id.clone())
+        .collect();
+    protected_external_criteria_ids.sort();
+
+    let mut unproven_criteria_ids: Vec<String> = plan
+        .acceptance_criteria
+        .iter()
+        .filter(|c| c.proven_version != Some(c.version))
+        .map(|c| c.criterion_id.clone())
+        .collect();
+    unproven_criteria_ids.sort();
+
+    let mut open_structural_defects: Vec<String> = plan
+        .defect_dispositions
+        .iter()
+        .filter(|d| d.is_open_structural())
+        .map(|d| d.defect_id.clone())
+        .collect();
+    open_structural_defects.sort();
+
+    let mut unresolved_obligations: Vec<String> = Vec::new();
+    for cid in &unproven_criteria_ids {
+        unresolved_obligations.push(format!("unproven_criterion:{cid}"));
+    }
+    for did in &open_structural_defects {
+        unresolved_obligations.push(format!("open_structural_defect:{did}"));
+    }
+    for contradiction in &plan.unresolved_contradictions {
+        let trimmed = contradiction.trim();
+        if !trimmed.is_empty() {
+            unresolved_obligations.push(format!("unresolved_contradiction:{trimmed}"));
+        }
+    }
+    for phase in &plan.phases {
+        if !phase.completed {
+            unresolved_obligations.push(format!("incomplete_phase:{}", phase.id));
+        }
+    }
+    unresolved_obligations.sort();
+    unresolved_obligations.dedup();
+
+    let current_head = request.current_head_commit.trim().to_string();
+    let proof_applicability = if !open_structural_defects.is_empty() {
+        ContinuationProofApplicability::InvalidatedByOpenDefect {
+            defect_ids: open_structural_defects.clone(),
+        }
+    } else if let Some(bound) = request
+        .recorded_proof_commit
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        if bound == current_head {
+            if unproven_criteria_ids.is_empty() {
+                ContinuationProofApplicability::CurrentProven {
+                    bound_commit: bound.to_string(),
+                }
+            } else {
+                ContinuationProofApplicability::Unproven
+            }
+        } else {
+            ContinuationProofApplicability::StaleHeadMoved {
+                bound_commit: bound.to_string(),
+                current_head: current_head.clone(),
+            }
+        }
+    } else {
+        ContinuationProofApplicability::Unproven
+    };
+
+    let external_blockers: Vec<String> = request
+        .external_authority_blockers
+        .iter()
+        .map(|b| b.trim().to_string())
+        .filter(|b| !b.is_empty())
+        .collect();
+
+    let disposition = if !request.active_session_valid {
+        ContinuationDisposition::SessionRequired
+    } else if !external_blockers.is_empty() {
+        ContinuationDisposition::ExternalAuthorityBlocked {
+            blockers: external_blockers,
+        }
+    } else {
+        let mut recovery_reasons: Vec<String> = Vec::new();
+        if !unresolved_obligations.is_empty() {
+            recovery_reasons.push(format!(
+                "{} unresolved canonical obligation(s) require autonomous completion/re-verification",
+                unresolved_obligations.len()
+            ));
+        }
+        match &proof_applicability {
+            ContinuationProofApplicability::StaleHeadMoved {
+                bound_commit,
+                current_head,
+            } => {
+                recovery_reasons.push(format!(
+                    "Recorded proof bound to {bound_commit} is stale against current HEAD {current_head}; rerun independent validation"
+                ));
+            }
+            ContinuationProofApplicability::InvalidatedByOpenDefect { defect_ids } => {
+                recovery_reasons.push(format!(
+                    "Open structural defect(s) {:?} invalidated prior acceptance",
+                    defect_ids
+                ));
+            }
+            ContinuationProofApplicability::Unproven => {
+                recovery_reasons.push(
+                    "No current proof recorded for HEAD; run independent validation".to_string(),
+                );
+            }
+            ContinuationProofApplicability::CurrentProven { .. } => {}
+        }
+        if recovery_reasons.is_empty() {
+            ContinuationDisposition::EligibleForValidation
+        } else {
+            ContinuationDisposition::AutonomousRecoveryRequired {
+                reasons: recovery_reasons,
+            }
+        }
+    };
+
+    let mut active_todo_ids = plan.todo_ids.clone();
+    active_todo_ids.sort();
+    active_todo_ids.dedup();
+
+    let predecessor_narrative_unverified = request
+        .predecessor_narrative
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
+
+    let mut snap = ColdContinuationSnapshot {
+        schema_version: COLD_CONTINUATION_SCHEMA_VERSION.to_string(),
+        replacement_agent_id: request.replacement_agent_id.trim().to_string(),
+        current_head_commit: current_head,
+        no_mandatory_intermediate_human_approval: true,
+        predecessor_narrative_is_non_authoritative: true,
+        accepted_original_request: plan.original_request.clone(),
+        current_refined_intent: plan.intent.clone(),
+        plan_state: plan.state.clone(),
+        active_todo_ids,
+        accepted_criteria_count: plan.acceptance_criteria.len(),
+        protected_external_criteria_ids,
+        unproven_criteria_ids,
+        unresolved_obligations,
+        proof_applicability,
+        disposition,
+        predecessor_narrative_unverified,
+        continuation_digest: String::new(),
+    };
+
+    let digest_input = serde_json::to_vec(&(
+        &snap.schema_version,
+        &snap.replacement_agent_id,
+        &snap.current_head_commit,
+        &snap.accepted_original_request,
+        &snap.current_refined_intent,
+        &snap.plan_state,
+        &snap.active_todo_ids,
+        &snap.protected_external_criteria_ids,
+        &snap.unproven_criteria_ids,
+        &snap.unresolved_obligations,
+        &snap.proof_applicability,
+        &snap.disposition,
+    ))
+    .unwrap_or_default();
+    let mut hasher = Sha256::new();
+    hasher.update(&digest_input);
+    snap.continuation_digest = format!("sha256:{:x}", hasher.finalize());
+
+    Ok(snap)
+}
+
 #[cfg(test)]
 #[path = "../../tests/unit/plan_governance_tests.rs"]
 mod tests;

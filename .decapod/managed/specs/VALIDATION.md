@@ -3070,15 +3070,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (10): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release-images.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (206): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+190 more)
+- Integration test targets (207): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+191 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3285,3 +3285,43 @@ second clone and its unique bytes.
 ## Native snapshot references under concurrent work (#2325)
 
 The native execution integration fixture advances an unrelated remote-tracking ref during real bundle preparation, then separately advances a tag and the accepted target. All existing bounded snapshot, material-identity and fail-closed checks continue to run.
+
+## Rollout for shared Rustup download recovery (#2241)
+
+The controller recognizes the exact reviewed retry action at its registered GitHub Actions carrier path. The controller release precedes activation. Required checks, exclusions, stages, and tracked carrier modes remain bound to the accepted validation contract.
+
+## Single-Resolution Cloud Backend Classification in `validate_all` (#2136, #1400)
+
+- **Root cause of prerequisite smoke latency (`src/decapod/core/validate.rs`)**: `validate_all` already computes `is_cloud_backend` once at entry via `DbBroker::new(&store.root).is_cloud() || cloud_workspace::is_cloud_project(working_root)`, yet 13 per-gate functions (`validate_database_schema_versions`, `validate_health_cache_integrity`, `validate_policy_integrity`, `validate_knowledge_integrity`, `validate_lineage_hard_gate`, `validate_watcher_audit`, `validate_archive_integrity`, `validate_control_plane_contract`, `validate_federation_gates`, `validate_markdown_primitives_roundtrip_gate`, `validate_obligations`, `validate_lcm_immutability`, and `validate_lcm_rebuild_gate`) previously re-evaluated `DbBroker::new(&store.root).is_cloud()` whenever `is_cloud_backend == false`, spawning redundant `resolve_accepted_project_config` Git subprocesses per gate (~80 ms each on Local repositories).
+- **Preserved proof & timeout bounds**: Reusing the already-computed `is_cloud_backend` parameter eliminates all 13 redundant per-gate Git subprocess chains on Local runs without altering any validation gate semantics, Cloud zero-SQLite isolation, production 10-second worker timeout, or `tests/validate_termination.rs::validate_smoke_runtime_is_bounded_without_contention` assertions.
+
+## Tear Composed-Contract Seam Verification & Exact Replay (#2382 follow-up, coordinated with #2400 and #2147)
+
+- **Composed seam contract (`src/decapod/core/tear_pilot.rs`)**: Extends the separate Tear verification lane (`decapod.tear-composed-seam.v1`) without adding providers, `Cargo.toml` dependencies, or default validation gates. Exercises two real Decapod Local SQLite components together — Component A (`tasks` + `task_owners` custody lease & generation authority via `claim_task_with_lease`) and Component B (`request_dedupe` payload-bound receipt store) — and checks `INV-SEAM-RECEIPT-GENERATION-BOUND` independently alongside standalone component invariants (`INV-COMPONENT-A-SINGLE-OWNER-MONOTONIC-GEN`, `INV-COMPONENT-B-RECEIPT-PAYLOAD-INTEGRITY`).
+- **Explicit specification & non-conflated method taxonomy (`ComposedContractSpecification`, `TearAssuranceMethodTaxonomy`)**: Records state/transition domains, preconditions, postconditions, component and seam invariants, bounded weak-fairness assumptions, exact schedule/step/shrink/time bounds, exercised real-vs-stand-in implementation scope, and explicit fail-closed refusal semantics (`SEAM_STALE_CUSTODY_GENERATION_REFUSED`, `BROKER_DEDUPE_PAYLOAD_MISMATCH`, `TEAR_SEAM_ZERO_BOUNDS`, `TEAR_SEAM_UNCONTROLLED_BOUNDARY`, `TEAR_SEAM_TOKEN_INVALID`). Explicitly distinguishes `ExhaustiveFiniteModel`, `BoundedExploration`, `SampledCheck`, and `TheoremProof` with `asserts_universal_production_correctness = false` and `grants_validation_readiness = false`.
+- **Positive, deliberately defective synthetic, and adverse controls (`tests/concurrency_state_machine_2174.rs::tear_2382_composed_seam_fenced_passes_and_buggy_fixture_exposes_seam_failure_with_replay`)**: Verifies that `TearSeamImplementation::FencedDecapodSeam` holds across bounded schedules, while the deliberately defective synthetic fixture `TearSeamImplementation::BuggyUnfencedReceiptReplay` passes all standalone Component A and Component B checks (`component_a_standalone_passed = true`, `component_b_standalone_passed = true`) yet violates `INV-SEAM-RECEIPT-GENERATION-BOUND`, delta-minimizes the counterexample to `<= 5` operations, emits a SHA-256-checked `tpbt1_decapod_seam_` replay token, and deterministically reproduces the exact violation on fresh replay (`replay_composed_seam_token`). Zero bounds, uncontrolled external effects boundaries, and tampered tokens fail closed.
+
+### Exact-head workspace association fixture (#2034)
+
+`tests/workspace_gc_storage_2034_2035.rs::owned_standalone_reclamation_recovers_exact_head_after_branch_rename` drives `decapod workspace gc --json` through a local GitHub CLI fixture covering a missing branch association (`pr list -> []`), an exact-head association via `commits/{head}/pulls?per_page=100`, ambiguity rejection (two matching PRs), foreign fork-repo rejection, and ledger-owned active-task preservation when the claimed task ID appears in neither the checkout path nor the branch name.
+
+The workspace retirement regression exercises the Propodus v1 response shape
+with an exact current fence, an older fence, a foreign project, a missing or
+ambiguous fence, an unrevoked reclaimed row, and an unreadable local record.
+The hosted receipt is submitted only after the exact eligible checkout is
+removed, and the Cloud fixture verifies that no shadow SQLite store is created.
+
+Supplemental Cargo builds and worker programs use synchronous free-space checks
+in the bounded native process owner. The locked Rust fixture verifies that a
+candidate cannot lower the accepted reserve and that an accepted zero allows the
+same worker to compile. The subprocess fixture crosses a simulated reserve while
+running and verifies that the child is terminated and reaped.
+
+### Concurrent workspace allocation
+
+Hold the repository admission lease and exercise both the linked
+worktree and standalone clone creation paths. Neither contender creates
+a checkout while the lease is held. Releasing it permits a retry.
+The linked worktree control also verifies reuse while another allocation
+holds the lease, and the standalone control checks independent Git
+object storage.

@@ -2758,7 +2758,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (176): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+160 more)
+- Core modules (177): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `anneal_pilot`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, (+161 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2767,8 +2767,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2995,3 +2995,100 @@ Native bundle preparation captures the reviewed HEAD, accepted target and tag in
 - **Core adjudication module (`src/decapod/core/reflexive_assurance.rs`, exported from `src/decapod/core/mod.rs`)**: Introduces `IndependentPreChangeReference`, `ReflexiveAdjudicationInput`, `ReflexiveAdjudicationVerdict`, `ReflexiveBlockerCode`, `classify_reflexive_surfaces`, `adjudicate_reflexive_change`, `AtomicPromotionState`, and `evaluate_reflexive_four_question_audit`. Candidate changes touching repository contracts (`.decapod/config.toml`, `.decapod/OVERRIDE.md`, `.decapod/policy/*`), evaluator/verifier code (`src/decapod/core/{validate,validation_runtime,validation_rules,repository_profile,repository_policy_approval,action_admission,governed_transition,readiness_profile,native_proof,proof,reflexive_assurance}.rs`, `src/decapod/plugins/{verify,policy}.rs`, `assets/tools/source_ci*`), or proof-harness/coverage files are classified against the accepted pre-change contract rather than candidate-authored exclusions.
 - **Validation runtime & rule integration (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/validation_rules.rs`, `src/decapod/plugins/verify.rs`)**: `validation_runtime::load_project` resolves `HEAD^{tree}`, `accepted_base_ref^{commit}`, and `{base}^{tree}` fail-closed with typed `REFLEXIVE_REFERENCE_MISSING` errors, invokes `reflexive_assurance::verify_workbranch_reflexive_reference`, reuses the already-loaded pre-change `accepted` configuration for `ci_attested::verify_policy_acceptance`, and preserves exact `REFLEXIVE_*` blocker codes alongside `ACCEPTED_BASE_VERIFIER_FAILED` in `ValidationReport::finish` and `verify.rs`. `validation_rules::evaluate_policy_transition_with_approval` fails closed with `REFLEXIVE_REFERENCE_MISSING` whenever a `repo.pr-readiness.v1` candidate lacks an independent base reference (both inside and outside CI) and rejects strict-to-local profile downgrades with `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`.
 - **Atomic subsequent-candidate-only promotion**: `ReflexiveAdjudicationVerdict` always records `candidate_promoted_for_self = false`; `AtomicPromotionState::promote_accepted_candidate` advances the acceptance epoch strictly from `E` to `E + 1` only after independent post-acceptance observation (`IndependentAcceptanceWitness` with observer distinct from candidate author) on the exact adjudicated `(candidate_sha, tree_sha, base_sha)`, leaving prior authority untouched on any failure.
+
+## Falsifiable Engineering Doctrine and Targeted Retrieval Fixtures (#2400)
+
+- **Embedded constitution corpus & lookup routing (`assets/constitution.json`, `assets/build/compress_constitution.rs`, `assets/build/constitution_admission.rs`)**: Updates 11 existing nodes (`core/ENGINEERING_EXCELLENCE`, `core/METHODOLOGY`, `methodology/TESTING`, `methodology/QA`, `methodology/PRODUCT`, `methodology/ARCHITECTURE`, `methodology/KNOWLEDGE`, `methodology/MEMORY`, `methodology/METRICS`, `methodology/RELEASE_MANAGEMENT`, `methodology/RESEARCH_PRODUCTION`) and adds 15 bounded `lookup` keys (`<= 12` references per key, matching `assets/schemas/constitution.schema.json`) so `docs::resolve_scoped_context` and `decapod constitution search` surface relevant doctrine within `limit = 5` without modifying `BINDING_NODES`, `authority_review`, or `docs::resolve_mandates`.
+- **Qualification suite (`tests/constitution_doctrine_2400.rs`)**: Executes `constitution_admission::validate`, verifies schema `lookup` item bounds, runs live `decapod constitution search --limit 5` and `decapod constitution get` against the compiled candidate binary across 5 scenario fixtures (`terse_feature`, `state_machine`, `ui_regression`, `interrupted_task`, `cross_module_change`), checks negative exclusion of unrelated nodes (`research/ALPHA_FOLD_2021`, `architecture/KUBERNETES`), and verifies explicit routing to `#2147`, `#2380-#2382`, `#2045`, `#2036`, `#2053`, `#880`, and `#2401`.
+
+`core/laya_readiness.rs` runs only after required deterministic proof succeeds.
+`core/readiness_assessment.rs` owns the bounded production projection and common
+binding types; `core/laya_protocol.rs` defines the external worker protocol.
+Disabled mode is the default. Advisory mode records missing-runtime and
+budget-omission receipts before worker dispatch and leaves current proof
+authoritative. A worker path triggers an independent source and accepted-target
+recheck before publication. Required mode needs the reviewed manifest and a
+private, verified runtime registration. Only a current affirmative decision can
+permit the already-authorized publication step; abstention and rejection block.
+No replay fixture or model response establishes build, custody or merge authority.
+
+## Darkmatter repository backend (#2397)
+
+The shared BackendType parser accepts darkmatter and the older cloud spelling for the same hosted route. Hosted workspaces continue through Dactyl without local fallback. Existing capability IDs, cloud RPC methods, device identities and project bindings stay stable.
+
+## Controller prerequisite for scheduled docs recovery (#2073)
+
+The readiness controller lists the exact prospective
+`.github/workflows/docs_autosync.yml` digest. That workflow runs the report-only
+path of `assets/tools/docs_autosync_governed.sh` with read-only contents and PR
+permissions. The reporter measures docs from its accepted checkout, then
+compares the generated patch with an open PR's exact base and head. Released
+controller support must be available before the workflow activation.
+
+## Review the release replacement workflow before activation (#2080)
+
+The independent controller admits the exact prospective Constitution Sync
+workflow for its existing path. The workflow fixture verifies the two
+version-only release commits from accepted history and uses the ordinary
+immutable context verifier for the new release's parent and checkout.
+
+## Correction-Derived Team Conventions & Host-Parity Guidance (#2045)
+
+- **Authority-tiered correction records on aptitude's shared `meta` store (`src/decapod/plugins/aptitude.rs`)**: Introduces `CorrectionAuthorityTier` (`EnforceablePolicy`, `AuthorizedConvention`, `CandidateLesson`, `OneOffTaskPreference`), `CorrectionLifecycleState` (`Active`, `Superseded`, `Revoked`), `CorrectionConventionRecord`, `record_correction_convention`, `get_correction_convention`, `record_agent_agreement`, `promote_correction_authority`, `revoke_correction_convention`, and `record_correction_outcome` persisted in the existing `meta` table under namespace `aptitude` (`correction_convention:<id>`) with zero new SQLite tables.
+- **Non-promotion & verifier-custody invariants**: `OneOffTaskPreference` requires a concrete `task_id` and cannot inherit across repositories; `AuthorizedConvention` and `EnforceablePolicy` require explicit `approval_receipt_id` and `approver_actor`; repeated `record_agent_agreement` calls record telemetry only and never promote authority; unauthorized/agent callers cannot promote authority or modify a bound `verifier_ref` (`#2043`).
+- **Deterministic host-parity resolution (`resolve_task_conventions_for_host`)**: Resolves matching guidance strictly from `(org_id, repo_id, task_id, target_paths, task_tags, budget_limit)` independent of `host_name` (Claude Code, Codex, and other hosts observe identical ranked results), enforces explicit same-org `cross_repo_inheritable` boundaries with repo-local override/revocation precedence, never silently omits `EnforceablePolicy` items under tight budgets (`mandatory_overflow`), surfaces contradictory active instructions explicitly (`conflict_resolution_required`, `conflicts`), retains negative false-applicability outcomes alongside recurrence avoidances, and guarantees `grants_execution_permission = false`.
+
+## Precomputed `is_cloud_backend` Reuse Across Local Validation Gates (#2136, #1400)
+
+- **Elimination of redundant per-gate backend probes (`src/decapod/core/validate.rs`)**: `validate_all` already computes `is_cloud_backend` once per invocation and passes it into each local SQLite-only validation gate. Thirteen gates previously still evaluated `|| DbBroker::new(&store.root).is_cloud()`, spawning `resolve_accepted_project_config` Git subprocesses repeatedly on every local `decapod govern project-check` / `decapod validate` call (~80 ms per gate). Reusing the precomputed `is_cloud_backend` boolean eliminates those redundant subprocess probes while preserving Cloud zero-SQLite isolation and resolving PR runner prerequisite smoke timeouts (`#2136`, `#1400`).
+
+## Evidence-Backed Reusable Engineering Lessons & Verification Recipes (`src/decapod/plugins/knowledge.rs`, #2401)
+
+- **Zero new memory stores or tables**: Stores structured compact `EngineeringLessonRecord` (`decapod.knowledge-lesson.v1`) payloads directly inside the existing `knowledge` SQLite table via `add_scoped_knowledge`, reusing existing entry IDs, scopes, `claim_id`, `merge_key`, `status`, `ttl_policy`, `expires_ts`, `supersedes_id`, `log_retrieval_feedback`, and `record_promotion_event`.
+- **Provenance & authority separation**: `LessonProvenanceClass` keeps `ExternalReference`, `PriorTaskCorrection`, `MeasuredOutcome`, and `ApprovedPolicy` strictly distinct; `add_engineering_lesson` rejects secrets, raw transcripts, untrusted shell commands, wildcard generalizations (`*`/`all`), and >4 KiB payloads; `admit_lesson_promotion` refuses external-to-policy and recurrence-only promotions fail-closed.
+- **Bounded retrieval with honest omissions & conflicts**: `resolve_applicable_lessons` enforces explicit `max_results` and `max_capsule_bytes` limits, explicitly reports expired/superseded/negative-scope/over-budget omissions in `excluded_or_omitted`, surfaces conflicting active resolutions on shared scopes in `conflicts`, aggregates prior `helped`/`neutral`/`hurt`/`unknown` feedback, and always sets `certifies_new_candidate = false`, `grants_execution_permission = false`, and `old_proof_applies_to_new_candidate = false`.
+
+## Autonomous Progress vs Genuine External Prerequisites Without Approval Routing (#2054)
+
+- **Five-way controlling progress classification (`src/decapod/core/observability_projections/supervisory.rs`)**: Adds `AutonomousProgressClass` (`AutonomouslyResolvableWork`, `IndependentProofPending`, `RejectedOrInvalidOperation`, `GenuineExternalPrerequisite`, `VerifiedCompletion`), `ExternalPrerequisiteBlocker`, `AutonomousProgressReport`, `classify_candidate_as_autonomous_or_external`, and `build_autonomous_progress_report`, attached via additive `#[serde(default)]` field `SupervisoryReentryProjection.autonomous_progress` and rendered in `render_supervisory_human`.
+- **No mandatory in-scope human approval ceremonies (`#2294`/`#1949` 2026-12-10 correction)**: Sets `no_mandatory_in_scope_human_approvals = true`, routes policy-transition requests, ordinary proof recovery, agent uncertainty, and routine kernel admin noise back to autonomous or kernel-rejected buckets (`filtered_internal_approval_ceremony_count`), emits `ExternalPrerequisiteBlocker` entries (`is_internal_approval_ceremony = false`) strictly for genuine external prerequisites outside current repository/session authority (external credentials, OAuth, forge rulesets, cross-repo access), keeps pending proofs distinct from `verified_completion_count`, and separates optional human controls (`optional_observation`, `cancellation`, `new_intent`) from mandatory approval routing.
+
+## Composed-Contract Seam Exploration in Tear Pilot (#2382 follow-up, coordinated with #2400 and #2147)
+
+- **Custody + dedupe receipt seam (`src/decapod/core/tear_pilot.rs`)**: Adds `ComposedContractSpecification`, `TearAssuranceMethodKind` / `TearAssuranceMethodTaxonomy`, `TearSeamImplementation` (`FencedDecapodSeam` vs `BuggyUnfencedReceiptReplay`), `SeamOperation`, `SeamReplayToken` (`tpbt1_decapod_seam_`), `SeamCounterexample`, `ComposedSeamExplorationResult`, `run_composed_seam_exploration`, and `replay_composed_seam_token` over real Local SQLite custody (`tasks`, `task_owners`, `claim_task_with_lease`) and `request_dedupe` tables in disposable `TempDir` stores.
+- **Compositional failure separation**: Standalone Component A (`INV-COMPONENT-A-SINGLE-OWNER-MONOTONIC-GEN`) and Component B (`INV-COMPONENT-B-RECEIPT-PAYLOAD-INTEGRITY`) checks are evaluated independently from the composed seam obligation (`INV-SEAM-RECEIPT-GENERATION-BOUND`), proving that component-level green checks do not imply seam-level safety across custody generation takeovers while preserving bounded-exploration honesty (`asserts_universal_production_correctness = false`, `grants_validation_readiness = false`).
+
+## Bounded Source-Bound Architectural Micrographs & Cross-Agent Handoff Lineage (#2040)
+
+- **Derived architectural micrographs (`src/decapod/core/context_capsule.rs`)**: Introduces `SubsystemMicrograph` (`decapod.context-micrograph.v1`), `MicrographSourceKind` (`DirectPrimarySource`, `AuthorizedDecision`, `AgentDeclaredExplanation`, `InferredRelationship`), `MicrographNodeStatus` (`Current`, `Superseded`, `Contradicted`, `Unverified`), `PrimarySourceLocator`, `PrimarySourceStatus` (`VerifiedCurrent`, `ChangedSinceCapture`, `Missing`, `Revoked`, `Redacted`, `Inaccessible`), `HandoffLineageEntry`, `build_subsystem_micrograph`, and `handoff_micrograph`.
+- **Primary-source continuity & anti-laundering invariants**: Every micrograph declares `is_derived_projection = true` and `grants_execution_authority = false`, verifies primary-source locators against live checkout digests (refusing traversal `..` and redacting secret-sensitive paths), surfaces changed/missing/revoked/redacted/truncated items explicitly in `known_gaps`, downgrades unverified `DirectPrimarySource` nodes to `Unverified`, enforces hard node/edge/envelope budgets (`<= docs::MAX_CONTEXT_ENVELOPE_BYTES`), preserves bounded primary-source locators across `handoff_micrograph`, and increments `retelling_count` without ever elevating `AgentDeclaredExplanation` or `InferredRelationship` into authoritative proof.
+
+## Material Delegated Decision Accounting & Handoff Lineage (`src/decapod/plugins/decide.rs`, #2053)
+
+- **Zero new SQLite tables or stores**: Persists structured `MaterialDecisionAccount` (`decapod.material-decision.v1`) payloads directly inside the existing `decisions.rationale` column via `record_material_decision` -> `record_decision`, keeping routine edits in Git while accounting for consequential delegated choices.
+- **Provenance, reversibility & proposal boundaries**: Enforces distinct `DecisionProvenanceClass` (`Observed | Inferred | Unknown`, refusing `unknown + verified=true`), requires non-empty `alternatives_considered` and `falsifier_or_evidence`, admits `BoundedReversibleAlternative` strictly when `within_accepted_scope && reversible_within_accepted_scope` (refusing out-of-scope or irreversible deviations fail-closed), and enforces `followups_are_proposals_only = true` (`followups_auto_authorized = false`).
+- **Immutable handoff supersession**: `reconstruct_material_decision_lineage` links `supersedes_decision_id` within the same session (refusing cross-session supersession), separates active decisions from immutable superseded/abandoned history, surfaces unresolved assumptions, and carries proposal-only follow-ups across agent handoffs.
+
+## Source-Led Provenance Architecture (`src/decapod/core/observability_projections/source_provenance.rs`, #2394)
+
+- **Zero new stores or indexes**: Reuses existing read-only Git inspection (`run_git_readonly`, `run_git_stdout_trimmed`), historical `.decapod/governance.json` blob reads (`git show <commit>:.decapod/governance.json`), and read-only SQLite `decisions` queries (`open_sqlite_readonly`, skipped under Cloud backend to preserve zero-SQLite Cloud isolation) inside `capture_observation_with`.
+- **Attribution & epistemic boundaries**: Walks `--no-renames` history strictly through `<commit>` (bounded by `max_commits_scanned <= 256`), reads governance metadata at each historical commit rather than live `HEAD`, keeps `author`, `committer`, `executor`, and `custody_holder` distinct, separates `Explicit` links from `Candidate` links, compares `<commit>:.decapod/config.toml` vs `HEAD:.decapod/config.toml` SHA-256 to separate historical results from current applicability, and enforces deterministic watermarked pagination (`spv1:<offset>:<watermark>`).
+
+## Provider-Independent Daemonless & Independent-Client Interop Conformance (#2130, #2121)
+
+- **Provider-independent offline daemonless lifecycle (`tests/daemonless_lifecycle.rs::provider_independent_daemonless_full_lifecycle_without_keys_or_cloud_2130`)**: Strips all model-provider, forge, proxy, and Cloud environment variables and isolates `HOME`/`XDG_*` to an empty temporary directory, verifying that `decapod init`, `docs ingest`, `session acquire`, `rpc --op agent.init`, `todo add`, and `todo claim` complete offline against repository-local `.decapod/data/decapod.db` with zero resident background `decapod` processes.
+- **Unregistered independent-client parity & cold handoff (`tests/daemonless_lifecycle.rs::independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121`)**: Exercises previously unregistered clients (`unregistered-independent-alpha` and `unregistered-independent-beta`), verifies CLI `workspace status` and RPC `workspace.status` agree on canonical `branch` and `is_protected`, proves spoofed basic-trust caller labels (`admin-super-spoof`) fail closed on `govern policy approve`, and verifies cold release/re-claim handoff preserves canonical task identity across clients without prior chat history.
+
+## Session-Native Cold-Replacement Continuation Recovery (#1367)
+
+- **Canonical cold-continuation snapshot (`src/decapod/plan_governance.rs`, `tests/unit/plan_governance_tests.rs`)**: Introduces `ColdContinuationRequest`, `ContinuationProofApplicability` (`CurrentProven`, `StaleHeadMoved`, `InvalidatedByOpenDefect`, `Unproven`), `ContinuationDisposition` (`SessionRequired`, `ExternalAuthorityBlocked`, `AutonomousRecoveryRequired`, `EligibleForValidation`), `ColdContinuationSnapshot` (`decapod.cold-continuation.v1`), and `reconstruct_cold_continuation_snapshot`.
+- **Session-native continuity & stale-proof invariants (`#2294`/`#1949`/`#2043`)**: Reconstructs immutable original request, refined intent, active todo IDs, protected external acceptance criteria, unproven criteria, open structural defects, unresolved contradictions, and incomplete phases strictly from `.decapod/governance.json` without originating chat history; keeps `predecessor_narrative_is_non_authoritative = true` and `no_mandatory_intermediate_human_approval = true`; flags stale proof commits when `HEAD` moves (`StaleHeadMoved`); requires a valid session fail-closed (`SessionRequired`); and preserves genuine external authority failures as typed `ExternalAuthorityBlocked` records without lowering criteria or fabricating synthetic approval.
+
+## Read-Only Host Project Lifecycle Discovery & Governance Entry (#2144)
+
+- **Six-state read-only discovery (`src/decapod/core/interop/native_boundary.rs`, `tests/unit/core/native_boundary_tests.rs`)**: Introduces `ProjectLifecycleState` (`UntrustedProject`, `UninitializedProject`, `ManagedCompatibleLocal`, `StaleOrIncompatibleInstallation`, `ReadOnlyEnvironment`, `RequiresAuthorizedCloudAccess`), `ProjectLifecycleDiscovery` (`decapod.host-lifecycle-discovery.v1`), `HostGovernanceEntryRequest`, `HostGovernanceEntryOutcome`, `discover_project_lifecycle_state`, and `evaluate_host_governance_entry`.
+- **Fail-closed host entry invariants**: Discovery always sets `discovery_is_read_only = true` and `discovery_grants_mutation_permission = false` without creating directories, files, or SQLite stores; untrusted projects fail closed before reading repository config; uninitialized repositories require explicit `explicit_init_permitted`; stale/incompatible installations and read-only environments refuse automatic mutation; and Cloud-configured repositories require `cloud_authorization_present` without falling back to silent local SQLite.
+
+## Cloud sign-in priority in workspace status
+
+Workspace status orders the existing local Cloud session readiness blocker ahead of branch and task custody diagnostics. The same check reports protected branch restrictions, and Local workspaces retain their custody guidance.

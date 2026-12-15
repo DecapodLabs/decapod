@@ -29,8 +29,23 @@ const RELEASE_WORKFLOW_PATH: &str = ".github/workflows/release.yml";
 pub(crate) const RELEASE_IMAGES_WORKFLOW_PATH: &str = ".github/workflows/release-images.yml";
 const SPLIT_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:084586333f1bc3b49b0151ac124ab6a74004dcce9ab92813f7115431238d311f";
+// Reviewed successor `.github/workflows/release.yml` for issue #2159:
+// pins GNU Linux release artifact builds to `ubuntu-22.04` (glibc 2.35 <= Debian 12
+// GLIBC_2.36 floor), verifies observed ELF `GLIBC_*` symbols against `GLIBC_2.36`
+// via `readelf -Ws`, and executes the extracted archive inside `debian:bookworm-slim`
+// before artifact upload.
+const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST: &str =
+    "sha256:af89876056c5c528668d21d5db0f60cabd270aeb0a60c928f2ea3200e2eed5e0";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
     "sha256:0b8d2cc7ace0c6e9edf8e65337eeab66b0335af517242c6e156c8762fbf06dd7";
+// Reviewed successor `.github/workflows/release-images.yml` for issue #2258:
+// builds `linux/amd64` natively on `ubuntu-latest` and `linux/arm64` natively on
+// `ubuntu-24.04-arm`, pushes each platform image by digest without QEMU, assembles
+// the existing `-debian` (glibc) and `-alpine` (musl) OCI indexes via
+// `docker buildx imagetools create`, and verifies anonymous GHCR pull + dual-arch
+// manifest exposure.
+const NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
+    "sha256:b131a41bc7fe9a7a7526001686f3e6567175d08b48e8f02c30819c008cb5fc4d";
 
 pub fn catalog_source_paths() -> &'static [&'static str] {
     &[
@@ -102,6 +117,10 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
 /// Reviewed next-hop transition digests admitted alongside `reviewed_workflow_digests()`
 /// so a controller cut before a workflow rollout can still validate that single
 /// reviewed transition without breaking concurrent PRs or lowering policy checks.
+// Attempt-scoped custody artifacts (#2071) and bounded retries for pinned dependency downloads (#2064).
+pub(crate) const ATTEMPT_SCOPED_WORKFLOW_DIGEST: &str =
+    "sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403";
+
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
@@ -109,18 +128,31 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
         ),
         (
+            ".github/workflows/constitution-sync.yml",
+            "sha256:cb7d387a6300b2193b6320c69c45a78e81947f8876e52faedfda0598f178f2d3",
+        ),
+        (
             ".github/workflows/ci.yml",
             source::SEPARATE_CONSUMER_WORKFLOW_DIGEST,
         ),
+        // Attempt-scoped custody artifacts (#2071) and bounded retries for pinned dependency downloads (#2064).
+        (".github/workflows/ci.yml", ATTEMPT_SCOPED_WORKFLOW_DIGEST),
         (
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
+        ),
+        // Scheduled documentation recovery projects drift from accepted master
+        // and reports an exact matching PR or a patch for governed recovery.
+        (
+            ".github/workflows/docs_autosync.yml",
+            "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3",
         ),
         (
             ".github/workflows/release.yml",
             "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439",
         ),
         (RELEASE_WORKFLOW_PATH, SPLIT_RELEASE_WORKFLOW_DIGEST),
+        (RELEASE_WORKFLOW_PATH, GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST),
     ]
 }
 
@@ -301,23 +333,33 @@ pub struct SourceInventory {
 }
 impl SourceInventory {
     pub(crate) fn consumer_proof(&self) -> source::ConsumerProof {
-        source::ConsumerProof::for_workflow(
-            self.files
-                .get(".github/workflows/ci.yml")
-                .map(String::as_str),
-        )
+        let digest = self
+            .files
+            .get(".github/workflows/ci.yml")
+            .map(String::as_str);
+        if digest == Some(ATTEMPT_SCOPED_WORKFLOW_DIGEST) {
+            source::ConsumerProof::Separate
+        } else {
+            source::ConsumerProof::for_workflow(digest)
+        }
     }
 
     // The tag-only image workflow is supported only with the matching archive definition.
     pub(crate) fn validate_release_workflow_pair(&self) -> Result<(), PlanningFailure> {
-        let split_release = self.files.get(RELEASE_WORKFLOW_PATH).map(String::as_str)
-            == Some(SPLIT_RELEASE_WORKFLOW_DIGEST);
+        let split_release = matches!(
+            self.files.get(RELEASE_WORKFLOW_PATH).map(String::as_str),
+            Some(SPLIT_RELEASE_WORKFLOW_DIGEST | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST)
+        );
         let release_images = self
             .files
             .get(RELEASE_IMAGES_WORKFLOW_PATH)
             .map(String::as_str);
         match (split_release, release_images) {
-            (false, None) | (true, Some(RELEASE_IMAGES_WORKFLOW_DIGEST)) => Ok(()),
+            (false, None)
+            | (
+                true,
+                Some(RELEASE_IMAGES_WORKFLOW_DIGEST | NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST),
+            ) => Ok(()),
             (true, None) => Err(PlanningFailure::MissingSource(
                 RELEASE_IMAGES_WORKFLOW_PATH.into(),
             )),
@@ -709,7 +751,22 @@ pub(crate) fn required_source_catalog_for_provider(
     }
     let carrier = carrier_files();
     for (path, compiled) in &carrier {
-        if discovered.files.get(*path) != Some(&bytes_digest(compiled)) {
+        let actual = discovered.files.get(*path).map(String::as_str);
+        // Release the controller before activating the reviewed Rustup retry.
+        let reviewed_shared_rustup = provider == Provider::GithubActions
+            && *path == ".github/actions/source-ci-profile/action.yml"
+            && actual
+                == Some("sha256:8f42f7cdafc4c31ee56215273e1cdd82db5cf9bc711994553873d6b498ebfa87");
+        // Release the controller before activating the reviewed stock macOS Bash 3.2
+        // carrier rejection-path fix (#2314, reviewed revision d78561dde).
+        let reviewed_bash32_carrier = provider == Provider::GithubActions
+            && *path == ".github/actions/source-ci-profile/action.yml"
+            && actual
+                == Some("sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b");
+        if actual != Some(bytes_digest(compiled).as_str())
+            && !reviewed_shared_rustup
+            && !reviewed_bash32_carrier
+        {
             return Err(PlanningFailure::ControllerContractUnsupported(
                 (*path).into(),
             ));

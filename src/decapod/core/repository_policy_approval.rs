@@ -2511,7 +2511,7 @@ pub(crate) fn verify_cloud_consent_request_receipt(
         ))
     }
 }
-/// Verify and construct `VerifiedReceiptDetails` from a Decapod Cloud decision
+/// Verify and construct `VerifiedReceiptDetails` from a Darkmatter decision
 /// (`cloud_decision_id = Some(uuid)` verifies that exact UUID; `None` queries
 /// `resolve_live_decision` automatically).
 pub(crate) fn verify_cloud_receipt(
@@ -2549,7 +2549,7 @@ pub(crate) fn verify_cloud_receipt(
         };
         let Some((repo, decision)) = resolved else {
             return Err(DecapodError::ValidationError(
-                "CLOUD_POLICY_APPROVAL_NOT_FOUND: no live Decapod Cloud governance decision matched this exact candidate base, head, tree, and transition_id".into(),
+                "CLOUD_POLICY_APPROVAL_NOT_FOUND: no live Darkmatter governance decision matched this exact candidate base, head, tree, and transition_id".into(),
             ));
         };
         build_cloud_verified_receipt(repo, subject, scope, decision)

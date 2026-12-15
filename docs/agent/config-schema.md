@@ -73,7 +73,8 @@ and `uncertain_bytes`.
 
 ## Invalid configuration and repair (#1771)
 
-A repository can commit a minimal `[repo]` section with `backend = "cloud"`.
+A repository can commit a minimal `[repo]` section with `backend = "darkmatter"`.
+The legacy value `"cloud"` selects the same hosted backend. Upgrade all clients before switching an existing checkout to `"darkmatter"`.
 Omitted `schema_version` and `[init]` use the current defaults. An explicit
 `schema_version` must be `"1.0.0"`. Invalid TOML, known field types/enums,
 unsupported versions and unknown fields in protected sections reject ordinary
@@ -109,8 +110,8 @@ worktree may invoke the allowlisted safe capability slice (`db.inspect`,
 `db.verify`, `db.lock.diagnose`, `db.lock.retry`, `db.lock.release_own`,
 `db.backup` under `.decapod/backups/`). Worktree or unmerged-branch config edits
 cannot self-elevate, `db.recover` remains reserved for repository `owner` repair
-authority (`#1590`), `backend = "cloud"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`)
-until Decapod Cloud verifies a repository-privileged human principal, raw SQL /
+authority (`#1590`), `backend = "darkmatter"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`)
+until Darkmatter verifies a repository-privileged human principal, raw SQL /
 `sqlite3` / vacuum / restore remain unmodeled, and every attempt writes a
 redacted NDJSON audit entry (`implies_validation_ready = false`).
 
@@ -156,10 +157,10 @@ off prevents later uses but does not remove existing secondary owners. This is
 not an audited grant of verified trust or proof of human approval.
 
 
-## Repository Backends: Decapod Local and Decapod Cloud
+## Repository Backends: Decapod Local and Darkmatter
 
 - **Decapod Local (`repo.backend = "local"`, default):** Local-first SQLite and Git governance runtime stored under `.decapod/`. Works offline with no account or external endpoint required.
-- **Decapod Cloud (`repo.backend = "cloud"`):** Optional hosted repository-bound backend via Dactyl (`decapod init --backend cloud`, `decapod cloud login|status|projects|project`). Cloud mode never falls back to local SQLite.
+- **Darkmatter (`repo.backend = "darkmatter"`):** Optional hosted repository-bound backend via Dactyl (`decapod init --backend darkmatter`, `decapod cloud login|status|projects|project`). Cloud mode never falls back to local SQLite.
 - **Explicit cloud adapter environment:** Explicit adapter/test callers configure `DECAPOD_CLOUD_API_URL`, `DECAPOD_CLOUD_DATASTORE`, and `DECAPOD_CLOUD_PROVIDER` (`DECAPOD_PROPODUS_API_URL` remains a deprecated backwards-compatible alias that emits a structured deprecation warning; no obsolete preview URL default is assumed when unconfigured).
 
 ## Required proof and execution provider

@@ -463,13 +463,23 @@ pub fn get_workspace_status_for_actor(
         && !crate::core::cloud_client::local_session_ready_for_workspace(repo_root).unwrap_or(false)
     {
         can_work = false;
-        blockers.push(Blocker {
+        if let Some(protected_branch) = blockers
+            .iter_mut()
+            .find(|blocker| blocker.kind == BlockerKind::ProtectedBranch)
+        {
+            protected_branch.resolve_hint =
+                "After signing in to Darkmatter, create a task-scoped isolated worktree."
+                    .to_string();
+        }
+        blockers.insert(0, Blocker {
             kind: BlockerKind::CloudAuthRequired,
-            message: "Decapod Cloud authentication is required before governed Cloud operations can run in this repository.".to_string(),
-            resolve_hint: "Run `decapod cloud login` to sign in and confirm Decapod Cloud access for this repository.".to_string(),
+            message: "Darkmatter authentication is required before governed Cloud operations can run in this repository.".to_string(),
+            resolve_hint: "Run `decapod cloud login` to sign in and confirm Darkmatter access for this repository.".to_string(),
         });
-        required_actions
-            .push("Run `decapod cloud login` to authenticate Decapod Cloud access".to_string());
+        required_actions.insert(
+            0,
+            "Run `decapod cloud login` to authenticate Darkmatter access".to_string(),
+        );
     }
     let credentials = resolve_workspace_credentials_report(repo_root, agent_id);
 
@@ -1529,32 +1539,8 @@ fn create_worktree_for_task(
     );
     let worktree_path = workspaces_dir.join(&worktree_name);
 
-    if std::fs::symlink_metadata(&worktree_path).is_ok() {
-        if worktree_path.is_dir()
-            && !std::fs::symlink_metadata(&worktree_path)?
-                .file_type()
-                .is_symlink()
-            && registered_worktree_paths(&main_repo)?
-                .contains(&normalize_path_for_compare(&worktree_path))
-            && get_current_branch(&worktree_path)? == branch
-        {
-            return Ok((worktree_path, None));
-        }
-        match crate::core::workspace_lifecycle::acquire(&main_repo, &worktree_path)? {
-            Some(owned)
-                if !owned.is_ready()
-                    && !owned.container_expected()
-                    && std::fs::read_dir(&worktree_path)?.next().is_none() =>
-            {
-                owned.remove_empty()?
-            }
-            _ => {
-                return Err(workspace_path_collision(
-                    &worktree_path,
-                    "existing_unowned_workspace_target",
-                ));
-            }
-        }
+    if prepare_worktree_target(&main_repo, &worktree_path, branch)? {
+        return Ok((worktree_path, None));
     }
 
     // Prefer the fetched remote tip so claim/ensure does not snapshot a
@@ -1583,6 +1569,11 @@ fn create_worktree_for_task(
     let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
         .trim()
         .to_string();
+    let _admission_lease = crate::core::workspace_lifecycle::acquire_admission_lease(&main_repo)?;
+    // A separate creator may have registered this checkout while the base was fetched.
+    if prepare_worktree_target(&main_repo, &worktree_path, branch)? {
+        return Ok((worktree_path, None));
+    }
     let admission = crate::core::workspace_capacity::admit_new_workspace(
         &main_repo,
         &workspaces_dir,
@@ -1671,6 +1662,39 @@ fn create_worktree_for_task(
         registered?;
     }
     Ok((worktree_path, Some(base_commit)))
+}
+
+fn prepare_worktree_target(
+    main_repo: &Path,
+    worktree_path: &Path,
+    branch: &str,
+) -> Result<bool, DecapodError> {
+    let metadata = match std::fs::symlink_metadata(worktree_path) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error.into()),
+    };
+    if metadata.is_dir()
+        && registered_worktree_paths(main_repo)?
+            .contains(&normalize_path_for_compare(worktree_path))
+        && get_current_branch(worktree_path)? == branch
+    {
+        return Ok(true);
+    }
+    match crate::core::workspace_lifecycle::acquire(main_repo, worktree_path)? {
+        Some(owned)
+            if !owned.is_ready()
+                && !owned.container_expected()
+                && std::fs::read_dir(worktree_path)?.next().is_none() =>
+        {
+            owned.remove_empty()?;
+            Ok(false)
+        }
+        _ => Err(workspace_path_collision(
+            worktree_path,
+            "existing_unowned_workspace_target",
+        )),
+    }
 }
 
 #[allow(dead_code)]

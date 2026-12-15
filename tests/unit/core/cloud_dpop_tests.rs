@@ -241,7 +241,7 @@ fn cross_platform_keystore_backends_support_os_custody_and_strict_file_fallback(
         vec![
             "store",
             "--label",
-            "Decapod Cloud Device Key (scope_1)",
+            "Darkmatter Device Key (scope_1)",
             "service",
             KEYSTORE_SERVICE,
             "account",

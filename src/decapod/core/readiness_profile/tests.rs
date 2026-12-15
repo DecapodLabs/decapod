@@ -320,6 +320,100 @@ fn accepted_executor_never_authorizes_changed_candidate_workflows_or_carriers() 
 }
 
 #[test]
+fn reviewed_shared_rustup_action_preserves_github_catalog_and_stays_path_bound() {
+    let path = ".github/actions/source-ci-profile/action.yml";
+    let other_path = ".github/actions/ci-context/action.yml";
+    let reviewed = "sha256:8f42f7cdafc4c31ee56215273e1cdd82db5cf9bc711994553873d6b498ebfa87";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let original = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+
+    sources.files.insert(path.into(), reviewed.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let transition = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&transition), catalog_shape(&original));
+    assert_eq!(transition.exclusions(), original.exclusions());
+    assert_eq!(
+        transition.stage_dispositions(),
+        original.stage_dispositions()
+    );
+
+    sources.files.insert(other_path.into(), reviewed.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_for_provider(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+            Provider::GithubActions,
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other_path
+    ));
+}
+
+#[test]
+fn reviewed_bash32_source_ci_profile_action_preserves_github_catalog_and_stays_path_bound() {
+    let path = ".github/actions/source-ci-profile/action.yml";
+    let other_path = ".github/actions/ci-context/action.yml";
+    let reviewed = "sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let original = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+
+    sources.files.insert(path.into(), reviewed.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let transition = required_source_catalog_for_provider(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+        Provider::GithubActions,
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&transition), catalog_shape(&original));
+    assert_eq!(transition.exclusions(), original.exclusions());
+    assert_eq!(
+        transition.stage_dispositions(),
+        original.stage_dispositions()
+    );
+
+    sources.files.insert(other_path.into(), reviewed.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_for_provider(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+            Provider::GithubActions,
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other_path
+    ));
+}
+
+#[test]
 fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests() {
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
@@ -356,6 +450,112 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
         Err(PlanningFailure::ControllerContractUnsupported(rejected))
             if rejected == ".github/workflows/ci.yml"
     ));
+}
+
+#[test]
+fn constitution_release_replacement_workflow_admits_only_the_reviewed_patch() {
+    const WORKFLOW: &str = ".github/workflows/constitution-sync.yml";
+    let (_, next_digest) = reviewed_next_hop_workflow_digests()
+        .iter()
+        .find(|(path, _)| *path == WORKFLOW)
+        .unwrap();
+    let current = include_bytes!("../../../../.github/workflows/constitution-sync.yml");
+    if bytes_digest(current) != *next_digest {
+        let temp = tempfile::tempdir().unwrap();
+        let output = temp.path().join(WORKFLOW);
+        std::fs::create_dir_all(output.parent().unwrap()).unwrap();
+        std::fs::write(&output, current).unwrap();
+        let patch = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/constitution_release_replacement.patch");
+        let result = std::process::Command::new("git")
+            .current_dir(temp.path())
+            .args(["apply", "--whitespace=nowarn"])
+            .arg(patch)
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{:?}", result.stderr);
+        assert_eq!(bytes_digest(&std::fs::read(output).unwrap()), *next_digest);
+    }
+
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let baseline = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    sources.files.insert(WORKFLOW.into(), (*next_digest).into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let reviewed = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&baseline), catalog_shape(&reviewed));
+
+    let other = ".github/workflows/docs.yml";
+    sources.files.insert(other.into(), (*next_digest).into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration), &sources, &facts, Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other
+    ));
+}
+
+#[test]
+fn reviewed_attempt_scoped_ci_preserves_the_independent_check_plan() {
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    sources.files.insert(
+        ".github/workflows/ci.yml".into(),
+        source::SEPARATE_CONSUMER_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let baseline = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    let prospective = ATTEMPT_SCOPED_WORKFLOW_DIGEST;
+    assert!(is_reviewed_workflow_digest(
+        ".github/workflows/ci.yml",
+        "prior",
+        Some(prospective)
+    ));
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/docs.yml",
+        "prior",
+        Some(prospective)
+    ));
+    sources
+        .files
+        .insert(".github/workflows/ci.yml".into(), prospective.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let candidate = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(candidate.obligations().len(), baseline.obligations().len());
+    assert!(
+        candidate
+            .obligations()
+            .iter()
+            .zip(baseline.obligations())
+            .all(|(after, before)| after.key == before.key
+                && after.kind == before.kind
+                && after.role == before.role)
+    );
 }
 
 #[test]
@@ -509,6 +709,54 @@ fn exact_consumer_split_workflow_admits_two_independently_required_recipes() {
         separate.obligations().len(),
         combined.obligations().len() + 1
     );
+}
+
+#[test]
+fn scheduled_docs_recovery_workflow_transition_is_exact_and_path_scoped() {
+    let path = ".github/workflows/docs_autosync.yml";
+    let digest = "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+
+    assert!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        )
+        .is_ok()
+    );
+    sources.files.insert(path.into(), digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        )
+        .is_ok()
+    );
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/docs.yml",
+        "",
+        Some(digest),
+    ));
+
+    sources
+        .files
+        .insert(path.into(), d("unreviewed docs auto-sync workflow"));
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == path
+    ));
 }
 
 #[test]
@@ -1681,5 +1929,77 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
     assert!(matches!(
         build_catalog(&mut declaration, &split),
         Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+
+    // Issue #2258: reviewed native amd64/arm64 release-images.yml digest is admitted
+    // alongside the current split release-images workflow without changing PR obligations.
+    split.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let native_images = build_catalog(&mut declaration, &split).unwrap();
+    assert_eq!(
+        original.obligations().len(),
+        native_images.obligations().len()
+    );
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(native_images.obligations())
+            .all(|(before, after)| {
+                before.key == after.key && before.kind == after.kind && before.role == after.role
+            })
+    );
+    assert_eq!(original.exclusions(), native_images.exclusions());
+
+    // Native release-images.yml remains rejected without the matching split release.yml.
+    let mut native_without_split = split.clone();
+    native_without_split.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        reviewed_workflow_digests()
+            .iter()
+            .find(|(path, _)| *path == RELEASE_WORKFLOW_PATH)
+            .unwrap()
+            .1
+            .into(),
+    );
+    assert!(matches!(
+        build_catalog(&mut declaration, &native_without_split),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
+
+    // Issue #2159: reviewed glibc-floor release.yml digest is admitted alongside
+    // split release-images.yml without changing PR obligations or exclusions.
+    let mut glibc_release = split.clone();
+    glibc_release.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    glibc_release.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let glibc_updated = build_catalog(&mut declaration, &glibc_release).unwrap();
+    assert_eq!(
+        original.obligations().len(),
+        glibc_updated.obligations().len()
+    );
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(glibc_updated.obligations())
+            .all(|(before, after)| {
+                before.key == after.key && before.kind == after.kind && before.role == after.role
+            })
+    );
+    assert_eq!(original.exclusions(), glibc_updated.exclusions());
+
+    // Without the paired release-images.yml, glibc-floor release.yml fails closed.
+    glibc_release.files.remove(RELEASE_IMAGES_WORKFLOW_PATH);
+    assert!(matches!(
+        build_catalog(&mut declaration, &glibc_release),
+        Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
     ));
 }

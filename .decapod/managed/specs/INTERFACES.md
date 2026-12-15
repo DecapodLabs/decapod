@@ -3395,8 +3395,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3627,3 +3627,56 @@ CLI validation report.
 - **Rust library surface (`decapod::core::reflexive_assurance`)**: Exposes schema `decapod.reflexive-assurance.v1` with typed inputs and verdicts: `IndependentPreChangeReference` (`is_complete`, `provenance_digest`), `ReflexiveSurfaceClass`, `ReflexiveTouchedSurface`, `classify_reflexive_surfaces`, `CriterionProvenanceSource`, `VerifierOrigin`, `ProofOrigin`, `ReflexiveAdjudicationStatus` (`admissible`, `rejected`, `unresolved_blocked`), `ReflexiveAdjudicationInput`, `ReflexiveAdjudicationVerdict`, `adjudicate_reflexive_change`, `IndependentAcceptanceWitness`, `AtomicPromotionRecord`, `AtomicPromotionState` (`new`, `current_reference`, `current_epoch`, `history`, `promote_accepted_candidate`), and `evaluate_reflexive_four_question_audit`.
 - **Typed blocker codes (`ValidationReport::blockers` & `src/decapod/plugins/verify.rs`)**: `REFLEXIVE_REFERENCE_MISSING`, `REFLEXIVE_SELF_AUTHORED_PROOF_SUBSTITUTION`, `REFLEXIVE_WEAKENED_CRITERIA`, `REFLEXIVE_PROVENANCE_MISMATCH`, `REFLEXIVE_CUSTODY_REVOKED_OR_EXPIRED`, `REFLEXIVE_STALE_OR_REPLAYED_EVIDENCE`, `REFLEXIVE_VERIFIER_SELECTION_MANIPULATION`, and `REFLEXIVE_IN_FLIGHT_SELF_PROMOTION`. Missing independent pre-change references surface as `REFLEXIVE_REFERENCE_MISSING` (`UnresolvedBlocked`, exit code `1`) rather than generic `READINESS_BLOCKED` or silent pass.
 - **Qualification suites**: Executable positive and adversarial negative controls live in existing cataloged test files `tests/consumer_readiness.rs` (`reflexive_2043_*`) and `tests/policy_self_authorization_1776.rs` (`reflexive_2043_*`) plus unit tests in `src/decapod/core/reflexive_assurance.rs`.
+
+`setup laya` supports cache-directory, runtime, CPU companion, offline and
+update-check options. In project config, `[laya] mode = "advisory"` uses the
+reviewed manifest and emits typed `unavailable`, `not_run`, or `stale`
+dispositions where applicable. The deterministic proof result remains the
+publication input. `init --laya-decisions=true` selects required mode and
+`--laya-decisions=false` selects disabled mode. Omission preserves current Laya
+settings and opaque user extension tables. Only `[laya]` has model-policy
+semantics. No retired model configuration or receipt type is an API alias.
+
+## Darkmatter repository backend (#2397)
+
+New hosted configurations serialize `[repo].backend` as `"darkmatter"`. Both `--backend darkmatter` and `--backend cloud` are valid. `DECAPOD_INIT_BACKEND` follows the same spelling rules. Upgrade older readers before migrating a shared config. The CLI also accepts `darkmatter` as an alias of the `cloud` command.
+
+## Scheduled documentation drift report (#2073)
+
+The prospective report distinguishes `no_drift`, `recovery_required`, and
+`verified_pr`. A recovery report retains the patch for application from the
+reported accepted base. A matching PR must come from the same repository and
+cover the same generated docs changes at the reported base and head. The
+reporter uses read-only GitHub access and preserves remote branch history.
+
+## Constitution Sync release-replacement workflow (#2080)
+
+The reviewed Constitution Sync replacement workflow captures the exact prior
+release in its step output. It supplies the new release's verified parent,
+head and checkout tree to the existing schema check. The workflow digest is
+bound to Constitution Sync and the existing required catalog.
+
+## Canonical Darkmatter browser destinations for Cloud enrollment, account, and billing (#2393)
+
+- **Canonical browser destination contract (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_mfa.rs`)**: Defines `CLOUD_DARKMATTER_URL = "https://decapodlabs.ai/darkmatter/"` and `darkmatter_destination_url(repo_slug, step)` as the single RFC 3986-encoded browser URL producer, aliasing `CLOUD_PRICING_URL`, `CLOUD_SIGNUP_URL`, and `CLOUD_MFA_SETUP_URL` to `CLOUD_DARKMATTER_URL`. `pricing_enrollment_url`, `signup_enrollment_url`, and `mfa_handoff_url` emit `https://decapodlabs.ai/darkmatter/` (with validated `?repo=...` and/or `?step=mfa&repo=...` parameters) rather than retired `/pricing`, `/signup`, or `/admin` paths.
+- **Released-client & protocol compatibility**: Preserves `https://api.decapodlabs.ai`, first-party CLI OAuth callback/exchange routes, sender-bound DPoP sessions, zero-SQLite Cloud isolation, and `validate_mfa_handoff_url` acceptance of legacy `/signup/` handoff URLs alongside canonical `/darkmatter/` URLs. Decapod Local remains account-free and unchanged.
+- **CLI wording, book navigation & regression enforcement (`src/decapod/onboarding.rs`, `src/decapod/lib.rs`, `docs/book/src/*`, `docs/book/theme/index.hbs`, `tests/doc_alignment.rs`)**: Updates active onboarding notes and all customer-facing book pages to link `https://decapodlabs.ai/darkmatter/` (confirmed live `HTTP/2 200`, noting reachability is distinct from authenticated/paid access), clarifies that existing authorized contributors reuse their identity without a new signup or purchase, and adds regression assertions forbidding retired `/pricing`, `/signup`, and `/admin` links in new producers and docs.
+
+## Source-Led Provenance Tracing via `observe.evidence_ref` (#2394)
+
+- **Additive extension on existing read contract (`src/decapod/core/observability_projections/source_provenance.rs`, `evidence_ref.rs`, `server.rs`, `cli.rs`, `lib.rs`)**: Extends `EvidenceRefQuery` with optional `source_trace: Option<SourceProvenanceQuery>`, `EvidenceRefProjection` with optional `source_provenance: Option<SourceProvenanceProjection>` (`schema_version = "decapod.observe-source-provenance.v1"`), `decapod observe evidence-ref` with `--source-commit`, `--source-path`, `--source-content-sha256`, `--source-line-start`, `--source-line-end`, `--cursor`, and `--max-commits-scanned`, and loopback HTTP `GET /observe/v1/evidence-ref` with the same query parameters — requiring no task IDs, no new database, and no change to `ALLOWLISTED_OBSERVE_RPC_OPS`.
+- **Fail-closed selector & non-attribution invariants**: Requires a full 40/64-char immutable hex commit OID (`SOURCE_PROVENANCE_IMMUTABLE_COMMIT_REQUIRED`) and an exact normalized repo-relative file path free of traversal, Git pathspec magic, or secret paths (`SOURCE_PROVENANCE_INVALID_PATH`, `SOURCE_PROVENANCE_SECRET_PATH_DENIED`). Walks history strictly with `git log --no-renames` anchored at `<commit>`, so later path reuse or identical bytes copied to another path never inherit attribution. Never discloses raw file contents (`discloses_file_contents = false`) and preserves byte-identical local files/SQLite/WAL/SHM (`read_only = true`, `authoritative = false`).
+- **Role, granularity, link-class, applicability & pagination contracts**: Separates `author`, `committer`, `executor`, and `custody_holder` in `ActorRoleAttribution`; distinguishes `Explicit` links from `Candidate` links with explicit `basis` and `observation_scope`; reports `line_granularity_supported = false` (`granularity = "file_level_only"`) honestly; separates `historical_proof_passed` from `superseded_by_current_head`, `policy_changed_since_revision`, and `grants_current_readiness = false`; and supports bounded deterministic pagination with `observation_watermark` restart detection (`SOURCE_PROVENANCE_OBSERVATION_CHANGED`).
+
+### Pinned Rust host rollout and rollback
+
+The host negotiates the independently reviewed kernel range, operations, and
+profiles before repository effects. Read-only project discovery checks the
+repository separately. Recovering an older host for a migrated store requires
+compatibility with the resulting state or restoration of a consistent
+pre-upgrade repository and store snapshot. The interoperability guide records
+the pinned Rust example, release evidence, and the scope of the Local proof.
+
+## Cloud sign-in priority in workspace status
+
+Workspace status returns cloud_auth_required as the first blocker for a signed-out Cloud checkout. Its first required action is Cloud sign-in. The protected branch blocker remains available with follow-on worktree guidance.

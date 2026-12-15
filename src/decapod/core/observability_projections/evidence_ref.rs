@@ -21,6 +21,10 @@ use crate::core::observability_projections::snapshot::{
     read_source_anchor, run_git_readonly, run_git_stdout_trimmed, sha256_hex,
     validate_repo_bounded_path,
 };
+use crate::core::observability_projections::source_provenance::{
+    SourceProvenanceProjection, SourceProvenanceQuery, SourceProvenanceStatus,
+    project_source_provenance,
+};
 use crate::core::project_specs::LOCAL_PROJECT_SPECS_MANIFEST;
 use crate::core::validate::ValidationReceipt;
 use serde::{Deserialize, Serialize};
@@ -243,6 +247,10 @@ pub struct EvidenceRefQuery {
     pub kind_filter: Option<String>,
     #[serde(default = "default_catalog_limit")]
     pub limit: usize,
+    /// Optional source-led provenance selector tracing an immutable commit + path
+    /// back to recorded contributions, decisions, tasks, and historical proof (#2394).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_trace: Option<SourceProvenanceQuery>,
 }
 
 impl Default for EvidenceRefQuery {
@@ -255,6 +263,7 @@ impl Default for EvidenceRefQuery {
             list_available: false,
             kind_filter: None,
             limit: default_catalog_limit(),
+            source_trace: None,
         }
     }
 }
@@ -387,6 +396,8 @@ pub struct EvidenceRefProjection {
     pub overall_status: EvidenceResolutionStatus,
     pub resolutions: Vec<ResolvedEvidenceRef>,
     pub available_handles: Vec<EvidenceRefHandle>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_provenance: Option<SourceProvenanceProjection>,
     pub batch_truncated: bool,
     pub local_support: String,
     pub cloud_support: String,
@@ -3226,7 +3237,8 @@ pub fn project_evidence_ref(
     let batch_truncated = requests.len() > HARD_MAX_BATCH_REFS;
     requests.truncate(HARD_MAX_BATCH_REFS);
 
-    let want_catalog = query.list_available || requests.is_empty();
+    let want_catalog =
+        query.list_available || (requests.is_empty() && query.source_trace.is_none());
     let kind_filter = match query.kind_filter.as_deref() {
         Some(raw) if !raw.trim().is_empty() => {
             Some(EvidenceRefKind::parse(raw).ok_or_else(|| {
@@ -3300,19 +3312,49 @@ pub fn project_evidence_ref(
         Vec::new()
     };
 
+    let source_provenance = if let Some(mut st) = query.source_trace.clone() {
+        if st.expected_repo_id.is_none() {
+            st.expected_repo_id = top_expected_repo.map(str::to_string);
+        }
+        Some(project_source_provenance(repo_root, &st)?)
+    } else {
+        None
+    };
+
     let overall_status = if query.authority.authority_revoked && resolutions.is_empty() {
         EvidenceResolutionStatus::Denied
+    } else if resolutions.is_empty()
+        && let Some(ref sp) = source_provenance
+    {
+        match sp.status {
+            SourceProvenanceStatus::Resolved => EvidenceResolutionStatus::Resolved,
+            SourceProvenanceStatus::Partial => EvidenceResolutionStatus::Partial,
+            SourceProvenanceStatus::Unavailable => EvidenceResolutionStatus::Unavailable,
+            SourceProvenanceStatus::Denied => EvidenceResolutionStatus::Denied,
+            SourceProvenanceStatus::RestartRequired => EvidenceResolutionStatus::Stale,
+        }
     } else {
         summarize_overall_status(&resolutions, &snapshot, batch_truncated)
     };
 
-    let digest_material = serde_json::to_vec(&json!({
-        "snapshot_id": snapshot.snapshot_id,
-        "overall_status": overall_status,
-        "resolutions": resolutions,
-        "available_handles": available_handles,
-    }))
-    .unwrap_or_default();
+    let digest_material = if let Some(ref sp) = source_provenance {
+        serde_json::to_vec(&json!({
+            "snapshot_id": snapshot.snapshot_id,
+            "overall_status": overall_status,
+            "resolutions": resolutions,
+            "available_handles": available_handles,
+            "source_provenance": sp,
+        }))
+        .unwrap_or_default()
+    } else {
+        serde_json::to_vec(&json!({
+            "snapshot_id": snapshot.snapshot_id,
+            "overall_status": overall_status,
+            "resolutions": resolutions,
+            "available_handles": available_handles,
+        }))
+        .unwrap_or_default()
+    };
     let response_digest = sha256_hex(&digest_material);
 
     Ok(EvidenceRefProjection {
@@ -3328,6 +3370,7 @@ pub fn project_evidence_ref(
         overall_status,
         resolutions,
         available_handles,
+        source_provenance,
         batch_truncated,
         local_support: "implemented_operational".to_string(),
         cloud_support: "specified_pending_hosted_parity".to_string(),

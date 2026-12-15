@@ -23,7 +23,7 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 | `decapod_rules_taxonomy` | Tool | Read-only; 8-domain coding-rule taxonomy and gap matrix. |
 | `decapod_overlap_classify` | Tool | Read-only; 6-state semantic task-scope overlap classification. |
 | `decapod_envelope_verify` | Tool | Read-only; evaluates external governance envelope v1 under local trust policy without importing authority. |
-| `decapod_governed_mutate` | Tool | **Denied by default** (`read_only_session_denied`). Opt-in `--allow-mutations` enforces an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` rejection on unsupported non-todo ops when `[repo].backend = "cloud"`. |
+| `decapod_governed_mutate` | Tool | **Denied by default** (`read_only_session_denied`). Opt-in `--allow-mutations` enforces an authenticated Decapod session (`session_required`), an isolated `.decapod/workspaces/*` worktree (`worktree_isolation_required`), registered `RPC_OPS` membership (`unknown_op`), and fail-closed `cloud_backend_unavailable` rejection on unsupported non-todo ops when `[repo].backend = "darkmatter"`. |
 | `decapod://manifest` | Resource | Redacted read-only `application/json` interoperability manifest. |
 | `decapod://constitution/core/DECAPOD` | Resource | Redacted read-only `text/markdown` excerpt of the core router contract. |
 | `decapod://rules/taxonomy` | Resource | Redacted read-only `application/json` coding-rule taxonomy matrix. |

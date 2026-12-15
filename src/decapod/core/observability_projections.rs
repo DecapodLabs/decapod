@@ -14,6 +14,7 @@ pub mod provenance;
 pub mod qualification;
 pub mod server;
 pub mod snapshot;
+pub mod source_provenance;
 pub mod specs;
 pub mod supervisory;
 pub mod telemetry;
@@ -61,6 +62,13 @@ pub use snapshot::{
     compute_repo_id, enumerate_live_workspace_inventory, is_generated_artifact_path,
     is_secret_sensitive_path, read_source_anchor, read_tasks_readonly, resolve_data_root_readonly,
     validate_repo_bounded_path, verify_anchor_freshness,
+};
+pub use source_provenance::{
+    ActorRoleAttribution, DEFAULT_MAX_COMMITS_SCANNED, DEFAULT_SOURCE_PROVENANCE_LIMIT,
+    HARD_MAX_COMMITS_SCANNED, HARD_SOURCE_PROVENANCE_LIMIT, ProvenanceLinkClass,
+    SOURCE_PROVENANCE_SCHEMA_VERSION, SourceProvenanceApplicability, SourceProvenanceCoverage,
+    SourceProvenanceLink, SourceProvenancePagination, SourceProvenanceProjection,
+    SourceProvenanceQuery, SourceProvenanceStatus, SourceTargetIdentity, project_source_provenance,
 };
 pub use specs::{
     ClaimProjection, GovernanceStateProjection, IntentLineageProjection, MissingObligation,

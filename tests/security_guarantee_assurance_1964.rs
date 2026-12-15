@@ -201,7 +201,7 @@ fn negative_first_controls_refuse_wrong_subject_stale_state_and_prebuild_promoti
     assert_eq!(valid_adm.phase, TransitionPhase::Admissible);
     assert_eq!(valid_adm.cause, Some(AdmissionCause::InScope));
 
-    // 2. Cloud proof transitions reject wrong subject/repo, wrong commit, wrong state, and
+    // 2. Darkmatter proof transitions reject wrong subject/repo, wrong commit, wrong state, and
     //    self-escalating flags even on authenticated HTTP 200 responses.
     let op_cap = new_uuid_v4().expect("cap uuid");
     let capture_req = ProofCaptureRequest {

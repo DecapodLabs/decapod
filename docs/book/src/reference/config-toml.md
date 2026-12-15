@@ -27,10 +27,10 @@ Defines the operational policy and metadata for the repository.
 | `detected_surfaces` | list | `[]` | Entrypoints and interfaces detected in the repo (e.g., "cargo", "npm"). |
 | `external_tracker` | bool | `false` | Whether Decapod should expect and validate external issue references. |
 | `container_workspaces` | bool | `true` | If true, Decapod will strongly encourage/enforce Docker isolation for worktrees. |
-| `backend` | enum | `"local"` | Storage backend for the project todo path (`"local"` for Decapod Local, or `"cloud"` for Decapod Cloud). Decapod Cloud uses the binary-owned service endpoint and GitHub origin identity. |
+| `backend` | enum | `"local"` | Storage backend for the project todo path (`"local"` for Decapod Local, or `"darkmatter"` for Darkmatter, with `"cloud"` accepted for compatibility). Darkmatter uses the binary-owned service endpoint and GitHub origin identity. |
 
 Cloud service details are intentionally not project configuration. Decapod
-owns the Decapod Cloud deployment defaults in the binary, derives `repo_id` from
+owns the Darkmatter deployment defaults in the binary, derives `repo_id` from
 the GitHub `origin`, and keeps credentials machine-local. Explicit overrides
 use `DECAPOD_CLOUD_API_URL` (`DECAPOD_PROPODUS_API_URL` is a deprecated
 compatibility alias).
@@ -74,10 +74,10 @@ cryptographic authentication; the local developer trusts their own workspace, an
 or assert another actor label remains inside the local trust boundary. Protect
 the config with human review and file-system access controls. For repository
 policy transitions, humans decide out-of-band (signed Ed25519 receipt, live
-maintainer GitHub PR approval, or Decapod Cloud decision) and requesting agents
+maintainer GitHub PR approval, or Darkmatter decision) and requesting agents
 consume the verified receipt via `decapod govern policy consume`.
 
-In Decapod Cloud mode, these local role labels never authorize remote operations. The cloud
+In Darkmatter mode, these local role labels never authorize remote operations. The cloud
 backend authenticates the session bearer and resolves repository roles using
 server-owned grants. Contributor, maintainer, owner, and expiring contractor
 delegation are backend policy, not self-selected agent names. Decapod Local
@@ -98,10 +98,12 @@ publication. The publisher and proof verifier still require real evidence.
 
 ## Laya post-proof readiness
 
-`[laya] mode = "disabled"` is the default; Laya inference runs only after
-deterministic validation when the repo sets `mode = "required"` with the
-reviewed `model_manifest_digest` and local installation. A candidate cannot
-disable an accepted required policy. No Laya installation or inference is
-required for disabled mode. Per-run assessment receipt identifiers are
-excluded from verification replay hashes; receipt decisions, material,
-configuration and governance bindings remain significant.
+`[laya] mode = "disabled"` is the default. Enabled modes use the reviewed
+`model_manifest_digest` and assess only after current deterministic proof.
+Set `mode = "advisory"` to record an assessment without adding a readiness
+condition. An unavailable runtime produces an `unavailable` receipt and leaves
+current proof intact. Set `mode = "required"` to add a valid affirmative
+assessment to the readiness conditions. Accepted required policy governs
+candidate branches. Per-run assessment receipt identifiers are excluded from
+verification replay hashes. Receipt decisions, material, configuration, and
+governance bindings remain significant.

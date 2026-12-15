@@ -709,8 +709,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+- Repository signal fingerprint: `390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -810,3 +810,50 @@ can inspect the checkout directly.
 - Operators and agents running long validations or concurrent Local worktrees inspect `usable_horizon` (`decapod workspace diagnose --json`, `decapod todo claim`, `decapod todo renew --heartbeat`) and run `decapod session renew` before expiry to extend checkout session TTL without rotating task `lease_generation` or `revision`.
 - `src/decapod/lib.rs::verify_local_session_before_archive` rechecks checkout session authority and triggers scoped `cleanup_expired_sessions` before `core::validation_history::finish_archive` can persist a completion record. If a checkout session expires or is revoked mid-validation, archival refuses with `VALIDATION_HISTORY_PERSIST_FAILED` / `TASK_LEASE_EXPIRED_OR_RELEASED` while preserving `proof_ready`, worktree commits, and active peer-worktree claims.
 - Recovery after session expiry follows the documented path in `docs/agent/error-recovery.md`: re-establish the session (`decapod session acquire`), reclaim task custody (`decapod todo claim --id <task-id>`), and revalidate the exact candidate commit and accepted base under current custody before publication.
+
+### Recovering an association after a standalone branch rename (#2034)
+
+When an owned standalone checkout has no matching merged pull request by branch name, `core::workspace_gc::verify_merge_checked` asks `PrMergeProvider::lookup_pr_by_head` (`GitHubCliMergeProvider::lookup_pr_by_head`) for pull requests associated with the exact local commit via `repos/{repo}/commits/{head_oid}/pulls?per_page=100`. The head and base repositories must match the same canonical repository ID and slug, the page must be non-truncated (`< 100`) and unambiguous, and the protected base must contain an accepted merge commit whose exact Git ancestry contains the local head (`pr_exact_head_ancestry_required` fails closed otherwise). Unintegrated checkouts report explicit `head_not_integrated` skip reasons, and `run_gc_with_providers` preserves any checkout whose ledger owner `task_id` or `workstream_id` references an active claimed task even when the task ID does not appear in the checkout path or branch name.
+
+### Stock macOS Bash 3.2 source-CI carrier Step-1 admission (#2314)
+
+- `src/decapod/core/readiness_profile.rs::required_source_catalog_for_provider` admits the path-bound reviewed next-hop GitHub Actions carrier digest `sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b` strictly for `.github/actions/source-ci-profile/action.yml` under `Provider::GithubActions` (corresponding to reviewed commit `d78561dde`, which replaces the bare `[[ ... ]]` check with an explicit `if ! [[ ... ]]; then ... exit 1; fi` rejection path so all 60 `source_ci_profile_policy` tests pass on both stock macOS Bash 3.2 and Homebrew Bash 5).
+- Unregistered paths and non-reviewed carrier bytes continue to fail closed with `ControllerContractUnsupported`; live activation of `.github/actions/source-ci-profile/action.yml` follows in Step 2 after this controller prerequisite is released.
+
+### Attempt-scoped integration artifacts and bounded dependency-download retries Step-1 admission (#2064, #2071)
+
+- `assets/tools/source_ci_profile.rs::ATTEMPT_SCOPED_WORKFLOW_DIGEST` (`sha256:2ea16ad0e9855497271c9ab589e72d785d2586986140d2c022faf268b77ae403`) and `src/decapod/core/readiness_profile.rs::reviewed_next_hop_workflow_digests` admit the reviewed next-hop `.github/workflows/ci.yml` combining bounded retries for pinned dependency downloads (`#2064`) and 17 attempt-scoped integration artifact names (`#2071`) while keeping `ConsumerProof::Separate` and the full required check plan intact.
+- Unreviewed `.github/workflows/ci.yml` edits and non-matching paths continue to fail closed with `ControllerContractUnsupported`; live workflow activation follows in Step 2 after this controller prerequisite is released.
+
+## Native AMD64 & ARM64 GHCR Release Container Builds — Controller Prerequisite (#2258)
+
+- **Two-step readiness rollout**: To eliminate multi-hour QEMU `linux/arm64` emulation on GHCR container releases (`v0.179.0` Debian/glibc `1h 28m 41s`, Alpine/musl `2h 22m 18s`), `src/decapod/core/readiness_profile.rs::validate_release_workflow_pair` now admits the reviewed Step-1 successor `.github/workflows/release-images.yml` digest `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST` (`sha256:b131a41bc7fe9a7a7526001686f3e6567175d08b48e8f02c30819c008cb5fc4d`) alongside the existing split `RELEASE_IMAGES_WORKFLOW_DIGEST`, strictly coupled to `SPLIT_RELEASE_WORKFLOW_DIGEST`.
+- **Reviewed native image contract**: The admitted successor workflow builds `linux/amd64` natively on `ubuntu-latest` and `linux/arm64` natively on `ubuntu-24.04-arm` (zero QEMU emulation), publishes each platform image by digest (`push-by-digest=true`), assembles the existing `<tag>-debian` (glibc, `rust:1.96.1-slim-bookworm` / `debian:bookworm-slim`) and `<tag>-alpine` (musl, `rust:1.96.1-alpine` / `alpine:3.20`) multi-arch OCI indexes via `docker buildx imagetools create`, and verifies anonymous GHCR pull plus both `linux/amd64` and `linux/arm64` manifest entries. PR-readiness obligations, exclusions, and unreviewed-workflow rejection remain unchanged (`src/decapod/core/readiness_profile/tests.rs`).
+
+## GNU Linux libc Compatibility Floor Declaration & Verification (#2159)
+
+- **Declared GNU Linux compatibility floor**: `src/decapod/core/gnu_libc_floor.rs` declares `DEBIAN_12_GLIBC_FLOOR` (`GLIBC_2.36`, concrete runtime image `debian:bookworm-slim` / Debian 12 `bookworm`) for both released GNU Linux targets (`x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`). `extract_glibc_symbol_versions` and `verify_glibc_floor` / `verify_symbol_table_output` fail closed on unknown targets, missing dynamic `GLIBC_*` symbols, malformed version tokens, or any symbol exceeding `GLIBC_2.36` (preventing host-libc drift such as Ubuntu 24.04 `GLIBC_2.39` archives from breaking Debian 12 native proof environments).
+- **Older-distribution supported alternative**: Hosts carrying a glibc older than `2.36` use the checksum-verified musl container image (`ghcr.io/decapodlabs/decapod:<version>-alpine`) or build natively from the checksum-verified published crates.io release crate on the target host (`GnuLinuxTargetFloor::older_distribution_fallback`).
+- **Step-1 release workflow admission**: `src/decapod/core/readiness_profile.rs` admits the reviewed successor `.github/workflows/release.yml` digest `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST` (`sha256:af89876056c5c528668d21d5db0f60cabd270aeb0a60c928f2ea3200e2eed5e0`) — which pins GNU Linux artifact builds to `ubuntu-22.04` (glibc 2.35), enforces `readelf -Ws` max `GLIBC_* <= GLIBC_2.36`, and boots the extracted archive inside `debian:bookworm-slim` prior to upload — while preserving split `release-images.yml` coupling and PR readiness obligations.
+
+Hosted retirement requires one Propodus record for the current project, task,
+workspace, custody identifier and fencing generation. An unreadable machine
+custody file preserves its checkout without a hosted retirement request. A
+release for an older generation cannot authorize deletion of the current one.
+
+Managed supplemental Rust workers read `workspace.min_free_bytes` from the
+accepted Git revision. If it is unspecified, the host reserve is 5% of each
+volume's capacity, with a 512 MiB minimum and 32 GiB maximum. The controller
+checks the proof and owned Cargo target volumes before launch and while the
+native worker runs. An exhausted reserve stops the owned process group and
+reports the measured free bytes, required reserve and affected path. This
+supervision applies to supplemental workers started by validation.
+
+### Concurrent workspace admission
+
+New linked and standalone workspaces use the same repository admission
+lease from the committed capacity check through completed checkout
+allocation. If another process holds the lease, the new allocation
+returns `WORKSPACE_ADMISSION_BUSY` and can retry. Existing registered
+checkouts can still be reused. Runtime startup and compilation occur
+after the allocation lease is released.

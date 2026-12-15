@@ -6,7 +6,7 @@ This note reconciles the remaining Section 10 storage/parity trackers (`#1110`, 
 
 - **One authoritative backend per repository**:
   - `backend = "local"` persists all subsystems into canonical `.decapod/data/decapod.db`.
-  - `backend = "cloud"` delegates governed tasks, claims, releases, completions, custody binding, and proof capture exclusively to Propodus/Dactyl HTTP/Supabase contracts.
+  - `backend = "darkmatter"` delegates governed tasks, claims, releases, completions, custody binding, and proof capture exclusively to Propodus/Dactyl HTTP/Supabase contracts.
 - **Explicit Fail-Closed Non-Todo Boundaries**:
   - `src/decapod/core/cloud_parity_matrix.rs` enumerates supported operations and remaining Local-only surfaces. The latter return a typed refusal without accessing SQLite in Cloud mode.
 

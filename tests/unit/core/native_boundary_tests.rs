@@ -435,3 +435,200 @@ fn finalize_rejects_invalid_inputs_and_never_fabricates_proof_or_merge_authority
         }
     );
 }
+
+#[test]
+fn issue_2144_host_lifecycle_discovery_classifies_all_six_states_read_only_and_fail_closed() {
+    // 1. Untrusted project fails closed without inspecting or mutating directory.
+    let untrusted = tempfile::tempdir().unwrap();
+    let d_untrusted = discover_project_lifecycle_state(untrusted.path(), "0.192.0", false);
+    assert!(d_untrusted.discovery_is_read_only);
+    assert!(!d_untrusted.discovery_grants_mutation_permission);
+    assert_eq!(d_untrusted.state, ProjectLifecycleState::UntrustedProject);
+    let e_untrusted = evaluate_host_governance_entry(
+        untrusted.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: false,
+            expected_release: "0.192.0".into(),
+            explicit_init_permitted: true,
+            cloud_authorization_present: true,
+        },
+    );
+    assert!(!e_untrusted.admitted);
+    assert_eq!(e_untrusted.reason_code, "HOST_LIFECYCLE_UNTRUSTED_PROJECT");
+    assert!(
+        std::fs::read_dir(untrusted.path())
+            .unwrap()
+            .next()
+            .is_none()
+    );
+
+    // 2. Uninitialized trusted project: discovery creates zero files and entry refuses without explicit_init_permitted.
+    let uninit = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(uninit.path().join(".git")).unwrap();
+    let d_uninit = discover_project_lifecycle_state(uninit.path(), "0.192.0", true);
+    assert_eq!(d_uninit.state, ProjectLifecycleState::UninitializedProject);
+    assert!(!uninit.path().join(".decapod").exists());
+
+    let e_no_init = evaluate_host_governance_entry(
+        uninit.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: true,
+            expected_release: "0.192.0".into(),
+            explicit_init_permitted: false,
+            cloud_authorization_present: false,
+        },
+    );
+    assert!(!e_no_init.admitted);
+    assert_eq!(
+        e_no_init.reason_code,
+        "HOST_LIFECYCLE_INIT_PERMISSION_REQUIRED"
+    );
+    let e_with_init = evaluate_host_governance_entry(
+        uninit.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: true,
+            expected_release: "0.192.0".into(),
+            explicit_init_permitted: true,
+            cloud_authorization_present: false,
+        },
+    );
+    assert!(e_with_init.admitted);
+    assert_eq!(e_with_init.action, "init_required_and_permitted");
+
+    // 3. Managed compatible local repo is admitted cleanly.
+    let local_ok = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(local_ok.path().join(".git")).unwrap();
+    std::fs::create_dir_all(local_ok.path().join(".decapod/managed")).unwrap();
+    std::fs::write(
+        local_ok.path().join(".decapod/config.toml"),
+        "[storage]\nbackend = \"local\"\n",
+    )
+    .unwrap();
+    std::fs::write(
+        local_ok.path().join("AGENTS.md"),
+        "<!-- decapod-release: 0.192.0 -->\n# AGENTS\n",
+    )
+    .unwrap();
+    let e_local = evaluate_host_governance_entry(
+        local_ok.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: true,
+            expected_release: "0.192.0".into(),
+            explicit_init_permitted: false,
+            cloud_authorization_present: false,
+        },
+    );
+    assert!(e_local.admitted);
+    assert_eq!(
+        e_local.discovery.state,
+        ProjectLifecycleState::ManagedCompatibleLocal
+    );
+    assert_eq!(e_local.action, "enter_existing");
+
+    // 4. Stale/incompatible installation fails closed when release differs.
+    let e_stale = evaluate_host_governance_entry(
+        local_ok.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: true,
+            expected_release: "0.199.0".into(),
+            explicit_init_permitted: true,
+            cloud_authorization_present: false,
+        },
+    );
+    assert!(!e_stale.admitted);
+    assert_eq!(e_stale.reason_code, "HOST_LIFECYCLE_INCOMPATIBLE_RELEASE");
+    assert_eq!(
+        e_stale.discovery.state,
+        ProjectLifecycleState::StaleOrIncompatibleInstallation {
+            observed_release: "0.192.0".into(),
+            expected_release: "0.199.0".into(),
+        }
+    );
+
+    // 5. Cloud-configured repository requires authorized Cloud access (no silent Local fallback).
+    let cloud_repo = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(cloud_repo.path().join(".decapod")).unwrap();
+    std::fs::write(
+        cloud_repo.path().join(".decapod/config.toml"),
+        "[storage]\nbackend = \"cloud\"\n[cloud]\nrepository = \"DecapodLabs/decapod\"\n",
+    )
+    .unwrap();
+    let e_cloud_denied = evaluate_host_governance_entry(
+        cloud_repo.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: true,
+            expected_release: "0.192.0".into(),
+            explicit_init_permitted: true,
+            cloud_authorization_present: false,
+        },
+    );
+    assert!(!e_cloud_denied.admitted);
+    assert_eq!(
+        e_cloud_denied.reason_code,
+        "HOST_LIFECYCLE_CLOUD_AUTH_REQUIRED"
+    );
+    assert_eq!(
+        e_cloud_denied.discovery.state,
+        ProjectLifecycleState::RequiresAuthorizedCloudAccess {
+            cloud_repo: Some("DecapodLabs/decapod".into()),
+        }
+    );
+    let e_cloud_ok = evaluate_host_governance_entry(
+        cloud_repo.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: true,
+            expected_release: "0.192.0".into(),
+            explicit_init_permitted: false,
+            cloud_authorization_present: true,
+        },
+    );
+    assert!(e_cloud_ok.admitted);
+    assert_eq!(e_cloud_ok.action, "enter_existing_cloud");
+
+    // 6. Read-only environment is classified read-only and refuses mutations fail-closed.
+    let ro_dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(ro_dir.path().join(".decapod")).unwrap();
+    let mut perms = std::fs::metadata(ro_dir.path().join(".decapod"))
+        .unwrap()
+        .permissions();
+    perms.set_readonly(true);
+    std::fs::set_permissions(ro_dir.path().join(".decapod"), perms).unwrap();
+
+    let e_ro = evaluate_host_governance_entry(
+        ro_dir.path(),
+        &HostGovernanceEntryRequest {
+            project_trusted: true,
+            expected_release: "0.192.0".into(),
+            explicit_init_permitted: true,
+            cloud_authorization_present: true,
+        },
+    );
+
+    // Restore write bit immediately so tempdir cleanup succeeds on all platforms.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(
+            ro_dir.path().join(".decapod"),
+            std::fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+    }
+    #[cfg(not(unix))]
+    {
+        #[allow(clippy::permissions_set_readonly_false)]
+        let mut restore = std::fs::metadata(ro_dir.path().join(".decapod"))
+            .unwrap()
+            .permissions();
+        #[allow(clippy::permissions_set_readonly_false)]
+        restore.set_readonly(false);
+        std::fs::set_permissions(ro_dir.path().join(".decapod"), restore).unwrap();
+    }
+
+    assert!(!e_ro.admitted);
+    assert_eq!(e_ro.reason_code, "HOST_LIFECYCLE_READ_ONLY_ENV");
+    assert_eq!(
+        e_ro.discovery.state,
+        ProjectLifecycleState::ReadOnlyEnvironment
+    );
+}

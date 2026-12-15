@@ -1672,7 +1672,8 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
 
     let cloud_db = main_repo.join(".decapod/data/decapod.db");
     let wt = create_registered_worktree(&main_repo, "cloud-ret-1", "agent/cloud/ret-1");
-    let custody_store = CloudCustodyStore::at(tmp.path().join("custody"));
+    let custody_directory = tmp.path().join("custody");
+    let custody_store = CloudCustodyStore::at(&custody_directory);
     custody_store
         .save(
             &main_repo,
@@ -1741,7 +1742,11 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
     let successor_transport = MockPropodusRetirementTransport {
         read_response: Ok(serde_json::json!({
             "version": 1,
+            "project_id": "org_1/repo_1",
             "items": [{
+                "version": 1,
+                "project_id": "org_1/repo_1",
+                "fencing_generation": 2,
                 "retirement_id": "11111111-2222-4333-8444-555555555555",
                 "workspace_id": "ws_ret1",
                 "task_id": "feat_ret1",
@@ -1782,24 +1787,111 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
     );
 
     // 3. Verified reclaim_eligible + fence_revoked -> reclaims & records sanitized receipt!
-    let eligible_transport = MockPropodusRetirementTransport {
-        read_response: Ok(serde_json::json!({
+    let eligible_response = serde_json::json!({
+        "version": 1,
+        "project_id": "org_1/repo_1",
+        "items": [{
             "version": 1,
-            "items": [{
-                "retirement_id": "11111111-2222-4333-8444-555555555555",
-                "workspace_id": "ws_ret1",
-                "task_id": "feat_ret1",
-                "custody_id": "cust_ret1",
-                "state": "reclaim_eligible",
-                "eligibility_status": "eligible",
-                "fence_revoked": true,
-                "record_version": 6
-            }]
-        })),
+            "project_id": "org_1/repo_1",
+            "fencing_generation": 2,
+            "retirement_id": "11111111-2222-4333-8444-555555555555",
+            "workspace_id": "ws_ret1",
+            "task_id": "feat_ret1",
+            "custody_id": "cust_ret1",
+            "state": "reclaim_eligible",
+            "eligibility_status": "eligible",
+            "fence_revoked": true,
+            "record_version": 6
+        }]
+    });
+
+    // A release for an older fence cannot authorize reclamation of this checkout.
+    let mut stale = eligible_response.clone();
+    stale["items"][0]["fencing_generation"] = 1.into();
+    let mut wrong_project = eligible_response.clone();
+    wrong_project["items"][0]["project_id"] = "other/repo_1".into();
+    let mut missing_generation = eligible_response.clone();
+    missing_generation["items"][0]["fencing_generation"] = serde_json::Value::Null;
+    let mut duplicate = eligible_response.clone();
+    let row = duplicate["items"][0].clone();
+    duplicate["items"].as_array_mut().unwrap().push(row);
+    let mut unrevoked_reclaimed = eligible_response.clone();
+    unrevoked_reclaimed["items"][0]["state"] = "reclaimed".into();
+    unrevoked_reclaimed["items"][0]["eligibility_status"] = "reclaimed".into();
+    unrevoked_reclaimed["items"][0]["fence_revoked"] = false.into();
+    for (case, response) in [
+        ("stale custody fence", stale),
+        ("foreign project", wrong_project),
+        ("missing generation", missing_generation),
+        ("ambiguous release", duplicate),
+        ("reclaimed without revoked fence", unrevoked_reclaimed),
+    ] {
+        let transport = MockPropodusRetirementTransport {
+            read_response: Ok(response),
+            recorded_writes: std::sync::Mutex::new(Vec::new()),
+        };
+        let resolver =
+            workspace_gc::PropodusWorkspaceRetirementResolver::new(&transport, "org_1/repo_1");
+        let report = workspace_gc::run_gc_with_providers(
+            &main_repo,
+            &GcOptions {
+                dry_run: false,
+                force: true,
+                cloud_custody_store: Some(custody_store.clone()),
+                ..Default::default()
+            },
+            None,
+            Some(&resolver),
+        )
+        .unwrap();
+        assert!(wt.is_dir(), "{case} must preserve checkout");
+        assert!(report.reclaimed.is_empty(), "{case}");
+        assert!(
+            transport.recorded_writes.lock().unwrap().is_empty(),
+            "{case}"
+        );
+        assert!(!cloud_db.exists());
+    }
+
+    let mut files = fs::read_dir(&custody_directory).unwrap();
+    let custody_file = files.next().unwrap().unwrap().path();
+    assert!(files.next().is_none());
+    let custody_bytes = fs::read(&custody_file).unwrap();
+    fs::write(&custody_file, b"{ invalid").unwrap();
+    let no_record_resolver = StubCloudResolver {
+        status: CloudCustodyStatus::Released,
+    };
+    let corrupt_report = workspace_gc::run_gc_with_providers(
+        &main_repo,
+        &GcOptions {
+            dry_run: false,
+            force: true,
+            cloud_custody_store: Some(custody_store.clone()),
+            ..Default::default()
+        },
+        None,
+        Some(&no_record_resolver),
+    )
+    .unwrap();
+    assert!(
+        wt.is_dir(),
+        "unreadable local custody must preserve checkout"
+    );
+    assert!(corrupt_report.skipped.iter().any(|item| {
+        item.reason == "cloud_custody_unreadable"
+            && item.detail.contains("CLOUD_CUSTODY_RECORD_INVALID")
+    }));
+    assert!(!cloud_db.exists());
+    fs::write(&custody_file, custody_bytes).unwrap();
+
+    let eligible_transport = MockPropodusRetirementTransport {
+        read_response: Ok(eligible_response),
         recorded_writes: std::sync::Mutex::new(Vec::new()),
     };
     let eligible_resolver =
         workspace_gc::PropodusWorkspaceRetirementResolver::new(&eligible_transport, "org_1/repo_1");
+    let checkout_bytes = workspace_storage::measure_directory_bytes(&wt).physical_bytes;
+    assert!(checkout_bytes > 0);
     let reclaimed_report = workspace_gc::run_gc_with_providers(
         &main_repo,
         &GcOptions {
@@ -1817,6 +1909,13 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
         "eligible Propodus #299 workspace must reclaim"
     );
     assert_eq!(reclaimed_report.reclaimed.len(), 1);
+    assert_eq!(reclaimed_report.physical_bytes_reclaimed, checkout_bytes);
+    assert_eq!(
+        workspace_storage::measure_directory_bytes(&wt).physical_bytes,
+        0
+    );
+    eprintln!("exact_fence_reclaimed_physical_bytes={checkout_bytes}");
+
     assert!(
         reclaimed_report.reclaimed[0]
             .cleanup_effect_digest
@@ -3151,4 +3250,142 @@ fn standalone_retirement_preserves_proof_for_exact_index_overlap() {
         .unwrap();
     assert_eq!(records.len(), 1);
     assert_eq!(fs::read(records[0].path()).unwrap(), index_before);
+}
+
+#[cfg(unix)]
+#[test]
+fn owned_standalone_reclamation_recovers_exact_head_after_branch_rename() {
+    use decapod::core::todo::{self, ClaimMode, TodoCommand};
+    use std::os::unix::fs::PermissionsExt;
+
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("repo");
+    init_fixture_repo(&main_repo);
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let head = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &head],
+    );
+    let retired = create_registered_clone(&main_repo, "old-checkout", "agent/local-name");
+    let active = create_registered_clone(&main_repo, "active-checkout", "agent/other-local-name");
+
+    let bin_dir = tmp.path().join("fixture-bin");
+    fs::create_dir(&bin_dir).unwrap();
+    let fixture = bin_dir.join("gh");
+    fs::write(
+        &fixture,
+        r#"#!/bin/sh
+case "$1" in
+    pr) [ "$2" = list ] || exit 3; printf '[]' ;;
+    api)
+        [ "$2" = "--hostname" ] && [ "$3" = github.com ] &&
+            [ "$4" = "$DECAPOD_FIXTURE_HEAD_ENDPOINT" ] || exit 4
+        cat "$DECAPOD_FIXTURE_HEAD_RESPONSE"
+        ;;
+    *) exit 5 ;;
+esac
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&fixture, fs::Permissions::from_mode(0o700)).unwrap();
+    let search_path = std::env::join_paths(
+        std::iter::once(bin_dir).chain(std::env::split_paths(&std::env::var_os("PATH").unwrap())),
+    )
+    .unwrap();
+    let response = tmp.path().join("head-observation.json");
+    let run = |candidate: &serde_json::Value, effect: &str| {
+        fs::write(&response, serde_json::to_vec(candidate).unwrap()).unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .current_dir(&main_repo)
+            .env("PATH", &search_path)
+            .env("DECAPOD_AGENT_ID", "fixture-gc-reader")
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .env("DECAPOD_FIXTURE_HEAD_RESPONSE", &response)
+            .env(
+                "DECAPOD_FIXTURE_HEAD_ENDPOINT",
+                format!("repos/example/repo/commits/{head}/pulls?per_page=100"),
+            )
+            .args(["workspace", "gc", "--json", effect])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        serde_json::from_slice::<workspace_gc::GcReport>(&output.stdout).unwrap()
+    };
+
+    let merged = serde_json::json!({
+        "number": 42,
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/example/repo/pull/42",
+        "head": {"sha": head, "ref": "agent/published-name", "repo": {"id": 17, "full_name": "example/repo"}},
+        "base": {"ref": "master", "repo": {"id": 17, "full_name": "example/repo"}},
+        "merge_commit_sha": head,
+        "merged_at": "2026-12-08T00:00:00Z",
+    });
+    let mut conflicting = merged.clone();
+    conflicting["number"] = 43.into();
+    conflicting["html_url"] = "https://github.com/example/repo/pull/43".into();
+    let ambiguous = run(
+        &serde_json::json!([merged.clone(), conflicting]),
+        "--dry-run",
+    );
+    assert!(ambiguous.would_reclaim.is_empty(), "{ambiguous:?}");
+    let mut foreign = merged.clone();
+    foreign["head"]["repo"]["id"] = 23.into();
+    foreign["head"]["repo"]["full_name"] = "fork/repo".into();
+    let forked = run(&serde_json::json!([foreign]), "--dry-run");
+    assert!(forked.would_reclaim.is_empty(), "{forked:?}");
+
+    let store = main_repo.join(".decapod/data");
+    let task_args = TodoCommand::Add {
+        title: "Preserve active custody".into(),
+        description: String::new(),
+        priority: "medium".into(),
+        tags: String::new(),
+        owner: String::new(),
+        due: None,
+        r#ref: String::new(),
+        scope: String::new(),
+        dir: None,
+        depends_on: String::new(),
+        blocks: String::new(),
+        parent: None,
+        one_shot: 0,
+    };
+    let actor = "fixture-active-owner";
+    let created = todo::add_task_for_actor(&store, &task_args, Some(actor)).unwrap();
+    let task_id = created["id"].as_str().unwrap();
+    todo::claim_task(&store, task_id, actor, ClaimMode::Exclusive).unwrap();
+    let mut ledger = workspace_ledger::list_resources(&main_repo)
+        .unwrap()
+        .into_iter()
+        .find(|record| record.canonical_path == active.canonicalize().unwrap())
+        .unwrap();
+    ledger.owner.task_id = Some(task_id.to_owned());
+    workspace_ledger::register_resource(&main_repo, ledger).unwrap();
+
+    let applied = run(&serde_json::json!([merged]), "--apply");
+    assert_eq!(applied.reclaimed.len(), 1, "{applied:?}");
+    assert!(applied.reclaimed[0].receipt_id.is_some());
+    assert!(applied.physical_bytes_reclaimed > 0);
+    println!(
+        "retired_allocated_bytes={} elapsed_ms={}",
+        applied.physical_bytes_reclaimed, applied.elapsed_ms
+    );
+    assert!(!retired.exists());
+    assert!(active.join(".git").is_dir());
+    assert!(
+        applied
+            .skipped
+            .iter()
+            .any(|item| item.reason == "active_claim")
+    );
 }

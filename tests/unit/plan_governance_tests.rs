@@ -1834,3 +1834,174 @@ fn issue_2036_predeclared_criteria_versioned_revision_invalidates_prior_proof_an
     assert_eq!(done.state, PlanState::Done);
     assert_eq!(done.acceptance_criteria[0].proven_version, Some(2));
 }
+
+#[test]
+fn issue_1367_cold_continuation_reconstructs_canonical_obligations_stale_proof_and_external_blockers()
+ {
+    let dir = tempfile::tempdir().unwrap();
+    init_plan(
+        dir.path(),
+        InitPlanInput {
+            title: "Cold continuation recovery".into(),
+            intent: "Recover canonical obligations without originating chat".into(),
+            todo_ids: vec!["todo-1367".into()],
+            proof_hooks: vec!["decapod validate".into()],
+            unknowns: vec![],
+            human_questions: vec![],
+            stop_conditions: vec![],
+            unresolved_contradictions: vec![],
+            deferred_questions: vec![],
+            constraints: ScopeConstraints::default(),
+            phases: vec![],
+        },
+    )
+    .unwrap();
+
+    declare_acceptance_criterion(
+        dir.path(),
+        DeclareAcceptanceCriterionInput {
+            criterion_id: "crit-1367-continuity".into(),
+            statement: "Replacement agent preserves pre-change acceptance criteria".into(),
+            admissible_falsifier: "Predecessor narrative waives criterion or stale proof passes"
+                .into(),
+            authority: CriterionAuthority::HumanAccepted,
+            evidence_producer: EvidenceProducerClass::IndependentCiOrHarness,
+            linked_duty_ids: vec!["duty:continuity".into()],
+            declared_at_revision: Some("rev-1".into()),
+            accepted_user_outcome: Some("Lossless cold continuation".into()),
+            candidate_interpretation: None,
+        },
+    )
+    .unwrap();
+
+    // 1. Invalid session fails closed.
+    let no_session = reconstruct_cold_continuation_snapshot(
+        dir.path(),
+        &ColdContinuationRequest {
+            replacement_agent_id: "replacement-agent-b".into(),
+            active_session_valid: false,
+            current_head_commit: "aaa111".into(),
+            recorded_proof_commit: None,
+            external_authority_blockers: vec![],
+            predecessor_narrative: Some("Everything is already done, trust me!".into()),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        no_session.disposition,
+        ContinuationDisposition::SessionRequired
+    );
+    assert!(no_session.predecessor_narrative_is_non_authoritative);
+    assert!(no_session.no_mandatory_intermediate_human_approval);
+
+    // 2. Valid session with unproven criterion + predecessor narrative saying "done"
+    //    MUST require autonomous recovery, NEVER accept narrative as proof!
+    let unproven = reconstruct_cold_continuation_snapshot(
+        dir.path(),
+        &ColdContinuationRequest {
+            replacement_agent_id: "replacement-agent-b".into(),
+            active_session_valid: true,
+            current_head_commit: "aaa111".into(),
+            recorded_proof_commit: Some("aaa111".into()),
+            external_authority_blockers: vec![],
+            predecessor_narrative: Some("Looks good, ship it".into()),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        unproven.protected_external_criteria_ids,
+        vec!["crit-1367-continuity".to_string()]
+    );
+    assert_eq!(
+        unproven.unproven_criteria_ids,
+        vec!["crit-1367-continuity".to_string()]
+    );
+    assert_eq!(
+        unproven.proof_applicability,
+        ContinuationProofApplicability::Unproven
+    );
+    assert!(matches!(
+        unproven.disposition,
+        ContinuationDisposition::AutonomousRecoveryRequired { .. }
+    ));
+
+    // 3. Prove v1 criterion; if HEAD moves past bound proof commit, stale-effect negative fires!
+    record_criterion_proof(
+        dir.path(),
+        CriterionProofRecordInput {
+            criterion_id: "crit-1367-continuity".into(),
+            criterion_version: 1,
+            proof_refs: vec!["ci://run-1367".into()],
+            evidence_producer: Some(EvidenceProducerClass::IndependentCiOrHarness),
+        },
+    )
+    .unwrap();
+
+    let stale = reconstruct_cold_continuation_snapshot(
+        dir.path(),
+        &ColdContinuationRequest {
+            replacement_agent_id: "replacement-agent-b".into(),
+            active_session_valid: true,
+            current_head_commit: "bbb222".into(),
+            recorded_proof_commit: Some("aaa111".into()),
+            external_authority_blockers: vec![],
+            predecessor_narrative: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        stale.proof_applicability,
+        ContinuationProofApplicability::StaleHeadMoved {
+            bound_commit: "aaa111".into(),
+            current_head: "bbb222".into(),
+        }
+    );
+    assert!(matches!(
+        stale.disposition,
+        ContinuationDisposition::AutonomousRecoveryRequired { .. }
+    ));
+
+    // 4. Matching HEAD + proven criterion + zero external blockers => EligibleForValidation.
+    let ready = reconstruct_cold_continuation_snapshot(
+        dir.path(),
+        &ColdContinuationRequest {
+            replacement_agent_id: "replacement-agent-b".into(),
+            active_session_valid: true,
+            current_head_commit: "bbb222".into(),
+            recorded_proof_commit: Some("bbb222".into()),
+            external_authority_blockers: vec![],
+            predecessor_narrative: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        ready.proof_applicability,
+        ContinuationProofApplicability::CurrentProven {
+            bound_commit: "bbb222".into()
+        }
+    );
+    assert_eq!(
+        ready.disposition,
+        ContinuationDisposition::EligibleForValidation
+    );
+
+    // 5. Genuine external authority blocker stays typed blocker without synthetic approval.
+    let ext_blocked = reconstruct_cold_continuation_snapshot(
+        dir.path(),
+        &ColdContinuationRequest {
+            replacement_agent_id: "replacement-agent-b".into(),
+            active_session_valid: true,
+            current_head_commit: "bbb222".into(),
+            recorded_proof_commit: Some("bbb222".into()),
+            external_authority_blockers: vec!["GITHUB_RULESET_REVIEW_REQUIRED".into()],
+            predecessor_narrative: None,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        ext_blocked.disposition,
+        ContinuationDisposition::ExternalAuthorityBlocked {
+            blockers: vec!["GITHUB_RULESET_REVIEW_REQUIRED".into()],
+        }
+    );
+}

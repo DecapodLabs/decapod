@@ -464,7 +464,7 @@ impl Fixture {
             repo,
             &[
                 "-c",
-                "user.name=Cloud Admin Fixture",
+                "user.name=Darkmatter Admin Fixture",
                 "-c",
                 "user.email=admin-fixture@example.invalid",
                 "-c",
@@ -571,7 +571,7 @@ fn failed(result: &Output, status: &str) {
         "expected {status}: {}",
         output(result)
     );
-    assert!(!output(result).contains("Cloud setup ready"));
+    assert!(!output(result).contains("Darkmatter setup ready"));
     for secret in [
         managed::ACCESS,
         managed::REFRESH,
@@ -618,7 +618,7 @@ fn init_once_then_agent_login_resumes_the_private_flow_and_checks_repository_rea
         &std::fs::read_to_string(fixture.project.path().join(".decapod/config.toml")).unwrap(),
     )
     .unwrap();
-    assert_eq!(config["repo"]["backend"].as_str(), Some("cloud"));
+    assert_eq!(config["repo"]["backend"].as_str(), Some("darkmatter"));
     for field in [
         "cloud_repository",
         "cloud_github_users",
@@ -638,7 +638,7 @@ fn init_once_then_agent_login_resumes_the_private_flow_and_checks_repository_rea
 
     let second = fixture.run(&["cloud", "login"]);
     assert!(second.status.success(), "{}", output(&second));
-    assert!(output(&second).contains("Cloud setup ready for DecapodLabs/ManagedFixture"));
+    assert!(output(&second).contains("Darkmatter setup ready for DecapodLabs/ManagedFixture"));
     assert_eq!(fixture.status()["phase"], "ready");
     for route in [START, STATUS, EXCHANGE, TOKEN, COMPLETE, QUERY] {
         assert_eq!(
@@ -872,7 +872,7 @@ fn lost_account_completion_response_rechecks_the_same_saved_session_without_repl
     fixture.service.lock().unwrap().lose_response = None;
     let ready = fixture.init();
     assert!(ready.status.success(), "{}", output(&ready));
-    assert!(output(&ready).contains("Cloud setup ready"));
+    assert!(output(&ready).contains("Darkmatter setup ready"));
     assert_eq!(fixture.status()["phase"], "ready");
     for route in [START, STATUS, EXCHANGE, TOKEN] {
         assert_eq!(
@@ -1038,7 +1038,7 @@ fn proof_and_local_selection_do_not_create_or_consume_cloud_credentials() {
         .unwrap();
     assert!(proof.status.success(), "{}", output(&proof));
     assert!(output(&proof).contains("sign-in and server readiness were not evaluated"));
-    assert!(!output(&proof).contains("Cloud setup ready"));
+    assert!(!output(&proof).contains("Darkmatter setup ready"));
     assert!(
         !fixture
             .machine
@@ -1231,7 +1231,7 @@ fn managed_project_directory_registers_the_current_account_and_reports_stepup() 
     assert!(!stepup.status.success());
     let text = output(&stepup);
     assert!(text.contains("provider_link_stepup_required"));
-    assert!(text.contains("Cloud Admin"));
+    assert!(text.contains("Darkmatter Admin"));
     assert_eq!(f.count(ACCOUNT_REGISTER), 1);
     f.assert_no_fallback();
 }
@@ -1568,7 +1568,7 @@ fn p0_pay_and_use_payment_required_surfacing_preserves_session_and_resumes() {
     let blocked = f.run(&["todo", "list", "--format", "json"]);
     failed(&blocked, "payment_required");
     assert!(
-        output(&blocked).contains("https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod"),
+        output(&blocked).contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"),
         "{}",
         output(&blocked)
     );
@@ -1587,7 +1587,7 @@ fn p0_pay_and_use_payment_required_surfacing_preserves_session_and_resumes() {
     assert_eq!(add_diag["retryable"], false);
     assert_eq!(
         add_diag["enrollment_url"],
-        "https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod"
+        "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
     );
     assert!(
         add_diag["next_action"]
@@ -1764,7 +1764,10 @@ fn unauthorized_teammate_auto_reconcile_surfaces_admin_contact_without_purchase_
         ),
         "{text}"
     );
-    assert!(!text.contains("decapodlabs.ai/pricing"), "{text}");
+    assert!(
+        !text.contains("decapodlabs.ai/pricing") && !text.contains("decapodlabs.ai/darkmatter/"),
+        "{text}"
+    );
     assert_eq!(f.count(QUERY), 0);
     f.assert_no_fallback();
 }
@@ -1879,7 +1882,8 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
     let signup = new_cust.run(&["todo", "list", "--format", "json"]);
     failed(&signup, "payment_required");
     assert!(
-        output(&signup).contains("https://decapodlabs.ai/pricing?repo=DecapodLabs%2FFreshSignup"),
+        output(&signup)
+            .contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2FFreshSignup"),
         "{}",
         output(&signup)
     );
@@ -1887,7 +1891,7 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
     new_cust.assert_no_fallback();
 
     // 3. Existing org admin initializing an un-enrolled repo gets repository_not_approved +
-    // Cloud Admin / enroll / pricing guidance without needing manual `cloud project use`.
+    // Darkmatter Admin / enroll / pricing guidance without needing manual `cloud project use`.
     let existing_admin = Fixture::new("DecapodLabs/NewOrgRepo");
     existing_admin.proof();
     existing_admin.seed(false);
@@ -1901,11 +1905,11 @@ fn ambiguous_directory_and_unenrolled_repo_fail_closed_with_exact_guidance() {
     failed(&admin_enroll, "action_required");
     let admin_text = output(&admin_enroll);
     assert!(
-        admin_text.contains("Cloud Admin -> Repositories"),
+        admin_text.contains("Darkmatter Admin -> Repositories"),
         "{admin_text}"
     );
     assert!(
-        admin_text.contains("https://decapodlabs.ai/pricing?repo=DecapodLabs%2FNewOrgRepo"),
+        admin_text.contains("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2FNewOrgRepo"),
         "{admin_text}"
     );
     assert_eq!(existing_admin.count(QUERY), 0);

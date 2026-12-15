@@ -216,6 +216,32 @@ impl Drop for ResourceLease {
     }
 }
 
+/// Serialize capacity admission and allocation across processes using the same
+/// canonical workspace parent, including processes with separate config homes.
+pub(crate) fn acquire_admission_lease(repo: &Path) -> Result<ResourceLease, DecapodError> {
+    let workspaces = repo.canonicalize()?.join(".decapod/workspaces");
+    if workspaces.canonicalize()? != workspaces {
+        return Err(failure(
+            "workspace admission parent resolves outside the repository",
+        ));
+    }
+    let file = fs_permissions::open_private_file(
+        &workspaces.join(".admission.lock"),
+        fs::OpenOptions::new().read(true).write(true).create(true),
+    )?;
+    match file.try_lock_exclusive() {
+        Ok(()) => Ok(ResourceLease(file)),
+        Err(error)
+            if error.raw_os_error() == fs2::lock_contended_error().raw_os_error() =>
+        {
+            Err(DecapodError::ValidationError(
+                "WORKSPACE_ADMISSION_BUSY: another allocation is in progress; retry workspace creation after it finishes".into(),
+            ))
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
 pub fn acquire_named_lease(repo: &Path, lease_name: &str) -> Result<ResourceLease, DecapodError> {
     let root = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
     let locks = if is_cloud_workspace_root(&root) {

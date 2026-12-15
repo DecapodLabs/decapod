@@ -710,7 +710,7 @@ impl fmt::Display for DecapodError {
                 let diagnostic = diagnostic.clone().sanitized();
                 write!(
                     f,
-                    "Cloud authentication {:?}: {}",
+                    "Darkmatter authentication {:?}: {}",
                     diagnostic.status, diagnostic.message
                 )?;
                 if let Some(url) = &diagnostic.authorization_url {
