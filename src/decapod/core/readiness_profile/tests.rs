@@ -1968,4 +1968,38 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
         build_catalog(&mut declaration, &native_without_split),
         Err(PlanningFailure::ControllerContractUnsupported(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
     ));
+
+    // Issue #2159: reviewed glibc-floor release.yml digest is admitted alongside
+    // split release-images.yml without changing PR obligations or exclusions.
+    let mut glibc_release = split.clone();
+    glibc_release.files.insert(
+        RELEASE_WORKFLOW_PATH.into(),
+        GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST.into(),
+    );
+    glibc_release.files.insert(
+        RELEASE_IMAGES_WORKFLOW_PATH.into(),
+        RELEASE_IMAGES_WORKFLOW_DIGEST.into(),
+    );
+    let glibc_updated = build_catalog(&mut declaration, &glibc_release).unwrap();
+    assert_eq!(
+        original.obligations().len(),
+        glibc_updated.obligations().len()
+    );
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(glibc_updated.obligations())
+            .all(|(before, after)| {
+                before.key == after.key && before.kind == after.kind && before.role == after.role
+            })
+    );
+    assert_eq!(original.exclusions(), glibc_updated.exclusions());
+
+    // Without the paired release-images.yml, glibc-floor release.yml fails closed.
+    glibc_release.files.remove(RELEASE_IMAGES_WORKFLOW_PATH);
+    assert!(matches!(
+        build_catalog(&mut declaration, &glibc_release),
+        Err(PlanningFailure::MissingSource(path)) if path == RELEASE_IMAGES_WORKFLOW_PATH
+    ));
 }

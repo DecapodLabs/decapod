@@ -4,6 +4,12 @@
 
 - **Two-step readiness rollout**: To eliminate multi-hour QEMU `linux/arm64` emulation on GHCR container releases (`v0.179.0` Debian/glibc `1h 28m 41s`, Alpine/musl `2h 22m 18s`), `src/decapod/core/readiness_profile.rs::validate_release_workflow_pair` now admits the reviewed Step-1 successor `.github/workflows/release-images.yml` digest `NATIVE_RELEASE_IMAGES_WORKFLOW_DIGEST` (`sha256:b131a41bc7fe9a7a7526001686f3e6567175d08b48e8f02c30819c008cb5fc4d`) alongside the existing split `RELEASE_IMAGES_WORKFLOW_DIGEST`, strictly coupled to `SPLIT_RELEASE_WORKFLOW_DIGEST`.
 - **Reviewed native image contract**: The admitted successor workflow builds `linux/amd64` natively on `ubuntu-latest` and `linux/arm64` natively on `ubuntu-24.04-arm` (zero QEMU emulation), publishes each platform image by digest (`push-by-digest=true`), assembles the existing `<tag>-debian` (glibc, `rust:1.96.1-slim-bookworm` / `debian:bookworm-slim`) and `<tag>-alpine` (musl, `rust:1.96.1-alpine` / `alpine:3.20`) multi-arch OCI indexes via `docker buildx imagetools create`, and verifies anonymous GHCR pull plus both `linux/amd64` and `linux/arm64` manifest entries. PR-readiness obligations, exclusions, and unreviewed-workflow rejection remain unchanged (`src/decapod/core/readiness_profile/tests.rs`).
+||||||| a6bb6d397
+## GNU Linux libc Compatibility Floor Declaration & Verification (#2159)
+
+- **Declared GNU Linux compatibility floor**: `src/decapod/core/gnu_libc_floor.rs` declares `DEBIAN_12_GLIBC_FLOOR` (`GLIBC_2.36`, concrete runtime image `debian:bookworm-slim` / Debian 12 `bookworm`) for both released GNU Linux targets (`x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`). `extract_glibc_symbol_versions` and `verify_glibc_floor` / `verify_symbol_table_output` fail closed on unknown targets, missing dynamic `GLIBC_*` symbols, malformed version tokens, or any symbol exceeding `GLIBC_2.36` (preventing host-libc drift such as Ubuntu 24.04 `GLIBC_2.39` archives from breaking Debian 12 native proof environments).
+- **Older-distribution supported alternative**: Hosts carrying a glibc older than `2.36` use the checksum-verified musl container image (`ghcr.io/decapodlabs/decapod:<version>-alpine`) or build natively from the checksum-verified published crates.io release crate on the target host (`GnuLinuxTargetFloor::older_distribution_fallback`).
+- **Step-1 release workflow admission**: `src/decapod/core/readiness_profile.rs` admits the reviewed successor `.github/workflows/release.yml` digest `GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST` (`sha256:af89876056c5c528668d21d5db0f60cabd270aeb0a60c928f2ea3200e2eed5e0`) — which pins GNU Linux artifact builds to `ubuntu-22.04` (glibc 2.35), enforces `readelf -Ws` max `GLIBC_* <= GLIBC_2.36`, and boots the extracted archive inside `debian:bookworm-slim` prior to upload — while preserving split `release-images.yml` coupling and PR readiness obligations.
 
 ## Operating the Independent Deterministic Verification Lane & Anneal/Tear Pilots (#2380, #2381, #2382)
 
@@ -779,6 +785,9 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)

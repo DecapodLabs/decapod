@@ -1192,6 +1192,11 @@
       "id": "merge-pr-2433",
       "summary": "Consolidate PR #2433 (#2258 Step-1 native amd64/arm64 release-images controller admission)",
       "input_digest": "sha256:7e3cb8ba892a4c5e9ca7599e6c7365e1ecc7cb0005bd2b5d0f35099269e33ae0"
+    },
+    {
+      "id": "merge-pr-2434",
+      "summary": "Consolidate PR #2434 (#2159 GNU Linux GLIBC_2.36 floor and Step-1 release controller admission)",
+      "input_digest": "sha256:b9498b84153e345c3649ba034b045365553988d151eefb0fc108de3d8c9a3f32"
     }
   ],
   "intents": {

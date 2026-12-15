@@ -29,6 +29,13 @@ const RELEASE_WORKFLOW_PATH: &str = ".github/workflows/release.yml";
 pub(crate) const RELEASE_IMAGES_WORKFLOW_PATH: &str = ".github/workflows/release-images.yml";
 const SPLIT_RELEASE_WORKFLOW_DIGEST: &str =
     "sha256:084586333f1bc3b49b0151ac124ab6a74004dcce9ab92813f7115431238d311f";
+// Reviewed successor `.github/workflows/release.yml` for issue #2159:
+// pins GNU Linux release artifact builds to `ubuntu-22.04` (glibc 2.35 <= Debian 12
+// GLIBC_2.36 floor), verifies observed ELF `GLIBC_*` symbols against `GLIBC_2.36`
+// via `readelf -Ws`, and executes the extracted archive inside `debian:bookworm-slim`
+// before artifact upload.
+const GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST: &str =
+    "sha256:af89876056c5c528668d21d5db0f60cabd270aeb0a60c928f2ea3200e2eed5e0";
 const RELEASE_IMAGES_WORKFLOW_DIGEST: &str =
     "sha256:0b8d2cc7ace0c6e9edf8e65337eeab66b0335af517242c6e156c8762fbf06dd7";
 // Reviewed successor `.github/workflows/release-images.yml` for issue #2258:
@@ -145,6 +152,7 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439",
         ),
         (RELEASE_WORKFLOW_PATH, SPLIT_RELEASE_WORKFLOW_DIGEST),
+        (RELEASE_WORKFLOW_PATH, GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST),
     ]
 }
 
@@ -338,8 +346,10 @@ impl SourceInventory {
 
     // The tag-only image workflow is supported only with the matching archive definition.
     pub(crate) fn validate_release_workflow_pair(&self) -> Result<(), PlanningFailure> {
-        let split_release = self.files.get(RELEASE_WORKFLOW_PATH).map(String::as_str)
-            == Some(SPLIT_RELEASE_WORKFLOW_DIGEST);
+        let split_release = matches!(
+            self.files.get(RELEASE_WORKFLOW_PATH).map(String::as_str),
+            Some(SPLIT_RELEASE_WORKFLOW_DIGEST | GLIBC_FLOOR_RELEASE_WORKFLOW_DIGEST)
+        );
         let release_images = self
             .files
             .get(RELEASE_IMAGES_WORKFLOW_PATH)
