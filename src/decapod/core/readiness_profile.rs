@@ -109,6 +109,10 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
         ),
         (
+            ".github/workflows/constitution-sync.yml",
+            "sha256:cb7d387a6300b2193b6320c69c45a78e81947f8876e52faedfda0598f178f2d3",
+        ),
+        (
             ".github/workflows/ci.yml",
             source::SEPARATE_CONSUMER_WORKFLOW_DIGEST,
         ),

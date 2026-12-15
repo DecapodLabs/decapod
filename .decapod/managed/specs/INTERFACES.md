@@ -17,6 +17,13 @@ The prospective report distinguishes `no_drift`, `recovery_required`, and
 reported accepted base. A matching PR must come from the same repository and
 cover the same generated docs changes at the reported base and head. The
 reporter uses read-only GitHub access and preserves remote branch history.
+||||||| a6bb6d397
+## Constitution Sync release-replacement workflow (#2080)
+
+The reviewed Constitution Sync replacement workflow captures the exact prior
+release in its step output. It supplies the new release's verified parent,
+head and checkout tree to the existing schema check. The workflow digest is
+bound to Constitution Sync and the existing required catalog.
 
 ## Admitted Observation Publication CLI, RPC, Configuration, and Recovery Contracts (#2405)
 
@@ -3453,6 +3460,9 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)

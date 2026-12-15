@@ -1172,6 +1172,11 @@
       "id": "merge-pr-2414",
       "summary": "Consolidate PR #2414 (#2241 Step-1 rustup controller admission)",
       "input_digest": "sha256:822618ebe86d9d8f99351ec654ff6df38cd7d7ff60cce4dde7129282194e3858"
+    },
+    {
+      "id": "merge-pr-2416",
+      "summary": "Consolidate PR #2416 (#2080 Step-1 constitution-sync controller admission)",
+      "input_digest": "sha256:830ada446c301725f5a568df63b9638c58c7a6769195335ce9f1fd5b4b2a66d1"
     }
   ],
   "intents": {

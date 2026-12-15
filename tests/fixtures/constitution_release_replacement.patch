@@ -1,0 +1,129 @@
+--- a/.github/workflows/constitution-sync.yml
++++ b/.github/workflows/constitution-sync.yml
+@@ -10,6 +10,12 @@
+ jobs:
+   validate-constitution:
+     runs-on: ubuntu-latest
++    env:
++      RELEASE_BRANCH_REPLACEMENT: >-
++        ${{ github.event_name == 'push' && github.event.forced == true &&
++            github.event.created == false && github.event.deleted == false &&
++            github.repository == 'DecapodLabs/decapod' && github.actor_id == '261518511' &&
++            startsWith(github.ref, 'refs/heads/release-plz-') }}
+     steps:
+       - name: Checkout repository
+         uses: actions/checkout@v4
+@@ -17,8 +23,104 @@
+           fetch-depth: 0
+           persist-credentials: false
+       - name: Verify immutable source context
++        if: env.RELEASE_BRANCH_REPLACEMENT != 'true'
+         id: context
+         uses: ./.github/actions/ci-context
++
++      - name: Install replacement context verifier toolchain
++        if: env.RELEASE_BRANCH_REPLACEMENT == 'true'
++        uses: dtolnay/rust-toolchain@master
++        with:
++          toolchain: 1.96.1
++
++      - name: Verify immutable release replacement context
++        id: replacement
++        if: env.RELEASE_BRANCH_REPLACEMENT == 'true'
++        shell: bash
++        env:
++          RELEASE_BEFORE: ${{ github.event.before }}
++          RELEASE_HEAD: ${{ github.event.after }}
++        run: |
++          set -euo pipefail
++          [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted &&
++             "$GITHUB_REPOSITORY" == DecapodLabs/decapod && "$GITHUB_EVENT_NAME" == push &&
++             "$GITHUB_ACTOR_ID" == 261518511 && "$GITHUB_REF" =~ ^refs/heads/release-plz-[A-Za-z0-9._-]+$ ]]
++          [[ "$RELEASE_BEFORE" =~ ^[0-9a-f]{40}$ && "$RELEASE_HEAD" =~ ^[0-9a-f]{40}$ &&
++             "$RELEASE_BEFORE" != 0000000000000000000000000000000000000000 &&
++             "$RELEASE_HEAD" == "$GITHUB_SHA" && "$RELEASE_BEFORE" != "$RELEASE_HEAD" ]]
++          umask 077
++          proof_dir="$(mktemp -d "$RUNNER_TEMP/decapod-release-context.XXXXXX")"
++          trap 'rm -rf -- "$proof_dir"' EXIT
++          while IFS= read -r name; do
++            unset "$name"
++          done < <(compgen -e GIT_ || true)
++          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_NO_REPLACE_OBJECTS=1
++          export GIT_TERMINAL_PROMPT=0 GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
++
++          git_source() {
++            git --no-replace-objects -c core.hooksPath=/dev/null -c core.fsmonitor=false \
++              -C "$GITHUB_WORKSPACE" "$@"
++          }
++          [[ "$(git_source rev-parse --verify HEAD)" == "$RELEASE_HEAD" ]]
++          if ! git_source cat-file -e "$RELEASE_BEFORE^{commit}" 2>/dev/null; then
++            # Fetch one provider-named object from the same public repository.
++            # The checkout has no persisted credentials. Do not update refs.
++            GIT_ALLOW_PROTOCOL=https timeout 30s git --no-replace-objects \
++              -C "$GITHUB_WORKSPACE" -c credential.helper= -c http.extraHeader= \
++              -c http.sslVerify=true -c http.followRedirects=false \
++              fetch --quiet --no-tags --no-write-fetch-head --no-recurse-submodules \
++              https://github.com/DecapodLabs/decapod.git "$RELEASE_BEFORE"
++          fi
++          [[ "$(git_source cat-file -t "$RELEASE_BEFORE")" == commit &&
++             "$(git_source cat-file -t "$RELEASE_HEAD")" == commit ]]
++          before_parents="$(git_source rev-list --parents -n 1 "$RELEASE_BEFORE")"
++          head_parents="$(git_source rev-list --parents -n 1 "$RELEASE_HEAD")"
++          [[ "$before_parents" =~ ^"$RELEASE_BEFORE"\ ([0-9a-f]{40})$ ]]
++          before_parent="${BASH_REMATCH[1]}"
++          [[ "$head_parents" =~ ^"$RELEASE_HEAD"\ ([0-9a-f]{40})$ ]]
++          accepted_parent="${BASH_REMATCH[1]}"
++          [[ "$(git_source rev-parse --verify refs/remotes/origin/master)" == "$accepted_parent" ]]
++          git_source merge-base --is-ancestor "$before_parent" "$accepted_parent"
++          if git_source merge-base --is-ancestor "$RELEASE_BEFORE" "$RELEASE_HEAD"; then
++            echo "Expected a diverged release branch replacement" >&2
++            exit 1
++          else
++            [[ "$?" == 1 ]]
++          fi
++
++          # Compile the unchanged verifiers from the accepted parent. The
++          # release candidate has no role in choosing their source bytes.
++          mkdir -p "$proof_dir/assets/tools" "$proof_dir/src/decapod/core"
++          for source in assets/tools/ci_event_context.rs assets/tools/release_metadata.rs \
++            src/decapod/core/release_metadata.rs; do
++            git_source show "$accepted_parent:$source" > "$proof_dir/$source"
++          done
++          rustc +1.96.1 --edition=2024 -D warnings "$proof_dir/assets/tools/ci_event_context.rs" \
++            -o "$proof_dir/context"
++          rustc +1.96.1 --edition=2024 -D warnings "$proof_dir/assets/tools/release_metadata.rs" \
++            -o "$proof_dir/classify"
++          "$proof_dir/context" --repo "$GITHUB_WORKSPACE" --event push \
++            --base "$accepted_parent" --head "$RELEASE_HEAD" --pre-pr false > "$proof_dir/outputs"
++
++          # Classify the predecessor in a private Git view with its own HEAD.
++          # The real checkout and its refs stay on the provider event head.
++          git_source clone --quiet --shared --no-checkout "$GITHUB_WORKSPACE" "$proof_dir/predecessor"
++          git -C "$proof_dir/predecessor" update-ref --no-deref HEAD "$RELEASE_BEFORE"
++          [[ "$("$proof_dir/classify" --repo "$proof_dir/predecessor" --event push \
++              --base "$before_parent" --head "$RELEASE_BEFORE")" == release_only=true ]]
++          [[ "$("$proof_dir/classify" --repo "$GITHUB_WORKSPACE" --event push \
++              --base "$accepted_parent" --head "$RELEASE_HEAD")" == release_only=true ]]
++          [[ "$(git_source rev-parse --verify HEAD)" == "$RELEASE_HEAD" &&
++             "$(git_source rev-parse --verify refs/remotes/origin/master)" == "$accepted_parent" ]]
++          checkout_tree="$(git_source rev-parse --verify 'HEAD^{tree}')"
++
++          cat "$proof_dir/outputs" >> "$GITHUB_OUTPUT"
++          printf 'validation_head=%s\nvalidation_tree=%s\nrelease_predecessor=%s\n' \
++            "$RELEASE_HEAD" "$checkout_tree" "$RELEASE_BEFORE" >> "$GITHUB_OUTPUT"
++          printf 'SOURCE_CI_EVENT=push\nSOURCE_CI_BASE=%s\nSOURCE_CI_HEAD=%s\nSOURCE_CI_MERGE_BASE=%s\n' \
++            "$accepted_parent" "$RELEASE_HEAD" "$accepted_parent" >> "$GITHUB_ENV"
++          printf 'SOURCE_CI_SNAPSHOT=%s\nSOURCE_CI_VALIDATION_HEAD=%s\nSOURCE_CI_TREE=%s\n' \
++            "$RELEASE_HEAD" "$RELEASE_HEAD" "$checkout_tree" >> "$GITHUB_ENV"
+
+       - name: Set up Node.js
+         uses: actions/setup-node@v4
+@@ -38,7 +140,7 @@
+
+       - name: Validate Constitution against Schema
+         env:
+-          NO_CHANGE: ${{ steps.context.outputs.no_change }}
++          NO_CHANGE: ${{ steps.context.outputs.no_change || steps.replacement.outputs.no_change }}
+           RECHECK_NO_CHANGE: ${{ steps.before-schema.outputs.no_change }}
+           ORIGINAL_CONTEXT: ${{ steps.context.outputs.base }}:${{ steps.context.outputs.head }}:${{ steps.context.outputs.checkout_tree }}
+           RECHECK_CONTEXT: ${{ steps.before-schema.outputs.base }}:${{ steps.before-schema.outputs.head }}:${{ steps.before-schema.outputs.checkout_tree }}

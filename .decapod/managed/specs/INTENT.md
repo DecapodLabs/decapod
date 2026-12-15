@@ -21,6 +21,12 @@ Scheduled documentation checks should measure drift from the accepted revision
 even when an earlier sync branch has diverged. Report a clean result, an
 apply-ready patch needing governed recovery, or a same-repository PR covering
 the exact drift. Preserve the orphan branch and the ordinary PR review path.
+||||||| a6bb6d397
+## Verify release-manager replacement pushes (#2080)
+
+Constitution Sync needs a complete verification result when the release
+manager replaces a branch. The event's prior release, current release, and
+accepted source history determine which commit range the check can use.
 
 ## Physically Read-Only Observability RPCs and Zero-Write SQLite WAL Snapshots (#2247)
 
@@ -1828,6 +1834,8 @@ These declarations select authoring and proof obligations; they do not attest im
 - Core modules: 176 | Workflows: 10 | Integration targets: 207
 ||||||| a6bb6d397
 - Tracked significant codebase files: 714 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (316), `tests/` (324)
+||||||| a6bb6d397
+- Tracked significant codebase files: 714 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (316), `tests/` (324)
 - Core modules: 176 | Workflows: 10 | Integration targets: 206
 - Tracked significant codebase files: 715 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (317), `tests/` (324)
 <!-- decapod:codebase-contract:end -->
@@ -1879,6 +1887,9 @@ These declarations select authoring and proof obligations; they do not attest im
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)

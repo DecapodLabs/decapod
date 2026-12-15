@@ -30,6 +30,13 @@ path of `assets/tools/docs_autosync_governed.sh` with read-only contents and PR
 permissions. The reporter measures docs from its accepted checkout, then
 compares the generated patch with an open PR's exact base and head. Released
 controller support must be available before the workflow activation.
+||||||| a6bb6d397
+## Review the release replacement workflow before activation (#2080)
+
+The independent controller admits the exact prospective Constitution Sync
+workflow for its existing path. The workflow fixture verifies the two
+version-only release commits from accepted history and uses the ordinary
+immutable context verifier for the new release's parent and checkout.
 
 ## Generic Admitted Observation Publication & Durable Recovery Lifecycle (#2405)
 
@@ -2866,6 +2873,9 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
