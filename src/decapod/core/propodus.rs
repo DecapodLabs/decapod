@@ -1,6 +1,6 @@
-//! Typed, optional client boundary for the Decapod Cloud todo service.
+//! Typed, optional client boundary for the Darkmatter todo service.
 //!
-//! Decapod Cloud is a remote HTTP contract, not a Decapod compile-time dependency.
+//! Darkmatter is a remote HTTP contract, not a Decapod compile-time dependency.
 //! The transport is injectable so default tests remain local and the storage
 //! boundary can be exercised without hosted credentials.
 
@@ -42,7 +42,7 @@ pub const PROPODUS_HEALTH_ROUTE: &str = "/api/health";
 pub const PROPODUS_TODOS_ROUTE: &str = "/api/todos";
 pub const PROPODUS_STATUS_IN_PROGRESS: &str = "in_progress";
 pub const PROPODUS_STATUS_COMPLETED: &str = "completed";
-pub const CLOUD_INIT_COMMAND: &str = "decapod init --backend cloud";
+pub const CLOUD_INIT_COMMAND: &str = "decapod init --backend darkmatter";
 
 fn cloud_init_action(detail: &str) -> String {
     format!("run `{CLOUD_INIT_COMMAND}` {detail}")
@@ -575,28 +575,25 @@ impl fmt::Display for PropodusClientError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Configuration(message) => {
-                write!(f, "Decapod Cloud configuration error: {message}")
+                write!(f, "Darkmatter configuration error: {message}")
             }
             Self::Authentication(diagnostic) => write!(
                 f,
-                "Decapod Cloud authentication error ({:?}): {}",
+                "Darkmatter authentication error ({:?}): {}",
                 diagnostic.status, diagnostic.message
             ),
-            Self::Transport(message) => write!(f, "Decapod Cloud transport error: {message}"),
-            Self::Decode(message) => write!(f, "Decapod Cloud response decode error: {message}"),
-            Self::Validation(message) => write!(f, "Decapod Cloud validation error: {message}"),
+            Self::Transport(message) => write!(f, "Darkmatter transport error: {message}"),
+            Self::Decode(message) => write!(f, "Darkmatter response decode error: {message}"),
+            Self::Validation(message) => write!(f, "Darkmatter validation error: {message}"),
             Self::Service {
                 status,
                 code,
                 message,
             } => {
-                write!(
-                    f,
-                    "Decapod Cloud service error ({status}, {code}): {message}"
-                )
+                write!(f, "Darkmatter service error ({status}, {code}): {message}")
             }
-            Self::NotFound(message) => write!(f, "Decapod Cloud not found: {message}"),
-            Self::Conflict(message) => write!(f, "Decapod Cloud conflict: {message}"),
+            Self::NotFound(message) => write!(f, "Darkmatter not found: {message}"),
+            Self::Conflict(message) => write!(f, "Darkmatter conflict: {message}"),
         }
     }
 }
@@ -616,7 +613,7 @@ fn map_auth_request_error(error: PropodusClientError) -> PropodusClientError {
         PropodusClientError::Transport(_) => PropodusClientError::Authentication(
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::Offline,
-                "The Cloud service could not be reached. Your repository binding and saved session were preserved.",
+                "The Darkmatter service could not be reached. Your repository binding and saved session were preserved.",
                 "Restore network connectivity and retry the original command. Do not re-enroll or fall back to local storage.",
             )
             .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
@@ -642,7 +639,7 @@ fn map_auth_request_error(error: PropodusClientError) -> PropodusClientError {
             PropodusClientError::Authentication(
                 CloudAuthDiagnostic::new(
                     status,
-                    "The Cloud service rejected this repository session.",
+                    "The Darkmatter service rejected this repository session.",
                     "Verify repository authorization, then rerun the original command.",
                 )
                 .with_failure_class(failure_class),
@@ -652,8 +649,8 @@ fn map_auth_request_error(error: PropodusClientError) -> PropodusClientError {
             PropodusClientError::Authentication(
                 CloudAuthDiagnostic::new(
                     CloudAuthStatus::ProviderUnavailable,
-                    "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
-                    "Retry once the Cloud service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
+                    "The Darkmatter service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                    "Retry once the Darkmatter service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
                 )
                 .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
                 .with_failure_class(CloudFailureClass::ServiceUnavailable),
@@ -956,7 +953,7 @@ fn complete_cloud_onboarding_with_mode<T: PropodusTransport>(
         (flow_id, handoff.bootstrap_url, handoff.expires_at)
     };
 
-    eprintln!("Cloud onboarding URL: {url}");
+    eprintln!("Darkmatter onboarding URL: {url}");
     eprintln!(
         "This one-time URL expires at {expires_at}; no credential is stored in the repository."
     );
@@ -1189,7 +1186,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
         }
         if config.repo_id.trim().is_empty() {
             return Err(PropodusClientError::Configuration(
-                "repository identity is required for Decapod Cloud todo operations".to_string(),
+                "repository identity is required for Darkmatter todo operations".to_string(),
             ));
         }
         if credential.trim().is_empty() {
@@ -1213,7 +1210,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
         &self.repo_id
     }
 
-    /// Verify that the configured Decapod Cloud endpoint is reachable and returns
+    /// Verify that the configured Darkmatter endpoint is reachable and returns
     /// a successful health response. The endpoint owns the response schema;
     /// the Decapod boundary only requires a successful HTTP status.
     pub fn health_check(&self) -> Result<(), PropodusClientError> {
@@ -1221,7 +1218,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
         let (response, _) = self.send_with_diagnostics("GET", &url, None)?;
         if response.body.is_empty() {
             return Err(PropodusClientError::Decode(
-                "Decapod Cloud health response was empty".to_string(),
+                "Darkmatter health response was empty".to_string(),
             ));
         }
         Ok(())
@@ -1300,13 +1297,13 @@ impl<T: PropodusTransport> PropodusClient<T> {
             }
             if !seen_cursors.insert(next.clone()) {
                 return Err(PropodusClientError::Decode(
-                    "Decapod Cloud pagination cursor repeated".to_string(),
+                    "Darkmatter pagination cursor repeated".to_string(),
                 ));
             }
             cursor = Some(next);
         }
         Err(PropodusClientError::Validation(
-            "Decapod Cloud pagination exceeded bounded page limit".to_string(),
+            "Darkmatter pagination exceeded bounded page limit".to_string(),
         ))
     }
 
@@ -1475,7 +1472,7 @@ impl<T: PropodusTransport> PropodusClient<T> {
             }
         }
         Err(last_error.unwrap_or_else(|| {
-            PropodusClientError::Transport("Decapod Cloud request exhausted retry budget".into())
+            PropodusClientError::Transport("Darkmatter request exhausted retry budget".into())
         }))
     }
 }
@@ -1573,7 +1570,7 @@ fn validate_contract_envelope(
         }
         Some(other) => {
             return Err(PropodusClientError::Decode(format!(
-                "unsupported Decapod Cloud contract envelope: {other}"
+                "unsupported Darkmatter contract envelope: {other}"
             )));
         }
     };
@@ -1581,7 +1578,7 @@ fn validate_contract_envelope(
         None | Some("v1") => CLOUD_STORE_CONTRACT_VERSION.to_string(),
         Some(other) => {
             return Err(PropodusClientError::Decode(format!(
-                "unsupported Decapod Cloud contract version: {other}"
+                "unsupported Darkmatter contract version: {other}"
             )));
         }
     };
@@ -1623,7 +1620,7 @@ fn map_http_error_with_headers_and_read(
         .unwrap_or_else(|| {
             (
                 "http_error".to_string(),
-                "Decapod Cloud request failed".to_string(),
+                "Darkmatter request failed".to_string(),
             )
         });
     if let Some(request_id) = headers.request_id.as_deref()
@@ -1653,7 +1650,7 @@ fn map_http_error_with_headers_and_read(
             PropodusClientError::Authentication(attach_headers(
                 CloudAuthDiagnostic::new(
                     status,
-                    "The Cloud service rejected the current machine session.",
+                    "The Darkmatter service rejected the current machine session.",
                     "Reauthenticate with `decapod cloud login --restart` when required, then rerun the original command.",
                 )
                 .with_failure_class(CloudFailureClass::AuthenticationRequired),
@@ -1683,8 +1680,8 @@ fn map_http_error_with_headers_and_read(
                 return PropodusClientError::Authentication(attach_headers(
                     CloudAuthDiagnostic::new(
                         status,
-                        "The Cloud service declined this request because a repository or organization resource limit was reached.",
-                        "Do not blindly retry. Review capacity or account management settings in Cloud Admin before trying again.",
+                        "The Darkmatter service declined this request because a repository or organization resource limit was reached.",
+                        "Do not blindly retry. Review capacity or account management settings in Darkmatter Admin before trying again.",
                     )
                     .with_error_code(CloudAuthErrorCode::ResourceLimit)
                     .with_failure_class(CloudFailureClass::ResourceLimit),
@@ -1702,7 +1699,7 @@ fn map_http_error_with_headers_and_read(
             PropodusClientError::Authentication(attach_headers(
                 CloudAuthDiagnostic::new(
                     CloudAuthStatus::ProviderUnavailable,
-                    "The Cloud service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
                     format!(
                         "Retry after the bounded rate-limit window.{retry_hint} Do not re-enroll or fall back to local storage."
                     ),
@@ -1724,7 +1721,7 @@ fn map_http_error_with_headers_and_read(
                 (
                     CloudAuthErrorCode::Maintenance,
                     CloudFailureClass::Maintenance,
-                    "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
                     format!(
                         "Wait for maintenance to finish, then rerun the original command.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                     ),
@@ -1733,7 +1730,7 @@ fn map_http_error_with_headers_and_read(
                 (
                     CloudAuthErrorCode::RetryableRead,
                     CloudFailureClass::RetryableRead,
-                    "The Cloud service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
                     format!(
                         "Safe read retry is allowed once the service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                     ),
@@ -1742,9 +1739,9 @@ fn map_http_error_with_headers_and_read(
                 (
                     CloudAuthErrorCode::ServiceUnavailable,
                     CloudFailureClass::ServiceUnavailable,
-                    "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service is temporarily unavailable. Your repository binding and saved session were preserved.",
                     format!(
-                        "Retry once the Cloud service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                        "Retry once the Darkmatter service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                     ),
                 )
             };

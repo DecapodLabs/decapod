@@ -114,6 +114,7 @@ pub mod repository_profile;
 pub mod state;
 // The standalone helper and runtime share one classifier module per crate.
 pub use readiness_profile::source::workflow_owned::release_classifier::implementation as release_metadata;
+pub mod gnu_libc_floor;
 pub mod release_projection_drift;
 pub mod release_toolchain;
 pub mod repo_identity;

@@ -1804,16 +1804,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 714 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (316), `tests/` (324)
-- Core modules: 176 | Workflows: 10 | Integration targets: 206
+- Tracked significant codebase files: 718 across `.config/` (1), `.github/` (12), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `examples/` (1), `packages/` (4), `src/` (318), `tests/` (326)
+- Core modules: 177 | Workflows: 10 | Integration targets: 207
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `63ff11431c2c691d1b2e1112efd0eac83d2bda40f229e9a314979c1f3277f6e0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+- Repository signal fingerprint: `109884bdcbc08bf17f9ad819ae8257af2f95e840aa6082cbac20bbbf07ecb97f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (318 files), `tests/` (326 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1924,6 +1924,44 @@ Cloud organization administrators can inspect limits, enroll repositories, and r
 ## Machine-adjudicated repository contract transitions and elimination of ceremonial human gates (#2294, #1949)
 
 Decapod enforces the foundational authority model across the autonomous engineering lifecycle: **session establishes operational authority, intent establishes purpose, custody establishes ownership of execution, trajectory establishes continuity, proof establishes admissibility, and the kernel enforces invariants.** No secondary mandatory human authorization layer (WebAuthn, Touch ID, passkeys, approval links, hand-signed receipts, manual CLI ceremonies, or Decapod-imposed maintainer PR-review ceremonies) sits inside the governed engineering loop. Repository proof contract transitions under `repo.pr-readiness.v1` are deterministically, non-circularly machine-adjudicated while preserving `#2043` independent accepted reference authority, exact-scope session custody, `#1776` kernel security invariants, and externally enforced access boundaries.
+
+## Falsifiable, Outcome-First Engineering Doctrine and Targeted Constitution Retrieval (#2400)
+
+Strengthens Decapod's embedded engineering Constitution (`assets/constitution.json`, v3.1.0, 241 nodes) across 11 existing doctrine and methodology nodes (`core/ENGINEERING_EXCELLENCE`, `core/METHODOLOGY`, `methodology/TESTING`, `methodology/QA`, `methodology/PRODUCT`, `methodology/ARCHITECTURE`, `methodology/KNOWLEDGE`, `methodology/MEMORY`, `methodology/METRICS`, `methodology/RELEASE_MANAGEMENT`, `methodology/RESEARCH_PRODUCTION`) without expanding kernel authority or adding unconditional ceremony:
+
+- **Risk-first vertical slicing, behavioral contracts, and detector qualification**: Reconciles risk-first falsification, terse-prompt intent preservation (`#2036`, `#2053`), explicit state/transition/precondition/postcondition/invariant/liveness and observable-refusal modeling, compositional seam assurance (`#2147`, `#2380–#2382`), targeted mutation testing with full denominators, epistemic separation of assurance classes (`#2046`, `#880`), reusable evidence-backed lessons (`#2045`, `#2401`), and durable recovery into succinct existing sections.
+- **Authority preservation & targeted retrieval qualification (`tests/constitution_doctrine_2400.rs`)**: Preserves all 14 canonical binding identities and `constitution_admission::validate`, keeps all 10 updated doctrine nodes `binding = "advisory"` with zero synthetic `enforcement`/`claims` fields, preserves the 3 canonical `workspace.ensure` mandates, and qualifies 5 targeted CLI retrieval fixtures (`terse feature`, `state machine`, `UI regression`, `interrupted task`, `cross-module change`) within existing budgets while excluding unrelated corpus noise.
+
+## Optional post-proof assessment and team publication policy
+
+Teams may opt into `[laya] mode = "advisory"` to inspect a current assessment
+with its own disposition and provenance. Runtime unavailability and budget-based
+omission preserve the completed deterministic proof result. Teams opt into `[laya] mode = "required"` with the reviewed model manifest and
+private runtime registration. Current deterministic proof remains mandatory;
+only an affirmative Laya decision may permit an already-authorized PR step.
+Rejection, abstention and missing/stale evidence retain repair/revalidation
+instructions. Assessment never grants merge or release authority.
+
+## Darkmatter repository backend (#2397)
+
+Name the hosted Decapod backend Darkmatter in configuration, onboarding, CLI guidance and documentation. Local workspaces retain the existing default.
+
+## Recover documentation drift after a scheduled PR denial (#2073)
+
+Scheduled documentation checks should measure drift from the accepted revision
+even when an earlier sync branch has diverged. Report a clean result, an
+apply-ready patch needing governed recovery, or a same-repository PR covering
+the exact drift. Preserve the orphan branch and the ordinary PR review path.
+
+## Verify release-manager replacement pushes (#2080)
+
+Constitution Sync needs a complete verification result when the release
+manager replaces a branch. The event's prior release, current release, and
+accepted source history determine which commit range the check can use.
+
+## Cloud sign-in priority in workspace status
+
+A fresh Cloud checkout presents sign-in as the prerequisite to claiming a task or creating a governed worktree.
 
 ## Complete evaluation denominators and timeout preservation through required gates (#2415)
 

@@ -83,6 +83,16 @@ pub trait PrMergeProvider {
         branch: &str,
         head_oid: &str,
     ) -> Result<Option<PrMetadata>, DecapodError>;
+
+    /// Look up an owned standalone checkout by its immutable head when its
+    /// historical local branch name no longer matches the published branch.
+    fn lookup_pr_by_head(
+        &self,
+        _repo_slug: &str,
+        _head_oid: &str,
+    ) -> Result<Option<PrMetadata>, DecapodError> {
+        Ok(None)
+    }
 }
 
 /// Retirement target returned by Propodus `#299` `propodus_workspace_retirement_get_v1`
@@ -153,7 +163,7 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
     fn resolve_custody(
         &self,
         _main_repo: &Path,
-        _workspace_path: &Path,
+        workspace_path: &Path,
         record: Option<&CloudCustodyRecord>,
     ) -> CloudCustodyStatus {
         let Some(rec) = record else {
@@ -172,6 +182,22 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
             };
         }
 
+        let Some(fencing_generation) = rec.fencing_generation.filter(|generation| *generation > 0)
+        else {
+            return CloudCustodyStatus::Unresolved(
+                "cloud_state_unresolved: local custody requires a verified fencing generation"
+                    .into(),
+            );
+        };
+        if rec.project_id != self.project_id
+            || normalize_path_for_compare(&rec.worktree_path)
+                != normalize_path_for_compare(workspace_path)
+        {
+            return CloudCustodyStatus::Unresolved(
+                "cloud_state_unresolved: local custody does not bind this project and checkout"
+                    .into(),
+            );
+        }
         let payload = serde_json::json!({
             "version": 1,
             "action": "list_gc_candidates",
@@ -193,19 +219,32 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
                 ));
             }
         };
+        if resp.get("version").and_then(|value| value.as_u64()) != Some(1)
+            || resp.get("project_id").and_then(|value| value.as_str())
+                != Some(self.project_id.as_str())
+        {
+            return CloudCustodyStatus::Unresolved(
+                "cloud_state_unresolved: Propodus retirement response does not bind this project and protocol".into(),
+            );
+        }
         let Some(items) = resp.get("items").and_then(|v| v.as_array()) else {
             return CloudCustodyStatus::Unresolved(format!(
                 "cloud_state_unresolved: malformed {WORKSPACE_RETIREMENT_READ_OP} response"
             ));
         };
-        let matching = items.iter().find(|item| {
-            item.get("workspace_id").and_then(|v| v.as_str()) == Some(rec.workspace_id.as_str())
+        let mut matching = items.iter().filter(|item| {
+            item.get("version").and_then(|value| value.as_u64()) == Some(1)
+                && item.get("project_id").and_then(|v| v.as_str()) == Some(self.project_id.as_str())
+                && item.get("workspace_id").and_then(|v| v.as_str())
+                    == Some(rec.workspace_id.as_str())
                 && item.get("task_id").and_then(|v| v.as_str()) == Some(rec.task_id.as_str())
                 && item.get("custody_id").and_then(|v| v.as_str()) == Some(rec.custody_id.as_str())
+                && item.get("fencing_generation").and_then(|v| v.as_i64())
+                    == Some(fencing_generation)
         });
-        let Some(row) = matching else {
+        let (Some(row), None) = (matching.next(), matching.next()) else {
             return CloudCustodyStatus::Unresolved(format!(
-                "cloud_state_unresolved: no Propodus retirement record exists for workspace {} custody {}",
+                "cloud_state_unresolved: expected one Propodus retirement record for workspace {} custody {} fence {fencing_generation}",
                 rec.workspace_id, rec.custody_id
             ));
         };
@@ -224,13 +263,14 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
                 custody_id: format!("successor_workstream_active:{}", rec.workspace_id),
             };
         }
-        if state == "reclaimed" {
+        if state == "reclaimed" && eligibility == "reclaimed" && fence_revoked {
             return CloudCustodyStatus::Released;
         }
         if state == "reclaim_eligible" && eligibility == "eligible" && fence_revoked {
             let Some(retirement_id) = row
                 .get("retirement_id")
                 .and_then(|v| v.as_str())
+                .filter(|id| !id.trim().is_empty())
                 .map(str::to_string)
             else {
                 return CloudCustodyStatus::Unresolved(
@@ -238,7 +278,11 @@ impl CloudCustodyResolver for PropodusWorkspaceRetirementResolver<'_> {
                         .to_string(),
                 );
             };
-            let Some(record_version) = row.get("record_version").and_then(|v| v.as_i64()) else {
+            let Some(record_version) = row
+                .get("record_version")
+                .and_then(|v| v.as_i64())
+                .filter(|version| *version > 0)
+            else {
                 return CloudCustodyStatus::Unresolved(
                     "cloud_state_unresolved: record_version missing from Propodus response"
                         .to_string(),
@@ -456,6 +500,119 @@ impl PrMergeProvider for GitHubCliMergeProvider {
             is_draft: false,
             head_oid: head_oid.into(),
             head_repo: Some(head_repo.into()),
+            base_ref: base_branch.clone(),
+            merge_commit_oid: Some(merge_commit.into()),
+            merged_at: Some(merged_at.into()),
+            observation_digest: Some(format!("sha256:{:x}", Sha256::digest(output.stdout))),
+        }))
+    }
+
+    fn lookup_pr_by_head(
+        &self,
+        repo_slug: &str,
+        head_oid: &str,
+    ) -> Result<Option<PrMetadata>, DecapodError> {
+        let unavailable = || {
+            DecapodError::ValidationError(
+                "GitHub CLI could not verify an exact, unambiguous standalone HEAD association"
+                    .into(),
+            )
+        };
+        if self
+            .deadline
+            .is_some_and(|deadline| Instant::now() >= deadline)
+        {
+            return Err(unavailable());
+        }
+        let Some((repository, base_branch)) = self.resolve() else {
+            return Ok(None);
+        };
+        if !repo_slug.eq_ignore_ascii_case(repository)
+            || !matches!(head_oid.len(), 40 | 64)
+            || !head_oid.bytes().all(|byte| byte.is_ascii_hexdigit())
+        {
+            return Ok(None);
+        }
+        let timeout = self
+            .deadline
+            .map(|deadline| deadline.saturating_duration_since(Instant::now()))
+            .unwrap_or(Duration::from_secs(5))
+            .min(Duration::from_secs(5));
+        if timeout.is_zero() {
+            return Err(unavailable());
+        }
+        let output = Command::new("gh")
+            .current_dir(&self.root)
+            .env("GH_PROMPT_DISABLED", "1")
+            .env("GH_PAGER", "cat")
+            .env_remove("GH_FORCE_TTY")
+            .env_remove("GH_DEBUG")
+            .env_remove("DEBUG")
+            .args([
+                "api",
+                "--hostname",
+                "github.com",
+                &format!("repos/{repo_slug}/commits/{head_oid}/pulls?per_page=100"),
+            ])
+            .bounded_output(timeout)
+            .map_err(|_| unavailable())?;
+        if !output.status.success() {
+            return Err(unavailable());
+        }
+        let payload = crate::core::json::unique_value(&output.stdout).map_err(|_| unavailable())?;
+        let candidates = payload.as_array().ok_or_else(unavailable)?;
+        // A full first page does not prove the association set is complete.
+        if candidates.len() >= 100 {
+            return Err(unavailable());
+        }
+        let is_canonical = |repo: &serde_json::Value| {
+            repo["full_name"]
+                .as_str()
+                .is_some_and(|name| name.eq_ignore_ascii_case(repository))
+        };
+        let mut exact = candidates.iter().filter(|pr| {
+            pr["head"]["sha"] == head_oid
+                && pr["base"]["ref"] == base_branch.as_str()
+                && is_canonical(&pr["base"]["repo"])
+                && is_canonical(&pr["head"]["repo"])
+        });
+        let Some(pr) = exact.next() else {
+            return Ok(None);
+        };
+        let number = pr["number"]
+            .as_u64()
+            .filter(|number| *number > 0)
+            .ok_or_else(unavailable)?;
+        let repo_id = pr["base"]["repo"]["id"]
+            .as_u64()
+            .filter(|id| *id > 0)
+            .ok_or_else(unavailable)?;
+        let merge_commit = pr["merge_commit_sha"].as_str().ok_or_else(unavailable)?;
+        let merged_at = pr["merged_at"]
+            .as_str()
+            .filter(|value| !value.is_empty())
+            .ok_or_else(unavailable)?;
+        let url = format!("https://github.com/{repository}/pull/{number}");
+        if exact.next().is_some()
+            || pr["head"]["repo"]["id"].as_u64() != Some(repo_id)
+            || pr["state"] != "closed"
+            || pr["draft"] != false
+            || !pr["html_url"]
+                .as_str()
+                .is_some_and(|value| value.eq_ignore_ascii_case(&url))
+            || !matches!(merge_commit.len(), 40 | 64)
+            || !merge_commit.bytes().all(|byte| byte.is_ascii_hexdigit())
+        {
+            return Err(unavailable());
+        }
+        Ok(Some(PrMetadata {
+            repo: repository.clone(),
+            number,
+            state: "MERGED".into(),
+            merged: true,
+            is_draft: false,
+            head_oid: head_oid.into(),
+            head_repo: Some(repository.clone()),
             base_ref: base_branch.clone(),
             merge_commit_oid: Some(merge_commit.into()),
             merged_at: Some(merged_at.into()),
@@ -1481,10 +1638,14 @@ fn collect_workspaces(
                         })
                         .collect();
                     let cloud_store = if is_cloud {
-                        match options.cloud_custody_store.clone() {
-                            Some(s) => Some(s),
-                            None => CloudCustodyStore::machine().ok(),
-                        }
+                        Some(match options.cloud_custody_store.clone() {
+                            Some(store) => store,
+                            None => CloudCustodyStore::machine().map_err(|error| {
+                                DecapodError::ValidationError(format!(
+                                    "CLOUD_CUSTODY_STORE_UNAVAILABLE: could not resolve the machine custody store: {error}"
+                                ))
+                            })?,
+                        })
                     } else {
                         None
                     };
@@ -1695,12 +1856,23 @@ fn evaluate_checkout_candidate(
 
     // Cloud mode custody safety (fixes Cloud blind spot + Propodus #299 reconciliation!)
     let mut cloud_retirement_target: Option<CloudRetirementReceiptTarget> = None;
-    if is_cloud {
+    if let Some(store) = cloud_store {
         if deadline_expired(deadline) {
             return Ok(CandidateOutcome::BudgetExpired);
         }
-        let custody_record =
-            cloud_store.and_then(|store| store.load(canonical_main, dir_path).ok().flatten());
+        let custody_record = match store.load(canonical_main, dir_path) {
+            Ok(record) => record,
+            Err(error) => {
+                report.skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "cloud_custody_unreadable".into(),
+                    detail: format!(
+                        "repair the local Cloud custody record before retirement: {error}"
+                    ),
+                });
+                return Ok(CandidateOutcome::Completed);
+            }
+        };
         match effective_cloud_resolver.resolve_custody(
             canonical_main,
             dir_path,
@@ -1751,9 +1923,22 @@ fn evaluate_checkout_candidate(
         }
     } else {
         // Local active claim protection (preserved from PR #2072)
+        let recorded_claim = ledger_rec.as_ref().is_some_and(|record| {
+            [
+                record.owner.task_id.as_deref(),
+                record.owner.workstream_id.as_deref(),
+            ]
+            .into_iter()
+            .flatten()
+            .any(|id| {
+                active_refs
+                    .iter()
+                    .any(|task| task.id.eq_ignore_ascii_case(id))
+            })
+        });
         let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, active_refs);
-        if active_claim {
-            let recovery = if !options.dry_run {
+        if recorded_claim || active_claim {
+            let recovery = if active_claim && !options.dry_run {
                 ownership
                     .as_ref()
                     .filter(|owned| owned.producer_lease() && owned.container_expected())
@@ -2704,7 +2889,14 @@ fn evaluate_staleness_and_merge(
                         reason: prune_reason,
                         merge_evidence: Some(Box::new(ev)),
                     },
-                    MergeVerification::NotMerged(_) => StalenessEvaluation::NotStale,
+                    MergeVerification::NotMerged(detail) => {
+                        skipped.push(SkippedWorkspace {
+                            path: persisted_path.to_string(),
+                            reason: "head_not_integrated".into(),
+                            detail,
+                        });
+                        StalenessEvaluation::NotStale
+                    }
                     MergeVerification::Unavailable(reason) => {
                         skipped.push(SkippedWorkspace {
                             path: persisted_path.to_string(),
@@ -2747,7 +2939,14 @@ fn evaluate_staleness_and_merge(
                         reason: prune_reason,
                         merge_evidence: Some(Box::new(ev)),
                     },
-                    MergeVerification::NotMerged(_) => StalenessEvaluation::NotStale,
+                    MergeVerification::NotMerged(detail) => {
+                        skipped.push(SkippedWorkspace {
+                            path: persisted_path.to_string(),
+                            reason: "head_not_integrated".into(),
+                            detail,
+                        });
+                        StalenessEvaluation::NotStale
+                    }
                     MergeVerification::Unavailable(reason) => {
                         skipped.push(SkippedWorkspace {
                             path: persisted_path.to_string(),
@@ -2801,7 +3000,14 @@ fn evaluate_staleness_and_merge(
                     reason: prune_reason,
                     merge_evidence: Some(Box::new(ev)),
                 },
-                MergeVerification::NotMerged(_) => StalenessEvaluation::NotStale,
+                MergeVerification::NotMerged(detail) => {
+                    skipped.push(SkippedWorkspace {
+                        path: persisted_path.to_string(),
+                        reason: "head_not_integrated".into(),
+                        detail,
+                    });
+                    StalenessEvaluation::NotStale
+                }
                 MergeVerification::Unavailable(reason) => {
                     skipped.push(SkippedWorkspace {
                         path: persisted_path.to_string(),
@@ -3051,10 +3257,20 @@ fn verify_merge_checked(
         if deadline_expired(deadline) {
             return MergeCheck::BudgetExpired;
         }
-        let lookup = provider.lookup_pr(&repo_slug, branch, head_oid);
+        let by_branch = provider.lookup_pr(&repo_slug, branch, head_oid);
         if deadline_expired(deadline) {
             return MergeCheck::BudgetExpired;
         }
+        let by_head = !allow_local_only && matches!(&by_branch, Ok(None));
+        let lookup = if by_head {
+            let res = provider.lookup_pr_by_head(&repo_slug, head_oid);
+            if deadline_expired(deadline) {
+                return MergeCheck::BudgetExpired;
+            }
+            res
+        } else {
+            by_branch
+        };
         match lookup {
             Err(error) => {
                 return MergeCheck::of(MergeVerification::Unavailable(format!(
@@ -3141,6 +3357,18 @@ fn verify_merge_checked(
                         pr.number
                     )));
                 }
+                let head_in_merge =
+                    match git_is_ancestor_bounded(main_repo, head_oid, merge_commit, deadline) {
+                        BoundedResult::Ready(value) => value,
+                        BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
+                    };
+                // An association recovered without the original branch also needs exact
+                // ancestry. Patch equivalence alone cannot recover a historical binding.
+                if by_head && !head_in_merge {
+                    return MergeCheck::of(MergeVerification::NotMerged(format!(
+                        "pr_exact_head_ancestry_required: local head {head_oid} is not contained in the associated merge commit {merge_commit}"
+                    )));
+                }
                 // Check the branch changes against the authenticated integration tree.
                 let patch_equiv = match verify_squash_or_merge_patch_equivalence_bounded(
                     main_repo,
@@ -3159,11 +3387,6 @@ fn verify_merge_checked(
                         "patch_equivalence_failed: local head {head_oid} contains changes not represented in merge commit {merge_commit}"
                     )));
                 }
-                let head_in_merge =
-                    match git_is_ancestor_bounded(main_repo, head_oid, merge_commit, deadline) {
-                        BoundedResult::Ready(value) => value,
-                        BoundedResult::BudgetExpired => return MergeCheck::BudgetExpired,
-                    };
                 let strategy = if head_in_merge {
                     MergeStrategy::MergeCommit
                 } else {

@@ -242,15 +242,16 @@ fn test_public_docs_do_not_overclaim_protocol_or_identity_boundaries() {
 fn test_docs_landing_page_links_local_and_cloud_offerings() {
     let index = fs::read_to_string("docs/book/src/index.md").expect("read docs/book/src/index.md");
     assert!(!index.contains("https://decapodlabs.ai/pricing"));
+    assert!(!index.contains("https://decapodlabs.ai/signup"));
+    assert!(!index.contains("https://decapodlabs.ai/admin"));
     assert!(index.contains("reference/cloud-projects.html"));
-    assert!(index.contains("Cloud project docs"));
-    assert!(index.contains("https://decapodlabs.ai/signup"));
-    assert!(index.contains("https://decapodlabs.ai/admin"));
+    assert!(index.contains("Darkmatter project docs"));
+    assert!(index.contains("https://decapodlabs.ai/darkmatter/"));
     assert!(!index.contains("https://decapodlabs.github.io/"));
     assert!(!index.contains("offerings.html"));
     assert!(index.contains("Decapod Local"));
     assert!(index.contains("Free · Offline · No signup"));
-    assert!(index.contains("Decapod Cloud"));
+    assert!(index.contains("Darkmatter"));
     assert!(!index.contains("$50/contributor/repo/mo"));
     assert!(!index.contains("$0 surprise overages"));
     assert!(!index.contains("Coming soon"));
@@ -263,9 +264,10 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     let quickstart = fs::read_to_string("docs/book/src/quickstart.md")
         .expect("read docs/book/src/quickstart.md");
     assert!(!quickstart.contains("https://decapodlabs.ai/pricing"));
+    assert!(!quickstart.contains("https://decapodlabs.ai/signup"));
+    assert!(!quickstart.contains("https://decapodlabs.ai/admin"));
     assert!(!quickstart.contains("$50/contributor/repo/mo"));
-    assert!(quickstart.contains("https://decapodlabs.ai/signup"));
-    assert!(quickstart.contains("https://decapodlabs.ai/admin"));
+    assert!(quickstart.contains("https://decapodlabs.ai/darkmatter/"));
 
     for path in [
         "docs/book/src/introduction.md",
@@ -277,7 +279,19 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
         let content = fs::read_to_string(path).expect("read book page");
         assert!(
             !content.contains("https://decapodlabs.ai/pricing"),
-            "{path} must not link to hidden /pricing route"
+            "{path} must not link to retired /pricing route"
+        );
+        assert!(
+            !content.contains("https://decapodlabs.ai/signup"),
+            "{path} must not link to retired /signup route"
+        );
+        assert!(
+            !content.contains("https://decapodlabs.ai/admin"),
+            "{path} must not link to retired /admin route"
+        );
+        assert!(
+            content.contains("https://decapodlabs.ai/darkmatter/"),
+            "{path} must link to canonical Darkmatter destination"
         );
         assert!(
             !content.contains("$50/contributor/repo/mo"),
@@ -288,7 +302,9 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     let hbs =
         fs::read_to_string("docs/book/theme/index.hbs").expect("read docs/book/theme/index.hbs");
     assert!(!hbs.contains("https://decapodlabs.ai/pricing"));
-    assert!(hbs.contains("https://decapodlabs.ai/admin"));
+    assert!(!hbs.contains("https://decapodlabs.ai/signup"));
+    assert!(!hbs.contains("https://decapodlabs.ai/admin"));
+    assert!(hbs.contains("https://decapodlabs.ai/darkmatter/"));
     assert!(!hbs.contains("https://decapodlabs.github.io/"));
 
     let css =

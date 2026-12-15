@@ -143,7 +143,7 @@ fn auth_diagnostic_schema_is_stable_and_secret_free() {
             "schema_version": "decapod.cloud.auth.v1",
             "status": "unauthorized",
             "message": "the cloud service rejected the machine session",
-            "next_action": "run `decapod init --backend cloud` to renew the machine session"
+            "next_action": "run `decapod init --backend darkmatter` to renew the machine session"
         })
     );
     let rendered = serde_json::to_string(&value).unwrap();
@@ -753,7 +753,7 @@ fn decapod_cloud_diagnostic_headers_are_parsed_bounded_and_redacted() {
         },
     );
     let rendered = err.to_string();
-    assert!(rendered.starts_with("Decapod Cloud service error"));
+    assert!(rendered.starts_with("Darkmatter service error"));
     assert!(rendered.contains("req-403"));
     assert!(!rendered.contains("Propodus"));
 }
@@ -871,14 +871,17 @@ fn cloud_todo_diagnostic_and_failure_kind_propagate_p0_onboarding_states() {
         Outcome::BlockedBeforeSubmit,
         FailureKind::Authorization,
     );
-    diag.enrollment_url = Some("https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod".into());
+    diag.enrollment_url =
+        Some("https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod".into());
 
     let text = diag.to_string();
-    assert!(text.contains("; enroll: https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod"));
+    assert!(
+        text.contains("; enroll: https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod")
+    );
     let json = serde_json::to_value(&diag).expect("diagnostic json");
     assert_eq!(
         json["enrollment_url"],
-        "https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod"
+        "https://decapodlabs.ai/darkmatter/?repo=DecapodLabs%2Fdecapod"
     );
     assert_eq!(json["retryable"], false);
 

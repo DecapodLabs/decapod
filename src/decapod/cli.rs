@@ -433,10 +433,10 @@ pub(crate) struct InitGroupCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local, default) or 'cloud' (Decapod Cloud, account required).
+    /// Storage backend: 'local' (Decapod Local, default) or 'darkmatter' (account required, legacy alias 'cloud').
     ///
     /// Decapod Local stores governed state locally in `.decapod/` with no account required.
-    /// Decapod Cloud records non-secret cloud intent in `.decapod/config.toml`;
+    /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
     pub backend: BackendType,
@@ -629,10 +629,10 @@ pub(crate) struct InitWithCli {
     /// Both providers execute the full required proof suite; omission preserves existing settings.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub validation_buildkite_preflights: Option<bool>,
-    /// Storage backend: 'local' (Decapod Local, default) or 'cloud' (Decapod Cloud, account required).
+    /// Storage backend: 'local' (Decapod Local, default) or 'darkmatter' (account required, legacy alias 'cloud').
     ///
     /// Decapod Local stores governed state locally in `.decapod/` with no account required.
-    /// Decapod Cloud records non-secret cloud intent in `.decapod/config.toml`;
+    /// Darkmatter records non-secret hosted intent in `.decapod/config.toml`;
     /// init starts or resumes managed sign-in through Dactyl and reports readiness only after service confirmation.
     #[clap(long, value_enum, default_value_t = BackendType::Local)]
     pub backend: BackendType,
@@ -904,6 +904,8 @@ fn default_true() -> bool {
 pub enum BackendType {
     #[default]
     Local,
+    #[serde(rename = "darkmatter", alias = "cloud")]
+    #[value(name = "darkmatter", alias = "cloud")]
     Cloud,
 }
 
@@ -1116,13 +1118,13 @@ impl From<CloudRuntimeConfigInput> for CloudRuntimeConfig {
     }
 }
 
-/// Canonical environment variable for the explicit Decapod Cloud service API URL.
+/// Canonical environment variable for the explicit Darkmatter service API URL.
 pub const CLOUD_API_URL_ENV: &str = "DECAPOD_CLOUD_API_URL";
 /// Deprecated legacy alias for `DECAPOD_CLOUD_API_URL`.
 pub const LEGACY_PROPODUS_API_URL_ENV: &str = "DECAPOD_PROPODUS_API_URL";
-/// Canonical environment variable for the explicit Decapod Cloud provider override.
+/// Canonical environment variable for the explicit Darkmatter provider override.
 pub const CLOUD_PROVIDER_ENV: &str = "DECAPOD_CLOUD_PROVIDER";
-/// Canonical environment variable for the explicit Decapod Cloud datastore selector.
+/// Canonical environment variable for the explicit Darkmatter datastore selector.
 pub const CLOUD_DATASTORE_ENV: &str = "DECAPOD_CLOUD_DATASTORE";
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -1207,12 +1209,12 @@ impl CloudRuntimeConfig {
         datastore.validate_available()?;
         if datastore == CloudDatastore::Supabase && self.api_url.trim().is_empty() {
             return Err(crate::core::error::DecapodError::Config(
-                "Decapod Cloud (supabase datastore) requires an explicit authenticated service endpoint via DECAPOD_CLOUD_API_URL; select DECAPOD_CLOUD_DATASTORE=neon only for an explicit Neon endpoint".to_string(),
+                "Darkmatter (supabase datastore) requires an explicit authenticated service endpoint via DECAPOD_CLOUD_API_URL; select DECAPOD_CLOUD_DATASTORE=neon only for an explicit Neon endpoint".to_string(),
             ));
         }
         if datastore == CloudDatastore::Neon && self.api_url.trim().is_empty() {
             return Err(crate::core::error::DecapodError::Config(
-                "Decapod Cloud (neon datastore) requires an explicit service endpoint via DECAPOD_CLOUD_API_URL; the legacy preview default has been retired".to_string(),
+                "Darkmatter (neon datastore) requires an explicit service endpoint via DECAPOD_CLOUD_API_URL; the legacy preview default has been retired".to_string(),
             ));
         }
         #[cfg(feature = "supabase-cloud")]
@@ -1701,7 +1703,7 @@ pub(crate) enum CloudProjectCommand {
         #[clap(long = "org")]
         organization_id: Option<String>,
     },
-    /// Enroll a repository project into Decapod Cloud (`AccountOperation::RepositoryEnroll`).
+    /// Enroll a repository project into Darkmatter (`AccountOperation::RepositoryEnroll`).
     Enroll {
         /// Target repository `<owner>/<repo>` slug (defaults to the current checkout repository).
         #[clap(long, alias = "project-id")]
@@ -1786,7 +1788,7 @@ pub(crate) enum CloudMembersCommand {
         #[clap(long)]
         expected_revision: Option<u64>,
     },
-    /// Update managed project display settings in Cloud Admin (AAL2 MFA gated).
+    /// Update managed project display settings in Darkmatter Admin (AAL2 MFA gated).
     ProjectSettings {
         /// Target cloud organization identifier.
         #[clap(long, alias = "org")]
@@ -3413,8 +3415,8 @@ pub(crate) enum Command {
     #[clap(name = "session", visible_alias = "s")]
     Session(SessionCli),
 
-    /// Optional Decapod Cloud credential and project commands
-    #[clap(name = "cloud")]
+    /// Optional Darkmatter credential and project commands
+    #[clap(name = "cloud", alias = "darkmatter")]
     Cloud(CloudCli),
 
     /// Embedded Constitution Graph queries and lookups
@@ -3911,6 +3913,27 @@ pub(crate) enum ObserveCommand {
         list_available: bool,
         #[clap(long, default_value_t = 32)]
         limit: usize,
+        /// Full immutable commit OID for source-led provenance tracing (#2394)
+        #[clap(long)]
+        source_commit: Option<String>,
+        /// Exact repo-relative file path at --source-commit (#2394)
+        #[clap(long)]
+        source_path: Option<String>,
+        /// Optional expected sha256:<64hex> content digest of --source-commit:--source-path (#2394)
+        #[clap(long)]
+        source_content_sha256: Option<String>,
+        /// Optional 1-based inclusive start line (reported honestly as file-level-only when unsupported)
+        #[clap(long)]
+        source_line_start: Option<usize>,
+        /// Optional 1-based inclusive end line
+        #[clap(long)]
+        source_line_end: Option<usize>,
+        /// Opaque pagination cursor returned by a prior source-provenance query
+        #[clap(long)]
+        cursor: Option<String>,
+        /// Maximum commits scanned along --source-commit history (clamped to 1..=256)
+        #[clap(long, default_value_t = 64)]
+        max_commits_scanned: usize,
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },

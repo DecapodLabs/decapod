@@ -274,7 +274,7 @@ impl CutoverMockGateway {
                         "repo_id": TEST_REPO,
                         "id": TEST_TASK_ID,
                         "hash": TEST_TASK_HASH,
-                        "title": "Cut over repository to Decapod Cloud",
+                        "title": "Cut over repository to Darkmatter",
                         "description": "Governed Local-to-Cloud backend transition",
                         "status": "in_progress",
                         "assignee": TEST_AGENT,

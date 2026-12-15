@@ -3623,3 +3623,186 @@ fn tear_2382_adverse_fail_closed_controls_and_staleness() {
         TearAssuranceDisposition::InconclusiveOrUnsupported
     );
 }
+
+#[test]
+fn tear_2382_composed_seam_fenced_passes_and_buggy_fixture_exposes_seam_failure_with_replay() {
+    use decapod::core::tear_pilot::{
+        ComposedSeamConfig, INV_SEAM_RECEIPT_GENERATION_BOUND, SeamReplayToken,
+        TEAR_COMPOSED_SEAM_SCHEMA, TEAR_SEAM_TOKEN_PREFIX, TearAssuranceDisposition,
+        TearAssuranceMethodKind, TearDeterminismBoundary, TearRunBounds, TearSeamImplementation,
+        replay_composed_seam_token, run_composed_seam_exploration,
+    };
+
+    // 1. Real fenced seam passes standalone Component A, Component B, and composed seam checks
+    //    within declared bounded exploration limits, while refusing universal proof/readiness claims.
+    let mut fenced_cfg = ComposedSeamConfig::canonical(
+        "584888b5c-tear-seam-2382",
+        0x2382_c0a5_e101,
+        TearSeamImplementation::FencedDecapodSeam,
+    );
+    fenced_cfg.bounds = TearRunBounds {
+        max_schedules: 8,
+        max_steps_per_schedule: 10,
+        max_shrink_trials: 32,
+        time_budget_ms: 60_000,
+    };
+    let fenced_res = run_composed_seam_exploration(&fenced_cfg);
+    assert_eq!(fenced_res.schema, TEAR_COMPOSED_SEAM_SCHEMA);
+    assert_eq!(
+        fenced_res.disposition,
+        TearAssuranceDisposition::BoundedExplorationNoCounterexample
+    );
+    assert_eq!(
+        fenced_res.assurance_kind,
+        TearAssuranceMethodKind::BoundedExploration
+    );
+    assert!(!fenced_res.asserts_universal_production_correctness);
+    assert!(!fenced_res.grants_validation_readiness);
+    assert!(fenced_res.component_a_all_passed);
+    assert!(fenced_res.component_b_all_passed);
+    assert!(fenced_res.seam_all_passed);
+    assert!(fenced_res.counterexample.is_none());
+    assert_eq!(fenced_res.schedules_explored, 8);
+    assert!(fenced_res.transitions_executed >= 40);
+    assert!(fenced_res.reached_states >= 3);
+
+    // Verify explicit composed specification metadata & 4-way method taxonomy (#2400 / #2382).
+    let spec = &fenced_res.specification;
+    assert!(!spec.state_domain.is_empty());
+    assert!(!spec.transition_domain.is_empty());
+    assert!(!spec.preconditions.is_empty());
+    assert!(!spec.postconditions.is_empty());
+    assert!(!spec.component_a_invariants.is_empty());
+    assert!(!spec.component_b_invariants.is_empty());
+    assert!(
+        spec.seam_invariants
+            .iter()
+            .any(|s| s.contains(INV_SEAM_RECEIPT_GENERATION_BOUND))
+    );
+    assert!(!spec.liveness_fairness_assumptions.is_empty());
+    assert!(!spec.exercised_implementation_scope.is_empty());
+    assert!(!spec.refusal_semantics.is_empty());
+    assert_eq!(
+        spec.assurance_taxonomy.active_method,
+        TearAssuranceMethodKind::BoundedExploration
+    );
+    assert!(
+        !spec
+            .assurance_taxonomy
+            .exhaustive_finite_model_definition
+            .is_empty()
+    );
+    assert!(
+        !spec
+            .assurance_taxonomy
+            .bounded_exploration_definition
+            .is_empty()
+    );
+    assert!(!spec.assurance_taxonomy.sampled_check_definition.is_empty());
+    assert!(!spec.assurance_taxonomy.theorem_proof_definition.is_empty());
+    assert!(
+        !spec
+            .assurance_taxonomy
+            .asserts_universal_production_correctness
+    );
+    assert!(!spec.assurance_taxonomy.grants_validation_readiness);
+
+    // 2. Deliberately incorrect synthetic seam fixture:
+    //    BOTH Component A (SQLite custody) AND Component B (SQLite request_dedupe) pass every
+    //    standalone check, while the composed seam obligation fails, shrinks to the minimal
+    //    counterexample, and deterministically reproduces on fresh replay.
+    let buggy_cfg = ComposedSeamConfig::canonical(
+        "584888b5c-tear-seam-2382",
+        0x2382_c0a5_e101,
+        TearSeamImplementation::BuggyUnfencedReceiptReplay,
+    );
+    let buggy_res = run_composed_seam_exploration(&buggy_cfg);
+    assert_eq!(
+        buggy_res.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+    assert!(!buggy_res.asserts_universal_production_correctness);
+    assert!(!buggy_res.grants_validation_readiness);
+    assert!(buggy_res.component_a_all_passed);
+    assert!(buggy_res.component_b_all_passed);
+    assert!(!buggy_res.seam_all_passed);
+
+    let cx = buggy_res
+        .counterexample
+        .as_ref()
+        .expect("buggy synthetic seam must emit a minimal counterexample");
+    assert_eq!(cx.violated_invariant_id, INV_SEAM_RECEIPT_GENERATION_BOUND);
+    assert!(
+        cx.component_a_standalone_passed,
+        "Component A standalone check must pass"
+    );
+    assert!(
+        cx.component_b_standalone_passed,
+        "Component B standalone check must pass"
+    );
+    assert!(
+        !cx.seam_obligation_passed,
+        "Composed seam obligation must fail"
+    );
+    assert!(
+        cx.minimized_step_count <= cx.original_step_count,
+        "Minimizer must not grow counterexample"
+    );
+    assert!(
+        cx.minimized_step_count <= 5,
+        "Expected minimal seam counterexample <= 5 steps, got {}",
+        cx.minimized_step_count
+    );
+    assert_ne!(cx.receipt_issued_actor, cx.active_custody_owner);
+    assert!(cx.active_custody_generation > cx.receipt_issued_generation);
+    assert!(cx.replay_token.token.starts_with(TEAR_SEAM_TOKEN_PREFIX));
+    assert!(cx.reproduced_on_fresh_replay);
+
+    // Independent fresh replay from token reproduces the exact seam violation.
+    let replayed = replay_composed_seam_token(&cx.replay_token.token, &buggy_cfg.boundary)
+        .expect("fresh seam replay must succeed");
+    assert_eq!(
+        replayed.disposition,
+        TearAssuranceDisposition::CounterexampleObserved
+    );
+    assert!(replayed.component_a_all_passed);
+    assert!(replayed.component_b_all_passed);
+    assert!(!replayed.seam_all_passed);
+    let replayed_cx = replayed.counterexample.expect("replayed counterexample");
+    assert_eq!(
+        replayed_cx.violated_invariant_id,
+        INV_SEAM_RECEIPT_GENERATION_BOUND
+    );
+    assert!(replayed_cx.component_a_standalone_passed);
+    assert!(replayed_cx.component_b_standalone_passed);
+    assert!(!replayed_cx.seam_obligation_passed);
+
+    // 3. Adverse fail-closed controls: zero bounds, leaky boundary, and tampered token refuse.
+    let mut zero_cfg = fenced_cfg.clone();
+    zero_cfg.bounds.max_schedules = 0;
+    let zero_res = run_composed_seam_exploration(&zero_cfg);
+    assert_eq!(
+        zero_res.disposition,
+        TearAssuranceDisposition::InconclusiveOrUnsupported
+    );
+    assert!(
+        zero_res
+            .rejection_reasons
+            .iter()
+            .any(|r| r.contains("TEAR_SEAM_ZERO_BOUNDS"))
+    );
+
+    let mut leaky_boundary = TearDeterminismBoundary::decapod_local_custody_pilot();
+    leaky_boundary
+        .uncontrolled_external_effects
+        .push("uncontrolled_host_network_socket".to_string());
+    let mut leaky_cfg = fenced_cfg;
+    leaky_cfg.boundary = leaky_boundary.clone();
+    let leaky_res = run_composed_seam_exploration(&leaky_cfg);
+    assert_eq!(
+        leaky_res.disposition,
+        TearAssuranceDisposition::InconclusiveOrUnsupported
+    );
+    assert!(replay_composed_seam_token(&cx.replay_token.token, &leaky_boundary).is_err());
+    assert!(SeamReplayToken::decode("tpbt1_decapod_seam_00.deadbeefdeadbeef").is_err());
+}

@@ -1,5 +1,5 @@
 //! Versioned logical operation & evidence parity matrix for Decapod Local vs
-//! Decapod Cloud (#1895).
+//! Darkmatter (#1895).
 //!
 //! Guardrails enforced by construction:
 //! - Descriptive only: this matrix never grants authorization, never selects or
@@ -10,7 +10,7 @@
 //!   explicitly unsupported in Cloud mode (which fail closed without SQLite
 //!   fallback).
 //! - Read-only and offline-safe: inspection never initializes `.decapod/data/decapod.db`
-//!   and never requires Cloud credentials or network I/O.
+//!   and never requires Darkmatter credentials or network I/O.
 
 use crate::cli::{BackendType, DecapodProjectConfig};
 use crate::core::error::DecapodError;
@@ -360,7 +360,7 @@ pub fn build_parity_matrix() -> CloudParityMatrix {
             support_class: ParitySupportClass::SupportedCloudBoundary,
             local_carrier: "Uses `.decapod/data/decapod.db` locally offline".to_string(),
             cloud_carrier: "Uses Dactyl HTTP transport only; tenant DB placement remains completely opaque to Decapod".to_string(),
-            local_semantics: "Local-first SQLite operates completely offline without Cloud identity or network.".to_string(),
+            local_semantics: "Local-first SQLite operates completely offline without Darkmatter identity or network.".to_string(),
             cloud_semantics: "Cloud mode never creates, opens, or syncs `.decapod/data/decapod.db` across CLI restarts, worktrees, or network cuts, and never observes tenant DB names, URLs, roles, or placement generations.".to_string(),
             shared_invariants: vec![
                 "INV-NO-SILENT-FALLBACK".to_string(),

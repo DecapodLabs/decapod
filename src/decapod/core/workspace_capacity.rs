@@ -193,6 +193,23 @@ pub fn load_committed_workspace_policy(
     Ok(config.workspace)
 }
 
+pub(crate) fn effective_disk_floor(
+    policy: &WorkspaceConfigSection,
+    path: &Path,
+) -> std::io::Result<u64> {
+    if let Some(required) = policy.min_free_bytes {
+        return Ok(required);
+    }
+    fs2::total_space(path)
+        .map(default_host_reserve)
+        .map_err(|error| {
+            std::io::Error::other(format!(
+                "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure total bytes at {}: {error}",
+                path.display()
+            ))
+        })
+}
+
 /// Preserved PR #2161 disk-headroom guard for committed-base `workspace.min_free_bytes`.
 pub fn require_worktree_disk_headroom(
     repo: &Path,
