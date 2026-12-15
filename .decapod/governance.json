@@ -1094,6 +1094,11 @@
         "src/decapod/core/secret_registry.rs",
         "tests/horizon1_wave3_secrets_ext_pqc.rs"
       ]
+    },
+    {
+      "id": "wave3-reconcile-v01931",
+      "summary": "merge: reconcile origin/master (7b806557b89a) managed spec projections and governance journal",
+      "input_digest": "sha256:03bdfcd2ee4c195edb1e82158a00092a5b7e75127690159f8b5168bcbf2b77c9"
     }
   ],
   "intents": {

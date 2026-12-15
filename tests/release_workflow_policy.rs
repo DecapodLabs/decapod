@@ -283,7 +283,14 @@ fn release_jobs_require_native_ownership_before_resolving_secrets() {
             "announce",
         ],
     );
-    assert_native_release_jobs(images, &["release-owner", "publish-decapod-image"]);
+    assert_native_release_jobs(
+        images,
+        &[
+            "release-owner",
+            "build-decapod-image",
+            "merge-decapod-image",
+        ],
+    );
 }
 
 fn assert_native_release_jobs(workflow: &str, expected_jobs: &[&str]) {
@@ -315,9 +322,13 @@ fn assert_native_release_jobs(workflow: &str, expected_jobs: &[&str]) {
     // https://github.com/buildkite/buildkite-gha/blob/v0.102.3/internal/runtime/action_execution.go#L196-L275
     for id in jobs.into_iter().filter(|id| *id != "release-owner") {
         let job = release_job(workflow, id);
+        let depends_on_release_owner = job.lines().any(|line| {
+            line.strip_prefix("    needs: [")
+                .and_then(|rest| rest.strip_suffix(']'))
+                .is_some_and(|list| list.split(',').any(|item| item.trim() == "release-owner"))
+        }) || job.contains("    needs:\n      - release-owner\n");
         assert!(
-            job.contains("    needs: [release-owner]\n")
-                || job.contains("    needs:\n      - release-owner\n"),
+            depends_on_release_owner,
             "{id} must directly depend on the credential-free ownership job"
         );
         let condition = job
