@@ -442,19 +442,12 @@ fn independent_unregistered_client_cli_rpc_parity_and_cold_handoff_2121() {
         &home,
         client_b,
         Some(&pw_b),
-        &[
-            "todo",
-            "list",
-            "--format",
-            "json",
-            "--status",
-            "in_progress",
-        ],
+        &["todo", "list", "--format", "json"],
     );
     assert!(list_b.status.success());
     let list_stdout = String::from_utf8_lossy(&list_b.stdout);
     assert!(
-        list_stdout.contains(&task_id),
-        "cold client B must observe resumed canonical task id {task_id}; got: {list_stdout}"
+        list_stdout.contains(&task_id) && list_stdout.contains(client_b),
+        "cold client B ({client_b}) must observe claimed task {task_id}; got: {list_stdout}"
     );
 }

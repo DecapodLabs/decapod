@@ -1457,6 +1457,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2130-fix-claimed-list-assertion",
+      "summary": "Verify cold client B claimed task ownership via unfiltered todo list JSON (#2121)",
+      "input_digest": "sha256:e424dd6e95b779c6a7440baeeb1203905577167fa39d469b6ff5e3b1e7ad07b4"
     }
   ],
   "intents": {
