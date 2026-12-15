@@ -1447,6 +1447,11 @@
       "id": "cp-2159-spec-reviews-v2",
       "summary": "Re-bind canonical spec reviews after rustfmt fixes (#2159)",
       "input_digest": "sha256:2ce6672a9b62d077e969ef98e3dba1823dbdab9eff93f171ee4cee061a0cdb40"
+    },
+    {
+      "id": "cp-2159-rustfmt-mod-sort",
+      "summary": "Sort pub mod gnu_libc_floor alphabetically in core/mod.rs per rustfmt (#2159)",
+      "input_digest": "sha256:fa3036a4264d792b8f5548478a5fb7ab6b7ab66fdfbcc86b6e60bda4960bae60"
     }
   ],
   "intents": {
