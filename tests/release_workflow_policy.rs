@@ -283,7 +283,14 @@ fn release_jobs_require_native_ownership_before_resolving_secrets() {
             "announce",
         ],
     );
-    assert_native_release_jobs(images, &["release-owner", "publish-decapod-image"]);
+    assert_native_release_jobs(
+        images,
+        &[
+            "release-owner",
+            "build-decapod-image",
+            "merge-decapod-image",
+        ],
+    );
 }
 
 fn assert_native_release_jobs(workflow: &str, expected_jobs: &[&str]) {

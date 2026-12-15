@@ -1092,6 +1092,11 @@
       "id": "step2-w1-readiness-tests",
       "summary": "Update readiness_profile tests for active native release-images.yml and Wave-2 digests",
       "input_digest": "sha256:2b3336e9784bef6fb06f144194e1c29c5a45a633cf000d81edd9c77733aa7d8b"
+    },
+    {
+      "id": "step2-w1-release-policy-test",
+      "summary": "Update release_workflow_policy.rs expected jobs for native split release-images.yml (#2258)",
+      "input_digest": "sha256:52a7ee8992a3c00148769086a46907db841dbc8e5243ddd76fc89628ac416246"
     }
   ],
   "intents": {
