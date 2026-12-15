@@ -1113,6 +1113,14 @@
       "proof_refs": [
         "tests/causal_graph_inquisition_2446_2447.rs"
       ]
+    },
+    {
+      "id": "h1-wave2-refresh-01931",
+      "summary": "Refresh managed .manifest.json and Dockerfile.decapod pin for Decapod 0.193.1",
+      "input_digest": "sha256:7e681d025435f5ab63b6bcacf845293aefa9c0bdecbbc1f02a1c9eb0e64d60f1",
+      "proof_refs": [
+        "tests/causal_graph_inquisition_2446_2447.rs"
+      ]
     }
   ],
   "intents": {
