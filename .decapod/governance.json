@@ -1436,6 +1436,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2035r-align-spec-reviews",
+      "summary": "Align canonical spec review dispositions with material diffs vs origin/master (#2035)",
+      "input_digest": "sha256:94f2c035d137929a1e28c27eb58ea947ecddecd3841a64463b5d6d520a1f86ec"
     }
   ],
   "intents": {
@@ -1522,9 +1527,9 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound ARCHITECTURE.md against 584888b5c for #2035-reserve.",
+          "reason": "No material prose update to ARCHITECTURE.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "8186a87653e52c889b771b8945e6d5e124aed21021654df2308bcbe281c2f9a7",
           "reviewed_diff_fingerprint": "f2d58c08d5b43d100745e838dab9b0fd26250a7c23e78c7504eae7d9c73ceb6e",
           "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
@@ -1532,7 +1537,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound INTERFACES.md against 584888b5c for #2035-reserve.",
+          "reason": "No material prose update to INTERFACES.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "8186a87653e52c889b771b8945e6d5e124aed21021654df2308bcbe281c2f9a7",
           "reviewed_diff_fingerprint": "f2d58c08d5b43d100745e838dab9b0fd26250a7c23e78c7504eae7d9c73ceb6e",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
@@ -1540,7 +1545,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound OPERATIONS.md against 584888b5c for #2035-reserve.",
+          "reason": "Material prose update in OPERATIONS.md for #2035 managed Rust worker disk volume reserve.",
           "reviewed_code_fingerprint": "8186a87653e52c889b771b8945e6d5e124aed21021654df2308bcbe281c2f9a7",
           "reviewed_diff_fingerprint": "f2d58c08d5b43d100745e838dab9b0fd26250a7c23e78c7504eae7d9c73ceb6e",
           "spec_material_hash": "f2cf502fa733db3afe797939fca3bf1f613ea3d2b96a87a6c0aa9d72f0850a7f"
@@ -1548,7 +1553,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound SECURITY.md against 584888b5c for #2035-reserve.",
+          "reason": "No material prose update to SECURITY.md; only managed projection fingerprint refreshed.",
           "reviewed_code_fingerprint": "8186a87653e52c889b771b8945e6d5e124aed21021654df2308bcbe281c2f9a7",
           "reviewed_diff_fingerprint": "f2d58c08d5b43d100745e838dab9b0fd26250a7c23e78c7504eae7d9c73ceb6e",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
@@ -1562,7 +1567,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797270478Z"
+      "updated_at": "1797306387Z"
     },
     "trajectory": {
       "active_boundaries": [
