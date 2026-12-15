@@ -1,3 +1,11 @@
+## Bounded MCP tool schemas (#2033)
+
+`mcp serve --tool-list-bytes` caps successful `tools/list` JSON-RPC payloads.
+Hosts can opt into exact-name retrieval using
+`_meta["decapodlabs.ai/toolNames"]`. Filtered results report the versioned
+registry digest. Empty, repeated, or unknown names and stale cursors produce
+`-32602`. Tool execution still checks session and custody separately.
+
 ## Admitted Observation Publication CLI, RPC, Configuration, and Recovery Contracts (#2405)
 
 - **CLI surface (`src/decapod/cli.rs::CloudCommand::Projection`, `CloudProjectionCommand`, `src/decapod/lib.rs::run_cloud_projection_command`)**:
@@ -3387,8 +3395,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2f8a7ba4300f3f64b26f7b0fcdd72db1dd3a4e3fde1d2129eaa19d2146b257e3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (317 files), `tests/` (324 files)
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
