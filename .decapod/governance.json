@@ -1099,6 +1099,17 @@
       "id": "wave3-reconcile-v01931",
       "summary": "merge: reconcile origin/master (7b806557b89a) managed spec projections and governance journal",
       "input_digest": "sha256:03bdfcd2ee4c195edb1e82158a00092a5b7e75127690159f8b5168bcbf2b77c9"
+    },
+    {
+      "id": "wave3-spec-reviews-v01931",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master v0.193.1",
+      "input_digest": "sha256:e3850bcdead795e2cecfb28d68e6a76499a4729c7abf35d858d438b34a28e75e",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1147,33 +1158,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented architecture and module boundaries for secret_registry, infra_taxonomy, extension_sdk, crypto_agility, and compliance_pack.",
-          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
-          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
+          "reason": "Re-verified architecture spec after reconciling origin/master v0.193.1; Wave 3 modules secret_registry, infra_taxonomy, extension_sdk, crypto_agility, compliance_pack intact.",
+          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
+          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
           "spec_material_hash": "207f64eac146b351f36021b8671000eb0e3b5d39f93d90374b67b697a4f05eac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented new CLI commands (secret, ext, crypto, compliance), 7 read-only RPC ops, additive ActionClass/ConfinementDenialCode/envelope fields, and test suite.",
-          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
-          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
+          "reason": "Re-verified interfaces spec after reconciling origin/master v0.193.1; Wave 3 CLI/RPC/schema contracts intact.",
+          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
+          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
           "spec_material_hash": "01088f54f7895ab05833891b7578f71f3ca6f71dcd18ba3a62fb60335867f4c6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No runtime daemon, deployment topology, or storage migration operations changed; new commands are read-only and offline.",
-          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
-          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
-          "spec_material_hash": "6203f7666ee4fd7d10ba758696e3d75acfdba314a48684273b9f00761ade04fd"
+          "reason": "Re-verified operations spec after reconciling origin/master v0.193.1; Wave 3 adds strictly read-only/offline surfaces without changing operations.",
+          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
+          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
+          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented INV-ZERO-PLAINTEXT-SECRETS, confined OCI tmpfs 0400 leases, canary redaction, grants_readiness=false, default-deny SSRF egress, Enforced delivery gates, PQC honesty, and offline Merkle tamper checks.",
-          "reviewed_code_fingerprint": "19f8a54b123507eff1b692c0f288d6b58fad7771748e050bcd0f12a99687c4d5",
-          "reviewed_diff_fingerprint": "365407bf80c9f29832822f81695220cbe3e3c55a16fe130fc875b474f18311a4",
+          "reason": "Re-verified security spec after reconciling origin/master v0.193.1; INV-ZERO-PLAINTEXT-SECRETS, extension confinement, and PQC compliance invariants intact.",
+          "reviewed_code_fingerprint": "221a187ddb2ac0d3e94ec29845743f6390f6806fd2644b45a24580a65b027b0b",
+          "reviewed_diff_fingerprint": "46fca2bb133dbd626278bcbf427c32a4a5374320e3a2be4dd18eb58872c5f493",
           "spec_material_hash": "90b2905392ff3893a9abeec9927dc9fe72814f6909c8c762da6141fe4d64eb2b"
         }
       ],
@@ -1185,7 +1196,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797378436Z"
+      "updated_at": "1797378573Z"
     },
     "trajectory": {
       "active_boundaries": [
