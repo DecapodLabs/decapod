@@ -1,3 +1,9 @@
+## Bound MCP schema discovery (#2033)
+
+A host may request only the known tool schemas relevant to its current task.
+Ordinary callers still receive the full registry, with a byte limit on each
+response page. Discovery never changes whether the caller may invoke a tool.
+
 ## Verify release-manager replacement pushes (#2080)
 
 Constitution Sync needs a complete verification result when the release
@@ -1812,8 +1818,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6fcdd54eccf14139094cfe9525b1c3dc96631fa9751c031d004b6d209ed19768`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

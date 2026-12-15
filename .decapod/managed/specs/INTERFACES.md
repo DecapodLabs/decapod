@@ -1,3 +1,11 @@
+## Bounded MCP tool schemas (#2033)
+
+`mcp serve --tool-list-bytes` caps successful `tools/list` JSON-RPC payloads.
+Hosts can opt into exact-name retrieval using
+`_meta["decapodlabs.ai/toolNames"]`. Filtered results report the versioned
+registry digest. Empty, repeated, or unknown names and stale cursors produce
+`-32602`. Tool execution still checks session and custody separately.
+
 ## Constitution Sync release-replacement workflow (#2080)
 
 The reviewed Constitution Sync replacement workflow captures the exact prior
@@ -3394,8 +3402,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6fcdd54eccf14139094cfe9525b1c3dc96631fa9751c031d004b6d209ed19768`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
