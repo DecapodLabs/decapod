@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
+    "accepted_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -118,6 +118,11 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-merge-train-28prs": {
+        "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
+        "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1041,201 +1046,131 @@
     }
   },
   "change": {
-    "id": "change_01M9WPFPNSSAGS9D24PAGMQ8WW",
-    "base_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
+    "id": "change_01M9XGE5XAH36KJWBSSAFZ6SCT",
+    "base_commit": "30a1cf26bc5d944b00c8f7f58f222da8a753540b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-merge-train-28prs": {
-      "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
-      "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
+    "claim-step2-wave1-workflows": {
+      "statement": "Step-2 Wave 1 activates the 4 v0.193.0-admitted workflows/actions (#2073, #2080, #2241, #2258), aligns policy tests and reviewed_sources_digest, and admits the 3 Wave-2 digests (#2159, #2314, #2064/#2071) while passing full decapod validate under v0.193.0.",
+      "falsifier": "Any CONTROLLER_CONTRACT_UNSUPPORTED, policy test failure, or failed check in decapod validate.",
       "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "train-init",
-      "summary": "Initialize consolidated merge-train governance journal for PRs #2409-#2442",
-      "input_digest": "sha256:2e29e3100f6cea371f4871f4ba952d489d5f57addaf9d718cb1b5a25f0504b2b"
+      "id": "step2-w1-init",
+      "summary": "Initialize Step-2 Wave 1 governance journal and claim",
+      "input_digest": "sha256:5ab31402051cde4278d2df372e791fcf71ee4503d3a86851183da577643869c4"
     },
     {
-      "id": "merge-pr-2409",
-      "summary": "Consolidate PR #2409 (#2400 falsifiable doctrine)",
-      "input_digest": "sha256:cdf78996e58b17e2fac3bcdff3954fc5807d29b111d0b025f2235370890c88a3"
+      "id": "step2-w1-2073",
+      "summary": "Activate reviewed docs_autosync.yml recovery workflow (#2073)",
+      "input_digest": "sha256:dad7f1c1efdb0c4704997e2b5e1b416b9974653385728343ed96b81c09b6e4a8"
     },
     {
-      "id": "merge-pr-2410",
-      "summary": "Consolidate PR #2410 (#2046 calibrated advisory assessment)",
-      "input_digest": "sha256:cd24bdbf8b517c4114769e66c722fd19b22cf03cfd1fb4dacac4eb11e8813dea"
+      "id": "step2-w1-2080",
+      "summary": "Activate reviewed constitution-sync.yml release-replacement push parent check (#2080)",
+      "input_digest": "sha256:2eb9b84fbdacbaedd155d2e32aa31e3ff10c275b2806287638dde6d0c97cbb1e"
     },
     {
-      "id": "merge-pr-2417",
-      "summary": "Consolidate PR #2417 (#2045 correction conventions)",
-      "input_digest": "sha256:6ae69222ef60f700e6922612da0b235b4baa700669804c51b96cc53120fa5aab"
+      "id": "step2-w1-2241",
+      "summary": "Activate reviewed Rustup transient download recovery in source-ci-profile/action.yml (#2241)",
+      "input_digest": "sha256:6cf3ea511ad7a92beb8685372aebe02df5a9be951c1d7b77aaa012060dddb4a6"
     },
     {
-      "id": "merge-pr-2419",
-      "summary": "Consolidate PR #2419 (#2136/#1400 validate cloud check)",
-      "input_digest": "sha256:efd97de893f09c327f720035d11fbc0218c9c85b37dac07a9dd27947ae0de5e9"
+      "id": "step2-w1-2258",
+      "summary": "Activate reviewed native amd64/arm64 release-images.yml workflow (#2258)",
+      "input_digest": "sha256:80a17e7a5817fd8258b741b68921851630d9b8b6ca5b78cbf58a557fcbb73d5d"
     },
     {
-      "id": "merge-pr-2420",
-      "summary": "Consolidate PR #2420 (#2401 reusable lessons)",
-      "input_digest": "sha256:e518ebeda3ccfc5b9b0d44f04ebe3b067497bdf21896447dc6b68b1c20b0a096"
+      "id": "step2-w1-readiness-profile",
+      "summary": "Admit Wave-2 reviewed digests (#2159 fixed release.yml, #2314+#2241 carrier, #2064/#2071 current ci.yml)",
+      "input_digest": "sha256:43a4253835c85db78d44914b77866205d6fa93d8239d4cf939223b3ccb5e6a8d"
     },
     {
-      "id": "merge-pr-2422",
-      "summary": "Consolidate PR #2422 (#2054 autonomous progress blockers)",
-      "input_digest": "sha256:386d8ea73f6fa1543d9f2f4c6c63c363604ff720f0ff255dbde7004cbb0e2129"
+      "id": "step2-w1-readiness-tests",
+      "summary": "Update readiness_profile tests for active native release-images.yml and Wave-2 digests",
+      "input_digest": "sha256:2b3336e9784bef6fb06f144194e1c29c5a45a633cf000d81edd9c77733aa7d8b"
     },
     {
-      "id": "merge-pr-2424",
-      "summary": "Consolidate PR #2424 (#2382 tear composed seam)",
-      "input_digest": "sha256:a91fc3fc695c0e60b6f20f2cc1d53627cffcffcd98e114adc7f23751cab83433"
+      "id": "step2-w1-release-policy-test",
+      "summary": "Update release_workflow_policy.rs expected jobs for native split release-images.yml (#2258)",
+      "input_digest": "sha256:52a7ee8992a3c00148769086a46907db841dbc8e5243ddd76fc89628ac416246"
     },
     {
-      "id": "merge-pr-2425",
-      "summary": "Consolidate PR #2425 (#2040 bounded micrographs)",
-      "input_digest": "sha256:c31a192086e431f220a1449f14efe4f12b49690c835ba77d7de761a2834870d3"
+      "id": "step2-w1-source-ci-policy-test",
+      "summary": "Update source_ci_profile_policy.rs for build-decapod-image and merge-decapod-image (#2258)",
+      "input_digest": "sha256:2a6c221f6b5dd6da8ad778cfec134d89084544d44610f67925f033915796e611"
     },
     {
-      "id": "merge-pr-2427",
-      "summary": "Consolidate PR #2427 (#2053 material decision accounting)",
-      "input_digest": "sha256:f1ff65899944a885a74b92c222636e6f365fba4585e94c0882785ce82f18d1b8"
+      "id": "step2-w1-bazel-cache-test",
+      "summary": "Align bazel_repository_cache_test.py with Rustup retry step in source-ci-profile/action.yml (#2241)",
+      "input_digest": "sha256:75093c799041612ce1d51ab98fc51c24a23aad18aabf7818ed44ce7de48f98ac"
     },
     {
-      "id": "merge-pr-2429",
-      "summary": "Consolidate PR #2429 (#2394 source provenance)",
-      "input_digest": "sha256:b755626441a4cce5a285e4b9636b4cc931f5940d1cceef80e21e4f7aefcdf338"
+      "id": "step2-w1-ops-spec",
+      "summary": "Document Step-2 Wave 1 workflow activations (#2073, #2080, #2241, #2258) and Wave-2 admissions in OPERATIONS.md",
+      "input_digest": "sha256:166272f5257fa9656c99968f124ba58f4e515b2a88d1040687252417d4bc3fcf"
     },
     {
-      "id": "merge-pr-2435",
-      "summary": "Consolidate PR #2435 (#2130/#2121 daemonless interop)",
-      "input_digest": "sha256:c82d79430a24215ccab11957e469802300d597e08dbc28c5f8b0cddc0b66080c"
+      "id": "step2-w1-config-digest",
+      "summary": "Update reviewed_sources_digest in .decapod/config.toml for Step-2 Wave 1 activations",
+      "input_digest": "sha256:611f71637bb63ff99a6eb0c7b0f16bf155413dfbd691c8d7e89b902316818158"
     },
     {
-      "id": "merge-pr-2436",
-      "summary": "Consolidate PR #2436 (#1367 cold continuation)",
-      "input_digest": "sha256:40820052ccf7874f723af12ac4811e997ce2731d96161effb19f50bcc6a54bbc"
+      "id": "step2-w1-specs-refresh",
+      "summary": "Refresh managed projections and Dockerfile pin for decapod v0.193.0",
+      "input_digest": "sha256:14489ca87835ee2a7ff6bcd50382d0e827e1e60c47f3272bf4e2c03689b3b1e0"
     },
     {
-      "id": "merge-pr-2437",
-      "summary": "Consolidate PR #2437 (#2144 host lifecycle discovery)",
-      "input_digest": "sha256:f106242c4c8ef977b4a226cc75977cb17fbe0b2331ac7754f62b4d2b271263f6"
+      "id": "step2-w1-spec-reviews",
+      "summary": "Bind canonical spec reviews for Step-2 Wave 1",
+      "input_digest": "sha256:43423d543286a3d9718c1942a553012dd87f0c9ee6cc85f53652900b1e3b4c43"
     },
     {
-      "id": "merge-pr-2438",
-      "summary": "Consolidate PR #2438 (#2214 embedding guidance)",
-      "input_digest": "sha256:faa30163e193d63b46ea92539496df3792d16efdc380a0500394cff1be05b184"
+      "id": "step2-w1-spec-reviews-0193",
+      "summary": "Re-bind canonical spec reviews after v0.193.0 Dockerfile pin refresh",
+      "input_digest": "sha256:f6a90a7314db6753a5d51d98f9c4f93aeda5e10945b1c4e27efb78df8727c95b"
     },
     {
-      "id": "merge-pr-2441",
-      "summary": "Consolidate PR #2441 (#2035 worker disk volume reserve)",
-      "input_digest": "sha256:c9b3fb2ac5150121f787e01824a691c043c3f0009e2ef3380256a6f929ab1fcd"
+      "id": "step2-w1-dockerfile-0193",
+      "summary": "Update .decapod/managed/Dockerfile.decapod pin to Decapod v0.193.0",
+      "input_digest": "sha256:d9592ffabfd26bbb12d19b8d9a788060930ca53e0e344779c38f2cc84de4cb2c"
     },
     {
-      "id": "merge-pr-2411",
-      "summary": "Consolidate PR #2411 (#2397 canonical darkmatter selector)",
-      "input_digest": "sha256:fb3404bc205b81ef65f42a02c24b7b4ba8524057b715a036d86c925b0bc882af"
+      "id": "fix-wave2-baseline-test",
+      "summary": "Seed separate-consumer ci.yml baseline in wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound",
+      "input_digest": "sha256:251e09d41f8e50021b1dd085d8152bc8f17607d03efed34dba708d8e6dbf7f9e"
     },
     {
-      "id": "merge-pr-2428",
-      "summary": "Consolidate PR #2428 (#2393 canonical darkmatter URLs merged cleanly with #2397 darkmatter selector)",
-      "input_digest": "sha256:59a86205c1d3f249697dc1f4d556b2ceb28e0ee2fcecbdf6de61ba71dea7b131"
+      "id": "fix-created-branch-policy-test",
+      "summary": "Align NO_CHANGE env assertion with activated #2080 constitution-sync.yml replacement fallback",
+      "input_digest": "sha256:b1e10f0c60399d5db38e9149d8ba469caee9cacdf73d3e6869d9c84846a753bb"
     },
     {
-      "id": "merge-pr-2430",
-      "summary": "Consolidate PR #2430 (#2034 exact-head workspace GC)",
-      "input_digest": "sha256:567afaa903c81042d312c683267b78ddac1acb45d80bd3b6a025594e2c9e2175"
+      "id": "fix-release-workflow-needs-test",
+      "summary": "Recognize multi-item needs list containing release-owner in release_workflow_policy test for #2258 merge-decapod-image",
+      "input_digest": "sha256:d9bda9e2725222cb6a729710ae680919b5f503611229300a8fabb79f625178ce"
     },
     {
-      "id": "merge-pr-2439",
-      "summary": "Consolidate PR #2439 (#1989 cloud sign-in priority with Darkmatter copy)",
-      "input_digest": "sha256:9061ecec2c408e47ac0fedae27b01d5ff8b370cd122fb899b4de17752764bc87"
+      "id": "fix-source-ci-profile-compile-step-extract",
+      "summary": "Anchor source_profile_compile_recipe on Compile shared source-CI profile step after #2241 added pinned Rust toolchain install step",
+      "input_digest": "sha256:690e9a4451bc05a9dc1e1068d28b10d5152a97d7532438126ccbaa2aca3878c2"
     },
     {
-      "id": "merge-pr-2440",
-      "summary": "Consolidate PR #2440 (#2168 hosted workspace retirement fence)",
-      "input_digest": "sha256:84fda73e32d0ea4927429e10c78820ba958ff68019b78e2ed86ef5e623f8dfdf"
+      "id": "refresh-specs-after-test-fixes",
+      "summary": "Refresh generated spec projections and manifest after test fixes",
+      "input_digest": "sha256:e008c90fc63670452a232a6198ec0f8e9c2829ab05c5402e329c64f3edb4a6c3"
     },
     {
-      "id": "merge-pr-2442",
-      "summary": "Consolidate PR #2442 (#2035 coordinated workspace admission lease)",
-      "input_digest": "sha256:174b1c96975b7df362195ff4b735ea7d15b2831a557757a89160f677e2016553"
-    },
-    {
-      "id": "merge-pr-2413",
-      "summary": "Consolidate PR #2413 (#2073 Step-1 docs_autosync controller admission)",
-      "input_digest": "sha256:9e727ab58405d56f4a2c2f886e5a9cad2ef740c2f5e57c936288f1e19b0d18fa"
-    },
-    {
-      "id": "merge-pr-2414",
-      "summary": "Consolidate PR #2414 (#2241 Step-1 rustup controller admission)",
-      "input_digest": "sha256:822618ebe86d9d8f99351ec654ff6df38cd7d7ff60cce4dde7129282194e3858"
-    },
-    {
-      "id": "merge-pr-2416",
-      "summary": "Consolidate PR #2416 (#2080 Step-1 constitution-sync controller admission)",
-      "input_digest": "sha256:830ada446c301725f5a568df63b9638c58c7a6769195335ce9f1fd5b4b2a66d1"
-    },
-    {
-      "id": "merge-pr-2431",
-      "summary": "Consolidate PR #2431 (#2314 Step-1 Bash 3.2 source-ci-profile controller admission)",
-      "input_digest": "sha256:8e90a81df39da015caaccc46e5e8262c3aa556e7db8df88fa87a2a67d1726e61"
-    },
-    {
-      "id": "merge-pr-2432",
-      "summary": "Consolidate PR #2432 (#2064/#2071 Step-1 attempt-scoped CI controller admission)",
-      "input_digest": "sha256:09589218f405e00d9f3410becfe9eaabb4619ffa73fb0133c07929c4af67535d"
-    },
-    {
-      "id": "merge-pr-2433",
-      "summary": "Consolidate PR #2433 (#2258 Step-1 native amd64/arm64 release-images controller admission)",
-      "input_digest": "sha256:7e3cb8ba892a4c5e9ca7599e6c7365e1ecc7cb0005bd2b5d0f35099269e33ae0"
-    },
-    {
-      "id": "merge-pr-2434",
-      "summary": "Consolidate PR #2434 (#2159 GNU Linux GLIBC_2.36 floor and Step-1 release controller admission)",
-      "input_digest": "sha256:b9498b84153e345c3649ba034b045365553988d151eefb0fc108de3d8c9a3f32"
-    },
-    {
-      "id": "train-specs-consolidate",
-      "summary": "Consolidate authored living-spec prose from all 28 PRs outside generated boundaries",
-      "input_digest": "sha256:6bb5c9567ac9bf46f3969678b05c55e3eaa464f19a276d20594d5a6d9c946767"
-    },
-    {
-      "id": "train-specs-refresh",
-      "summary": "Refresh managed living-spec projections for consolidated 28-PR merge train",
-      "input_digest": "sha256:e57fc1ab420ebc395412bb485116aec4cd5d5a10bdf7b1a099b7b2375e57c6a0"
-    },
-    {
-      "id": "train-spec-reviews",
-      "summary": "Bind canonical spec reviews for consolidated 28-PR merge train",
-      "input_digest": "sha256:a02e67f86c46042288bd16ea0602e8cd2d490ccc66adc0f1d48a6ce3db2a4d4a"
-    },
-    {
-      "id": "train-docs-build-config-schema",
-      "summary": "Sync docs/agent/config-schema.md via source-built decapod docs build for consolidated 28-PR train",
-      "input_digest": "sha256:a6ac2daff850f974c2c6079d8a0dfafa371cd5469fbca9f80751d4d38dfe2806"
-    },
-    {
-      "id": "train-darkmatter-review-wrap",
-      "summary": "Remove redundant Darkmatter phrasing in setup_review_rows so 80/88-col PTY preserves unbroken line",
-      "input_digest": "sha256:a4ecec74dd9cc5ff25d232db425b4b434ab72fcbd7ef58e8c631dc22cb642c9c"
-    },
-    {
-      "id": "train-specs-refresh-2",
-      "summary": "Refresh managed living-spec projections after docs/onboarding sync",
-      "input_digest": "sha256:055366d14ff3d95c1d85aad263eabbe13b4e7ce97b920b52eb97c15f745a0a9b"
-    },
-    {
-      "id": "train-spec-reviews-2",
-      "summary": "Re-bind canonical spec reviews after docs and onboarding sync",
-      "input_digest": "sha256:0104d167e9ce8ce0e82c4586385f99337e349149b892b82a2ecee96f19496e97"
+      "id": "rebind-spec-reviews-final",
+      "summary": "Re-bind all 4 canonical spec reviews to final Step-2 Wave 1 diff fingerprint",
+      "input_digest": "sha256:2a8b14dc51b8c07bb64d8a35d991c76079df51fbff7a9c43259cae21adb23172"
     }
   ],
   "intents": {
-    "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW": {
+    "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1245,14 +1180,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+      "id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
-      "refined_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "raw_intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "refined_intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1265,7 +1200,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1273,66 +1208,66 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
+          "reason": "No authored semantic prose change in ARCHITECTURE.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
           "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
+          "reason": "No authored semantic prose change in INTERFACES.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
           "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Material authored living-spec prose consolidated across PRs #2409-#2442 and refreshed on origin/master (a6bb6d397).",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
-          "spec_material_hash": "6203f7666ee4fd7d10ba758696e3d75acfdba314a48684273b9f00761ade04fd"
+          "reason": "Authored operational documentation updated for Step-2 Wave 1 activations (#2073, #2080, #2241, #2258) and Wave-2 admissions (#2159, #2314, #2064, #2071).",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
+          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No authored semantic prose change in SECURITY.md relative to origin/master (a6bb6d397); only generated metadata refreshed.",
-          "reviewed_code_fingerprint": "390d1c683505395a6fd8f9a0628e0c0602682c0026daf5e9aace1cf0cff33d42",
-          "reviewed_diff_fingerprint": "3d8050e16176b0d32af25a2860161401fdc7f5314e3cbeb6de3693fe04189253",
+          "reason": "No authored semantic prose change in SECURITY.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "814e163bd0bdec8f5758388f73d7f27515250c168fde44d74a18062a6a9fe451",
+          "reviewed_diff_fingerprint": "723e790203f579ba46963d0edb6b1b3c61fef428063839b736f42c884b1e1295",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
       "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "title": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
       "todo_ids": [
-        "code_01m9wp98tk1fbqkj"
+        "cicd_01m9xg5st94gzz9x"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797335145Z"
+      "updated_at": "1797363492Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cd4154857315bcf01ddff170c8030cb0a1c0d32f42bc47c33bf1486de4f4948d",
+      "artifact_hash": "sha256:e825478f1a9d8139eebe9990463d99b4c87496434051691f3ada8c0ff6a59959",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+            "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+            "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
             "kind": "refined",
             "sequence": 3
           }
@@ -1346,7 +1281,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+      "intent_id": "intent:change_01M9XGE5XAH36KJWBSSAFZ6SCT",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1354,10 +1289,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9WPFPSYPWJV925VGBH85Q60",
+      "run_id": "branch_01M9XGE61HD9P5CWAA39V07C0E",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9wp98tk1fbqkj",
+      "task_id": "cicd_01m9xg5st94gzz9x",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

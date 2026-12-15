@@ -22,7 +22,7 @@ class RepositoryCacheTest(unittest.TestCase):
     def test_carrier_restores_only_archive_bytes_and_saves_only_accepted_master(self):
         action = (ROOT / ".github/actions/source-ci-profile/action.yml").read_text()
         restore, save = action.split("    - name: Persist accepted Bazel SHA-256 archives\n")
-        save = save.split("    - uses: dtolnay/rust-toolchain", 1)[0]
+        save = save.split("    - name: Install the pinned source-CI Rust toolchain", 1)[0]
         self.assertIn("uses: actions/cache/restore@" + CACHE_PIN, restore)
         self.assertIn("uses: actions/cache@" + CACHE_PIN, save)
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/master'", save)
