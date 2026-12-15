@@ -725,7 +725,16 @@ pub(crate) fn required_source_catalog_for_provider(
             && *path == ".github/actions/source-ci-profile/action.yml"
             && actual
                 == Some("sha256:8f42f7cdafc4c31ee56215273e1cdd82db5cf9bc711994553873d6b498ebfa87");
-        if actual != Some(bytes_digest(compiled).as_str()) && !reviewed_shared_rustup {
+        // Release the controller before activating the reviewed stock macOS Bash 3.2
+        // carrier rejection-path fix (#2314, reviewed revision d78561dde).
+        let reviewed_bash32_carrier = provider == Provider::GithubActions
+            && *path == ".github/actions/source-ci-profile/action.yml"
+            && actual
+                == Some("sha256:d74a1f059af3e76cd69ab98b1aa45e00edec45162811df63c663797d2ab57c5b");
+        if actual != Some(bytes_digest(compiled).as_str())
+            && !reviewed_shared_rustup
+            && !reviewed_bash32_carrier
+        {
             return Err(PlanningFailure::ControllerContractUnsupported(
                 (*path).into(),
             ));
