@@ -86,7 +86,7 @@ pub(crate) fn configuration_from_bytes(bytes: &[u8]) -> io::Result<Configuration
         .map(|v| v.try_into().map_err(io::Error::other))
         .transpose()?
         .unwrap_or_default();
-    if config.mode == Mode::Required
+    if config.mode != Mode::Disabled
         && config.model_manifest_digest
             != laya_assets::manifest_digest(&laya_assets::baseline()).map_err(io::Error::other)?
     {
@@ -171,7 +171,11 @@ impl Receipt {
         shared::permits_decision(true, self.mode, self.decision)
     }
     pub fn stale(&mut self) {
-        self.decision = Decision::Abstain;
+        self.decision = if self.mode == Mode::Advisory {
+            Decision::Stale
+        } else {
+            Decision::Abstain
+        };
         self.reason = "state_or_model_changed_during_inference".into();
     }
 }
@@ -265,6 +269,18 @@ pub(crate) fn assess(
         receipt.decision = Decision::Disabled;
         receipt.reason = "disabled".into();
         return Ok(receipt);
+    }
+    if config.mode == Mode::Advisory {
+        if timeout.is_zero() {
+            receipt.decision = Decision::NotRun;
+            receipt.reason = "advisory_budget_reserved_for_proof".into();
+            return Ok(receipt);
+        }
+        if !matches!(selected.captured_installation, Ok(Some(_))) {
+            receipt.decision = Decision::Unavailable;
+            receipt.reason = "advisory_runtime_unavailable".into();
+            return Ok(receipt);
+        }
     }
     let deadline = Instant::now() + timeout.min(Duration::from_secs(120));
     let evaluated = (|| -> io::Result<()> {

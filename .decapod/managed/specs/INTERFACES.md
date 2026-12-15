@@ -2856,8 +2856,11 @@ never sent through cloud RPC.
 ## Laya-only optional setup and initialization
 
 `setup laya` supports cache-directory, runtime, CPU companion, offline and
-update-check options. `init --laya-decisions[=true|false]` explicitly selects the
-optional assessment policy; omission preserves it. Init preserves current Laya
+update-check options. In project config, `[laya] mode = "advisory"` uses the
+reviewed manifest and emits typed `unavailable`, `not_run`, or `stale`
+dispositions where applicable. The deterministic proof result remains the
+publication input. `init --laya-decisions=true` selects required mode and
+`--laya-decisions=false` selects disabled mode. Omission preserves current Laya
 settings and opaque user extension tables. Only `[laya]` has model-policy
 semantics. No retired model configuration or receipt type is an API alias.
 
@@ -3397,6 +3400,9 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 - Repository signal fingerprint: `4efbe96f0d81a34a5a3dff0c63eb50b58fd2127391488fdf269ab56bcc0a842d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

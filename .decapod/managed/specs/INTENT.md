@@ -1232,9 +1232,11 @@ The kernel remains daemonless and local-first; model installation and inference
 are not required for ordinary disabled-mode operation. No retired scientific
 corpus, calibration threshold or old runtime implementation is current policy.
 
-## Optional team publication gate
+## Optional post-proof assessment and team publication policy
 
-Teams opt into `[laya] mode = "required"` with the reviewed model manifest and
+Teams may opt into `[laya] mode = "advisory"` to inspect a current assessment
+with its own disposition and provenance. Runtime unavailability and budget-based
+omission preserve the completed deterministic proof result. Teams opt into `[laya] mode = "required"` with the reviewed model manifest and
 private runtime registration. Current deterministic proof remains mandatory;
 only an affirmative Laya decision may permit an already-authorized PR step.
 Rejection, abstention and missing/stale evidence retain repair/revalidation
@@ -1821,6 +1823,9 @@ These declarations select authoring and proof obligations; they do not attest im
 
 - Repository signal fingerprint: `4efbe96f0d81a34a5a3dff0c63eb50b58fd2127391488fdf269ab56bcc0a842d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (325 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1062,6 +1062,11 @@
       "id": "merge-pr-2409",
       "summary": "Consolidate PR #2409 (#2400 falsifiable doctrine)",
       "input_digest": "sha256:cdf78996e58b17e2fac3bcdff3954fc5807d29b111d0b025f2235370890c88a3"
+    },
+    {
+      "id": "merge-pr-2410",
+      "summary": "Consolidate PR #2410 (#2046 calibrated advisory assessment)",
+      "input_digest": "sha256:cd24bdbf8b517c4114769e66c722fd19b22cf03cfd1fb4dacac4eb11e8813dea"
     }
   ],
   "intents": {

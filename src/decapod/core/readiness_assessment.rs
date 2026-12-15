@@ -17,6 +17,7 @@ const MAX_INPUT: usize = 32 * 1024;
 pub enum Mode {
     #[default]
     Disabled,
+    Advisory,
     Required,
 }
 
@@ -59,14 +60,20 @@ pub enum Decision {
     Accept,
     Reject,
     Abstain,
+    Unavailable,
+    NotRun,
+    Stale,
 }
 
 /// Shared final consumption rule. Only the live validator can establish that
 /// proof is current and authenticated; a replay's boolean grants no authority.
 pub fn permits_decision(proof_ready: bool, mode: Mode, decision: Decision) -> bool {
     proof_ready
-        && (decision == Decision::Accept
-            || (mode == Mode::Disabled && decision == Decision::Disabled))
+        && match mode {
+            Mode::Disabled => decision == Decision::Disabled,
+            Mode::Advisory => decision != Decision::Disabled,
+            Mode::Required => decision == Decision::Accept,
+        }
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
