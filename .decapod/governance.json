@@ -1137,6 +1137,11 @@
       "id": "step2-w1-dockerfile-0193",
       "summary": "Update .decapod/managed/Dockerfile.decapod pin to Decapod v0.193.0",
       "input_digest": "sha256:d9592ffabfd26bbb12d19b8d9a788060930ca53e0e344779c38f2cc84de4cb2c"
+    },
+    {
+      "id": "fix-wave2-baseline-test",
+      "summary": "Seed separate-consumer ci.yml baseline in wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound",
+      "input_digest": "sha256:251e09d41f8e50021b1dd085d8152bc8f17607d03efed34dba708d8e6dbf7f9e"
     }
   ],
   "intents": {

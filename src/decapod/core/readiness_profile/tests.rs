@@ -2029,6 +2029,11 @@ fn reviewed_release_workflow_pair_preserves_source_obligations_and_rejects_parti
 fn wave2_attempt_scoped_ci_v2_and_combined_rustup_bash32_carrier_are_path_bound() {
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    sources.files.insert(
+        ".github/workflows/ci.yml".into(),
+        source::SEPARATE_CONSUMER_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
     let baseline = required_source_catalog_for_provider(
         Some(&declaration),
         &sources,
