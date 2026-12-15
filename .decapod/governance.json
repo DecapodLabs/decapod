@@ -1121,6 +1121,14 @@
       "proof_refs": [
         "tests/causal_graph_inquisition_2446_2447.rs"
       ]
+    },
+    {
+      "id": "h1-wave2-rebind-spec-reviews-01931",
+      "summary": "Re-bind canonical spec reviews against committed decapod 0.193.1 candidate on origin/master 7b806557b",
+      "input_digest": "sha256:2311cc0dbceef91f4388022699bbc1c20e4c0d605f789c95da460bdc9fb393de",
+      "proof_refs": [
+        "tests/causal_graph_inquisition_2446_2447.rs"
+      ]
     }
   ],
   "intents": {
@@ -1164,33 +1172,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-bound canonical ARCHITECTURE.md spec review against committed merge on origin/master 7b806557b.",
+          "reason": "Re-bound canonical ARCHITECTURE.md spec review after 0.193.1 projection refresh on accepted origin/master 7b806557b.",
           "reviewed_code_fingerprint": "23b5ac67e8b3831ffc6dd16b32f6d6657a541c1b1428a7a26b1bca2ceb1b3310",
-          "reviewed_diff_fingerprint": "5dc90b71d3b171692f4c0e6c04958df16434cdae489bdb9d11e370ac67369a04",
+          "reviewed_diff_fingerprint": "e8e2a9b4487d80e124dfc8b76b3d393622f5edb8fd98be6be0a7177f6c9d305c",
           "spec_material_hash": "7ce8a7d14319e5403e6a6e7884b41c2fc5e9bfb83e30423bbfed5f6b5a733975"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bound canonical INTERFACES.md spec review against committed merge on origin/master 7b806557b.",
+          "reason": "Re-bound canonical INTERFACES.md spec review after 0.193.1 projection refresh on accepted origin/master 7b806557b.",
           "reviewed_code_fingerprint": "23b5ac67e8b3831ffc6dd16b32f6d6657a541c1b1428a7a26b1bca2ceb1b3310",
-          "reviewed_diff_fingerprint": "5dc90b71d3b171692f4c0e6c04958df16434cdae489bdb9d11e370ac67369a04",
+          "reviewed_diff_fingerprint": "e8e2a9b4487d80e124dfc8b76b3d393622f5edb8fd98be6be0a7177f6c9d305c",
           "spec_material_hash": "17b23690ee59c3cb847d132e7a7a1164fefaad2e96d0de5981e04720b804f4a6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-bound canonical OPERATIONS.md spec review against committed merge on origin/master 7b806557b; preserved accepted prose unchanged.",
+          "reason": "Re-bound canonical OPERATIONS.md spec review after 0.193.1 projection refresh; preserved accepted prose unchanged.",
           "reviewed_code_fingerprint": "23b5ac67e8b3831ffc6dd16b32f6d6657a541c1b1428a7a26b1bca2ceb1b3310",
-          "reviewed_diff_fingerprint": "5dc90b71d3b171692f4c0e6c04958df16434cdae489bdb9d11e370ac67369a04",
+          "reviewed_diff_fingerprint": "e8e2a9b4487d80e124dfc8b76b3d393622f5edb8fd98be6be0a7177f6c9d305c",
           "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bound canonical SECURITY.md spec review against committed merge on origin/master 7b806557b; no authored prose change required.",
+          "reason": "Re-bound canonical SECURITY.md spec review after 0.193.1 projection refresh; no authored prose change required.",
           "reviewed_code_fingerprint": "23b5ac67e8b3831ffc6dd16b32f6d6657a541c1b1428a7a26b1bca2ceb1b3310",
-          "reviewed_diff_fingerprint": "5dc90b71d3b171692f4c0e6c04958df16434cdae489bdb9d11e370ac67369a04",
+          "reviewed_diff_fingerprint": "e8e2a9b4487d80e124dfc8b76b3d393622f5edb8fd98be6be0a7177f6c9d305c",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1202,7 +1210,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797377522Z"
+      "updated_at": "1797378817Z"
     },
     "trajectory": {
       "active_boundaries": [
