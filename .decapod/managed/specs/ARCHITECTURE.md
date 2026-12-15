@@ -445,6 +445,11 @@ each applicable job.
 
 - **Canonical cold-continuation snapshot (`src/decapod/plan_governance.rs`, `tests/unit/plan_governance_tests.rs`)**: Introduces `ColdContinuationRequest`, `ContinuationProofApplicability` (`CurrentProven`, `StaleHeadMoved`, `InvalidatedByOpenDefect`, `Unproven`), `ContinuationDisposition` (`SessionRequired`, `ExternalAuthorityBlocked`, `AutonomousRecoveryRequired`, `EligibleForValidation`), `ColdContinuationSnapshot` (`decapod.cold-continuation.v1`), and `reconstruct_cold_continuation_snapshot`.
 - **Session-native continuity & stale-proof invariants (`#2294`/`#1949`/`#2043`)**: Reconstructs immutable original request, refined intent, active todo IDs, protected external acceptance criteria, unproven criteria, open structural defects, unresolved contradictions, and incomplete phases strictly from `.decapod/governance.json` without originating chat history; keeps `predecessor_narrative_is_non_authoritative = true` and `no_mandatory_intermediate_human_approval = true`; flags stale proof commits when `HEAD` moves (`StaleHeadMoved`); requires a valid session fail-closed (`SessionRequired`); and preserves genuine external authority failures as typed `ExternalAuthorityBlocked` records without lowering criteria or fabricating synthetic approval.
+||||||| a6bb6d397
+## Read-Only Host Project Lifecycle Discovery & Governance Entry (#2144)
+
+- **Six-state read-only discovery (`src/decapod/core/interop/native_boundary.rs`, `tests/unit/core/native_boundary_tests.rs`)**: Introduces `ProjectLifecycleState` (`UntrustedProject`, `UninitializedProject`, `ManagedCompatibleLocal`, `StaleOrIncompatibleInstallation`, `ReadOnlyEnvironment`, `RequiresAuthorizedCloudAccess`), `ProjectLifecycleDiscovery` (`decapod.host-lifecycle-discovery.v1`), `HostGovernanceEntryRequest`, `HostGovernanceEntryOutcome`, `discover_project_lifecycle_state`, and `evaluate_host_governance_entry`.
+- **Fail-closed host entry invariants**: Discovery always sets `discovery_is_read_only = true` and `discovery_grants_mutation_permission = false` without creating directories, files, or SQLite stores; untrusted projects fail closed before reading repository config; uninitialized repositories require explicit `explicit_init_permitted`; stale/incompatible installations and read-only environments refuse automatic mutation; and Cloud-configured repositories require `cloud_authorization_present` without falling back to silent local SQLite.
 
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
@@ -2824,6 +2829,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
