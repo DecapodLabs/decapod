@@ -1057,6 +1057,11 @@
       "id": "train-init",
       "summary": "Initialize consolidated merge-train governance journal for PRs #2409-#2442",
       "input_digest": "sha256:2e29e3100f6cea371f4871f4ba952d489d5f57addaf9d718cb1b5a25f0504b2b"
+    },
+    {
+      "id": "merge-pr-2409",
+      "summary": "Consolidate PR #2409 (#2400 falsifiable doctrine)",
+      "input_digest": "sha256:cdf78996e58b17e2fac3bcdff3954fc5807d29b111d0b025f2235370890c88a3"
     }
   ],
   "intents": {
