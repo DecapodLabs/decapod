@@ -1510,6 +1510,14 @@
       "id": "cp-1989-fix-spec-review-dispositions",
       "summary": "Record honest unchanged-with-reason review dispositions for SECURITY.md and OPERATIONS.md (#1989)",
       "input_digest": "sha256:69bb546bbd1cb612f8910dfc7451105acfa4dee8d898ca2310039ef63a49cd08"
+    },
+    {
+      "id": "cp-reconcile-pr2439-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2439",
+      "input_digest": "sha256:e53f733e46189b5e55585b1047545d282e7d85027651f21687130bc524208de0",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
