@@ -1122,6 +1122,11 @@
       "id": "step2-w1-specs-refresh",
       "summary": "Refresh managed projections and Dockerfile pin for decapod v0.193.0",
       "input_digest": "sha256:14489ca87835ee2a7ff6bcd50382d0e827e1e60c47f3272bf4e2c03689b3b1e0"
+    },
+    {
+      "id": "step2-w1-spec-reviews",
+      "summary": "Bind canonical spec reviews for Step-2 Wave 1",
+      "input_digest": "sha256:43423d543286a3d9718c1942a553012dd87f0c9ee6cc85f53652900b1e3b4c43"
     }
   ],
   "intents": {
@@ -1149,18 +1154,61 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No authored semantic prose change in ARCHITECTURE.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
+          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "spec_material_hash": "f3ff97dfac6310c541a1d67f99ef8440acd84f2cc94a70d7b4f8dcb29f4373b9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No authored semantic prose change in INTERFACES.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
+          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "spec_material_hash": "c8774e407ca43ea8afad4e8e8e90862c9046f58f2ff48505334acd956fbf7475"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Authored operational documentation updated for Step-2 Wave 1 activations (#2073, #2080, #2241, #2258) and Wave-2 admissions (#2159, #2314, #2064, #2071).",
+          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
+          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "spec_material_hash": "99e0655f6e63370e7b8fd0d6b9bb93702e5128feab592b050b470b591d69e8c0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No authored semantic prose change in SECURITY.md for Step-2 Wave 1 workflow activation; only generated metadata refreshed.",
+          "reviewed_code_fingerprint": "06f0694bbd808645e665d28d527aafdefb65221de5f963b0f1b8e8de90f24146",
+          "reviewed_diff_fingerprint": "4eb75086b44b70f01a6bdb8fb0bf5a29c93e6e4d0296fd9a74ae8177291853b7",
+          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Step-2 Wave 1: activate reviewed CI/Release workflows (#2073, #2080, #2241, #2258, #2159) and admit Wave-2 digests (#2314, #2064, #2071)",
       "todo_ids": [
         "cicd_01m9xg5st94gzz9x"
       ],
-      "updated_at": "1797360392Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1797361390Z"
     },
     "trajectory": {
       "active_boundaries": [
