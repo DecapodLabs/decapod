@@ -1480,6 +1480,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-specs-refresh-pr2435-a6bb6d397",
+      "summary": "Refresh managed specs projections after reconciling origin/master (a6bb6d397) into pr2435",
+      "input_digest": "sha256:6f3e7de78eca1da09d84c87e107cb1d32bc872ddefe2ea37c105a92491b1a259",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
