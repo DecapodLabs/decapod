@@ -1147,6 +1147,11 @@
       "id": "merge-pr-2430",
       "summary": "Consolidate PR #2430 (#2034 exact-head workspace GC)",
       "input_digest": "sha256:567afaa903c81042d312c683267b78ddac1acb45d80bd3b6a025594e2c9e2175"
+    },
+    {
+      "id": "merge-pr-2439",
+      "summary": "Consolidate PR #2439 (#1989 cloud sign-in priority with Darkmatter copy)",
+      "input_digest": "sha256:9061ecec2c408e47ac0fedae27b01d5ff8b370cd122fb899b4de17752764bc87"
     }
   ],
   "intents": {

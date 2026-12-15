@@ -2849,6 +2849,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3098,3 +3100,7 @@ Native bundle preparation captures the reviewed HEAD, accepted target and tag in
 
 - **Zero new stores or indexes**: Reuses existing read-only Git inspection (`run_git_readonly`, `run_git_stdout_trimmed`), historical `.decapod/governance.json` blob reads (`git show <commit>:.decapod/governance.json`), and read-only SQLite `decisions` queries (`open_sqlite_readonly`, skipped under Cloud backend to preserve zero-SQLite Cloud isolation) inside `capture_observation_with`.
 - **Attribution & epistemic boundaries**: Walks `--no-renames` history strictly through `<commit>` (bounded by `max_commits_scanned <= 256`), reads governance metadata at each historical commit rather than live `HEAD`, keeps `author`, `committer`, `executor`, and `custody_holder` distinct, separates `Explicit` links from `Candidate` links, compares `<commit>:.decapod/config.toml` vs `HEAD:.decapod/config.toml` SHA-256 to separate historical results from current applicability, and enforces deterministic watermarked pagination (`spv1:<offset>:<watermark>`).
+||||||| a6bb6d397
+## Cloud sign-in priority in workspace status
+
+Workspace status orders the existing local Cloud session readiness blocker ahead of branch and task custody diagnostics. The same check reports protected branch restrictions, and Local workspaces retain their custody guidance.
