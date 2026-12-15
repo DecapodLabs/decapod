@@ -1222,6 +1222,11 @@
       "id": "train-darkmatter-review-wrap",
       "summary": "Remove redundant Darkmatter phrasing in setup_review_rows so 80/88-col PTY preserves unbroken line",
       "input_digest": "sha256:a4ecec74dd9cc5ff25d232db425b4b434ab72fcbd7ef58e8c631dc22cb642c9c"
+    },
+    {
+      "id": "train-specs-refresh-2",
+      "summary": "Refresh managed living-spec projections after docs/onboarding sync",
+      "input_digest": "sha256:055366d14ff3d95c1d85aad263eabbe13b4e7ce97b920b52eb97c15f745a0a9b"
     }
   ],
   "intents": {
