@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
+    "accepted_commit": "b2eabfdd1e1eed52b7f4f0d210e53713a4b6f876",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -120,33 +120,6 @@
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
         "status": "open"
       },
-      "claim:claim-2163-classification": {
-        "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
-        "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
-        "status": "open"
-      },
-      "claim:claim-2163-continuity": {
-        "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
-        "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
-        "status": "open"
-      },
-      "claim:claim-actor-autonomy-2193": {
-        "falsifier": "Any actor with zero attributed observed proofs inherits repo-wide or another actor's verified count, self-asserted/expired/revoked/cross-scope proofs grant actor credit, or Cloud autonomy silently opens local SQLite.",
-        "proof_refs": [
-          "tests/health_autonomy_2193.rs",
-          "tests/unit/plugins/health_tests.rs"
-        ],
-        "statement": "health::get_autonomy evaluates only canonical actor-attributed observed-execution proof events (never repo-wide claim totals or self-asserted/unattributed/expired/revoked/cross-scope proofs), returns advisory_only=true and authoritative_grant=false with HEALTH_ACTOR_EVIDENCE_UNQUALIFIED when actor-specific proof is absent, stays read-only on Local stores, and fails closed on Cloud.",
-        "status": "open"
-      },
-      "claim:claim-local-contention-2340": {
-        "falsifier": "Any target command returns raw SQLite Busy (database is locked extended code 5) or BROKER_UNKNOWN under Local contention, mutates governance state while contended, weakens cross-actor custody_not_held refusal, or fails execution_checks_grants_and_claim_readback_handle_local_contention_2340.",
-        "proof_refs": [
-          "tests/concurrent_worktree_integration_1469.rs"
-        ],
-        "statement": "govern plan approve, govern plan check-execute, govern policy grant, todo work-claim, todo claim-status, and workspace publish claim/resource readback use bounded read-only Local probes without startup DDL/presence write locks, succeeding under BEGIN IMMEDIATE writer contention, returning typed LOCAL_STORE_READ_CONTENTION / AUTHORING_READ_CONTENTION / local_store_contention diagnostics under BEGIN EXCLUSIVE without admitting writes, preserving RBAC/custody/approval checks, and succeeding after contention clears.",
-        "status": "open"
-      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -166,16 +139,6 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "Implement issue1628 client slice: logical project backend, all managed discovery/auth/account/data transport through Dactyl, repository/project/origin-bound private custody with serialized refresh and crash recovery, honest server-confirmed readiness, explicit account denial/action requirements, headless continuation and no cloud-to-SQLite fallback. Preserve local independence and existing governed publication/release dependency gates.",
-        "status": "open"
-      },
-      "claim:claim:issue-2191-agents-shared-substrate": {
-        "falsifier": "Rendered AGENTS.md exceeds baseline UTF-8 byte/word/line budgets, drops any bash block/Golden Rule/invariant/validator anchor/contract phrase, fails previous_prompt_safety_template migration or entrypoint integrity tests, or fails full exact-candidate decapod validate.",
-        "proof_refs": [
-          "src/decapod/core/assets.rs",
-          "tests/entrypoint_correctness.rs",
-          "tests/unit/core/entrypoint_integrity_tests.rs"
-        ],
-        "statement": "Canonical template_agents() communicates Decapod's shared-substrate consultation value under the managed contract while keeping UTF-8 bytes, word count, and rendered lines at or below the accepted origin/master baseline and preserving all commands, Golden Rules, invariants, validator anchors, and entrypoint integrity gates.",
         "status": "open"
       },
       "claim:claim:recovery-aptitude": {
@@ -200,15 +163,6 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
-        "status": "open"
-      },
-      "claim:cloud-custody-distinct-version-revision-2235": {
-        "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
-        "proof_refs": [
-          "src/decapod/core/cloud_workspace.rs",
-          "tests/unit/core/cloud_workspace_tests.rs"
-        ],
-        "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
         "status": "open"
       },
       "claim:committed-scope-enforcement": {
@@ -516,11 +470,6 @@
         "statement": "Release artifact compilation uses runner-effective CPU parallelism without altering global defaults, target matrix or publication gates",
         "status": "open"
       },
-      "claim:release-host-transition": {
-        "falsifier": "The reviewed release workflow is rejected, its check catalog changes, or the same digest is admitted at another workflow path.",
-        "statement": "The controller adds the exact reviewed release host staging digest for the release workflow and retains the required check catalog and path boundary.",
-        "status": "open"
-      },
       "claim:release-ownership": {
         "falsifier": "Non-owner release changes task assignment, owners or events",
         "statement": "A different local actor cannot release current exclusive custody",
@@ -575,18 +524,6 @@
           "src/decapod/core/intent_reconcile/selected.rs"
         ],
         "statement": "Explicit accepted selected roots map uniquely through existing obligations and supported eq/ne relations are checked globally without asserting implementation correctness.",
-        "status": "open"
-      },
-      "claim:semantic-inventory-2277-phase1": {
-        "falsifier": "Any live SQLite column/type/notnull/PK/FK/index/trigger/digest drift passes datastore_contract or single_datastore; unresolved depends_on is conflated with FK task_dependencies; secondary task_owners grants primary custody; mismatched revision/policy/lease, revoked decision/approval, stale health_cache, or cross-repo ID collision passes as valid proof; or cloud_parity_matrix still advertises todo.db for local_carrier.",
-        "proof_refs": [
-          "docs/datastore-v2/logical_contract_v1.json",
-          "src/decapod/core/cloud_parity_matrix.rs",
-          "tests/datastore_contract.rs",
-          "tests/semantic_inventory_conformance_2277.rs",
-          "tests/single_datastore.rs"
-        ],
-        "statement": "Release-bound logical_contract_v1.json (v0.181.4 / 6ff10ff9a) matches the live initialized SQLite catalog across all 36 runtime tables (columns, types, nullability, PKs, FKs, indexes, partial predicates, triggers), stamps a verified inventory_digest, enriches semantic entity/relationship/artifact/path/coverage descriptors without introducing a new graph DB, event store, or fifth invariant, fixes stale todo.db local_carrier refs in cloud_parity_matrix.rs, and passes executable conformance and #2277 adversarial reconstruction tests.",
         "status": "open"
       },
       "claim:source-version-release-projections": {
@@ -872,271 +809,6 @@
         "source_governance_blob": "325bf31fb388364f18a98767b2d250180349ef59",
         "source_tree": "93f29123b63523ba64bf9bce52d3e5b8d506cddf"
       },
-      "history-recovery:af72f1e32cb4314f5edf9f1dabb0864b434cbe48": {
-        "actor": "antigravity-2294-v2",
-        "assessment": {
-          "base_commit": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
-          "disposition": "unproven_history",
-          "findings": [
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "f31e40edba8ea0f36a4bb8e33c4d3f63566f245f",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit f31e40edba8ea0f36a4bb8e33c4d3f63566f245f needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:d0df834b0e42076320f4693aba3ce4f0cd8e9f22e27675e19eb82fcc12996220",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "7d2c17729bf739ced6c6ac4ebe8d30c961d20c30"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "bb6e4dfa8b198920f324d76cb6f14c384ec6894a",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit bb6e4dfa8b198920f324d76cb6f14c384ec6894a needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:eaf5740b6131d463ad39a74c1bc229aac27a9301d5c5f52596d5a2c82b7148d2",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "d3e16aba73d34663aac81dfb9406402caefb1639"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "e359d74058f4d73e754201313da42738029c8024",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e359d74058f4d73e754201313da42738029c8024 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:d0dbdae4a2e286305a654c3ad2a82c273fce9f3db4494ada3ef5bc9be1c70a87",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "b535cd336504b7c41aee0c3f7c0286b2c2ad5d2a"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "f97c256f14427934f12b2027ce6aa06211213958",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit f97c256f14427934f12b2027ce6aa06211213958 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:902992f944afeeaa4cee7a787efc31e8ee472c52d156839c01b93d2daea5adc8",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "b83fa8a06604640eacd92f4406f6ecc17307748a"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "32b4769804b34f4b7198fa79aaf83eb24b70a5fd",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 32b4769804b34f4b7198fa79aaf83eb24b70a5fd needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:72a3997b69a3c89978c6a664756812714537acbc37a84aca7eefd0d6d561f9eb",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "96f2781998f5cf0bfecf295b7c582259ecc78038"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "d559b2a90437ecca62e7d3c530a95f29198bcd90",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit d559b2a90437ecca62e7d3c530a95f29198bcd90 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:68babe34d1a578e5ee722da2c9ef415f44d6c6bdc9a41b08762df1fcaa0514e4",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "8933c4e88f06cb1a3463b72007f9c48caf6c1d07"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "eb02ab0ac5c2b75f1f5ffe81512d0db9796a7502",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit eb02ab0ac5c2b75f1f5ffe81512d0db9796a7502 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:01fcb2dc2028958773d0270012cbbda21e7305a30980a880af5749fbf8aa20de",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "308647fc35b0702415a68a66816f13ac7f8e28e8"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "7e5ec26cc5cc343cf804f929d4237de5fb9f302e",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 7e5ec26cc5cc343cf804f929d4237de5fb9f302e needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:7e683db1e00bd8cd04b281838b6a5082741dbd7c722fb029862d7e5011c63e57",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "e7db15704b4f53d90bb0bb86071fa4f7fe31bcbf"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "e524aae52545c7873647a84377d621f0ec5495ce",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e524aae52545c7873647a84377d621f0ec5495ce needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:a4e52550870ac583bcf8ad9f2305a6d0053c44391b34146bdfd025b6ffd4cdec",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "31c8b9d03c152b3a3be915df8e39ec6638914983"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "4b6d5e49ff729b2cfe32c3bd93f27f263e580205",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 4b6d5e49ff729b2cfe32c3bd93f27f263e580205 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:ed74c05a5133de9afcda42ed47058470e4c5d5620cf2165cea95a43bfe9ae7e1",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "c8b4088fb35d2a888d67fac833cb4d2d11c9edf8"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "e2c3a12b6be3e4c58c90c79de0ecca47350397c7",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e2c3a12b6be3e4c58c90c79de0ecca47350397c7 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:9bfa39e3e1e89604e30d0035da48d7349b1714e27469a417ea1939a04cf82771",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "cc183f6e36c8e7847e7d0af31aae0e955e091fee"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "dd38051ac5213437a2e886cbea05eaa9d77f6802",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit dd38051ac5213437a2e886cbea05eaa9d77f6802 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:b301b5ce64e28bf3158d38d2f1da3c810ef88d611559959157c2664bcdd27f79",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "24a5c2a84c11259c04c706dbbb3ff00921a69a6c"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "9677535415865c910434001f0fd3317604024d21",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 9677535415865c910434001f0fd3317604024d21 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:d4da4fe436280346a5f973f85f84f9055f1a99901e8bb3f58c1810f8e2b1c70f",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "6ac434f8d7fb9e0b55f5d3caafc8553c2fa5ee6b"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "a7d27ce8ef6133279bd7f1cc6794b28495a02b10",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit a7d27ce8ef6133279bd7f1cc6794b28495a02b10 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:877cbdbe9885ba2aaed6b06b15191ddd769b99cda5f40605ecd8db0ab41bed89",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "8033538d92b2b5ca9a03c828a9a1ffbd90c27519"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "ae5ecb0961bd75df398961cfada3844f0432e1e2",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit ae5ecb0961bd75df398961cfada3844f0432e1e2 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:ac4f6de75969b843e3d45cdbfc26e3592cc3c8dbf55034824a28a8ba02b3788f",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "94877b2ad1ac4045cb24f7970d4206bf57b12710"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "e18b95e5140abe0fda2338145eb3848aea25da07",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit e18b95e5140abe0fda2338145eb3848aea25da07 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:69cfc5ce134975088e3febc80dc7044024324a082f0fd51fa7a6fb7453dc0b11",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "84572b79e842b5ef097f3e2cb03028c533747d41"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "437d11a4c0a64e798168f0fe283e80a71dd6944a",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 437d11a4c0a64e798168f0fe283e80a71dd6944a needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:798b7a1ddda0f4f21dc4169e72d94e57c2e93eb9537d20f77bc1f7eb523c2b3f",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "7abc7adde0fc3a9c751622e0667132e3371fbe5a"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "0d277deeeec21d63c7316d407200ebedb90b4db3",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0d277deeeec21d63c7316d407200ebedb90b4db3 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:570150eac4264187a293f7bc715d34c83e3e15904355586e5bb103b212025fd0",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "786d3ee50143ab170620f12c6b8eeff3a95d2a15"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "b9deb84c732bb693ac4206d7670a7cb3b7245af9",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit b9deb84c732bb693ac4206d7670a7cb3b7245af9 needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:f0de83f85d65ac4f1a1a11d25527407259569744eb98861140c7cdf02bfff076",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "52608c5a5241340d6583b80e8b7af74ebbc734ea"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "39a5e8e8d8b5a6d992a6e9becd99852a3d1a10dc",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 39a5e8e8d8b5a6d992a6e9becd99852a3d1a10dc needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:93601d353c904bc5b6c498b3046f10805b7c9c15edc31034695421dbf4ca328f",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "7355af6a71eb316ffffd0196dc71c564d5ae2785"
-            },
-            {
-              "code": "GOVERNANCE_CHECKPOINT_MISSING",
-              "commit": "0afb1ea635ec05dee9d29eb7540aff8114f658dc",
-              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0afb1ea635ec05dee9d29eb7540aff8114f658dc needs a new checkpoint bound to its exact material tree and governance inputs",
-              "disposition": "unproven_history",
-              "expected_input_digest": "sha256:64bd850c9a8dd5d1cfcb2ee686091354a083154eff1c3373b8eeca032f994cca",
-              "obligation": "checkpoint_for_material",
-              "prior_event_can_be_regenerated": false,
-              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
-              "tree": "fa2e021515f829b2f0822758a8640bbf9cd3fe16"
-            }
-          ],
-          "head_commit": "af72f1e32cb4314f5edf9f1dabb0864b434cbe48",
-          "history_proven": false,
-          "inspection_complete": true,
-          "publication_ready": false,
-          "schema": "decapod.checkpoint-history.v1",
-          "scope": "checkpoint_history",
-          "verified_commits": [
-            "2ad6d4e2fa765c693dff948c670b7ecb754db6a3",
-            "c5b16ab5b371dc1b79e396b096bc2983a9433e09",
-            "af72f1e32cb4314f5edf9f1dabb0864b434cbe48"
-          ]
-        },
-        "authority": "current_task_custody_only",
-        "destination_base": "94b9d03746984fe79e28f80c173e1480d7a9f03c",
-        "destination_change": "change_01M9FQZJQZW8DFDED5MQN1GTDG",
-        "exception_authorized": false,
-        "exception_identity_assurance": "none",
-        "historical_proof": "not_proven",
-        "history_proven": false,
-        "policy_permits_exceptional_admission": false,
-        "reason": "Reauthor single-file commits with per-commit Decapod-Checkpoint trailers under released v0.182.9",
-        "recovery": "reauthor_and_obtain_fresh_proof",
-        "schema": "decapod.history-recovery.v1",
-        "source_commit": "af72f1e32cb4314f5edf9f1dabb0864b434cbe48",
-        "source_governance_blob": "ab2eb9608a5755a30c1e3d5ffd08217f65ae845b",
-        "source_tree": "f270801abaea25d7b27542ad5dabd8e94cd5a3ab"
-      },
       "history-recovery:f475d0788e48185022b51c6f0db7fd2fd090430b": {
         "actor": "chatgpt-ci-source-release-proof",
         "assessment": {
@@ -1261,7 +933,6 @@
       "trajectory:06645c9215349379": "custody isolation is container, but this host has no Docker; the work uses a git worktree workspace",
       "trajectory:083d2ad8e4cb2b22": "Current v2 mutation receipts and Dactyl 0.13.0 native consumer require fresh full proof; prior source proof is historical.",
       "trajectory:090ca62e2848cd74": "All8 authored spec bodies and exact proof config preserved through supported native init recovery; raw decoder scope remains separate from autonomous run coverage.",
-      "trajectory:10631bdd20216258": "Remote Postgres catalog proof remains pending live hosted catalog verification; full PR readiness requires plain decapod validate passing against exact HEAD and origin/master.",
       "trajectory:11bb64be5869625d": "claude (#1888), codex-cli usage limit, and opencode unauthenticated remain external host credential gates",
       "trajectory:13217192dadb3ee3": "No local prerequisite suite run; remote full validation remains required",
       "trajectory:14bb95d52b8efabf": "Fresh complete exact-candidate CI required after cloud test contract correction",
@@ -1356,7 +1027,6 @@
       "trajectory:e6b0bb96ddfbd405": "Preserve040d sourceCI lock failure and separate officialvalidator publicGithubCommitChecks403/reset1792449991. Actual anonymous publicBuildkite setup log confirms MODULE.bazel.lock stale because Cargo.toml packagingexclusion changed; prescribed repair is bazel mod deps --lockfile_mode=update. Installed officialHomebrewBazelisk1.29 afterreading officialformula/installerdocs, restored Homebrew developer modeoff. Run batch metadata regeneration only underrepositorypinnedBazel9.3, notmanualbuild/test orshadowpreflight; preserve dependencies, scientificgates and failedholdout. No native execution on040d is claimed. Newfullvalidation mustwaitreportedpublicAPIreset and bindcorrectedexactcandidate.",
       "trajectory:e75f5b9f6163b9ce": "the maintainers create the decapod Cachix cache and the CACHIX_AUTH_TOKEN secret; until then the publish step is skipped",
       "trajectory:e765d893d1533fc1": "Standalone integration targets are not automatically scheduled by the finite accepted CI recipe; include the three consumer regression modules in required cli_contracts.",
-      "trajectory:e7662254cbea1a72": "Hosted Postgres/Dactyl schema parity for idx_proof_events_claim_id remains separately coordinated outside this Local SQLite repository.",
       "trajectory:e8f66e34f627d476": "Direct Git transport unavailable in this container; exact remote source check pending",
       "trajectory:e99e15278c8de6ad": "User explicitly authorizes functional acceptance replacingresearchqualification, not fabricatedsuccess/accuracy. Fixedcasebytes97b4667e frozen before firstmodelrun, nofitting/threshold/model/calibration/tolerancechange. Actualcontractchecksrun beforeobservationconstruction; three meaningful positives, negative/uncertain/manipulated/declared-proof and failed/stale controls. Sharedproduction code andstrictfinalreducer rederiveoutcomes; oldstudiesfailures preserved. Issue1445andbroader1052/1069/1070/1398/1024updated; closeonlyfullyresolved1445. Sourceconfigreview0e9afdd8 unchanged8runargs; no newprereq/task/branch. Preserve originaltask/branch andfullfinalvalidationgates.",
       "trajectory:eb8e7d89645f7cab": "Historical source tests and benchmarks do not prove the new accepted-target integration.",
@@ -1371,123 +1041,156 @@
     }
   },
   "change": {
-    "id": "change_01M9TC9PFVTWGX046TXPA3ZF1D",
-    "base_commit": "584888b5c041f6ebc8231c5fb813fd13b26b61b4",
+    "id": "change_01M8TWKFK9C3G9WMP7N6G9CXXH",
+    "base_commit": "b2eabfdd1e1eed52b7f4f0d210e53713a4b6f876",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:same-owner-reclaim-historical-completion-2390": {
-      "statement": "Same-owner lease reclaim after time-only lease expiry preserves historical completion continuity without emitting false TASK_LIFECYCLE_CUSTODY_CHANGED while rejecting cross-owner takeover, forged generations, and tampered records (#2390).",
-      "falsifier": "Same-owner reclaim after lease expiry fails historical completion with TASK_LIFECYCLE_CUSTODY_CHANGED, or a different owner or forged lease generation bypasses custody checks.",
-      "status": "open",
+    "issue-2033-mcp-exact-schema-discovery": {
+      "statement": "MCP discovery pages exact-name schema selections and the full catalog within the response cap without changing admission.",
+      "falsifier": "A response exceeds 950 bytes in the fixture, selected schemas include an unrequested tool, cursors work after a scope or session change, or schema discovery grants mutation access.",
+      "status": "supported",
       "proof_refs": [
-        "src/decapod/core/task_journal.rs",
-        "tests/unit/core/task_journal_historical_tests.rs",
-        "tests/unit/plugins/verify_historical_tests.rs"
+        "test:mcp_stdio_roundtrip_and_guards",
+        "test:mcp_tool_discovery_pages_respect_the_wire_limit_and_session"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2390-v2-task-journal",
-      "summary": "fix(custody): admit same-owner reclaim after lease expiry in task_journal (#2390)",
-      "input_digest": "sha256:3bd14567ce9b9b567bd1000b713f2c8a5121eeb5a10290fc90cc73439de73dd6",
+      "id": "2033-mcp-schema-01",
+      "summary": "Expose the MCP tool list byte budget",
+      "input_digest": "sha256:6e619dea36f7807f45f2441d988db7323c9e51bc301e53887987a1adc25f9bd0"
+    },
+    {
+      "id": "2033-mcp-schema-02",
+      "summary": "Page MCP tools and serve exact schema selections",
+      "input_digest": "sha256:7395b263f967c2b9819159f6d811af94eb9bff38323d021455b19be3fcb42c43"
+    },
+    {
+      "id": "2033-mcp-schema-03",
+      "summary": "Pass the MCP byte budget to the stdio server",
+      "input_digest": "sha256:86bbeab7f0af4ace1d6a80c11f93ab32642e8371df87b138a38c59cd7e26f4da"
+    },
+    {
+      "id": "2033-mcp-schema-04",
+      "summary": "Verify MCP discovery limits and session scope over stdio",
+      "input_digest": "sha256:3632526ad2ec40f80703bbabbdaaa5052512fad3a6b8c52a14e6d3e8b321a347"
+    },
+    {
+      "id": "2033-mcp-schema-05",
+      "summary": "Document exact MCP schema discovery",
+      "input_digest": "sha256:671a13f41485010d7cc761ed8a38a48a0f6002cd4fac3dd59bd7e3125d4455b1"
+    },
+    {
+      "id": "2033-mcp-schema-06",
+      "summary": "Document the MCP tool list byte limit",
+      "input_digest": "sha256:4acf008e2a91fb71a28a7c93ee92ba7125943d649128a0ebc993a2628f6c9ee2"
+    },
+    {
+      "id": "2033-mcp-schema-07",
+      "summary": "Specify bounded task-scoped MCP schema discovery",
+      "input_digest": "sha256:f03612c1f36ddf6c4f2dc3e101cb4d76bb9d5a5ffcf28c34996f665a5e2a73b2"
+    },
+    {
+      "id": "2033-mcp-schema-08",
+      "summary": "Describe MCP discovery registry and cursor identity",
+      "input_digest": "sha256:7220c4265c4ceb42d8428e1989c254a4c4bef89d6e5709b90c023f73f5db8b75"
+    },
+    {
+      "id": "2033-mcp-schema-09",
+      "summary": "Define the MCP tool discovery extension",
+      "input_digest": "sha256:a7909292dcf22d6fbc7a6c6df4f0c377b18dc73b2e8ae352cf3945460e52d0ec"
+    },
+    {
+      "id": "2033-mcp-schema-10",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:57505e8b42bc491a04a3b645f8c2161827130891bd8aca835fb6f5048b527df6"
+    },
+    {
+      "id": "2033-mcp-schema-11",
+      "summary": "Refresh the README.md projection",
+      "input_digest": "sha256:b37dae04aae21877d6ffe6533500aa5f60b813988254c8f329d80d99db54864f"
+    },
+    {
+      "id": "2033-mcp-schema-12",
+      "summary": "Refresh the SECURITY.md projection",
+      "input_digest": "sha256:658fdf2c0a80b355bdfc0fba68757398f871e22b31af1b1abad6e18997a5a069"
+    },
+    {
+      "id": "2033-mcp-schema-13",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:bd2ae95a5dfe4968d75e9450f1744df32c243aa171ce968d08f40ce8a942a6bf"
+    },
+    {
+      "id": "2033-mcp-schema-14",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:f6d9784b9bdb564e32b66a6ed25b4f4acb8460d6067e5a354130f02fd4f96cf8"
+    },
+    {
+      "id": "2033-mcp-schema-15",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:fd5daa435a7f1b20e4dbc16a61236f8aeb2c4cfaa5b781d9a41503c7497aa59d"
+    },
+    {
+      "id": "cp-merge-master-584888b5c-2033",
+      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2033",
+      "input_digest": "sha256:d12780e6763ebd50192c37a74bb1c4aef2f0c786cd906cb7492a98fe8ed79a47"
+    },
+    {
+      "id": "cp-bind-specs-584888b5c-2033",
+      "summary": "Bind canonical spec reviews for #2033 against 584888b5c",
+      "input_digest": "sha256:efc50e697e1397b80fcc6df50061ebf2414a50944ce9f7d861569943ab14d76a"
+    },
+    {
+      "id": "cp-reconcile-pr2412-2033-a4cc20a35",
+      "summary": "Reconcile origin/master (a4cc20a35) into pr2412-2033",
+      "input_digest": "sha256:3ae320e82547f53d7b67d3228d7bded0c321919c9b64118dc383401ac50bc905",
       "proof_refs": [
-        "src/decapod/core/task_journal.rs"
+        ".decapod/governance.json"
       ]
     },
     {
-      "id": "cp-2390-v2-todo",
-      "summary": "fix(todo): preserve same-owner historical reclaim metadata across lease expiry (#2390)",
-      "input_digest": "sha256:c010802e5f83f1138da31312e23a34086f14e4e37ce72c169e55f4212cc22eb2",
-      "proof_refs": [
-        "src/decapod/core/todo.rs"
-      ]
-    },
-    {
-      "id": "cp-2390-v2-val-history",
-      "summary": "fix(validation): carry same-owner reclaim continuity in validation history (#2390)",
-      "input_digest": "sha256:e4f43eb6ec788584cdec045d608f610257454548a19cff43325915ac60aa44c5",
-      "proof_refs": [
-        "src/decapod/core/validation_history.rs"
-      ]
-    },
-    {
-      "id": "cp-2390-v2-workspace",
-      "summary": "fix(workspace): preserve same-owner authoring continuity after reclaim (#2390)",
-      "input_digest": "sha256:3305bc2e75492256e8859a8476b325a98bf19c13607057093927f345b293ace5",
-      "proof_refs": [
-        "src/decapod/core/workspace.rs"
-      ]
-    },
-    {
-      "id": "cp-2390-v2-journal-tests",
-      "summary": "test(custody): cover same-owner reclaim after lease expiry and negative controls (#2390)",
-      "input_digest": "sha256:79ae6b7c53ea7ff50be41dd244dd3990681a86571755076ccc99c81063d7a296",
-      "proof_refs": [
-        "tests/unit/core/task_journal_historical_tests.rs"
-      ]
-    },
-    {
-      "id": "cp-2390-v2-verify-tests",
-      "summary": "test(verify): cover same-owner reclaim historical completion with complete_prepared_task_for_test (#2390)",
-      "input_digest": "sha256:c341e24ea72adb8ac5e01389be09629778a82bc6a99b89d5194825c3b31a2b68",
-      "proof_refs": [
-        "tests/unit/plugins/verify_historical_tests.rs"
-      ]
-    },
-    {
-      "id": "cp-2390-v2-spec-arch",
-      "summary": "docs(specs): document same-owner reclaim after lease expiry in ARCHITECTURE.md (#2390)",
-      "input_digest": "sha256:1f45c62b41b0f604200ff86da3d4349a495a5a5e186c59355152fdf0fdcd4c4b",
-      "proof_refs": [
-        ".decapod/managed/specs/ARCHITECTURE.md"
-      ]
-    },
-    {
-      "id": "cp-2390-v2-dockerfile-01920",
-      "summary": "Pin managed Dockerfile.decapod to Decapod 0.192.0 (#2390)",
-      "input_digest": "sha256:4e79adb88ac036a93333d8615c481d6c0f6585ef558a3b26dcfdb55c7391f3a8",
-      "proof_refs": [
-        ".decapod/managed/Dockerfile.decapod"
-      ]
-    },
-    {
-      "id": "cp-2390-v2-specs-refresh",
-      "summary": "Refresh managed specs projections for #2390",
-      "input_digest": "sha256:0bf1668437cd14af8b000db638866d439dcb2ead3b2d10cd69b2b910ac557779",
+      "id": "cp-specs-refresh-pr2412-2033-a4cc20a35",
+      "summary": "Refresh managed specs projections after reconciling origin/master (a4cc20a35) into pr2412-2033",
+      "input_digest": "sha256:621a9552e894b0cad5748d6f79d970210a0d83c3db97fc76704379bac0db6d65",
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
     },
     {
-      "id": "cp-2390-v2-governance-final",
-      "summary": "Bind claim, trajectory, and canonical spec reviews for #2390",
-      "input_digest": "sha256:faf06263b3dc54b43e8dc3bb5d2838fd62b71aaee9d2f81b9ee282f97602581d",
+      "id": "cp-gov-reconcile-pr2412-2033-a4cc20a35",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2412-2033",
+      "input_digest": "sha256:5ff187d61435cb76e2c2e4309287582f453c96d41ee0f9e77d521e3867d037a5",
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2412-align-spec-reviews",
+      "summary": "Align canonical spec review dispositions with material diffs vs origin/master (PR #2412 / #2033)",
+      "input_digest": "sha256:7be6231c97b6366d12690e3eac9454529215f7ece43229c2dadabb32721f0ddf"
     }
   ],
   "intents": {
-    "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D": {
+    "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "mcp-schema-discovery"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+      "id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Allow same-owner lease reclaim after expiry to complete historical verification without TASK_LIFECYCLE_CUSTODY_CHANGED (#2390)",
-      "refined_intent": "Allow same-owner lease reclaim after expiry to complete historical verification without TASK_LIFECYCLE_CUSTODY_CHANGED (#2390)",
+      "raw_intent": "Bound exact MCP schema discovery by caller selection and registry identity\n\nReconcile existing byte-bounded pagination, bind the catalog hash and authorization scope to continuation, allow exact-name schema retrieval on demand, and verify the transport without granting new capability.",
+      "refined_intent": "Bound exact MCP schema discovery by caller selection and registry identity\n\nReconcile existing byte-bounded pagination, bind the catalog hash and authorization scope to continuation, allow exact-name schema retrieval on demand, and verify the transport without granting new capability.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1500,81 +1203,86 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Allow same-owner lease reclaim after expiry to complete historical verification without TASK_LIFECYCLE_CUSTODY_CHANGED (#2390)",
+      "intent": "Continue the MCP discovery contract with bounded exact schemas, optional exact-name demand selection, a versioned catalog digest and session-bound cursor validation. Preserve ordinary MCP defaults and all existing authorization checks.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Use actual stdio JSON-RPC to exercise schema size and order, malformed names and aliases, selection changes and session replay, default catalog behavior and denied tool calls."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented same-owner lease reclaim continuity in ARCHITECTURE.md (#2390).",
-          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
-          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reason": "Material prose update in ARCHITECTURE.md for #2033 bounded exact MCP schemas.",
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No CLI/RPC wire schema changes (#2390).",
-          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
-          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reason": "Material prose update in INTERFACES.md for #2033 bounded exact MCP schemas.",
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational workflow changes (#2390).",
-          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
-          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
+          "reason": "No material prose update to OPERATIONS.md; only managed projection fingerprint/footer refreshed.",
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves all cross-owner, forged-generation, and tamper negative controls (#2390).",
-          "reviewed_code_fingerprint": "7dc33b9c8d74bd324a8cfcf76eae5a9a7637d42040f1c97066f186ec82e2bd05",
-          "reviewed_diff_fingerprint": "7bb9ef0c0f123fceb0be4061b6acb374c79d0a0f46c2827bb4c1aaa2dcc7107f",
+          "reason": "No material prose update to SECURITY.md; only managed projection fingerprint/footer refreshed.",
+          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
+          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Allow same-owner lease reclaim after expiry to complete historical verification without TASK_LIFECYCLE_CUSTODY_CHANGED (#2390)",
+      "title": "Bound exact MCP schema discovery by caller selection and registry identity",
       "todo_ids": [
-        "code_01m9tc01y8j4h7p4"
+        "data_01m8twhtq0b15276"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797255560Z"
+      "updated_at": "1797314512Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ce7265fc58c469178a3dafcf9dd8ffbde00c1f8a638c59c8d55b753833224758",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:790be64b7fb2b8b437e51ad393cef10ad09b9d92fb2b92880c05bc1670708fba",
+      "checks": [
+        {
+          "name": "mcp_scoped_schema_discovery",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9TC9PMPQBJ4FCGZS83S2J8G",
+            "detail": "trajectory:branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1583,28 +1291,25 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9TC9PMPQBJ4FCGZS83S2J8G": {
+          "branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC": {
             "evidence_only": true,
-            "id": "branch_01M9TC9PMPQBJ4FCGZS83S2J8G",
-            "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+            "id": "branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC",
+            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "cargo test --locked --test agent_interop_conformance mcp_ -- --test-threads=1 --nocapture",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/task_journal.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/task_journal.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/workspace.rs",
-                  "tests/unit/core/task_journal_historical_tests.rs",
-                  "tests/unit/plugins/verify_historical_tests.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md"
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "tests/agent_interop_conformance.rs",
+                  "Four local tests passed. A 950-byte response cap returned 2878 cumulative JSON-RPC bytes for the complete catalog and 1497 for two selected tools. The test checks cursor scope, invalid selection rejection, stable registry digest, and unchanged mutation admission. Native host token use and per-capability risk remain open."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "mcp_scoped_schema_discovery"
+                ],
                 "scope": [
-                  "root"
+                  "mcp-schema-discovery"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1613,33 +1318,30 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/task_journal.rs",
-        "src/decapod/core/todo.rs"
+      "declared_commands": [
+        "cargo test --locked --test agent_interop_conformance mcp_ -- --test-threads=1 --nocapture"
       ],
-      "intent_id": "intent:change_01M9TC9PFVTWGX046TXPA3ZF1D",
+      "destination": "pull request",
+      "evidence": [
+        "Four local tests passed. A 950-byte response cap returned 2878 cumulative JSON-RPC bytes for the complete catalog and 1497 for two selected tools. The test checks cursor scope, invalid selection rejection, stable registry digest, and unchanged mutation admission. Native host token use and per-capability risk remain open."
+      ],
+      "inspected_files": [
+        "src/decapod/core/agent_interop/mcp.rs"
+      ],
+      "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        "src/decapod/core/task_journal.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/task_journal_historical_tests.rs",
-        "tests/unit/plugins/verify_historical_tests.rs"
+        "tests/agent_interop_conformance.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "mcp-schema-discovery"
       ],
-      "run_id": "branch_01M9TC9PMPQBJ4FCGZS83S2J8G",
+      "run_id": "branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9tc01y8j4h7p4",
+      "task_id": "data_01m8twhtq0b15276",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
