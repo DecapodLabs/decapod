@@ -51,7 +51,7 @@ pub(crate) fn is_valid_repo_slug(slug: &str) -> bool {
     valid_repo_segment(owner) && valid_repo_segment(repo)
 }
 
-/// Build the repository-scoped Decapod Cloud enrollment URL when `repo_slug` is
+/// Build the repository-scoped Darkmatter enrollment URL when `repo_slug` is
 /// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_PRICING_URL`].
 pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
     let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) else {
@@ -105,7 +105,7 @@ fn restart_required() -> DecapodError {
     )
 }
 
-/// Staged first-party Decapod Cloud custom HTTPS origin (`dactyl-db 0.19.0` `#138`).
+/// Staged first-party Darkmatter custom HTTPS origin (`dactyl-db 0.19.0` `#138`).
 /// Default traffic remains on `DEFAULT_CLOUD_ORIGIN` until custom-domain cutover
 /// is explicitly opted into via `DECAPOD_CLOUD_FIRST_PARTY_ORIGIN=1`.
 #[cfg(feature = "supabase-cloud")]
@@ -232,7 +232,7 @@ pub(crate) fn diagnostic_for_status_code(
         ),
         "custody_conflict" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
-            "Cloud organization or member custody changed concurrently.",
+            "Darkmatter organization or member custody changed concurrently.",
             "Refresh live organization/member state (`decapod cloud orgs`, `decapod cloud members list`) and retry with the current revision.",
         )
         .with_error_code(CloudAuthErrorCode::CustodyConflict),
@@ -271,7 +271,7 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::SeatRevoked),
         "billing_not_configured" | "billing_unavailable" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "Cloud billing or portal configuration is unavailable for this organization.",
+            "Darkmatter billing or portal configuration is unavailable for this organization.",
             "Check organization subscription enrollment or retry once billing integration is configured.",
         )
         .with_error_code(
@@ -287,12 +287,12 @@ pub(crate) fn diagnostic_for_status_code(
         "registration_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::RegistrationRequired,
             "The service has not registered this account.",
-            "Complete account registration in Cloud Admin, then retry.",
+            "Complete account registration in Darkmatter Admin, then retry.",
         ),
         "provider_link_stepup_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderLinkStepupRequired,
             "The service requires provider-link verification for this account.",
-            "Complete provider verification in Cloud Admin, then retry.",
+            "Complete provider verification in Darkmatter Admin, then retry.",
         ),
         "code_host_link_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
@@ -301,7 +301,7 @@ pub(crate) fn diagnostic_for_status_code(
         ),
         "signup_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::PaymentRequired,
-            "Complete Decapod Cloud signup and subscription enrollment to unlock this repository.",
+            "Complete Darkmatter signup and subscription enrollment to unlock this repository.",
             format!(
                 "Open {enroll_url} to complete enrollment for this repository, then retry your command."
             ),
@@ -310,7 +310,7 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::SignupRequired),
         "payment_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::PaymentRequired,
-            "This repository requires an active Decapod Cloud subscription before governed access can resume.",
+            "This repository requires an active Darkmatter subscription before governed access can resume.",
             format!(
                 "Open {enroll_url} to subscribe and enroll this repository (no Admin setup wizard is required), then retry your original command once checkout completes."
             ),
@@ -319,7 +319,7 @@ pub(crate) fn diagnostic_for_status_code(
         "pending_fulfillment" | "payment_pending" | "order_pending" => {
             let mut diag = CloudAuthDiagnostic::new(
                 CloudAuthStatus::PendingFulfillment,
-                "Payment is complete and Decapod Cloud is finalizing repository fulfillment.",
+                "Payment is complete and Darkmatter is finalizing repository fulfillment.",
                 "Keep the saved session (do not restart sign-in), wait briefly for webhook fulfillment to settle, and retry `decapod cloud login --format json` or your original command.",
             );
             if code == "payment_pending" {
@@ -341,7 +341,7 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::RepositoryCapacityExhausted),
         "repository_reservation_exhausted" => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
-            "No unbound Cloud repository reservation slots remain for this organization.",
+            "No unbound Darkmatter repository reservation slots remain for this organization.",
             format!(
                 "Purchase an additional repository slot at {enroll_url}, or ask an organization administrator to bind or release a reservation slot."
             ),
@@ -350,13 +350,13 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::RepositoryReservationExhausted),
         "reservation_available_for_binding" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
-            "A purchased Cloud repository reservation is ready to bind to this repository.",
-            "Open Cloud Admin -> Repositories to bind an available reservation slot to this repository, then retry.",
+            "A purchased Darkmatter repository reservation is ready to bind to this repository.",
+            "Open Darkmatter Admin -> Repositories to bind an available reservation slot to this repository, then retry.",
         )
         .with_error_code(CloudAuthErrorCode::ReservationAvailableForBinding),
         "repository_not_approved" => CloudAuthDiagnostic::new(
             CloudAuthStatus::RepositoryDenied,
-            "This repository is not enabled on the organization's Decapod Cloud installation.",
+            "This repository is not enabled on the organization's Darkmatter installation.",
             "Contact your organization administrator to request access to this repository.",
         )
         .with_error_code(CloudAuthErrorCode::RepositoryNotApproved),
@@ -374,7 +374,7 @@ pub(crate) fn diagnostic_for_status_code(
         .with_error_code(CloudAuthErrorCode::RepositoryAccessDenied),
         "organization_already_enrolled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::OrganizationAlreadyEnrolled,
-            "This organization is already enrolled under an existing immutable Cloud organization record.",
+            "This organization is already enrolled under an existing immutable Darkmatter organization record.",
             "Do not purchase a duplicate organization subscription. Ask an existing organization administrator for an invite or seat assignment for this repository, then retry.",
         )
         .with_error_code(CloudAuthErrorCode::OrganizationAlreadyEnrolled),
@@ -531,7 +531,7 @@ pub(crate) fn diagnostic_for_status_code(
         "maintenance" | "service_maintenance" | "scheduled_maintenance" => {
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::ProviderUnavailable,
-                "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+                "The Darkmatter service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
                 "Wait for maintenance to finish, then retry the original command. Do not re-enroll, re-select the project, or fall back to local storage.",
             )
             .with_error_code(CloudAuthErrorCode::Maintenance)
@@ -540,7 +540,7 @@ pub(crate) fn diagnostic_for_status_code(
         "service_unavailable" | "temporarily_unavailable" | "backend_unavailable" => {
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::ProviderUnavailable,
-                "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                "The Darkmatter service is temporarily unavailable. Your repository binding and saved session were preserved.",
                 "Retry after the service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
             )
             .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
@@ -548,7 +548,7 @@ pub(crate) fn diagnostic_for_status_code(
         }
         "rate_limited" | "too_many_requests" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "The Cloud service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
+            "The Darkmatter service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
             "Wait for the bounded retry window before retrying. Do not re-enroll or fall back to local storage.",
         )
         .with_error_code(CloudAuthErrorCode::RateLimited)
@@ -556,55 +556,55 @@ pub(crate) fn diagnostic_for_status_code(
         "resource_limit" | "usage_limit_exceeded" | "capacity_limit_exceeded" => {
             CloudAuthDiagnostic::new(
                 CloudAuthStatus::QuotaExceeded,
-                "The Cloud service declined this request because a repository or organization resource limit was reached.",
-                "Do not blindly retry. Review capacity or account management settings in Cloud Admin before trying again.",
+                "The Darkmatter service declined this request because a repository or organization resource limit was reached.",
+                "Do not blindly retry. Review capacity or account management settings in Darkmatter Admin before trying again.",
             )
             .with_error_code(CloudAuthErrorCode::ResourceLimit)
             .with_failure_class(CloudFailureClass::ResourceLimit)
         }
         "conflict" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
-            "The Cloud service rejected this operation due to a state conflict or rolled-back precondition.",
+            "The Darkmatter service rejected this operation due to a state conflict or rolled-back precondition.",
             "Inspect live Cloud state and retry with current identifiers or revision.",
         )
         .with_error_code(CloudAuthErrorCode::Conflict)
         .with_failure_class(CloudFailureClass::StateConflict),
         "quota_exceeded" => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
-            "The Cloud service declined the request because the included quota is exhausted.",
-            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Cloud Admin before trying again.",
+            "The Darkmatter service declined the request because the included quota is exhausted.",
+            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Darkmatter Admin before trying again.",
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
         "overage_cap_exhausted" => CloudAuthDiagnostic::new(
             CloudAuthStatus::OverageCapExhausted,
-            "The Cloud service declined new billable usage because the spend cap was reached.",
-            "Do not blindly retry. Ask a billing administrator to review the current spend cap in Cloud Admin. Already admitted tasks can still use supported terminal operations.",
+            "The Darkmatter service declined new billable usage because the spend cap was reached.",
+            "Do not blindly retry. Ask a billing administrator to review the current spend cap in Darkmatter Admin. Already admitted tasks can still use supported terminal operations.",
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
         "overage_not_enabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
             "The included resource ceiling was reached and paid overages are not enabled for this organization ($0 surprise overages by default).",
-            "Ask a billing administrator to review included limits or explicitly opt into capped paid overages in Cloud Admin before retrying.",
+            "Ask a billing administrator to review included limits or explicitly opt into capped paid overages in Darkmatter Admin before retrying.",
         )
         .with_error_code(CloudAuthErrorCode::OverageNotEnabled),
         "paid_overages_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "Paid overage opt-in is currently disabled on this Decapod Cloud deployment.",
+            "Paid overage opt-in is currently disabled on this Darkmatter deployment.",
             "Included usage ceilings remain enforced with $0 surprise overages; contact support or retry after paid overages are enabled.",
         )
         .with_error_code(CloudAuthErrorCode::PaidOveragesDisabled),
         "live_sale_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "Live self-serve billing checkout is currently disabled for this account on this Decapod Cloud deployment.",
-            "Inspect current organization enrollment (`decapod cloud orgs`) or contact Decapod Cloud support.",
+            "Live self-serve billing checkout is currently disabled for this account on this Darkmatter deployment.",
+            "Inspect current organization enrollment (`decapod cloud orgs`) or contact Darkmatter support.",
         )
         .with_error_code(CloudAuthErrorCode::LiveSaleDisabled),
         "provider_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderDisabled,
             "This sign-in provider is disabled for the cloud deployment.",
-            "Choose an enabled provider on the Cloud Admin sign-in page.",
+            "Choose an enabled provider on the Darkmatter Admin sign-in page.",
         ),
         "entitlement_denied" => CloudAuthDiagnostic::new(
             CloudAuthStatus::EntitlementDenied,
@@ -837,7 +837,7 @@ pub fn transport_error_for_operation_with_metadata(
             .unwrap_or_default();
         let diag = CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+            "The Darkmatter service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
             format!(
                 "Retry after maintenance completes.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
             ),
@@ -892,7 +892,7 @@ pub fn transport_error_for_operation_with_metadata(
         ServiceOutcomeClass::StaleStateRequiresFreshRead => {
             let diag = CloudAuthDiagnostic::new(
                 CloudAuthStatus::ActionRequired,
-                "The Cloud service rejected this operation due to a state conflict or rolled-back precondition.",
+                "The Darkmatter service rejected this operation due to a state conflict or rolled-back precondition.",
                 "Inspect live Cloud state and retry with current identifiers or revision.",
             )
             .with_error_code(CloudAuthErrorCode::Conflict)
@@ -915,7 +915,7 @@ pub fn transport_error_for_operation_with_metadata(
             let diag = if is_maintenance {
                 CloudAuthDiagnostic::new(
                     CloudAuthStatus::ProviderUnavailable,
-                    "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+                    "The Darkmatter service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
                     format!(
                         "Retry after maintenance completes.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                     ),
@@ -926,7 +926,7 @@ pub fn transport_error_for_operation_with_metadata(
                 match disposition.error_kind() {
                     Some(AdapterErrorKind::RateLimited) => CloudAuthDiagnostic::new(
                         CloudAuthStatus::ProviderUnavailable,
-                        "The Cloud service temporarily rate-limited this read request. Your repository binding and saved session were preserved.",
+                        "The Darkmatter service temporarily rate-limited this read request. Your repository binding and saved session were preserved.",
                         format!(
                             "Safe read retry is allowed after the bounded retry window.{retry_hint} Do not re-enroll or fall back to local storage."
                         ),
@@ -936,7 +936,7 @@ pub fn transport_error_for_operation_with_metadata(
                     Some(AdapterErrorKind::Timeout | AdapterErrorKind::Transport) => {
                         CloudAuthDiagnostic::new(
                             CloudAuthStatus::Offline,
-                            "The Cloud service could not be reached within the bounded read request. Your repository binding and saved session were preserved.",
+                            "The Darkmatter service could not be reached within the bounded read request. Your repository binding and saved session were preserved.",
                             format!(
                                 "Restore connectivity and retry the read operation.{retry_hint} No Cloud operation was redirected to local storage."
                             ),
@@ -946,7 +946,7 @@ pub fn transport_error_for_operation_with_metadata(
                     }
                     _ => CloudAuthDiagnostic::new(
                         CloudAuthStatus::ProviderUnavailable,
-                        "The Cloud service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
+                        "The Darkmatter service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
                         format!(
                             "Safe read retry is allowed once the service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                         ),
@@ -958,7 +958,7 @@ pub fn transport_error_for_operation_with_metadata(
                 match disposition.error_kind() {
                     Some(AdapterErrorKind::RateLimited) => CloudAuthDiagnostic::new(
                         CloudAuthStatus::ProviderUnavailable,
-                        "The Cloud service temporarily rate-limited this request before commit. Your repository binding and saved session were preserved.",
+                        "The Darkmatter service temporarily rate-limited this request before commit. Your repository binding and saved session were preserved.",
                         format!(
                             "Retry after the bounded rate-limit window.{retry_hint} Do not re-enroll or fall back to local storage."
                         ),
@@ -968,7 +968,7 @@ pub fn transport_error_for_operation_with_metadata(
                     Some(AdapterErrorKind::Timeout | AdapterErrorKind::Transport) => {
                         CloudAuthDiagnostic::new(
                             CloudAuthStatus::Offline,
-                            "The Cloud service could not be reached before dispatch. Your repository binding and saved session were preserved.",
+                            "The Darkmatter service could not be reached before dispatch. Your repository binding and saved session were preserved.",
                             format!(
                                 "Restore connectivity and retry.{retry_hint} No Cloud data operation was retried automatically or redirected to local storage."
                             ),
@@ -978,7 +978,7 @@ pub fn transport_error_for_operation_with_metadata(
                     }
                     _ => CloudAuthDiagnostic::new(
                         CloudAuthStatus::ProviderUnavailable,
-                        "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                        "The Darkmatter service is temporarily unavailable. Your repository binding and saved session were preserved.",
                         format!(
                             "Retry after the service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
                         ),
@@ -1002,7 +1002,7 @@ pub fn transport_error_for_operation_with_metadata(
             ..
         } => CloudAuthDiagnostic::new(
             CloudAuthStatus::AuthRequired,
-            "The Cloud service requires a valid authenticated session.",
+            "The Darkmatter service requires a valid authenticated session.",
             RESTART,
         )
         .with_failure_class(CloudFailureClass::AuthenticationRequired),
@@ -1011,7 +1011,7 @@ pub fn transport_error_for_operation_with_metadata(
             ..
         } => CloudAuthDiagnostic::new(
             CloudAuthStatus::RepositoryDenied,
-            "The Cloud service denied this account or repository operation.",
+            "The Darkmatter service denied this account or repository operation.",
             "Ask the account owner or organization administrator to review access, then retry.",
         )
         .with_failure_class(CloudFailureClass::AuthorizationDenied),
@@ -1020,8 +1020,8 @@ pub fn transport_error_for_operation_with_metadata(
             ..
         } => CloudAuthDiagnostic::new(
             CloudAuthStatus::QuotaExceeded,
-            "The Cloud service declined the request because a resource, quota, or payload limit was exceeded.",
-            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Cloud Admin before trying again.",
+            "The Darkmatter service declined the request because a resource, quota, or payload limit was exceeded.",
+            "Do not blindly retry. Ask a billing administrator to review capacity or account management settings in Darkmatter Admin before trying again.",
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
@@ -1030,14 +1030,14 @@ pub fn transport_error_for_operation_with_metadata(
             ..
         } => CloudAuthDiagnostic::new(
             CloudAuthStatus::Offline,
-            "The Cloud service could not be reached within the bounded request. Your repository binding and saved session were preserved.",
+            "The Darkmatter service could not be reached within the bounded request. Your repository binding and saved session were preserved.",
             "Restore connectivity and retry. No Cloud data operation was retried or redirected to local storage.",
         )
         .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
         .with_failure_class(CloudFailureClass::ServiceUnavailable),
         _ => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "The Cloud service did not return a supported successful response. Your repository binding and saved session were preserved.",
+            "The Darkmatter service did not return a supported successful response. Your repository binding and saved session were preserved.",
             "Retry after the service is available. Do not re-enroll or fall back to local storage.",
         )
         .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
@@ -1154,7 +1154,7 @@ pub(crate) fn admin_transport_error_with_metadata(
         return DecapodError::CloudAuth(CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
             "The cloud service reported that this read-only billing or admin endpoint is currently unavailable.",
-            "Retry later or inspect organization status in Cloud Admin.",
+            "Retry later or inspect organization status in Darkmatter Admin.",
         ));
     }
 
@@ -1205,7 +1205,7 @@ pub(crate) fn admin_transport_error_with_metadata(
     {
         let diag = CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
-            "The Cloud service rejected this operation due to a state conflict (such as a stale membership revision, protected owner, or duplicate pending invite).",
+            "The Darkmatter service rejected this operation due to a state conflict (such as a stale membership revision, protected owner, or duplicate pending invite).",
             "Refresh live state (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) and retry with current identifiers/revision.",
         )
         .with_error_code(CloudAuthErrorCode::Conflict)
@@ -1222,7 +1222,7 @@ pub(crate) fn admin_transport_error_with_metadata(
     {
         let diag = CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
-            "The requested Cloud organization, member, invitation, link intent, or project was not found.",
+            "The requested Darkmatter organization, member, invitation, link intent, or project was not found.",
             "List live Cloud resources first (`decapod cloud orgs`, `decapod cloud members list`, `decapod cloud invites list`) and retry with an existing UUID.",
         )
         .with_error_code(CloudAuthErrorCode::NotFound);
@@ -1265,8 +1265,8 @@ fn one_time_error(error: dactyl_db::DactylError, repo_slug: Option<&str>) -> Dec
     if is_transient_unconsumed_auth_error(&error) {
         let diag = CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderUnavailable,
-            "The Cloud service is temporarily unavailable before session refresh completed. Your repository binding and saved session were preserved.",
-            "Retry once the Cloud service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
+            "The Darkmatter service is temporarily unavailable before session refresh completed. Your repository binding and saved session were preserved.",
+            "Retry once the Darkmatter service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
         )
         .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
         .with_failure_class(CloudFailureClass::ServiceUnavailable);
@@ -2232,7 +2232,7 @@ pub fn status_live(
         return Err(diagnostic(
             CloudAuthStatus::ProviderUnavailable,
             "The service did not return a resource-limit summary.",
-            "Check the selected project's usage and spend cap in Cloud Admin.",
+            "Check the selected project's usage and spend cap in Darkmatter Admin.",
         ));
     }
     let (resources, spend_cap_status, spend_cap_warning) =
@@ -2240,7 +2240,7 @@ pub fn status_live(
             diagnostic(
                 CloudAuthStatus::ProviderUnavailable,
                 "The service did not return a resource-limit summary.",
-                "Check the selected project's usage and spend cap in Cloud Admin.",
+                "Check the selected project's usage and spend cap in Darkmatter Admin.",
             )
         })?;
     let mut result = local_status(
@@ -3675,7 +3675,7 @@ mod cloud_admin_client_tests {
         assert!(
             bind_ready
                 .next_action
-                .contains("Cloud Admin -> Repositories")
+                .contains("Darkmatter Admin -> Repositories")
         );
 
         let order_pending =

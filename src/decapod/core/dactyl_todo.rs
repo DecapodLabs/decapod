@@ -1,7 +1,7 @@
 //! Todo projection over Decapod's Dactyl storage boundary.
 //!
 //! This adapter deliberately speaks only SQL and Dactyl's normalized result
-//! contract. Cloud authentication and repository scope are carried by the
+//! contract. Darkmatter authentication and repository scope are carried by the
 //! versioned storage context; no todo request adds a backend, tenant, or
 //! provider-specific query input.
 

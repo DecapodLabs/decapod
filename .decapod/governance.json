@@ -1132,6 +1132,11 @@
       "id": "merge-pr-2441",
       "summary": "Consolidate PR #2441 (#2035 worker disk volume reserve)",
       "input_digest": "sha256:c9b3fb2ac5150121f787e01824a691c043c3f0009e2ef3380256a6f929ab1fcd"
+    },
+    {
+      "id": "merge-pr-2411",
+      "summary": "Consolidate PR #2411 (#2397 canonical darkmatter selector)",
+      "input_digest": "sha256:fb3404bc205b81ef65f42a02c24b7b4ba8524057b715a036d86c925b0bc882af"
     }
   ],
   "intents": {

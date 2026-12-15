@@ -1,10 +1,10 @@
-# Decapod Cloud sign-in and task access
+# Darkmatter sign-in and task access
 
 Select `repo.backend = "local"` for **Decapod Local** (the default: free, offline
-local SQLite and Git governance with no account required) or `repo.backend = "cloud"`
-for **Decapod Cloud** (hosted team task coordination and repository-bound custody;
+local SQLite and Git governance with no account required) or `repo.backend = "darkmatter"`
+for **Darkmatter** (hosted team task coordination and repository-bound custody;
 see [Cloud project routing](cloud-projects.md)).
-The boundary is **agent → Decapod → Dactyl → Decapod Cloud service**. Decapod
+The boundary is **agent → Decapod → Dactyl → Darkmatter service**. Decapod
 owns the system interface, repository binding, and private session custody.
 Dactyl owns public discovery, the physical connector, sign-in and session
 transport, and subsequent data requests. The service decides who may access a
@@ -17,7 +17,7 @@ Project configuration needs only the logical choice:
 
 ```toml
 [repo]
-backend = "cloud"
+backend = "darkmatter"
 ```
 
 No deployment URL, physical driver, copied token, price, membership roster, or
@@ -29,10 +29,10 @@ credentials or cloud discovery.
 From a repository with a GitHub `origin`, run:
 
 ```text
-decapod init --backend cloud
+decapod init --backend darkmatter
 ```
 
-The same flow is used after manually changing the backend to `cloud`. A normal
+The same flow is used after manually changing the backend to `darkmatter`. A normal
 cloud task command or `decapod session acquire` starts or resumes the same
 repository-bound session. An existing unexpired session is reused; a session
 near expiry is refreshed while holding its private lock.
@@ -65,7 +65,7 @@ or printing a token. Its phase is a custody state; `server_readiness` is
 normal cloud command or agent-owned `decapod cloud login` to obtain a current
 server decision.
 
-`decapod init --backend cloud --proof` prepares configuration only. It does
+`decapod init --backend darkmatter --proof` prepares configuration only. It does
 not authenticate, create a synthetic credential, or claim server readiness.
 
 ## Recovery and private custody

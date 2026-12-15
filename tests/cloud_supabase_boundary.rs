@@ -130,7 +130,7 @@ fn legacy_physical_selector_does_not_override_the_logical_cloud_connector() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     #[cfg(feature = "supabase-cloud")]
     assert!(
-        stderr.contains("Cloud authentication ProviderUnavailable:"),
+        stderr.contains("Darkmatter authentication ProviderUnavailable:"),
         "{stderr}"
     );
     #[cfg(not(feature = "supabase-cloud"))]
@@ -220,7 +220,7 @@ fn logical_cloud_failure_never_requires_a_legacy_endpoint_or_falls_back() {
     let error = String::from_utf8_lossy(&output.stderr);
     #[cfg(feature = "supabase-cloud")]
     assert!(
-        error.contains("Cloud authentication ProviderUnavailable:"),
+        error.contains("Darkmatter authentication ProviderUnavailable:"),
         "{error}"
     );
     #[cfg(not(feature = "supabase-cloud"))]
@@ -1092,7 +1092,7 @@ mod enabled {
         );
         let diagnostic = String::from_utf8_lossy(&output.stderr);
         assert!(
-            diagnostic.contains("Cloud authentication Offline:"),
+            diagnostic.contains("Darkmatter authentication Offline:"),
             "{diagnostic}"
         );
         assert!(!diagnostic.contains("synthetic-bearer-secret"));

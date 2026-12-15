@@ -702,10 +702,10 @@ fn review_keeps_existing_cloud_isolation_and_full_proof_settings() {
             .1
             .clone()
     };
-    assert!(value("Storage").contains("Cloud"));
+    assert!(value("Storage").contains("Darkmatter"));
     assert!(value("Workspace").contains("containers"));
     assert!(value("Proof").contains("Buildkite"));
-    assert!(value("Cloud setup").contains("service confirms repository access"));
+    assert!(value("Darkmatter setup").contains("service confirms repository access"));
     assert!(rows.iter().all(|(label, value)| {
         *label != "Cloud seats" && *label != "Billing" && !value.contains("USD")
     }));

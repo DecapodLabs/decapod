@@ -801,7 +801,7 @@ pub(crate) fn secret_tool_store_args(scope_key: &str) -> Vec<String> {
     vec![
         "store".to_string(),
         "--label".to_string(),
-        format!("Decapod Cloud Device Key ({scope_key})"),
+        format!("Darkmatter Device Key ({scope_key})"),
         "service".to_string(),
         KEYSTORE_SERVICE.to_string(),
         "account".to_string(),

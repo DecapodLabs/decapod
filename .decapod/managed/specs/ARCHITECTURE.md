@@ -17,6 +17,10 @@ offset under a fresh per-initialization HMAC key.
 
 - **Embedded constitution corpus & lookup routing (`assets/constitution.json`, `assets/build/compress_constitution.rs`, `assets/build/constitution_admission.rs`)**: Updates 11 existing nodes (`core/ENGINEERING_EXCELLENCE`, `core/METHODOLOGY`, `methodology/TESTING`, `methodology/QA`, `methodology/PRODUCT`, `methodology/ARCHITECTURE`, `methodology/KNOWLEDGE`, `methodology/MEMORY`, `methodology/METRICS`, `methodology/RELEASE_MANAGEMENT`, `methodology/RESEARCH_PRODUCTION`) and adds 15 bounded `lookup` keys (`<= 12` references per key, matching `assets/schemas/constitution.schema.json`) so `docs::resolve_scoped_context` and `decapod constitution search` surface relevant doctrine within `limit = 5` without modifying `BINDING_NODES`, `authority_review`, or `docs::resolve_mandates`.
 - **Qualification suite (`tests/constitution_doctrine_2400.rs`)**: Executes `constitution_admission::validate`, verifies schema `lookup` item bounds, runs live `decapod constitution search --limit 5` and `decapod constitution get` against the compiled candidate binary across 5 scenario fixtures (`terse_feature`, `state_machine`, `ui_regression`, `interrupted_task`, `cross_module_change`), checks negative exclusion of unrelated nodes (`research/ALPHA_FOLD_2021`, `architecture/KUBERNETES`), and verifies explicit routing to `#2147`, `#2380-#2382`, `#2045`, `#2036`, `#2053`, `#880`, and `#2401`.
+||||||| a6bb6d397
+## Darkmatter repository backend (#2397)
+
+The shared BackendType parser accepts darkmatter and the older cloud spelling for the same hosted route. Hosted workspaces continue through Dactyl without local fallback. Existing capability IDs, cloud RPC methods, device identities and project bindings stay stable.
 
 ## Generic Admitted Observation Publication & Durable Recovery Lifecycle (#2405)
 
@@ -2829,6 +2833,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
+||||||| a6bb6d397
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397
 - Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 ||||||| a6bb6d397

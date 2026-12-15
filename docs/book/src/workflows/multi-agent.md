@@ -23,7 +23,7 @@ decapod workspace ensure --branch agent/<agent-id>/<task-id>-<topic>
 
 While each agent edits files in an isolated worktree, durable project context stays shared:
 
-- **Tasks, scope & governance:** Task state lives in `.decapod/data/decapod.db` (`backend = "local"`) or the authorized **Decapod Cloud** service (`backend = "cloud"`; see [Cloud project routing](../reference/cloud-projects.md) and [Organization Admin](https://decapodlabs.ai/admin) for repository enrollment, seat assignments, and teammate access policies), while plans, claims, trajectories, and living specs live in `.decapod/governance.json` and `.decapod/managed/specs/*`.
+- **Tasks, scope & governance:** Task state lives in `.decapod/data/decapod.db` (`backend = "local"`) or the authorized **Darkmatter** service (`backend = "darkmatter"`; see [Cloud project routing](../reference/cloud-projects.md) and [Organization Admin](https://decapodlabs.ai/admin) for repository enrollment, seat assignments, and teammate access policies), while plans, claims, trajectories, and living specs live in `.decapod/governance.json` and `.decapod/managed/specs/*`.
 - **Aptitude & federated knowledge:** Agents can record and retrieve project conventions and procedural observations via `decapod data aptitude` and `decapod data federation`.
 - **Heartbeats & presence:** Agents can record liveness via `decapod todo heartbeat` and renew active leases via `decapod todo renew`.
 
@@ -42,4 +42,4 @@ Suppose Engineer A (using **Claude Code**) works on authentication (`src/auth/`)
 - **Conflicting claims:** An active exclusive lease owned by Agent A blocks Agent B from claiming the same task until Agent A runs `todo handoff`, `todo yield`, `todo release`, or the lease expires.
 - **Expired custody:** Letting a `--lease-seconds` window lapse without `decapod todo renew` exposes the claim as expired in `decapod todo fleet` and prevents stale custody from blocking progress forever.
 - **Stale proof across concurrent merges:** A passing `decapod validate` run before an upstream `master` move or rebase does not authorize publication; revalidation against the exact current candidate and accepted target is mandatory.
-- **Cloud access boundaries:** In `backend = "cloud"` mode, parallel engineers on separate machines share live task custody only when the hosted service authorizes each principal for that repository (`repository_denied` or `action_required` halts without falling back to local SQLite).
+- **Cloud access boundaries:** In `backend = "darkmatter"` mode, parallel engineers on separate machines share live task custody only when the hosted service authorizes each principal for that repository (`repository_denied` or `action_required` halts without falling back to local SQLite).

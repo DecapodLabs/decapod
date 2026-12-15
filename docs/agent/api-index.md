@@ -8,7 +8,7 @@ This is the primary orientation surface for AI agents. Before performing impleme
 
 Decapod supports two logical repository backends in `.decapod/config.toml` (`repo.backend`):
 - **Decapod Local (`local`, default):** Free, offline, local-first SQLite and Git governance runtime with no account required.
-- **Decapod Cloud (`cloud`):** Optional hosted repository-bound task and coordination backend via Dactyl (`decapod init --backend cloud`, `decapod cloud ...`).
+- **Darkmatter (`darkmatter`):** Optional hosted repository-bound task and coordination backend via Dactyl (`decapod init --backend darkmatter`, `decapod cloud ...`).
 
 Call Decapod at **Inference Pressure Points**. Each call should move transient agent activity into governed project state: intent, context, custody, boundaries, validation, or completion.
 

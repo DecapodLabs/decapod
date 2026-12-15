@@ -24,7 +24,7 @@ fn account_statuses_requiring_action_are_explicit() {
             panic!("account state should produce a Cloud Auth diagnostic");
         };
         assert_eq!(diagnostic.status, expected);
-        assert!(diagnostic.next_action.contains("Cloud Admin"));
+        assert!(diagnostic.next_action.contains("Darkmatter Admin"));
     }
 }
 

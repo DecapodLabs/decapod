@@ -245,11 +245,11 @@ pub(super) fn ready(
         if is_cloud {
             if cloud_connected {
                 note(
-                    "Decapod Cloud is connected. Governed work resumes automatically with no Admin setup wizard.",
+                    "Darkmatter is connected. Governed work resumes automatically with no Admin setup wizard.",
                 );
             } else {
                 note(
-                    "Decapod Cloud is configured. Finish browser sign-in (or enroll at decapodlabs.ai/signup/ if prompted) and run `decapod cloud login` to connect.",
+                    "Darkmatter is configured. Finish browser sign-in (or enroll at decapodlabs.ai/signup/ if prompted) and run `decapod cloud login` to connect.",
                 );
             }
         }

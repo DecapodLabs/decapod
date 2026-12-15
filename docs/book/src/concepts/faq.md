@@ -74,10 +74,10 @@ The agent preserves accepted intent, stays within explicit boundaries, maintains
 
 It establishes that required checks ran against identified repository state, produced the required evidence, and permitted the governed completion or publication transition.
 
-## How do Decapod Local and Decapod Cloud differ?
+## How do Decapod Local and Darkmatter differ?
 
-**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Decapod Cloud** (`repo.backend = "cloud"`) provides hosted repository-bound task custody and team coordination for organizations and repositories enrolled through [Cloud Signup](https://decapodlabs.ai/signup) and [Organization Admin](https://decapodlabs.ai/admin). See [Cloud project routing](../reference/cloud-projects.md) and [Decapod Cloud sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
+**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Darkmatter** (`repo.backend = "darkmatter"`) provides hosted repository-bound task custody and team coordination for organizations and repositories enrolled through [Cloud Signup](https://decapodlabs.ai/signup) and [Organization Admin](https://decapodlabs.ai/admin). See [Cloud project routing](../reference/cloud-projects.md) and [Darkmatter sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
 
-## How do teams manage Decapod Cloud subscriptions and repository access?
+## How do teams manage Darkmatter subscriptions and repository access?
 
 Organization owners and admins set up teams at [Cloud Signup](https://decapodlabs.ai/signup) and authorize GitHub handles per repository in [Organization Admin](https://decapodlabs.ai/admin). After the administrator commits the repository's Cloud configuration, each teammate clones it and gives their coding agent an engineering objective. The agent continues with the verified GitHub session, presenting sign-in if needed. The service authorizes every repository read and write. Pricing, access rosters, and billing authority stay outside `.decapod/config.toml`.

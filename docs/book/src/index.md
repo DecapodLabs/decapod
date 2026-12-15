@@ -21,7 +21,7 @@
   </a>
   <a class="decapod-docs-tile tile-cream" href="reference/propodus.html">
     <span class="tile-mark" aria-hidden="true">02</span>
-    <strong>Coordinate a team with Cloud</strong>
+    <strong>Coordinate a team with Darkmatter</strong>
     <span>Share live task custody, repository-bound sessions, and organization seat controls across contributors on separate machines.</span>
   </a>
   <a class="decapod-docs-tile tile-ink" href="https://decapodlabs.ai/proof.html">
@@ -45,7 +45,7 @@
   <div class="decapod-offerings-head">
     <div>
       <div class="decapod-offerings-kicker">DEPLOYMENT OFFERINGS</div>
-      <h2 id="decapod-offerings-heading">Decapod Local &amp; Decapod Cloud</h2>
+      <h2 id="decapod-offerings-heading">Decapod Local &amp; Darkmatter</h2>
     </div>
   </div>
   <div class="decapod-offerings-grid">
@@ -63,16 +63,16 @@
     </article>
     <article class="decapod-offering-card offering-cloud">
       <div class="decapod-offering-meta">
-        <h3>Decapod Cloud</h3>
+        <h3>Darkmatter</h3>
         <span class="decapod-offering-badge badge-cloud">Team Workspace · Hosted custody</span>
       </div>
-      <p>Hosted team task coordination, repository-bound sessions, and organization seat management for repositories running <code>backend = "cloud"</code>.</p>
+      <p>Hosted team task coordination, repository-bound sessions, and organization seat management for repositories running <code>backend = "darkmatter"</code>.</p>
       <ul class="decapod-offering-points">
-        <li>Shared repository custody (<code>backend = "cloud"</code>)</li>
+        <li>Shared repository custody (<code>backend = "darkmatter"</code>)</li>
         <li>Manage seats, repo enrollment, and access policies in <a href="https://decapodlabs.ai/admin">Organization Admin</a></li>
       </ul>
       <div class="decapod-offering-actions">
-        <a class="decapod-offering-action" href="reference/cloud-projects.html">Cloud project docs <span aria-hidden="true">→</span></a>
+        <a class="decapod-offering-action" href="reference/cloud-projects.html">Darkmatter project docs <span aria-hidden="true">→</span></a>
         <a class="decapod-offering-action secondary" href="https://decapodlabs.ai/signup">Sign up <span aria-hidden="true">↗</span></a>
         <a class="decapod-offering-action secondary" href="https://decapodlabs.ai/admin">Organization Admin <span aria-hidden="true">↗</span></a>
       </div>

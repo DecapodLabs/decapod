@@ -1153,7 +1153,7 @@ fn default_list_operation() -> String {
     "list".to_string()
 }
 
-// Cloud Admin Subsystem
+// Darkmatter Admin Subsystem
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct CloudOrgsParams {
@@ -1483,7 +1483,7 @@ pub(crate) fn compute_is_latest(
 pub struct BackendCapability {
     /// Canonical config selector (`local` or `cloud`)
     pub id: String,
-    /// Product name (`Decapod Local` or `Decapod Cloud`)
+    /// Product name (`Decapod Local` or `Darkmatter`)
     pub name: String,
     /// Summary of the backend's operating model
     pub description: String,
@@ -1650,7 +1650,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             BackendCapability {
                 id: "cloud".to_string(),
-                name: "Decapod Cloud".to_string(),
+                name: "Darkmatter".to_string(),
                 description: "Hosted repository-bound task and coordination service via Dactyl".to_string(),
                 default: false,
                 account_required: true,
@@ -1665,7 +1665,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "backend.cloud".to_string(),
-                description: "Decapod Cloud (cloud): optional hosted repository-bound backend via Dactyl (account required)".to_string(),
+                description: "Darkmatter (darkmatter): optional hosted repository-bound backend via Dactyl (account required)".to_string(),
                 stability: "beta".to_string(),
                 cost: "medium".to_string(),
             },
@@ -2253,7 +2253,7 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "cloud.enroll".to_string(),
-                description: "Enroll a repository project into Decapod Cloud via AccountOperation::RepositoryEnroll".to_string(),
+                description: "Enroll a repository project into Darkmatter via AccountOperation::RepositoryEnroll".to_string(),
                 stability: "beta".to_string(),
                 cost: "medium".to_string(),
             },
@@ -2985,7 +2985,7 @@ pub fn derive_failure_recovery(
             let readback = if op.starts_with("cloud.") {
                 AllowedOp {
                     op: "cloud.orgs".to_string(),
-                    reason: "Read back authoritative Cloud organization/repository state before any retry; do not blindly replay an uncertain write".to_string(),
+                    reason: "Read back authoritative Darkmatter organization/repository state before any retry; do not blindly replay an uncertain write".to_string(),
                     required_params: vec![],
                 }
             } else if op.starts_with("store.") {

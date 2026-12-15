@@ -310,7 +310,7 @@ fn ensure_project_cloud_session(
     let selection = core::backend::BackendSelection::from_project(project_root)?;
     let identity = selection.repository_identity().cloned().ok_or_else(|| {
         error::DecapodError::ValidationError(
-            "Cloud session setup requires a repository identity".into(),
+            "Darkmatter session setup requires a repository identity".into(),
         )
     })?;
     core::cloud_client::connect(project_root, &identity, false, true)?;
@@ -331,7 +331,7 @@ fn bootstrap_cloud_session(
     match session.map(|_| identity) {
         Ok(identity) => {
             println!(
-                "Cloud setup ready for {}; the service confirmed repository read access. Credentials remain machine-private.",
+                "Darkmatter setup ready for {}; the service confirmed repository read access. Credentials remain machine-private.",
                 identity.canonical_name
             );
             Ok(())
@@ -382,7 +382,7 @@ fn cloud_interactive_poll_timeout() -> std::time::Duration {
     std::time::Duration::from_secs(secs)
 }
 
-/// Interactive human Cloud sign-in walkthrough for live TTY `decapod init` and
+/// Interactive human Darkmatter sign-in walkthrough for live TTY `decapod init` and
 /// `decapod cloud login`. Opens the browser, polls `/status` every 2 seconds
 /// until sign-in completes, and renders clean human status instead of raw
 /// agent JSON errors.
@@ -407,7 +407,7 @@ fn bootstrap_cloud_session_interactive(
             return false;
         }
         onboarding::card(
-            "Decapod Cloud access",
+            "Darkmatter access",
             &[
                 ("Repository", identity.canonical_name.clone()),
                 ("Status", diagnostic.message.clone()),
@@ -448,7 +448,7 @@ fn bootstrap_cloud_session_interactive(
     let diag = match initial {
         Ok(_) => {
             onboarding::card(
-                "Decapod Cloud",
+                "Darkmatter",
                 &[
                     ("Repository", identity.canonical_name.clone()),
                     ("Status", "Connected and authorized".to_string()),
@@ -485,7 +485,7 @@ fn bootstrap_cloud_session_interactive(
                 ),
             ));
         }
-        onboarding::card("Decapod Cloud setup", &rows);
+        onboarding::card("Darkmatter setup", &rows);
         onboarding::note(
             "Complete sign-in or repository enrollment in your browser, then run `decapod cloud login` to verify access.",
         );
@@ -499,7 +499,7 @@ fn bootstrap_cloud_session_interactive(
 
         let opened = try_open_browser_url(&auth_url);
         onboarding::card(
-            "Sign in to Decapod Cloud",
+            "Sign in to Darkmatter",
             &[
                 ("Repository", identity.canonical_name.clone()),
                 ("Sign in URL", auth_url.clone()),
@@ -557,7 +557,7 @@ fn bootstrap_cloud_session_interactive(
         match connect(false) {
             Ok(_) => {
                 onboarding::card(
-                    "Decapod Cloud",
+                    "Darkmatter",
                     &[
                         ("Repository", identity.canonical_name.clone()),
                         ("Status", "Connected and authorized".to_string()),
@@ -604,7 +604,7 @@ fn bootstrap_cloud_session_interactive(
                         )
                     });
                 rows.push(("Enroll URL", signup_url));
-                onboarding::card("Decapod Cloud setup", &rows);
+                onboarding::card("Darkmatter setup", &rows);
                 onboarding::note(
                     "Browser sign-in succeeded. Complete repository enrollment at the URL above, then run `decapod cloud login`.",
                 );
@@ -687,7 +687,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             })?;
             if format != "json" {
                 println!(
-                    "Cloud repository enrollment: project_id={} status={}",
+                    "Darkmatter repository enrollment: project_id={} status={}",
                     report["project_id"].as_str().unwrap_or("unknown"),
                     report["status"].as_str().unwrap_or("enrolled")
                 );
@@ -898,7 +898,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             if format != "json" {
                 let count = report["organizations"].as_array().map_or(0, Vec::len);
                 println!(
-                    "Cloud organizations for {} ({count} record(s)); {}",
+                    "Darkmatter organizations for {} ({count} record(s)); {}",
                     report["repository"].as_str().unwrap_or("-"),
                     report["access_model_note"].as_str().unwrap_or(""),
                 );
@@ -984,7 +984,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             if format != "json" {
                 let operation = report["operation"].as_str().unwrap_or("members");
                 println!(
-                    "Cloud members `{operation}` completed for org={}.",
+                    "Darkmatter members `{operation}` completed for org={}.",
                     report["organization_id"].as_str().unwrap_or("-"),
                 );
                 if let Some(note) = report["seat_access_note"].as_str() {
@@ -1056,7 +1056,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             if format != "json" {
                 let operation = report["operation"].as_str().unwrap_or("invites");
                 println!(
-                    "Cloud invites `{operation}` completed for org={}.",
+                    "Darkmatter invites `{operation}` completed for org={}.",
                     report["organization_id"].as_str().unwrap_or("-"),
                 );
                 if let Some(id) = report["invitation_id"].as_str() {
@@ -1120,7 +1120,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             if format != "json" {
                 let operation = report["operation"].as_str().unwrap_or("identity");
                 println!(
-                    "Cloud identity `{operation}` status={}.",
+                    "Darkmatter identity `{operation}` status={}.",
                     report["status"].as_str().unwrap_or("ok"),
                 );
                 if let Some(intent_id) = report["link_intent_id"].as_str() {
@@ -1153,7 +1153,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             })?;
             if format != "json" {
                 let operation = report["operation"].as_str().unwrap_or("billing");
-                println!("Cloud billing `{operation}`:");
+                println!("Darkmatter billing `{operation}`:");
                 if let Some(url) = report["portal_url"].as_str() {
                     println!("  portal_url={url}");
                 }
@@ -1202,7 +1202,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             })?;
             if format != "json" {
                 println!(
-                    "Cloud org admins `{}`: status={}",
+                    "Darkmatter org admins `{}`: status={}",
                     report["operation"].as_str().unwrap_or("admins"),
                     report["status"].as_str().unwrap_or("ok")
                 );
@@ -1241,7 +1241,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             })?;
             if format != "json" {
                 println!(
-                    "Cloud org recovery `{}`: status={}",
+                    "Darkmatter org recovery `{}`: status={}",
                     report["operation"].as_str().unwrap_or("recovery"),
                     report["status"].as_str().unwrap_or("ok")
                 );
@@ -1282,7 +1282,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             })?;
             if format != "json" {
                 println!(
-                    "Cloud policy templates `{}`: status={}",
+                    "Darkmatter policy templates `{}`: status={}",
                     report["operation"].as_str().unwrap_or("policies"),
                     report["status"].as_str().unwrap_or("ok")
                 );
@@ -1321,7 +1321,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             })?;
             if format != "json" {
                 println!(
-                    "Cloud org upgrades `{}`: status={}",
+                    "Darkmatter org upgrades `{}`: status={}",
                     report["operation"].as_str().unwrap_or("upgrades"),
                     report["status"].as_str().unwrap_or("ok")
                 );
@@ -1334,7 +1334,7 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             })?;
             if format != "json" {
                 println!(
-                    "Cloud proof transition: state={} attestation_id={}",
+                    "Darkmatter proof transition: state={} attestation_id={}",
                     report["state"]
                         .as_str()
                         .or_else(|| report["status"].as_str())
@@ -2211,11 +2211,7 @@ fn apply_repo_context_env_overrides(ctx: &mut RepoContext) {
         ctx.detected_surfaces = read_seed_list_env("DECAPOD_INIT_SURFACES");
     }
     if let Ok(v) = std::env::var("DECAPOD_INIT_BACKEND") {
-        if v.eq_ignore_ascii_case("cloud") {
-            ctx.set_backend(crate::cli::BackendType::Cloud);
-        } else {
-            ctx.set_backend(crate::cli::BackendType::Local);
-        }
+        ctx.set_backend(<BackendType as clap::ValueEnum>::from_str(&v, true).unwrap_or_default());
     }
     dedupe_sorted(&mut ctx.primary_languages);
     dedupe_sorted(&mut ctx.detected_surfaces);
@@ -3557,7 +3553,7 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
         (
             "Storage",
             if init.backend.is_cloud() {
-                "Decapod Cloud (cloud) · account required".into()
+                "Darkmatter · account required".into()
             } else {
                 "Decapod Local (local) · free · no account needed".into()
             },
@@ -3565,7 +3561,7 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
     ];
     if init.backend.is_cloud() {
         rows.push((
-            "Cloud setup",
+            "Darkmatter setup",
             "Sign in and enroll at decapodlabs.ai/signup/ if prompted; the service confirms repository access and resumes automatically (no Admin setup wizard)".into(),
         ));
     }
@@ -3684,18 +3680,18 @@ fn customize_setup(
             "Connections" => {
                 let storage = prompt_setup_choice(
                     "Where should work state live?",
-                    &["Decapod Local", "Decapod Cloud"],
+                    &["Decapod Local", "Darkmatter"],
                     &[
                         "On this machine. Free, offline, no account needed.",
                         "Repository tasks in the cloud. Account and authorized access required.",
                     ],
                     if init.backend.is_cloud() {
-                        "Decapod Cloud"
+                        "Darkmatter"
                     } else {
                         "Decapod Local"
                     },
                 )?;
-                init.backend = if storage == "Decapod Cloud" {
+                init.backend = if storage == "Darkmatter" {
                     onboarding::note(
                         "After you apply, sign in and enroll at decapodlabs.ai/signup/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
                     );
@@ -3813,19 +3809,19 @@ fn enrich_repo_context_interactive(
     );
     let choice = prompt_setup_choice(
         "How would you like to set up?",
-        &["Recommended", "Decapod Cloud", "Customize"],
+        &["Recommended", "Darkmatter", "Customize"],
         &[
             "Keep the settings shown in your review. Local by default, no account needed.",
-            "Keep detected project settings and store governed task state in Decapod Cloud.",
+            "Keep detected project settings and store governed task state in Darkmatter.",
             "Adjust project details, workspace isolation, connections, or advanced settings.",
         ],
         if init.backend.is_cloud() {
-            "Decapod Cloud"
+            "Darkmatter"
         } else {
             "Recommended"
         },
     )?;
-    if choice == "Decapod Cloud" {
+    if choice == "Darkmatter" {
         init.backend = BackendType::Cloud;
         repo.set_backend(BackendType::Cloud);
     } else if choice == "Customize" {
@@ -4842,7 +4838,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                     // Explicit fixture/scaffolding mode prepares configuration
                     // only. It never creates a credential or claims readiness.
                     println!(
-                        "Cloud configuration prepared for proof; sign-in and server readiness were not evaluated."
+                        "Darkmatter configuration prepared for proof; sign-in and server readiness were not evaluated."
                     );
                 } else if is_interactive {
                     cloud_connected = bootstrap_cloud_session_interactive(
@@ -22839,7 +22835,7 @@ fn initialize_project_library_inner(
         }
         LibraryProjectState::CloudAuthRequired if !req.allow_cloud_backend => {
             return Err(error::DecapodError::ValidationError(
-                "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Decapod Cloud; explicit Cloud opt-in and authentication are required".to_string(),
+                "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Darkmatter; explicit opt-in and authentication are required".to_string(),
             ));
         }
         _ => {}
@@ -22856,7 +22852,7 @@ fn initialize_project_library_inner(
         && !req.allow_cloud_backend
     {
         return Err(error::DecapodError::ValidationError(
-            "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Decapod Cloud; explicit Cloud opt-in is required".to_string(),
+            "INIT_CLOUD_ENROLLMENT_REQUIRED: existing project uses Darkmatter; explicit opt-in is required".to_string(),
         ));
     }
 
@@ -23165,7 +23161,7 @@ fn acquire_session_library_inner(
         }
         LibraryProjectState::CloudAuthRequired => {
             return Err(error::DecapodError::ValidationError(
-                "CLOUD_AUTH_REQUIRED: repository uses Decapod Cloud; authenticate via `decapod cloud login`".to_string(),
+                "CLOUD_AUTH_REQUIRED: repository uses Darkmatter; authenticate via `decapod cloud login`".to_string(),
             ));
         }
         LibraryProjectState::Uninitialized => {
@@ -23184,7 +23180,7 @@ fn acquire_session_library_inner(
     let project_config = cli::DecapodProjectConfig::load(&project_root)?;
     if project_config.repo.effective_backend().is_cloud() {
         return Err(error::DecapodError::ValidationError(
-            "CLOUD_AUTH_REQUIRED: repository uses Decapod Cloud; local library session cannot substitute for Cloud auth".to_string(),
+            "CLOUD_AUTH_REQUIRED: repository uses Darkmatter; local library session cannot substitute for Darkmatter auth".to_string(),
         ));
     }
 
@@ -23920,7 +23916,7 @@ fn run_capabilities_command(cli: CapabilitiesCli) -> Result<(), error::DecapodEr
             println!("{}", serde_json::to_string_pretty(&inspection).unwrap());
         } else {
             println!(
-                "Decapod Cloud Parity Matrix ({})",
+                "Darkmatter Parity Matrix ({})",
                 inspection.matrix.schema_version
             );
             println!("Matrix version: {}", inspection.matrix.matrix_version);
@@ -23948,7 +23944,7 @@ fn run_capabilities_command(cli: CapabilitiesCli) -> Result<(), error::DecapodEr
                 );
             }
             println!(
-                "Explicitly unsupported in Cloud ({}):",
+                "Explicitly unsupported in Darkmatter ({}):",
                 inspection.matrix.unsupported_cloud_operations.len()
             );
             for entry in &inspection.matrix.unsupported_cloud_operations {

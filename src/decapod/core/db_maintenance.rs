@@ -10,8 +10,8 @@
 //!   never from an agent's isolated worktree or an unmerged checkout branch, and
 //!   its SHA-256 digest + revision are bound to every admission decision and
 //!   append-only audit entry.
-//! - Cloud backends (`backend = "cloud"`) always fail closed (`CLOUD_PRINCIPAL_UNVERIFIED`
-//!   or `POLICY_OPT_IN_DISABLED`) until Decapod Cloud supplies verified repository-privileged
+//! - Cloud backends (`backend = "darkmatter"`) always fail closed (`CLOUD_PRINCIPAL_UNVERIFIED`
+//!   or `POLICY_OPT_IN_DISABLED`) until Darkmatter supplies verified repository-privileged
 //!   human delegation; client-provided environment variables or actor claims never
 //!   grant cloud authority.
 //! - Higher-risk repair (`db.recover`) belongs to the repository `owner` repair
@@ -641,7 +641,7 @@ pub fn evaluate_cloud_capability_with_delegated_grant(
 }
 
 /// Server-resolved repository access + optional Propodus 037 delegated grant context
-/// for `backend = "cloud"` CLI/RPC maintenance discovery and admission (#1568).
+/// for `backend = "darkmatter"` CLI/RPC maintenance discovery and admission (#1568).
 #[derive(Debug, Clone, Default)]
 pub struct CloudMaintenanceAuthority {
     pub access: Option<CloudRepositoryAccessStatus>,
@@ -665,7 +665,7 @@ fn valid_delegated_grant_id(raw: &str) -> Option<String> {
 }
 
 /// Resolve server-verified repository access and optional Propodus `037` delegated grant
-/// status for `backend = "cloud"` CLI/RPC invocations (#1568, Propodus #88).
+/// status for `backend = "darkmatter"` CLI/RPC invocations (#1568, Propodus #88).
 ///
 /// Fails closed (preserving `access = None` / `delegated_grant = None`) whenever
 /// no active authenticated Cloud session exists, transport fails, or a grant ID
@@ -1920,7 +1920,7 @@ pub fn evaluate_named_capability(
 }
 
 /// Build the full capability discovery report for the calling agent with an optional
-/// hosted Decapod Cloud authority context (`propodus_repository_access_v1` + `propodus_delegated_grants_v1`).
+/// hosted Darkmatter authority context (`propodus_repository_access_v1` + `propodus_delegated_grants_v1`).
 pub fn build_capabilities_report_with_cloud_authority(
     policy: &CanonicalMaintenancePolicy,
     actor: &VerifiedMaintenanceActor,
@@ -2026,7 +2026,7 @@ pub fn build_capabilities_report(
 }
 
 /// Centralized admission gate + audit execution wrapper for a governed capability,
-/// optionally carrying a hosted `propodus_delegated_grants_v1` grant ID on `backend = "cloud"`.
+/// optionally carrying a hosted `propodus_delegated_grants_v1` grant ID on `backend = "darkmatter"`.
 #[allow(clippy::too_many_arguments)]
 pub fn execute_governed_capability_with_grant(
     invocation_dir: &Path,
@@ -2342,7 +2342,7 @@ pub fn execute_governed_capability_with_grant(
     }
 }
 
-/// Refuses to open or mutate local `.decapod/data/decapod.db` when `[repo].backend = "cloud"`.
+/// Refuses to open or mutate local `.decapod/data/decapod.db` when `[repo].backend = "darkmatter"`.
 fn ensure_local_sqlite_maintenance_backend(
     policy: &CanonicalMaintenancePolicy,
     capability: DbMaintenanceCapability,
@@ -2351,7 +2351,7 @@ fn ensure_local_sqlite_maintenance_backend(
         return Err((
             "CLOUD_LOCAL_SQLITE_UNSUPPORTED",
             format!(
-                "capability '{}' cannot open or mutate local SQLite .decapod/data/decapod.db when [repo].backend = \"cloud\"; repository state is hosted remotely",
+                "capability '{}' cannot open or mutate local SQLite .decapod/data/decapod.db when [repo].backend = \"darkmatter\"; repository state is hosted remotely",
                 capability.as_str()
             ),
         ));
@@ -2658,7 +2658,7 @@ pub fn evaluate_cloud_capability_decision_with_access(
         return (
             CapabilityDecision::Denied,
             "CLOUD_PRINCIPAL_UNVERIFIED",
-            "cloud database maintenance requires both canonical project opt-in and a server-verified repository-privileged human principal via Decapod Cloud; client config or environment never grants cloud authority"
+            "cloud database maintenance requires both canonical project opt-in and a server-verified repository-privileged human principal via Darkmatter; client config or environment never grants cloud authority"
                 .to_string(),
         );
     };
@@ -4188,7 +4188,7 @@ mod tests {
         assert_eq!(dec, CapabilityDecision::Denied);
         assert_eq!(code, "CLOUD_DELEGATED_OPERATION_NOT_GRANTED");
 
-        // Local SQLite execution helpers refuse backend = "cloud".
+        // Local SQLite execution helpers refuse backend = "darkmatter".
         assert_eq!(
             run_maintain_inspect(&policy).unwrap_err().0,
             "CLOUD_LOCAL_SQLITE_UNSUPPORTED"
