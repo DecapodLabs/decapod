@@ -1456,6 +1456,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2440-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2440",
+      "input_digest": "sha256:7f0c92dea2073d5e4d1e9208fdc7b65a5b059fe013b5a3309390d5dfa14bd14a",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1667,32 +1675,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No material prose update to ARCHITECTURE.md; only managed projection fingerprint refreshed.",
-          "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
-          "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
-          "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
+          "reviewed_code_fingerprint": "eb8d2b227cfbbc43a97c9c19e47652b34729f7952f1bedd7d5af6081fe9cd709",
+          "reviewed_diff_fingerprint": "88ec5f719890a25e452d50cea5ef3a0c0df23da394788010ce71922df9c5322c",
+          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No material prose update to INTERFACES.md; only managed projection fingerprint refreshed.",
-          "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
-          "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "eb8d2b227cfbbc43a97c9c19e47652b34729f7952f1bedd7d5af6081fe9cd709",
+          "reviewed_diff_fingerprint": "88ec5f719890a25e452d50cea5ef3a0c0df23da394788010ce71922df9c5322c",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "OPERATIONS.md documents exact hosted workspace retirement fencing (#2168).",
-          "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
-          "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
+          "reviewed_code_fingerprint": "eb8d2b227cfbbc43a97c9c19e47652b34729f7952f1bedd7d5af6081fe9cd709",
+          "reviewed_diff_fingerprint": "88ec5f719890a25e452d50cea5ef3a0c0df23da394788010ce71922df9c5322c",
           "spec_material_hash": "384c415c6f1050d53d49cb5ff49788e39b85b00723ec66a89edbaddf6e8cc240"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No material prose update to SECURITY.md; retirement fence preserves fail-closed custody boundaries.",
-          "reviewed_code_fingerprint": "e0bc5db8b2f5dbd3ed92448a9ecd57822494f926ca810de3b3595b83390a1515",
-          "reviewed_diff_fingerprint": "e8637467d10f0917a32c054285cf7933542cdf9b5902ef8abe0be4af97d599ec",
+          "reviewed_code_fingerprint": "eb8d2b227cfbbc43a97c9c19e47652b34729f7952f1bedd7d5af6081fe9cd709",
+          "reviewed_diff_fingerprint": "88ec5f719890a25e452d50cea5ef3a0c0df23da394788010ce71922df9c5322c",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1704,7 +1712,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797305481Z"
+      "updated_at": "1797324725Z"
     },
     "trajectory": {
       "active_boundaries": [
