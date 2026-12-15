@@ -1471,6 +1471,14 @@
       "id": "cp-2034-bind-trajectory-task",
       "summary": "Bind run-2034-exact-head trajectory to claimed task bugs_01m9tenw3r18fnrt (#2034)",
       "input_digest": "sha256:15ad738b0b008c9e119a77dfcb25eacb4b49bf55dd04aad42b75f9289be6dcff"
+    },
+    {
+      "id": "cp-reconcile-pr2430-a6bb6d397",
+      "summary": "Reconcile origin/master (a6bb6d397) into pr2430",
+      "input_digest": "sha256:e24bb1fde5fbf7d089c1a909a1c30bdedb879a13500d294ee93ba464dd2cd91e",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
