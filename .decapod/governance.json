@@ -1497,6 +1497,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "cp-gov-reconcile-pr2436-a6bb6d397",
+      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a6bb6d397) into pr2436",
+      "input_digest": "sha256:1e0d5b109076505869d6b676b257e2e0948e6a321703f195d3277a9f1adafab1",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1541,32 +1549,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "ARCHITECTURE.md reflects session-native cold-replacement continuation recovery for #1367.",
-          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
-          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
-          "spec_material_hash": "caad2a1913c8d359c938c2ea0ce782e0a3af923e597a7e0d6ce09e3864ef9665"
+          "reviewed_code_fingerprint": "306d82443f63c41bd4d175ef69d614f5c9dc017da835503a42c091ca82bdd3d3",
+          "reviewed_diff_fingerprint": "fa9060cf5f75eb46227d0810437d1ce0179e695893a6709dff203a747ec7f473",
+          "spec_material_hash": "1c1a358d9ea4d05033dc54783b493d623b55f59f953db5c46f4e27c28f224753"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Re-exported existing cold-continuation Rust library types at decapod crate root.",
-          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
-          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
-          "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
+          "reviewed_code_fingerprint": "306d82443f63c41bd4d175ef69d614f5c9dc017da835503a42c091ca82bdd3d3",
+          "reviewed_diff_fingerprint": "fa9060cf5f75eb46227d0810437d1ce0179e695893a6709dff203a747ec7f473",
+          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational procedure change.",
-          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
-          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
+          "reviewed_code_fingerprint": "306d82443f63c41bd4d175ef69d614f5c9dc017da835503a42c091ca82bdd3d3",
+          "reviewed_diff_fingerprint": "fa9060cf5f75eb46227d0810437d1ce0179e695893a6709dff203a747ec7f473",
           "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Session-native custody and non-authoritative predecessor narrative isolation preserved.",
-          "reviewed_code_fingerprint": "b098cb56c8a365a8a1ce10f1be9fa8fc79affa35cd794531aee347fee32de305",
-          "reviewed_diff_fingerprint": "3d0c6e4c3582d9ab1534fc8e7f25776f2bea4369327c520759b8854e341fb243",
+          "reviewed_code_fingerprint": "306d82443f63c41bd4d175ef69d614f5c9dc017da835503a42c091ca82bdd3d3",
+          "reviewed_diff_fingerprint": "fa9060cf5f75eb46227d0810437d1ce0179e695893a6709dff203a747ec7f473",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1578,7 +1586,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797297017Z"
+      "updated_at": "1797324199Z"
     },
     "trajectory": {
       "active_boundaries": [
