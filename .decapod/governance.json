@@ -1457,6 +1457,11 @@
       "id": "cp-2159-specs-refresh-v3",
       "summary": "Refresh managed spec projections after mod.rs sort fix (#2159)",
       "input_digest": "sha256:6c77e32e62f376df67a6ee656c7155370a2b2b3295886f1128595b23ad42b5d8"
+    },
+    {
+      "id": "cp-2159-spec-reviews-v3",
+      "summary": "Re-bind canonical spec reviews after mod.rs sort fix (#2159)",
+      "input_digest": "sha256:d1feb6431431c2aeaef701f5832e9af26b6c47ed9116e3896cc3dcc195e761d2"
     }
   ],
   "intents": {
@@ -1500,33 +1505,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Formatting-only fixes in gnu_libc_floor.rs and readiness_profile/tests.rs.",
-          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
-          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
+          "reason": "Module declaration ordering fix in core/mod.rs.",
+          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
+          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
           "spec_material_hash": "dca012e3b6218c0daf2eecf394a6038e2918203c3441ff989a1a3b653df15b38"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Formatting-only fixes.",
-          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
-          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
+          "reason": "Formatting-only fix.",
+          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
+          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
           "spec_material_hash": "45919c834a447877a3d8b889ebe247f1a4e9fa43a42600a68dd18b0216d19f84"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "OPERATIONS.md reflects Debian 12 GLIBC_2.36 floor and Step-1 release.yml admission for #2159.",
-          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
-          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
+          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
+          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
           "spec_material_hash": "3194226f538ef9c1e25b23522174f874d13a705def6168bb00dd910613e4b8f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Formatting-only fixes; security boundary unchanged.",
-          "reviewed_code_fingerprint": "ac3d2ff03f8bbe951391e113d3516a03f76cc6ffc5d01e02f4483cc6efc93dd4",
-          "reviewed_diff_fingerprint": "cae94dce0f1665e8bfab05beee8cb541c328dbce57f802a7042322bab8c88d9b",
+          "reason": "Formatting-only fix; security boundary unchanged.",
+          "reviewed_code_fingerprint": "616f171e5c137abf4c3d984d8c5c7551c8d0ecf34e4d2550cda9e745a58e8e01",
+          "reviewed_diff_fingerprint": "4a2c3b6ce370d5fbb644a4fbcd5a5da8b2fbe0766ae6ad9bfb4ab45d7bb0f1e0",
           "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
         }
       ],
@@ -1538,7 +1543,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797291430Z"
+      "updated_at": "1797293402Z"
     },
     "trajectory": {
       "active_boundaries": [
