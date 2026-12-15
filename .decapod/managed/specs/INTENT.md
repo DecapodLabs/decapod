@@ -1,3 +1,9 @@
+## Bound MCP schema discovery (#2033)
+
+A host may request only the known tool schemas relevant to its current task.
+Ordinary callers still receive the full registry, with a byte limit on each
+response page. Discovery never changes whether the caller may invoke a tool.
+
 ## Physically Read-Only Observability RPCs and Zero-Write SQLite WAL Snapshots (#2247)
 
 Ensures every allowlisted `observe.*` RPC (`observe.specs`, `observe.timeline`, `observe.workspace`, `observe.validation_plan`, `observe.pr_manifest`, `observe.context_provenance`, `observe.telemetry`, `observe.supervisory`) over CLI `--op`, `--stdin`, HTTP, or in-process library dispatch matches `decapod observe` by leaving every non-Git repository file and SQLite sidecar (`decapod.db`, `decapod.db-wal`, `decapod.db-shm`, `decapod.db.lock`, `migrations/catalog.json`, `version_counter.json`, `traces.jsonl`) 100% byte-identical and creating zero files when `.decapod/data` is absent:
@@ -1806,7 +1812,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `862ba32c425d9869109a8c2544e19dfa033e2d9da6a0c41bae3ad08f0be417a5`
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
