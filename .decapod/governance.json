@@ -1072,6 +1072,11 @@
       "id": "step2-w1-2080",
       "summary": "Activate reviewed constitution-sync.yml release-replacement push parent check (#2080)",
       "input_digest": "sha256:2eb9b84fbdacbaedd155d2e32aa31e3ff10c275b2806287638dde6d0c97cbb1e"
+    },
+    {
+      "id": "step2-w1-2241",
+      "summary": "Activate reviewed Rustup transient download recovery in source-ci-profile/action.yml (#2241)",
+      "input_digest": "sha256:6cf3ea511ad7a92beb8685372aebe02df5a9be951c1d7b77aaa012060dddb4a6"
     }
   ],
   "intents": {

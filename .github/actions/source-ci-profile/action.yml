@@ -74,7 +74,58 @@ runs:
         key: bazel-download-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel.lock') }}-${{ github.run_id }}-${{ github.job }}-${{ github.run_attempt }}
         restore-keys: |
           bazel-download-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel.lock') }}-
-    - uses: dtolnay/rust-toolchain@master
+    - name: Install the pinned source-CI Rust toolchain
+      id: rust-toolchain
+      shell: bash
+      env:
+        LC_ALL: C
+        RUSTUP_PERMIT_COPY_RENAME: 1
+      run: |
+        set -euo pipefail
+        if ! command -v rustup >/dev/null; then
+          printf 'bootstrap=true\n' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        toolchain=1.96.1
+        log=$(mktemp)
+        trap 'rm -f "$log"' EXIT
+        for attempt in 1 2 3; do
+          if rustup toolchain install "$toolchain" --profile minimal --no-self-update 2>&1 | tee "$log"; then
+            break
+          else
+            install_status=$?
+          fi
+          if (( attempt == 3 )); then
+            exit "$install_status"
+          fi
+
+          # Keep Rustup's release-transition retry and admit only classified download failures.
+          if grep -Fq 'checksum failed for ' "$log" &&
+             grep -Fq 'this is likely due to an ongoing update of the official release server' "$log"; then
+            delay=30
+          elif grep -Fq 'error: could not download file' "$log" &&
+               grep -Eiq 'tcp connect error|connection (closed before message completed|reset|timed out)|operation timed out|unsuccessful status code: (429|500|502|503|504)([^0-9]|$)' "$log"; then
+            delay=$((attempt * 5))
+          else
+            exit "$install_status"
+          fi
+          printf 'Retrying the pinned Rust toolchain in %s seconds (attempt %s of 3).\n' "$delay" "$((attempt + 1))" >&2
+          sleep "$delay"
+        done
+
+        version=$(rustup run "$toolchain" rustc --version --verbose)
+        grep -Fx "release: $toolchain" <<< "$version"
+        printf 'RUSTUP_TOOLCHAIN=%s\n' "$toolchain" >> "$GITHUB_ENV"
+        printf 'CARGO_HOME=%s\n' "${CARGO_HOME:-$HOME/.cargo}" >> "$GITHUB_ENV"
+        if [[ -z ${CARGO_INCREMENTAL+x} ]]; then
+          printf 'CARGO_INCREMENTAL=0\n' >> "$GITHUB_ENV"
+        fi
+        if [[ -z ${CARGO_TERM_COLOR+x} ]]; then
+          printf 'CARGO_TERM_COLOR=always\n' >> "$GITHUB_ENV"
+        fi
+    - name: Bootstrap Rustup and the pinned toolchain
+      if: steps.rust-toolchain.outputs.bootstrap == 'true'
+      uses: dtolnay/rust-toolchain@master
       with:
         toolchain: 1.96.1
     - name: Compile shared source-CI profile
