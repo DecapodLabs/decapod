@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b2eabfdd1e1eed52b7f4f0d210e53713a4b6f876",
+    "accepted_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,307 +1041,105 @@
     }
   },
   "change": {
-    "id": "change_01M8TWKFK9C3G9WMP7N6G9CXXH",
-    "base_commit": "b2eabfdd1e1eed52b7f4f0d210e53713a4b6f876",
+    "id": "change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+    "base_commit": "a6bb6d3977391917255e7a4e4b4cb2e3ead11c2a",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2033-mcp-exact-schema-discovery": {
-      "statement": "MCP discovery pages exact-name schema selections and the full catalog within the response cap without changing admission.",
-      "falsifier": "A response exceeds 950 bytes in the fixture, selected schemas include an unrequested tool, cursors work after a scope or session change, or schema discovery grants mutation access.",
-      "status": "supported",
-      "proof_refs": [
-        "test:mcp_stdio_roundtrip_and_guards",
-        "test:mcp_tool_discovery_pages_respect_the_wire_limit_and_session"
-      ]
+    "claim-merge-train-28prs": {
+      "statement": "All 28 consolidated PR branches (#2409-#2442) integrate cleanly onto origin/master (a6bb6d397), preserve complete checkpoint history, compile/lint cleanly, and pass full decapod validate together.",
+      "falsifier": "Any checkpoint verification failure, compile/lint regression, or failed check in decapod validate against origin/master.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "2033-mcp-schema-01",
-      "summary": "Expose the MCP tool list byte budget",
-      "input_digest": "sha256:6e619dea36f7807f45f2441d988db7323c9e51bc301e53887987a1adc25f9bd0"
-    },
-    {
-      "id": "2033-mcp-schema-02",
-      "summary": "Page MCP tools and serve exact schema selections",
-      "input_digest": "sha256:7395b263f967c2b9819159f6d811af94eb9bff38323d021455b19be3fcb42c43"
-    },
-    {
-      "id": "2033-mcp-schema-03",
-      "summary": "Pass the MCP byte budget to the stdio server",
-      "input_digest": "sha256:86bbeab7f0af4ace1d6a80c11f93ab32642e8371df87b138a38c59cd7e26f4da"
-    },
-    {
-      "id": "2033-mcp-schema-04",
-      "summary": "Verify MCP discovery limits and session scope over stdio",
-      "input_digest": "sha256:3632526ad2ec40f80703bbabbdaaa5052512fad3a6b8c52a14e6d3e8b321a347"
-    },
-    {
-      "id": "2033-mcp-schema-05",
-      "summary": "Document exact MCP schema discovery",
-      "input_digest": "sha256:671a13f41485010d7cc761ed8a38a48a0f6002cd4fac3dd59bd7e3125d4455b1"
-    },
-    {
-      "id": "2033-mcp-schema-06",
-      "summary": "Document the MCP tool list byte limit",
-      "input_digest": "sha256:4acf008e2a91fb71a28a7c93ee92ba7125943d649128a0ebc993a2628f6c9ee2"
-    },
-    {
-      "id": "2033-mcp-schema-07",
-      "summary": "Specify bounded task-scoped MCP schema discovery",
-      "input_digest": "sha256:f03612c1f36ddf6c4f2dc3e101cb4d76bb9d5a5ffcf28c34996f665a5e2a73b2"
-    },
-    {
-      "id": "2033-mcp-schema-08",
-      "summary": "Describe MCP discovery registry and cursor identity",
-      "input_digest": "sha256:7220c4265c4ceb42d8428e1989c254a4c4bef89d6e5709b90c023f73f5db8b75"
-    },
-    {
-      "id": "2033-mcp-schema-09",
-      "summary": "Define the MCP tool discovery extension",
-      "input_digest": "sha256:a7909292dcf22d6fbc7a6c6df4f0c377b18dc73b2e8ae352cf3945460e52d0ec"
-    },
-    {
-      "id": "2033-mcp-schema-10",
-      "summary": "Refresh the OPERATIONS.md projection",
-      "input_digest": "sha256:57505e8b42bc491a04a3b645f8c2161827130891bd8aca835fb6f5048b527df6"
-    },
-    {
-      "id": "2033-mcp-schema-11",
-      "summary": "Refresh the README.md projection",
-      "input_digest": "sha256:b37dae04aae21877d6ffe6533500aa5f60b813988254c8f329d80d99db54864f"
-    },
-    {
-      "id": "2033-mcp-schema-12",
-      "summary": "Refresh the SECURITY.md projection",
-      "input_digest": "sha256:658fdf2c0a80b355bdfc0fba68757398f871e22b31af1b1abad6e18997a5a069"
-    },
-    {
-      "id": "2033-mcp-schema-13",
-      "summary": "Refresh the SEMANTICS.md projection",
-      "input_digest": "sha256:bd2ae95a5dfe4968d75e9450f1744df32c243aa171ce968d08f40ce8a942a6bf"
-    },
-    {
-      "id": "2033-mcp-schema-14",
-      "summary": "Refresh the VALIDATION.md projection",
-      "input_digest": "sha256:f6d9784b9bdb564e32b66a6ed25b4f4acb8460d6067e5a354130f02fd4f96cf8"
-    },
-    {
-      "id": "2033-mcp-schema-15",
-      "summary": "Refresh the managed spec manifest",
-      "input_digest": "sha256:fd5daa435a7f1b20e4dbc16a61236f8aeb2c4cfaa5b781d9a41503c7497aa59d"
-    },
-    {
-      "id": "cp-merge-master-584888b5c-2033",
-      "summary": "Reconcile accepted master 584888b5c and refresh 0.192.0 projections for #2033",
-      "input_digest": "sha256:d12780e6763ebd50192c37a74bb1c4aef2f0c786cd906cb7492a98fe8ed79a47"
-    },
-    {
-      "id": "cp-bind-specs-584888b5c-2033",
-      "summary": "Bind canonical spec reviews for #2033 against 584888b5c",
-      "input_digest": "sha256:efc50e697e1397b80fcc6df50061ebf2414a50944ce9f7d861569943ab14d76a"
-    },
-    {
-      "id": "cp-reconcile-pr2412-2033-a4cc20a35",
-      "summary": "Reconcile origin/master (a4cc20a35) into pr2412-2033",
-      "input_digest": "sha256:3ae320e82547f53d7b67d3228d7bded0c321919c9b64118dc383401ac50bc905",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-specs-refresh-pr2412-2033-a4cc20a35",
-      "summary": "Refresh managed specs projections after reconciling origin/master (a4cc20a35) into pr2412-2033",
-      "input_digest": "sha256:621a9552e894b0cad5748d6f79d970210a0d83c3db97fc76704379bac0db6d65",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json"
-      ]
-    },
-    {
-      "id": "cp-gov-reconcile-pr2412-2033-a4cc20a35",
-      "summary": "Re-bind canonical spec reviews after reconciling origin/master (a4cc20a35) into pr2412-2033",
-      "input_digest": "sha256:5ff187d61435cb76e2c2e4309287582f453c96d41ee0f9e77d521e3867d037a5",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-2412-align-spec-reviews",
-      "summary": "Align canonical spec review dispositions with material diffs vs origin/master (PR #2412 / #2033)",
-      "input_digest": "sha256:7be6231c97b6366d12690e3eac9454529215f7ece43229c2dadabb32721f0ddf"
+      "id": "train-init",
+      "summary": "Initialize consolidated merge-train governance journal for PRs #2409-#2442",
+      "input_digest": "sha256:2e29e3100f6cea371f4871f4ba952d489d5f57addaf9d718cb1b5a25f0504b2b"
     }
   ],
   "intents": {
-    "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH": {
+    "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "mcp-schema-discovery"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
+      "id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Bound exact MCP schema discovery by caller selection and registry identity\n\nReconcile existing byte-bounded pagination, bind the catalog hash and authorization scope to continuation, allow exact-name schema retrieval on demand, and verify the transport without granting new capability.",
-      "refined_intent": "Bound exact MCP schema discovery by caller selection and registry identity\n\nReconcile existing byte-bounded pagination, bind the catalog hash and authorization scope to continuation, allow exact-name schema retrieval on demand, and verify the transport without granting new capability.",
+      "raw_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
+      "refined_intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Continue the MCP discovery contract with bounded exact schemas, optional exact-name demand selection, a versioned catalog digest and session-bound cursor validation. Preserve ordinary MCP defaults and all existing authorization checks.",
-      "phases": [],
+      "constraints": {},
+      "intent": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
       "proof_hooks": [
-        "Use actual stdio JSON-RPC to exercise schema size and order, malformed names and aliases, selection changes and session replay, default catalog behavior and denied tool calls."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Material prose update in ARCHITECTURE.md for #2033 bounded exact MCP schemas.",
-          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
-          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
-          "spec_material_hash": "d6e8c6aafb1dab94f6bab7f7dcd83ff1a64e447ca3e688da9b454a9f51b92cdd"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Material prose update in INTERFACES.md for #2033 bounded exact MCP schemas.",
-          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
-          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
-          "spec_material_hash": "25bb1cc441e86b68973e5ebf86be4e2e937a6584996780c84a6f47df7e8fe3f2"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No material prose update to OPERATIONS.md; only managed projection fingerprint/footer refreshed.",
-          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
-          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
-          "spec_material_hash": "2c4dc7c1a84bb3be4df922342bc4f1002d93717ca57422a4333f183e96e82799"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No material prose update to SECURITY.md; only managed projection fingerprint/footer refreshed.",
-          "reviewed_code_fingerprint": "26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3",
-          "reviewed_diff_fingerprint": "ebb594e7e922b8e5aa7161a10b1d375ecb320a142680b46600f004926c354ec6",
-          "spec_material_hash": "7c503e0289b023fe83ffc31fef6355b97e9503cf7a298d8ba41f42f648ae6343"
-        }
-      ],
-      "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Bound exact MCP schema discovery by caller selection and registry identity",
+      "state": "DRAFT",
+      "title": "Consolidate 28 validated PR branches (#2409-#2442) into single validated merge-train PR",
       "todo_ids": [
-        "data_01m8twhtq0b15276"
+        "code_01m9wp98tk1fbqkj"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1797314512Z"
+      "updated_at": "1797333179Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:790be64b7fb2b8b437e51ad393cef10ad09b9d92fb2b92880c05bc1670708fba",
-      "checks": [
-        {
-          "name": "mcp_scoped_schema_discovery",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:cd4154857315bcf01ddff170c8030cb0a1c0d32f42bc47c33bf1486de4f4948d",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
+            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
+            "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC": {
-            "evidence_only": true,
-            "id": "branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC",
-            "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
-            "steps": [
-              {
-                "action": "verification",
-                "command": "cargo test --locked --test agent_interop_conformance mcp_ -- --test-threads=1 --nocapture",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs",
-                  "Four local tests passed. A 950-byte response cap returned 2878 cumulative JSON-RPC bytes for the complete catalog and 1497 for two selected tools. The test checks cursor scope, invalid selection rejection, stable registry digest, and unchanged mutation admission. Native host token use and per-capability risk remain open."
-                ],
-                "proof_refs": [
-                  "mcp_scoped_schema_discovery"
-                ],
-                "scope": [
-                  "mcp-schema-discovery"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
-      "declared_commands": [
-        "cargo test --locked --test agent_interop_conformance mcp_ -- --test-threads=1 --nocapture"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Four local tests passed. A 950-byte response cap returned 2878 cumulative JSON-RPC bytes for the complete catalog and 1497 for two selected tools. The test checks cursor scope, invalid selection rejection, stable registry digest, and unchanged mutation admission. Native host token use and per-capability risk remain open."
-      ],
-      "inspected_files": [
-        "src/decapod/core/agent_interop/mcp.rs"
-      ],
-      "intent_id": "intent:change_01M8TWKFK9C3G9WMP7N6G9CXXH",
-      "modified_files": [
-        "tests/agent_interop_conformance.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9WPFPNSSAGS9D24PAGMQ8WW",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "mcp-schema-discovery"
+        "root"
       ],
-      "run_id": "branch_01M8TWKFP9H1Y3ZY6KZRHCN9PC",
+      "run_id": "branch_01M9WPFPSYPWJV925VGBH85Q60",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01m8twhtq0b15276",
+      "task_id": "code_01m9wp98tk1fbqkj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
