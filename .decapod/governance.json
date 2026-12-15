@@ -1202,6 +1202,11 @@
       "id": "train-specs-consolidate",
       "summary": "Consolidate authored living-spec prose from all 28 PRs outside generated boundaries",
       "input_digest": "sha256:6bb5c9567ac9bf46f3969678b05c55e3eaa464f19a276d20594d5a6d9c946767"
+    },
+    {
+      "id": "train-specs-refresh",
+      "summary": "Refresh managed living-spec projections for consolidated 28-PR merge train",
+      "input_digest": "sha256:e57fc1ab420ebc395412bb485116aec4cd5d5a10bdf7b1a099b7b2375e57c6a0"
     }
   ],
   "intents": {
