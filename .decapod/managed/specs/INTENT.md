@@ -1,3 +1,9 @@
+## Bound MCP schema discovery (#2033)
+
+A host may request only the known tool schemas relevant to its current task.
+Ordinary callers still receive the full registry, with a byte limit on each
+response page. Discovery never changes whether the caller may invoke a tool.
+
 ## Recover documentation drift after a scheduled PR denial (#2073)
 
 Scheduled documentation checks should measure drift from the accepted revision
@@ -1813,7 +1819,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ef9a9c77cd30ff2c2f1cfc678f225bb3c56ef7941b063fcd1310476d0f4bfc26`
+- Repository signal fingerprint: `26298a63d6f67019c98801e5101a8d30bd5f163fada9908dfa2276fe5764dfd3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (12 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (316 files), `tests/` (324 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
