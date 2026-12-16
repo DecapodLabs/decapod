@@ -1107,6 +1107,11 @@
         "tests/doc_alignment.rs",
         "tests/enterprise_auth_effective_config_2483.rs"
       ]
+    },
+    {
+      "id": "chk_2483_refresh_release_0_194_0",
+      "summary": "Refresh managed specs manifest and Dockerfile release pin to Decapod 0.194.0 matching origin/master (65714c8f7)",
+      "input_digest": "sha256:a8abd0add9e84c367554968f475f17e848e2c8b1df388f231e3db47324cea0c1"
     }
   ],
   "intents": {
